@@ -2,7 +2,7 @@
 title: 第一批積木
 description: "在這個教學中，你會學到去哪裡找到各種積木，來為一個物件寫程式。"
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 在這個教學中，你會學到去哪裡找到各種積木，來為一個物件寫程式。此外，這個教學也能讓你快速了解各種積木類別。
@@ -11,7 +11,7 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 *你可以在這裡下載 PDF 格式的教學：*
 
-[第一批積木](../../../media/game-tutorials/First-Bricks.pdf)
+[開啟 PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. 打開現有的物件
 
@@ -35,9 +35,9 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 4. 積木類別
 
-以下是不同的積木類別：
-
-![第一批積木（2）](../../../media/game-tutorials/First-Bricks-2.png)
+![第一批積木（2）](../../../media/game-tutorials/First-Bricks-2.png)\
+以下是不同的積木類別：\
+[開啟圖片](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. 加入第一個積木
 
@@ -47,9 +47,11 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 6. 放置積木
 
-把積木放在程式的最後面，然後第一次執行你的程式。你可以按黃色的開始按鈕來執行。
+把積木放在程式的最後面，然後第一次執行你的程式。
 
-![第一批積木（3）](../../../media/game-tutorials/First-Bricks-3.png)
+![第一批積木（3）](../../../media/game-tutorials/First-Bricks-3.png)\
+你可以按黃色的開始按鈕來執行。\
+[開啟圖片](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. 你做到了！你加入了第一個積木。
 

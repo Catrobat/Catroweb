@@ -2,7 +2,7 @@
 title: Blok Pertama
 description: "Dalam tutorial ini, kamu akan belajar di mana hendak mencari pelbagai blok untuk mengaturcara sesuatu objek."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Dalam tutorial ini, kamu akan belajar di mana hendak mencari pelbagai blok untuk mengaturcara sesuatu objek. Selain itu, tutorial ini memberi gambaran yang baik tentang kategori blok.
@@ -11,7 +11,7 @@ Untuk memasukkan blok dan mengaturcara objek kamu, kamu seharusnya sudah mencipt
 
 *Di sini kamu boleh muat turun tutorial dalam format PDF:*
 
-[Blok Pertama](../../../media/game-tutorials/First-Bricks.pdf)
+[Buka PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Buka objek sedia ada
 
@@ -35,9 +35,9 @@ Sekarang kamu boleh mencipta lebih banyak blok dengan mengklik butang tambah kun
 
 ### 4. Kategori blok
 
-Inilah kategori blok yang berbeza:
-
-![Blok Pertama (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Blok Pertama (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Inilah kategori blok yang berbeza.\
+[Buka gambar](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Masukkan blok pertama
 
@@ -47,9 +47,11 @@ Untuk blok pertama kita, kita mahu guna blok “Gelongsor 1 saat ke X: Y:”. Ka
 
 ### 6. Letakkan blok
 
-Letakkan blok di kedudukan terakhir program kamu dan jalankan program kamu buat kali pertama. Kamu boleh buat itu dengan butang main kuning.
+Letakkan blok di kedudukan terakhir program kamu dan jalankan program kamu buat kali pertama.
 
-![Blok Pertama (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Blok Pertama (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Kamu boleh buat itu dengan butang main kuning.\
+[Buka gambar](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Berjaya! Kamu telah memasukkan blok pertama kamu.
 

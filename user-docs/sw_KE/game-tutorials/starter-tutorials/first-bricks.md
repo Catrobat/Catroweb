@@ -2,7 +2,7 @@
 title: "Matofali ya kwanza"
 description: "Katika mafunzo haya, utajifunza mahali pa kupata matofali ya kupanga jinsi kitu chako kitakavyofanya kazi."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Katika mafunzo haya, utajifunza mahali pa kupata matofali ya kupanga jinsi kitu chako kitakavyofanya kazi. Pia utajifunza kuhusu makundi ya matofali.

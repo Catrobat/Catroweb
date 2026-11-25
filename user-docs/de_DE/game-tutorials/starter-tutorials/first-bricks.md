@@ -3,7 +3,7 @@ title: Erste Bausteine
 description: "In diesem Tutorial erfährst du, wo du die verschiedensten Bausteine findest, um ein Objekt zu programmieren."
 order: 0
 reviewed: true
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 In diesem Tutorial erfährst du, wo du die verschiedensten Bausteine findest, um ein Objekt zu programmieren. Außerdem gibt dir dieses Tutorial einen guten Überblick über die Baustein-Kategorien.
@@ -12,7 +12,7 @@ Damit du Bausteine einfügen und dein Objekt programmieren kannst, solltest du b
 
 *Hier kannst du das Tutorial im PDF-Format herunterladen:*
 
-[Erste Bausteine](../../../media/game-tutorials/Erste-Bausteine.pdf)
+[PDF öffnen](../../../media/game-tutorials/Erste-Bausteine.pdf)
 
 ### 1. Öffne existierendes Objekt
 
@@ -34,9 +34,9 @@ Jetzt kannst du weitere Bausteine erstellen, indem du auf den gelben Plus-Button
 
 ### 4. Baustein Kategorien
 
-Das sind die verschiedenen Baustein Kategorien:
-
-![Erste Bausteine (2)](../../../media/game-tutorials/Erste-Bausteine-2.png)
+![Erste Bausteine (2)](../../../media/game-tutorials/Erste-Bausteine-2.png)\
+Das sind die verschiedenen Baustein Kategorien.\
+[Bild öffnen](../../../media/game-tutorials/Erste-Bausteine-2.png)
 
 ### 5. Ersten Baustein einfügen
 
@@ -46,9 +46,11 @@ Für unsere ersten Bausteine möchten wir den Baustein “Gleite 1 Sekunde zu X:
 
 ### 6. Baustein platzieren
 
-Platziere den Baustein an der letzten Stelle deines Programms und führe dein Programm zum ersten Mal aus. Das kannst du mit dem gelben Play-Button tun.
+Platziere den Baustein an der letzten Stelle deines Programms und führe dein Programm zum ersten Mal aus.
 
-![Erste Bausteine (3)](../../../media/game-tutorials/Erste-Bausteine-3.png)
+![Erste Bausteine (3)](../../../media/game-tutorials/Erste-Bausteine-3.png)\
+Das kannst du mit dem gelben Play-Button tun.\
+[Bild öffnen](../../../media/game-tutorials/Erste-Bausteine-3.png)
 
 ### 7. Du hast es geschafft! Du hast deinen ersten Baustein eingefügt.
 

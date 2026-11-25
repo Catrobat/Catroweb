@@ -2,7 +2,7 @@
 title: Primers blocs
 description: "En aquest tutorial aprendràs on trobar diferents blocs per programar un objecte."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 En aquest tutorial aprendràs on trobar diferents blocs per programar un objecte. A més, aquest tutorial et donarà una bona visió general de les categories de blocs.
@@ -11,7 +11,7 @@ Per inserir blocs i programar el teu objecte, ja hauries d'haver creat un projec
 
 *Aquí pots descarregar el tutorial en format PDF:*
 
-[Primers blocs](../../../media/game-tutorials/First-Bricks.pdf)
+[Obre el PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Obre un objecte existent
 
@@ -35,9 +35,9 @@ Ara pots crear més blocs tocant el botó groc més de la cantonada inferior dre
 
 ### 4. Categories de blocs
 
-Aquestes són les diferents categories de blocs:
-
-![Primers blocs (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Primers blocs (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Aquestes són les diferents categories de blocs.\
+[Obre la imatge](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Insereix el primer bloc
 
@@ -47,9 +47,11 @@ Pel nostre primer bloc, volem fer servir el bloc «Llisca durant 1 segon fins a 
 
 ### 6. Col·loca el bloc
 
-Col·loca el bloc a l'última posició del teu programa i executa el programa per primera vegada. Pots fer-ho amb el botó groc d'executar.
+Col·loca el bloc a l'última posició del teu programa i executa el programa per primera vegada.
 
-![Primers blocs (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Primers blocs (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Pots fer-ho amb el botó groc d'executar.\
+[Obre la imatge](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Ho has aconseguit! Has inserit el teu primer bloc.
 

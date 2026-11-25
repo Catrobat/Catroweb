@@ -2,7 +2,7 @@
 title: Khối lệnh đầu tiên
 description: "Trong hướng dẫn này, bạn sẽ học cách tìm các khối lệnh khác nhau để lập trình cho một đối tượng."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Trong hướng dẫn này, bạn sẽ học cách tìm các khối lệnh khác nhau để lập trình cho một đối tượng. Ngoài ra, hướng dẫn này cũng cho bạn cái nhìn tổng quan tốt về các nhóm khối lệnh.
@@ -11,7 +11,7 @@ Trong hướng dẫn này, bạn sẽ học cách tìm các khối lệnh khác 
 
 *Bạn có thể tải hướng dẫn này ở định dạng PDF tại đây:*
 
-[Khối lệnh đầu tiên](../../../media/game-tutorials/First-Bricks.pdf)
+[Mở PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Mở đối tượng có sẵn
 
@@ -35,9 +35,9 @@ Bây giờ bạn có thể tạo thêm khối lệnh bằng cách nhấn nút d�
 
 ### 4. Các nhóm khối lệnh
 
-Đây là các nhóm khối lệnh khác nhau:
-
-![Khối lệnh đầu tiên (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Khối lệnh đầu tiên (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Đây là các nhóm khối lệnh khác nhau.\
+[Mở hình ảnh](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Thêm khối lệnh đầu tiên
 
@@ -47,9 +47,11 @@ Với khối lệnh đầu tiên, chúng ta sẽ dùng khối “Lướt trong 1
 
 ### 6. Đặt khối lệnh
 
-Đặt khối lệnh ở vị trí cuối cùng của chương trình và chạy chương trình lần đầu tiên. Bạn làm việc đó bằng nút chạy màu vàng.
+Đặt khối lệnh ở vị trí cuối cùng của chương trình và chạy chương trình lần đầu tiên.
 
-![Khối lệnh đầu tiên (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Khối lệnh đầu tiên (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Bạn làm việc đó bằng nút chạy màu vàng.\
+[Mở hình ảnh](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Xong rồi! Bạn đã thêm khối lệnh đầu tiên.
 

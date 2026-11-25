@@ -2,7 +2,7 @@
 title: Első blokkok
 description: "Ebben az oktatóanyagban megtudod, hol találod a különböző blokkokat egy szereplő programozásához."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Ebben az oktatóanyagban megtudod, hol találod a különböző blokkokat egy szereplő programozásához. Emellett átfogó képet kapsz a blokkkategóriákról is.
@@ -11,7 +11,7 @@ Ahhoz, hogy blokkokat illessz be és programozd a szereplődet, már létre kell
 
 *Az oktatóanyagot PDF-formátumban is letöltheted itt:*
 
-[Első blokkok](../../../media/game-tutorials/First-Bricks.pdf)
+[Nyisd meg a PDF-et](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Meglévő szereplő megnyitása
 
@@ -35,9 +35,9 @@ Most újabb blokkokat hozhatsz létre: koppints a jobb alsó sarokban lévő sá
 
 ### 4. Blokkkategóriák
 
-Ezek a különböző blokkkategóriák:
-
-![Első blokkok (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Első blokkok (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Ezek a különböző blokkkategóriák.\
+[Nyisd meg a képet](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Az első blokk beillesztése
 
@@ -47,9 +47,11 @@ Az első blokkjainkhoz a „Csússz 1 másodperc alatt ide: x: y:” blokkot has
 
 ### 6. A blokk elhelyezése
 
-Helyezd a blokkot a programod utolsó helyére, és futtasd le a programot először. Ezt a sárga lejátszás gombbal teheted meg.
+Helyezd a blokkot a programod utolsó helyére, és futtasd le a programot először.
 
-![Első blokkok (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Első blokkok (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Ezt a sárga lejátszás gombbal teheted meg.\
+[Nyisd meg a képet](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Sikerült! Beillesztetted az első blokkodat.
 

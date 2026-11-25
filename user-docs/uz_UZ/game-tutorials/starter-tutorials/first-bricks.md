@@ -2,7 +2,7 @@
 title: "Birinchi kod bloklari"
 description: "Ushbu darsda sen bir ob'ektni dasturlash uchun turli xil kod bloklarini qaerdan topish mumkinligini bilib olasan."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Ushbu darsda sen bir ob'ektni dasturlash uchun turli xil kod bloklarini qaerdan topish mumkinligini bilib olasan. Bundan tashqari, ushbu qo'llanma kod bloklari toifasining yaxshi ko'rinishini taqdim etadi.
@@ -11,7 +11,7 @@ Kod bloklarini qo'shish va ob'ektni dasturlash uchun sen allaqachon bir ob'ekt b
 
 *Bu yerda PDF formatida o'quvni yuklab olishingiz mumkin:*
 
-[Birinchi kod bloklari](../../../media/game-tutorials/First-Bricks.pdf)
+[PDF faylini och](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. mavjud ob'ektni och
 
@@ -35,9 +35,9 @@ Endi sen o'ng burchakdagi sariq qo'shimcha tugmani bosish orqali ko'proq kod blo
 
 ### 4. kod bloklari Kategoriyalar
 
-Bular turli xil kod bloklari toifalari:
-
-![Birinchi kod bloklari (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Birinchi kod bloklari (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Bular turli xil kod bloklari toifalari.\
+[Rasmni och](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Birinchi kod blokini qoʻshish
 
@@ -47,9 +47,11 @@ Birinchi kod bloklarimiz uchun biz “Sirpan: 1 soniya nuqtaga x: Y:” kod blok
 
 ### 6. Kod blokini joylashtiring
 
-Kod blokini dasturingizning oxirgi joyida joylashtiring va dasturiy ta'minotingizni birinchi marta ishga tushiring. Buni sariq o'ynash tugmasi bilan qilish mumkin.
+Kod blokini dasturingizning oxirgi joyida joylashtiring va dasturiy ta'minotingizni birinchi marta ishga tushiring.
 
-![Birinchi kod bloklari (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Birinchi kod bloklari (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Buni sariq o'ynash tugmasi bilan qilish mumkin.\
+[Rasmni och](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Sen birinchi kod blokingizni kiritgansiz.
 

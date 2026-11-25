@@ -2,7 +2,7 @@
 title: 第一批积木
 description: "在本教程中，你将学会在哪里找到各种积木，用来为一个角色编程。"
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 在本教程中，你将学会在哪里找到各种积木，用来为一个角色编程。此外，本教程还能让你大致了解各个积木类别。
@@ -11,7 +11,7 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 *你可以在这里下载 PDF 格式的教程：*
 
-[第一批积木](../../../media/game-tutorials/First-Bricks.pdf)
+[打开 PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. 打开已有的角色
 
@@ -35,9 +35,9 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 4. 积木类别
 
-下面是各个积木类别：
-
-![第一批积木（2）](../../../media/game-tutorials/First-Bricks-2.png)
+![第一批积木（2）](../../../media/game-tutorials/First-Bricks-2.png)\
+下面是各个积木类别：\
+[打开图片](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. 插入第一块积木
 
@@ -47,9 +47,11 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 6. 放置积木
 
-把积木放到程序的最后一个位置，然后第一次运行你的程序。你可以点击黄色的运行按钮来运行。
+把积木放到程序的最后一个位置，然后第一次运行你的程序。
 
-![第一批积木（3）](../../../media/game-tutorials/First-Bricks-3.png)
+![第一批积木（3）](../../../media/game-tutorials/First-Bricks-3.png)\
+你可以点击黄色的运行按钮来运行。\
+[打开图片](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. 你做到了！你插入了第一块积木。
 

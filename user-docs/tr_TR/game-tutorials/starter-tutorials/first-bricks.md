@@ -2,7 +2,7 @@
 title: İlk bloklar
 description: "Bu eğitimde bir nesneyi programlamak için farklı blokları nerede bulacağını öğreneceksin."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Bu eğitimde bir nesneyi programlamak için farklı blokları nerede bulacağını öğreneceksin. Ayrıca bu eğitim blok kategorilerini de güzelce gösterir.
@@ -11,7 +11,7 @@ Blok ekleyip nesneni programlamak için önce bir nesnesi olan bir proje yapmı�
 
 *Eğitimi buradan PDF olarak indirebilirsin:*
 
-[İlk bloklar](../../../media/game-tutorials/First-Bricks.pdf)
+[PDF’yi aç](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Var olan nesneyi aç
 
@@ -35,9 +35,9 @@ Bu bloklar sadece bir şey yapar: Bölüm başladığında nesnemizi en başta s
 
 ### 4. Blok kategorileri
 
-Bunlar farklı blok kategorileridir:
-
-![İlk bloklar (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![İlk bloklar (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Bunlar farklı blok kategorileridir.\
+[Resmi aç](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. İlk bloğu ekle
 
@@ -47,9 +47,11 @@ Bunlar farklı blok kategorileridir:
 
 ### 6. Bloğu yerleştir
 
-Bloğu programının en sonuna koy ve programını ilk kez çalıştır. Bunu sarı oynat düğmesiyle yaparsın.
+Bloğu programının en sonuna koy ve programını ilk kez çalıştır.
 
-![İlk bloklar (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![İlk bloklar (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Bunu sarı oynat düğmesiyle yaparsın.\
+[Resmi aç](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Başardın! İlk bloğunu ekledin.
 

@@ -2,7 +2,7 @@
 title: "Prvi blokovi koda"
 description: "U ovom nastavku, naučit ćeš gde pronaći različite blokove koda za programiranje objekta."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 U ovom nastavku, naučit ćeš gde pronaći različite blokove koda za programiranje objekta. Pored toga, ovaj tutorial pruža dobar pregled kategorija blokova koda.
@@ -11,7 +11,7 @@ Da biste uveli blokove koda i programirali svoj objekt, već bi trebalo da kreir
 
 *Ovde možeš preuzeti tutorijal u PDF-formatu:*
 
-[Prvi blokovi koda](../../../media/game-tutorials/First-Bricks.pdf)
+[Otvori PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Otvori postojećeg objekta
 
@@ -35,9 +35,9 @@ Sada možeš da kreirate više blokova koda klikom na žuti plus dugme u donjem 
 
 ### 4. blok koda Kategorije
 
-Ovo su različite kategorije blokova koda:
-
-![Prvi blokovi koda (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Prvi blokovi koda (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Ovo su različite kategorije blokova koda.\
+[Otvori sliku](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Ustaviti prvi blok koda
 
@@ -47,9 +47,11 @@ Za naše prve blokove koda, želimo koristiti blok kode „Klizi 1 sekundu do x:
 
 ### 6. Stavi blok kod
 
-Stavi blok koda na poslednju poziciju programa i pokrenite svoj program prvi put. Možeš to uraditi sa žutom dugmom za igranje.
+Stavi blok koda na poslednju poziciju programa i pokrenite svoj program prvi put.
 
-![Prvi blokovi koda (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Prvi blokovi koda (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Možeš to uraditi sa žutom dugmom za igranje.\
+[Otvori sliku](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Ušao si svoj prvi blok koda.
 

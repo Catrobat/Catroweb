@@ -2,7 +2,7 @@
 title: Prvi bloki
 description: "V tej vadnici se boš naučil, kje najdeš različne bloke, s katerimi programiraš predmet."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 V tej vadnici se boš naučil, kje najdeš različne bloke, s katerimi programiraš predmet. Poleg tega ti vadnica dobro pokaže kategorije blokov.
@@ -11,7 +11,7 @@ Da vstaviš bloke in programiraš svoj predmet, moraš že imeti ustvarjen proje
 
 *Tukaj lahko preneseš vadnico v obliki PDF:*
 
-[Prvi bloki](../../../media/game-tutorials/First-Bricks.pdf)
+[Odpri PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Odpri obstoječi predmet
 
@@ -35,9 +35,9 @@ Zdaj lahko ustvariš nove bloke, tako da klikneš na rumeni gumb plus v spodnjem
 
 ### 4. Kategorije blokov
 
-To so različne kategorije blokov:
-
-![Prvi bloki (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Prvi bloki (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+To so različne kategorije blokov.\
+[Odpri sliko](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Vstavi prvi blok
 
@@ -47,9 +47,11 @@ Za prve bloke bomo uporabili blok „Drsi 1 sekundo do x: y:“. Najdeš ga v ka
 
 ### 6. Postavi blok
 
-Postavi blok na zadnje mesto svojega programa in prvič zaženi program. To naredi z rumenim gumbom za predvajanje.
+Postavi blok na zadnje mesto svojega programa in prvič zaženi program.
 
-![Prvi bloki (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Prvi bloki (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+To naredi z rumenim gumbom za predvajanje.\
+[Odpri sliko](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Uspelo ti je! Vstavil si svoj prvi blok.
 

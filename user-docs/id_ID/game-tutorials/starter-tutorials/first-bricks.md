@@ -2,7 +2,7 @@
 title: Blok Pertama
 description: "Dalam tutorial ini, kamu akan belajar di mana menemukan berbagai blok untuk memprogram sebuah objek."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Dalam tutorial ini, kamu akan belajar di mana menemukan berbagai blok untuk memprogram sebuah objek. Tutorial ini juga memberi gambaran yang baik tentang kategori blok.
@@ -11,7 +11,7 @@ Untuk memasukkan blok dan memprogram objekmu, kamu sebaiknya sudah membuat proye
 
 *Di sini kamu bisa mengunduh tutorial dalam format PDF:*
 
-[Blok Pertama](../../../media/game-tutorials/First-Bricks.pdf)
+[Buka PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Buka objek yang sudah ada
 
@@ -35,9 +35,9 @@ Sekarang kamu bisa membuat blok lagi dengan mengetuk tombol plus kuning di pojok
 
 ### 4. Kategori blok
 
-Ini adalah kategori blok yang berbeda:
-
-![Blok Pertama (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Blok Pertama (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Ini adalah kategori blok yang berbeda.\
+[Buka gambar](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Masukkan blok pertama
 
@@ -47,9 +47,11 @@ Untuk blok pertama kita, kita ingin memakai blok “Meluncur 1 detik ke x: y:”
 
 ### 6. Letakkan blok
 
-Letakkan blok di posisi terakhir programmu dan jalankan programmu untuk pertama kali. Kamu bisa melakukannya dengan tombol play kuning.
+Letakkan blok di posisi terakhir programmu dan jalankan programmu untuk pertama kali.
 
-![Blok Pertama (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Blok Pertama (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Kamu bisa melakukannya dengan tombol play kuning.\
+[Buka gambar](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Berhasil! Kamu sudah memasukkan blok pertamamu.
 

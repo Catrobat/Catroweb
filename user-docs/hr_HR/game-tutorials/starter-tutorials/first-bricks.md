@@ -2,7 +2,7 @@
 title: Prvi blokovi
 description: "U ovom vodiču naučit ćeš gdje pronaći različite blokove za programiranje objekta."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 U ovom vodiču naučit ćeš gdje pronaći različite blokove za programiranje objekta. Osim toga, ovaj vodič daje dobar pregled kategorija blokova.
@@ -11,7 +11,7 @@ Da bi umetnuo blokove i programirao svoj objekt, trebao bi već imati napravljen
 
 *Ovdje možeš preuzeti vodič u PDF formatu:*
 
-[Prvi blokovi](../../../media/game-tutorials/First-Bricks.pdf)
+[Otvori PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Otvori postojeći objekt
 
@@ -35,9 +35,9 @@ Sada možeš stvoriti više blokova klikom na žuti gumb s plusom u donjem desno
 
 ### 4. Kategorije blokova
 
-Ovo su različite kategorije blokova:
-
-![Prvi blokovi (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Prvi blokovi (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Ovo su različite kategorije blokova.\
+[Otvori sliku](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Umetni prvi blok
 
@@ -47,9 +47,11 @@ Za naše prve blokove želimo koristiti blok „Kliži 1 sekundu do x: y:”. Na
 
 ### 6. Postavi blok
 
-Postavi blok na zadnje mjesto svog programa i prvi put pokreni program. To možeš učiniti žutim gumbom za pokretanje (play).
+Postavi blok na zadnje mjesto svog programa i prvi put pokreni program.
 
-![Prvi blokovi (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Prvi blokovi (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+To možeš učiniti žutim gumbom za pokretanje (play).\
+[Otvori sliku](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Gotovo je! Umetnuo si svoj prvi blok.
 

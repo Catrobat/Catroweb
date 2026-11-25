@@ -55,6 +55,14 @@ Feature: User docs pages, synced from user-docs/
     Then the element ".docs-embed--project" should contain "Glide sample"
     And I should not see a ".docs-project-preview__play" element
 
+  Scenario: A screenshot puts the instruction and the full-size image link under it
+    Given I use a 390 x 844 viewport
+    When I go to "/app/docs/getting-started/first-project"
+    And I wait for the page to be loaded
+    Then I should see a ".docs-content p > img + br" element
+    And the element ".docs-content p:has(img)" should contain "Tap the cat to jump."
+    And the element ".docs-content p:has(img) > a[href^='/docs-media/tutorials/jump.png']" should contain "Open image"
+
   Scenario: A video loads from YouTube only after a click
     When I go to "/app/docs/getting-started/first-project"
     And I wait for the page to be loaded

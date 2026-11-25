@@ -2,7 +2,7 @@
 title: 最初のブロック
 description: "このチュートリアルでは、オブジェクトをプログラムするためのいろいろなブロックが、どこにあるかを学びます。"
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 このチュートリアルでは、オブジェクトをプログラムするためのいろいろなブロックが、どこにあるかを学びます。また、ブロックのカテゴリーの、よい全体像もわかります。
@@ -11,7 +11,7 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 *このチュートリアルは、PDF 形式でダウンロードできます:*
 
-[最初のブロック](../../../media/game-tutorials/First-Bricks.pdf)
+[PDFを開く](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. 今あるオブジェクトを開く
 
@@ -35,9 +35,9 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 4. ブロックのカテゴリー
 
-ブロックのカテゴリーは、次のとおりです:
-
-![最初のブロック (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![最初のブロック (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+ブロックのカテゴリーは、次のとおりです.\
+[画像を開く](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. 最初のブロックを入れる
 
@@ -47,9 +47,11 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 6. ブロックを置く
 
-ブロックを、プログラムの一番最後の位置に置いて、初めてプログラムを動かしてみましょう。黄色い再生ボタンで動かせます。
+ブロックを、プログラムの一番最後の位置に置いて、初めてプログラムを動かしてみましょう。
 
-![最初のブロック (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![最初のブロック (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+黄色い再生ボタンで動かせます。\
+[画像を開く](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. できました！ 最初のブロックを入れられました。
 

@@ -2,7 +2,7 @@
 title: 'أول المكعبات'
 description: 'في هذا الدرس ستتعلم أين تجد المكعبات المختلفة لبرمجة كائن.'
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 في هذا الدرس ستتعلم أين تجد المكعبات المختلفة لبرمجة كائن. كما يعطيك الدرس نظرة عامة جيدة على فئات المكعبات.
@@ -11,7 +11,7 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 *يمكنك تنزيل الدرس بصيغة PDF هنا:*
 
-[أول المكعبات](../../../media/game-tutorials/First-Bricks.pdf)
+[افتح ملف PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. افتح كائنًا موجودًا
 
@@ -35,9 +35,9 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 4. فئات المكعبات
 
-هذه هي فئات المكعبات المختلفة:
-
-![أول المكعبات (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![أول المكعبات (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+هذه هي فئات المكعبات المختلفة.\
+[افتح الصورة](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. أضف أول مكعب
 
@@ -47,9 +47,11 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 6. ضع المكعب
 
-ضع المكعب في آخر موضع من برنامجك، ثم شغّل برنامجك للمرة الأولى. يمكنك ذلك بزر التشغيل الأصفر.
+ضع المكعب في آخر موضع من برنامجك، ثم شغّل برنامجك للمرة الأولى.
 
-![أول المكعبات (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![أول المكعبات (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+يمكنك ذلك بزر التشغيل الأصفر.\
+[افتح الصورة](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. أحسنت! أضفت أول مكعب لك.
 

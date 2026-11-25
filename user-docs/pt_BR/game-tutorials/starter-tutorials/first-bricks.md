@@ -2,7 +2,7 @@
 title: Primeiros blocos
 description: "Neste tutorial, você aprende onde encontrar os vários blocos para programar um objeto."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Neste tutorial, você aprende onde encontrar os vários blocos para programar um objeto. Ele também mostra bem as categorias de blocos.
@@ -11,7 +11,7 @@ Para colocar blocos e programar o seu objeto, você já precisa ter criado um pr
 
 *Aqui você pode baixar o tutorial em PDF:*
 
-[Primeiros blocos](../../../media/game-tutorials/First-Bricks.pdf)
+[Abrir PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Abrir um objeto que já existe
 
@@ -35,9 +35,9 @@ Agora você pode criar mais blocos tocando no botão amarelo de mais, no canto d
 
 ### 4. Categorias de blocos
 
-Estas são as categorias de blocos:
-
-![Primeiros blocos (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Primeiros blocos (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Estas são as categorias de blocos.\
+[Abrir imagem](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Colocar o primeiro bloco
 
@@ -47,9 +47,11 @@ Para o nosso primeiro bloco, vamos usar o bloco “Deslizar 1 segundo para x: y:
 
 ### 6. Colocar o bloco no lugar
 
-Coloque o bloco no fim do seu programa e execute o programa pela primeira vez. Para isso, use o botão amarelo de executar.
+Coloque o bloco no fim do seu programa e execute o programa pela primeira vez.
 
-![Primeiros blocos (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Primeiros blocos (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Para isso, use o botão amarelo de executar.\
+[Abrir imagem](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Você conseguiu! Você colocou o seu primeiro bloco.
 

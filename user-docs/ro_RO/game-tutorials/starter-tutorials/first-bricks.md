@@ -2,7 +2,7 @@
 title: Primele blocuri
 description: "În acest tutorial vei învăța unde să găsești diferite blocuri ca să programezi un obiect."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 În acest tutorial vei învăța unde să găsești diferite blocuri ca să programezi un obiect. În plus, tutorialul îți oferă o imagine de ansamblu bună asupra categoriilor de blocuri.
@@ -11,7 +11,7 @@ Ca să introduci blocuri și să îți programezi obiectul, trebuie deja să ai 
 
 *Aici poți descărca tutorialul în format PDF:*
 
-[Primele blocuri](../../../media/game-tutorials/First-Bricks.pdf)
+[Deschide PDF-ul](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Deschide un obiect existent
 
@@ -35,9 +35,9 @@ Acum poți crea mai multe blocuri apăsând pe butonul galben cu plus din colțu
 
 ### 4. Categoriile de blocuri
 
-Acestea sunt diferitele categorii de blocuri:
-
-![Primele blocuri (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Primele blocuri (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Acestea sunt diferitele categorii de blocuri.\
+[Deschide imaginea](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Introdu primul bloc
 
@@ -47,9 +47,11 @@ Pentru primele blocuri, vrem să folosim blocul „Alunecă 1 secundă la x: y:�
 
 ### 6. Plasează blocul
 
-Plasează blocul la ultima poziție din program și rulează programul pentru prima dată. Poți face asta cu butonul galben de play.
+Plasează blocul la ultima poziție din program și rulează programul pentru prima dată.
 
-![Primele blocuri (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Primele blocuri (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Poți face asta cu butonul galben de play.\
+[Deschide imaginea](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Ai reușit! Ai introdus primul tău bloc.
 

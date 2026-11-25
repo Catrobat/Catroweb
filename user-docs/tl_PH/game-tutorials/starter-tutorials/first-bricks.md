@@ -2,7 +2,7 @@
 title: "Unang mga block ng code"
 description: "Sa tutorial na ito, matututunan mo kung saan makahanap ng iba't ibang mga bloke ng code upang mag-program ng isang bagay."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Sa tutorial na ito, matututunan mo kung saan makahanap ng iba't ibang mga bloke ng code upang mag-program ng isang bagay. Bilang karagdagan, ang tutorial na ito ay nagbibigay ng isang mahusay na pangkalahatang-ideya sa mga kategorya ng block code.
@@ -11,7 +11,7 @@ Upang isulud ang mga bloke ng code at i-program ang iyong bagay, dapat mong lumi
 
 *Dito maaari mong i-download ang tutorial sa PDF -format:*
 
-[Unang mga block ng code](../../../media/game-tutorials/First-Bricks.pdf)
+[Buksan ang PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Buksan ang May-ari na Objekto
 
@@ -35,9 +35,9 @@ Ngayon maaari mong lumikha ng higit pang mga bloke code sa pamamagitan ng pag-cl
 
 ### 4. block ng code Mga kategorya
 
-Ito ang iba't ibang mga kategorya ng block code:
-
-![Unang mga bloke ng code (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Unang mga bloke ng code (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Ito ang iba't ibang mga kategorya ng block code.\
+[Buksan ang larawan](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. I-insert ang unang block ng code
 
@@ -47,9 +47,11 @@ Para sa aming unang mga bloke ng code, nais naming gamitin ang block ng code “
 
 ### 6. I-install ang block ng code
 
-I-install ang block ng code sa huling posisyon ng iyong programa at magpatakbo ng iyong programa para sa unang pagkakataon. Maaari mong gawin iyon sa bulaklak na pindutan ng paglalaro.
+I-install ang block ng code sa huling posisyon ng iyong programa at magpatakbo ng iyong programa para sa unang pagkakataon.
 
-![Unang mga bloke ng code (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Unang mga bloke ng code (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Maaari mong gawin iyon sa bulaklak na pindutan ng paglalaro.\
+[Buksan ang larawan](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Nagbigay ka ng unang block code.
 

@@ -2,7 +2,7 @@
 title: I primi blocchi
 description: "In questo tutorial impari dove trovare i vari blocchi per programmare un oggetto."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 In questo tutorial impari dove trovare i vari blocchi per programmare un oggetto. Inoltre, questo tutorial ti dà una buona panoramica delle categorie di blocchi.
@@ -11,7 +11,7 @@ Per inserire i blocchi e programmare il tuo oggetto, devi aver già creato un pr
 
 *Qui puoi scaricare il tutorial in formato PDF:*
 
-[I primi blocchi](../../../media/game-tutorials/First-Bricks.pdf)
+[Apri il PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Apri un oggetto che hai già
 
@@ -35,9 +35,9 @@ Ora puoi aggiungere altri blocchi. Tocca il pulsante giallo con il più in basso
 
 ### 4. Le categorie di blocchi
 
-Queste sono le diverse categorie di blocchi:
-
-![I primi blocchi (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![I primi blocchi (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Queste sono le diverse categorie di blocchi.\
+[Apri l’immagine](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Inserisci il primo blocco
 
@@ -47,9 +47,11 @@ Come primo blocco usiamo “Scivola in 1 secondo a x: y:”. Lo trovi nella cate
 
 ### 6. Metti il blocco al suo posto
 
-Metti il blocco in fondo al tuo programma e avvia il programma per la prima volta. Per farlo, tocca il pulsante giallo play.
+Metti il blocco in fondo al tuo programma e avvia il programma per la prima volta.
 
-![I primi blocchi (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![I primi blocchi (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Per farlo, tocca il pulsante giallo play.\
+[Apri l’immagine](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Ce l'hai fatta! Hai inserito il tuo primo blocco.
 
