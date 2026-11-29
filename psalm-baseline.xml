@@ -190,7 +190,6 @@
   <file src="src/Moderation/AppealProcessor.php">
     <PossiblyNullArgument>
       <code><![CDATA[$appeal->getAppellant()]]></code>
-      <code><![CDATA[$appeal->getAppellant()]]></code>
       <code><![CDATA[$appellant->getId()]]></code>
       <code><![CDATA[$appellant->getId()]]></code>
       <code><![CDATA[$report->getReporter()]]></code>

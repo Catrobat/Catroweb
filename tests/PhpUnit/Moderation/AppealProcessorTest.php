@@ -298,4 +298,32 @@ final class AppealProcessorTest extends TestCase
     $this->assertSame(ReportState::Rejected->value, $new_report->getState());
     $this->assertSame(ReportState::Accepted->value, $accepted_report->getState());
   }
+
+  #[Group('unit')]
+  public function testResolveAppealWithNullAppellantDoesNotThrowTypeError(): void
+  {
+    $appeal = new ContentAppeal();
+    $appeal->setContentType('project');
+    $appeal->setContentId('project-id');
+    // Appellant is left null (e.g. user was deleted)
+
+    $persisted = [];
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('persist')->willReturnCallback(function (object $entity) use (&$persisted): void {
+      $persisted[] = $entity;
+    });
+
+    $processor = $this->buildProcessor(
+      entity_manager: $em,
+    );
+
+    $admin = $this->createUserStub('admin-id');
+    $processor->approveAppeal($appeal, $admin);
+    $processor->rejectAppeal($appeal, $admin);
+
+    self::assertNotEmpty($persisted);
+    foreach ($persisted as $entity) {
+      self::assertNotInstanceOf(\App\DB\Entity\User\Notifications\ModerationNotification::class, $entity);
+    }
+  }
 }
