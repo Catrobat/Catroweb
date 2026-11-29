@@ -76,25 +76,76 @@ class MaintenanceController extends CRUDController
     ]);
   }
 
+  /**
+   * @param string[]|null $extension
+   */
   private function get_dir_size(string $directory, ?array $extension = null): int
   {
     if (!is_dir($directory)) {
       return 0;
     }
 
-    // Sum exact file sizes (not block sizes) using find + ls + awk (portable across GNU/BusyBox)
-    // Exclude hidden files (matches legacy scandir behavior that skipped dotfiles)
-    $findCmd = sprintf('find %s -type f -not -name %s', escapeshellarg($directory), escapeshellarg('.*'));
-    if (null !== $extension) {
-      $patterns = array_map(static fn (string $ext): string => '-name '.escapeshellarg("*.{$ext}"), $extension);
-      $findCmd .= ' \( '.implode(' -o ', $patterns).' \)';
+    $normalized_extensions = null !== $extension
+      ? array_map(static fn (string $ext): string => strtolower(ltrim($ext, '.')), $extension)
+      : null;
+
+    if (\function_exists('shell_exec') && !str_starts_with(strtoupper(PHP_OS), 'WIN')) {
+      // Sum exact file sizes (not block sizes) using find + ls + awk (portable across GNU/BusyBox)
+      // Exclude hidden files (matches legacy scandir behavior that skipped dotfiles)
+      $findCmd = sprintf('find %s -type f -not -name %s', escapeshellarg($directory), escapeshellarg('.*'));
+      if (null !== $normalized_extensions) {
+        $patterns = array_map(static fn (string $ext): string => '-name '.escapeshellarg("*.{$ext}"), $normalized_extensions);
+        $findCmd .= ' \( '.implode(' -o ', $patterns).' \)';
+      }
+
+      $result = @shell_exec($findCmd." -exec ls -ln {} + 2>/dev/null | awk '{s+=\$5} END {print s+0}'");
+      if (\is_string($result) && '' !== trim($result)) {
+        return (int) trim($result);
+      }
     }
 
-    $result = @shell_exec($findCmd." -exec ls -ln {} + 2>/dev/null | awk '{s+=\$5} END {print s+0}'");
+    // Pure PHP fallback for Windows, restricted environments (disabled shell_exec), or shell failure
+    try {
+      $size = 0;
+      /** @var \RecursiveIteratorIterator<\RecursiveDirectoryIterator> $iterator */
+      $iterator = new \RecursiveIteratorIterator(
+        new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
+        \RecursiveIteratorIterator::LEAVES_ONLY
+      );
 
-    return \is_string($result) ? (int) trim($result) : 0;
+      /** @var \SplFileInfo $file */
+      foreach ($iterator as $file) {
+        if (!$file->isFile()) {
+          continue;
+        }
+
+        $filename = $file->getFilename();
+        if (str_starts_with($filename, '.')) {
+          continue;
+        }
+
+        if (null !== $normalized_extensions && [] !== $normalized_extensions) {
+          $file_ext = strtolower($file->getExtension());
+          if (!in_array($file_ext, $normalized_extensions, true)) {
+            continue;
+          }
+        }
+
+        $file_size = $file->getSize();
+        if (false !== $file_size) {
+          $size += $file_size;
+        }
+      }
+
+      return $size;
+    } catch (\Throwable) {
+      return 0;
+    }
   }
 
+  /**
+   * @param string[]|null $extension
+   */
   private function setSizeOfObject(RemovableMemory $object, string $path, ?array $extension = null): void
   {
     if (is_dir($path)) {
