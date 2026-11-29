@@ -34,7 +34,8 @@ class UserAvatarService
   ) {
     /** @var string $resources_dir */
     $resources_dir = $parameter_bag->get('catrobat.resources.dir');
-    $this->storage_dir = rtrim($resources_dir, '/').'/images/users/';
+    $normalized_resources = rtrim(str_replace('\\', '/', (string) $resources_dir), '/');
+    $this->storage_dir = $normalized_resources.'/images/users/';
     $this->public_path = 'resources/images/users/';
   }
 
@@ -100,9 +101,6 @@ class UserAvatarService
     }
 
     $previous_key = $user->getAvatarKey();
-    if (null !== $previous_key && '' !== $previous_key) {
-      $this->generator->remove($this->storage_dir, $previous_key);
-    }
 
     $temp_source = tempnam(sys_get_temp_dir(), 'catroweb-avatar-');
     if (false === $temp_source) {
@@ -117,6 +115,10 @@ class UserAvatarService
       $key = (string) $user->getId().'-'.dechex(random_int(0, 0xFFFFFFFF));
       $this->generator->generate($temp_source, $this->storage_dir, $key);
       $user->setAvatarKey($key);
+
+      if (null !== $previous_key && '' !== $previous_key && $previous_key !== $key) {
+        $this->generator->remove($this->storage_dir, $previous_key);
+      }
 
       return $key;
     } finally {
