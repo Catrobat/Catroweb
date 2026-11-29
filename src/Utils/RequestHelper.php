@@ -34,11 +34,11 @@ class RequestHelper
     }
 
     $user_agent = $request->headers->get('User-Agent');
-    if (null === $user_agent) {
+    if (null === $user_agent || '' === $user_agent) {
       return false;
     }
 
-    return false !== stripos($user_agent, ' buildtype/debug');
+    return 1 === preg_match('#(?:\b|[;/(\s])buildtype/debug(?:\b|[;/)\s]|$)#i', $user_agent);
   }
 
   /**
@@ -52,16 +52,12 @@ class RequestHelper
     }
 
     $user_agent = $request->headers->get('User-Agent');
-    if (null === $user_agent) {
+    if (null === $user_agent || '' === $user_agent) {
       return '';
     }
 
-    $user_agent_attributes = explode(' ', strtolower($user_agent));
-
-    foreach ($user_agent_attributes as $attribute) {
-      if (str_contains($attribute, 'theme/')) {
-        return str_replace('theme/', '', $attribute);
-      }
+    if (preg_match('#\btheme/([a-zA-Z0-9_\-]+)#i', $user_agent, $matches)) {
+      return strtolower($matches[1]);
     }
 
     return '';
