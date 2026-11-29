@@ -331,4 +331,15 @@ final class TrustScoreCalculatorTest extends TestCase
     // base ~1.0, verified = 0.5, probation = 0.0
     $this->assertEqualsWithDelta(1.5, $score, 0.05);
   }
+
+  #[Group('unit')]
+  public function testFutureCreatedAtYieldsZeroBaseScore(): void
+  {
+    $future_date = (new \DateTime())->modify('+10 days');
+    $user = $this->createUserStub(created_at: $future_date);
+    $calculator = $this->buildCalculator();
+
+    $score = $calculator->calculate($user);
+    $this->assertEqualsWithDelta(0.0, $score, 0.001);
+  }
 }
