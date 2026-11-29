@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PhpUnit\Api\Services\Notifications;
+
+use App\Api\Services\Notifications\NotificationsResponseManager;
+use App\DB\Entity\Project\Project;
+use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\User\Notifications\ModerationNotification;
+use App\DB\Entity\User\Notifications\StudioCommentNotification;
+use App\DB\Entity\User\Notifications\StudioDeletionWarningNotification;
+use App\DB\Entity\User\Notifications\StudioJoinRequestNotification;
+use App\DB\Entity\User\Notifications\StudioProjectNotification;
+use App\DB\Entity\User\User;
+use App\DB\EntityRepository\User\Notification\NotificationRepository;
+use App\Docs\DocsLibrary;
+use App\Moderation\ContentVisibilityManager;
+use App\User\UserAvatarService;
+use OpenAPI\Server\Model\NotificationResponse;
+use OpenAPI\Server\Service\SerializerInterface;
+use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/**
+ * @internal
+ */
+#[CoversClass(NotificationsResponseManager::class)]
+class StudioNotificationResponseTest extends TestCase
+{
+  private function createManager(
+    ?ContentVisibilityManager $visibility = null,
+  ): NotificationsResponseManager {
+    $translator = $this->createStub(TranslatorInterface::class);
+    $translator->method('trans')->willReturnCallback(fn (string $id, array $params = []): string => $id);
+
+    return new NotificationsResponseManager(
+      $translator,
+      $this->createStub(SerializerInterface::class),
+      $this->createStub(CacheItemPoolInterface::class),
+      $this->createStub(NotificationRepository::class),
+      $visibility ?? $this->createStub(ContentVisibilityManager::class),
+      $this->createStub(UserAvatarService::class),
+      $this->createStub(UrlGeneratorInterface::class),
+      $this->createStub(DocsLibrary::class),
+    );
+  }
+
+  public function testStudioJoinRequestPopulatesStudioAndStudioName(): void
+  {
+    $manager = $this->createManager();
+
+    $user = new User();
+    $user->setId('user-1');
+    $admin = new User();
+    $admin->setId('admin-1');
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getId')->willReturn('studio-123');
+    $studio->method('getName')->willReturn('Studio Alpha');
+
+    $notification = new StudioJoinRequestNotification($user, $studio, $admin, 'accepted');
+
+    $response = $manager->createNotificationListResponse([$notification], false, $user);
+    /** @var NotificationResponse[] $data */
+    $data = $response->getData();
+
+    Assert::assertCount(1, $data);
+    Assert::assertSame('studio-123', $data[0]->getStudio());
+    Assert::assertSame('Studio Alpha', $data[0]->getStudioName());
+  }
+
+  public function testStudioCommentPopulatesStudioAndStudioName(): void
+  {
+    $manager = $this->createManager();
+
+    $user = new User();
+    $user->setId('user-1');
+    $comment_user = new User();
+    $comment_user->setId('comment-user-1');
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getId')->willReturn('studio-456');
+    $studio->method('getName')->willReturn('Studio Beta');
+
+    $notification = new StudioCommentNotification($user, $studio, $comment_user);
+
+    $response = $manager->createNotificationListResponse([$notification], false, $user);
+    /** @var NotificationResponse[] $data */
+    $data = $response->getData();
+
+    Assert::assertCount(1, $data);
+    Assert::assertSame('studio-456', $data[0]->getStudio());
+    Assert::assertSame('Studio Beta', $data[0]->getStudioName());
+  }
+
+  public function testStudioProjectPopulatesStudioAndStudioName(): void
+  {
+    $manager = $this->createManager();
+
+    $user = new User();
+    $user->setId('user-1');
+    $project_user = new User();
+    $project_user->setId('project-user-1');
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getId')->willReturn('studio-789');
+    $studio->method('getName')->willReturn('Studio Gamma');
+    $project = new Project();
+    $project->setId('proj-1');
+    $project->setName('Project 1');
+
+    $notification = new StudioProjectNotification($user, $studio, $project_user, $project);
+
+    $response = $manager->createNotificationListResponse([$notification], false, $user);
+    /** @var NotificationResponse[] $data */
+    $data = $response->getData();
+
+    Assert::assertCount(1, $data);
+    Assert::assertSame('studio-789', $data[0]->getStudio());
+    Assert::assertSame('Studio Gamma', $data[0]->getStudioName());
+  }
+
+  public function testStudioDeletionWarningPopulatesStudioAndStudioName(): void
+  {
+    $manager = $this->createManager();
+
+    $user = new User();
+    $user->setId('user-1');
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getId')->willReturn('studio-del');
+    $studio->method('getName')->willReturn('Studio Expiring');
+
+    $notification = new StudioDeletionWarningNotification($user, $studio);
+
+    $response = $manager->createNotificationListResponse([$notification], false, $user);
+    /** @var NotificationResponse[] $data */
+    $data = $response->getData();
+
+    Assert::assertCount(1, $data);
+    Assert::assertSame('studio-del', $data[0]->getStudio());
+    Assert::assertSame('Studio Expiring', $data[0]->getStudioName());
+  }
+
+  public function testStudioModerationNotificationPopulatesStudioAndStudioName(): void
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('getContentName')->willReturn('Moderated Studio');
+
+    $manager = $this->createManager($visibility);
+
+    $user = new User();
+    $user->setId('user-1');
+    $notification = new ModerationNotification($user, 'studio', 'studio-mod-1', 'admin_hidden', 'Hidden');
+
+    $response = $manager->createNotificationListResponse([$notification], false, $user);
+    /** @var NotificationResponse[] $data */
+    $data = $response->getData();
+
+    Assert::assertCount(1, $data);
+    Assert::assertSame('studio-mod-1', $data[0]->getStudio());
+    Assert::assertSame('Moderated Studio', $data[0]->getStudioName());
+  }
+}
