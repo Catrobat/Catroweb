@@ -77,7 +77,12 @@ class TrustScoreCalculator
       return 0.0;
     }
 
-    $age_days = new \DateTime()->diff($created_at)->days;
+    $now = new \DateTime();
+    if ($now < $created_at) {
+      return 0.0;
+    }
+
+    $age_days = (int) $now->diff($created_at)->days;
 
     return min($age_days / 365.0, self::MAX_BASE_SCORE);
   }
@@ -86,6 +91,7 @@ class TrustScoreCalculator
   {
     $user_id = $user->getId();
 
+    /** @var array{project_count: int|string, comment_count: int|string, follower_count: int|string} $counts */
     $counts = $this->entity_manager->createQueryBuilder()
       ->select(
         '(SELECT COUNT(p.id) FROM '.Project::class.' p WHERE p.user = :uid) AS project_count',
