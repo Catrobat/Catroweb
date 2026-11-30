@@ -1147,7 +1147,7 @@ __metadata:
     postcss: "npm:^8.5.33"
     prettier: "npm:^3.10.1"
     purgecss: "npm:^9.1.0"
-    sweetalert2: "npm:^11.26.25"
+    sweetalert2: "npm:^11.26.26"
     textfilljs: "npm:^1.0.3-a"
     vis-network: "npm:^10.1.5"
     vite: "npm:^8"
@@ -2824,10 +2824,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sweetalert2@npm:^11.26.25":
-  version: 11.26.25
-  resolution: "sweetalert2@npm:11.26.25"
-  checksum: 10c0/3ee9d9184bf3467f13132e084cf5544b3d1e9eaa800978754ccb0687362f3e6e3f195ce031dc2de381589edb29c0086fcaec438ac43fdb57210b2a08c0cdc417
+"sweetalert2@npm:^11.26.26":
+  version: 11.26.26
+  resolution: "sweetalert2@npm:11.26.26"
+  checksum: 10c0/6fc53450e2266994949b11087c74a9bed708a151869e4cb45ad911c8cf6b1533325f6b105d68df10abddf1e673cc31e4a0f7d1adee83336d787045d1139cb7a8
   languageName: node
   linkType: hard
 
