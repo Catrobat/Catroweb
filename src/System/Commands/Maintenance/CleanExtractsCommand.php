@@ -76,7 +76,13 @@ class CleanExtractsCommand extends Command
     $batch_count = 0;
 
     foreach ($finder as $dir) {
-      if ($dir->getMTime() >= $cutoff_timestamp || isset($project_ids[$dir->getFilename()])) {
+      try {
+        $mtime = $dir->getMTime();
+      } catch (\Throwable) {
+        continue;
+      }
+
+      if ($mtime >= $cutoff_timestamp || isset($project_ids[$dir->getFilename()])) {
         continue;
       }
 
@@ -111,13 +117,25 @@ class CleanExtractsCommand extends Command
 
   private function getDirectorySize(string $path): int
   {
+    if (!is_dir($path)) {
+      return 0;
+    }
+
     $size = 0;
 
-    $finder = new Finder();
-    $finder->in($path)->files();
+    try {
+      $finder = new Finder();
+      $finder->in($path)->files()->ignoreUnreadableDirs();
 
-    foreach ($finder as $file) {
-      $size += $file->getSize();
+      foreach ($finder as $file) {
+        try {
+          $size += $file->getSize();
+        } catch (\Throwable) {
+          // Ignore unreadable, broken symlinks, or deleted files during calculation
+        }
+      }
+    } catch (\Throwable) {
+      return 0;
     }
 
     return $size;
@@ -125,15 +143,19 @@ class CleanExtractsCommand extends Command
 
   private static function formatBytes(int $bytes): string
   {
+    if ($bytes <= 0) {
+      return '0 B';
+    }
+
     if ($bytes < 1024) {
       return $bytes.' B';
     }
 
-    $units = ['KB', 'MB', 'GB'];
+    $units = ['KB', 'MB', 'GB', 'TB'];
     $value = (float) $bytes;
     $unit_index = -1;
 
-    while ($value >= 1024 && $unit_index < 2) {
+    while ($value >= 1024 && $unit_index < count($units) - 1) {
       $value /= 1024;
       ++$unit_index;
     }

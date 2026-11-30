@@ -141,4 +141,24 @@ class CleanExtractsTest extends KernelTestCase
     $this->assertDirectoryExists($live_dir);
     $this->assertDirectoryDoesNotExist($orphan_dir);
   }
+
+  public function testFormatBytesAndDirectorySizeResilience(): void
+  {
+    $reflection = new \ReflectionClass(CleanExtractsCommand::class);
+
+    $formatMethod = $reflection->getMethod('formatBytes');
+    $this->assertSame('0 B', $formatMethod->invoke(null, 0));
+    $this->assertSame('0 B', $formatMethod->invoke(null, -50));
+    $this->assertSame('512 B', $formatMethod->invoke(null, 512));
+    $this->assertSame('1.5 KB', $formatMethod->invoke(null, 1536));
+    $this->assertSame('1 MB', $formatMethod->invoke(null, 1024 * 1024));
+    $this->assertSame('2 GB', $formatMethod->invoke(null, 2 * 1024 * 1024 * 1024));
+    $this->assertSame('1 TB', $formatMethod->invoke(null, 1024 * 1024 * 1024 * 1024));
+
+    $connection = $this->createStub(Connection::class);
+    $command = new CleanExtractsCommand($this->extract_dir, $connection);
+
+    $sizeMethod = $reflection->getMethod('getDirectorySize');
+    $this->assertSame(0, $sizeMethod->invoke($command, $this->extract_dir.'does_not_exist_at_all'));
+  }
 }
