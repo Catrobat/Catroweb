@@ -2,7 +2,7 @@
 title: Premières briques
 description: "Dans ce tutoriel, tu apprends où trouver les différentes briques pour programmer un objet."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Dans ce tutoriel, tu apprends où trouver les différentes briques pour programmer un objet. Tu vois aussi un bon aperçu des catégories de briques.
@@ -11,7 +11,7 @@ Pour ajouter des briques et programmer ton objet, tu dois déjà avoir créé un
 
 *Ici, tu peux télécharger le tutoriel en PDF :*
 
-[Premières briques](../../../media/game-tutorials/First-Bricks.pdf)
+[Ouvrir le PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Ouvrir un objet
 
@@ -35,9 +35,9 @@ Maintenant, tu peux ajouter d’autres briques. Touche le bouton plus jaune en b
 
 ### 4. Catégories de briques
 
-Voici les différentes catégories de briques :
-
-![Premières briques (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Premières briques (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Voici les différentes catégories de briques .\
+[Ouvrir l’image](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Ajouter ta première brique
 
@@ -47,9 +47,11 @@ Pour nos premières briques, nous utilisons la brique « Glisser en 1 seconde ju
 
 ### 6. Placer la brique
 
-Place la brique tout à la fin de ton programme et lance ton programme pour la première fois. Pour cela, touche le bouton Jouer jaune.
+Place la brique tout à la fin de ton programme et lance ton programme pour la première fois.
 
-![Premières briques (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Premières briques (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Pour cela, touche le bouton Jouer jaune.\
+[Ouvrir l’image](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Bravo ! Tu as ajouté ta première brique.
 

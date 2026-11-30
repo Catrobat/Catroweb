@@ -2,7 +2,7 @@
 title: Pirmieji blokai
 description: "Šioje pamokoje sužinosi, kur rasti įvairius blokus objektui programuoti."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Šioje pamokoje sužinosi, kur rasti įvairius blokus objektui programuoti. Be to, ši pamoka suteikia gerą apžvalgą apie blokų kategorijas.
@@ -11,7 +11,7 @@ Norėdamas įdėti blokus ir užprogramuoti savo objektą, turi jau būti sukūr
 
 *Čia gali atsisiųsti pamoką PDF formatu:*
 
-[Pirmieji blokai](../../../media/game-tutorials/First-Bricks.pdf)
+[Atverk PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Atidaryk esamą objektą
 
@@ -35,9 +35,9 @@ Dabar gali sukurti daugiau blokų paspausdamas geltoną pliuso mygtuką apatinia
 
 ### 4. Blokų kategorijos
 
-Štai skirtingos blokų kategorijos:
-
-![Pirmieji blokai (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Pirmieji blokai (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Štai skirtingos blokų kategorijos.\
+[Atverk paveikslėlį](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Įdėk pirmąjį bloką
 
@@ -47,9 +47,11 @@ Savo pirmiesiems blokams naudosime bloką „Slinkti per 1 sekundę iki x: y:“
 
 ### 6. Padėk bloką
 
-Padėk bloką paskutinėje savo programos vietoje ir pirmą kartą paleisk programą. Tai gali padaryti geltonu paleidimo mygtuku.
+Padėk bloką paskutinėje savo programos vietoje ir pirmą kartą paleisk programą.
 
-![Pirmieji blokai (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Pirmieji blokai (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Tai gali padaryti geltonu paleidimo mygtuku.\
+[Atverk paveikslėlį](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Pavyko! Tu įdėjai savo pirmąjį bloką.
 

@@ -1,7 +1,7 @@
 ---
 title: První bloky
 description: "V tomto návodu se naučíš, kde najít různé bloky pro naprogramování objektu."
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 order: 0
 ---
 
@@ -11,7 +11,7 @@ Abys mohl vkládat bloky a programovat objekt, měl bys už mít vytvořený pro
 
 *Tady si můžeš stáhnout návod ve formátu PDF:*
 
-[První bloky](../../../media/game-tutorials/First-Bricks.pdf)
+[Otevři PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Otevři existující objekt
 
@@ -35,9 +35,9 @@ Nové bloky vytvoříš klepnutím na žluté tlačítko plus v pravém dolním 
 
 ### 4. Kategorie bloků
 
-Toto jsou různé kategorie bloků:
-
-![První bloky (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![První bloky (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Toto jsou různé kategorie bloků.\
+[Otevři obrázek](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Vlož první blok
 
@@ -47,9 +47,11 @@ Pro náš první blok použijeme blok „Klouzej 1 sekundu do X: Y:“. Najdeš 
 
 ### 6. Umísti blok
 
-Blok umísti na poslední místo svého programu a poprvé ho spusť. Uděláš to žlutým tlačítkem přehrát.
+Blok umísti na poslední místo svého programu a poprvé ho spusť.
 
-![První bloky (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![První bloky (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Uděláš to žlutým tlačítkem přehrát.\
+[Otevři obrázek](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Zvládl jsi to! Vložil jsi svůj první blok.
 

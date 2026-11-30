@@ -2,7 +2,7 @@
 title: Första blocken
 description: "I den här tutorialen lär du dig var du hittar olika block för att programmera ett objekt."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 I den här tutorialen lär du dig var du hittar olika block för att programmera ett objekt. Dessutom får du en bra överblick över blockkategorierna.
@@ -11,7 +11,7 @@ För att lägga till block och programmera ditt objekt behöver du redan ha skap
 
 *Här kan du ladda ner tutorialen i PDF-format:*
 
-[Första blocken](../../../media/game-tutorials/First-Bricks.pdf)
+[Öppna PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Öppna ett befintligt objekt
 
@@ -35,9 +35,9 @@ Nu kan du skapa fler block genom att klicka på den gula plusknappen längst ner
 
 ### 4. Blockkategorier
 
-Det här är de olika blockkategorierna:
-
-![Första blocken (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Första blocken (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Det här är de olika blockkategorierna.\
+[Öppna bilden](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Lägg till första blocket
 
@@ -47,9 +47,11 @@ För vårt första block vill vi använda blocket ”Glid 1 sekund till x: y:”
 
 ### 6. Placera blocket
 
-Placera blocket på den sista platsen i ditt program och kör programmet för första gången. Det gör du med den gula play-knappen.
+Placera blocket på den sista platsen i ditt program och kör programmet för första gången.
 
-![Första blocken (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Första blocken (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Det gör du med den gula play-knappen.\
+[Öppna bilden](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Du klarade det! Du lade till ditt första block.
 

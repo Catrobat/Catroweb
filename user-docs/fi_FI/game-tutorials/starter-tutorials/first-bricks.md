@@ -2,7 +2,7 @@
 title: Ensimmäiset palikat
 description: "Tässä ohjeessa opit, mistä löydät erilaisia palikoita objektin ohjelmoimiseen."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Tässä ohjeessa opit, mistä löydät erilaisia palikoita objektin ohjelmoimiseen. Lisäksi ohje antaa hyvän yleiskuvan palikkakategorioista.
@@ -11,7 +11,7 @@ Jotta voit lisätä palikoita ja ohjelmoida objektisi, sinulla pitää jo olla p
 
 *Voit ladata tämän ohjeen PDF-muodossa:*
 
-[Ensimmäiset palikat](../../../media/game-tutorials/First-Bricks.pdf)
+[Avaa PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Avaa olemassa oleva objekti
 
@@ -35,9 +35,9 @@ Voit nyt luoda lisää palikoita napauttamalla oikeassa alakulmassa olevaa kelta
 
 ### 4. Palikkakategoriat
 
-Nämä ovat eri palikkakategoriat:
-
-![Ensimmäiset palikat (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Ensimmäiset palikat (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Nämä ovat eri palikkakategoriat.\
+[Avaa kuva](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Lisää ensimmäinen palikka
 
@@ -47,9 +47,11 @@ Ensimmäisiin palikoihimme haluamme käyttää palikkaa „Liu’u 1 sekunnissa 
 
 ### 6. Sijoita palikka
 
-Sijoita palikka ohjelmasi viimeiseen kohtaan ja suorita ohjelmasi ensimmäisen kerran. Teet sen keltaisella toistopainikkeella.
+Sijoita palikka ohjelmasi viimeiseen kohtaan ja suorita ohjelmasi ensimmäisen kerran.
 
-![Ensimmäiset palikat (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Ensimmäiset palikat (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Teet sen keltaisella toistopainikkeella.\
+[Avaa kuva](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Onnistuit! Lisäsit ensimmäisen palikkasi.
 

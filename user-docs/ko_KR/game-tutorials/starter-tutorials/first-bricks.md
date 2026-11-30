@@ -2,7 +2,7 @@
 title: 첫 블록
 description: "이 튜토리얼에서는 오브젝트를 프로그래밍하는 여러 블록을 어디에서 찾는지 배워요."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 이 튜토리얼에서는 오브젝트를 프로그래밍하는 여러 블록을 어디에서 찾는지 배워요. 또한 블록 분류를 한눈에 볼 수 있어요.
@@ -11,7 +11,7 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 *여기에서 튜토리얼을 PDF 형식으로 내려받을 수 있어요:*
 
-[First Bricks](../../../media/game-tutorials/First-Bricks.pdf)
+[PDF 열기](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. 기존 오브젝트 열기
 
@@ -35,9 +35,9 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 4. 블록 분류
 
-다음은 여러 블록 분류예요:
-
-![First Bricks (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![First Bricks (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+다음은 여러 블록 분류예요.\
+[이미지 열기](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. 첫 블록 넣기
 
@@ -47,9 +47,11 @@ source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
 
 ### 6. 블록 놓기
 
-블록을 프로그램의 맨 마지막 위치에 놓고, 프로그램을 처음으로 실행해 보세요. 노란색 실행 버튼으로 실행할 수 있어요.
+블록을 프로그램의 맨 마지막 위치에 놓고, 프로그램을 처음으로 실행해 보세요.
 
-![First Bricks (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![First Bricks (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+노란색 실행 버튼으로 실행할 수 있어요.\
+[이미지 열기](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. 해냈어요! 첫 블록을 넣었어요.
 

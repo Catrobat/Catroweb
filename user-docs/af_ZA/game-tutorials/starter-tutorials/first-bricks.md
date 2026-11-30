@@ -2,7 +2,7 @@
 title: "Eerste kodeblokke"
 description: "In hierdie handleiding sal jy leer waar om verskillende kodeblokke te vind om 'n voorwerp te programmeer."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 In hierdie handleiding sal jy leer waar om verskillende kodeblokke te vind om 'n voorwerp te programmeer. Daarbenewens bied hierdie handleiding 'n goeie oorsig van die kodeblok kategorieë.
@@ -11,7 +11,7 @@ Om kodeblokke in te voeg en jou voorwerp te programmeer, moet jy reeds 'n projek
 
 *Hier kan jy die handleiding aflaai in PDF-formaat:*
 
-[Eerste kodeblokke](../../../media/game-tutorials/First-Bricks.pdf)
+[Maak PDF oop](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Open bestaande voorwerp
 
@@ -35,9 +35,9 @@ Nou kan jy meer kodeblokke te skep deur te kliek op die geel plus-knoppie in die
 
 ### 4. kodeblok kategorieë
 
-Dit is die verskillende kodeblok kategorieë:
-
-![Eerste kodeblokke (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Eerste kodeblokke (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Dit is die verskillende kodeblok kategorieë.\
+[Maak prent oop](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Voeg die eerste kodeblok
 
@@ -47,9 +47,11 @@ Vir ons eerste kodeblokke, wil ons die kodeblok “Gly 1 sekonde na x: Y:” geb
 
 ### 6. Plaas die kodeblok
 
-Plaas die kodeblok op die laaste posisie van jou program en loop jou program vir die eerste keer. Jy kan dit met die geel speelknoppie doen.
+Plaas die kodeblok op die laaste posisie van jou program en loop jou program vir die eerste keer.
 
-![Eerste kodeblokke (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Eerste kodeblokke (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Jy kan dit met die geel speelknoppie doen.\
+[Maak prent oop](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Jy het jou eerste kodeblok ingevoeg.
 

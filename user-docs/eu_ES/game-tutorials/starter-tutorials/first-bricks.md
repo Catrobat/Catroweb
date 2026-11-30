@@ -2,7 +2,7 @@
 title: "Lehenengo kode blokeak"
 description: "Tutorial honetan, objektu bat programatzeko hainbat kode bloke non aurkituko dituzun ikasiko duzu."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Tutorial honetan, objektu bat programatzeko hainbat kode bloke non aurkituko dituzun ikasiko duzu. Gainera, tutoriala honek kode blokeetako kategorien ikuspegi orokorra ematen du.
@@ -11,7 +11,7 @@ Kode blokeak sartzeko eta zure objektuaren programazioa egiteko, proiektu bat so
 
 *Hemen, tutoriala deskarga dezakezu PDF formatua:*
 
-[Lehenengo kode blokeak](../../../media/game-tutorials/First-Bricks.pdf)
+[Ireki PDFa](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Zabaldu dagoeneko dagoen objektu bat
 
@@ -35,9 +35,9 @@ Orain, kode bloke gehiago sor ditzakezu eskuineko beheko txokoan dagoen botoi ho
 
 ### 4. Kodea blokeatzeko kategoriak
 
-Hauek dira kode blokeetako kategoriak:
-
-![Lehenengo kode blokeak (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Lehenengo kode blokeak (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Hauek dira kode blokeetako kategoriak.\
+[Ireki irudia](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Sartu lehenengo kode-blokea
 
@@ -47,9 +47,11 @@ Gure lehenengo kode blokeetarako, Â«Irristatu 1 segundo posizio honetara: x: Y:Â
 
 ### 6. Jarri kode-blokea
 
-Jarri kode-blokea zure programaren azken posizioan eta exekuta ezazu zure programa lehen aldiz. Hori egin dezakezu jolas botoi horia erabiliz.
+Jarri kode-blokea zure programaren azken posizioan eta exekuta ezazu zure programa lehen aldiz.
 
-![Lehenengo kode blokeak (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Lehenengo kode blokeak (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Hori egin dezakezu jolas botoi horia erabiliz.\
+[Ireki irudia](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Lortu duzu, lehenengo kode blokea sartu duzu.
 

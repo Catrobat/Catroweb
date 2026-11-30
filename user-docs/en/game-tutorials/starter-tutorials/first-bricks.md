@@ -10,7 +10,7 @@ To insert bricks and program your object, you should already have created a proj
 
 *Here you can download the tutorial in PDF-format:*
 
-[First Bricks](../../../media/game-tutorials/First-Bricks.pdf)
+[Open PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Open Existing Object
 
@@ -34,9 +34,9 @@ Now you can create more bricks by clicking on the yellow plus-button on the bott
 
 ### 4. Brick Categories
 
-These are the different brick categories:
-
-![First Bricks (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![First Bricks (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+These are the different brick categories.\
+[Open image](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Insert First Brick
 
@@ -46,9 +46,11 @@ For our first bricks, we want to use the “Glide 1 second to X: Y:” brick. Yo
 
 ### 6. Place the brick
 
-Place the brick at the last position of your program and run your program for the first time. You can do that with the yellow play-button.
+Place the brick at the last position of your program and run your program for the first time.
 
-![First Bricks (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![First Bricks (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+You can do that with the yellow play-button.\
+[Open image](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. You made it! You inserted your first brick.
 

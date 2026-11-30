@@ -2,7 +2,7 @@
 title: Første klosser
 description: "I denne veiledningen lærer du hvor du finner ulike klosser for å programmere et objekt."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 I denne veiledningen lærer du hvor du finner ulike klosser for å programmere et objekt. I tillegg får du en god oversikt over kategoriene av klosser.
@@ -11,7 +11,7 @@ For å sette inn klosser og programmere objektet ditt, bør du allerede ha laget
 
 *Her kan du laste ned veiledningen i PDF-format:*
 
-[Første klosser](../../../media/game-tutorials/First-Bricks.pdf)
+[Åpne PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Åpne et eksisterende objekt
 
@@ -35,9 +35,9 @@ Nå kan du lage flere klosser ved å trykke på den gule pluss-knappen nederst t
 
 ### 4. Kategorier av klosser
 
-Dette er de ulike kategoriene av klosser:
-
-![Første klosser (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Første klosser (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Dette er de ulike kategoriene av klosser.\
+[Åpne bildet](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Sett inn den første klossen
 
@@ -47,9 +47,11 @@ Til våre første klosser vil vi bruke klossen «Gli 1 sekund til x: y:». Du fi
 
 ### 6. Plasser klossen
 
-Plasser klossen nederst i programmet ditt, og kjør programmet for første gang. Det gjør du med den gule avspillingsknappen.
+Plasser klossen nederst i programmet ditt, og kjør programmet for første gang.
 
-![Første klosser (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Første klosser (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Det gjør du med den gule avspillingsknappen.\
+[Åpne bildet](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Du klarte det! Du satte inn din første kloss.
 

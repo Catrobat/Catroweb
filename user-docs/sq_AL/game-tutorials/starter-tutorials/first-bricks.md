@@ -2,7 +2,7 @@
 title: "Blloqet e para të kodit"
 description: "Në këtë mësimdhënie, do të mësoni ku të gjeni blloqe të ndryshme kod për të programuar një objekt."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Në këtë mësimdhënie, do të mësoni ku të gjeni blloqe të ndryshme kod për të programuar një objekt. Përveç kësaj, ky mësimdhënës ofron një përmbledhje të mirë të kategorive të bllokut të kodit.
@@ -11,7 +11,7 @@ Për të futur bloket e kodit dhe programuar objektin tuaj, duhet të keni kriju
 
 *Këtu mund të shkarkoni mësimin në formatin PDF:*
 
-[Blloqet e para të kodit](../../../media/game-tutorials/First-Bricks.pdf)
+[Hap PDF-në](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Hapni objektin ekzistues
 
@@ -35,9 +35,9 @@ Tani ju mund të krijoni më shumë blloqe kod duke klikuar në butonin e verdh�
 
 ### 4. blloku kod Kategoritë
 
-Këto janë kategoritë e ndryshme të blokit të kodit:
-
-![Blloqet e para të kodit (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Blloqet e para të kodit (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Këto janë kategoritë e ndryshme të blokit të kodit.\
+[Hap figurën](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Shpejtni bllokun e parë të kodit
 
@@ -47,9 +47,11 @@ Për blloqet tona të para të kodit, ne duam të përdorim bllokun e kodeve «R
 
 ### 6. Vendosni bllokun e kodit
 
-Vendosni bllokun e kodit në pozitën e fundit të programit tuaj dhe drejtojeni programin tuaj për herë të parë. Mund ta bësh këtë me butonin e verdhë të luanit.
+Vendosni bllokun e kodit në pozitën e fundit të programit tuaj dhe drejtojeni programin tuaj për herë të parë.
 
-![Blloqet e para të kodit (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Blloqet e para të kodit (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Mund ta bësh këtë me butonin e verdhë të luanit.\
+[Hap figurën](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. E ke bërë, e ke futur kodin tënd të parë.
 

@@ -2,18 +2,20 @@
 title: Novo objeto
 description: "Neste tutorial, você aprende a criar um novo objeto no seu projeto e as várias formas de fazer isso."
 order: 0
-source_hash: '79db672668b087e399c74f5efb4ebf4342a2c56ea85d2f9f69a6a3b4ddc6ddd4'
+source_hash: '88e78a078d269c34cf4013cf8ce3ea21d11174f34d39261b153df261b8ded8ba'
 ---
 
 Neste tutorial, você aprende a criar um novo objeto no seu projeto e as várias formas de fazer isso.
 
-![Novo objeto](../../../media/game-tutorials/New-Object.png)
+![Novo objeto](../../../media/game-tutorials/New-Object.png)\
+Neste tutorial, você aprende a criar um novo objeto no seu projeto e as várias formas de fazer isso.\
+[Abrir imagem](../../../media/game-tutorials/New-Object.png)
 
 Para isso, você já precisa ter baixado o app Pocket Code e saber criar um novo projeto. Se precisar de ajuda, veja o tutorial **[Novo projeto](new-project.md)**.
 
 *Aqui você pode baixar o tutorial em PDF:*
 
-[Novo objeto](../../../media/game-tutorials/New-Object.pdf)
+[Abrir PDF](../../../media/game-tutorials/New-Object.pdf)
 
 ### 1. Criar um novo objeto
 
@@ -23,15 +25,17 @@ Você encontra ele na tela inicial do app Pocket Code. Se você tem mais de um p
 
 ### 2. Criar um novo objeto
 
-Agora você pode criar um novo objeto. Para isso, toque no botão amarelo de mais, no canto de baixo à direita. Vai abrir uma janela nova com sete opções para escolher.
+Agora você pode criar um novo objeto. Vai abrir uma janela nova com sete opções para escolher.
 
-![Novo objeto (1)](../../../media/game-tutorials/New-Object-1.png)
+![Novo objeto (1)](../../../media/game-tutorials/New-Object-1.png)\
+Para isso, toque no botão amarelo de mais, no canto de baixo à direita.\
+[Abrir imagem](../../../media/game-tutorials/New-Object-1.png)
 
 ### 3. Formas de criar
 
-Estas são as opções que você pode escolher:
-
-![Novo objeto (2)](../../../media/game-tutorials/New-Object-2.png)
+![Novo objeto (2)](../../../media/game-tutorials/New-Object-2.png)\
+Estas são as opções que você pode escolher.\
+[Abrir imagem](../../../media/game-tutorials/New-Object-2.png)
 
 ### 4. Desenhar uma imagem
 
@@ -43,9 +47,11 @@ Agora dê um nome para a sua imagem.
 
 ### 6. Colocar no lugar
 
-Depois, coloque a imagem no lugar arrastando ela com o dedo para a esquerda, direita, para cima ou para baixo. Salve com o botão no canto de cima à direita.
+Depois, coloque a imagem no lugar arrastando ela com o dedo para a esquerda, direita, para cima ou para baixo.
 
-![Novo objeto (3)](../../../media/game-tutorials/New-Object-3.png)
+![Novo objeto (3)](../../../media/game-tutorials/New-Object-3.png)\
+Salve com o botão no canto de cima à direita.\
+[Abrir imagem](../../../media/game-tutorials/New-Object-3.png)
 
 ::brick{type=PlaceAtBrick}
 

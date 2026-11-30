@@ -2,7 +2,7 @@
 title: "Primeiro bloque de código"
 description: "Neste tutorial, aprenderás onde atopar varios bloques de código para programar un obxecto."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Neste tutorial, aprenderás onde atopar varios bloques de código para programar un obxecto. Ademais, este tutorial proporciona unha boa visión xeral das categorías de bloques de código.
@@ -11,7 +11,7 @@ Para inserir bloques de código e programar o seu obxecto, xa debería ter cread
 
 *Aquí podes descargar o tutorial en PDF-formato:*
 
-[Primeiro bloque de código](../../../media/game-tutorials/First-Bricks.pdf)
+[Abrir o PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Abre obxecto existente
 
@@ -35,9 +35,9 @@ Agora podes crear máis bloques de código clicando no botón amarelo do canto i
 
 ### 4. bloque de código Categorías
 
-Estas son as diferentes categorías de bloques de código:
-
-![Primeiro bloque de código (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Primeiro bloque de código (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Estas son as diferentes categorías de bloques de código.\
+[Abrir a imaxe](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Insertar o primeiro bloque de código
 
@@ -47,9 +47,11 @@ Para os nosos primeiros bloques de código, queremos usar o bloque de código «
 
 ### 6. Colocar o bloque de código
 
-Coloque o bloque de código na última posición do seu programa e execute o seu programa pola primeira vez. Podes facelo co botón amarelo.
+Coloque o bloque de código na última posición do seu programa e execute o seu programa pola primeira vez.
 
-![Primeiro bloque de código (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Primeiro bloque de código (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Podes facelo co botón amarelo.\
+[Abrir a imaxe](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Fixeste o teu primeiro bloque de código.
 

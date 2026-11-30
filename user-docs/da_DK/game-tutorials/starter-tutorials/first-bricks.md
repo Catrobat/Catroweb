@@ -2,7 +2,7 @@
 title: Første klodser
 description: "I denne vejledning lærer du, hvor du finder forskellige klodser til at programmere et objekt."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 I denne vejledning lærer du, hvor du finder forskellige klodser til at programmere et objekt. Desuden får du et godt overblik over klodskategorierne.
@@ -11,7 +11,7 @@ For at indsætte klodser og programmere dit objekt skal du allerede have lavet e
 
 *Her kan du downloade vejledningen i PDF-format:*
 
-[Første klodser](../../../media/game-tutorials/First-Bricks.pdf)
+[Åbn PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Åbn et eksisterende objekt
 
@@ -35,9 +35,9 @@ Nu kan du lave flere klodser ved at trykke på den gule plusknap nederst i højr
 
 ### 4. Klodskategorier
 
-Dette er de forskellige klodskategorier:
-
-![Første klodser (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Første klodser (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Dette er de forskellige klodskategorier.\
+[Åbn billedet](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Indsæt den første klods
 
@@ -47,9 +47,11 @@ Til vores første klodser vil vi bruge klodsen “Glid 1 sekund til x: y:”. Du
 
 ### 6. Placér klodsen
 
-Placér klodsen på den sidste plads i dit program, og kør dit program for første gang. Det gør du med den gule afspilningsknap.
+Placér klodsen på den sidste plads i dit program, og kør dit program for første gang.
 
-![Første klodser (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Første klodser (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Det gør du med den gule afspilningsknap.\
+[Åbn billedet](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Du klarede det! Du har indsat din første klods.
 

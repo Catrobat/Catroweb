@@ -2,7 +2,7 @@
 title: "İlk kod blokları"
 description: "Bu dərslikdə bir obyektin proqramlaşdırılması üçün müxtəlif kod bloklarını harada tapmağı öyrənəcəksiniz."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 Bu dərslikdə bir obyektin proqramlaşdırılması üçün müxtəlif kod bloklarını harada tapmağı öyrənəcəksiniz. Bundan əlavə, bu təlimat kod blokları kateqoriyasının yaxşı bir ümumgörüsü təmin edir.
@@ -11,7 +11,7 @@ Kod bloklarını daxil etmək və obyektinizi proqramlaşdırmaq üçün bir oby
 
 *Burada PDF formatında dərslik yükləyə bilərsiniz:*
 
-[İlk kod blokları](../../../media/game-tutorials/First-Bricks.pdf)
+[PDF-i aç](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Mövcud obyekt açın
 
@@ -35,9 +35,9 @@ Bu kod blokları obyektimizi epizod başlayanda əvvəldən seçdiyimiz dəqiq m
 
 ### 4. kod blokları Kategoriyalar
 
-Bunlar müxtəlif kod blokları kateqoriyasıdır:
-
-![İlk kod blokları (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![İlk kod blokları (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Bunlar müxtəlif kod blokları kateqoriyasıdır.\
+[Şəkli aç](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. İlk kod blokunu daxil edin
 
@@ -47,9 +47,11 @@ Bunlar müxtəlif kod blokları kateqoriyasıdır:
 
 ### 6. Kod blokunu yerləşdirin
 
-Kodu proqramınızın son mövqeyində qoyun və ilk dəfə proqramınızı çalışdırın. Sarı oynamaq düyməsi ilə bunu edə bilərsən.
+Kodu proqramınızın son mövqeyində qoyun və ilk dəfə proqramınızı çalışdırın.
 
-![İlk kod blokları (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![İlk kod blokları (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Sarı oynamaq düyməsi ilə bunu edə bilərsən.\
+[Şəkli aç](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. İlk kod blokunu daxil etdin.
 

@@ -2,18 +2,20 @@
 title: 新增物件
 description: "在這個教學中，你會學到如何在專案中建立新物件，以及你有哪些不同的方式可以做到。"
 order: 0
-source_hash: '79db672668b087e399c74f5efb4ebf4342a2c56ea85d2f9f69a6a3b4ddc6ddd4'
+source_hash: '88e78a078d269c34cf4013cf8ce3ea21d11174f34d39261b153df261b8ded8ba'
 ---
 
 在這個教學中，你會學到如何在專案中建立新物件，以及你有哪些不同的方式可以做到。
 
-![新增物件](../../../media/game-tutorials/New-Object.png)
+![新增物件](../../../media/game-tutorials/New-Object.png)\
+在這個教學中，你會學到如何在專案中建立新物件，以及你有哪些不同的方式可以做到。\
+[開啟圖片](../../../media/game-tutorials/New-Object.png)
 
 若要這樣做，你應該已經下載 Pocket Code 應用程式，並且知道怎麼建立新專案。如果需要協助，歡迎看看**[新增專案](new-project.md)**教學。
 
 *你可以在這裡下載 PDF 格式的教學：*
 
-[新增物件](../../../media/game-tutorials/New-Object.pdf)
+[開啟 PDF](../../../media/game-tutorials/New-Object.pdf)
 
 ### 1. 建立新物件
 
@@ -23,15 +25,17 @@ source_hash: '79db672668b087e399c74f5efb4ebf4342a2c56ea85d2f9f69a6a3b4ddc6ddd4'
 
 ### 2. 建立新物件
 
-現在你已經準備好建立新物件了。點一下右下角的黃色加號按鈕，就會出現一個新視窗，裡面有七種可以選擇的方式。
+現在你已經準備好建立新物件了。
 
-![新增物件（1）](../../../media/game-tutorials/New-Object-1.png)
+![新增物件（1）](../../../media/game-tutorials/New-Object-1.png)\
+點一下右下角的黃色加號按鈕，就會出現一個新視窗，裡面有七種可以選擇的方式。\
+[開啟圖片](../../../media/game-tutorials/New-Object-1.png)
 
 ### 3. 建立方式
 
-以下是你可以選擇的方式：
-
-![新增物件（2）](../../../media/game-tutorials/New-Object-2.png)
+![新增物件（2）](../../../media/game-tutorials/New-Object-2.png)\
+以下是你可以選擇的方式：\
+[開啟圖片](../../../media/game-tutorials/New-Object-2.png)
 
 ### 4. 繪製圖片
 
@@ -43,9 +47,11 @@ source_hash: '79db672668b087e399c74f5efb4ebf4342a2c56ea85d2f9f69a6a3b4ddc6ddd4'
 
 ### 6. 放置物件
 
-接著，你要用手指把它往左右或上下移動，以視覺方式放好。然後按右上角的按鈕來儲存。
+接著，你要用手指把它往左右或上下移動，以視覺方式放好。
 
-![新增物件（3）](../../../media/game-tutorials/New-Object-3.png)
+![新增物件（3）](../../../media/game-tutorials/New-Object-3.png)\
+然後按右上角的按鈕來儲存。\
+[開啟圖片](../../../media/game-tutorials/New-Object-3.png)
 
 ::brick{type=PlaceAtBrick}
 

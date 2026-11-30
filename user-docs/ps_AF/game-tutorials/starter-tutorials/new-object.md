@@ -2,18 +2,20 @@
 title: "نوی څیز"
 description: "په دې درس کې به زده کړې چې په څو لارو خپلې پروژې ته نوی څیز څنګه ورزیات کړې."
 order: 0
-source_hash: '79db672668b087e399c74f5efb4ebf4342a2c56ea85d2f9f69a6a3b4ddc6ddd4'
+source_hash: '88e78a078d269c34cf4013cf8ce3ea21d11174f34d39261b153df261b8ded8ba'
 ---
 
 په دې درس کې به زده کړې چې په څو لارو خپلې پروژې ته نوی څیز څنګه ورزیات کړې.
 
-![نوی څیز](../../../media/game-tutorials/New-Object.png)
+![نوی څیز](../../../media/game-tutorials/New-Object.png)\
+په دې درس کې به زده کړې چې په څو لارو خپلې پروژې ته نوی څیز څنګه ورزیات کړې.\
+[انځور پرانیزه](../../../media/game-tutorials/New-Object.png)
 
 له دې مخکې Pocket Code ولګوه او د نوې پروژې جوړول زده کړه. که مرسته غواړې، د **[نوې پروژې](new-project.md)** درس وګوره.
 
 *دا درس دلته د PDF په بڼه ښکته کولی شې:*
 
-[نوی څیز](../../../media/game-tutorials/New-Object.pdf)
+[PDF پرانیزه](../../../media/game-tutorials/New-Object.pdf)
 
 ### 1. نوی څیز جوړ کړه
 
@@ -23,15 +25,17 @@ source_hash: '79db672668b087e399c74f5efb4ebf4342a2c56ea85d2f9f69a6a3b4ddc6ddd4'
 
 ### 2. نوی څیز ورزیات کړه
 
-اوس نوی څیز جوړولی شې. په لاندې ښي کونج کې د + ژېړه تڼۍ کېکاږه. یوه کړکۍ به پرانیستل شي چې اووه لارې درښيي.
+اوس نوی څیز جوړولی شې. یوه کړکۍ به پرانیستل شي چې اووه لارې درښيي.
 
-![نوی څیز (1)](../../../media/game-tutorials/New-Object-1.png)
+![نوی څیز (1)](../../../media/game-tutorials/New-Object-1.png)\
+په لاندې ښي کونج کې د + ژېړه تڼۍ کېکاږه.\
+[انځور پرانیزه](../../../media/game-tutorials/New-Object-1.png)
 
 ### 3. د څیز جوړولو لارې
 
-له دغو لارو یوه وټاکه:
-
-![د څیز جوړولو لارې (2)](../../../media/game-tutorials/New-Object-2.png)
+![د څیز جوړولو لارې (2)](../../../media/game-tutorials/New-Object-2.png)\
+له دغو لارو یوه وټاکه.\
+[انځور پرانیزه](../../../media/game-tutorials/New-Object-2.png)
 
 ### 4. انځور رسم کړه
 
@@ -43,9 +47,11 @@ source_hash: '79db672668b087e399c74f5efb4ebf4342a2c56ea85d2f9f69a6a3b4ddc6ddd4'
 
 ### 6. ځای یې وټاکه
 
-په ګوته یې کیڼې یا ښي خوا ته، یا پورته او ښکته وخوځوه، څو ځای یې وټاکې. په پورتني ښي کونج کې تڼۍ کېکاږه او خوندي یې کړه.
+په ګوته یې کیڼې یا ښي خوا ته، یا پورته او ښکته وخوځوه، څو ځای یې وټاکې.
 
-![د څیز ځای (3)](../../../media/game-tutorials/New-Object-3.png)
+![د څیز ځای (3)](../../../media/game-tutorials/New-Object-3.png)\
+په پورتني ښي کونج کې تڼۍ کېکاږه او خوندي یې کړه.\
+[انځور پرانیزه](../../../media/game-tutorials/New-Object-3.png)
 
 ::brick{type=PlaceAtBrick}
 

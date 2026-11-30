@@ -2,7 +2,7 @@
 title: Eerste bricks
 description: "In deze tutorial leer je waar je verschillende bricks vindt om een object te programmeren."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 In deze tutorial leer je waar je verschillende bricks vindt om een object te programmeren. Ook krijg je een goed overzicht van de categorieën van bricks.
@@ -11,7 +11,7 @@ Om bricks toe te voegen en je object te programmeren, moet je al een project met
 
 *Hier kun je de tutorial als PDF downloaden:*
 
-[Eerste bricks](../../../media/game-tutorials/First-Bricks.pdf)
+[PDF openen](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Een bestaand object openen
 
@@ -35,9 +35,9 @@ Je kunt nu meer bricks maken door op de gele plusknop rechtsonder te tikken. Er 
 
 ### 4. Categorieën van bricks
 
-Dit zijn de verschillende categorieën van bricks:
-
-![Eerste bricks (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Eerste bricks (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Dit zijn de verschillende categorieën van bricks.\
+[Afbeelding openen](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Je eerste brick toevoegen
 
@@ -47,9 +47,11 @@ Voor onze eerste brick gebruiken we de brick “Glijd 1 seconde naar x: y:”. J
 
 ### 6. De brick plaatsen
 
-Plaats de brick op de laatste plek van je programma en start je programma voor de eerste keer. Dat doe je met de gele afspeelknop.
+Plaats de brick op de laatste plek van je programma en start je programma voor de eerste keer.
 
-![Eerste bricks (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Eerste bricks (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Dat doe je met de gele afspeelknop.\
+[Afbeelding openen](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Gelukt! Je hebt je eerste brick toegevoegd.
 

@@ -2,7 +2,7 @@
 title: Prvé bloky
 description: "V tomto návode sa naučíš, kde nájsť rôzne bloky na naprogramovanie objektu."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 V tomto návode sa naučíš, kde nájsť rôzne bloky na naprogramovanie objektu. Návod zároveň dobre ukáže kategórie blokov.
@@ -11,7 +11,7 @@ Aby si mohol vkladať bloky a naprogramovať objekt, mal by si už mať vytvoren
 
 *Tento návod si tu môžeš stiahnuť vo formáte PDF:*
 
-[Prvé bloky](../../../media/game-tutorials/First-Bricks.pdf)
+[Otvor PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Otvor existujúci objekt
 
@@ -35,9 +35,9 @@ Tieto bloky len umiestnia náš objekt na presnú polohu, ktorú sme si na zači
 
 ### 4. Kategórie blokov
 
-Toto sú rôzne kategórie blokov:
-
-![Prvé bloky (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Prvé bloky (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+Toto sú rôzne kategórie blokov.\
+[Otvor obrázok](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Vloženie prvého bloku
 
@@ -47,9 +47,11 @@ Pre naše prvé bloky chceme použiť blok „Kĺž 1 sekundu na x: y:“. Nájd
 
 ### 6. Umiestni blok
 
-Blok umiestni na poslednú pozíciu svojho programu a prvýkrát spusti svoj program. Urobíš to žltým tlačidlom play.
+Blok umiestni na poslednú pozíciu svojho programu a prvýkrát spusti svoj program.
 
-![Prvé bloky (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Prvé bloky (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Urobíš to žltým tlačidlom play.\
+[Otvor obrázok](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Zvládol si to! Vložil si svoj prvý blok.
 

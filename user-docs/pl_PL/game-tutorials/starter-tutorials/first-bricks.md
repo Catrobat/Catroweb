@@ -2,7 +2,7 @@
 title: Pierwsze klocki
 description: "W tym samouczku dowiesz się, gdzie znaleźć różne klocki, żeby zaprogramować obiekt."
 order: 0
-source_hash: '3a65314c7a31d22d5594e3e8ebcf1ffcb71eca420d3292c792d00ff1381ee559'
+source_hash: 'f7e91a51c6aec408d39359197688f6deb10a581508d30827e0060d970e306d6d'
 ---
 
 W tym samouczku dowiesz się, gdzie znaleźć różne klocki, żeby zaprogramować obiekt. Dostaniesz też dobry przegląd kategorii klocków.
@@ -11,7 +11,7 @@ W tym samouczku dowiesz się, gdzie znaleźć różne klocki, żeby zaprogramowa
 
 *Tutaj możesz pobrać samouczek w formacie PDF:*
 
-[Pierwsze klocki](../../../media/game-tutorials/First-Bricks.pdf)
+[Otwórz PDF](../../../media/game-tutorials/First-Bricks.pdf)
 
 ### 1. Otwórz istniejący obiekt
 
@@ -35,9 +35,9 @@ Teraz możesz dodać więcej klocków, klikając żółty przycisk plus w prawym
 
 ### 4. Kategorie klocków
 
-To są różne kategorie klocków:
-
-![Pierwsze klocki (2)](../../../media/game-tutorials/First-Bricks-2.png)
+![Pierwsze klocki (2)](../../../media/game-tutorials/First-Bricks-2.png)\
+To są różne kategorie klocków.\
+[Otwórz obraz](../../../media/game-tutorials/First-Bricks-2.png)
 
 ### 5. Wstaw pierwszy klocek
 
@@ -47,9 +47,11 @@ Do naszego pierwszego klocka użyjemy klocka „Leć przez 1 sekundę do x: y:�
 
 ### 6. Umieść klocek
 
-Umieść klocek na ostatnim miejscu w swoim programie i uruchom program po raz pierwszy. Zrobisz to żółtym przyciskiem play.
+Umieść klocek na ostatnim miejscu w swoim programie i uruchom program po raz pierwszy.
 
-![Pierwsze klocki (3)](../../../media/game-tutorials/First-Bricks-3.png)
+![Pierwsze klocki (3)](../../../media/game-tutorials/First-Bricks-3.png)\
+Zrobisz to żółtym przyciskiem play.\
+[Otwórz obraz](../../../media/game-tutorials/First-Bricks-3.png)
 
 ### 7. Udało się! Wstawiłeś swój pierwszy klocek.
 
