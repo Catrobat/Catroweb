@@ -15,28 +15,45 @@ class CatrobatFileCompressor
   public function compress(string $source, string $destination, string $archive_name): string
   {
     FileHelper::verifyDirectoryExists($source);
+
+    $destination = rtrim($destination, '/\\');
     if (!is_dir($destination)) {
-      mkdir($destination, 0777, true);
+      if (!@mkdir($destination, 0777, true) && !is_dir($destination)) {
+        throw new \RuntimeException(sprintf('Failed to create destination directory: %s', $destination));
+      }
     }
 
-    $archive = new \ZipArchive();
     $filename = $archive_name.'.catrobat';
+    $target_path = $destination.'/'.$filename;
 
-    $archive->open($destination.'/'.$filename, \ZipArchive::OVERWRITE | \ZipArchive::CREATE);
+    $archive = new \ZipArchive();
+    $open_result = $archive->open($target_path, \ZipArchive::OVERWRITE | \ZipArchive::CREATE);
+    if (true !== $open_result) {
+      throw new \RuntimeException(sprintf('Cannot open zip archive at "%s", ZipArchive error code: %s', $target_path, (string) $open_result));
+    }
 
     $finder = new Finder();
     $finder->in($source);
 
     foreach ($finder as $element) {
+      $relative_path = str_replace('\\', '/', $element->getRelativePathname());
       if ($element->isDir()) {
-        $archive->addEmptyDir($element->getRelativePathname().'/');
+        $archive->addEmptyDir($relative_path.'/');
       } elseif ($element->isFile()) {
-        $archive->addFile($element->getRealpath(), $element->getRelativePathname());
+        $real_path = $element->getRealPath();
+        if (false !== $real_path) {
+          $archive->addFile($real_path, $relative_path);
+        }
       }
     }
 
-    $archive->close();
+    if (!$archive->close()) {
+      if (file_exists($target_path)) {
+        @unlink($target_path);
+      }
+      throw new \RuntimeException(sprintf('Failed to close and write zip archive to "%s"', $target_path));
+    }
 
-    return $destination.'/'.$filename;
+    return $target_path;
   }
 }
