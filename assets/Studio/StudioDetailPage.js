@@ -99,15 +99,26 @@ async function uploadCoverImage(url, file) {
   const formData = new FormData()
   formData.append('image_file', uploadFile)
 
-  const response = await fetch(url, {
-    method: 'PATCH',
-    credentials: 'same-origin',
-    body: formData,
-    headers: {
-      Accept: 'application/json',
-      'Accept-Language': new AcceptLanguage().get(),
-    },
-  })
+  let response
+  try {
+    response = await fetch(url, {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      body: formData,
+      headers: {
+        Accept: 'application/json',
+        'Accept-Language': new AcceptLanguage().get(),
+      },
+    })
+  } catch (error) {
+    console.error('Studio cover upload failed:', error)
+    showSnackbar(
+      '#share-snackbar',
+      header?.dataset.transError || 'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
+    return
+  }
 
   if (response.status === 200) {
     response.json().then((data) => {
@@ -665,10 +676,17 @@ function inviteError() {
 }
 
 async function loadInvites() {
-  const response = await fetch(invitesUrl(), {
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-  })
+  let response
+  try {
+    response = await fetch(invitesUrl(), {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    })
+  } catch (error) {
+    console.error('Loading studio invites failed:', error)
+    inviteError()
+    return
+  }
   if (!response.ok) {
     inviteError()
     return
@@ -692,12 +710,19 @@ async function createInvite() {
   if (expires) body.expires_at = new Date(`${expires}T23:59:59`).toISOString()
   if (maxUses) body.max_uses = Number.parseInt(maxUses, 10)
 
-  const response = await fetch(invitesUrl(), {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+  let response
+  try {
+    response = await fetch(invitesUrl(), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch (error) {
+    console.error('Creating studio invite failed:', error)
+    inviteError()
+    return
+  }
   if (response.status !== 201) {
     inviteError()
     return
@@ -747,10 +772,17 @@ function renderInvite(invite) {
   revoke.className = 'btn btn-sm btn-outline-danger studio-invite__revoke'
   revoke.textContent = ds.transRevoke
   revoke.addEventListener('click', async () => {
-    const response = await fetch(`${invitesUrl()}/${invite.id}`, {
-      method: 'DELETE',
-      credentials: 'same-origin',
-    })
+    let response
+    try {
+      response = await fetch(`${invitesUrl()}/${invite.id}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      })
+    } catch (error) {
+      console.error('Revoking studio invite failed:', error)
+      inviteError()
+      return
+    }
     if (response.status !== 204) {
       inviteError()
       return

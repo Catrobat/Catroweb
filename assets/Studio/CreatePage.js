@@ -2,6 +2,7 @@ import { extractFieldErrors } from '../Api/ResponseHelper'
 import '../Components/Switch'
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { showValidationMessage } from '../Components/TextField'
+import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { compressImageIfNeeded, exceedsMaxSize, isAllowedImageType } from './ImageCompressor'
 
 import './CreateStudio.css'
@@ -38,17 +39,33 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('description', input.description)
     formData.append('is_public', input.is_public === '1')
     formData.append('enable_comments', input.enable_comments === '1')
-    formData.append('image_file', input.image_file)
+    if (input.image_file) {
+      formData.append('image_file', input.image_file)
+    }
 
-    const response = await fetch(config.url, {
-      method: 'POST',
-      credentials: 'same-origin',
-      body: formData,
-      headers: {
-        Accept: 'application/json',
-        'Accept-Language': new AcceptLanguage().get(),
-      },
-    })
+    saveButton.disabled = true
+    let response
+    try {
+      response = await fetch(config.url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: formData,
+        headers: {
+          Accept: 'application/json',
+          'Accept-Language': new AcceptLanguage().get(),
+        },
+      })
+    } catch (error) {
+      console.error('Studio creation failed:', error)
+      showSnackbar(
+        '#share-snackbar',
+        createForm.dataset.transError || 'Oops, something did not work. Please try again!',
+        SnackbarDuration.error,
+      )
+      return
+    } finally {
+      saveButton.disabled = false
+    }
 
     if (response.status === 201) {
       window.location.href = response.headers.get('Location')
@@ -68,7 +85,14 @@ document.addEventListener('DOMContentLoaded', () => {
       response.text().then((text) => {
         handleValidationError(text)
       })
+      return
     }
+
+    showSnackbar(
+      '#share-snackbar',
+      createForm.dataset.transError || 'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
   }
 
   function handleValidationError(responseText) {
