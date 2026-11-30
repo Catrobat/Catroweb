@@ -141,16 +141,20 @@ class AppealProcessor
       ? 'Your appeal for '.$content_label.' has been approved. Your content is now visible again.'
       : 'Your appeal for '.$content_label.' has been rejected.'.($note ? ' Reason: '.$note : '');
 
-    $notification = new ModerationNotification(
-      $appeal->getAppellant(),
-      $appeal->getContentType(),
-      $appeal->getContentId(),
-      $audit_action,
-      $message,
-    );
-
     $this->entity_manager->persist($action);
-    $this->entity_manager->persist($notification);
+
+    $appellant = $appeal->getAppellant();
+    if ($appellant instanceof User) {
+      $notification = new ModerationNotification(
+        $appellant,
+        $appeal->getContentType(),
+        $appeal->getContentId(),
+        $audit_action,
+        $message,
+      );
+
+      $this->entity_manager->persist($notification);
+    }
   }
 
   /**
