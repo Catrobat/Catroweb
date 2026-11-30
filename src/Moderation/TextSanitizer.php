@@ -168,7 +168,7 @@ class TextSanitizer
   private function redactNonAllowlistedLinks(string $text): string
   {
     return preg_replace_callback(
-      LinkDetector::LINK_PATTERN,
+      LinkDetector::URL_PATTERN,
       function (array $m): string {
         $rawUrl = $m[0];
         $trailing = '';
