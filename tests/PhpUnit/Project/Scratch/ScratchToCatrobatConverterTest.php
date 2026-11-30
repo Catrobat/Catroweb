@@ -245,8 +245,9 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $pixel = (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', true);
     $png = (new AssetNormalizer())->costumeToPng($pixel, ['dataFormat' => 'png', 'rotationCenterX' => 50000, 'rotationCenterY' => 50000], microtime(true) + 10.0);
     $size = getimagesizefromstring($png);
-    $this->assertLessThanOrEqual(4096, $size[0] ?? PHP_INT_MAX);
-    $this->assertLessThanOrEqual(4096, $size[1] ?? PHP_INT_MAX);
+    $this->assertIsArray($size);
+    $this->assertLessThanOrEqual(4096, $size[0]);
+    $this->assertLessThanOrEqual(4096, $size[1]);
   }
 
   public function testABlockThatContainsItselfIsRejected(): void
