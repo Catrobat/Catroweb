@@ -5691,6 +5691,14 @@ components:
           type: string
           example: 'Awesome Game'
           description: 'Name of the project for which the notification is about'
+        studio:
+          type: string
+          example: '1234abcd-12ab-12ab-12ab-123456abcdef'
+          description: 'Id of the studio for which the notification is about'
+        studio_name:
+          type: string
+          example: 'Awesome Studio'
+          description: 'Name of the studio for which the notification is about'
         avatar:
           $ref: '#/components/schemas/ImageVariants'
         remixed_project:
