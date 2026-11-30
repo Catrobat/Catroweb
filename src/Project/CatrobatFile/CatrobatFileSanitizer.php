@@ -43,6 +43,9 @@ class CatrobatFileSanitizer
       /** @var File $file */
       $filename = $file->getFilename();
       $filepath = $file->getRealPath();
+      if (false === $filepath) {
+        continue;
+      }
       $relative_filepath = $this->getRelativePath($filepath);
       if ($this->isTheOnlyCodeXmlFile($relative_filepath)) {
         continue;
@@ -110,6 +113,9 @@ class CatrobatFileSanitizer
     return $this->isAValidFile('/images', $this->image_paths ?? [], $filename, $relative_filepath, $extracted_file);
   }
 
+  /**
+   * @param array<array-key, string> $paths_array
+   */
   private function isAValidFile(string $dir_name, array $paths_array, string $filename,
     string $relative_filepath, ExtractedCatrobatFile $extracted_file): bool
   {
@@ -128,15 +134,17 @@ class CatrobatFileSanitizer
       }
     }
 
-    foreach ($paths_array as $path) {
-      if (!$extracted_file->isFileMentionedInXml($filename)) {
-        continue;
-      }
-      if ($this->getRelativePath($path) !== $relative_filepath) {
-        continue;
-      }
+    if (!$extracted_file->isFileMentionedInXml($filename)) {
+      return false;
+    }
 
-      return true;
+    $normalized_relative = '/'.ltrim((string) str_replace('\\', '/', $relative_filepath), '/');
+
+    foreach ($paths_array as $path) {
+      $normalized_path = '/'.ltrim((string) str_replace('\\', '/', $this->getRelativePath($path)), '/');
+      if ($normalized_path === $normalized_relative) {
+        return true;
+      }
     }
 
     return false;
@@ -154,25 +162,36 @@ class CatrobatFileSanitizer
 
   private function getRelativePath(?string $filepath): string
   {
-    if (null === $filepath) {
+    if (null === $filepath || '' === $filepath) {
       return '';
     }
 
-    $limit = -1;
-    $pattern = '@/@';
-    $array = preg_split($pattern, (string) $this->extracted_file_root_path, $limit, PREG_SPLIT_NO_EMPTY);
-    if (false === $array) {
-      return '';
+    $filepath = str_replace('\\', '/', $filepath);
+    $root_path = rtrim(str_replace('\\', '/', (string) $this->extracted_file_root_path), '/');
+
+    if ('' !== $root_path && str_starts_with($filepath, $root_path)) {
+      $relative = substr($filepath, strlen($root_path));
+
+      return str_starts_with($relative, '/') ? $relative : '/'.$relative;
+    }
+
+    $array = preg_split('@/@', $root_path, -1, PREG_SPLIT_NO_EMPTY);
+    if (false === $array || [] === $array) {
+      return str_starts_with($filepath, '/') ? $filepath : '/'.$filepath;
     }
 
     $needle = end($array);
-    if (false === $needle) {
-      return '';
-    }
 
     $relative_filepath = strstr($filepath, $needle);
+    if (false === $relative_filepath) {
+      return str_starts_with($filepath, '/') ? $filepath : '/'.$filepath;
+    }
 
-    return str_replace($needle, '', (string) $relative_filepath);
+    if (str_starts_with($relative_filepath, $needle)) {
+      $relative_filepath = substr($relative_filepath, strlen($needle));
+    }
+
+    return str_starts_with($relative_filepath, '/') ? $relative_filepath : '/'.$relative_filepath;
   }
 
   private function deleteDirectory(string $dir): bool
