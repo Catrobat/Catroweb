@@ -10,6 +10,8 @@ use App\Security\Captcha\CaptchaVerifier;
 use App\Security\ParentalConsent\ParentalConsentService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
@@ -218,11 +220,26 @@ class ParentPortalController extends AbstractController
       ], $user->getProjects()->toArray()),
     ];
 
-    $json = json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) ?: '{}';
-
-    return new Response($json, Response::HTTP_OK, [
-      'Content-Type' => 'application/json',
-      'Content-Disposition' => 'attachment; filename="catrobat-data-export-'.$user->getUsername().'.json"',
+    $response = new JsonResponse($export, Response::HTTP_OK, [
+      'Content-Disposition' => HeaderUtils::makeDisposition(
+        HeaderUtils::DISPOSITION_ATTACHMENT,
+        'catrobat-data-export.json',
+        'catrobat-data-export-'.self::asciiFilename((string) $user->getUsername()).'.json'
+      ),
     ]);
+    $response->setEncodingOptions(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+
+    return $response;
+  }
+
+  /**
+   * Only [A-Za-z0-9_-] survive, so the result is safe inside a header.
+   *
+   * @psalm-taint-escape header
+   * @psalm-taint-escape html
+   */
+  private static function asciiFilename(string $name): string
+  {
+    return (string) preg_replace('/[^A-Za-z0-9_-]/', '_', $name);
   }
 }
