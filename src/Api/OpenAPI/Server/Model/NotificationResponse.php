@@ -125,6 +125,28 @@ class NotificationResponse
   protected ?string $project_name = null;
 
   /**
+   * Id of the studio for which the notification is about.
+   *
+   * @SerializedName("studio")
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $studio = null;
+
+  /**
+   * Name of the studio for which the notification is about.
+   *
+   * @SerializedName("studio_name")
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $studio_name = null;
+
+  /**
    * @SerializedName("avatar")
    *
    * @Assert\Type("OpenAPI\Server\Model\ImageVariants")
@@ -216,6 +238,8 @@ class NotificationResponse
       $this->from_name = array_key_exists('from_name', $data) ? $data['from_name'] : $this->from_name;
       $this->project = array_key_exists('project', $data) ? $data['project'] : $this->project;
       $this->project_name = array_key_exists('project_name', $data) ? $data['project_name'] : $this->project_name;
+      $this->studio = array_key_exists('studio', $data) ? $data['studio'] : $this->studio;
+      $this->studio_name = array_key_exists('studio_name', $data) ? $data['studio_name'] : $this->studio_name;
       $this->avatar = array_key_exists('avatar', $data) ? $data['avatar'] : $this->avatar;
       $this->remixed_project = array_key_exists('remixed_project', $data) ? $data['remixed_project'] : $this->remixed_project;
       $this->remixed_project_name = array_key_exists('remixed_project_name', $data) ? $data['remixed_project_name'] : $this->remixed_project_name;
@@ -376,6 +400,50 @@ class NotificationResponse
   public function setProjectName(?string $project_name = null): self
   {
     $this->project_name = $project_name;
+
+    return $this;
+  }
+
+  /**
+   * Gets studio.
+   */
+  public function getStudio(): ?string
+  {
+    return $this->studio;
+  }
+
+  /**
+   * Sets studio.
+   *
+   * @param string|null $studio Id of the studio for which the notification is about
+   *
+   * @return $this
+   */
+  public function setStudio(?string $studio = null): self
+  {
+    $this->studio = $studio;
+
+    return $this;
+  }
+
+  /**
+   * Gets studio_name.
+   */
+  public function getStudioName(): ?string
+  {
+    return $this->studio_name;
+  }
+
+  /**
+   * Sets studio_name.
+   *
+   * @param string|null $studio_name Name of the studio for which the notification is about
+   *
+   * @return $this
+   */
+  public function setStudioName(?string $studio_name = null): self
+  {
+    $this->studio_name = $studio_name;
 
     return $this;
   }

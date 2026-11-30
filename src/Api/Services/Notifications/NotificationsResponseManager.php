@@ -303,6 +303,9 @@ class NotificationsResponseManager extends AbstractResponseManager
         if (null !== $doc_path) {
           $response['url'] = $this->docCommentsUrl($doc_path);
         }
+      } elseif ('studio' === $content_type && null !== $content_id) {
+        $response['studio'] = $content_id;
+        $response['studio_name'] = $this->content_visibility_manager->getContentName(ContentType::Studio, $content_id);
       }
 
       return new NotificationResponse($response);
@@ -322,6 +325,7 @@ class NotificationsResponseManager extends AbstractResponseManager
         'from_name' => $notification->getAdminUser()?->getUserIdentifier(),
         'avatar' => $this->user_avatar_service->getVariants($notification->getAdminUser()),
         'studio' => $notification->getStudio()?->getId(),
+        'studio_name' => $notification->getStudio()?->getName(),
         'message' => $this->trans($translationKey, [
           '%studio_name%' => $notification->getStudio()?->getName() ?? '',
         ]),
@@ -337,6 +341,7 @@ class NotificationsResponseManager extends AbstractResponseManager
         'from_name' => $notification->getCommentUser()?->getUserIdentifier(),
         'avatar' => $this->user_avatar_service->getVariants($notification->getCommentUser()),
         'studio' => $notification->getStudio()?->getId(),
+        'studio_name' => $notification->getStudio()?->getName(),
         'message' => $this->trans('catro-notifications.studio-comment.message', [
           '%user_link%' => '%user_link%',
           '%studio_name%' => $notification->getStudio()?->getName() ?? '',
@@ -355,6 +360,7 @@ class NotificationsResponseManager extends AbstractResponseManager
         'project_name' => $notification->getProject()?->getName(),
         'avatar' => $this->user_avatar_service->getVariants($notification->getProjectUser()),
         'studio' => $notification->getStudio()?->getId(),
+        'studio_name' => $notification->getStudio()?->getName(),
         'message' => $this->trans('catro-notifications.studio-project.message', [
           '%user_link%' => '%user_link%',
           '%program_link%' => '%program_link%',
@@ -395,6 +401,7 @@ class NotificationsResponseManager extends AbstractResponseManager
         'type' => 'studio',
         'seen' => $notification->getSeen(),
         'studio' => $notification->getStudio()?->getId(),
+        'studio_name' => $notification->getStudioName(),
         'message' => $this->trans('catro-notifications.studio-deletion-warning.message', [
           '%studio_name%' => $notification->getStudioName(),
           '%days%' => (string) StudioDeletionWarningNotification::DAYS_UNTIL_DELETION,
