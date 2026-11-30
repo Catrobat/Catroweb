@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Storage;
 
-use Symfony\Component\Finder\Iterator\RecursiveDirectoryIterator;
-
 class FileHelper
 {
   /**
@@ -36,28 +34,44 @@ class FileHelper
 
   public static function copyDirectory(string $src, string $dst): void
   {
+    $src = rtrim(str_replace('\\', '/', $src), '/');
+    $dst = rtrim(str_replace('\\', '/', $dst), '/');
+
+    if (!is_dir($src)) {
+      throw new \RuntimeException('Source directory does not exist or is not a directory: '.$src);
+    }
+
+    if (!is_dir($dst)) {
+      if (!mkdir($dst, 0777, true) && !is_dir($dst)) {
+        throw new \RuntimeException('Could not create destination directory: '.$dst);
+      }
+    }
+
     $dir = opendir($src);
     if (false === $dir) {
       throw new \RuntimeException('Could not open directory: '.$src);
     }
 
-    mkdir($dst);
-    while (false !== ($file = readdir($dir))) {
-      if ('.' === $file) {
-        continue;
-      }
-      if ('..' === $file) {
-        continue;
-      }
+    try {
+      while (false !== ($file = readdir($dir))) {
+        if ('.' === $file || '..' === $file) {
+          continue;
+        }
 
-      if (is_dir($src.'/'.$file)) {
-        FileHelper::copyDirectory($src.'/'.$file, $dst.'/'.$file);
-      } else {
-        copy($src.'/'.$file, $dst.'/'.$file);
+        $src_item = $src.'/'.$file;
+        $dst_item = $dst.'/'.$file;
+
+        if (is_dir($src_item)) {
+          self::copyDirectory($src_item, $dst_item);
+        } else {
+          if (!copy($src_item, $dst_item)) {
+            throw new \RuntimeException(sprintf('Failed to copy file from "%s" to "%s"', $src_item, $dst_item));
+          }
+        }
       }
+    } finally {
+      closedir($dir);
     }
-
-    closedir($dir);
   }
 
   public static function setDirectoryPermissionsRecursive(string $dir, int $mode): void
@@ -77,9 +91,13 @@ class FileHelper
 
   public static function isDirectoryEmpty(string $directory_path): bool
   {
-    $di = new RecursiveDirectoryIterator($directory_path, \FilesystemIterator::SKIP_DOTS);
+    if (!is_dir($directory_path)) {
+      return true;
+    }
 
-    return 0 === iterator_count($di);
+    $iterator = new \FilesystemIterator($directory_path, \FilesystemIterator::SKIP_DOTS);
+
+    return !$iterator->valid();
   }
 
   /**
