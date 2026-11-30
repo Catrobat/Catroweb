@@ -49,7 +49,7 @@ final class XStreamReferences
     $key = $element->getAttribute(self::KEY);
     if ('' !== $key) {
       $element->removeAttribute(self::KEY);
-      if (isset($this->first[$key])) {
+      if (isset($this->first[$key]) && null !== $element->ownerDocument) {
         $reference = $element->ownerDocument->createElement($element->tagName);
         $reference->setAttribute('reference', self::relative($path, $this->first[$key]));
         $element->parentNode?->replaceChild($reference, $element);

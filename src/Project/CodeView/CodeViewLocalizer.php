@@ -140,7 +140,18 @@ class CodeViewLocalizer
   private function hasTable(string $android_locale): bool
   {
     return 1 === preg_match('/^[a-z]{2,3}(-r[A-Z]{2})?$/', $android_locale)
-      && is_file($this->runner->getExportDir().'/strings/'.$android_locale.'.json');
+      && is_file($this->tablePath($android_locale));
+  }
+
+  /**
+   * Only called for locales matching hasTable()'s pattern, so this is always a local file in the export dir.
+   *
+   * @psalm-taint-escape file
+   * @psalm-taint-escape ssrf
+   */
+  private function tablePath(string $android_locale): string
+  {
+    return $this->runner->getExportDir().'/strings/'.$android_locale.'.json';
   }
 
   /**
@@ -152,7 +163,7 @@ class CodeViewLocalizer
       $table = [];
       if ($this->hasTable($android_locale)) {
         try {
-          $table = json_decode((string) file_get_contents($this->runner->getExportDir().'/strings/'.$android_locale.'.json'), true, 16, JSON_THROW_ON_ERROR);
+          $table = json_decode((string) file_get_contents($this->tablePath($android_locale)), true, 16, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
           // an unreadable translation: English instead
         }

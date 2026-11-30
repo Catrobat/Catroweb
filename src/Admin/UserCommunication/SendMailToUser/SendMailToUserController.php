@@ -78,7 +78,7 @@ class SendMailToUserController extends CRUDController
 
     $this->parental_consent_service->sendConsentRequest($user);
 
-    return new Response('OK - consent email sent to '.$parentEmail, Response::HTTP_OK);
+    return new Response('OK - consent email sent to '.htmlspecialchars($parentEmail), Response::HTTP_OK);
   }
 
   private function sendManagementEmail(User $user): Response
@@ -90,14 +90,14 @@ class SendMailToUserController extends CRUDController
 
     $this->parental_consent_service->sendManagementLink($parentEmail);
 
-    return new Response('OK - management email sent to '.$parentEmail, Response::HTTP_OK);
+    return new Response('OK - management email sent to '.htmlspecialchars($parentEmail), Response::HTTP_OK);
   }
 
   private function sendResetPasswordEmail(User $user): Response
   {
     $this->reset_password_email->init($user, '')->send();
 
-    return new Response('OK - reset password email sent to '.$user->getEmail(), Response::HTTP_OK);
+    return new Response('OK - reset password email sent to '.htmlspecialchars($user->getEmail() ?? ''), Response::HTTP_OK);
   }
 
   private function sendBasicEmail(User $user, Request $request): Response
@@ -129,7 +129,7 @@ class SendMailToUserController extends CRUDController
       'admin'
     );
 
-    return new Response('OK - message sent to '.$user->getEmail(), Response::HTTP_OK);
+    return new Response('OK - message sent to '.htmlspecialchars($user->getEmail() ?? ''), Response::HTTP_OK);
   }
 
   public function previewAction(Request $request): Response
