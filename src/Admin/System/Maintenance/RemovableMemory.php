@@ -22,9 +22,19 @@ class RemovableMemory
   {
   }
 
+  public function getSize(): ?string
+  {
+    return $this->size;
+  }
+
   public function setSize(string $size): void
   {
     $this->size = $size;
+  }
+
+  public function getSizeRaw(): ?int
+  {
+    return $this->size_raw;
   }
 
   public function setSizeRaw(int $size): void
