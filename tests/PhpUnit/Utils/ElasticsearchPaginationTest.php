@@ -33,7 +33,7 @@ final class ElasticsearchPaginationTest extends TestCase
       $this->assertSame([], $result);
       $this->assertNull($requested, 'Elasticsearch must not be queried past the window');
     } else {
-      $this->assertSame([$expected_size, $offset], $requested);
+      $this->assertSame([$expected_size, max(0, $offset)], $requested);
     }
   }
 
@@ -45,6 +45,10 @@ final class ElasticsearchPaginationTest extends TestCase
     return [
       'first page' => [20, 0, 20],
       'default size' => [null, 0, 10],
+      'negative offset is clamped to zero' => [20, -5, 20],
+      'min int offset is clamped without overflow' => [10, PHP_INT_MIN, 10],
+      'zero limit returns empty without querying' => [0, 0, null],
+      'negative limit returns empty without querying' => [-10, 0, null],
       'page crossing the window is trimmed' => [20, 9995, 5],
       'last full page' => [20, 9980, 20],
       'at the window' => [20, 10000, null],
