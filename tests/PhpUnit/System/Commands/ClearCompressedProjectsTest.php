@@ -10,7 +10,10 @@ use App\System\Testing\DataFixtures\DataBaseUtils;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * @internal
@@ -69,6 +72,51 @@ class ClearCompressedProjectsTest extends KernelTestCase
       'Not all files in log directory got deleted.');
 
     DataBaseUtils::databaseRollback();
+  }
+
+  public function testThrowsExceptionWhenCompressedPathIsEmpty(): void
+  {
+    $parameterBag = $this->createStub(ParameterBagInterface::class);
+    $parameterBag->method('get')->willReturn('');
+
+    $this->expectException(\Exception::class);
+    $this->expectExceptionMessage('Invalid compressed project storage path given');
+    new CleanCompressedProjectsCommand($parameterBag);
+  }
+
+  public function testNormalizesDirectoryWithoutTrailingSlashAndPreservesSiblingFiles(): void
+  {
+    $baseDir = sys_get_temp_dir().'/clean-compressed-test-'.bin2hex(random_bytes(4));
+    $storageDir = $baseDir.'/storage';
+    $siblingFile = $baseDir.'/storage_sibling.txt';
+    $filesystem = new Filesystem();
+    $filesystem->mkdir($storageDir);
+    $filesystem->dumpFile($storageDir.'/project.catrobat', 'zip-data');
+    $filesystem->dumpFile($siblingFile, 'keep-me');
+
+    try {
+      $parameterBag = $this->createStub(ParameterBagInterface::class);
+      $parameterBag->method('get')->willReturnCallback(static fn (string $name): string => 'catrobat.file.storage.dir' === $name ? $storageDir : '');
+
+      $tester = new CommandTester(new CleanCompressedProjectsCommand($parameterBag));
+      $exitCode = $tester->execute([]);
+
+      $this->assertSame(Command::SUCCESS, $exitCode);
+      $this->assertFileDoesNotExist($storageDir.'/project.catrobat');
+      $this->assertFileExists($siblingFile);
+    } finally {
+      $filesystem->remove($baseDir);
+    }
+  }
+
+  public function testNonExistentStorageDirectoryReturnsSuccess(): void
+  {
+    $missingDir = sys_get_temp_dir().'/missing-compressed-'.bin2hex(random_bytes(4));
+    $parameterBag = $this->createStub(ParameterBagInterface::class);
+    $parameterBag->method('get')->willReturnCallback(static fn (string $name): string => 'catrobat.file.storage.dir' === $name ? $missingDir : '');
+
+    $tester = new CommandTester(new CleanCompressedProjectsCommand($parameterBag));
+    $this->assertSame(Command::SUCCESS, $tester->execute([]));
   }
 
   /**
