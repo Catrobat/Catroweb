@@ -17,6 +17,7 @@ final class ElasticsearchPagination
    */
   public static function find(TransformedFinder $finder, mixed $query, ?int $limit, int $offset): array
   {
+    $offset = max(0, $offset);
     $size = min($limit ?? 10, self::MAX_RESULT_WINDOW - $offset);
     if ($size <= 0) {
       return [];
