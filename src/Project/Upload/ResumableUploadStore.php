@@ -202,23 +202,35 @@ class ResumableUploadStore
     }
 
     $path = $this->dir($upload->id).'/project.catrobat';
-    $out = fopen($path, 'wb');
+    $out = @fopen($path, 'wb');
     if (false === $out) {
       throw new \RuntimeException('Cannot write '.$path);
     }
 
+    $assembled = false;
+
     try {
       for ($index = 0; $index < $upload->total_chunks; ++$index) {
-        $in = fopen($this->dir($upload->id).'/'.$index.'.part', 'rb');
+        $in = @fopen($this->dir($upload->id).'/'.$index.'.part', 'rb');
         if (false === $in) {
           throw new \RuntimeException('Cannot read chunk '.$index);
         }
 
-        stream_copy_to_stream($in, $out);
-        fclose($in);
+        try {
+          if (false === stream_copy_to_stream($in, $out)) {
+            throw new \RuntimeException('Cannot copy chunk '.$index);
+          }
+        } finally {
+          fclose($in);
+        }
       }
+
+      $assembled = true;
     } finally {
       fclose($out);
+      if (!$assembled) {
+        $this->filesystem->remove($path);
+      }
     }
 
     if (null !== $upload->checksum && $upload->checksum !== md5_file($path)) {

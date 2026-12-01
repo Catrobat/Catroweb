@@ -251,6 +251,20 @@ final class ResumableUploadStoreTest extends TestCase
     $this->assertDirectoryDoesNotExist($this->root.'/'.$upload->id);
   }
 
+  public function testAssembleThrowsRuntimeExceptionWhenOutputPathCannotBeOpened(): void
+  {
+    $store = $this->store();
+    $content = random_bytes(10);
+    $upload = $store->start($this->user('u1'), 10, null, 'pocketcode', false, null);
+    $this->sendChunk($store, $upload, $content, 0);
+
+    mkdir($this->root.'/'.$upload->id.'/project.catrobat');
+
+    $this->expectException(\RuntimeException::class);
+    $this->expectExceptionMessage('Cannot write');
+    $store->assemble($upload);
+  }
+
   private function expire(string $id, string $at = '-1 minute'): void
   {
     $meta = $this->root.'/'.$id.'/upload.json';
