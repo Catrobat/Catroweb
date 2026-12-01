@@ -23,10 +23,12 @@ class CleanCompressedProjectsCommand extends Command
     parent::__construct();
     /** @var string $compressed_path */
     $compressed_path = $parameter_bag->get('catrobat.file.storage.dir');
-    $this->compressed_path = $compressed_path;
-    if (!$this->compressed_path) {
-      throw new \Exception('Invalid extract path given');
+    $trimmed = rtrim($compressed_path, '/\\');
+    if ('' === $trimmed) {
+      throw new \Exception('Invalid compressed project storage path given');
     }
+
+    $this->compressed_path = $trimmed.DIRECTORY_SEPARATOR;
   }
 
   /**
@@ -35,17 +37,21 @@ class CleanCompressedProjectsCommand extends Command
   #[\Override]
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
+    if (!is_dir($this->compressed_path)) {
+      return Command::SUCCESS;
+    }
+
     $files = glob($this->compressed_path.'*'); // get all file names
     if (false === $files) {
-      return 0;
+      return Command::SUCCESS;
     }
 
     foreach ($files as $file) {
-      if (is_file($file)) {
-        unlink($file);
+      if (is_file($file) || is_link($file)) {
+        @unlink($file);
       }
     }
 
-    return 0;
+    return Command::SUCCESS;
   }
 }
