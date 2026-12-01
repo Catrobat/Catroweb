@@ -162,7 +162,7 @@ final class ProjectModel
 
   public function lookElement(string $key, int $index): \DOMElement
   {
-    $look = $this->looks[$key][$index];
+    $look = $this->looks[$key][$index] ?? throw new ScratchConversionException(sprintf('Missing look at index %d for %s.', $index, $key));
     $element = $this->doc->createElement('look');
     $element->setAttribute(XStreamReferences::KEY, 'look:'.$key.':'.$index);
     $element->setAttribute('fileName', $look['file']);
@@ -175,7 +175,7 @@ final class ProjectModel
 
   public function soundElement(string $key, int $index): \DOMElement
   {
-    $sound = $this->sounds[$key][$index];
+    $sound = $this->sounds[$key][$index] ?? throw new ScratchConversionException(sprintf('Missing sound at index %d for %s.', $index, $key));
     $element = $this->doc->createElement('sound');
     $element->setAttribute(XStreamReferences::KEY, 'sound:'.$key.':'.$index);
     $element->setAttribute('fileName', $sound['file']);

@@ -620,6 +620,34 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('123', (new \DOMXPath($xml))->evaluate('string(//userDefinedBrickLabel/label)'));
   }
 
+  public function testNegativeCurrentCostumeIndexOnSpriteDoesNotCrash(): void
+  {
+    $image = new \Imagick();
+    $image->newImage(1, 1, new \ImagickPixel('transparent'), 'png32');
+    $png = $image->getImageBlob();
+    $assetId = md5($png);
+    $md5ext = $assetId.'.png';
+
+    $xml = self::convertBlocks(
+      [],
+      [
+        'currentCostume' => -1,
+        'costumes' => [[
+          'name' => 'costume1',
+          'assetId' => $assetId,
+          'md5ext' => $md5ext,
+          'dataFormat' => 'png',
+          'rotationCenterX' => 0,
+          'rotationCenterY' => 0,
+        ]],
+      ],
+      [$md5ext => $png],
+    );
+
+    $xpath = new \DOMXPath($xml);
+    $this->assertSame(0.0, $xpath->evaluate('count(//object[@name="Sprite"]//brick[@type="SetLookBrick"])'));
+  }
+
   /** @return int the number of references */
   private static function assertReferencesPointBack(\DOMDocument $xml): int
   {
