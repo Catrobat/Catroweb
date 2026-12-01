@@ -87,13 +87,13 @@ class CleanInactiveUsersCommand extends Command
       $user->setInactivityWarnedAt(null);
     }
 
-    $this->entity_manager->flush();
+    $this->entityManager()->flush();
 
     $deleted = 0;
     $failed = 0;
     foreach ($due as $id) {
       try {
-        $user = $this->entity_manager->find(User::class, $id);
+        $user = $this->entityManager()->find(User::class, $id);
         if ($user instanceof User) {
           $this->user_manager->delete($user);
           ++$deleted;
@@ -105,7 +105,7 @@ class CleanInactiveUsersCommand extends Command
         $this->doctrine->resetManager(); // a failed flush closes the entity manager
       }
 
-      $this->entity_manager->clear();
+      $this->entityManager()->clear();
     }
 
     $warned = 0;
@@ -115,7 +115,7 @@ class CleanInactiveUsersCommand extends Command
         break; // the rest wait for the next run
       }
 
-      $user = $this->entity_manager->find(User::class, $id);
+      $user = $this->entityManager()->find(User::class, $id);
       if (!$user instanceof User) {
         continue;
       }
@@ -127,7 +127,7 @@ class CleanInactiveUsersCommand extends Command
       }
 
       $user->setInactivityWarnedAt(new \DateTime());
-      $this->entity_manager->flush();
+      $this->entityManager()->flush();
       ++$warned;
     }
 
@@ -168,6 +168,17 @@ class CleanInactiveUsersCommand extends Command
       AND NOT EXISTS (SELECT 1 FROM studio_user s WHERE s.user = u.id))";
   }
 
+  private function entityManager(): EntityManagerInterface
+  {
+    if ($this->entity_manager->isOpen()) {
+      return $this->entity_manager;
+    }
+
+    $manager = $this->doctrine->getManager();
+
+    return $manager instanceof EntityManagerInterface ? $manager : $this->entity_manager;
+  }
+
   /**
    * @param array<string, string> $params
    *
@@ -175,7 +186,7 @@ class CleanInactiveUsersCommand extends Command
    */
   private function userIds(string $where, array $params = []): array
   {
-    return array_map(strval(...), $this->entity_manager->getConnection()->fetchFirstColumn('SELECT u.id FROM fos_user u WHERE '.$where.' ORDER BY u.id', $params));
+    return array_map(strval(...), $this->entityManager()->getConnection()->fetchFirstColumn('SELECT u.id FROM fos_user u WHERE '.$where.' ORDER BY u.id', $params));
   }
 
   /**
@@ -185,6 +196,6 @@ class CleanInactiveUsersCommand extends Command
    */
   private function users(array $ids): array
   {
-    return [] === $ids ? [] : $this->entity_manager->getRepository(User::class)->findBy(['id' => $ids]);
+    return [] === $ids ? [] : $this->entityManager()->getRepository(User::class)->findBy(['id' => $ids]);
   }
 }
