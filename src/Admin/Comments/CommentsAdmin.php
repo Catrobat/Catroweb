@@ -30,7 +30,7 @@ class CommentsAdmin extends AbstractAdmin
   #[\Override]
   protected function configureDefaultSortValues(array &$sortValues): void
   {
-    $sortValues[DatagridInterface::SORT_BY] = 'uploaded_at';
+    $sortValues[DatagridInterface::SORT_BY] = 'uploadDate';
     $sortValues[DatagridInterface::SORT_ORDER] = 'DESC';
   }
 
