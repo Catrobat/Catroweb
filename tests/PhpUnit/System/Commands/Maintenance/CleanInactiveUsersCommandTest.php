@@ -13,6 +13,7 @@ use App\System\Mail\MailerAdapter;
 use App\System\Testing\DataFixtures\ProjectDataFixtures;
 use App\System\Testing\DataFixtures\UserDataFixtures;
 use App\User\UserManager;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -108,6 +109,57 @@ final class CleanInactiveUsersCommandTest extends KernelTestCase
     $this->assertNull($this->em->find(User::class, $undelivered)?->getInactivityWarnedAt(), 'not delivered: not recorded');
     $this->assertNull($this->em->find(User::class, $over_budget)?->getInactivityWarnedAt());
     $this->assertNotContains($over_budget.'@example.org', $this->mailed);
+  }
+
+  public function testRecoversFreshEntityManagerAfterClosedManagerReset(): void
+  {
+    $isOpen = true;
+    $user1 = $this->createStub(User::class);
+    $user2 = $this->createStub(User::class);
+
+    $connection = $this->createStub(Connection::class);
+    $connection->method('fetchFirstColumn')->willReturnOnConsecutiveCalls([], ['due-1', 'due-2'], []);
+
+    $closedEm = $this->createMock(EntityManagerInterface::class);
+    $closedEm->method('getConnection')->willReturn($connection);
+    $closedEm->method('isOpen')->willReturnCallback(static function () use (&$isOpen): bool {
+      return $isOpen;
+    });
+    $closedEm->method('find')->willReturn($user1);
+    $closedEm->expects($this->never())->method('clear');
+
+    $freshEm = $this->createMock(EntityManagerInterface::class);
+    $freshEm->method('isOpen')->willReturn(true);
+    $freshEm->expects($this->once())->method('find')->with(User::class, 'due-2')->willReturn($user2);
+    $freshEm->expects($this->atLeastOnce())->method('clear');
+
+    $userManager = $this->createMock(UserManager::class);
+    $userManager->expects($this->exactly(2))->method('delete')->willReturnCallback(static function (User $user) use ($user1, &$isOpen): void {
+      if ($user === $user1) {
+        $isOpen = false;
+
+        throw new \RuntimeException('Simulated foreign key violation');
+      }
+    });
+
+    $doctrine = $this->createMock(ManagerRegistry::class);
+    $doctrine->expects($this->once())->method('resetManager');
+    $doctrine->method('getManager')->willReturn($freshEm);
+
+    $command = new CleanInactiveUsersCommand(
+      $closedEm,
+      $userManager,
+      $this->createStub(MailerAdapter::class),
+      $this->createStub(TranslatorInterface::class),
+      new NullLogger(),
+      $this->createStub(EmailBudgetManager::class),
+      $doctrine,
+      new InMemoryTransport(),
+    );
+
+    $tester = new CommandTester($command);
+    $this->assertSame(0, $tester->execute([]));
+    $this->assertStringContainsString('Deleted 1 inactive accounts (1 failed)', $tester->getDisplay());
   }
 
   private function command(int $bulk_room = PHP_INT_MAX, string $refuse = ''): CleanInactiveUsersCommand
