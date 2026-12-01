@@ -54,7 +54,7 @@
     "symfony/flex": "2.12.*",
     "symfony/framework-bundle": "8.0.*",
     "symfony/http-foundation": "8.1.*",
-    "symfony/intl": "8.1.*",
+    "symfony/intl": "8.2.*",
     "symfony/lock": "8.1.*",
     "symfony/mailer": "8.1.*",
     "symfony/messenger": "8.0.*",
