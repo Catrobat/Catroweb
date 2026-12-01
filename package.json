@@ -44,7 +44,7 @@
     "@hotwired/stimulus": "^3.2.2",
     "@openapitools/openapi-generator-cli": "^2.43.0",
     "auto-changelog": "^2.7.0",
-    "autoprefixer": "^10.7.0",
+    "autoprefixer": "^10.7.1",
     "browserslist": "^4.29.6",
     "dotenv": "^18.0.10",
     "harfbuzzjs": "^1.6.4",
