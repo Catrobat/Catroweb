@@ -16,7 +16,7 @@
     "ext-zip": "*",
     "beberlei/doctrineextensions": "1.5.*",
     "bugsnag/bugsnag-symfony": "^2.0",
-    "codercat/jwk-to-pem": "1.1.*",
+    "codercat/jwk-to-pem": "2.0.*",
     "doctrine/dbal": "4.6.*",
     "doctrine/doctrine-bundle": "3.3.*",
     "doctrine/doctrine-migrations-bundle": "4.0.*",
