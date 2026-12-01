@@ -69,14 +69,38 @@ class ScratchFetcher
   {
     $md5exts = [];
     $count = 0;
-    foreach ($project['targets'] ?? [] as $target) {
-      foreach ([...($target['costumes'] ?? []), ...($target['sounds'] ?? [])] as $asset) {
+    $targets = $project['targets'] ?? [];
+    if (!\is_array($targets)) {
+      throw new ScratchConversionException('Unexpected targets list.');
+    }
+
+    foreach ($targets as $target) {
+      if (!\is_array($target)) {
+        continue;
+      }
+
+      $costumes = \is_array($target['costumes'] ?? null) ? $target['costumes'] : [];
+      $sounds = \is_array($target['sounds'] ?? null) ? $target['sounds'] : [];
+      foreach ([...$costumes, ...$sounds] as $asset) {
+        if (!\is_array($asset)) {
+          throw new ScratchConversionException('Unexpected asset entry.');
+        }
+
         if (++$count > self::MAX_ASSETS) {
           throw new ScratchConversionException('The Scratch project has too many costumes and sounds to convert.');
         }
 
+        $text_layer = $asset['textLayerMd5ext'] ?? null;
         // A Scratch 2 costume may carry a text layer (see Scratch2Project).
-        foreach ([$asset['md5ext'] ?? '', ...isset($asset['textLayerMd5ext']) ? [$asset['textLayerMd5ext']] : []] as $md5ext) {
+        $names = [
+          $asset['md5ext'] ?? '',
+          ...(\is_string($text_layer) && '' !== $text_layer ? [$text_layer] : []),
+        ];
+        foreach ($names as $md5ext) {
+          if (!\is_scalar($md5ext)) {
+            throw new ScratchConversionException('Unexpected asset name.');
+          }
+
           $md5ext = (string) $md5ext;
           if (1 !== preg_match('/^[0-9a-f]{32}\.(svg|png|jpg|jpeg|gif|bmp|wav|mp3)$/', $md5ext)) {
             throw new ScratchConversionException('Unexpected asset name: '.$md5ext);

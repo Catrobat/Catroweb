@@ -111,4 +111,31 @@ final class ScratchFetcherTest extends TestCase
     $this->expectExceptionMessage('Asset does not match its checksum');
     (new ScratchFetcher($client))->fetchAssets(['targets' => [['costumes' => $costumes]]]);
   }
+
+  public function testEmptyTextLayerMd5extIsIgnoredAndNonScalarAssetNameIsRejected(): void
+  {
+    $client = new MockHttpClient(static fn (): MockResponse => new MockResponse('<svg/>'));
+    $md5ext = md5('<svg/>').'.svg';
+
+    $assets = (new ScratchFetcher($client))->fetchAssets([
+      'targets' => [
+        [
+          'costumes' => [['md5ext' => $md5ext, 'textLayerMd5ext' => '']],
+          'sounds' => [],
+        ],
+      ],
+    ]);
+    $this->assertSame([$md5ext => '<svg/>'], $assets);
+
+    $this->expectException(ScratchConversionException::class);
+    $this->expectExceptionMessage('Unexpected asset name.');
+    (new ScratchFetcher($client))->fetchAssets([
+      'targets' => [
+        [
+          'costumes' => [['md5ext' => ['invalid']]],
+          'sounds' => [],
+        ],
+      ],
+    ]);
+  }
 }
