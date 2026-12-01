@@ -296,10 +296,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cap.js/widget@npm:^0.1.64":
-  version: 0.1.64
-  resolution: "@cap.js/widget@npm:0.1.64"
-  checksum: 10c0/6ecd9e094a372e5c5d51239491e6786dae45a861a74285262e5888876f5ccde424256dca95437d60385dc79559f5f32743e89620b431fa7dd54f2211fbb4a6d5
+"@cap.js/widget@npm:^0.1.65":
+  version: 0.1.65
+  resolution: "@cap.js/widget@npm:0.1.65"
+  checksum: 10c0/3f6fb4b514da88d9bd281321de8539540267cc771077db6da1d5f6f93d2fc8214be1702b98b1d2db0a8c616724b97eb31bb662314bd23aad5cd0e0e7d6e500a9
   languageName: node
   linkType: hard
 
@@ -1127,7 +1127,7 @@ __metadata:
     "@biomejs/biome": "npm:2.6.9"
     "@bugsnag/browser-performance": "npm:^3.4.1"
     "@bugsnag/js": "npm:^9.1.0"
-    "@cap.js/widget": "npm:^0.1.64"
+    "@cap.js/widget": "npm:^0.1.65"
     "@fontsource/roboto": "npm:^5.3.0"
     "@hotwired/stimulus": "npm:^3.2.2"
     "@material/top-app-bar": "npm:^14.0.0"
