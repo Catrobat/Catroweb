@@ -39,6 +39,12 @@ class AssetNormalizer
     $resolution = max(1, (int) ($costume['bitmapResolution'] ?? 1));
     $center_x = (float) ($costume['rotationCenterX'] ?? 0);
     $center_y = (float) ($costume['rotationCenterY'] ?? 0);
+    if (!is_finite($center_x)) {
+      $center_x = 0.0;
+    }
+    if (!is_finite($center_y)) {
+      $center_y = 0.0;
+    }
 
     try {
       $image = new \Imagick();
@@ -77,6 +83,12 @@ class AssetNormalizer
 
       $width = $image->getImageWidth();
       $height = $image->getImageHeight();
+      if (!is_finite($center_x)) {
+        $center_x = $width / 2.0;
+      }
+      if (!is_finite($center_y)) {
+        $center_y = $height / 2.0;
+      }
 
       // Grow the canvas so (center_x, center_y) becomes its middle. An absurd center is capped: such a
       // costume then sits off its Scratch position instead of allocating a huge canvas.
@@ -143,14 +155,30 @@ class AssetNormalizer
   /** The audio format code of a RIFF/WAVE file (1 = PCM), or null if there is no fmt chunk. */
   private static function wavFormatCode(string $bytes): ?int
   {
-    if (!str_starts_with($bytes, 'RIFF') || 'WAVE' !== substr($bytes, 8, 4)) {
+    $length = \strlen($bytes);
+    if ($length < 12 || !str_starts_with($bytes, 'RIFF') || 'WAVE' !== substr($bytes, 8, 4)) {
       return null;
     }
 
-    for ($offset = 12; $offset + 8 <= \strlen($bytes);) {
-      $size = (int) (unpack('V', substr($bytes, $offset + 4, 4)) ?: [1 => 0])[1];
+    for ($offset = 12; $offset + 8 <= $length;) {
+      $unpacked_size = unpack('V', substr($bytes, $offset + 4, 4));
+      if (false === $unpacked_size) {
+        return null;
+      }
+
+      $size = (int) $unpacked_size[1];
+      if ($size < 0 || $size > $length - $offset - 8) {
+        return null;
+      }
+
       if ('fmt ' === substr($bytes, $offset, 4)) {
-        return (int) (unpack('v', substr($bytes, $offset + 8, 2)) ?: [1 => 0])[1];
+        if ($size < 2 || $offset + 10 > $length) {
+          return null;
+        }
+
+        $format = unpack('v', substr($bytes, $offset + 8, 2));
+
+        return false === $format ? null : (int) $format[1];
       }
 
       $offset += 8 + $size + ($size & 1);
