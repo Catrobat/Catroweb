@@ -53,6 +53,36 @@ final class AssetNormalizerTest extends TestCase
     $this->assertLessThan(\strlen($rgba), \strlen($png));
   }
 
+  public function testWavFormatCodeHandlesValidAndMalformedRiffHeaders(): void
+  {
+    $method = new \ReflectionMethod(AssetNormalizer::class, 'wavFormatCode');
+
+    $this->assertSame(1, $method->invoke(null, self::pcmWav(1)));
+    $this->assertNull($method->invoke(null, 'not-a-wav'));
+    $this->assertNull($method->invoke(null, 'RIFF'.pack('V', 4).'AVI '));
+    // Truncated fmt chunk (only 1 byte payload instead of at least 2) must return null rather than 0.
+    $this->assertNull($method->invoke(null, 'RIFF'.pack('V', 13).'WAVEfmt '.pack('V', 1).'x'));
+    // Chunk size larger than remaining buffer must stop cleanly without reading out of bounds.
+    $this->assertNull($method->invoke(null, 'RIFF'.pack('V', 100).'WAVEJUNK'.pack('V', 9999).'fmt '.pack('Vvv', 16, 1, 1)));
+    // High-bit / overflowing chunk size must not cause negative offset jumps or infinite loops.
+    $this->assertNull($method->invoke(null, 'RIFF'.pack('V', 100).'WAVEJUNK'.pack('V', 0xFFFFFFF8).'fmt '.pack('Vvv', 16, 1, 1)));
+  }
+
+  public function testCostumeToPngGuardsNonFiniteRotationCenter(): void
+  {
+    $image = new \Imagick();
+    $image->newImage(10, 10, new \ImagickPixel('red'), 'png32');
+    $bytes = $image->getImageBlob();
+
+    $png = (new AssetNormalizer())->costumeToPng($bytes, [
+      'dataFormat' => 'png',
+      'rotationCenterX' => INF,
+      'rotationCenterY' => NAN,
+    ], microtime(true) + 30.0);
+
+    $this->assertNotSame('', $png);
+  }
+
   /** A 440 Hz tone as 16-bit mono PCM WAV at 44.1 kHz. */
   private static function pcmWav(int $seconds): string
   {
