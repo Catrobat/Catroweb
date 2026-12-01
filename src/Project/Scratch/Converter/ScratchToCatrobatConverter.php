@@ -284,7 +284,7 @@ class ScratchToCatrobatConverter
         $c->brick('SetRotationStyleBrick', [], [], [$c->text('selection', $style)]),
       ];
       $current = (int) ($target['currentCostume'] ?? 0);
-      if ($current < $model->lookCount($key)) {
+      if ($current >= 0 && $current < $model->lookCount($key)) {
         $init[] = $c->brick('SetLookBrick', [], [], [$model->lookElement($key, $current)]);
       }
 
