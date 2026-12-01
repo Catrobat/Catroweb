@@ -83,6 +83,46 @@ class ElapsedTimeStringFormatterTest extends TestCase
     yield ['years', $test_time - 31_557_600 * 100];
   }
 
+  /**
+   * @throws \Exception
+   */
+  #[Group('unit')]
+  #[DataProvider('provideAdditionalTimestampTypes')]
+  public function testFormatsDateTimeNumericStringAndInvalidInputs(string $expected, int $expected_value, mixed $timestamp): void
+  {
+    TimeUtils::freezeTime(new \DateTime('2015-10-26 13:33:37'));
+
+    try {
+      $this->object
+        ->expects(self::once())
+        ->method($this->getExpectedFormatterMethod($expected))
+        ->with($expected_value)
+      ;
+
+      $this->object->format($timestamp);
+    } finally {
+      TimeUtils::$freeze_time = null;
+    }
+  }
+
+  /**
+   * @return \Generator<string, array{string, int, mixed}>
+   */
+  public static function provideAdditionalTimestampTypes(): \Generator
+  {
+    $frozen = new \DateTime('2015-10-26 13:33:37');
+    $now = $frozen->getTimestamp();
+
+    yield 'DateTimeImmutable two hours ago' => ['hours', 2, new \DateTimeImmutable('2015-10-26 11:33:37')];
+    yield 'DateTime three days ago' => ['days', 3, new \DateTime('2015-10-23 13:33:37')];
+    yield 'numeric string timestamp' => ['minutes', 2, (string) ($now - 120)];
+    yield 'finite float timestamp' => ['hours', 2, (float) ($now - 7_200)];
+    yield 'infinite float falls back to zero' => ['minutes', 0, INF];
+    yield 'NaN float falls back to zero' => ['minutes', 0, NAN];
+    yield 'null falls back to zero' => ['minutes', 0, null];
+    yield 'non-numeric string falls back to zero' => ['minutes', 0, 'invalid-timestamp'];
+  }
+
   /** @phpstan-return non-empty-string */
   protected function getExpectedFormatterMethod(string $expected): string
   {

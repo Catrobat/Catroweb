@@ -18,7 +18,16 @@ class ElapsedTimeStringFormatter
    */
   public function format(mixed $timestamp): string
   {
-    $elapsed = max(0, TimeUtils::getTimestamp() - $timestamp);
+    $now = TimeUtils::getTimestamp();
+    $resolved = match (true) {
+      $timestamp instanceof \DateTimeInterface => $timestamp->getTimestamp(),
+      \is_int($timestamp) => $timestamp,
+      \is_float($timestamp) => is_finite($timestamp) ? (int) $timestamp : $now,
+      \is_string($timestamp) && is_numeric($timestamp) => (int) $timestamp,
+      default => $now,
+    };
+
+    $elapsed = max(0, $now - $resolved);
 
     if ($elapsed <= 3_540) {
       return $this->getFormattedInMinutes((int) round($elapsed / 60));
