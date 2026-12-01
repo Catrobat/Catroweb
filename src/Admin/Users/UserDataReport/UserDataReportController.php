@@ -10,6 +10,7 @@ use App\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @phpstan-extends CRUDController<User>
@@ -29,6 +30,10 @@ class UserDataReportController extends CRUDController
   public function retrieveAction(string $id): Response
   {
     $user = $this->user_manager->find($id);
+    if (!$user instanceof User) {
+      throw new NotFoundHttpException(sprintf('Unable to find user with id: %s', $id));
+    }
+
     $notifications = $this->getUserNotifications($id);
     $project_inappropriate_reports = $this->getReportedProjects($id);
     $user_comments = $this->getUserComments($id);
