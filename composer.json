@@ -84,7 +84,7 @@
     "symfonycasts/reset-password-bundle": "1.26.*",
     "symfonycasts/verify-email-bundle": "1.18.*",
     "twig/extra-bundle": "3.29.*",
-    "twig/twig": "3.30.*"
+    "twig/twig": "3.31.*"
   },
   "require-dev": {
     "behat/behat": "3.34.*",
