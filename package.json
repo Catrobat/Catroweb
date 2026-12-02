@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@analytics/google-tag-manager": "^0.6.0",
-    "@bugsnag/browser-performance": "^3.4.1",
+    "@bugsnag/browser-performance": "^4.0.0",
     "@bugsnag/js": "^9.1.0",
     "@cap.js/widget": "^0.1.65",
     "@fontsource/roboto": "^5.3.0",

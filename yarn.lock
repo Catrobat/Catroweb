@@ -197,15 +197,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bugsnag/browser-performance@npm:^3.4.1":
-  version: 3.4.1
-  resolution: "@bugsnag/browser-performance@npm:3.4.1"
+"@bugsnag/browser-performance@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "@bugsnag/browser-performance@npm:4.0.0"
   dependencies:
-    "@bugsnag/core-performance": "npm:^3.2.0"
+    "@bugsnag/core-performance": "npm:^4.0.0"
     "@bugsnag/cuid": "npm:^3.1.1"
-    "@bugsnag/delivery-fetch-performance": "npm:^3.2.0"
-    "@bugsnag/request-tracker-performance": "npm:^3.2.0"
-  checksum: 10c0/16816c90f092d8a71657c9c28de62997cf9ab91e14c720f70d26cb7a820fb7afe3c5496f370cbcabf3583b7058189a926c6acfdf178687548ee25fbbb6e1ad1e
+    "@bugsnag/delivery-fetch-performance": "npm:^4.0.0"
+    "@bugsnag/request-tracker-performance": "npm:^4.0.0"
+  checksum: 10c0/2a62975390e6ee1dcaf872f17ba7e8c0946f6d10584e45b3c6f8f65be114f9cc38e3c72bb3f85358eb55c33586df8f931c793e902be1f53b0a0b6594529b87f9
   languageName: node
   linkType: hard
 
@@ -218,12 +218,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bugsnag/core-performance@npm:^3.2.0":
-  version: 3.2.0
-  resolution: "@bugsnag/core-performance@npm:3.2.0"
+"@bugsnag/core-performance@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "@bugsnag/core-performance@npm:4.0.0"
   dependencies:
     "@bugsnag/cuid": "npm:^3.1.1"
-  checksum: 10c0/c273f48664d5ee0bf64c9fdf7adea98561d763c7953d7703ca942e1d47a815057b83f8c2e575fe5be1511fcadd682a0493c661a9606a6b9c262864aee63c0d59
+  checksum: 10c0/a5b01b3929da9324c153bf259f88380cec5eb4610949b3da77c09df8ad6f5038dfd464f44c147641f12c8d90aeb0bcf5442d2afcd401e93a016d2f77ce99f6b8
   languageName: node
   linkType: hard
 
@@ -247,12 +247,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bugsnag/delivery-fetch-performance@npm:^3.2.0":
-  version: 3.2.0
-  resolution: "@bugsnag/delivery-fetch-performance@npm:3.2.0"
+"@bugsnag/delivery-fetch-performance@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "@bugsnag/delivery-fetch-performance@npm:4.0.0"
   dependencies:
-    "@bugsnag/core-performance": "npm:^3.2.0"
-  checksum: 10c0/167b97073ebf6ee25425b9b51d329eb1363c62c61590b6fceda2fcf9ee3fbbcc02ec8be57fa205ae56a4798b97f404233aa525eec00815ee4aab6184f8da6ac0
+    "@bugsnag/core-performance": "npm:^4.0.0"
+  checksum: 10c0/ce1d9dae78904e7b6bd70ee043d780352adbd4286a59976886a4f91e150dbfacf17dfd435452ff8e03abb5c1592590ea8c402234bfa2b5a5554c2897da7d9097
   languageName: node
   linkType: hard
 
@@ -280,12 +280,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bugsnag/request-tracker-performance@npm:^3.2.0":
-  version: 3.2.0
-  resolution: "@bugsnag/request-tracker-performance@npm:3.2.0"
+"@bugsnag/request-tracker-performance@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "@bugsnag/request-tracker-performance@npm:4.0.0"
   dependencies:
-    "@bugsnag/core-performance": "npm:^3.2.0"
-  checksum: 10c0/88e52256bc6612cd81fdb0c3ec806e137e8577e84ad9b6c1a4e4743bcdee40a9d5edcf12031397678747c185dc07e9bbdc3c301ca95fe6293ba339996aed7a8a
+    "@bugsnag/core-performance": "npm:^4.0.0"
+  checksum: 10c0/e026bc0d4e1a3b21b3a4e13666dc9d622bea128d30203a1718b0de2a3839b73d260972029ce2ca663c937bdef9502121a1eeb706eec1c8f723abdab7a3772f51
   languageName: node
   linkType: hard
 
@@ -1132,7 +1132,7 @@ __metadata:
   dependencies:
     "@analytics/google-tag-manager": "npm:^0.6.0"
     "@biomejs/biome": "npm:2.6.9"
-    "@bugsnag/browser-performance": "npm:^3.4.1"
+    "@bugsnag/browser-performance": "npm:^4.0.0"
     "@bugsnag/js": "npm:^9.1.0"
     "@cap.js/widget": "npm:^0.1.65"
     "@fontsource/roboto": "npm:^5.3.0"
