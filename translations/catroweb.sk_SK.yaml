@@ -91,6 +91,7 @@ project:
   featured: Odporúčané
   open: Otvoriť 
   download: Stiahnuť
+  debug_build_notice: "Tento projekt bol nahraný z testovacej verzie aplikácie. Vidíte ho len vy."
   upload:
     title: Nahrať projekt
     drop_here: Pretiahni sem svoj súbor .catrobat

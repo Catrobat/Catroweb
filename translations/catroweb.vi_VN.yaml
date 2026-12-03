@@ -91,6 +91,7 @@ project:
   featured: 'Nổi bật'
   open: Mở 
   download: Tải về
+  debug_build_notice: "Dự án này được tải lên từ phiên bản thử nghiệm của ứng dụng. Chỉ bạn mới xem được."
   upload:
     title: 'Tải lên dự án'
     drop_here: 'Kéo và thả tệp .catrobat của bạn vào đây'

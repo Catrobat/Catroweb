@@ -91,6 +91,7 @@ project:
   featured: おすすめ
   open: 開く 
   download: ダウンロード
+  debug_build_notice: "このプロジェクトはアプリのテスト版からアップロードされました。あなただけが見ることができます。"
   upload:
     title: "プロジェクトをアップロード"
     drop_here: ".catrobat ファイルをここにドラッグ＆ドロップしてください"

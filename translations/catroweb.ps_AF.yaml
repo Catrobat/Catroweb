@@ -91,6 +91,7 @@ project:
   featured: 'ځانګړې'
   open: خلاص
   download: 'ډاونلوډ کړه'
+  debug_build_notice: "دا پروژه د اپ له ازمېښتي نسخې پورته شوې ده. یوازې تاسو یې لیدلی شئ."
   upload:
     title: 'پروژه پورته کړه'
     drop_here: 'خپله .catrobat فایل دلته کش او پرېږده'

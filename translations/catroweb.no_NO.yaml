@@ -91,6 +91,7 @@ project:
   featured: 'Utvalgte'
   open: Åpne 
   download: Nedlasting
+  debug_build_notice: "Dette prosjektet ble lastet opp fra en testversjon av appen. Bare du kan se det."
   upload:
     title: 'Last opp prosjekt'
     drop_here: 'Dra og slipp .catrobat-filen din her'

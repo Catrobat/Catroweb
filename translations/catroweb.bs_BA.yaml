@@ -91,6 +91,7 @@ project:
   featured: Istaknuto
   open: Otvori 
   download: Preuzmi
+  debug_build_notice: "Ovaj projekat je postavljen iz testne verzije aplikacije. Samo ga vi možete vidjeti."
   upload:
     title: Otpremi projekat
     drop_here: Prevuci i ispusti svoju .catrobat datoteku ovdje

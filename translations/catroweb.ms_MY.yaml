@@ -91,6 +91,7 @@ project:
   featured: "Pilihan"
   open: "Buka"
   download: "Muat turun"
+  debug_build_notice: "Projek ini dimuat naik daripada versi ujian aplikasi. Hanya anda boleh melihatnya."
   upload:
     title: "Muat Naik Projek"
     drop_here: "Seret & lepaskan fail .catrobat kamu di sini"

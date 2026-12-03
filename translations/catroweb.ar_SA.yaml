@@ -91,6 +91,7 @@ project:
   featured: "مميّز"
   open: فتح
   download: تحميل
+  debug_build_notice: "تم رفع هذا المشروع من نسخة تجريبية من التطبيق. أنت فقط من يمكنه رؤيته."
   upload:
     title: "رفع مشروع"
     drop_here: "اسحب ملف .catrobat وأفلته هنا"

@@ -91,6 +91,7 @@ project:
   featured: "Yettwafernen"
   open: "Ldi"
   download: "Sader"
+  debug_build_notice: "Asenfar-a yuli-d seg lqem n usekyed n usnas. D kečč kan i t-izemren ad t-twaliḍ."
   upload:
     title: "Sali asenfar"
     drop_here: "Zuɣer u sers afaylu-ik .catrobat dagi"

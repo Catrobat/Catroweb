@@ -91,6 +91,7 @@ project:
   featured: Udvalgte
   open: Åbn
   download: Download
+  debug_build_notice: "Dette projekt blev uploadet fra en testversion af appen. Kun du kan se det."
   upload:
     title: Upload projekt
     drop_here: Træk og slip din .catrobat-fil her

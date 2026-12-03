@@ -91,6 +91,7 @@ project:
   featured: 'ویژه'
   open: باز کن
   download: دانلود
+  debug_build_notice: "این پروژه از نسخهٔ آزمایشی برنامه بارگذاری شده است. فقط شما می‌توانید آن را ببینید."
   upload:
     title: 'بارگذاری پروژه'
     drop_here: 'فایل ‎.catrobat‎ خودت را اینجا بکش و رها کن'

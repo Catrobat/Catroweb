@@ -91,6 +91,7 @@ project:
   featured: 精选
   open: 打开 
   download: '&#x5448;&#x62A5;&#x4E3A;&#x4E0D;&#x9002;&#x5F53;&#x7684;&#x5185;&#x5BB9;'
+  debug_build_notice: "此项目是从应用的测试版上传的，只有你能看到。"
   upload:
     title: "上传项目"
     drop_here: "将你的 .catrobat 文件拖放到这里"

@@ -91,6 +91,7 @@ project:
   featured: 'Itinatampok'
   open: 'Buksan'
   download: 'I-download'
+  debug_build_notice: "Na-upload ang proyektong ito mula sa test na bersyon ng app. Ikaw lang ang nakakakita nito."
   upload:
     title: 'Mag-upload ng proyekto'
     drop_here: 'I-drag at i-drop dito ang iyong .catrobat file'

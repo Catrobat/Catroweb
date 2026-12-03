@@ -91,6 +91,7 @@ project:
   featured: Öne çıkanlar
   open: Aç
   download: indir
+  debug_build_notice: "Bu proje uygulamanın test sürümünden yüklendi. Yalnızca sen görebilirsin."
   upload:
     title: Proje yükle
     drop_here: .catrobat dosyanı buraya sürükleyip bırak

@@ -91,6 +91,7 @@ project:
   featured: "Recomandate"
   open: Deschide 
   download: Descarca
+  debug_build_notice: "Acest proiect a fost încărcat dintr-o versiune de test a aplicației. Doar tu îl poți vedea."
   upload:
     title: "Încarcă un proiect"
     drop_here: "Trage și plasează aici fișierul tău .catrobat"

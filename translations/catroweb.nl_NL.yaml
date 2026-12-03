@@ -91,6 +91,7 @@ project:
   featured: 'Uitgelicht'
   open: 'Openen'
   download: Downloaden
+  debug_build_notice: "Dit project is geüpload vanuit een testversie van de app. Alleen jij kunt het zien."
   upload:
     title: 'Project uploaden'
     drop_here: 'Sleep je .catrobat-bestand hierheen'

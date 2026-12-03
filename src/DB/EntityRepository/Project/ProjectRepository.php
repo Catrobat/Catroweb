@@ -57,7 +57,10 @@ class ProjectRepository extends ServiceEntityRepository
     return $query_builder->getQuery()->getResult();
   }
 
-  public function getProjectByID(string $program_id, bool $include_private = false): array
+  /**
+   * @param bool $include_debug debug-build uploads too; the caller decides who may see them
+   */
+  public function getProjectByID(string $program_id, bool $include_private = false, bool $include_debug = false): array
   {
     $query_builder = $this->createQueryBuilder('e');
     $query_builder
@@ -67,7 +70,9 @@ class ProjectRepository extends ServiceEntityRepository
     ;
 
     $query_builder = $this->excludeInvisibleProjects($query_builder);
-    $query_builder = $this->excludeDebugProjects($query_builder);
+    if (!$include_debug) {
+      $query_builder = $this->excludeDebugProjects($query_builder);
+    }
 
     if (!$include_private) {
       $query_builder = $this->excludePrivateProjects($query_builder);
@@ -189,7 +194,8 @@ class ProjectRepository extends ServiceEntityRepository
   public function getUserProjectsIncludingPrivateOnes(string $user_id, ?string $flavor, string $max_version, ?int $limit, ?int $offset): array
   {
     $qb = $this->createQueryAllBuilder();
-    $qb = $this->excludeUnavailableProjects($qb, $flavor, $max_version);
+    // The owner's own list: their debug-build uploads are theirs to see, whichever client asks.
+    $qb = $this->excludeUnavailableProjects($qb, $flavor, $max_version, 'e', true);
     $qb = $this->setPagination($qb, $limit, $offset);
     $qb = $this->setOrderBy($qb, 'uploaded_at');
     $qb
@@ -203,7 +209,8 @@ class ProjectRepository extends ServiceEntityRepository
   public function countUserProjectsIncludingPrivateOnes(string $user_id, ?string $flavor = null, string $max_version = ''): int
   {
     $qb = $this->createQueryCountBuilder();
-    $qb = $this->excludeUnavailableProjects($qb, $flavor, $max_version);
+    // The owner's own list: their debug-build uploads are theirs to see, whichever client asks.
+    $qb = $this->excludeUnavailableProjects($qb, $flavor, $max_version, 'e', true);
     $qb
       ->andWhere($qb->expr()->eq('e.user', ':user_id'))
       ->setParameter('user_id', $user_id)
@@ -358,7 +365,8 @@ class ProjectRepository extends ServiceEntityRepository
   public function getUserProjectsKeyset(string $user_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null, bool $safe_for_kids_only = false): array
   {
     $qb = $this->createQueryAllBuilder();
-    $qb = $this->excludeUnavailableProjects($qb, $flavor, $max_version);
+    // The owner's own list: their debug-build uploads are theirs to see, whichever client asks.
+    $qb = $this->excludeUnavailableProjects($qb, $flavor, $max_version, 'e', true);
     $qb->orderBy('e.uploaded_at', \SortDirection::Descending)->addOrderBy('e.id', \SortDirection::Descending);
     $qb->andWhere($qb->expr()->eq('e.user', ':user_id'))->setParameter('user_id', $user_id);
     if ($safe_for_kids_only) {

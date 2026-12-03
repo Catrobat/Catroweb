@@ -91,6 +91,7 @@ project:
   featured: Empfohlen
   open: Öffne 
   download: Herunterladen
+  debug_build_notice: "Dieses Projekt wurde mit einer Testversion der App hochgeladen. Nur du kannst es sehen."
   upload:
     title: Projekt hochladen
     drop_here: Zieh deine .catrobat-Datei hierher

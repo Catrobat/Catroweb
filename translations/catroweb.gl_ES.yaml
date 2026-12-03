@@ -91,6 +91,7 @@ project:
   featured: 'Destacados'
   open: 'Abrir'
   download: Descargar
+  debug_build_notice: "Este proxecto subiuse desde unha versión de proba da aplicación. Só ti podes velo."
   upload:
     title: 'Subir proxecto'
     drop_here: 'Arrastra e solta aquí o teu ficheiro .catrobat'

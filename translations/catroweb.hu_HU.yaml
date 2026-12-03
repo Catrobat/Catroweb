@@ -91,6 +91,7 @@ project:
   featured: 'Kiemelt'
   open: Megnyitás 
   download: Letöltés
+  debug_build_notice: "Ezt a projektet az alkalmazás tesztverziójából töltötték fel. Csak te láthatod."
   upload:
     title: 'Projekt feltöltése'
     drop_here: 'Húzd ide a .catrobat fájlodat'

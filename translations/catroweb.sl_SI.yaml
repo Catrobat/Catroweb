@@ -91,6 +91,7 @@ project:
   featured: 'Izpostavljeno'
   open: Odpri 
   download: Prenesi
+  debug_build_notice: "Ta projekt je bil naložen iz testne različice aplikacije. Vidiš ga samo ti."
   upload:
     title: 'Naloži projekt'
     drop_here: 'Sem povleci in spusti svojo datoteko .catrobat'

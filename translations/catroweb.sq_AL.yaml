@@ -91,6 +91,7 @@ project:
   featured: Të veçuara
   open: Hape
   download: Shkarko
+  debug_build_notice: "Ky projekt u ngarkua nga një version testues i aplikacionit. Vetëm ti mund ta shohësh."
   upload:
     title: Ngarko projektin
     drop_here: Tërhiq dhe lësho skedarin tënd .catrobat këtu

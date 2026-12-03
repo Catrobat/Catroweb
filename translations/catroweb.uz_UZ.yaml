@@ -91,6 +91,7 @@ project:
   featured: "Tanlanganlar"
   open: "Ochish"
   download: "Yuklab olish"
+  debug_build_notice: "Bu loyiha ilovaning sinov versiyasidan yuklangan. Uni faqat siz ko‘ra olasiz."
   upload:
     title: "Loyihani yuklash"
     drop_here: ".catrobat faylingni shu yerga sudrab tashla"

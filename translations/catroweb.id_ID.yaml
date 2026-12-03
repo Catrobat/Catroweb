@@ -91,6 +91,7 @@ project:
   featured: 'Unggulan'
   open: Buka 
   download: Unduh
+  debug_build_notice: "Proyek ini diunggah dari versi uji aplikasi. Hanya kamu yang dapat melihatnya."
   upload:
     title: 'Unggah Proyek'
     drop_here: 'Seret & lepas file .catrobat-mu di sini'

@@ -41,3 +41,23 @@ Feature: Get different projects based on their debug build in the user agent
       | project 4 |
       | project 6 |
       | project 5 |
+
+  Scenario: The owner's own list shows their debug projects whichever client asks
+    Given I use a release catroid build useragent
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/projects/user"
+    Then the response status code should be "200"
+    And the response should contain projects in the following order:
+      | Name      |
+      | project 3 |
+      | project 1 |
+
+  Scenario: Someone else's public list still hides their debug projects
+    Given I use a release catroid build useragent
+    And I use a valid JWT Bearer token for "User2"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/projects/user/1"
+    Then the response status code should be "200"
+    And the client response should not contain "project 1"
+    And the client response should not contain "project 3"

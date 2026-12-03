@@ -91,6 +91,7 @@ project:
   featured: 'Išskirtiniai'
   open: 'Atidaryti'
   download: 'Atsisiųsti'
+  debug_build_notice: "Šis projektas įkeltas iš bandomosios programėlės versijos. Jį matote tik jūs."
   upload:
     title: 'Įkelti projektą'
     drop_here: 'Nutempk savo .catrobat failą čia'

@@ -91,6 +91,7 @@ project:
   featured: จุดเด่น
   open: เปิด​
   download: ดาวน์โหลด
+  debug_build_notice: "โปรเจกต์นี้อัปโหลดจากแอปเวอร์ชันทดสอบ มีเพียงคุณเท่านั้นที่มองเห็น"
   upload:
     title: "อัปโหลดโปรเจกต์"
     drop_here: "ลากไฟล์ .catrobat มาวางที่นี่"
