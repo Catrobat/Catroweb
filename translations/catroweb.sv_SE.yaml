@@ -91,6 +91,7 @@ project:
   featured: 'Utvalda'
   open: Öppen 
   download: Ladda ner
+  debug_build_notice: "Det här projektet laddades upp från en testversion av appen. Bara du kan se det."
   upload:
     title: 'Ladda upp projekt'
     drop_here: 'Dra och släpp din .catrobat-fil här'

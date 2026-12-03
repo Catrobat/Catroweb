@@ -91,6 +91,7 @@ project:
   featured: 'ਖ਼ਾਸ'
   open: ਖੁੱਲਾ
   download: 'ਡਾਊਨਲੋਡ'
+  debug_build_notice: "ਇਹ ਪ੍ਰੋਜੈਕਟ ਐਪ ਦੇ ਟੈਸਟ ਵਰਜ਼ਨ ਤੋਂ ਅੱਪਲੋਡ ਕੀਤਾ ਗਿਆ ਸੀ। ਇਸਨੂੰ ਸਿਰਫ਼ ਤੁਸੀਂ ਦੇਖ ਸਕਦੇ ਹੋ।"
   upload:
     title: 'ਪ੍ਰੋਜੈਕਟ ਅੱਪਲੋਡ ਕਰ'
     drop_here: 'ਆਪਣੀ .catrobat ਫਾਈਲ ਇੱਥੇ ਖਿੱਚ ਕੇ ਛੱਡ'

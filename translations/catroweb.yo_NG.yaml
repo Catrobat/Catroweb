@@ -91,6 +91,7 @@ project:
   featured: "Àṣàyàn"
   open: "Ṣí i"
   download: "Ṣe ìgbàsílẹ̀"
+  debug_build_notice: "Láti ẹ̀dà ìdánwò ti áàpù ni a ti gbé iṣẹ́ yìí sókè. Ìwọ nìkan ló lè rí i."
   upload:
     title: "Gbé Iṣẹ́ Sókè"
     drop_here: "Fà kí o sì ju fáìlì .catrobat rẹ síbí"

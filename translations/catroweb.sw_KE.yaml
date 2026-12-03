@@ -91,6 +91,7 @@ project:
   featured: "Iliyoangaziwa"
   open: Fungua 
   download: Pakua
+  debug_build_notice: "Mradi huu ulipakiwa kutoka toleo la majaribio la programu. Ni wewe tu unayeweza kuuona."
   upload:
     title: "Pakia Mradi"
     drop_here: "Buruta na udondoshe faili yako ya .catrobat hapa"

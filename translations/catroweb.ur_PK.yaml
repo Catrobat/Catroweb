@@ -91,6 +91,7 @@ project:
   featured: نمایاں
   open: کھولو
   download: ڈاؤن لوڈ
+  debug_build_notice: "یہ پروجیکٹ ایپ کے ٹیسٹ ورژن سے اپ لوڈ کیا گیا تھا۔ اسے صرف آپ دیکھ سکتے ہیں۔"
   upload:
     title: پروجیکٹ اپ لوڈ کرو
     drop_here: اپنی .catrobat فائل یہاں گھسیٹ کر چھوڑو

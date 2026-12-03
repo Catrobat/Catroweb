@@ -91,6 +91,7 @@ project:
   featured: Uitgelig
   open: Maak oop
   download: Laai af
+  debug_build_notice: "Hierdie projek is vanaf 'n toetsweergawe van die app opgelaai. Net jy kan dit sien."
   upload:
     title: Laai projek op
     drop_here: Sleep jou .catrobat-lêer hierheen

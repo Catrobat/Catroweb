@@ -91,6 +91,7 @@ project:
   featured: "გამორჩეული"
   open: "გახსნა"
   download: "ჩამოტვირთვა"
+  debug_build_notice: "ეს პროექტი აპის სატესტო ვერსიიდან აიტვირთა. მას მხოლოდ თქვენ ხედავთ."
   upload:
     title: "პროექტის ატვირთვა"
     drop_here: "გადმოათრიე შენი .catrobat ფაილი აქ"

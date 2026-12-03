@@ -66,9 +66,24 @@ class ProjectManager
   public function getProjectByID(string $id, bool $include_private = false): array
   {
     return array_values(array_filter(
-      $this->project_repository->getProjectByID($id, $include_private),
-      fn (Project $project): bool => !$this->isHiddenBecauseFilesAreMissing($project)
+      $this->project_repository->getProjectByID($id, $include_private, true),
+      fn (Project $project): bool => !$this->isHiddenBecauseFilesAreMissing($project) && !$this->isHiddenBecauseDebugBuild($project)
     ));
+  }
+
+  /**
+   * SHARE-70/SHARE-296: uploads from a debug build of the app stay out of public view. They are shown
+   * to debug builds, in the dev env, and to their owner, who would otherwise lose track of them.
+   */
+  public function isHiddenBecauseDebugBuild(Project $project): bool
+  {
+    if (!$project->isDebugBuild() || $this->request_helper->isDebugBuildRequest() || 'dev' === $_ENV['APP_ENV']) {
+      return false;
+    }
+
+    $user = $this->security->getUser();
+
+    return !$user instanceof User || $project->getUser() !== $user;
   }
 
   /**
@@ -151,16 +166,7 @@ class ProjectManager
     }
 
     // SHARE-49: Private projects are visible to everyone.
-    // -
-    // SHARE-70/SHARE-296: Debug projects must only be seen in the dev env or if explicitly requested
-    if (!$project->isDebugBuild()) {
-      return true;
-    }
-    if ($this->request_helper->isDebugBuildRequest()) {
-      return true;
-    }
-
-    return 'dev' === $_ENV['APP_ENV'];
+    return !$this->isHiddenBecauseDebugBuild($project);
   }
 
   /*

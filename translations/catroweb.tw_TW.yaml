@@ -91,6 +91,7 @@ project:
   featured: 'Deɛ ɛda adi'
   open: 'Bue'
   download: 'Twe'
+  debug_build_notice: "Wɔfiri app no sɔhwɛ nkyekyɛmu so na wɔde adwuma yi too so. Wo nko ara na wubetumi ahu."
   upload:
     title: 'Fa adwuma to so'
     drop_here: 'Twe wo .catrobat fael no bra ha'

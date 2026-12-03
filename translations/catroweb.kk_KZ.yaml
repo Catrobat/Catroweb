@@ -91,6 +91,7 @@ project:
   featured: Таңдаулы
   open: Ашу
   download: Жүктеп алу
+  debug_build_notice: "Бұл жоба қолданбаның сынақ нұсқасынан жүктелген. Оны тек сіз көре аласыз."
   upload:
     title: "Жобаны жүктеп салу"
     drop_here: ".catrobat файлын осында сүйреп әкел"

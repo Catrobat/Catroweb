@@ -91,6 +91,7 @@ project:
   featured: Em Destaque
   open: Abrir 
   download: Descarregar
+  debug_build_notice: "Este projeto foi carregado a partir de uma versão de teste da app. Só tu o podes ver."
   upload:
     title: 'Carregar projeto'
     drop_here: 'Arrasta e larga aqui o teu ficheiro .catrobat'

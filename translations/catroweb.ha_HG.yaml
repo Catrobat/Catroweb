@@ -91,6 +91,7 @@ project:
   featured: "Fitattu"
   open: "Buɗe"
   download: "Sauke"
+  debug_build_notice: "An loda wannan aikin daga sigar gwaji ta manhajar. Kai kaɗai ne za ka iya ganinsa."
   upload:
     title: "Ɗora Aiki"
     drop_here: "Ja ka saki fayil ɗinka na .catrobat a nan"

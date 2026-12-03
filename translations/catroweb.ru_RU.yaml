@@ -91,6 +91,7 @@ project:
   featured: Избранные
   open: Открыть 
   download: Скачать
+  debug_build_notice: "Этот проект загружен из тестовой версии приложения. Его видите только вы."
   upload:
     title: 'Загрузить проект'
     drop_here: 'Перетащите сюда файл .catrobat'

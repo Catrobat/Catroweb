@@ -91,6 +91,7 @@ project:
   featured: 'Nabarmenduak'
   open: Ireki
   download: 'Deskargatu'
+  debug_build_notice: "Proiektu hau aplikazioaren proba-bertsio batetik igo da. Zuk bakarrik ikus dezakezu."
   upload:
     title: 'Igo proiektua'
     drop_here: 'Arrastatu eta jaregin zure .catrobat fitxategia hemen'

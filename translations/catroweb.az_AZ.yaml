@@ -91,6 +91,7 @@ project:
   featured: 'Seçilmişlər'
   open: 'Aç'
   download: 'Endir'
+  debug_build_notice: "Bu layihə tətbiqin test versiyasından yüklənib. Onu yalnız siz görə bilərsiniz."
   upload:
     title: 'Layihə yüklə'
     drop_here: '.catrobat faylını bura sürüşdür və burax'

@@ -91,6 +91,7 @@ project:
   featured: Esittelyssä
   open: Avaa
   download: Lataa
+  debug_build_notice: "Tämä projekti ladattiin sovelluksen testiversiosta. Vain sinä näet sen."
   upload:
     title: Lähetä projekti
     drop_here: Vedä ja pudota .catrobat-tiedostosi tähän

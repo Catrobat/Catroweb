@@ -91,6 +91,7 @@ project:
   featured: Polecane
   open: Otwórz 
   download: Pobieranie
+  debug_build_notice: "Ten projekt został przesłany z testowej wersji aplikacji. Widzisz go tylko Ty."
   upload:
     title: Prześlij projekt
     drop_here: Przeciągnij i upuść tutaj plik .catrobat

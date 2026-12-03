@@ -91,6 +91,7 @@ project:
   featured: 'نمايان'
   open: 'کول'
   download: ڊائونلوڊ
+  debug_build_notice: "هي پروجيڪٽ ايپ جي ٽيسٽ ورزن مان اپلوڊ ٿيو. صرف توهان ان کي ڏسي سگهو ٿا."
   upload:
     title: 'پروجيڪٽ اپلوڊ ڪر'
     drop_here: 'پنهنجي .catrobat فائل هتي ڇڪي آڻي ڇڏ'

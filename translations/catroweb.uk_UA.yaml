@@ -91,6 +91,7 @@ project:
   featured: Популярне
   open: Відкрити
   download: Завантажити
+  debug_build_notice: "Цей проєкт завантажено з тестової версії застосунку. Його бачите лише ви."
   upload:
     title: "Завантажити проєкт"
     drop_here: "Перетягни сюди свій файл .catrobat"

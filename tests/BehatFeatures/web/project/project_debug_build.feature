@@ -5,6 +5,7 @@ Feature: Using a release app I should not see debug projects
     Given there are users:
       | id | name     |
       | 1  | Catrobat |
+      | 2  | Other    |
     And there are projects:
       | id | name          | owned by | downloads | views | upload time      | version | debug |
       | 1  | program 1     | Catrobat | 3         | 12    | 01.01.2013 12:00 | 0.9.10  | false |
@@ -55,8 +56,8 @@ Feature: Using a release app I should not see debug projects
     And I wait for the page to be loaded
     Then I should see "program 1"
     And I should see "program 2"
-    # In new API, debug projects are only visible using debug app
-    And I should not see "debug program"
+    # The owner sees their own debug projects with any client
+    And I should see "debug program"
     And I should see "program 4"
 
   Scenario: Viewing program marked as debug using debug app
@@ -71,3 +72,26 @@ Feature: Using a release app I should not see debug projects
     And I wait for the page to be loaded
     And I should not see "debug program"
     And I should be on "/app/"
+
+  Scenario: The owner sees their debug project with any client, marked as such
+    Given I use a release build of the Catroid app
+    And I log in as "Catrobat" with the password "123456"
+    And I am on "/app/project/3"
+    And I wait for the page to be loaded
+    Then I should see "debug program"
+    And the element "#debug-build-notice" should be visible
+
+  Scenario: Other users don't see someone's debug project
+    Given I use a release build of the Catroid app
+    And I log in as "Other" with the password "123456"
+    And I am on "/app/project/3"
+    And I wait for the page to be loaded
+    Then I should not see "debug program"
+    And I should be on "/app/"
+
+  Scenario: A debug build sees debug projects without the owner notice
+    Given I use a debug build of the Catroid app
+    And I am on "/app/project/3"
+    And I wait for the page to be loaded
+    Then I should see "debug program"
+    And the element "#debug-build-notice" should not exist

@@ -91,6 +91,7 @@ project:
   featured: À la une
   open: Ouvrir 
   download: Télécharger
+  debug_build_notice: "Ce projet a été mis en ligne depuis une version de test de l'application. Vous seul pouvez le voir."
   upload:
     title: Publier un projet
     drop_here: Glissez-déposez votre fichier .catrobat ici

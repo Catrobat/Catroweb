@@ -47,6 +47,13 @@
 
 {% block body %}
   {% set player_min_language_version = constant('App\\DB\\Entity\\Project\\Project::PLAYER_MIN_LANGUAGE_VERSION') %}
+  {# Debug-build uploads are hidden from everyone but their owner: say so, or the owner wonders why nobody finds it #}
+  {% if project.debugBuild and (my_project|default(false) or is_granted('ROLE_ADMIN')) %}
+    <div class="alert alert-info d-flex align-items-center mb-3" role="status" id="debug-build-notice">
+      <i class="material-icons me-2" aria-hidden="true">science</i>
+      <div class="flex-grow-1">{{ 'project.debug_build_notice'|trans({}, 'catroweb') }}</div>
+    </div>
+  {% endif %}
   {# Auto-hidden banner (server-rendered since it requires auth context) #}
   {% if auto_hidden and (my_project|default(false) or is_granted('ROLE_ADMIN')) %}
     <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">

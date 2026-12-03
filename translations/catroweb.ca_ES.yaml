@@ -91,6 +91,7 @@ project:
   featured: Destacats
   open: Obre
   download: Descarrega
+  debug_build_notice: "Aquest projecte s'ha pujat des d'una versió de prova de l'aplicació. Només tu el pots veure."
   upload:
     title: Puja un projecte
     drop_here: Arrossega i deixa anar aquí el teu fitxer .catrobat

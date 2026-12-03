@@ -91,6 +91,7 @@ project:
   featured: "추천"
   open: 열기
   download: 다운로드
+  debug_build_notice: "이 프로젝트는 앱의 테스트 버전에서 업로드되었습니다. 나만 볼 수 있습니다."
   upload:
     title: "프로젝트 업로드"
     drop_here: ".catrobat 파일을 여기에 끌어다 놓으세요"

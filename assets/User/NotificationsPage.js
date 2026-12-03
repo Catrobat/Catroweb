@@ -353,23 +353,33 @@ class UserNotifications {
   }
 
   markAllRead() {
-    // We delay marking all as read by 2 seconds to allow the user to see what's new
+    // We delay marking all as read by 2 seconds to allow the user to see what's new.
+    // Always sent: the badge can be hidden by a stale cached count while unread notifications exist.
     setTimeout(() => {
-      const badge = document.getElementById('sidebar_badge--unseen-notifications')
-      if (badge && badge.style.display !== 'none') {
-        new ApiFetch(this.markAllSeenUrl, 'PUT')
-          .run()
-          .then(() => this.hideBadge())
-          .catch((error) => {
-            this.handleError(error)
-          })
-      }
+      new ApiFetch(this.markAllSeenUrl, 'PUT')
+        .run()
+        .then(() => this.hideBadge())
+        .catch((error) => {
+          this.handleError(error)
+        })
     }, 2000)
   }
 
   hideBadge() {
-    const badge = document.getElementById('sidebar_badge--unseen-notifications')
-    badge.style.display = 'none'
+    const badgeID = 'sidebar_badge--unseen-notifications'
+    const badge = document.getElementById(badgeID)
+    if (badge) {
+      badge.style.display = 'none'
+    }
+    // Sidebar.js caches the count for a minute; without this the next page shows the old count again.
+    try {
+      localStorage.setItem(
+        `badge_cache_${badgeID}`,
+        JSON.stringify({ count: 0, timestamp: Date.now() }),
+      )
+    } catch {
+      // localStorage unavailable; the badge refreshes on its own
+    }
   }
 
   _removeSkeletons(container) {

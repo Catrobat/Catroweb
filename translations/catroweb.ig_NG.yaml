@@ -91,6 +91,7 @@ project:
   featured: 'Ndị a pụtara ìhè'
   open: 'Mepee'
   download: 'Budata'
+  debug_build_notice: "E bulitere ọrụ a site na ụdị nnwale nke ngwa ahụ. Naanị gị nwere ike ịhụ ya."
   upload:
     title: 'Bulite ọrụ'
     drop_here: 'Dọrọ ma tụba faịlụ .catrobat gị ebe a'

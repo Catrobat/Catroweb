@@ -91,6 +91,7 @@ project:
   featured: Featured
   open: Open
   download: Download
+  debug_build_notice: "This project was uploaded from a test version of the app. Only you can see it."
   upload:
     title: Upload Project
     drop_here: Drag & drop your .catrobat file here

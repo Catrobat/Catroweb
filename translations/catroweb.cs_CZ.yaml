@@ -91,6 +91,7 @@ project:
   featured: Doporučené
   open: Otevřít 
   download: Stáhnout
+  debug_build_notice: "Tento projekt byl nahrán z testovací verze aplikace. Vidíte ho jen vy."
   upload:
     title: Nahrát projekt
     drop_here: Přetáhni sem svůj soubor .catrobat

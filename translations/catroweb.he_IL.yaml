@@ -91,6 +91,7 @@ project:
   featured: "מומלצים"
   open: פתח 
   download: הורד
+  debug_build_notice: "הפרויקט הזה הועלה מגרסת בדיקה של האפליקציה. רק את/ה יכול/ה לראות אותו."
   upload:
     title: "העלאת פרויקט"
     drop_here: "גרור ושחרר את קובץ ה-.catrobat שלך כאן"

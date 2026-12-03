@@ -91,6 +91,7 @@ project:
   featured: 'ખાસ પસંદગી'
   open: 'ખોલ'
   download: ડાઉનલોડ
+  debug_build_notice: "આ પ્રોજેક્ટ એપના ટેસ્ટ વર્ઝનમાંથી અપલોડ થયો છે. ફક્ત તમે જ તેને જોઈ શકો છો."
   upload:
     title: 'પ્રોજેક્ટ અપલોડ કર'
     drop_here: 'તારી .catrobat ફાઇલ અહીં ખેંચીને મૂક'

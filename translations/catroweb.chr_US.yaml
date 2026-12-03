@@ -91,6 +91,7 @@ project:
   featured: 'ᎦᏌᏆᎸ'
   open: 'ᏍᏚᎢᎦ'
   download: 'ᎯᏯᏅ'
+  debug_build_notice: "This project was uploaded from a test version of the app. Only you can see it."
   upload:
     title: 'ᏚᎸᏫᏍᏓᏁᎸ ᎯᏅᏍᏓ'
     drop_here: '.catrobat ᎪᏪᎵ ᎠᏂ ᎯᏯᏅ ᎠᎴ ᎯᎧᎲᏓ'

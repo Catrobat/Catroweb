@@ -91,6 +91,7 @@ project:
   featured: "精選"
   open: 開啟 
   download: '&#x8209;&#x5831;'
+  debug_build_notice: "此專案是從應用程式的測試版上傳的，只有你看得到。"
   upload:
     title: "上傳專案"
     drop_here: "把你的 .catrobat 檔案拖放到這裡"
