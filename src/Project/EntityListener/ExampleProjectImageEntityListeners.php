@@ -14,6 +14,7 @@ use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
+use Symfony\Component\HttpFoundation\File\File;
 
 #[AsEntityListener(event: Events::prePersist, method: 'prePersist', entity: ExampleProject::class)]
 #[AsEntityListener(event: Events::postPersist, method: 'postPersist', entity: ExampleProject::class)]
@@ -30,11 +31,11 @@ readonly class ExampleProjectImageEntityListeners
   public function prePersist(ExampleProject $example_project, PrePersistEventArgs $args): void
   {
     $file = $example_project->file;
-    if (!$file instanceof \Symfony\Component\HttpFoundation\File\File) {
+    if (!$file instanceof File) {
       return;
     }
 
-    $example_project->setImageType($file->guessExtension());
+    $example_project->setImageType($file->guessExtension() ?? '');
   }
 
   /**
@@ -43,23 +44,26 @@ readonly class ExampleProjectImageEntityListeners
   public function postPersist(ExampleProject $example_project, PostPersistEventArgs $args): void
   {
     $file = $example_project->file;
-    if (!$file instanceof \Symfony\Component\HttpFoundation\File\File) {
+    $id = $example_project->getId();
+    if (!$file instanceof File || null === $id) {
       return;
     }
 
-    $this->repository->save($file, $example_project->getId(), $example_project->getImageType(), false);
+    $this->repository->save($file, $id, $example_project->getImageType(), false);
   }
 
   public function preUpdate(ExampleProject $example_project, PreUpdateEventArgs $args): void
   {
     $file = $example_project->file;
-    if (!$file instanceof \Symfony\Component\HttpFoundation\File\File) {
-      $example_project->setImageType($example_project->old_image_type);
+    if (!$file instanceof File) {
+      if (null !== $example_project->old_image_type) {
+        $example_project->setImageType($example_project->old_image_type);
+      }
 
       return;
     }
 
-    $example_project->setImageType($file->guessExtension());
+    $example_project->setImageType($file->guessExtension() ?? '');
   }
 
   /**
@@ -68,11 +72,12 @@ readonly class ExampleProjectImageEntityListeners
   public function postUpdate(ExampleProject $example_project, PostUpdateEventArgs $args): void
   {
     $file = $example_project->file;
-    if (!$file instanceof \Symfony\Component\HttpFoundation\File\File) {
+    $id = $example_project->getId();
+    if (!$file instanceof File || null === $id) {
       return;
     }
 
-    $this->repository->save($file, $example_project->getId(), $example_project->getImageType(), false);
+    $this->repository->save($file, $id, $example_project->getImageType(), false);
   }
 
   public function preRemove(ExampleProject $example_project, PreRemoveEventArgs $args): void
@@ -82,6 +87,10 @@ readonly class ExampleProjectImageEntityListeners
 
   public function postRemove(ExampleProject $example_project, PostRemoveEventArgs $args): void
   {
+    if (null === $example_project->removed_id) {
+      return;
+    }
+
     $this->repository->remove($example_project->removed_id, $example_project->getImageType(), false);
   }
 }
