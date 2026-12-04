@@ -10,6 +10,8 @@ use App\System\Testing\DataFixtures\ProjectDataFixtures;
 use App\System\Testing\DataFixtures\UserDataFixtures;
 use App\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\NullLogger;
@@ -75,5 +77,56 @@ final class CleanScratchPlaceholdersCommandTest extends KernelTestCase
     foreach ($ids as $case => $id) {
       $this->assertSame(!in_array($case, ['empty', 'empty2'], true), null !== $em->find(User::class, $id), $case);
     }
+  }
+
+  public function testRecoversFreshEntityManagerAfterClosedManagerReset(): void
+  {
+    $isOpen = true;
+    $user1 = $this->createStub(User::class);
+    $user2 = $this->createStub(User::class);
+
+    $query = $this->createStub(Query::class);
+    $query->method('getSingleColumnResult')->willReturn(['u-1', 'u-2']);
+
+    $qb = $this->createStub(QueryBuilder::class);
+    $qb->method('select')->willReturnSelf();
+    $qb->method('from')->willReturnSelf();
+    $qb->method('where')->willReturnSelf();
+    $qb->method('andWhere')->willReturnSelf();
+    $qb->method('setParameter')->willReturnSelf();
+    $qb->method('orderBy')->willReturnSelf();
+    $qb->method('getQuery')->willReturn($query);
+
+    $closedEm = $this->createMock(EntityManagerInterface::class);
+    $closedEm->method('createQueryBuilder')->willReturn($qb);
+    $closedEm->method('isOpen')->willReturnCallback(static function () use (&$isOpen): bool {
+      return $isOpen;
+    });
+    $closedEm->expects($this->once())->method('find')->with(User::class, 'u-1')->willReturn($user1);
+    $closedEm->expects($this->never())->method('clear');
+
+    $freshEm = $this->createMock(EntityManagerInterface::class);
+    $freshEm->method('isOpen')->willReturn(true);
+    $freshEm->expects($this->once())->method('find')->with(User::class, 'u-2')->willReturn($user2);
+    $freshEm->expects($this->exactly(2))->method('clear');
+
+    $userManager = $this->createMock(UserManager::class);
+    $userManager->expects($this->exactly(2))->method('delete')->willReturnCallback(static function (User $user) use ($user1, &$isOpen): void {
+      if ($user === $user1) {
+        $isOpen = false;
+
+        throw new \RuntimeException('Simulated foreign key violation');
+      }
+    });
+
+    $doctrine = $this->createMock(ManagerRegistry::class);
+    $doctrine->expects($this->once())->method('resetManager');
+    $doctrine->method('getManager')->willReturn($freshEm);
+
+    $command = new CleanScratchPlaceholdersCommand($closedEm, $userManager, new NullLogger(), $doctrine);
+    $tester = new CommandTester($command);
+
+    $this->assertSame(0, $tester->execute([]));
+    $this->assertStringContainsString('Deleted 1 Scratch placeholder accounts, 1 could not be deleted.', $tester->getDisplay());
   }
 }

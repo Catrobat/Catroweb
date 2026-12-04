@@ -64,7 +64,7 @@ class CleanScratchPlaceholdersCommand extends Command
     $failed = 0;
     foreach ($ids as $id) {
       try {
-        $user = $this->entity_manager->find(User::class, $id);
+        $user = $this->entityManager()->find(User::class, $id);
         if ($user instanceof User) {
           $this->user_manager->delete($user);
           ++$deleted;
@@ -76,7 +76,7 @@ class CleanScratchPlaceholdersCommand extends Command
         $this->doctrine->resetManager(); // a failed flush closes the entity manager
       }
 
-      $this->entity_manager->clear();
+      $this->entityManager()->clear();
     }
 
     $this->cleanupLogger->info('cleanup_run', ['rule' => 'scratch_placeholders', 'deleted' => $deleted, 'failed' => $failed]);
@@ -85,12 +85,23 @@ class CleanScratchPlaceholdersCommand extends Command
     return Command::SUCCESS;
   }
 
+  private function entityManager(): EntityManagerInterface
+  {
+    if ($this->entity_manager->isOpen()) {
+      return $this->entity_manager;
+    }
+
+    $manager = $this->doctrine->getManager();
+
+    return $manager instanceof EntityManagerInterface ? $manager : $this->entity_manager;
+  }
+
   /**
    * Placeholders without projects. One a real user follows stays: the follow would vanish with it.
    */
   private function placeholders(): QueryBuilder
   {
-    return $this->entity_manager->createQueryBuilder()
+    return $this->entityManager()->createQueryBuilder()
       ->select('u')
       ->from(User::class, 'u')
       ->where('u.scratch_user_id IS NOT NULL')
