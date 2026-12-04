@@ -253,29 +253,29 @@ class ContentVisibilityManager
         continue;
       }
 
-      // For comments, content_id is stored as string in reports but entity id is int
-      $string_ids = UserComment::class === $entity_class
-        ? array_map(strval(...), $user_content_ids)
-        : $user_content_ids;
+      // Entities and ContentReport both store UUIDs as strings.
+      $string_ids = array_map(strval(...), $user_content_ids);
 
       // Find which of this user's content has active reports (should stay hidden)
-      $reported_ids = $this->entity_manager->createQueryBuilder()
-        ->select('r.content_id')
-        ->from(ContentReport::class, 'r')
-        ->where('r.content_type = :content_type')
-        ->andWhere('r.content_id IN (:user_content_ids)')
-        ->andWhere('r.state IN (:active_states)')
-        ->setParameter('content_type', $config['content_type'])
-        ->setParameter('user_content_ids', $string_ids)
-        ->setParameter('active_states', [ReportState::New->value, ReportState::Accepted->value])
-        ->groupBy('r.content_id')
-        ->getQuery()
-        ->getSingleColumnResult()
-      ;
+      $reported_ids = array_map(
+        strval(...),
+        $this->entity_manager->createQueryBuilder()
+          ->select('r.content_id')
+          ->from(ContentReport::class, 'r')
+          ->where('r.content_type = :content_type')
+          ->andWhere('r.content_id IN (:user_content_ids)')
+          ->andWhere('r.state IN (:active_states)')
+          ->setParameter('content_type', $config['content_type'])
+          ->setParameter('user_content_ids', $string_ids)
+          ->setParameter('active_states', [ReportState::New->value, ReportState::Accepted->value])
+          ->groupBy('r.content_id')
+          ->getQuery()
+          ->getSingleColumnResult(),
+      );
 
       if (Project::class === $entity_class) {
         // Through the entities so the search index follows (see hideAllUserContent()).
-        $restore_ids = array_values(array_diff($user_content_ids, $reported_ids));
+        $restore_ids = array_values(array_diff($string_ids, $reported_ids));
         if ([] !== $restore_ids) {
           foreach ($this->entity_manager->getRepository(Project::class)->findBy(['id' => $restore_ids]) as $project) {
             $project->setAutoHidden(false);
@@ -298,7 +298,7 @@ class ContentVisibilityManager
 
       if ([] !== $reported_ids) {
         $qb->andWhere($qb->expr()->notIn($alias.'.id', ':reported_ids'))
-          ->setParameter('reported_ids', array_map(intval(...), $reported_ids))
+          ->setParameter('reported_ids', $reported_ids)
         ;
       }
 
