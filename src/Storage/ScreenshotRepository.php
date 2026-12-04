@@ -337,9 +337,19 @@ class ScreenshotRepository
    */
   private function overwriteOriginalScreenshot(\Imagick $screen, string $id): void
   {
+    $extractDir = $this->extracted_project_dir.$id;
+    if (!is_dir($extractDir)) {
+      $this->logger->warning('Skipping manual_screenshot.png update because extract directory is missing', [
+        'project_id' => $id,
+        'extract_dir' => $extractDir,
+      ]);
+
+      return;
+    }
+
     $screen->cropThumbnailImage(480, 480);
 
-    $filename = $this->extracted_project_dir.$id.'/manual_screenshot.png';  // Apps use manual rather that automatic
+    $filename = $extractDir.'/manual_screenshot.png';  // Apps use manual rather that automatic
     if (file_exists($filename)) {
       unlink($filename);
     }
