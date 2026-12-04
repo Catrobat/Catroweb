@@ -7,11 +7,14 @@ namespace Tests\PhpUnit\Api;
 use App\Api\CommentsApi;
 use App\Api\Services\AuthenticationManager;
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\Comment\UserCommentRepository;
 use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
+use App\Studio\StudioManager;
 use App\Translation\TranslationDelegate;
 use App\Translation\TranslationResult;
 use App\Translation\UnsupportedLanguageException;
@@ -53,6 +56,7 @@ final class CommentsApiTest extends TestCase
     ?TextSanitizer $text_sanitizer = null,
     ?\App\User\UserAvatarService $user_avatar_service = null,
     ?RateLimiterFactory $translation_burst_limiter = null,
+    ?StudioManager $studio_manager = null,
   ): CommentsApi {
     return new CommentsApi(
       $authentication_manager ?? $this->createStub(AuthenticationManager::class),
@@ -70,6 +74,7 @@ final class CommentsApiTest extends TestCase
       $user_avatar_service ?? $this->createStub(\App\User\UserAvatarService::class),
       $this->createStub(\App\Docs\DocsLibrary::class),
       $this->createStub(\App\Docs\DocsCatalog::class),
+      $studio_manager ?? $this->createStub(StudioManager::class),
     );
   }
 
@@ -456,12 +461,54 @@ final class CommentsApiTest extends TestCase
     $this->assertNull($result);
   }
 
+  #[Group('unit')]
+  public function testCommentsIdRepliesGetReturnsNotFoundForPrivateStudioWhenNotMember(): void
+  {
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getAutoHidden')->willReturn(false);
+    $studio->method('isIsEnabled')->willReturn(true);
+    $studio->method('isIsPublic')->willReturn(false);
+
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getStudio')->willReturn($studio);
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($comment);
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
+    $studio_manager = $this->createStub(StudioManager::class);
+    $studio_manager->method('findStudioUser')->willReturn(null);
+
+    $api = $this->buildApi(
+      authentication_manager: $auth_manager,
+      comment_repository: $comment_repository,
+      studio_manager: $studio_manager,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $api->commentsIdRepliesGet('1', 'en', 20, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
+    $this->assertNull($result);
+  }
+
   // ==================== commentsIdTranslationGet ====================
 
   #[Group('unit')]
   public function testCommentsIdTranslationGetReturnsNotModifiedOnMatchingEtag(): void
   {
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('project-1');
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+
     $comment = $this->createStub(UserComment::class);
+    $comment->method('getProject')->willReturn($project);
     $comment->method('getIsDeleted')->willReturn(false);
     $comment->method('getText')->willReturn('test');
 
@@ -476,6 +523,7 @@ final class CommentsApiTest extends TestCase
     $request_stack->push($request);
 
     $api = $this->buildApi(
+      project_manager: $project_manager,
       comment_repository: $comment_repository,
       request_stack: $request_stack,
     );
@@ -508,9 +556,169 @@ final class CommentsApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testCommentsIdTranslationGetReturnsNotFoundWhenProjectNotVisible(): void
+  {
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('project-private');
+
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getProject')->willReturn($project);
+    $comment->method('getIsDeleted')->willReturn(false);
+    $comment->method('getText')->willReturn('secret');
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($comment);
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn(null);
+
+    $translation_delegate = $this->createMock(TranslationDelegate::class);
+    $translation_delegate->expects($this->never())->method('translate');
+
+    $api = $this->buildApi(
+      project_manager: $project_manager,
+      comment_repository: $comment_repository,
+      translation_delegate: $translation_delegate,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $api->commentsIdTranslationGet('1', 'fr', 'en', null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
+    $this->assertNull($result);
+  }
+
+  #[Group('unit')]
+  public function testCommentsIdTranslationGetReturnsNotFoundWhenStudioHidden(): void
+  {
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getAutoHidden')->willReturn(true);
+    $studio->method('isIsEnabled')->willReturn(true);
+
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getStudio')->willReturn($studio);
+    $comment->method('getIsDeleted')->willReturn(false);
+    $comment->method('getText')->willReturn('hidden studio comment');
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($comment);
+
+    $translation_delegate = $this->createMock(TranslationDelegate::class);
+    $translation_delegate->expects($this->never())->method('translate');
+
+    $api = $this->buildApi(
+      comment_repository: $comment_repository,
+      translation_delegate: $translation_delegate,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $api->commentsIdTranslationGet('1', 'fr', 'en', null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
+    $this->assertNull($result);
+  }
+
+  #[Group('unit')]
+  public function testCommentsIdTranslationGetReturnsNotFoundForPrivateStudioWhenNotActiveMember(): void
+  {
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getAutoHidden')->willReturn(false);
+    $studio->method('isIsEnabled')->willReturn(true);
+    $studio->method('isIsPublic')->willReturn(false);
+
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getStudio')->willReturn($studio);
+    $comment->method('getIsDeleted')->willReturn(false);
+    $comment->method('getText')->willReturn('private studio comment');
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($comment);
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
+    $bannedMember = $this->createStub(StudioUser::class);
+    $bannedMember->method('isActive')->willReturn(false);
+
+    $studio_manager = $this->createStub(StudioManager::class);
+    $studio_manager->method('findStudioUser')->willReturn($bannedMember);
+
+    $translation_delegate = $this->createMock(TranslationDelegate::class);
+    $translation_delegate->expects($this->never())->method('translate');
+
+    $api = $this->buildApi(
+      authentication_manager: $auth_manager,
+      comment_repository: $comment_repository,
+      translation_delegate: $translation_delegate,
+      studio_manager: $studio_manager,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $api->commentsIdTranslationGet('1', 'fr', 'en', null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
+    $this->assertNull($result);
+  }
+
+  #[Group('unit')]
+  public function testCommentsIdTranslationGetAllowsPrivateStudioActiveMember(): void
+  {
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getAutoHidden')->willReturn(false);
+    $studio->method('isIsEnabled')->willReturn(true);
+    $studio->method('isIsPublic')->willReturn(false);
+
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getStudio')->willReturn($studio);
+    $comment->method('getIsDeleted')->willReturn(false);
+    $comment->method('getText')->willReturn('hello');
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($comment);
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
+    $activeMember = $this->createStub(StudioUser::class);
+    $activeMember->method('isActive')->willReturn(true);
+
+    $studio_manager = $this->createStub(StudioManager::class);
+    $studio_manager->method('findStudioUser')->willReturn($activeMember);
+
+    $translation_result = new TranslationResult();
+    $translation_result->translation = 'bonjour';
+    $translation_result->detected_source_language = 'en';
+
+    $translation_delegate = $this->createStub(TranslationDelegate::class);
+    $translation_delegate->method('translate')->willReturn($translation_result);
+
+    $api = $this->buildApi(
+      authentication_manager: $auth_manager,
+      comment_repository: $comment_repository,
+      translation_delegate: $translation_delegate,
+      studio_manager: $studio_manager,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $api->commentsIdTranslationGet('1', 'fr', 'en', null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertInstanceOf(CommentTranslationResponse::class, $result);
+  }
+
+  #[Group('unit')]
   public function testCommentsIdTranslationGetReturnsBadRequestForDeletedComment(): void
   {
     $comment = $this->createStub(UserComment::class);
+    $comment->method('getDocPath')->willReturn('docs/example');
     $comment->method('getIsDeleted')->willReturn(true);
     $comment->method('getText')->willReturn('text');
 
@@ -532,6 +740,7 @@ final class CommentsApiTest extends TestCase
   public function testCommentsIdTranslationGetReturnsUnprocessableWhenSourceEqualsTarget(): void
   {
     $comment = $this->createStub(UserComment::class);
+    $comment->method('getDocPath')->willReturn('docs/example');
     $comment->method('getIsDeleted')->willReturn(false);
     $comment->method('getText')->willReturn('text');
 
@@ -553,6 +762,7 @@ final class CommentsApiTest extends TestCase
   public function testCommentsIdTranslationGetReturnsBadRequestOnInvalidLanguage(): void
   {
     $comment = $this->createStub(UserComment::class);
+    $comment->method('getDocPath')->willReturn('docs/example');
     $comment->method('getIsDeleted')->willReturn(false);
     $comment->method('getText')->willReturn('text');
 
@@ -580,6 +790,7 @@ final class CommentsApiTest extends TestCase
   public function testCommentsIdTranslationGetReturnsServiceUnavailableWhenTranslationFails(): void
   {
     $comment = $this->createStub(UserComment::class);
+    $comment->method('getDocPath')->willReturn('docs/example');
     $comment->method('getIsDeleted')->willReturn(false);
     $comment->method('getText')->willReturn('text');
 
@@ -607,6 +818,7 @@ final class CommentsApiTest extends TestCase
   public function testCommentsIdTranslationGetReturnsUnprocessableForUnsupportedLanguage(): void
   {
     $comment = $this->createStub(UserComment::class);
+    $comment->method('getDocPath')->willReturn('docs/example');
     $comment->method('getIsDeleted')->willReturn(false);
     $comment->method('getText')->willReturn('text');
 
@@ -634,6 +846,7 @@ final class CommentsApiTest extends TestCase
   public function testCommentsIdTranslationGetIsRateLimitedPerIp(): void
   {
     $comment = $this->createStub(UserComment::class);
+    $comment->method('getDocPath')->willReturn('docs/example');
     $comment->method('getIsDeleted')->willReturn(false);
     $comment->method('getText')->willReturn('text');
 
@@ -674,6 +887,7 @@ final class CommentsApiTest extends TestCase
   {
     $comment = $this->createStub(UserComment::class);
     $comment->method('getId')->willReturn('00000000-0000-0000-0000-000000000042');
+    $comment->method('getDocPath')->willReturn('docs/example');
     $comment->method('getIsDeleted')->willReturn(false);
     $comment->method('getText')->willReturn('hello');
 
