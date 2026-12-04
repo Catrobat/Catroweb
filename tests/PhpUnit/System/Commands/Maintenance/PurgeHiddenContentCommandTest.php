@@ -19,6 +19,7 @@ use App\System\Commands\Maintenance\HoldContentCommand;
 use App\System\Commands\Maintenance\PurgeHiddenContentCommand;
 use App\System\Testing\DataFixtures\ProjectDataFixtures;
 use App\System\Testing\DataFixtures\UserDataFixtures;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -175,6 +176,53 @@ final class PurgeHiddenContentCommandTest extends KernelTestCase
     $this->purge();
 
     $this->assertNotNull($this->em->find(Project::class, $unstamped)?->getAutoHiddenAt());
+  }
+
+  public function testRecoversFreshEntityManagerAfterClosedManagerReset(): void
+  {
+    $isOpen = true;
+    $project1 = $this->createStub(Project::class);
+    $project2 = $this->createStub(Project::class);
+
+    $connection = $this->createStub(Connection::class);
+    $connection->method('fetchAllAssociative')->willReturnOnConsecutiveCalls(
+      [['id' => 'p1', 'owner_id' => 'u1'], ['id' => 'p2', 'owner_id' => 'u2']],
+      [],
+      [],
+    );
+
+    $closedEm = $this->createMock(EntityManagerInterface::class);
+    $closedEm->method('getConnection')->willReturn($connection);
+    $closedEm->method('isOpen')->willReturnCallback(static function () use (&$isOpen): bool {
+      return $isOpen;
+    });
+    $closedEm->method('find')->willReturn($project1);
+    $closedEm->expects($this->never())->method('clear');
+
+    $freshEm = $this->createMock(EntityManagerInterface::class);
+    $freshEm->method('getConnection')->willReturn($connection);
+    $freshEm->method('isOpen')->willReturn(true);
+    $freshEm->expects($this->once())->method('find')->with(Project::class, 'p2')->willReturn($project2);
+    $freshEm->expects($this->atLeastOnce())->method('clear');
+
+    $storage = $this->createMock(StorageLifecycleService::class);
+    $storage->expects($this->exactly(2))->method('hardDeleteProject')->willReturnCallback(static function (Project $project) use ($project1, &$isOpen): void {
+      if ($project === $project1) {
+        $isOpen = false;
+
+        throw new \RuntimeException('Simulated foreign key violation');
+      }
+    });
+
+    $doctrine = $this->createMock(ManagerRegistry::class);
+    $doctrine->expects($this->once())->method('resetManager');
+    $doctrine->method('getManager')->willReturn($freshEm);
+
+    $command = new PurgeHiddenContentCommand($closedEm, $storage, $this->createStub(StudioManager::class), new NullLogger(), $doctrine);
+    $tester = new CommandTester($command);
+
+    $this->assertSame(0, $tester->execute(['--apply' => true]));
+    $this->assertStringContainsString('Deleted 1 items hidden by moderation for 14 days (1 failed).', $tester->getDisplay());
   }
 
   private function purge(): void

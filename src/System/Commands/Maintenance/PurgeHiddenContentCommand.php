@@ -105,7 +105,7 @@ class PurgeHiddenContentCommand extends Command
           $this->doctrine->resetManager(); // a failed flush closes the entity manager
         }
 
-        $this->entity_manager->clear();
+        $this->entityManager()->clear();
       }
     }
 
@@ -116,13 +116,24 @@ class PurgeHiddenContentCommand extends Command
     return Command::SUCCESS;
   }
 
+  private function entityManager(): EntityManagerInterface
+  {
+    if ($this->entity_manager->isOpen()) {
+      return $this->entity_manager;
+    }
+
+    $manager = $this->doctrine->getManager();
+
+    return $manager instanceof EntityManagerInterface ? $manager : $this->entity_manager;
+  }
+
   /**
    * Starts the clock for rows hidden or banned without a timestamp (raw SQL, rows from before the column existed) and
    * clears it on rows shown again the same way.
    */
   private function stampHiddenSince(): void
   {
-    $connection = $this->entity_manager->getConnection();
+    $connection = $this->entityManager()->getConnection();
     $now = new \DateTime()->format('Y-m-d H:i:s');
     foreach (['program' => 'auto_hidden', 'studio' => 'auto_hidden', 'user_comment' => 'auto_hidden', 'fos_user' => 'profile_hidden'] as $table => $flag) {
       // ponytail: full scans of program and user_comment once a day; index the flags if this gets slow.
@@ -164,7 +175,7 @@ class PurgeHiddenContentCommand extends Command
       AND NOT ".self::held(':type', 'x.id').' AND NOT '.self::held("'user'", 'u.id')." {$cascade_held}
       ORDER BY x.id";
 
-    $rows = $this->entity_manager->getConnection()->fetchAllAssociative($sql, [
+    $rows = $this->entityManager()->getConnection()->fetchAllAssociative($sql, [
       'cutoff' => $cutoff,
       'type' => $type,
       'new' => ReportState::New->value,
@@ -202,7 +213,7 @@ class PurgeHiddenContentCommand extends Command
   /** Through the same paths an admin's deletion takes: files, search index (entity listener) and cascades. */
   private function delete(string $type, string $id): bool
   {
-    $entity = $this->entity_manager->find(match ($type) {
+    $entity = $this->entityManager()->find(match ($type) {
       'project' => Project::class,
       'studio' => Studio::class,
       default => UserComment::class,
@@ -219,8 +230,8 @@ class PurgeHiddenContentCommand extends Command
     }
 
     $cover = $entity instanceof Studio ? $entity->getCoverAssetPath() : null;
-    $this->entity_manager->remove($entity);
-    $this->entity_manager->flush();
+    $this->entityManager()->remove($entity);
+    $this->entityManager()->flush();
     try {
       $this->studio_manager->deleteCoverImage($cover); // after the row: never a studio without its cover
     } catch (\Throwable $e) {
