@@ -214,26 +214,6 @@
       <code><![CDATA[$project_xml_properties->header]]></code>
     </PossiblyNullPropertyAssignment>
   </file>
-  <file src="src/Project/EntityListener/ExampleProjectImageEntityListeners.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$example_project->getId()]]></code>
-      <code><![CDATA[$example_project->getId()]]></code>
-      <code><![CDATA[$example_project->old_image_type]]></code>
-      <code><![CDATA[$example_project->removed_id]]></code>
-      <code><![CDATA[$file->guessExtension()]]></code>
-      <code><![CDATA[$file->guessExtension()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Project/EntityListener/FeaturedProjectImageEntityListeners.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$featured_project->getId()]]></code>
-      <code><![CDATA[$featured_project->getId()]]></code>
-      <code><![CDATA[$featured_project->old_image_type]]></code>
-      <code><![CDATA[$featured_project->removed_id]]></code>
-      <code><![CDATA[$file->guessExtension()]]></code>
-      <code><![CDATA[$file->guessExtension()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Project/EntityListener/ProjectPostPersistEntityListener.php">
     <PossiblyNullReference>
       <code><![CDATA[addProject]]></code>
