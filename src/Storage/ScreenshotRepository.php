@@ -301,6 +301,7 @@ class ScreenshotRepository
    */
   private function saveThumbnailTemp(string $filepath, string $id): void
   {
+    new Filesystem()->mkdir($this->tmp_dir.'thumb');
     $thumb = $this->getImagick();
     $thumb->readImage($filepath);
     $thumb->cropThumbnailImage(80, 80);

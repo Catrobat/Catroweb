@@ -214,4 +214,15 @@ class ScreenshotRepositoryTest extends TestCase
     $this->screenshot_repository->deleteTempFiles();
     Assert::assertEquals(0, $finder->files()->in($this->tmp_dir)->count());
   }
+
+  public function testSaveProjectAssetsTempCreatesThumbSubdirectory(): void
+  {
+    $filepath = BootstrapExtension::$GENERATED_FIXTURES_DIR.'base/automatic_screenshot.png';
+    Assert::assertDirectoryDoesNotExist($this->tmp_dir.'thumb');
+
+    $this->screenshot_repository->saveProjectAssetsTemp($filepath, $this->project_id);
+
+    Assert::assertFileExists($this->tmp_dir.'screen_'.$this->project_id.'.png');
+    Assert::assertFileExists($this->tmp_dir.'thumb/screen_'.$this->project_id.'.png');
+  }
 }
