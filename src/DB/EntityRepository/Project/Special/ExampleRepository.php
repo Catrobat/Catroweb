@@ -56,11 +56,11 @@ class ExampleRepository extends ServiceEntityRepository
       ->where('e.active = true')
       ->andWhere($qb->expr()->isNotNull('e.project'))
     ;
-    $qb->orderBy('e.priority', \SortDirection::Descending);
     $qb->leftJoin('e.project', 'project');
     $qb->andWhere('project.has_missing_files = false');
     $qb = $this->addMaxVersionCondition($qb, $max_version);
     $qb = $this->addFeaturedExampleFlavorCondition($qb, $flavor);
+    $qb->resetDQLPart('orderBy');
 
     try {
       $projects_count = $qb->getQuery()->getSingleScalarResult();
