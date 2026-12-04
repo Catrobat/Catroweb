@@ -330,20 +330,10 @@
   </file>
   <file src="src/Studio/StudioManager.php">
     <PossiblyNullArgument>
-      <code><![CDATA[$comment->getStudio()]]></code>
-      <code><![CDATA[$comment->getStudio()]]></code>
       <code><![CDATA[$studio]]></code>
-      <code><![CDATA[$studioComment->getStudio()]]></code>
-      <code><![CDATA[$studio_project]]></code>
       <code><![CDATA[$user->getId()]]></code>
       <code><![CDATA[$user->getUsername()]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getStudio]]></code>
-      <code><![CDATA[getStudio]]></code>
-      <code><![CDATA[getUserIdentifier]]></code>
-      <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="src/System/Commands/Create/CreateExampleProjectCommand.php">
     <PossiblyNullArgument>
