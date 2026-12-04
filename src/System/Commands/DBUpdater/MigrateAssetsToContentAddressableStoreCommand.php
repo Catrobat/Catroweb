@@ -47,19 +47,18 @@ class MigrateAssetsToContentAddressableStoreCommand extends Command
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
     $io = new SymfonyStyle($input, $output);
-    $batchSize = (int) $input->getOption('batch-size');
-    $offset = (int) $input->getOption('offset');
-    $limit = (int) $input->getOption('limit');
+    $batchSize = max(1, (int) $input->getOption('batch-size'));
+    $offset = max(0, (int) $input->getOption('offset'));
+    $limit = max(0, (int) $input->getOption('limit'));
     $dryRun = $input->getOption('dry-run');
 
     $qb = $this->entityManager->createQueryBuilder()
       ->select('p.id')
       ->from(Project::class, 'p')
-      ->orderBy('p.uploaded_at', \SortDirection::Ascending)
     ;
 
-    $totalQuery = clone $qb;
-    $total = $totalQuery->select('COUNT(p.id)')->getQuery()->getSingleScalarResult();
+    $total = (int) (clone $qb)->select('COUNT(p.id)')->getQuery()->getSingleScalarResult();
+    $qb->orderBy('p.uploaded_at', \SortDirection::Ascending);
 
     $io->title('Migrating project assets to content-addressable store');
     $io->text("Total projects: {$total}");
@@ -96,6 +95,10 @@ class MigrateAssetsToContentAddressableStoreCommand extends Command
         if ($dryRun) {
           $io->text("  DRY-RUN {$id}");
           ++$processed;
+          if ($limit > 0 && $processed >= $limit) {
+            break 2;
+          }
+
           continue;
         }
 
