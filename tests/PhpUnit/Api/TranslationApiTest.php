@@ -369,6 +369,28 @@ final class TranslationApiTest extends TestCase
     $this->assertNull($result);
   }
 
+  #[Group('unit')]
+  public function testCustomTranslationGetInvalidArgumentReturnsBadRequest(): void
+  {
+    $project = $this->createProjectStub();
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+
+    $loader = $this->createStub(TranslationApiLoader::class);
+    $loader->method('getCustomTranslation')->willThrowException(new \InvalidArgumentException('Invalid language'));
+    $facade = $this->createStub(TranslationApiFacade::class);
+    $facade->method('getLoader')->willReturn($loader);
+
+    $api = $this->buildApi(facade: $facade, project_manager: $project_manager);
+
+    $code = 200;
+    $headers = [];
+    $result = $api->projectsIdTranslationFieldLanguageGet('1', 'name', 'invalid-lang', 'en', $code, $headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $code);
+    $this->assertNull($result);
+  }
+
   // --- projectsIdTranslationFieldLanguagePut ---
 
   #[Group('unit')]
