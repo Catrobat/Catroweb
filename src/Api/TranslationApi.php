@@ -150,7 +150,14 @@ class TranslationApi extends AbstractApiController implements TranslationApiInte
       return null;
     }
 
-    $result = $this->facade->getLoader()->getCustomTranslation($project, $field, $language);
+    try {
+      $result = $this->facade->getLoader()->getCustomTranslation($project, $field, $language);
+    } catch (\InvalidArgumentException) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return null;
+    }
+
     if (null === $result) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
