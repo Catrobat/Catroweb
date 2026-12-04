@@ -337,7 +337,17 @@ class StudioManager
   public function editStudioComment(User $user, string $comment_id, string $comment_text): ?UserComment
   {
     $studioComment = $this->findStudioCommentById($comment_id);
-    if ($this->isUserInStudio($user, $studioComment->getStudio()) && $user->getUsername() === $studioComment->getUser()->getUserIdentifier()) {
+    if (!$studioComment instanceof UserComment) {
+      return null;
+    }
+
+    $studio = $studioComment->getStudio();
+    $author = $studioComment->getUser();
+    if (!$studio instanceof Studio || !$author instanceof User) {
+      return null;
+    }
+
+    if ($this->isUserInStudio($user, $studio) && $user->getUsername() === $author->getUserIdentifier()) {
       $studioComment->setText($comment_text);
       $this->entity_manager->persist($studioComment);
       $this->entity_manager->flush();
@@ -361,7 +371,18 @@ class StudioManager
   public function deleteCommentFromStudio(User $user, string $comment_id): void
   {
     $comment = $this->findStudioCommentById($comment_id);
-    if ($this->isUserInStudio($user, $comment->getStudio()) && ($user->getUsername() === $comment->getUser()->getUserIdentifier() || $this->isUserAStudioAdmin($user, $comment->getStudio()))) {
+    if (!$comment instanceof UserComment) {
+      return;
+    }
+
+    $studio = $comment->getStudio();
+    if (!$studio instanceof Studio || !$this->isUserInStudio($user, $studio)) {
+      return;
+    }
+
+    $author = $comment->getUser();
+    $isAuthor = $author instanceof User && $user->getUsername() === $author->getUserIdentifier();
+    if ($isAuthor || $this->isUserAStudioAdmin($user, $studio)) {
       $replies = $this->user_comment_repository->findCommentReplies($comment_id);
       foreach ($replies as $reply) {
         $this->entity_manager->remove($reply);
@@ -375,6 +396,9 @@ class StudioManager
   public function deleteProjectFromStudio(User $user, Studio $studio, Project $project): void
   {
     $studio_project = $this->findStudioProject($studio, $project);
+    if (!$studio_project instanceof StudioProject) {
+      return;
+    }
 
     if ($this->isUserAStudioAdmin($user, $studio) || ($this->isUserInStudio($user, $studio) && $project->getUser() === $user)) {
       $this->entity_manager->remove($studio_project);
