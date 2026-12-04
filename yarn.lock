@@ -647,9 +647,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@openapitools/openapi-generator-cli@npm:^2.43.0":
-  version: 2.43.0
-  resolution: "@openapitools/openapi-generator-cli@npm:2.43.0"
+"@openapitools/openapi-generator-cli@npm:^2.44.0":
+  version: 2.44.0
+  resolution: "@openapitools/openapi-generator-cli@npm:2.44.0"
   dependencies:
     "@inquirer/select": "npm:1.3.3"
     "@nestjs/axios": "npm:4.0.1"
@@ -670,7 +670,7 @@ __metadata:
     tslib: "npm:2.8.1"
   bin:
     openapi-generator-cli: main.js
-  checksum: 10c0/787155b1152428fa05b2cf1f7ec71ed8a0cad82bd0cfca7427338458e29960605922e52942ce8932ab213bf7586f0340dc1466e9ddbeb68d9d07f4889c1cc634
+  checksum: 10c0/95bbefdff75756824d15cd3a175ae09014bb3d5994f24c4d29b5bd77cdb240f1f20434eb7030b1c0d95e367dc1d6f1f7617cd8682ef6799e9aad7f46c866fffb
   languageName: node
   linkType: hard
 
@@ -1139,7 +1139,7 @@ __metadata:
     "@hotwired/stimulus": "npm:^3.2.2"
     "@material/top-app-bar": "npm:^14.0.0"
     "@material/web": "npm:^2.5.0"
-    "@openapitools/openapi-generator-cli": "npm:^2.43.0"
+    "@openapitools/openapi-generator-cli": "npm:^2.44.0"
     "@popperjs/core": "npm:^2.11.8"
     analytics: "npm:^0.8.19"
     auto-changelog: "npm:^2.7.0"
