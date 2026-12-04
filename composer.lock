@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b03860043863f07f094d729c5ce2fcd3",
+    "content-hash": "2f838b08a6df5b3edb8008706686a503",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -13339,16 +13339,16 @@
         },
         {
             "name": "symfony/yaml",
-            "version": "v7.4.24",
+            "version": "v7.4.25",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/yaml.git",
-                "reference": "f97f59f67644c715788d1bde4d81186e48ee1dbf"
+                "reference": "539dd469c25466d7225d6cadac1795201c9cf454"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/yaml/zipball/f97f59f67644c715788d1bde4d81186e48ee1dbf",
-                "reference": "f97f59f67644c715788d1bde4d81186e48ee1dbf",
+                "url": "https://api.github.com/repos/symfony/yaml/zipball/539dd469c25466d7225d6cadac1795201c9cf454",
+                "reference": "539dd469c25466d7225d6cadac1795201c9cf454",
                 "shasum": ""
             },
             "require": {
@@ -13391,7 +13391,7 @@
             "description": "Loads and dumps YAML files",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/yaml/tree/v7.4.24"
+                "source": "https://github.com/symfony/yaml/tree/v7.4.25"
             },
             "funding": [
                 {
@@ -13411,7 +13411,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T12:32:16+00:00"
+            "time": "2026-11-27T13:07:44+00:00"
         },
         {
             "name": "symfonycasts/reset-password-bundle",
@@ -15930,40 +15930,43 @@
         },
         {
             "name": "friends-of-behat/mink-extension",
-            "version": "v2.8.0",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/FriendsOfBehat/MinkExtension.git",
-                "reference": "288fc650725a87141e5dcc9c77f99ff04c9b9acc"
+                "reference": "f2b13c104c419f0db80c5192e8407c30dea5160c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/FriendsOfBehat/MinkExtension/zipball/288fc650725a87141e5dcc9c77f99ff04c9b9acc",
-                "reference": "288fc650725a87141e5dcc9c77f99ff04c9b9acc",
+                "url": "https://api.github.com/repos/FriendsOfBehat/MinkExtension/zipball/f2b13c104c419f0db80c5192e8407c30dea5160c",
+                "reference": "f2b13c104c419f0db80c5192e8407c30dea5160c",
                 "shasum": ""
             },
             "require": {
-                "behat/behat": "^3.0.5",
-                "behat/mink": "^1.5",
-                "php": "^8.1",
-                "symfony/config": "^5.4 || ^6.4 || ^7.4",
-                "symfony/dependency-injection": "^5.4 || ^6.4 || ^7.4",
+                "behat/behat": "^3.32 || ^4.0",
+                "behat/mink": "^1.11",
+                "php": "^8.3",
+                "symfony/config": "^7.4 || ^8.0",
+                "symfony/dependency-injection": "^7.4 || ^8.0",
                 "symfony/deprecation-contracts": "^1.0 || ^2.0 || ^3.0",
-                "symfony/event-dispatcher": "^5.4 || ^6.4 || ^7.4"
+                "symfony/event-dispatcher": "^7.4 || ^8.0"
             },
             "replace": {
                 "behat/mink-extension": "self.version"
             },
             "require-dev": {
                 "behat/mink-browserkit-driver": "^2.0",
+                "friendsofphp/php-cs-fixer": "^3.75",
                 "mink/webdriver-classic-driver": "^1.0",
-                "phpspec/phpspec": "^7.0 || ^8.0",
-                "symfony/http-client": "^5.4 || ^6.4 || ^7.4"
+                "phpspec/phpspec": "^8.0",
+                "phpstan/phpstan": "^2.0",
+                "symfony/browser-kit": "^7.4 || ^8.0",
+                "symfony/http-client": "^7.4 || ^8.0"
             },
             "type": "behat-extension",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "2.x-dev"
+                    "dev-master": "3.x-dev"
                 }
             },
             "autoload": {
@@ -15995,9 +15998,9 @@
             ],
             "support": {
                 "issues": "https://github.com/FriendsOfBehat/MinkExtension/issues",
-                "source": "https://github.com/FriendsOfBehat/MinkExtension/tree/v2.8.0"
+                "source": "https://github.com/FriendsOfBehat/MinkExtension/tree/v3.0.0"
             },
-            "time": "2026-11-19T11:35:31+00:00"
+            "time": "2026-11-26T13:25:34+00:00"
         },
         {
             "name": "friends-of-behat/symfony-extension",
