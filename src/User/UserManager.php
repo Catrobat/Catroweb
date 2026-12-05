@@ -44,20 +44,27 @@ class UserManager
 
   public function decodeToken(string $token): array
   {
+    $tokenParts = explode('.', $token);
+    if (3 !== count($tokenParts) || '' === $tokenParts[1]) {
+      return [];
+    }
+
+    $payloadPart = strtr($tokenParts[1], '-_', '+/');
+    $remainder = strlen($payloadPart) % 4;
+    if ($remainder > 0) {
+      $payloadPart .= str_repeat('=', 4 - $remainder);
+    }
+
+    $tokenPayload = base64_decode($payloadPart, true);
+    if (false === $tokenPayload) {
+      return [];
+    }
+
     try {
-      $tokenParts = explode('.', $token);
-      $tokenPayload = base64_decode($tokenParts[1], true);
-      if (false === $tokenPayload) {
-        return [];
-      }
-
       $payload = json_decode($tokenPayload, true, 512, JSON_THROW_ON_ERROR);
-      if (!is_array($payload)) {
-        return [];
-      }
 
-      return $payload;
-    } catch (\Exception) {
+      return is_array($payload) ? $payload : [];
+    } catch (\JsonException) {
       return [];
     }
   }
