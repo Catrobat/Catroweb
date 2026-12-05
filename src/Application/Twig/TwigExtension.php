@@ -337,9 +337,7 @@ class TwigExtension extends AbstractExtension
 
   private function getUserAgent(): string
   {
-    $request = $this->request_stack->getCurrentRequest();
-
-    return $request->headers->get('User-Agent') ?? '';
+    return $this->request_stack->getCurrentRequest()?->headers->get('User-Agent') ?? '';
   }
 
   private function getStatistics(): array

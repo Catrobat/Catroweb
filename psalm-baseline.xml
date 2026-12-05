@@ -143,7 +143,6 @@
   </file>
   <file src="src/Application/Twig/TwigExtension.php">
     <PossiblyNullReference>
-      <code><![CDATA[get]]></code>
       <code><![CDATA[getLocale]]></code>
       <code><![CDATA[getLocale]]></code>
     </PossiblyNullReference>

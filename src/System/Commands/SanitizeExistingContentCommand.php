@@ -98,7 +98,7 @@ class SanitizeExistingContentCommand extends Command
       }
 
       if ([] === $rows) {
-        break;
+        return $sanitized;
       }
 
       foreach ($rows as $row) {
@@ -137,7 +137,5 @@ class SanitizeExistingContentCommand extends Command
       $processed += count($rows);
       $io->writeln(sprintf('  Processed %d/%d, %d sanitized so far', $processed, $total, $sanitized));
     }
-
-    return $sanitized;
   }
 }
