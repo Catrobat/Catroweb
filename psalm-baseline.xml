@@ -48,11 +48,6 @@
       <code><![CDATA[$action]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/Services/Authentication/AuthenticationRequestValidator.php">
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$payload]]></code>
-    </PossiblyUndefinedArrayOffset>
-  </file>
   <file src="src/Api/Services/AuthenticationManager.php">
     <PossiblyNullPropertyFetch>
       <code><![CDATA[$request->headers]]></code>
@@ -179,7 +174,6 @@
       <code><![CDATA[$flavor]]></code>
     </PossiblyNullArgument>
     <PossiblyNullArrayAccess>
-      <code><![CDATA[$flavor[0]]]></code>
       <code><![CDATA[$flavor[0]]]></code>
     </PossiblyNullArrayAccess>
     <PossiblyUndefinedArrayOffset>

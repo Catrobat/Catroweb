@@ -54,10 +54,6 @@ class ProjectsApiLoader extends AbstractApiLoader
 
   public function searchProjects(string $query, int $limit, int $offset, string $max_version, string $flavor): array
   {
-    if ('' === trim($query) || ctype_space($query)) {
-      return [];
-    }
-
     return $this->project_manager->filterNotSafeForMinors($this->project_search_service->search($query, $limit, $offset, $max_version, $flavor));
   }
 

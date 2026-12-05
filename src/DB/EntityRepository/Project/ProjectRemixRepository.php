@@ -153,7 +153,6 @@ class ProjectRemixRepository extends ServiceEntityRepository
 
     foreach ($entities as $entity) {
       $this->getEntityManager()->remove($entity);
-      $this->getEntityManager()->detach($entity);
     }
 
     $this->getEntityManager()->flush();

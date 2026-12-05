@@ -196,6 +196,7 @@ class ScreenshotRepository
   public function deleteScreenshot(string $id): void
   {
     $this->deleteFiles($this->screenshot_dir, $id);
+    $this->image_variant_generator->remove($this->screenshot_dir, $this->getScreenshotVariantBasename($id));
   }
 
   /**
@@ -301,6 +302,7 @@ class ScreenshotRepository
    */
   private function saveThumbnailTemp(string $filepath, string $id): void
   {
+    new Filesystem()->mkdir($this->tmp_dir.'thumb');
     $thumb = $this->getImagick();
     $thumb->readImage($filepath);
     $thumb->cropThumbnailImage(80, 80);
