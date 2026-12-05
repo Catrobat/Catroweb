@@ -104,9 +104,10 @@ class FakeScratchFetcher extends ScratchFetcher
    *
    * @psalm-taint-escape file
    * @psalm-taint-escape ssrf
+   * @psalm-taint-escape url_path
    */
   private static function fixtureName(string $md5ext): ?string
   {
-    return 1 === preg_match('/^[A-Za-z0-9]+\\.[A-Za-z0-9]+$/', $md5ext) ? $md5ext : null;
+    return 1 === preg_match('/^[A-Za-z0-9]+\.[A-Za-z0-9]+$/', $md5ext) ? $md5ext : null;
   }
 }
