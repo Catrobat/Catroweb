@@ -246,4 +246,38 @@ class ScreenshotRepositoryTest extends TestCase
     Assert::assertFileExists($this->tmp_dir.'screen_'.$this->project_id.'.png');
     Assert::assertFileExists($this->tmp_dir.'thumb/screen_'.$this->project_id.'.png');
   }
+
+  public function testSaveScreenshotSkipsManualScreenshotAndPreservesZipWhenExtractDirMissing(): void
+  {
+    $extractDir = $this->tmp_extract_dir.$this->project_id;
+    $this->filesystem->remove($extractDir);
+    $cachedZip = $this->tmp_zip_dir.$this->project_id.'.catrobat';
+    $this->filesystem->touch($cachedZip);
+    $filepath = BootstrapExtension::$GENERATED_FIXTURES_DIR.'base/automatic_screenshot.png';
+
+    $logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+    $logger->expects($this->once())->method('warning')->with(
+      $this->anything(),
+      ['project_id' => $this->project_id, 'extract_dir' => $extractDir],
+    );
+
+    $repository = new ScreenshotRepository(
+      new ParameterBag([
+        'catrobat.screenshot.dir' => $this->screenshot_dir,
+        'catrobat.screenshot.path' => $this->screenshot_base_url,
+        'catrobat.thumbnail.dir' => $this->thumbnail_dir,
+        'catrobat.thumbnail.path' => $this->thumbnail_base_url,
+        'catrobat.upload.temp.dir' => $this->tmp_dir,
+        'catrobat.file.extract.dir' => $this->tmp_extract_dir,
+        'catrobat.file.storage.dir' => $this->tmp_zip_dir,
+      ]),
+      new ImageVariantGenerator(),
+      $logger,
+    );
+
+    $repository->saveScreenshot($filepath, $this->project_id);
+
+    Assert::assertFileExists($this->screenshot_dir.'screen_'.$this->project_id.'.png');
+    Assert::assertFileExists($cachedZip);
+  }
 }
