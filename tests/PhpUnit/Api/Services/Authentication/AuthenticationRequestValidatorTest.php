@@ -149,6 +149,53 @@ class AuthenticationRequestValidatorTest extends TestCase
     $this->assertNull($this->validator()->verify('apple', $token));
   }
 
+  public function testFacebookTokenWithoutTimestampClaimsIsInvalidWithoutWarning(): void
+  {
+    $token = $this->sign(['user_id' => 'fb-1', 'email' => 'fb@example.com', 'name' => 'FB User']);
+
+    $this->assertNull($this->validator()->verify('facebook', $token));
+  }
+
+  public function testAppleTokenWithoutTimestampClaimsIsInvalidWithoutWarning(): void
+  {
+    $token = $this->sign(['iss' => 'https://appleid.apple.com', 'aud' => self::APPLE_ID, 'sub' => '001234.abcd', 'email' => 'a@example.com']);
+
+    $this->assertNull($this->validator()->verify('apple', $token));
+  }
+
+  public function testJwtDecodeReturnsNullOnMalformedPayloadJson(): void
+  {
+    $header = self::base64url('{"alg":"RS256","kid":"k1"}');
+    $payload = self::base64url('{not-json');
+
+    $this->assertNull(AuthenticationRequestValidator::jwt_decode($header.'.'.$payload.'.sig'));
+  }
+
+  public function testJwtDecodeReturnsNullWithoutDotSeparator(): void
+  {
+    $this->assertNull(AuthenticationRequestValidator::jwt_decode('not-a-jwt'));
+  }
+
+  public function testJwtDecodeReturnsNullForNonArrayJsonPayload(): void
+  {
+    $header = self::base64url('{"alg":"RS256"}');
+    $payload = self::base64url('123');
+
+    $this->assertNull(AuthenticationRequestValidator::jwt_decode($header.'.'.$payload.'.sig'));
+  }
+
+  public function testJwtDecodeHandlesUnpaddedBase64UrlSegmentsModFourTwo(): void
+  {
+    // '{"a":"bcde"}' has 12 bytes -> 16 base64 chars; '{"a":"bc"}' has 10 bytes -> 14 unpadded chars (len % 4 === 2)
+    $header = self::base64url('{"a":"bc"}');
+    $payload = self::base64url('{"x":"yz"}');
+    $this->assertSame(2, strlen($header) % 4);
+
+    $decoded = AuthenticationRequestValidator::jwt_decode($header.'.'.$payload.'.sig');
+
+    $this->assertSame(['header' => ['a' => 'bc'], 'payload' => ['x' => 'yz']], $decoded);
+  }
+
   private function validator(): AuthenticationRequestValidator
   {
     $details = openssl_pkey_get_details(self::$key);
