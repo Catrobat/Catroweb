@@ -180,7 +180,6 @@
     </PossiblyNullArgument>
     <PossiblyNullArrayAccess>
       <code><![CDATA[$flavor[0]]]></code>
-      <code><![CDATA[$flavor[0]]]></code>
     </PossiblyNullArrayAccess>
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$_ENV['APP_ENV']]]></code>

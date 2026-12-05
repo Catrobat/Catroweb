@@ -696,19 +696,25 @@ class ProjectRepository extends ServiceEntityRepository
 
   private function setFlavorConstraintElastica(BoolQuery $qb, ?string $flavor = null): void
   {
-    if ('' === trim((string) $flavor)) {
+    $flavor = trim((string) $flavor);
+    if ('' === $flavor) {
       return;
     }
 
     if ('!' === $flavor[0]) {
-      $must_not = new BoolQuery();
-      $must_not->addMustNot(new MatchQuery('flavor', strtolower(substr((string) $flavor, 1))));
-      $qb->addMust($must_not);
+      $excluded = strtolower(substr($flavor, 1));
+      if ('' !== $excluded) {
+        $must_not = new BoolQuery();
+        $must_not->addMustNot(new MatchQuery('flavor', $excluded));
+        $qb->addMust($must_not);
+      }
+
+      return;
     }
 
     $should = new BoolQuery();
-    $should->addShould(new Query\Wildcard('flavor', strtolower((string) $flavor)));
-    $should->addShould(new Query\Wildcard('getExtensionsString', strtolower((string) $flavor)));
+    $should->addShould(new Query\Wildcard('flavor', strtolower($flavor)));
+    $should->addShould(new Query\Wildcard('getExtensionsString', strtolower($flavor)));
 
     $qb->addMust($should);
   }
