@@ -326,7 +326,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       return null;
     }
 
-    $etag_value = md5($comment_text).$target_language;
+    $etag_value = md5($comment_text).($source_language ?? 'auto').$target_language;
     $etag_header = '"'.$etag_value.'"';
     $responseHeaders['ETag'] = $etag_header;
     $request = $this->request_stack->getCurrentRequest();

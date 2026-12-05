@@ -515,7 +515,7 @@ final class CommentsApiTest extends TestCase
     $comment_repository = $this->createStub(UserCommentRepository::class);
     $comment_repository->method('findOneBy')->willReturn($comment);
 
-    $etag = '"'.md5('test').'fr"';
+    $etag = '"'.md5('test').'autofr"';
     $request = Request::create('/api/comments/1/translation', 'GET', [], [], [], [
       'HTTP_IF_NONE_MATCH' => $etag,
     ]);
@@ -536,6 +536,46 @@ final class CommentsApiTest extends TestCase
     $this->assertSame(Response::HTTP_NOT_MODIFIED, $response_code);
     $this->assertNull($result);
     $this->assertSame($etag, $response_headers['ETag']);
+  }
+
+  #[Group('unit')]
+  public function testCommentsIdTranslationGetIncludesSourceLanguageInEtag(): void
+  {
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getIsDeleted')->willReturn(false);
+    $comment->method('getText')->willReturn('test');
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($comment);
+
+    $translation_result = new TranslationResult();
+    $translation_result->translation = 'essai';
+    $translation_result->detected_source_language = 'en';
+
+    $translation_delegate = $this->createMock(TranslationDelegate::class);
+    $translation_delegate->expects($this->once())->method('translate')->willReturn($translation_result);
+
+    $stale_etag = '"'.md5('test').'defr"';
+    $request = Request::create('/api/comments/1/translation', 'GET', [], [], [], [
+      'HTTP_IF_NONE_MATCH' => $stale_etag,
+    ]);
+    $request_stack = new RequestStack();
+    $request_stack->push($request);
+
+    $api = $this->buildApi(
+      comment_repository: $comment_repository,
+      translation_delegate: $translation_delegate,
+      request_stack: $request_stack,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $api->commentsIdTranslationGet('1', 'fr', 'en', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertInstanceOf(CommentTranslationResponse::class, $result);
+    $this->assertSame('"'.md5('test').'enfr"', $response_headers['ETag']);
   }
 
   #[Group('unit')]
