@@ -101,13 +101,16 @@ class ApproveProjectsController extends CRUDController
     return count($objectsArray);
   }
 
+  /**
+   * @param iterable<mixed> $objects
+   *
+   * @return list<mixed>
+   */
   private function getObjectsArrayByObjects(iterable $objects): array
   {
     $objectsArray = [];
-    if (!is_countable($objects)) {
-      foreach ($objects as $object) {
-        $objectsArray[] = $object;
-      }
+    foreach ($objects as $object) {
+      $objectsArray[] = $object;
     }
 
     return $objectsArray;

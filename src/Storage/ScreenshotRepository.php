@@ -196,6 +196,7 @@ class ScreenshotRepository
   public function deleteScreenshot(string $id): void
   {
     $this->deleteFiles($this->screenshot_dir, $id);
+    $this->image_variant_generator->remove($this->screenshot_dir, $this->getScreenshotVariantBasename($id));
   }
 
   /**
