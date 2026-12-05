@@ -205,7 +205,8 @@ class UserManager
       ->where('user.createdAt <= :date')
       ->setParameter('date', new \DateTime(sprintf('-%d years', $years)))
       ->groupBy('user.id')
-      ->having('COUNT(user.id) >= '.$years)
+      ->having('COUNT(project.id) >= :years')
+      ->setParameter('years', $years)
       ->getQuery()
       ->execute()
     ;
