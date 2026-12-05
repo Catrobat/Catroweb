@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Storage;
 
 use App\Storage\FileHelper;
 use App\Storage\Images\ImageVariantGenerator;
+use App\Storage\Images\ImageVariantLayout;
 use App\Storage\ScreenshotRepository;
 use App\System\Testing\PhpUnit\Extension\BootstrapExtension;
 use PHPUnit\Framework\Assert;
@@ -213,5 +214,25 @@ class ScreenshotRepositoryTest extends TestCase
     Assert::assertEquals(1, $finder->files()->in($this->tmp_dir)->count());
     $this->screenshot_repository->deleteTempFiles();
     Assert::assertEquals(0, $finder->files()->in($this->tmp_dir)->count());
+  }
+
+  public function testDeleteScreenshotRemovesPngAndAllVariants(): void
+  {
+    $png = $this->screenshot_dir.'screen_'.$this->project_id.'.png';
+    $this->filesystem->touch($png);
+    $basename = $this->screenshot_repository->getScreenshotVariantBasename($this->project_id);
+    $variantPaths = [];
+    foreach (ImageVariantLayout::allVariantFiles($basename) as $variant) {
+      $path = $this->screenshot_dir.$variant['filename'];
+      $this->filesystem->touch($path);
+      $variantPaths[] = $path;
+    }
+
+    $this->screenshot_repository->deleteScreenshot($this->project_id);
+
+    Assert::assertFileDoesNotExist($png);
+    foreach ($variantPaths as $path) {
+      Assert::assertFileDoesNotExist($path);
+    }
   }
 }
