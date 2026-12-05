@@ -65,8 +65,10 @@ class FakeScratchFetcher extends ScratchFetcher
     $assets = [];
     foreach ($project['targets'] ?? [] as $target) {
       foreach ([...($target['costumes'] ?? []), ...($target['sounds'] ?? [])] as $asset) {
-        $md5ext = basename((string) ($asset['md5ext'] ?? ''));
-        $assets[$md5ext] ??= (string) file_get_contents(self::FIXTURES.$md5ext);
+        $md5ext = self::fixtureName((string) ($asset['md5ext'] ?? ''));
+        if (null !== $md5ext) {
+          $assets[$md5ext] ??= (string) file_get_contents(self::FIXTURES.$md5ext);
+        }
       }
     }
 
@@ -95,5 +97,16 @@ class FakeScratchFetcher extends ScratchFetcher
     $data = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 
     return \is_array($data) ? $data : [];
+  }
+
+  /**
+   * The asset file name if it is a plain fixture name (no path characters), else null.
+   *
+   * @psalm-taint-escape file
+   * @psalm-taint-escape ssrf
+   */
+  private static function fixtureName(string $md5ext): ?string
+  {
+    return 1 === preg_match('/^[A-Za-z0-9]+\\.[A-Za-z0-9]+$/', $md5ext) ? $md5ext : null;
   }
 }

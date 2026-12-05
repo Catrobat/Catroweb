@@ -70,6 +70,26 @@ class ImportProjectsFromShare extends Command
   }
 
   /**
+   * The download URL if it points at the share itself, else null.
+   *
+   * @psalm-taint-escape ssrf
+   */
+  private static function shareUrl(string $url): ?string
+  {
+    return str_starts_with($url, 'https://share.catrobat.org/') ? $url : null;
+  }
+
+  /**
+   * The project id if it is a plain id (no path characters), else null.
+   *
+   * @psalm-taint-escape file
+   */
+  private static function projectId(string $id): ?string
+  {
+    return 1 === preg_match('/^[A-Za-z0-9-]+$/', $id) ? $id : null;
+  }
+
+  /**
    * Pages through GET /api/projects of the share and saves each project's .catrobat file into $dir.
    */
   private function downloadProjects(string $dir, int $limit, string $category, OutputInterface $output): void
@@ -94,8 +114,14 @@ class ImportProjectsFromShare extends Command
           return;
         }
 
-        $project_url = (string) $project['download_url'];
-        $name = $dir.basename((string) $project['id']).'.catrobat';
+        $project_url = self::shareUrl((string) $project['download_url']);
+        $project_id = self::projectId((string) $project['id']);
+        if (null === $project_url || null === $project_id) {
+          $output->writeln('Skipping project with unexpected id or download URL');
+          continue;
+        }
+
+        $name = $dir.$project_id.'.catrobat';
         $output->writeln('Saving <'.$project_url.'> to <'.$name.'>');
         try {
           file_put_contents($name, $this->http_client->request('GET', $project_url)->getContent());
