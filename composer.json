@@ -109,7 +109,7 @@
     "symfony/phpunit-bridge": "8.2.*",
     "symfony/stopwatch": "7.4.*",
     "symfony/web-profiler-bundle": "7.4.*",
-    "vimeo/psalm": "7.22.*",
+    "vimeo/psalm": "7.24.*",
     "vincentlanglet/twig-cs-fixer": "^4.0",
     "wapmorgan/php-deprecation-detector": "2.0.*"
   },
