@@ -3,6 +3,7 @@ title: Halbkreis
 description: "In diesem Tutorial erfährst du, wie du einen Halbkreis (37,2 x 76,2mm) sticken kannst."
 order: 3
 reviewed: true
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 In diesem Tutorial erfährst du, wie du einen Halbkreis (37,2 x 76,2mm) sticken kannst.
