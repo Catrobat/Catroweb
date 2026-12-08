@@ -4723,16 +4723,16 @@
         },
         {
             "name": "php-http/httplug-bundle",
-            "version": "2.3.1",
+            "version": "2.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/HttplugBundle.git",
-                "reference": "ea0183f2bb7891c743b23a96fd71cd72cd363d7e"
+                "reference": "58dbdc025292a6fd8f37386c20fa31fb18f8a4ac"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/HttplugBundle/zipball/ea0183f2bb7891c743b23a96fd71cd72cd363d7e",
-                "reference": "ea0183f2bb7891c743b23a96fd71cd72cd363d7e",
+                "url": "https://api.github.com/repos/php-http/HttplugBundle/zipball/58dbdc025292a6fd8f37386c20fa31fb18f8a4ac",
+                "reference": "58dbdc025292a6fd8f37386c20fa31fb18f8a4ac",
                 "shasum": ""
             },
             "require": {
@@ -4762,7 +4762,7 @@
                 "php-http/throttle-plugin": "<1.1"
             },
             "require-dev": {
-                "guzzlehttp/psr7": "^1.7 || ^2.0",
+                "guzzlehttp/psr7": "^1.7 || ^2.0 || ^3.0",
                 "matthiasnoback/symfony-config-test": "^5.2 || ^v6.1.0",
                 "matthiasnoback/symfony-dependency-injection-test": "^4.3.1 || ^5.0 || ^6.2.0",
                 "nyholm/nsa": "^1.1",
@@ -4821,9 +4821,9 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/HttplugBundle/issues",
-                "source": "https://github.com/php-http/HttplugBundle/tree/2.3.1"
+                "source": "https://github.com/php-http/HttplugBundle/tree/2.4.0"
             },
-            "time": "2026-04-25T08:45:32+00:00"
+            "time": "2026-11-30T16:37:56+00:00"
         },
         {
             "name": "php-http/logger-plugin",
