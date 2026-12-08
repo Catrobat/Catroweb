@@ -8,7 +8,7 @@ source_hash: '7851b84ec24a676be2eb71f22afce741dde53df6c32e46030e48e15510bddd38'
 
 Nínú ìtọ́sọ́nà yìí, ìwọ yóò kọ́ bí a ṣe ń rán ìyípo aláìlópin kan (103.9 x 116.6mm).
 
-![image (14)](../../../media/embroidery-tutorials/image-14.png)
+![Ìyípo Aláìlópin](../../../media/embroidery-tutorials/image-14.png)
 
 O yẹ kí o ti mọ ohun tí ìlòpo (loop) jẹ́ àti bí ó ṣe ń ṣiṣẹ́.
 
@@ -20,18 +20,18 @@ Fún àlàyé síwájú sí i tàbí àwọn àbá àwòrán, wo àwọn ìtọ�
 
 *Níbí ni o ti lè ṣe ìgbasílẹ̀ ìtọ́sọ́nà náà ní ìrísí PDF*:
 
-[Spiral](../../../media/embroidery-tutorials/Spiral.pdf)
+[Ìyípo Aláìlópin](../../../media/embroidery-tutorials/Spiral.pdf)
 
-### 1. Ṣẹ̀dá Ohun Iṣẹ́ Ọnà Abẹ́rẹ́ tuntun kan (wo [Ṣẹ̀dá Àwọn Ohun Iṣẹ́ Ọnà Abẹ́rẹ́](../embroidery-tutorials-beginner/create-embroidery-objects.md)) kí o sì fi ìwé-àṣẹ wọ̀nyí sí i:
+### 1. Ṣẹ̀dá Ohun Iṣẹ́ Ọnà Abẹ́rẹ́ tuntun kan (wo [Ṣẹ̀dá Àwọn Ohun Iṣẹ́ Ọnà Abẹ́rẹ́](../embroidery-tutorials-beginner/create-embroidery-objects.md)) kí o sì fi àkọsílẹ̀ wọ̀nyí sí i:
 
-![Spiral](../../../media/embroidery-tutorials/Spiral.png)
+![Ṣẹ̀dá Ohun Iṣẹ́ Ọnà Abẹ́rẹ́ tuntun kan (wo Ṣẹ̀dá Àwọn Ohun Iṣẹ́ Ọnà Abẹ́rẹ́) kí o sì fi àkọsílẹ̀ wọ̀nyí sí i](../../../media/embroidery-tutorials/Spiral.png)
 
 ### 2. Tẹ “Ṣeré” láti bẹ̀rẹ̀ àwòrán rẹ!
 
 Tẹ “tuntun” láti ṣẹ̀dá oníyípadà tuntun kan.
 
-![image (15)](../../../media/embroidery-tutorials/image-15.png)
+![Tẹ “tuntun” láti ṣẹ̀dá oníyípadà tuntun kan](../../../media/embroidery-tutorials/image-15.png)
 
 Wà á rí oníyípadà “degree” nínú dátà.
 
-![Spiral (1)](../../../media/embroidery-tutorials/Spiral-1.png)
+![Wà á rí oníyípadà “degree” nínú dátà](../../../media/embroidery-tutorials/Spiral-1.png)

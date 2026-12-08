@@ -14,15 +14,15 @@ Sɛ wopɛ nsɛm pii anaa nhwɛso a ɛfa nhyehyɛe ho a, hwɛ akwankyerɛ afoforo
 
 *Ha na wubetumi de akwankyerɛ no agu wo so wɔ PDF mu*:
 
-[Create Embroidery-Objects](../../../media/embroidery-tutorials/Create-Embroidery-Objects.pdf)
+[Bɔ Adepam-Nneɛma](../../../media/embroidery-tutorials/Create-Embroidery-Objects.pdf)
 
 ### 1. Mia bɔten a ɛwɔ (+) akyi wɔ wo dwumadi no ase nifa so de fa ade foforo ka ho.
 
-![Create Embroidery-Objects](../../../media/embroidery-tutorials/Create-Embroidery-Objects.png)
+![Mia bɔten a ɛwɔ (+) akyi wɔ wo dwumadi no ase nifa so de fa ade foforo ka ho](../../../media/embroidery-tutorials/Create-Embroidery-Objects.png)
 
 ### 2. Sɛ wopɛ sɛ wopaw mfonini bi a, kɔ mfonini ne nneɛma akorae hɔ.
 
-![Create Embroidery-Objects (1)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-1.png)
+![Sɛ wopɛ sɛ wopaw mfonini bi a, kɔ mfonini ne nneɛma akorae hɔ](../../../media/embroidery-tutorials/Create-Embroidery-Objects-1.png)
 
 ### 3. Adepam-Ade bi gyina hɔ ma adepam afiri no paane no baabiako. Wɔbɛpam Adepam-Nneɛma pii nnidiso nnidiso. Eyi ma ɛyɛ yiye sɛ wode ahosuo pii bedi dwuma.
 
@@ -30,15 +30,15 @@ Wubetumi apaw w’ade no afa ahosuo a wopɛ no ho.
 
 Kɔ fam na hwehwɛ agyan a ɛfata no.
 
-![Create Embroidery-Objects (5)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-5.png)
+![Kɔ fam na hwehwɛ agyan a ɛfata no](../../../media/embroidery-tutorials/Create-Embroidery-Objects-5.png)
 
 ### 4. Ma w’ade foforo no din a ɛfata na mia OK.
 
-![Create Embroidery-Objects (3)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-3.png)
+![Ma w’ade foforo no din a ɛfata na mia OK](../../../media/embroidery-tutorials/Create-Embroidery-Objects-3.png)
 
 ### 5. Afei woabɔ ade foforo bi. Afei wubetumi de nhyehyɛe aka ho na woahyehyɛ ade no.
 
-![Create Embroidery-Objects (4)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-4.png)
+![Afei woabɔ ade foforo bi. Afei wubetumi de nhyehyɛe aka ho na woahyehyɛ ade no](../../../media/embroidery-tutorials/Create-Embroidery-Objects-4.png)
 
 Afei wunim sɛnea wɔbɔ ade bi. Fa ade foforo ka ho ma ahosuo biara a wopɛ sɛ wode di dwuma.
 

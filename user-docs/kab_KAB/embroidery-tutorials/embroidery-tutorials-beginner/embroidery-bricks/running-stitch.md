@@ -10,7 +10,7 @@ Yettaǧǧa tamacint ad tegnu s lqis s teɣzi yettbeddilen.
 
 S umata tzedduḍ agnu usrid akked ubrik n umbiwel.
 
-![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)
+![Bdu agnu usrid s teɣzi 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)
 
 Tamacint tebdu agnu usrid ara yegnun yal **10 n yisurifen**.
 
@@ -18,8 +18,8 @@ Sakkin tamacint tettaẓ **200 n yisurifen**.
 
 Aya yettak-d **20 n yignuten**.
 
-![RunningStitch](../../../../media/embroidery-tutorials/RunningStitch.png)
+![Aya yettak-d 20 n yignuten](../../../../media/embroidery-tutorials/RunningStitch.png)
 
 Agnu usrid yessishil agni n yizirig axaṭer ur teḥwaǧeḍ ara tinnedlit (loop) tura.
 
-![image](../../../../media/embroidery-tutorials/image.png)
+![Agnu usrid yessishil agni n yizirig axaṭer ur teḥwaǧeḍ ara tinnedlit (loop) tura](../../../../media/embroidery-tutorials/image.png)

@@ -8,7 +8,7 @@ source_hash: 'd242a49d057bdd44a5c6b4c3536ff4575260ebd89a0214f6d222c27628108c95'
 
 Nínú ìtọ́sọ́nà yìí, ìwọ yóò kọ́ bí a ṣe ń rán òṣùmàrè kan (112 x 57.2mm).
 
-![Regenbogen](../../../media/embroidery-tutorials/Regenbogen.webp)
+![Òṣùmàrè](../../../media/embroidery-tutorials/Regenbogen.webp)
 
 O yẹ kí o ti mọ ohun tí ìlòpo (loop) jẹ́ àti bí ó ṣe ń ṣiṣẹ́.
 
@@ -20,15 +20,15 @@ Fún àlàyé síwájú sí i tàbí àwọn àbá àwòrán, wo àwọn ìtọ�
 
 *Níbí ni o ti lè ṣe ìgbasílẹ̀ ìtọ́sọ́nà náà ní ìrísí PDF*:
 
-[Rainbow](../../../media/embroidery-tutorials/Rainbow.pdf)
+[Òṣùmàrè](../../../media/embroidery-tutorials/Rainbow.pdf)
 
 ### 1. Ṣẹ̀dá Ohun Iṣẹ́ Ọnà Abẹ́rẹ́ tuntun kan (wo [Ṣẹ̀dá Àwọn Ohun Iṣẹ́ Ọnà Abẹ́rẹ́](../embroidery-tutorials-beginner/create-embroidery-objects.md)):
 
-![Rainbow](../../../media/embroidery-tutorials/Rainbow.png)
+![Ṣẹ̀dá Ohun Iṣẹ́ Ọnà Abẹ́rẹ́ tuntun kan (wo Ṣẹ̀dá Àwọn Ohun Iṣẹ́ Ọnà Abẹ́rẹ́)](../../../media/embroidery-tutorials/Rainbow.png)
 
-### 2. Fi ìwé-àṣẹ wọ̀nyí sí i:
+### 2. Fi àkọsílẹ̀ wọ̀nyí sí i:
 
-![Rainbow (1)](../../../media/embroidery-tutorials/Rainbow-1.png)
+![Fi àkọsílẹ̀ wọ̀nyí sí i](../../../media/embroidery-tutorials/Rainbow-1.png)
 
 ### 3. Ṣe Ẹ̀dà Ohun
 
@@ -38,7 +38,7 @@ Tẹ orí àwọn àmì ìdánudúró mẹ́ta ní igun ọ̀tún òkè ti àkó
 
 Lẹ́yìn náà lọ sí “Ṣe ẹ̀dà” (Copy) kí o sì yan ohun náà.
 
-![Regenbogen (6)](../../../media/embroidery-tutorials/Regenbogen-6.png)
+![Lẹ́yìn náà lọ sí “Ṣe ẹ̀dà” (Copy) kí o sì yan ohun náà](../../../media/embroidery-tutorials/Regenbogen-6.png)
 
 Tí o bá lo ohun ọ̀tọ̀ọ̀tọ̀ fún ìtẹ̀sí kọ̀ọ̀kan, o lè rán wọn ní àwọ̀ ọ̀tọ̀ọ̀tọ̀ lẹ́yìn náà.
 
@@ -46,9 +46,9 @@ Tí o bá lo ohun ọ̀tọ̀ọ̀tọ̀ fún ìtẹ̀sí kọ̀ọ̀kan, o lè 
 
 Láti rí i dájú pé àwọn ìtẹ̀sí náà ní ìwọ̀n ọ̀tọ̀ọ̀tọ̀ báyìí, a nílò láti yí àwọn iye díẹ̀ padà.
 
-Láti ṣe èyí, lọ sí ìwé-àṣẹ ohun tí a ṣe ẹ̀dà rẹ̀ kí o sì ṣàtúnṣe àwọn iye wọ̀nyí:
+Láti ṣe èyí, lọ sí àkọsílẹ̀ ohun tí a ṣe ẹ̀dà rẹ̀ kí o sì ṣàtúnṣe àwọn iye wọ̀nyí:
 
-![Rainbow (2)](../../../media/embroidery-tutorials/Rainbow-2.png)
+![Láti ṣe èyí, lọ sí àkọsílẹ̀ ohun tí a ṣe ẹ̀dà rẹ̀ kí o sì ṣàtúnṣe àwọn iye wọ̀nyí](../../../media/embroidery-tutorials/Rainbow-2.png)
 
 ### 5. Tún ìgbésẹ̀ 3 àti 4 ṣe fún àwọn ìtẹ̀sí púpọ̀ sí i!
 

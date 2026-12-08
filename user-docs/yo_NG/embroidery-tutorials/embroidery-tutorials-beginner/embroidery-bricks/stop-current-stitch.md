@@ -10,8 +10,8 @@ Jẹ́ kí ìránṣọ lọ́wọ́lọ́wọ́ dúró.
 
 Ìwọ yóò nílò bíríkì yìí tí o bá fẹ́ yí ipò abẹ́rẹ́ padà lẹ́yìn bẹ̀bẹ̀rẹ̀ ìránṣọ títọ́, wọ́-wọ́ tàbí mẹ́ta-mẹ́ta.
 
-![Stop_current_stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)
+![Dá ìránṣọ lọ́wọ́lọ́wọ́ dúró](../../../../media/embroidery-tutorials/Stop_current_stitch.png)
 
 Bíbẹ́ẹ̀kọ́ ìlà ìránṣọ àárín tí a kò fẹ́ yóò wáyé.
 
-![StopCurrentStitch](../../../../media/embroidery-tutorials/StopCurrentStitch.png)
+![Bíbẹ́ẹ̀kọ́ ìlà ìránṣọ àárín tí a kò fẹ́ yóò wáyé](../../../../media/embroidery-tutorials/StopCurrentStitch.png)

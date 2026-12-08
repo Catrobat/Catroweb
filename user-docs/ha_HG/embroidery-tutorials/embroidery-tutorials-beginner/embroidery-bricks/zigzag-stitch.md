@@ -10,12 +10,12 @@ source_hash: 'ff138b7cc4c92a9ce83a241400a5001a12eab59eeb573554265b2d561ec4ffe4'
 
 Ɗinka a cikin tsarin ‘zigzag’.
 
-![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
+![Fara ɗinkin zigzag da tsawo 2 da faɗi 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
 
 Gwada ƙima daban-daban don tsawo da faɗi don sanin wannan tubalin.
 
-![ZigzagStitch](../../../../media/embroidery-tutorials/ZigzagStitch.png)
+![Gwada ƙima daban-daban don tsawo da faɗi don sanin wannan tubalin](../../../../media/embroidery-tutorials/ZigzagStitch.png)
 
 Za ka iya ɗinka layuka masu kauri da ɗinkin zigzag.
 
-![image (1)](../../../../media/embroidery-tutorials/image-1.png)
+![Za ka iya ɗinka layuka masu kauri da ɗinkin zigzag](../../../../media/embroidery-tutorials/image-1.png)

@@ -4,7 +4,7 @@ source_hash: 'f59fe963d22959f01b6b52114a000b84b3ea10677929561e0f4c48c8bfd78a0b'
 
 ![Hyehyɛ particle ahosuo kɔ ‘#ff0000’](../../../media/bricks/Set_particle_colour_to_ff0000.png)
 
-Saa tayaa yi sakra particles a ɔyɛfoɔ no to gu no ahosuo. Ɛte sɛ nea woresakra nkrataa nketewa ahosuo wɔ afahyɛ pɔpɛɛ mu.
+Saa blɔk yi sakra particles a ɔyɛfoɔ no to gu no ahosuo. Ɛte sɛ nea woresakra nkrataa nketewa ahosuo wɔ afahyɛ pɔpɛɛ mu.
 
 Hex ahosuo koodu yɛ kwan a wɔfa so kyerɛ ahosuo denam hexadecimal boɔ so. Ɛwɔ nkyerɛwdeɛ anaa akontaahyɛdeɛ nsia, a ebetumi ayɛ akontaahyɛdeɛ (0-9) anaa nkyerɛwdeɛ (A-F). Wɔtaa de “#” hyɛ koodu no ase, te sɛ eyi: `#RRGGBB`.
 

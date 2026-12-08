@@ -6,7 +6,7 @@ flavors: [embroidery]
 source_hash: '140e5ab45da63f632822a8f22e03c4ea6fee1a994ac46a06a8935a5b49a6c70f'
 ---
 
-![Export Designs](../../../media/embroidery-tutorials/Export-Designs.png)
+![Kó Àwọn Àwòrán Jáde](../../../media/embroidery-tutorials/Export-Designs.png)
 
 Nínú ìtọ́sọ́nà yìí, ìwọ yóò kọ́ bí a ṣe ń fi àwọn àwòrán tí o ti parí pamọ́ kí o sì pín wọn lórí ẹ̀rọ alágbèéká rẹ.
 
@@ -14,17 +14,17 @@ Fún èyí, ìwọ yóò nílò àwòrán iṣẹ́ ọnà abẹ́rẹ́ tí o t
 
 *Níbí ni o ti lè ṣe ìgbasílẹ̀ ìtọ́sọ́nà náà ní ìrísí PDF*:
 
-[Export Designs](../../../media/embroidery-tutorials/Export-Designs.pdf)
+[Kó Àwọn Àwòrán Jáde](../../../media/embroidery-tutorials/Export-Designs.pdf)
 
 ### 1. Bẹ̀rẹ̀ iṣẹ́ àkànṣe rẹ kí o sì dúró títí yóò fi tú jáde tán pátápátá. Bíbẹ́ẹ̀kọ́ àpẹẹrẹ náà kò ní pé.
 
 ### 2. Tẹ padà sẹ́yìn kí o sì tẹ bọ́tìnì ìpín.
 
-![Export Designs (1)](../../../media/embroidery-tutorials/Export-Designs-1.png)
+![Tẹ padà sẹ́yìn kí o sì tẹ bọ́tìnì ìpín](../../../media/embroidery-tutorials/Export-Designs-1.png)
 
 ### 3. Pín fáìlì iṣẹ́ ọnà abẹ́rẹ́ rẹ nípasẹ̀ í-meèlì tàbí fi í pamọ́ sórí fóònù rẹ.
 
-![Export Designs (2)](../../../media/embroidery-tutorials/Export-Designs-2.png)
+![Pín fáìlì iṣẹ́ ọnà abẹ́rẹ́ rẹ nípasẹ̀ í-meèlì tàbí fi í pamọ́ sórí fóònù rẹ](../../../media/embroidery-tutorials/Export-Designs-2.png)
 
 Iṣẹ́ ìpín lè rí ní ìyàtọ̀ díẹ̀ lórí fóònù kọ̀ọ̀kan.
 

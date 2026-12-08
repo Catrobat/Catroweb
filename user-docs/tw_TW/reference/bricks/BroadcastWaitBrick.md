@@ -10,10 +10,10 @@ Soma nkra kɔ wo dwumadi no afã afoforo na afei twɛn kosi sɛ wobewie wɔn adw
 
 Ɛdenam nkra so no wubetumi ne nneɛma ahorow a ɛwɔ agoprama baako mu adi nkitaho. Ɛma ade baako tumi soma nkra kɔ nneɛma afoforo nyinaa nkyɛn, na nneɛma a wonya nkra no betumi abua anaa ayɛ ho biribi.
 
-Saa nkra ahorow yi **nna adi** wɔ anim so! Sɛ wopɛ sɛ woda nkra adi a, fa ntayaa a ɛwɔ “Nsɛsoɔ” nkyekyɛm mu no di dwuma!
+Saa nkra ahorow yi **nna adi** wɔ anim so! Sɛ wopɛ sɛ woda nkra adi a, fa blɔk a ɛwɔ “Nsɛsoɔ” nkyekyɛm mu no di dwuma!
 
 **Sɛnea ɛyɛ adwuma ni?**
 
-- *Ade a ɛresoma:* Ade a ɛresoma no fi nkitahodie no ase denam tayaa *“Bɔ nkra”* so. Wɔde saa tayaa yi soma nkra kɔ nneɛma afoforo nyinaa a ɛwɔ agoprama no mu (ne akyi mfonini no nso).
-- *Ade a ɛregye:* Ade a ɛregye no ne deɛ ɛtie na ɛbua nkra. Ɛde tayaa *“Sɛ wonya nkra”* di dwuma de hu bere a nkra pɔtee bi aba.
-- *Nkra ho dwumadi:* Sɛ ade a ɛregye no nya nkra no a, ɛbɛyɛ ntayaa nyinaa a ɛwɔ tayaa *“Sɛ wonya nkra”* no ase adwuma. Eyi ma wutumi kyerɛ suban anaa nneyɛe soronko a ɛba bere a wɔanya nkra pɔtee bi.
+- *Ade a ɛresoma:* Ade a ɛresoma no fi nkitahodie no ase denam blɔk *“Bɔ nkra”* so. Wɔde saa blɔk yi soma nkra kɔ nneɛma afoforo nyinaa a ɛwɔ agoprama no mu (ne akyi mfonini no nso).
+- *Ade a ɛregye:* Ade a ɛregye no ne deɛ ɛtie na ɛbua nkra. Ɛde blɔk *“Sɛ wonya nkra”* di dwuma de hu bere a nkra pɔtee bi aba.
+- *Nkra ho dwumadi:* Sɛ ade a ɛregye no nya nkra no a, ɛbɛyɛ blɔk nyinaa a ɛwɔ blɔk *“Sɛ wonya nkra”* no ase adwuma. Eyi ma wutumi kyerɛ suban anaa nneyɛe soronko a ɛba bere a wɔanya nkra pɔtee bi.

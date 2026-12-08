@@ -10,7 +10,7 @@ Yana sa injin ya ɗinka akai-akai da tsawo mai canzawa.
 
 Yawanci kana haɗa ɗinki mai gudana da tubalin motsi.
 
-![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)
+![Fara ɗinki mai gudana da tsawo 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)
 
 Injin yana fara ɗinki mai gudana wanda zai ɗinka duk **matakai 10**.
 
@@ -18,8 +18,8 @@ Sannan injin yana motsawa **matakai 200**.
 
 Wannan yana haifar da **ɗinki 20**.
 
-![RunningStitch](../../../../media/embroidery-tutorials/RunningStitch.png)
+![Wannan yana haifar da ɗinki 20](../../../../media/embroidery-tutorials/RunningStitch.png)
 
 Ɗinki mai gudana yana sa ɗinka layi ya zama mai sauƙi domin ba za ka buƙaci maimaici (loop) ba kuma.
 
-![image](../../../../media/embroidery-tutorials/image.png)
+![Ɗinki mai gudana yana sa ɗinka layi ya zama mai sauƙi domin ba za ka buƙaci maimaici (loop) ba kuma](../../../../media/embroidery-tutorials/image.png)

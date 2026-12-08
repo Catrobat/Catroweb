@@ -8,7 +8,7 @@ source_hash: 'd827b82ffeb1251d6ce5dd5e2c51642e0af9fb57dea7bd5627ecb176790bb955'
 
 Wɔ akwankyerɛ yi mu no, wubesua sɛnea wɔpam Yin ne Yang (78.4 x 78.4mm).
 
-![Yin und Yang](../../../media/embroidery-tutorials/Yin-und-Yang.png)
+![Yin & Yang](../../../media/embroidery-tutorials/Yin-und-Yang.png)
 
 Ɛsɛ sɛ wunim nea loop yɛ ne sɛnea ɛyɛ adwuma dedaw.
 
@@ -20,38 +20,38 @@ Sɛ wopɛ nsɛm pii anaa nhwɛso a ɛfa nhyehyɛe ho a, hwɛ akwankyerɛ afoforo
 
 *Ha na wubetumi de akwankyerɛ no agu wo so wɔ PDF mu*:
 
-[Yin and Yang](../../../media/embroidery-tutorials/Yin-and-Yang.pdf)
+[Yin & Yang](../../../media/embroidery-tutorials/Yin-and-Yang.pdf)
 
 ### 1. Bɔ Adepam-Ade foforo bi (hwɛ [Bɔ Adepam-Nneɛma](../embroidery-tutorials-beginner/create-embroidery-objects.md)):
 
-![Yin and Yang](../../../media/embroidery-tutorials/Yin-and-Yang.png)
+![Bɔ Adepam-Ade foforo bi (hwɛ Bɔ Adepam-Nneɛma)](../../../media/embroidery-tutorials/Yin-and-Yang.png)
 
 ### 2. Fa nhyehyɛe a edidi so yi hyɛ mu ma kanko kɛse no:
 
-![Yin and Yang (1)](../../../media/embroidery-tutorials/Yin-and-Yang-1.png)
+![Fa nhyehyɛe a edidi so yi hyɛ mu ma kanko kɛse no](../../../media/embroidery-tutorials/Yin-and-Yang-1.png)
 
 ### 3. Mfinimfini Kanko
 
 Fa ɔfã yi ka wo nhyehyɛe no ho nso:
 
-![Yin and Yang (2)](../../../media/embroidery-tutorials/Yin-and-Yang-2.png)
+![Fa ɔfã yi ka wo nhyehyɛe no ho nso](../../../media/embroidery-tutorials/Yin-and-Yang-2.png)
 
 ### 4. Kanko Ketewa Soro
 
 Bɔ Adepam-Ade foforo bi na fa nhyehyɛe a edidi so yi hyɛ mu:
 
-![Yin and Yang (3)](../../../media/embroidery-tutorials/Yin-and-Yang-3.png)
+![Bɔ Adepam-Ade foforo bi na fa nhyehyɛe a edidi so yi hyɛ mu](../../../media/embroidery-tutorials/Yin-and-Yang-3.png)
 
 ### 5. Fa Kanko Ketewa No Bi
 
 Wubetumi afa ade a efi anammɔn 4 mu no bi kɛkɛ:
 
-![Yin and Yang (4)](../../../media/embroidery-tutorials/Yin-and-Yang-4.png)
+![Wubetumi afa ade a efi anammɔn 4 mu no bi kɛkɛ](../../../media/embroidery-tutorials/Yin-and-Yang-4.png)
 
 ### 6. Kanko Ketewa Ase
 
 Ɛsɛ sɛ wosesa baabi a kanko a ɛto so abien no wɔ:
 
-![Yin and Yang (5)](../../../media/embroidery-tutorials/Yin-and-Yang-5.png)
+![Ɛsɛ sɛ wosesa baabi a kanko a ɛto so abien no wɔ](../../../media/embroidery-tutorials/Yin-and-Yang-5.png)
 
 ### 7. Mia “Hyɛ ase” so na hyɛ wo nhyehyɛe no ase!

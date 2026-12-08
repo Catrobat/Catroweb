@@ -6,7 +6,7 @@ flavors: [embroidery]
 source_hash: 'b0f7035746ceec90bb5d9cf9661ce8ef18099a689e0761e2827f4364ce848234'
 ---
 
-![733-896-max](../../../media/embroidery-tutorials/733-896-max.png)
+![Adepam Akwankyerɛ Mfitiaseɛ](../../../media/embroidery-tutorials/733-896-max.png)
 
 Wopɛ sɛ woyɛ ade foforo na bere koro no ara mu no wusua kɔmputa nhyehyɛe wɔ agodie kwan so? So wopɛ sɛ woyɛ nneɛma a wubetumi de adi dwuma, ahyɛ, na woanya anigye ntɛm ara nso?
 

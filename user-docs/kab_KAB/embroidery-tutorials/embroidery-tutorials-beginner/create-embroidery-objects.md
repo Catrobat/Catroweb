@@ -14,15 +14,15 @@ I wugar n yisallen neɣ n yisumar n tmuɣliwin, wali isurifen nniḍen.
 
 *Dagi i tzemreḍ ad d-tsidreḍ aselmed-a s talɣa n PDF*:
 
-[Create Embroidery-Objects](../../../media/embroidery-tutorials/Create-Embroidery-Objects.pdf)
+[Snulfu-d Tiɣawsiwin n Ṭṭerz](../../../media/embroidery-tutorials/Create-Embroidery-Objects.pdf)
 
 ### 1. Sit ɣef tqeffalt (+) deg ukessar ayeffus n usenfar-ik akken ad ternuḍ taɣawsa tamaynut.
 
-![Create Embroidery-Objects](../../../media/embroidery-tutorials/Create-Embroidery-Objects.png)
+![Sit ɣef tqeffalt (+) deg ukessar ayeffus n usenfar-ik akken ad ternuḍ taɣawsa tamaynut](../../../media/embroidery-tutorials/Create-Embroidery-Objects.png)
 
 ### 2. Akken ad tferneḍ tugna, ddu ɣer temkarḍit n umidya.
 
-![Create Embroidery-Objects (1)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-1.png)
+![Akken ad tferneḍ tugna, ddu ɣer temkarḍit n umidya](../../../media/embroidery-tutorials/Create-Embroidery-Objects-1.png)
 
 ### 3. Taɣawsa n Ṭṭerz tettgenss yiwen n uswir n tsegnit n tmacint n ṭṭerz. Aṭas n tɣawsiwin n ṭṭerz ad ttwagnant yiwet deffir tayeḍ. Aya yettaǧǧa ad tsqedceḍ aṭas n yiniten.
 
@@ -30,15 +30,15 @@ Tzemreḍ ad tferneḍ taɣawsa-k almend n yini i tebɣiḍ.
 
 Ddu ɣer ukessar u nadi aneccab iwulmen.
 
-![Create Embroidery-Objects (5)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-5.png)
+![Ddu ɣer ukessar u nadi aneccab iwulmen](../../../media/embroidery-tutorials/Create-Embroidery-Objects-5.png)
 
 ### 4. Efk i tɣawsa-k tamaynut isem iwulmen u sit ɣef Ih.
 
-![Create Embroidery-Objects (3)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-3.png)
+![Efk i tɣawsa-k tamaynut isem iwulmen u sit ɣef Ih](../../../media/embroidery-tutorials/Create-Embroidery-Objects-3.png)
 
 ### 5. Tura tsnulfuḍ-d taɣawsa tamaynut. Tura tzemreḍ ad ternuḍ askript u ad tsehleḍ taɣawsa.
 
-![Create Embroidery-Objects (4)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-4.png)
+![Tura tsnulfuḍ-d taɣawsa tamaynut. Tura tzemreḍ ad ternuḍ askript u ad tsehleḍ taɣawsa](../../../media/embroidery-tutorials/Create-Embroidery-Objects-4.png)
 
 Tura tessneḍ amek ara d-tsnulfuḍ taɣawsa. Rnu taɣawsa tamaynut i yal ini i tebɣiḍ ad tsqedceḍ.
 

@@ -8,7 +8,7 @@ source_hash: '32ad73b468750c8bdd30fa1f4d58407e8f85045cc83f5fa6f01833c3751afad7'
 
 هن سبق ۾، توهان سکندا ته چورس ڪيئن ڪڙهائي ڪجي (60 x 60mm).
 
-![image (3)](../../../media/embroidery-tutorials/image-3.png)
+![چورس](../../../media/embroidery-tutorials/image-3.png)
 
 توهان کي اڳ ئي خبر هئڻ گهرجي ته نئون آبجيڪٽ ڪيئن ٺاهجي ۽ ان ۾ برڪس ڪيئن لڳائجن. جيڪڏهن توهان کي اڃا مدد جي ضرورت آهي ته [شروعاتي سبق](../../game-tutorials/starter-tutorials/index.md) ۾ سبق ضرور ڏسو. ان کان سواءِ، ڪڙهائي برڪس اڳ ئي فعال ٿيل هئڻ گهرجن. توهان اهو **[ڪڙهائي برڪس فعال ڪريو](activate-embroidery-bricks.md)** سبق ۾ ڄاڻي سگهو ٿا ته اهو ڪيئن ڪجي.
 
@@ -16,13 +16,13 @@ source_hash: '32ad73b468750c8bdd30fa1f4d58407e8f85045cc83f5fa6f01833c3751afad7'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Square](../../../media/embroidery-tutorials/Square.pdf)
+[چورس](../../../media/embroidery-tutorials/Square.pdf)
 
 ### 1. هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو [ڪڙهائي-آبجيڪٽس ٺاهيو](create-embroidery-objects.md)).
 
 ### 2. هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو.
 
-![Square](../../../media/embroidery-tutorials/Square.png)
+![هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو](../../../media/embroidery-tutorials/Square.png)
 
 هڪ چورس چئن لڪيرن مان ٺهيل هوندو آهي، جيڪي هڪ ٻئي سان 90° جي زاويه تي ملن ٿيون.
 

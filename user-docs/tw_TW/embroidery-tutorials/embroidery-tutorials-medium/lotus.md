@@ -8,7 +8,7 @@ source_hash: '964bdf5c874fb1e229ad33207011f3652011485340d5e22c9520e5f6689ab210'
 
 Wɔ akwankyerɛ yi mu no, wubesua sɛnea wɔpam lotus bi (64.8 x 64.8mm).
 
-![image (12)](../../../media/embroidery-tutorials/image-12.png)
+![Lotus](../../../media/embroidery-tutorials/image-12.png)
 
 Ɛsɛ sɛ wunim nea loop yɛ ne sɛnea ɛyɛ adwuma dedaw.
 
@@ -24,12 +24,12 @@ Sɛ wopɛ nsɛm pii anaa nhwɛso a ɛfa nhyehyɛe ho a, hwɛ akwankyerɛ afoforo
 
 ### 2. Nhyehyɛe Titiriw
 
-![Lotus](../../../media/embroidery-tutorials/Lotus.png)
+![Nhyehyɛe Titiriw](../../../media/embroidery-tutorials/Lotus.png)
 
 ### 3. Nhwiren Nhaban
 
 Wɔfrɛ ɔfã yi bere biara a wɔbɛsoma petal nkra no. Fa ka wo nhyehyɛe no ho nso.
 
-![Lotus (1)](../../../media/embroidery-tutorials/Lotus-1.png)
+![Wɔfrɛ ɔfã yi bere biara a wɔbɛsoma petal nkra no. Fa ka wo nhyehyɛe no ho nso](../../../media/embroidery-tutorials/Lotus-1.png)
 
 ### 4. Mia “Hyɛ ase” so na hyɛ wo nhyehyɛe no ase!

@@ -4,7 +4,7 @@ source_hash: 'cf515e177d17b1e15b01942e3be8848d0d57ec6451d667095944b5ae6dea3937'
 
 ![Nígbà tí](../../../media/bricks/when_brick3.png)
 
-*Ó ń dúró títí iye tàbí iṣẹ́ tí a pàtó yóò fi di òótọ́ lẹ́yìn náà ó sì ṣiṣẹ́ ìwé-àṣẹ náà.*
+*Ó ń dúró títí iye tàbí iṣẹ́ tí a pàtó yóò fi di òótọ́ lẹ́yìn náà ó sì ṣiṣẹ́ àkọsílẹ̀ náà.*
 
 ![Bẹ̀rẹ̀ Ìṣẹ̀lẹ̀](../../../media/bricks/StartScene.png)
 

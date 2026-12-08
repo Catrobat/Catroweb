@@ -8,7 +8,7 @@ source_hash: '964bdf5c874fb1e229ad33207011f3652011485340d5e22c9520e5f6689ab210'
 
 A cikin wannan jagorar, za ka koyi yadda ake ɗinka lotus (64.8 x 64.8mm).
 
-![image (12)](../../../media/embroidery-tutorials/image-12.png)
+![Lotus](../../../media/embroidery-tutorials/image-12.png)
 
 Ya kamata ka riga ka san abin da maimaici (loop) yake da kuma yadda yake aiki.
 
@@ -18,18 +18,18 @@ Don ƙarin bayani ko shawarwarin ƙira, duba sauran jagororin.
 
 *A nan za ka iya sauke jagorar a tsarin PDF*:
 
-[Lotus](../../../media/embroidery-tutorials/Lotus.pdf)
+[Lotus (Turanci)](../../../media/embroidery-tutorials/Lotus.pdf)
 
 ### 1. Ƙirƙiri sabon Abin Ɗinkin Ado (duba [Ƙirƙiri Abubuwan Ɗinkin Ado](../embroidery-tutorials-beginner/create-embroidery-objects.md)) sannan ka saka rubutun shiri masu zuwa:
 
 ### 2. Tsari Na Asali
 
-![Lotus](../../../media/embroidery-tutorials/Lotus.png)
+![Tsari Na Asali](../../../media/embroidery-tutorials/Lotus.png)
 
 ### 3. Fiffiken Fure
 
 Ana kiran wannan ɓangaren duk lokacin da aka aika saƙon petal. Ƙara shi a rubutun shirinka ma.
 
-![Lotus (1)](../../../media/embroidery-tutorials/Lotus-1.png)
+![Ana kiran wannan ɓangaren duk lokacin da aka aika saƙon petal. Ƙara shi a rubutun shirinka ma](../../../media/embroidery-tutorials/Lotus-1.png)
 
 ### 4. Danna “Kunna” don fara ƙirarka!

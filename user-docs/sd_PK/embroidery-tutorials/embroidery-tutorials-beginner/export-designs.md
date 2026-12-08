@@ -6,7 +6,7 @@ flavors: [embroidery]
 source_hash: '140e5ab45da63f632822a8f22e03c4ea6fee1a994ac46a06a8935a5b49a6c70f'
 ---
 
-![Export Designs](../../../media/embroidery-tutorials/Export-Designs.png)
+![ڊيزائن برآمد ڪريو](../../../media/embroidery-tutorials/Export-Designs.png)
 
 هن سبق ۾، توهان سکندا ته پنهنجي موبائل ڊوائيس تي پنهنجا مڪمل ٿيل ڊيزائن ڪيئن محفوظ ۽ شيئر ڪجن.
 
@@ -14,17 +14,17 @@ source_hash: '140e5ab45da63f632822a8f22e03c4ea6fee1a994ac46a06a8935a5b49a6c70f'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Export Designs](../../../media/embroidery-tutorials/Export-Designs.pdf)
+[ڊيزائن برآمد ڪريو](../../../media/embroidery-tutorials/Export-Designs.pdf)
 
 ### 1. پنهنجو پراجيڪٽ شروع ڪريو ۽ انتظار ڪريو جيستائين اهو مڪمل طور نه کلي وڃي. ٻي صورت ۾ نمونو نامڪمل هوندو.
 
 ### 2. پوئتي ٽيپ ڪريو ۽ شيئر بٽڻ دٻايو.
 
-![Export Designs (1)](../../../media/embroidery-tutorials/Export-Designs-1.png)
+![پوئتي ٽيپ ڪريو ۽ شيئر بٽڻ دٻايو](../../../media/embroidery-tutorials/Export-Designs-1.png)
 
 ### 3. پنهنجي ڪڙهائي-فائل اي-ميل ذريعي شيئر ڪريو يا ان کي پنهنجي فون تي محفوظ ڪريو.
 
-![Export Designs (2)](../../../media/embroidery-tutorials/Export-Designs-2.png)
+![پنهنجي ڪڙهائي-فائل اي-ميل ذريعي شيئر ڪريو يا ان کي پنهنجي فون تي محفوظ ڪريو](../../../media/embroidery-tutorials/Export-Designs-2.png)
 
 شيئر فنڪشن هر فون تي ٿورو مختلف نظر اچي سگهي ٿو.
 

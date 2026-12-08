@@ -8,7 +8,7 @@ source_hash: '7851b84ec24a676be2eb71f22afce741dde53df6c32e46030e48e15510bddd38'
 
 هن سبق ۾، توهان سکندا ته چڪر (Spiral) ڪيئن ڪڙهائي ڪجي (103.9 x 116.6mm).
 
-![image (14)](../../../media/embroidery-tutorials/image-14.png)
+![چڪر](../../../media/embroidery-tutorials/image-14.png)
 
 توهان کي اڳ ئي خبر هئڻ گهرجي ته لوپ ڇا آهي ۽ اهو ڪيئن ڪم ڪري ٿو.
 
@@ -20,18 +20,18 @@ source_hash: '7851b84ec24a676be2eb71f22afce741dde53df6c32e46030e48e15510bddd38'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Spiral](../../../media/embroidery-tutorials/Spiral.pdf)
+[چڪر](../../../media/embroidery-tutorials/Spiral.pdf)
 
 ### 1. هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو [ڪڙهائي-آبجيڪٽس ٺاهيو](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ۽ هيٺيون اسڪرپٽ شامل ڪريو:
 
-![Spiral](../../../media/embroidery-tutorials/Spiral.png)
+![هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو ڪڙهائي-آبجيڪٽس ٺاهيو) ۽ هيٺيون اسڪرپٽ شامل ڪريو](../../../media/embroidery-tutorials/Spiral.png)
 
 ### 2. پنهنجو ڊيزائن شروع ڪرڻ لاءِ “هلايو” تي ٽيپ ڪريو!
 
 نئون متغير (variable) ٺاهڻ لاءِ “new” تي ٽيپ ڪريو.
 
-![image (15)](../../../media/embroidery-tutorials/image-15.png)
+![نئون متغير (variable) ٺاهڻ لاءِ “new” تي ٽيپ ڪريو](../../../media/embroidery-tutorials/image-15.png)
 
 توهان کي “degree” متغير ڊيٽا (data) ۾ ملندو.
 
-![Spiral (1)](../../../media/embroidery-tutorials/Spiral-1.png)
+![توهان کي “degree” متغير ڊيٽا (data) ۾ ملندو](../../../media/embroidery-tutorials/Spiral-1.png)

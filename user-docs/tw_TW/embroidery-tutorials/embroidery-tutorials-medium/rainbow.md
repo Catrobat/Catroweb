@@ -8,7 +8,7 @@ source_hash: 'd242a49d057bdd44a5c6b4c3536ff4575260ebd89a0214f6d222c27628108c95'
 
 Wɔ akwankyerɛ yi mu no, wubesua sɛnea wɔpam nyankontɔn bi (112 x 57.2mm).
 
-![Regenbogen](../../../media/embroidery-tutorials/Regenbogen.webp)
+![Nyankontɔn](../../../media/embroidery-tutorials/Regenbogen.webp)
 
 Ɛsɛ sɛ wunim nea loop yɛ ne sɛnea ɛyɛ adwuma dedaw.
 
@@ -20,15 +20,15 @@ Sɛ wopɛ nsɛm pii anaa nhwɛso a ɛfa nhyehyɛe ho a, hwɛ akwankyerɛ afoforo
 
 *Ha na wubetumi de akwankyerɛ no agu wo so wɔ PDF mu*:
 
-[Rainbow](../../../media/embroidery-tutorials/Rainbow.pdf)
+[Nyankontɔn](../../../media/embroidery-tutorials/Rainbow.pdf)
 
 ### 1. Bɔ Adepam-Ade foforo bi (hwɛ [Bɔ Adepam-Nneɛma](../embroidery-tutorials-beginner/create-embroidery-objects.md)):
 
-![Rainbow](../../../media/embroidery-tutorials/Rainbow.png)
+![Bɔ Adepam-Ade foforo bi (hwɛ Bɔ Adepam-Nneɛma)](../../../media/embroidery-tutorials/Rainbow.png)
 
 ### 2. Fa nhyehyɛe a edidi so yi hyɛ mu:
 
-![Rainbow (1)](../../../media/embroidery-tutorials/Rainbow-1.png)
+![Fa nhyehyɛe a edidi so yi hyɛ mu](../../../media/embroidery-tutorials/Rainbow-1.png)
 
 ### 3. Fa Ade No Bi
 
@@ -38,7 +38,7 @@ Mia nsɛnkyerɛnne abiɛsa a ɛwɔ soro nifa so wɔ nneɛma nhwɛso no mu.
 
 Afei kɔ “Copy” na paw ade no.
 
-![Regenbogen (6)](../../../media/embroidery-tutorials/Regenbogen-6.png)
+![Afei kɔ “Copy” na paw ade no](../../../media/embroidery-tutorials/Regenbogen-6.png)
 
 Sɛ wode ade soronko di dwuma ma kanko biara a, wubetumi apam wɔn wɔ ahosuo ahorow mu akyiri yi.
 
@@ -48,7 +48,7 @@ Nea ɛbɛyɛ na kanko ahorow no asoso ayɛ soronko seesei no, ehia sɛ yɛsesa a
 
 Sɛ wobɛyɛ eyi a, kɔ ade a wofaa bi no nhyehyɛe mu na sesa akontaahyɛde a edidi so yi:
 
-![Rainbow (2)](../../../media/embroidery-tutorials/Rainbow-2.png)
+![Sɛ wobɛyɛ eyi a, kɔ ade a wofaa bi no nhyehyɛe mu na sesa akontaahyɛde a edidi so yi](../../../media/embroidery-tutorials/Rainbow-2.png)
 
 ### 5. San yɛ anammɔn 3 ne 4 ma kanko pii!
 

@@ -16,27 +16,27 @@ source_hash: 'ad94a0ac417aa8d56e85f23738d9d4f1218a2aa8d0ec6810b87c0a6471cb40c9'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Embroidery-Bricks](../../../../media/embroidery-tutorials/Embroidery-Bricks.pdf)
+[ڪڙهائي-برڪس](../../../../media/embroidery-tutorials/Embroidery-Bricks.pdf)
 
 **انھن بابت وڌيڪ ڄاڻڻ لاءِ مختلف برڪس تي ڪلڪ ڪريو:**
 
-[![Stitch](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
+[![ٽانڪو هڻو](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
 
 *مشين کي ڪپڙي ۾ هڪ دفعو ٽانڪو هڻڻ ڏيو!*
 
-[![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
+[![سڌو ٽانڪو شروع ڪريو، ڊيگهه: 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
 
 *مشين کي تبديل ٿيندڙ ڊيگهه سان مسلسل سلائي ڪرڻ ڏيو.*
 
-[![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
+[![زگ زيگ ٽانڪو شروع ڪريو، ڊيگهه: 2 ۽ ويڪر: 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
 
 *تبديل ٿيندڙ ڊيگهه ۽ ويڪر سان مسلسل سلائي ڪريو.*
 
-[![Start_triple_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
+[![ٽيڻو ٽانڪو شروع ڪريو، ڊيگهه: 10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
 
 *ٽيڻو ٽانڪو هر ٽانڪي کي ٽي دفعا سبي ٿو.*
 
-[![Stop_current_stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
+[![موجوده ٽانڪو بند ڪريو](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
 
 *موجوده ٽانڪي کي بند ڪري ٿو.*
 

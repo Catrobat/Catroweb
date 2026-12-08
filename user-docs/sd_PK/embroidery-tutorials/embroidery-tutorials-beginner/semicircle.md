@@ -8,7 +8,7 @@ source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 
 هن سبق ۾، توهان سکندا ته اڌ دائرو ڪيئن ڪڙهائي ڪجي (37.2 x 76.2mm).
 
-![image (7)](../../../media/embroidery-tutorials/image-7-1.png)
+![اڌ دائرو](../../../media/embroidery-tutorials/image-7-1.png)
 
 توهان کي اڳ ئي خبر هئڻ گهرجي ته نئون آبجيڪٽ ڪيئن ٺاهجي ۽ ان ۾ برڪس ڪيئن لڳائجن. جيڪڏهن توهان کي اڃا مدد جي ضرورت آهي ته [شروعاتي سبق](../../game-tutorials/starter-tutorials/index.md) ۾ سبق ضرور ڏسو. ان کان سواءِ، ڪڙهائي برڪس اڳ ئي فعال ٿيل هئڻ گهرجن. توهان اهو **[ڪڙهائي برڪس فعال ڪريو](activate-embroidery-bricks.md)** سبق ۾ ڄاڻي سگهو ٿا ته اهو ڪيئن ڪجي.
 
@@ -16,13 +16,13 @@ source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Semicircle](../../../media/embroidery-tutorials/Semicircle.pdf)
+[اڌ دائرو](../../../media/embroidery-tutorials/Semicircle.pdf)
 
 ### 1. هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو [ڪڙهائي-آبجيڪٽس ٺاهيو](create-embroidery-objects.md)).
 
 ### 2. هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو.
 
-![Semicircle](../../../media/embroidery-tutorials/Semicircle.png)
+![هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو](../../../media/embroidery-tutorials/Semicircle.png)
 
 ### 3. پنهنجو ڊيزائن شروع ڪرڻ لاءِ “هلايو” تي ٽيپ ڪريو!
 

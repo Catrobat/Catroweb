@@ -8,7 +8,7 @@ source_hash: 'b1f94157915891aa8397cc32586f313656aa1cd2bb883f0b5a1757d5dddda7ff'
 
 Wɔ akwankyerɛ yi mu no, wubesua sɛnea wɔpam lollipop bi (124.6 x 65.6mm).
 
-![Lollipop (2)](../../../media/embroidery-tutorials/Lollipop-2.png)
+![Lollipop](../../../media/embroidery-tutorials/Lollipop-2.png)
 
 Ɛsɛ sɛ wunim nea loop yɛ ne sɛnea ɛyɛ adwuma dedaw.
 
@@ -20,18 +20,18 @@ Sɛ wopɛ nsɛm pii anaa nhwɛso a ɛfa nhyehyɛe ho a, hwɛ akwankyerɛ afoforo
 
 *Ha na wubetumi de akwankyerɛ no agu wo so wɔ PDF mu*:
 
-[LollipopPro](../../../media/embroidery-tutorials/LollipopPro.pdf)
+[Lollipop](../../../media/embroidery-tutorials/LollipopPro.pdf)
 
 ### 1. Bɔ Adepam-Ade foforo bi (hwɛ [Bɔ Adepam-Nneɛma](../embroidery-tutorials-beginner/create-embroidery-objects.md)) na fa nhyehyɛe ahorow yi hyɛ mu:
 
 ### 2. Nhyehyɛe Titiriw
 
-![Lollipop (5)](../../../media/embroidery-tutorials/Lollipop-5.png)
+![Nhyehyɛe Titiriw](../../../media/embroidery-tutorials/Lollipop-5.png)
 
 ### 3. Kanko Ahorow
 
 Wɔfrɛ ɔfã yi bere biara a wɔbɛsoma kanko (circle) nkra no. Fa ka wo nhyehyɛe no ho nso.
 
-![Lollipop (6)](../../../media/embroidery-tutorials/Lollipop-6.png)
+![Wɔfrɛ ɔfã yi bere biara a wɔbɛsoma kanko (circle) nkra no. Fa ka wo nhyehyɛe no ho nso](../../../media/embroidery-tutorials/Lollipop-6.png)
 
 ### 4. Mia “Hyɛ ase” so na hyɛ wo nhyehyɛe no ase!

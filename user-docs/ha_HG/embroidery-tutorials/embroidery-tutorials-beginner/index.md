@@ -6,7 +6,7 @@ flavors: [embroidery]
 source_hash: 'b0f7035746ceec90bb5d9cf9661ce8ef18099a689e0761e2827f4364ce848234'
 ---
 
-![733-896-max](../../../media/embroidery-tutorials/733-896-max.png)
+![Jagororin Ɗinkin Ado Masu Farawa](../../../media/embroidery-tutorials/733-896-max.png)
 
 Kana so ka zama mai ƙirƙira kuma a lokaci guda ka koyi shirye-shiryen kwamfuta cikin nishaɗi? Shin kai ma kana son ƙirƙirar abubuwan da za ka iya amfani da su, sanyawa, da kuma yaba wa nan take?
 

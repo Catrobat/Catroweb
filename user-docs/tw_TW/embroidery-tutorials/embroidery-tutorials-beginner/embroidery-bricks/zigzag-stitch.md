@@ -10,12 +10,12 @@ Pam daa a ne tenten ne ne tɛtrɛtɛ tumi sesa.
 
 Pam wɔ ‘zigzag’ kwan so.
 
-![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
+![Fi ase pam zigzag, tenten: 2 ne tɛtrɛtɛ: 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
 
-Sɔ tenten ne tɛtrɛtɛ akontaahyɛde ahorow hwɛ na hu tayaa yi yiye.
+Sɔ tenten ne tɛtrɛtɛ akontaahyɛde ahorow hwɛ na hu blɔk yi yiye.
 
-![ZigzagStitch](../../../../media/embroidery-tutorials/ZigzagStitch.png)
+![Sɔ tenten ne tɛtrɛtɛ akontaahyɛde ahorow hwɛ na hu blɔk yi yiye](../../../../media/embroidery-tutorials/ZigzagStitch.png)
 
 Wubetumi de zigzag pam no apam adepam kwan a ɛyɛ den.
 
-![image (1)](../../../../media/embroidery-tutorials/image-1.png)
+![Wubetumi de zigzag pam no apam adepam kwan a ɛyɛ den](../../../../media/embroidery-tutorials/image-1.png)

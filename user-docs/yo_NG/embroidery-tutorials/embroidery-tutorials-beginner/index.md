@@ -6,7 +6,7 @@ flavors: [embroidery]
 source_hash: 'b0f7035746ceec90bb5d9cf9661ce8ef18099a689e0761e2827f4364ce848234'
 ---
 
-![733-896-max](../../../media/embroidery-tutorials/733-896-max.png)
+![Àwọn Ìtọ́sọ́nà Iṣẹ́ Ọnà Abẹ́rẹ́ Olùbẹ̀rẹ̀](../../../media/embroidery-tutorials/733-896-max.png)
 
 Ṣé o fẹ́ fi ìmọ̀ ìṣẹ̀dá ṣiṣẹ́ kí o sì kọ́ ìtòlẹ́sẹẹsẹ kọ̀mpútà ní ọ̀nà eré ní àkókò kan náà? Ṣé o tún fẹ́ràn láti ṣẹ̀dá àwọn ohun tí o lè lò, wọ̀, kí o sì yìn lẹ́sẹ̀kẹsẹ̀?
 

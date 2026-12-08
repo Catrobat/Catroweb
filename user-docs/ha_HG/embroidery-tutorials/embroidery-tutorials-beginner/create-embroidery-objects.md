@@ -14,15 +14,15 @@ Don ƙarin bayani ko shawarwarin ƙira, duba sauran jagororin.
 
 *A nan za ka iya sauke jagorar a tsarin PDF*:
 
-[Create Embroidery-Objects](../../../media/embroidery-tutorials/Create-Embroidery-Objects.pdf)
+[Ƙirƙiri Abubuwan Ɗinkin Ado (Turanci)](../../../media/embroidery-tutorials/Create-Embroidery-Objects.pdf)
 
 ### 1. Danna maɓallin ƙari (+) a ƙasan dama na aikinka don ƙara sabon abu.
 
-![Create Embroidery-Objects](../../../media/embroidery-tutorials/Create-Embroidery-Objects.png)
+![Danna maɓallin ƙari (+) a ƙasan dama na aikinka don ƙara sabon abu](../../../media/embroidery-tutorials/Create-Embroidery-Objects.png)
 
 ### 2. Don zaɓar hoto, je zuwa ɗakin karatu na kafofin watsa labarai.
 
-![Create Embroidery-Objects (1)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-1.png)
+![Don zaɓar hoto, je zuwa ɗakin karatu na kafofin watsa labarai](../../../media/embroidery-tutorials/Create-Embroidery-Objects-1.png)
 
 ### 3. Abin Ɗinkin Ado yana wakiltar mataki guda na allurar injin ɗinkin ado. Za a ɗinka Abubuwan Ɗinkin Ado da yawa ɗaya bayan ɗaya. Hakan yana ba da damar amfani da launuka da yawa.
 
@@ -30,15 +30,15 @@ Za ka iya zaɓar abunka dangane da launin da kake so.
 
 Gungura ƙasa kuma ka nemi kibiya mai dacewa.
 
-![Create Embroidery-Objects (5)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-5.png)
+![Gungura ƙasa kuma ka nemi kibiya mai dacewa](../../../media/embroidery-tutorials/Create-Embroidery-Objects-5.png)
 
 ### 4. Ba wa sabon abunka suna mai dacewa kuma danna To.
 
-![Create Embroidery-Objects (3)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-3.png)
+![Ba wa sabon abunka suna mai dacewa kuma danna To](../../../media/embroidery-tutorials/Create-Embroidery-Objects-3.png)
 
 ### 5. Yanzu ka ƙirƙiri sabon abu. Yanzu za ka iya ƙara rubutun shiri kuma ka tsara abin.
 
-![Create Embroidery-Objects (4)](../../../media/embroidery-tutorials/Create-Embroidery-Objects-4.png)
+![Yanzu ka ƙirƙiri sabon abu. Yanzu za ka iya ƙara rubutun shiri kuma ka tsara abin](../../../media/embroidery-tutorials/Create-Embroidery-Objects-4.png)
 
 Yanzu ka san yadda ake ƙirƙirar abu. Ƙara sabon abu don kowane launi da kake son amfani da shi.
 

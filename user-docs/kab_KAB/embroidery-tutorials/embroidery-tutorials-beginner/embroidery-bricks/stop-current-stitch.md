@@ -10,8 +10,8 @@ Yettḥebbis agnu amiran.
 
 Ad teḥwaǧeḍ abrik-a ma tebɣiḍ ad tbeddleḍ adeg n tsegnit deffir beddu n ugni usrid, zigzag neɣ s tlata.
 
-![Stop_current_stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)
+![Seḥbes agnu amiran](../../../../media/embroidery-tutorials/Stop_current_stitch.png)
 
 Ma ulac ad d-yili yizirig alemmas ur nebɣi ara.
 
-![StopCurrentStitch](../../../../media/embroidery-tutorials/StopCurrentStitch.png)
+![Ma ulac ad d-yili yizirig alemmas ur nebɣi ara](../../../../media/embroidery-tutorials/StopCurrentStitch.png)

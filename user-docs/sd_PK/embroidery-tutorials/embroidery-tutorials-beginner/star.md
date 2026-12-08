@@ -8,7 +8,7 @@ source_hash: 'fd2247a9b9a45bcf3ea67d4f747014f1214c00ed4114d1258821ffdce3714a3d'
 
 هن سبق ۾، توهان سکندا ته تارو ڪيئن ڪڙهائي ڪجي (57 x 60mm).
 
-![image (5)](../../../media/embroidery-tutorials/image-5.png)
+![تارو](../../../media/embroidery-tutorials/image-5.png)
 
 توهان کي اڳ ئي خبر هئڻ گهرجي ته نئون آبجيڪٽ ڪيئن ٺاهجي ۽ ان ۾ برڪس ڪيئن لڳائجن. جيڪڏهن توهان کي اڃا مدد جي ضرورت آهي ته [شروعاتي سبق](../../game-tutorials/starter-tutorials/index.md) ۾ سبق ضرور ڏسو. ان کان سواءِ، ڪڙهائي برڪس اڳ ئي فعال ٿيل هئڻ گهرجن. توهان اهو **[ڪڙهائي برڪس فعال ڪريو](activate-embroidery-bricks.md)** سبق ۾ ڄاڻي سگهو ٿا ته اهو ڪيئن ڪجي.
 
@@ -16,12 +16,12 @@ source_hash: 'fd2247a9b9a45bcf3ea67d4f747014f1214c00ed4114d1258821ffdce3714a3d'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Star](../../../media/embroidery-tutorials/Star.pdf)
+[تارو](../../../media/embroidery-tutorials/Star.pdf)
 
 ### 1. هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو [ڪڙهائي-آبجيڪٽس ٺاهيو](create-embroidery-objects.md)).
 
 ### 2. هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو.
 
-![Star](../../../media/embroidery-tutorials/Star.png)
+![هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو](../../../media/embroidery-tutorials/Star.png)
 
 ### 3. پنهنجو ڊيزائن شروع ڪرڻ لاءِ “هلايو” تي ٽيپ ڪريو!
