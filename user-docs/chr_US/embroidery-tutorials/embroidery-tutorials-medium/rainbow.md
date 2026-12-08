@@ -1,55 +1,55 @@
 ---
-title: "Rainbow"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, rainbow ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (112 x 57.2mm)."
+title: "ᎤᏅᏉᎳᏛᎢ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎤᏅᏉᎳᏛᎢ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (112 x 57.2mm)."
 order: 8
 flavors: [embroidery]
 source_hash: 'd242a49d057bdd44a5c6b4c3536ff4575260ebd89a0214f6d222c27628108c95'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, rainbow ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (112 x 57.2mm).
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎤᏅᏉᎳᏛᎢ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (112 x 57.2mm).
 
-![Regenbogen](../../../media/embroidery-tutorials/Regenbogen.webp)
+![ᎤᏅᏉᎳᏛᎢ](../../../media/embroidery-tutorials/Regenbogen.webp)
 
-Loop ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
+Repeat brick ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
 
-**[Semicircle](../embroidery-tutorials-beginner/semicircle.md)** tutorial ᎯᎠ ᏧᏕᏲᏗ ᎤᎵᏍᏕᎸᏙᏗ ᏱᎩ.
+**[ᎠᏰᏟ ᎤᏕᏲᎸ](../embroidery-tutorials-beginner/semicircle.md)** ᏗᏕᏲᏗ ᎯᎠ ᏗᏕᏲᏗ ᎤᎵᏍᏕᎸᏙᏗ ᏱᎩ.
 
-[Beginner](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ embroidery ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
+[ᎢᎬᏱ ᏗᏓᎴᏂᏍᎬ](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ ᎦᏰᏫᏍᏗ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Rainbow](../../../media/embroidery-tutorials/Rainbow.pdf)
+[ᎤᏅᏉᎳᏛᎢ](../../../media/embroidery-tutorials/Rainbow.pdf)
 
-### 1. ᎢᏤ Embroidery-Object ᎰᏢᎾ (ᎯᎪᏩᏔ [Create Embroidery-Objects](../embroidery-tutorials-beginner/create-embroidery-objects.md)):
+### 1. ᎢᏤ ᎦᏰᏫᏍᏗ object ᎰᏢᎾ (ᎯᎪᏩᏔ [ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](../embroidery-tutorials-beginner/create-embroidery-objects.md)):
 
-![Rainbow](../../../media/embroidery-tutorials/Rainbow.png)
+![ᎤᏅᏉᎳᏛᎢ](../../../media/embroidery-tutorials/Rainbow.png)
 
 ### 2. ᎯᎠ script ᎯᏝᎥᎦ:
 
-![Rainbow (1)](../../../media/embroidery-tutorials/Rainbow-1.png)
+![ᎤᏅᏉᎳᏛᎢ (1)](../../../media/embroidery-tutorials/Rainbow-1.png)
 
-### 3. Copy Object
+### 3. Object ᏗᏟᎶᏍᏔᏅ ᎰᏢᎾ
 
-ᏐᎢ ᎤᏟ ᎡᏉᎯ arch ᎤᎬᏩᎵ, ᏃᏊ ᏣᏠᏢᏅ object ᏰᎵᏉ Ꭿ-copy-Ꮟ.
+ᏐᎢ ᎤᏟ ᎡᏉᎯ ᎠᏰᏟ ᎤᏕᏲᎸ ᎤᎬᏩᎵ, ᎿᏉ ᏣᏠᏢᏅ object ᏗᏟᎶᏍᏔᏅ ᏰᎵᏉ ᎰᏢᎾ.
 
-Object overview ᎠᏜ ᎦᎸᎳᏗ ᏦᎢ dots ᏐᏈ.
+Objects ᏚᏙᎥ ᎦᎸᎳᏗ ᎠᎦᏘᏏ ᎢᏗᏢ ᏦᎢ ᏧᏍᏗ ᏗᎦᏙᏍᏛ ᏐᏈ.
 
 ᎤᎭᎲ “Copy” ᏮᎶᎯ ᎠᎴ object ᎭᏑᏰᎦ.
 
-![Regenbogen (6)](../../../media/embroidery-tutorials/Regenbogen-6.png)
+![ᎤᏅᏉᎳᏛᎢ (6)](../../../media/embroidery-tutorials/Regenbogen-6.png)
 
-ᎢᏳᏃ ᏂᎦᏛ arch ᎤᏩᏌ object ᎯᏴᏔᎮᏍᏗ, ᎤᎭᎲ ᏧᏓᎴᏅᏛ colors ᎬᏗ ᏰᎵᏉ ᎦᏰᏫᏍᏗ.
+ᎢᏳᏃ ᏂᎦᏛ ᎠᏰᏟ ᎤᏕᏲᎸ ᎤᏩᏌ object ᎯᏴᏔᎮᏍᏗ, ᎣᏂ ᏧᏓᎴᏅᏛ ᏧᎵᏑᏫᏓ ᎬᏗ ᏰᎵᏉ ᎦᏰᏫᏍᏗ.
 
-### 4. Adapt Object
+### 4. Object ᎯᏁᏟᏴᏍᏓ
 
-Arches ᏃᏊ ᏧᏓᎴᏅᏛ sizes ᎤᏂᎲ ᎢᏳᎵᏍᏙᏗ, ᎢᎦᏛ values ᏗᎦᏁᏟᏴᏍᏗ ᎢᎩ.
+ᎠᏰᏟ ᏧᏕᏲᎸ ᏧᏓᎴᏅᏛ ᎢᏳᏍᏗ ᎤᏔᎾ ᎤᏂᎲ ᎢᏳᎵᏍᏙᏗ, ᎢᎦᏛ ᏗᏎᏍᏗ ᏗᎦᏁᏟᏴᏍᏗ ᎢᎩ.
 
-ᎯᎠ ᎾᏛᏁᎲ, copied object script ᏮᎶᎯ ᎠᎴ ᎯᎠ values ᏘᏲᏢᎾ:
+ᎯᎠ ᎾᏛᏁᎲ, ᏗᏟᎶᏍᏔᏅ object script ᏮᎶᎯ ᎠᎴ ᎯᎠ ᏗᏎᏍᏗ ᏘᏁᏟᏴᏍᏓ:
 
-![Rainbow (2)](../../../media/embroidery-tutorials/Rainbow-2.png)
+![ᎤᏅᏉᎳᏛᎢ (2)](../../../media/embroidery-tutorials/Rainbow-2.png)
 
-### 5. Step 3 ᎠᎴ 4 ᎤᏟ arches ᎤᎬᏩᎵ ᎭᎴᏂᏍᏓ!
+### 5. 3 ᎠᎴ 4 ᏗᏕᏲᏗ ᏔᎵᏁ ᏂᏣᏛᏁᎸ ᏐᎢ ᎠᏰᏟ ᏧᏕᏲᎸ ᎤᎬᏩᎵ!
 
-### 6. Play ᏐᏈ ᏣᏤᎵ design ᎤᎴᏅᏗᏱ!
+### 6. Play ᏐᏈ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᎤᎴᏅᏗᏱ!

@@ -20,23 +20,23 @@ A ga-akọwa Brik Ịkpa Akwa ọ bụla site n’otu ihe atụ.
 
 **Pịa brik dị iche iche iji mụtakwuo banyere ha:**
 
-[![Stitch](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
+[![Kpaa](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
 
 *Na-eme ka igwe kpaa n’ime akwa otu ugboro!*
 
-[![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
+[![Malite nkpa ọsọ nwere ogologo 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
 
 *Na-eme ka igwe na-akpa mgbe niile n’ogologo na-agbanwe agbanwe.*
 
-[![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
+[![Malite nkpa zigzag nwere ogologo 2 na obosara 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
 
 *Kpaa mgbe niile n’ogologo na obosara na-agbanwe agbanwe.*
 
-[![Start_triple_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
+[![Malite nkpa okpukpu atọ nwere ogologo 10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
 
 *Nkpa okpukpu atọ na-akwa nkpa ọ bụla ugboro atọ.*
 
-[![Stop_current_stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
+[![Kwụsị nkpa dị ugbu a](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
 
 *Na-akwụsị nkpa dị ugbu a.*
 

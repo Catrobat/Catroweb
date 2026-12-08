@@ -1,31 +1,31 @@
 ---
-title: "Penrose Triangle"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, penrose triangle ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (105.6 x 120.6mm)."
+title: "Penrose ᏦᎢ ᏧᏅᏏᏯ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, Penrose ᏦᎢ ᏧᏅᏏᏯ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (105.6 x 120.6mm)."
 order: 4
 flavors: [embroidery]
 source_hash: '9d9e0500445c12d4069a894603ef84de20c8398335122eb8f91276c5e368ac0c'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, penrose triangle ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (105.6 x 120.6mm).
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, Penrose ᏦᎢ ᏧᏅᏏᏯ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (105.6 x 120.6mm).
 
-![image (17)](../../../media/embroidery-tutorials/image-17.png)
+![Penrose ᏦᎢ ᏧᏅᏏᏯ (17)](../../../media/embroidery-tutorials/image-17.png)
 
-[Beginner](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ embroidery ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
+[ᎢᎬᏱ ᏗᏓᎴᏂᏍᎬ](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ ᎦᏰᏫᏍᏗ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Penrose Triangle](../../../media/embroidery-tutorials/Penrose-Triangle.pdf)
+[Penrose ᏦᎢ ᏧᏅᏏᏯ](../../../media/embroidery-tutorials/Penrose-Triangle.pdf)
 
-### 1. ᎢᏤ Embroidery-Object ᎰᏢᎾ (ᎯᎪᏩᏔ [Create Embroidery-Objects](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ script ᎯᏝᎥᎦ:
+### 1. ᎢᏤ ᎦᏰᏫᏍᏗ object ᎰᏢᎾ (ᎯᎪᏩᏔ [ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ script ᎯᏝᎥᎦ:
 
-### 2. First Part:
+### 2. ᎢᎬᏱ ᎠᎬᎭᎸᏓ:
 
-![Penrose Triangle](../../../media/embroidery-tutorials/Penrose-Triangle.png)
+![Penrose ᏦᎢ ᏧᏅᏏᏯ](../../../media/embroidery-tutorials/Penrose-Triangle.png)
 
-### 3. Second Part
+### 3. ᏔᎵᏁ ᎠᎬᎭᎸᏓ
 
-![Penrose Triangle (1)](../../../media/embroidery-tutorials/Penrose-Triangle-1.png)
+![Penrose ᏦᎢ ᏧᏅᏏᏯ (1)](../../../media/embroidery-tutorials/Penrose-Triangle-1.png)
 
-### 4. Play ᏐᏈ ᏣᏤᎵ design ᎤᎴᏅᏗᏱ!
+### 4. Play ᏐᏈ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᎤᎴᏅᏗᏱ!

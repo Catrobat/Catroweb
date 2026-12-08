@@ -4,4 +4,4 @@ source_hash: '80dbcffe904611d6a148f11efda4ba25af448fcdce295b0e2578a3fc4999f3e7'
 
 ![Start zigzag stitch with length 2 and width 10](../../../media/bricks/Start_zigzag_stitch_with_length_2_and_width_10.png)
 
-Specified length ᎠᎴ width ᎬᏗ zigzag stitch ᎭᎴᎾ. ᏣᏤᎵ ᎠᏄᏬ ᎭᏫᏂ ᎢᎬᏱ ᎠᎴ ᎣᏂ ᎠᏪᏙᎲ wavy line drawing ᎭᏓᏅᏖ.
+ᏗᏓᏅᏗᏍᏔᏅᏓ ᎦᏰᏫᏍᏗ ᎠᏓᎴᏂᎭ, ᎾᏍᎩ ᏗᏎᏍᏗ ᎢᎦᏅᎯᏓ ᎠᎴ ᎢᎦᏯᏖᎾ. ᏣᏤᎵ ᎠᏄᏬ ᎦᎸᎳᏗ ᏗᏓᏅᏗᏍᏔᏅᏓ ᎠᏍᏓᏅᏅ ᎢᎬᏱᏗᏢ ᎠᎴ ᎣᏂᏗᏢ ᏗᏟᎶᏍᏗᏍᎬ ᎭᏓᏅᏖ.

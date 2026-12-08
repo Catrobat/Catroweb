@@ -1,35 +1,35 @@
 ---
-title: "Lotus"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, lotus ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (64.8 x 64.8mm)."
+title: "ᎠᎹ ᎠᏥᎸᏍᎩ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎠᎹ ᎠᏥᎸᏍᎩ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (64.8 x 64.8mm)."
 order: 1
 flavors: [embroidery]
 source_hash: '964bdf5c874fb1e229ad33207011f3652011485340d5e22c9520e5f6689ab210'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, lotus ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (64.8 x 64.8mm).
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎠᎹ ᎠᏥᎸᏍᎩ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (64.8 x 64.8mm).
 
-![image (12)](../../../media/embroidery-tutorials/image-12.png)
+![ᎠᎹ ᎠᏥᎸᏍᎩ (12)](../../../media/embroidery-tutorials/image-12.png)
 
-Loop ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
+Repeat brick ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
 
-[Beginner](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ embroidery ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
+[ᎢᎬᏱ ᏗᏓᎴᏂᏍᎬ](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ ᎦᏰᏫᏍᏗ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Lotus](../../../media/embroidery-tutorials/Lotus.pdf)
+[ᎠᎹ ᎠᏥᎸᏍᎩ](../../../media/embroidery-tutorials/Lotus.pdf)
 
-### 1. ᎢᏤ Embroidery-Object ᎰᏢᎾ (ᎯᎪᏩᏔ [Create Embroidery-Objects](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ scripts ᎯᏝᎥᎦ:
+### 1. ᎢᏤ ᎦᏰᏫᏍᏗ object ᎰᏢᎾ (ᎯᎪᏩᏔ [ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ scripts ᎯᏝᎥᎦ:
 
-### 2. Basic Structure
+### 2. ᎢᎬᏱ ᎤᏙᏢᏒ
 
-![Lotus](../../../media/embroidery-tutorials/Lotus.png)
+![ᎠᎹ ᎠᏥᎸᏍᎩ](../../../media/embroidery-tutorials/Lotus.png)
 
-### 3. Petals
+### 3. ᎠᏥᎸᏍᎩ ᏧᎦᎶᎦ
 
-ᎯᎠ ᎠᏰᎵ petal message ᎠᏲᎯᏍᏗ ᏂᎦᎵᏍᏔᏅ ᏂᎪᎯᎸ ᎠᏓᏃᎮᎭ. ᏣᏤᎵ script ᎭᏫᏂ ᎾᏍᏉ ᎯᏝᎥᎦ.
+ᎯᎠ ᎠᏰᎵ “petal” message ᎠᏲᎯᏍᏗ ᏂᎦᎵᏍᏔᏅ ᏂᎪᎯᎸ ᎠᏓᏃᎮᎭ. ᏣᏤᎵ script ᎭᏫᏂ ᎾᏍᏉ ᎯᏝᎥᎦ.
 
-![Lotus (1)](../../../media/embroidery-tutorials/Lotus-1.png)
+![ᎠᎹ ᎠᏥᎸᏍᎩ (1)](../../../media/embroidery-tutorials/Lotus-1.png)
 
-### 4. Play ᏐᏈ ᏣᏤᎵ design ᎤᎴᏅᏗᏱ!
+### 4. Play ᏐᏈ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᎤᎴᏅᏗᏱ!

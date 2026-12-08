@@ -1,45 +1,45 @@
 ---
-title: "Embroidery-Bricks"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ ᏂᎦᏛ Embroidery-Bricks ᎤᎬᏩᎵ ᏦᎵᏍᏗ ᎭᏕᎶᏆ!"
+title: "ᎦᏰᏫᏍᏗ Bricks"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ ᏂᎦᏛ ᎦᏰᏫᏍᏗ bricks ᎤᎬᏩᎵ ᏦᎵᏍᏗ ᎭᏕᎶᏆ!"
 order: 2
 flavors: [embroidery]
 source_hash: 'ad94a0ac417aa8d56e85f23738d9d4f1218a2aa8d0ec6810b87c0a6471cb40c9'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ ᏂᎦᏛ Embroidery-Bricks ᎤᎬᏩᎵ ᏦᎵᏍᏗ ᎭᏕᎶᏆ!
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ ᏂᎦᏛ ᎦᏰᏫᏍᏗ bricks ᎤᎬᏩᎵ ᏦᎵᏍᏗ ᎭᏕᎶᏆ!
 
-ᎯᎠ ᎤᎬᏩᎵ programming ᎠᎦᏔᎲᎢ ᎥᏝ ᏣᏚᎵᏍᎬᎾ.
+ᎯᎠ ᎤᎬᏩᎵ ᏗᏁᎶᏗ ᎠᎦᏔᎲᎢ ᎥᏝ ᏣᏚᎵᏍᎬᎾ.
 
-ᏂᎦᏛ Embroidery-Brick ᎤᏠᏱ ᎠᏓᏃᎮᏍᎩ ᎬᏗ ᎠᏏᎾᏘᏍᏗ ᎨᏎᏍᏗ.
+ᏂᎦᏛ ᎦᏰᏫᏍᏗ brick ᏌᏉ ᎠᏓᏃᎮᏍᎩ ᎬᏗ ᎠᏏᎾᏘᏍᏗ ᎨᏎᏍᏗ.
 
-ᎢᏳᏃ ᎠᏏ Embroidery-Bricks activated ᏂᎨᏒᎾ ᏱᎩ, **[Activate Embroidery-Bricks](../activate-embroidery-bricks.md)** tutorial ᏘᎪᎵᏯ.
+ᎢᏳᏃ ᎠᏏ ᎦᏰᏫᏍᏗ bricks ᏂᏍᏚᎢᏒᎾ ᏱᎩ, **[Embroidery Bricks ᏗᏍᏚᎢᏍᏗ](../activate-embroidery-bricks.md)** ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Embroidery-Bricks](../../../../media/embroidery-tutorials/Embroidery-Bricks.pdf)
+[ᎦᏰᏫᏍᏗ Bricks](../../../../media/embroidery-tutorials/Embroidery-Bricks.pdf)
 
-**ᏧᏓᎴᏅᏛ bricks ᏘᏐᏈ ᎤᏟ ᎢᎦᎢ ᎤᎬᏩᎵ ᏦᎵᏍᏗᏱ:**
+**ᏧᏓᎴᏅᏛ bricks ᏘᏐᏈ ᎤᏟ ᎤᎬᏩᎵ ᏦᎵᏍᏗᏱ:**
 
 [![Stitch](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
 
-*Machine ᎠᏄᏬ ᎭᏫᏂ ᏏᏊ Ꭴ-stitch-Ꮟ ᏂᎬᏁᎭ!*
+*ᎦᏰᏫᏍᎩ ᏌᏉ ᎢᏳᏩᎪᏗ ᎠᏄᏬ ᎦᏰᏫᏍᎦ!*
 
-[![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
+[![Start running stitch with length 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
 
-*Machine variable length ᎬᏗ ᏂᎪᎯᎸ Ꭴ-stitch-Ꮟ ᏂᎬᏁᎭ.*
+*ᎦᏰᏫᏍᎩ ᏂᎪᎯᎸ ᎦᏰᏫᏍᎦ, ᏣᏚᎵᏍᎬ ᎢᏳᏍᏗ ᎦᏅᎯᏛ ᎬᏗ.*
 
-[![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
+[![Start zigzag stitch with length 2 and width 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
 
-*Variable length ᎠᎴ width ᎬᏗ ᏂᎪᎯᎸ Ꭿ-stitch-Ꮟ.*
+*ᏂᎪᎯᎸ ᎦᏰᏫᏍᎦ, ᏣᏚᎵᏍᎬ ᎢᏳᏍᏗ ᎦᏅᎯᏛ ᎠᎴ ᎢᏳᏍᏗ ᎠᏯᏖᎾ ᎬᏗ.*
 
-[![Start_triple_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
+[![Start triple stitch with length 10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
 
-*Triple stitch ᏂᎦᏛ stitch ᏦᎢ ᎢᏳᏩᎲ ᎦᏰᏫᏍᎦ.*
+*ᏦᎢ ᎢᏳᏩᎪᏗ ᎦᏰᏫᏍᏗ ᏂᎦᏛ ᎦᏰᏫᏍᏔᏅ ᏦᎢ ᎢᏳᏩᎪᏗ ᎦᏰᏫᏍᎦ.*
 
-[![Stop_current_stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
+[![Stop current stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
 
-*Current stitch ᎠᏲᏍᏗᎭ.*
+*ᎪᎯ ᎦᏰᏫᏍᏗ ᎠᎴᏫᏍᏗᎭ.*
 
-ᎤᏟ ᎢᎦᎢ Embroidery-Bricks ᎠᎴ ᎧᏃᎮᏍᎩ [ᎠᏂ](../../../../reference/#category_embroidery) ᏛᏣᏘᏲ.
+ᎤᏟ ᎦᏰᏫᏍᏗ bricks ᎠᎴ ᎾᏍᎩ ᎤᎬᏩᎵ ᎧᏃᎮᏛ [ᎠᏂ](../../../../reference/#category_embroidery) ᏛᏣᏘᏲ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.

@@ -4,14 +4,14 @@ source_hash: 'cf515e177d17b1e15b01942e3be8848d0d57ec6451d667095944b5ae6dea3937'
 
 ![When](../../../media/bricks/when_brick3.png)
 
-*Specified value ᎠᎴ function true ᎢᏳᎵᏍᏙᏗ ᎠᎦᏘᏲ ᎠᎴ ᏃᏊ script ᏚᎸᏫᏍᏓᏁᎭ.*
+*ᎠᎦᏘᏯ ᎬᎵᏍᏆᏗᏍᎩ ᎾᏍᎩ ᎤᏙᎯᏳ ᏂᎦᎵᏍᏓ, ᎿᏉ script ᏚᎸᏫᏍᏓᏁᎭ.*
 
-![Start Scene](../../../media/bricks/StartScene.png)
+![When scene starts ᎠᏓᏃᎮᏍᎩ](../../../media/bricks/StartScene.png)
 
-Scene ᎤᎴᏅᎲ ᎣᏂ, variable X 0 ᏭᏪᎶᎰ ᎠᎲᎦ.
+Scene ᎤᏓᎴᏅᎲ, variable X 0 ᏂᎦᎵᏍᏗᎭ.
 
-![When Tapped When Modulo](../../../media/bricks/WhenTappedWhenModulo.png)
+![When tapped ᎠᎴ When ᎠᏓᏃᎮᏍᎩ](../../../media/bricks/WhenTappedWhenModulo.png)
 
-ᎢᏳᏃ animal ᏃᏊ ᎠᏐᏈ, X 1 ᎬᏗ incremented.
+ᎢᏳᏃ object ᎠᏐᏈ, 1 ᎠᏝᏁᎭ X.
 
-X modulo 2 true ᎢᏳᎵᏍᏔᏅ, ᎾᏍᎩ, ᎢᏳᏃ X odd number ᏱᎩ, sound Tweet1 Ꭰ-played.
+ᎾᎯᏳ X modulo 2 ᎤᏙᎯᏳ ᏂᎦᎵᏍᏓ, ᎾᏍᎩ ᎠᏗᎭ: ᎢᏳᏃ X ᏗᏎᏍᏗ ᏔᎵ ᎢᏗᏢ ᏂᏓᎦᎴᏴᏍᎬᎾ ᏱᎩ (1, 3, 5 …), sound Tweet1 ᎠᏃᏴᎦ.

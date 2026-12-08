@@ -1,21 +1,21 @@
 ---
-title: "Zigzag Stitch"
-description: "Variable length ᎠᎴ width ᎬᏗ ᏂᎪᎯᎸ Ꭿ-stitch-Ꮟ."
+title: "ᏗᏓᏅᏗᏍᏔᏅᏓ ᎦᏰᏫᏍᏗ"
+description: "ᏂᎪᎯᎸ ᎦᏰᏫᏍᎦ, ᏣᏚᎵᏍᎬ ᎢᏳᏍᏗ ᎦᏅᎯᏛ ᎠᎴ ᎢᏳᏍᏗ ᎠᏯᏖᎾ ᎬᏗ."
 order: 2
 flavors: [embroidery]
 source_hash: 'ff138b7cc4c92a9ce83a241400a5001a12eab59eeb573554265b2d561ec4ffe4'
 ---
 
-Variable length ᎠᎴ width ᎬᏗ ᏂᎪᎯᎸ Ꭿ-stitch-Ꮟ.
+ᏂᎪᎯᎸ ᎦᏰᏫᏍᎦ, ᏣᏚᎵᏍᎬ ᎢᏳᏍᏗ ᎦᏅᎯᏛ ᎠᎴ ᎢᏳᏍᏗ ᎠᏯᏖᎾ ᎬᏗ.
 
-‘Zigzag’ pattern ᎭᏫᏂ Ꭿ-stitch-Ꮟ.
+‘ᏗᏓᏅᏗᏍᏔᏅᏓ’ ᎾᏍᎩᏯ ᎦᏰᏫᏍᎦ.
 
-![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
+![Start zigzag stitch with length 2 and width 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
 
-Length ᎠᎴ width ᏧᏓᎴᏅᏛ values ᎭᏰᎶᎲ ᎯᎠ brick ᏦᎵᏍᏗᏱ.
+ᎢᏳᏍᏗ ᎦᏅᎯᏛ ᎠᎴ ᎢᏳᏍᏗ ᎠᏯᏖᎾ ᏧᏓᎴᏅᏛ ᏗᏎᏍᏗ ᎭᏰᎶᎲ ᎯᎠ brick ᏦᎵᏍᏗᏱ.
 
-![ZigzagStitch](../../../../media/embroidery-tutorials/ZigzagStitch.png)
+![ᏗᏓᏅᏗᏍᏔᏅᏓ ᎦᏰᏫᏍᏗ script](../../../../media/embroidery-tutorials/ZigzagStitch.png)
 
-Zigzag stitch ᎬᏗ ᎤᏟ ᏗᏦᏍᏛ seams ᏰᎵᏉ ᎦᏰᏫᏍᏗ.
+ᏗᏓᏅᏗᏍᏔᏅᏓ ᎦᏰᏫᏍᏗ ᎬᏗ ᎤᏟ ᏗᏦᏍᏛ ᏓᏍᏓᏅᏅ ᏰᎵ ᎦᏰᏫᏍᏗ.
 
-![image (1)](../../../../media/embroidery-tutorials/image-1.png)
+![ᏗᏓᏅᏗᏍᏔᏅᏓ ᎠᏍᏓᏅᏅ](../../../../media/embroidery-tutorials/image-1.png)

@@ -4,4 +4,4 @@ source_hash: 'e698938a8a23bde5861639042bb988a8ec161a32743771b6bff0efe1038d0a19'
 
 ![Repeat](../../../media/bricks/repeat_brick2.png)
 
-Instructions set certain number of times ᏂᎪᎯᎸ ᏚᎸᏫᏍᏓᏁᎭ. ᎩᎶ ᎤᏠᏱ ᎪᎱᏍᏗ ᎤᏣᏘ ᎢᏳᏩᎲ ᏚᎸᏫᏍᏓᏁᏗ ᎠᏛᏗ ᎤᏠᏱ.
+ᎯᎠ ᎭᏫᏂ bricks ᏚᎸᏫᏍᏓᏁᎭ ᎾᏍᎩ ᏗᏎᏍᏗ ᎢᏳᏩᎪᏗ. ᎩᎶ “ᎯᎠ ᎤᏣᏘ ᎢᏳᏩᎪᏗ ᏂᏣᏛᏁᎸᎭ” ᎠᏗᏍᎬ ᎤᏠᏱ.

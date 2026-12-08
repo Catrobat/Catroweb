@@ -1,31 +1,31 @@
 ---
-title: "Optical Illusion"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, optical illusion ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (101.8 x 170.2mm)."
+title: "ᏗᎦᏙᎵ ᏗᏓᎶᏄᎮᏍᎩ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᏗᎦᏙᎵ ᏗᏓᎶᏄᎮᏍᎩ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (101.8 x 170.2mm)."
 order: 4
 flavors: [embroidery]
 source_hash: 'e89fe35a554276507ac4bcef92188912a6b3df2583ee1f113a0891caaa1969e5'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, optical illusion ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (101.8 x 170.2mm).
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᏗᎦᏙᎵ ᏗᏓᎶᏄᎮᏍᎩ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (101.8 x 170.2mm).
 
-![image (16)](../../../media/embroidery-tutorials/image-16.png)
+![ᏗᎦᏙᎵ ᏗᏓᎶᏄᎮᏍᎩ (16)](../../../media/embroidery-tutorials/image-16.png)
 
-[Beginner](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ embroidery ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
+[ᎢᎬᏱ ᏗᏓᎴᏂᏍᎬ](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ ᎦᏰᏫᏍᏗ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Optical Illusion](../../../media/embroidery-tutorials/Optical-Illusion.pdf)
+[ᏗᎦᏙᎵ ᏗᏓᎶᏄᎮᏍᎩ](../../../media/embroidery-tutorials/Optical-Illusion.pdf)
 
-### 1. ᎢᏤ Embroidery-Object ᎰᏢᎾ (ᎯᎪᏩᏔ [Create Embroidery-Objects](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ script ᎯᏝᎥᎦ:
+### 1. ᎢᏤ ᎦᏰᏫᏍᏗ object ᎰᏢᎾ (ᎯᎪᏩᏔ [ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ script ᎯᏝᎥᎦ:
 
-### 2. First Figure:
+### 2. ᎢᎬᏱ ᎤᏙᏢᏒ:
 
-![Optical Illusion](../../../media/embroidery-tutorials/Optical-Illusion.png)
+![ᏗᎦᏙᎵ ᏗᏓᎶᏄᎮᏍᎩ](../../../media/embroidery-tutorials/Optical-Illusion.png)
 
-### 3. Second Figure
+### 3. ᏔᎵᏁ ᎤᏙᏢᏒ
 
-![Optical Illusion (1)](../../../media/embroidery-tutorials/Optical-Illusion-1.png)
+![ᏗᎦᏙᎵ ᏗᏓᎶᏄᎮᏍᎩ (1)](../../../media/embroidery-tutorials/Optical-Illusion-1.png)
 
-### 4. Play ᏐᏈ ᏣᏤᎵ design ᎤᎴᏅᏗᏱ!
+### 4. Play ᏐᏈ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᎤᎴᏅᏗᏱ!

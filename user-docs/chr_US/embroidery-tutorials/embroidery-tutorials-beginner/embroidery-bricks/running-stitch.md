@@ -1,25 +1,25 @@
 ---
-title: "Running Stitch"
-description: "Machine variable length ᎬᏗ ᏂᎪᎯᎸ Ꭴ-stitch-Ꮟ ᏂᎬᏁᎭ."
+title: "ᎠᏍᏓᏅᏅ ᎦᏰᏫᏍᏗ"
+description: "ᎦᏰᏫᏍᎩ ᏂᎪᎯᎸ ᎦᏰᏫᏍᎦ, ᏣᏚᎵᏍᎬ ᎢᏳᏍᏗ ᎦᏅᎯᏛ ᎬᏗ."
 order: 0
 flavors: [embroidery]
 source_hash: 'd99b4a144069087dbe728b87f02266f53d7251471379bd08cee96ca67d584dbc'
 ---
 
-Machine variable length ᎬᏗ ᏂᎪᎯᎸ Ꭴ-stitch-Ꮟ ᏂᎬᏁᎭ.
+ᎦᏰᏫᏍᎩ ᏂᎪᎯᎸ ᎦᏰᏫᏍᎦ, ᏣᏚᎵᏍᎬ ᎢᏳᏍᏗ ᎦᏅᎯᏛ ᎬᏗ.
 
-ᎤᏣᏘ ᎢᏳᏩᎲ running stitch move-brick ᎤᏠᏯᏍᏛ ᎭᏠᏯᏍᏗᏍᎪ.
+ᎯᎠ ᎠᏍᏓᏅᏅ ᎦᏰᏫᏍᏗ ᎤᏣᏘ ᎢᏳᏩᎪᏗ Move brick ᎤᏠᏯᏍᏛ ᎭᏠᏯᏍᏗᏍᎪ.
 
-![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)
+![Start running stitch with length 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)
 
-Machine running stitch ᎠᎴᏂᏍᎦ ᎾᏍᎩ ᏂᎦᏛ **10 steps** ᎦᏰᏫᏍᏗ.
+ᎦᏰᏫᏍᎩ ᎠᏍᏓᏅᏅ ᎦᏰᏫᏍᏗ ᎠᎴᏂᏍᎦ, ᎠᎴ ᏂᎦᏛ **10 steps** ᎦᏰᏫᏍᎦ.
 
-ᎤᎭᎲ machine **200 steps** ᎠᏪᏙᎭ.
+ᎿᏉ ᎦᏰᏫᏍᎩ **200 steps** ᎠᏪᏙᎭ.
 
-ᎯᎠ **20 stitches** ᏂᎬᏁᎭ.
+ᎾᏍᎩ ᎢᏳᏍᏗ **20 ᎦᏰᏫᏍᏔᏅ** ᏂᎬᏁᎭ.
 
-![RunningStitch](../../../../media/embroidery-tutorials/RunningStitch.png)
+![ᎠᏍᏓᏅᏅ ᎦᏰᏫᏍᏗ script](../../../../media/embroidery-tutorials/RunningStitch.png)
 
-Running stitch seam ᎦᏰᏫᏍᏗᏱ ᎤᏍᏆᏂᎪᏗ ᏂᎬᏁᎭ ᏂᎦᏛ ᎥᏝ loop ᏣᏚᎵᏍᎬᎾ ᎢᏳᎵᏍᏙᏗ.
+ᎠᏍᏓᏅᏅ ᎦᏰᏫᏍᏗ ᎤᏍᏆᏂᎪᏗ ᏂᎬᏁᎭ, ᎾᏍᎩ ᎢᏳᏍᏗ Repeat brick ᎥᏝ ᏣᏚᎵᏍᎬᎾ ᏱᎨᏎᏍᏗ.
 
-![image](../../../../media/embroidery-tutorials/image.png)
+![ᎦᏰᏫᏍᏔᏅ ᎠᏍᏓᏅᏅ](../../../../media/embroidery-tutorials/image.png)
