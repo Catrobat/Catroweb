@@ -3,7 +3,7 @@ title: "Azgen n Twinest"
 description: "Deg uselmed-a, ad tlemded amek ara teṭṭerzeḍ azgen n twinest (37.2 x 76.2mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Deg uselmed-a, ad tlemded amek ara teṭṭerzeḍ azgen n twinest (37.2 x 76.2mm).
@@ -28,6 +28,6 @@ I wugar n yisallen neɣ n yisumar n tmuɣliwin, wali isurifen nniḍen.
 
 Yessefk ad tefkeḍ tafesna n tuzzya, am 180 ÷ 60 dagi.
 
-180 yeqqim dima kifkif i uzgen n twinest! Ihi yessefk ad tseggmeḍ allusen akken iwata, am 60 dagi. **Ɛreḍ tuddsiwin nniḍen!** amedya: 30 d 360 ÷ 30 neɣ 120 d 360 ÷ 120.
+180 yeqqim dima kifkif i uzgen n twinest! Ihi yessefk ad tseggmeḍ allusen akken iwata, am 60 dagi. **Ɛreḍ tuddsiwin nniḍen!** amedya: 30 d 180 ÷ 30 neɣ 120 d 180 ÷ 120.
 
 Ɛreḍ daɣen ad teṭṭerzeḍ rbeɛ n twinest (takti: 90 n tfesniwin) neɣ isekkiylen nniḍen.

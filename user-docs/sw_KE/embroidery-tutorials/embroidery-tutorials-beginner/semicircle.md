@@ -3,7 +3,7 @@ title: "Semi-duru"
 description: "Katika mafunzo haya, utajifunza jinsi ya embroider nusu-dimbwi (37.2 x 76.2mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Katika mafunzo haya, utajifunza jinsi ya embroider nusu-dimbwi (37.2 x 76.2mm).
@@ -28,6 +28,6 @@ Ili kupata habari zaidi au mapendekezo ya kubuni, soma mafunzo mengine.
 
 Lazima ueleze kiwango cha mzunguko, kama 180 ÷ 60 hapa.
 
-180 daima ni sawa kwa nusu-duru! Kwa hiyo lazima kuweka mara kwa mara, kama vile 60 hapa. **Jaribu mbinu nyingine!** Kwa mfano: 30 na 360 ÷ 30 au 120 na 360 ÷ 120.
+180 daima ni sawa kwa nusu-duru! Kwa hiyo lazima kuweka mara kwa mara, kama vile 60 hapa. **Jaribu mbinu nyingine!** Kwa mfano: 30 na 180 ÷ 30 au 120 na 180 ÷ 120.
 
 Jaribu pia kutengeneza mviringo wa robo (nukuu: digrii 90) au aina nyinginezo.

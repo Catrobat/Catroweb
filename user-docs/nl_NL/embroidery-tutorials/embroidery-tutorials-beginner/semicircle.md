@@ -3,7 +3,7 @@ title: Halve cirkel
 description: "In deze tutorial leer je hoe je een halve cirkel borduurt (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 In deze tutorial leer je hoe je een halve cirkel borduurt (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Voor meer informatie of ontwerpsuggesties kun je de andere tutorials bekijken.
 
 Je moet de draaihoek opgeven, hier als 180 ÷ 60.
 
-180 blijft altijd hetzelfde voor een halve cirkel! Stel daarom het aantal herhalingen goed in, hier 60. **Probeer andere combinaties uit!** Bijvoorbeeld: 30 en 360 ÷ 30, of 120 en 360 ÷ 120.
+180 blijft altijd hetzelfde voor een halve cirkel! Stel daarom het aantal herhalingen goed in, hier 60. **Probeer andere combinaties uit!** Bijvoorbeeld: 30 en 180 ÷ 30, of 120 en 180 ÷ 120.
 
 Probeer ook eens een kwart cirkel (tip: 90 graden) of andere variaties te borduren.

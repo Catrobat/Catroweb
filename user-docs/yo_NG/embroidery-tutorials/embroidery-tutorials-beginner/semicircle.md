@@ -3,7 +3,7 @@ title: "Ìdajì Òbìrìkìtì"
 description: "Nínú ìtọ́sọ́nà yìí, ìwọ yóò kọ́ bí a ṣe ń rán ìdajì òbìrìkìtì kan (37.2 x 76.2mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Nínú ìtọ́sọ́nà yìí, ìwọ yóò kọ́ bí a ṣe ń rán ìdajì òbìrìkìtì kan (37.2 x 76.2mm).
@@ -28,6 +28,6 @@ Fún àlàyé síwájú sí i tàbí àwọn àbá àwòrán, wo àwọn ìtọ�
 
 O gbọ́dọ̀ pàtó ìwọ̀n ìyípo (degree), gẹ́gẹ́ bí 180 ÷ 60 níbí.
 
-180 máa ń dúró bákan náà nígbà gbogbo fún ìdajì òbìrìkìtì kan! Nítorí náà o gbọ́dọ̀ ṣètò àwọn àtúnṣe rẹ̀ ní ìbámu, gẹ́gẹ́ bí 60 níbí. **Gbìyànjú àwọn àpapọ̀ mìíràn!** àpẹẹrẹ: 30 àti 360 ÷ 30 tàbí 120 àti 360 ÷ 120.
+180 máa ń dúró bákan náà nígbà gbogbo fún ìdajì òbìrìkìtì kan! Nítorí náà o gbọ́dọ̀ ṣètò àwọn àtúnṣe rẹ̀ ní ìbámu, gẹ́gẹ́ bí 60 níbí. **Gbìyànjú àwọn àpapọ̀ mìíràn!** àpẹẹrẹ: 30 àti 180 ÷ 30 tàbí 120 àti 180 ÷ 120.
 
 Gbìyànjú rírán ìdá mẹ́rin òbìrìkìtì pẹ̀lú (ìmọ̀ràn: ìwọ̀n 90) tàbí àwọn ìyàtọ̀ mìíràn.

@@ -3,7 +3,7 @@ title: Semicercle
 description: "En aquest tutorial aprendràs a brodar un semicercle (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 En aquest tutorial aprendràs a brodar un semicercle (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Per a més informació o suggeriments de disseny, mira els altres tutorials.
 
 Has d'indicar el grau de rotació, que aquí és 180 ÷ 60.
 
-El 180 sempre es manté igual per a un semicercle! Per tant, has d'ajustar les repeticions adequadament, com ara 60 aquí. **Prova altres combinacions!** Per exemple: 30 i 360 ÷ 30, o 120 i 360 ÷ 120.
+El 180 sempre es manté igual per a un semicercle! Per tant, has d'ajustar les repeticions adequadament, com ara 60 aquí. **Prova altres combinacions!** Per exemple: 30 i 180 ÷ 30, o 120 i 180 ÷ 120.
 
 Prova també de brodar un quart de cercle (pista: 90 graus) o altres variants.
