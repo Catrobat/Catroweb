@@ -1,0 +1,27 @@
+---
+title: "Tauraro"
+description: "A cikin wannan jagorar, za ka koyi yadda ake ɗinka tauraro (57 x 60mm)."
+order: 5
+flavors: [embroidery]
+source_hash: 'fd2247a9b9a45bcf3ea67d4f747014f1214c00ed4114d1258821ffdce3714a3d'
+---
+
+A cikin wannan jagorar, za ka koyi yadda ake ɗinka tauraro (57 x 60mm).
+
+![image (5)](../../../media/embroidery-tutorials/image-5.png)
+
+Ya kamata ka riga ka san yadda ake ƙirƙirar sabon abu da saka tubalai a ciki. Za ka iya duba jagororin da ke cikin [Jagororin Masu Farawa](../../game-tutorials/starter-tutorials/index.md) idan har yanzu kana buƙatar taimako. Bugu da ƙari, dole ne a riga an kunna tubalan ɗinkin ado. Za ka iya samun yadda ake yin hakan a cikin jagorar **[Kunna Tubalan Ɗinkin Ado](activate-embroidery-bricks.md)**.
+
+Don ƙarin bayani ko shawarwarin ƙira, duba sauran jagororin.
+
+*A nan za ka iya sauke jagorar a tsarin PDF*:
+
+[Star](../../../media/embroidery-tutorials/Star.pdf)
+
+### 1. Ƙirƙiri sabon Abin Ɗinkin Ado (duba [Ƙirƙiri Abubuwan Ɗinkin Ado](create-embroidery-objects.md)).
+
+### 2. Yanzu fara ka kuma saka tubalan mataki-mataki a cikin rubutun shirinka.
+
+![Star](../../../media/embroidery-tutorials/Star.png)
+
+### 3. Danna “Kunna” don fara ƙirarka!
