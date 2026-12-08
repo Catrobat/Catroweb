@@ -373,9 +373,6 @@ class ExtractedCatrobatFile
 
   private function decodeXmlEntities(string $input): string
   {
-    $match = ['/&amp;/', '/&gt;/', '/&lt;/', '/&apos;/', '/&quot;/'];
-    $replace = ['&', '<', '>', "'", '"'];
-
-    return preg_replace($match, $replace, $input) ?? '';
+    return html_entity_decode($input, ENT_QUOTES | ENT_XML1, 'UTF-8');
   }
 }
