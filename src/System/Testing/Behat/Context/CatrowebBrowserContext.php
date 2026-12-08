@@ -937,14 +937,14 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   #[\Behat\Step\Given('I use an invalid JWT authorization header for :username')]
-  public function iUseAnInvalidJwtTokenFor(): void
+  public function iUseAnInvalidJwtTokenFor(string $username): void
   {
     $token = 'invalidToken';
     $this->getSession()->setRequestHeader('Authorization', 'Bearer '.$token);
   }
 
   #[\Behat\Step\Given('I use an empty JWT token for :username')]
-  public function iUseAnEmptyJwtTokenFor(): void
+  public function iUseAnEmptyJwtTokenFor(string $username): void
   {
     $this->getSession()->setRequestHeader('Authorization', '');
   }

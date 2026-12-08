@@ -1270,7 +1270,7 @@ class ApiContext implements Context
    * @throws \JsonException
    * @throws \Exception
    */
-  #[\Behat\Step\Then('/^the response should have the user model structure(?: excluding "(?P<excluded>([^"]+))")?$/')]
+  #[\Behat\Step\Then('/^the response should have the user model structure(?: excluding "(?P<excluded>[^"]+)")?$/')]
   public function responseShouldHaveUserModelStructure(string $excluded = ''): void
   {
     $response = $this->getKernelBrowser()->getResponse();
