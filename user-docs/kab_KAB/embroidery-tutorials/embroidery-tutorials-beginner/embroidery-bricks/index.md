@@ -16,27 +16,27 @@ Ma ur termideḍ ara yakan Ibriken n Ṭṭerz, wali aselmed **[Rmed Ibriken n �
 
 *Dagi i tzemreḍ ad d-tsidreḍ aselmed-a s talɣa n PDF*:
 
-[Embroidery-Bricks](../../../../media/embroidery-tutorials/Embroidery-Bricks.pdf)
+[Ibriken n Ṭṭerz](../../../../media/embroidery-tutorials/Embroidery-Bricks.pdf)
 
 **Sit ɣef yibriken yemgaraden akken ad tissineḍ ugar fell-asen:**
 
-[![Stitch](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
+[![Gnu](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
 
 *Yettaǧǧa tamacint ad tegnu deg ubeḥnuq tikkelt!*
 
-[![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
+[![Bdu agnu usrid s teɣzi 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
 
 *Yettaǧǧa tamacint ad tegnu s lqis s teɣzi yettbeddilen.*
 
-[![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
+[![Bdu agnu zigzag s teɣzi 2 d tehri 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
 
 *Gnu s lqis s teɣzi d tehri yettbeddilen.*
 
-[![Start_triple_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
+[![Bdu agnu s tlata s teɣzi 10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
 
 *Agnu s tlata yeggan yal agnu tlata n tikkal.*
 
-[![Stop_current_stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
+[![Seḥbes agnu amiran](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
 
 *Yettḥebbis agnu amiran.*
 

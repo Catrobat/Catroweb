@@ -1,37 +1,37 @@
 ---
-title: "Heart"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, heart ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (103.6 x 112.8mm)."
+title: "ᎠᏓᏅᏙ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎠᏓᏅᏙ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (103.6 x 112.8mm)."
 order: 0
 flavors: [embroidery]
 source_hash: '311eb3757aceb623e34bef1fa09a9105437aa04092cf93219094cf30613ac926'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, heart ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (103.6 x 112.8mm).
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎠᏓᏅᏙ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (103.6 x 112.8mm).
 
-![image (10)](../../../media/embroidery-tutorials/image-10.png)
+![ᎠᏓᏅᏙ (10)](../../../media/embroidery-tutorials/image-10.png)
 
-Loop ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
+Repeat brick ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
 
-**[Semicircle](../embroidery-tutorials-beginner/semicircle.md)** tutorial ᎯᎠ ᏧᏕᏲᏗ ᎤᎵᏍᏕᎸᏙᏗ ᏱᎩ.
+**[ᎠᏰᏟ ᎤᏕᏲᎸ](../embroidery-tutorials-beginner/semicircle.md)** ᏗᏕᏲᏗ ᎯᎠ ᏗᏕᏲᏗ ᎤᎵᏍᏕᎸᏙᏗ ᏱᎩ.
 
-[Beginner](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ embroidery ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
+[ᎢᎬᏱ ᏗᏓᎴᏂᏍᎬ](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ ᎦᏰᏫᏍᏗ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Heart](../../../media/embroidery-tutorials/Heart.pdf)
+[ᎠᏓᏅᏙ](../../../media/embroidery-tutorials/Heart.pdf)
 
-### 1. ᎢᏤ Embroidery-Object ᎰᏢᎾ (ᎯᎪᏩᏔ [Create Embroidery-Objects](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ scripts ᎯᏝᎥᎦ:
+### 1. ᎢᏤ ᎦᏰᏫᏍᏗ object ᎰᏢᎾ (ᎯᎪᏩᏔ [ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ scripts ᎯᏝᎥᎦ:
 
-### 2. Basic Structure
+### 2. ᎢᎬᏱ ᎤᏙᏢᏒ
 
-![Heart](../../../media/embroidery-tutorials/Heart.png)
+![ᎠᏓᏅᏙ](../../../media/embroidery-tutorials/Heart.png)
 
-### 3. Semicircles
+### 3. ᎠᏰᏟ ᏧᏕᏲᎸ
 
-ᎯᎠ ᎠᏰᎵ semicircle message ᎠᏲᎯᏍᏗ ᏂᎦᎵᏍᏔᏅ ᏂᎪᎯᎸ ᎠᏓᏃᎮᎭ. ᏣᏤᎵ script ᎭᏫᏂ ᎾᏍᏉ ᎯᏝᎥᎦ.
+ᎯᎠ ᎠᏰᎵ “semicircle” message ᎠᏲᎯᏍᏗ ᏂᎦᎵᏍᏔᏅ ᏂᎪᎯᎸ ᎠᏓᏃᎮᎭ. ᏣᏤᎵ script ᎭᏫᏂ ᎾᏍᏉ ᎯᏝᎥᎦ.
 
-![Heart (1)](../../../media/embroidery-tutorials/Heart-1.png)
+![ᎠᏓᏅᏙ (1)](../../../media/embroidery-tutorials/Heart-1.png)
 
-### 4. Play ᏐᏈ ᏣᏤᎵ design ᎤᎴᏅᏗᏱ!
+### 4. Play ᏐᏈ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᎤᎴᏅᏗᏱ!

@@ -8,7 +8,7 @@ source_hash: '1dcc244271b94bbe296c4a745795bcf68f6284a1ec40861a95c2a7e42cb72306'
 
 Wɔ akwankyerɛ yi mu no, wubesua sɛnea wɔpam anadwo wim bi (48.5 x 96.1mm).
 
-![Nachthimmel](../../../media/embroidery-tutorials/Nachthimmel.png)
+![Anadwo Wim](../../../media/embroidery-tutorials/Nachthimmel.png)
 
 Ɛsɛ sɛ wunim nea loop yɛ ne sɛnea ɛyɛ adwuma dedaw.
 
@@ -22,22 +22,22 @@ Sɛ wopɛ nsɛm pii anaa nhwɛso a ɛfa nhyehyɛe ho a, hwɛ akwankyerɛ afoforo
 
 *Ha na wubetumi de akwankyerɛ no agu wo so wɔ PDF mu*:
 
-[Night Sky](../../../media/embroidery-tutorials/Night-Sky.pdf)
+[Anadwo Wim](../../../media/embroidery-tutorials/Night-Sky.pdf)
 
 ### 1. Bɔ Adepam-Ade foforo bi (hwɛ [Bɔ Adepam-Nneɛma](../embroidery-tutorials-beginner/create-embroidery-objects.md)) na fa nhyehyɛe ahorow yi hyɛ mu:
 
 ### 2. Ɔsram
 
-![Night Sky](../../../media/embroidery-tutorials/Night-Sky.png)
+![Ɔsram](../../../media/embroidery-tutorials/Night-Sky.png)
 
 ### 3. Nsoromma Biako
 
 Wɔfrɛ ɔfã yi bere biara a wɔbɛsoma nsoromma (star) nkra no. Fa ka wo nhyehyɛe no ho nso.
 
-![Night Sky (1)](../../../media/embroidery-tutorials/Night-Sky-1.png)
+![Wɔfrɛ ɔfã yi bere biara a wɔbɛsoma nsoromma (star) nkra no. Fa ka wo nhyehyɛe no ho nso](../../../media/embroidery-tutorials/Night-Sky-1.png)
 
 ### 4. Nsoromma Nyinaa
 
-![Night Sky (2)](../../../media/embroidery-tutorials/Night-Sky-2.png)
+![Nsoromma Nyinaa](../../../media/embroidery-tutorials/Night-Sky-2.png)
 
 ### 5. Mia “Hyɛ ase” so na hyɛ wo nhyehyɛe no ase!

@@ -10,8 +10,8 @@ Yana tsayar da ɗinkin yanzu.
 
 Za ka buƙaci wannan tubalin idan kana son canza matsayin allurar bayan fara ɗinki mai gudana, zigzag ko sau uku.
 
-![Stop_current_stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)
+![Tsayar da ɗinkin yanzu](../../../../media/embroidery-tutorials/Stop_current_stitch.png)
 
 In ba haka ba wani layin tsaka-tsaki da ba a so zai faru.
 
-![StopCurrentStitch](../../../../media/embroidery-tutorials/StopCurrentStitch.png)
+![In ba haka ba wani layin tsaka-tsaki da ba a so zai faru](../../../../media/embroidery-tutorials/StopCurrentStitch.png)

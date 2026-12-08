@@ -14,4 +14,4 @@ Mgbe ihe nkiri ahụ malitere, a na-atọlite mgbanwe X ka ọ bụrụ 0.
 
 Ọ bụrụ na a pịa anụmanụ ahụ ugbu a, a na-abawanye X site na 1.
 
-Mgbe X modulo 2 ghọrọ eziokwu, ya bụ, ọ bụrụ na X bụ ọnụọgụ na-abụghị abụọ, a na-akpọ ụda Tweet1.
+Mgbe X modulo 2 ghọrọ eziokwu, ya bụ, ọ bụrụ na X bụ ọnụọgụ a na-apụghị ikewa nhata na abụọ, a na-akpọ ụda Tweet1.

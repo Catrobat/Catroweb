@@ -10,12 +10,12 @@ Gnu s lqis s teɣzi d tehri yettbeddilen.
 
 Gnu s talɣa n ‘zigzag’.
 
-![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
+![Bdu agnu zigzag s teɣzi 2 d tehri 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
 
 Ɛreḍ azalen yemgaraden i teɣzi d tehri akken ad tissineḍ abrik-a.
 
-![ZigzagStitch](../../../../media/embroidery-tutorials/ZigzagStitch.png)
+![Ɛreḍ azalen yemgaraden i teɣzi d tehri akken ad tissineḍ abrik-a](../../../../media/embroidery-tutorials/ZigzagStitch.png)
 
 Tzemreḍ ad tegnuḍ izirigen yeẓẓayen s ugni n zigzag.
 
-![image (1)](../../../../media/embroidery-tutorials/image-1.png)
+![Tzemreḍ ad tegnuḍ izirigen yeẓẓayen s ugni n zigzag](../../../../media/embroidery-tutorials/image-1.png)

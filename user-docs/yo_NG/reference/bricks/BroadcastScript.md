@@ -4,7 +4,7 @@ source_hash: 'a08ec5cbeea4f82605553c61fb59a6a99b5b54299004e04f34fb01f5625ca763'
 
 ![Nígbà tí o bá gba](../../../media/bricks/when-you-receive-__2.png)
 
-Pẹ̀lú búlọ́ọ̀kù yìí ohun rẹ ń tẹ́tí sílẹ̀ fún ìránṣẹ́ ìkéde kan pàtó lẹ́yìn náà ó sì ń ṣiṣẹ́ ìwé-àṣẹ náà nígbà tí a bá gba ìránṣẹ́ náà. Ó wúlò láti bára ẹni sọ̀rọ̀ láàárín àwọn ohun àti láti sọ fún wọn ìgbà tí wọn yóò ṣe nǹkan kan.
+Pẹ̀lú búlọ́ọ̀kù yìí ohun rẹ ń tẹ́tí sílẹ̀ fún ìránṣẹ́ ìkéde kan pàtó lẹ́yìn náà ó sì ń ṣiṣẹ́ àkọsílẹ̀ náà nígbà tí a bá gba ìránṣẹ́ náà. Ó wúlò láti bára ẹni sọ̀rọ̀ láàárín àwọn ohun àti láti sọ fún wọn ìgbà tí wọn yóò ṣe nǹkan kan.
 
 ![Kéde](../../../media/bricks/broadcast2.png)
 

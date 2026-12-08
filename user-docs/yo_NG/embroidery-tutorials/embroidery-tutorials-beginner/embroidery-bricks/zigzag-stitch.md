@@ -10,12 +10,12 @@ Ránṣọ láìdáwọ́dúró pẹ̀lú gígùn àti ìbú tí ó lè yí pad�
 
 Ránṣọ ní àpẹẹrẹ ‘wọ́-wọ́’ (zigzag).
 
-![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
+![Bẹ̀rẹ̀ ìránṣọ wọ́-wọ́ pẹ̀lú gígùn 2 àti ìbú 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
 
 Gbìyànjú àwọn iye ọ̀tọ̀ọ̀tọ̀ fún gígùn àti ìbú láti mọ bíríkì yìí dáadáa.
 
-![ZigzagStitch](../../../../media/embroidery-tutorials/ZigzagStitch.png)
+![Gbìyànjú àwọn iye ọ̀tọ̀ọ̀tọ̀ fún gígùn àti ìbú láti mọ bíríkì yìí dáadáa](../../../../media/embroidery-tutorials/ZigzagStitch.png)
 
 O lè rán àwọn ìlà ìránṣọ tí ó nípọn sí i pẹ̀lú ìránṣọ wọ́-wọ́.
 
-![image (1)](../../../../media/embroidery-tutorials/image-1.png)
+![O lè rán àwọn ìlà ìránṣọ tí ó nípọn sí i pẹ̀lú ìránṣọ wọ́-wọ́](../../../../media/embroidery-tutorials/image-1.png)

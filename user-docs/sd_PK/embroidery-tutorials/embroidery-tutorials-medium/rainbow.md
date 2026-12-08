@@ -8,7 +8,7 @@ source_hash: 'd242a49d057bdd44a5c6b4c3536ff4575260ebd89a0214f6d222c27628108c95'
 
 هن سبق ۾، توهان سکندا ته انڊلٺ ڪيئن ڪڙهائي ڪجي (112 x 57.2mm).
 
-![Regenbogen](../../../media/embroidery-tutorials/Regenbogen.webp)
+![انڊلٺ](../../../media/embroidery-tutorials/Regenbogen.webp)
 
 توهان کي اڳ ئي خبر هئڻ گهرجي ته لوپ ڇا آهي ۽ اهو ڪيئن ڪم ڪري ٿو.
 
@@ -20,15 +20,15 @@ source_hash: 'd242a49d057bdd44a5c6b4c3536ff4575260ebd89a0214f6d222c27628108c95'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Rainbow](../../../media/embroidery-tutorials/Rainbow.pdf)
+[انڊلٺ](../../../media/embroidery-tutorials/Rainbow.pdf)
 
 ### 1. هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو [ڪڙهائي-آبجيڪٽس ٺاهيو](../embroidery-tutorials-beginner/create-embroidery-objects.md)):
 
-![Rainbow](../../../media/embroidery-tutorials/Rainbow.png)
+![هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو ڪڙهائي-آبجيڪٽس ٺاهيو)](../../../media/embroidery-tutorials/Rainbow.png)
 
 ### 2. هيٺيون اسڪرپٽ شامل ڪريو:
 
-![Rainbow (1)](../../../media/embroidery-tutorials/Rainbow-1.png)
+![هيٺيون اسڪرپٽ شامل ڪريو](../../../media/embroidery-tutorials/Rainbow-1.png)
 
 ### 3. آبجيڪٽ ڪاپي ڪريو
 
@@ -38,7 +38,7 @@ source_hash: 'd242a49d057bdd44a5c6b4c3536ff4575260ebd89a0214f6d222c27628108c95'
 
 پوءِ “Copy” ڏانهن وڃو ۽ آبجيڪٽ چونڊيو.
 
-![Regenbogen (6)](../../../media/embroidery-tutorials/Regenbogen-6.png)
+![پوءِ “Copy” ڏانهن وڃو ۽ آبجيڪٽ چونڊيو](../../../media/embroidery-tutorials/Regenbogen-6.png)
 
 جيڪڏهن توهان هر ڪمان لاءِ هڪ الڳ آبجيڪٽ استعمال ڪندا آهيو، ته توهان پوءِ انهن کي مختلف رنگن ۾ ڪڙهائي ڪري سگهو ٿا.
 
@@ -48,7 +48,7 @@ source_hash: 'd242a49d057bdd44a5c6b4c3536ff4575260ebd89a0214f6d222c27628108c95'
 
 اهو ڪرڻ لاءِ، ڪاپي ڪيل آبجيڪٽ جي اسڪرپٽ ڏانهن وڃو ۽ هيٺيان قدر ترتيب ڏيو:
 
-![Rainbow (2)](../../../media/embroidery-tutorials/Rainbow-2.png)
+![اهو ڪرڻ لاءِ، ڪاپي ڪيل آبجيڪٽ جي اسڪرپٽ ڏانهن وڃو ۽ هيٺيان قدر ترتيب ڏيو](../../../media/embroidery-tutorials/Rainbow-2.png)
 
 ### 5. وڌيڪ ڪمانن لاءِ قدم 3 ۽ 4 دهرايو!
 

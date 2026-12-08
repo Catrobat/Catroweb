@@ -3,7 +3,7 @@ title: "Ọkara Okirikiri"
 description: "Na ntuziaka a, ị ga-amụta otu esi akpa ọkara okirikiri (37.2 x 76.2mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Na ntuziaka a, ị ga-amụta otu esi akpa ọkara okirikiri (37.2 x 76.2mm).
@@ -28,6 +28,6 @@ Maka ozi ndị ọzọ ma ọ bụ aro imewe, lelee ntuziaka ndị ọzọ.
 
 Ị ga-akọwapụta ogo ntụgharị, dị ka 180 ÷ 60 ebe a.
 
-180 na-anọgide otu mgbe niile maka ọkara okirikiri! Ya mere ị ga-ahazi mmegharị ya nke ọma, dị ka 60 ebe a. **Nwalee njikọ ndị ọzọ!** dịka: 30 na 360 ÷ 30 ma ọ bụ 120 na 360 ÷ 120.
+180 na-anọgide otu mgbe niile maka ọkara okirikiri! Ya mere ị ga-ahazi mmegharị ya nke ọma, dị ka 60 ebe a. **Nwalee njikọ ndị ọzọ!** dịka: 30 na 180 ÷ 30 ma ọ bụ 120 na 180 ÷ 120.
 
 Nwaakwa ịkpa otu ụzọ n’ụzọ anọ nke okirikiri (ndụmọdụ: ogo 90) ma ọ bụ mgbanwe ndị ọzọ.

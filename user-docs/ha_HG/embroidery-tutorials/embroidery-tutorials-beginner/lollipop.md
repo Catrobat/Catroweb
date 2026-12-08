@@ -8,7 +8,7 @@ source_hash: 'bda761d04fd0a5a4f3015747e1d0da8da37b6cd6aee80f912d615c81dcf6486c'
 
 A cikin wannan jagorar, za ka koyi yadda ake ɗinka lollipop (54.7 x 54.8mm).
 
-![image (9)](../../../media/embroidery-tutorials/image-9.png)
+![Lollipop](../../../media/embroidery-tutorials/image-9.png)
 
 Ya kamata ka riga ka san yadda ake ƙirƙirar sabon abu da saka tubalai a ciki. Za ka iya duba jagororin da ke cikin [Jagororin Masu Farawa](../../game-tutorials/starter-tutorials/index.md) idan har yanzu kana buƙatar taimako. Bugu da ƙari, dole ne a riga an kunna tubalan ɗinkin ado. Za ka iya samun yadda ake yin hakan a cikin jagorar **[Kunna Tubalan Ɗinkin Ado](activate-embroidery-bricks.md)**.
 
@@ -16,13 +16,13 @@ Don ƙarin bayani ko shawarwarin ƙira, duba sauran jagororin.
 
 *A nan za ka iya sauke jagorar a tsarin PDF*:
 
-[Lollipop](../../../media/embroidery-tutorials/Lollipop.pdf)
+[Lollipop (Turanci)](../../../media/embroidery-tutorials/Lollipop.pdf)
 
 ### 1. Ƙirƙiri sabon Abin Ɗinkin Ado (duba [Ƙirƙiri Abubuwan Ɗinkin Ado](create-embroidery-objects.md)).
 
 ### 2. Yanzu fara ka kuma saka tubalan mataki-mataki a cikin rubutun shirinka.
 
-![Lollipop](../../../media/embroidery-tutorials/Lollipop.png)
+![Yanzu fara ka kuma saka tubalan mataki-mataki a cikin rubutun shirinka](../../../media/embroidery-tutorials/Lollipop.png)
 
 ### 3. Danna “Kunna” don fara ƙirarka!
 

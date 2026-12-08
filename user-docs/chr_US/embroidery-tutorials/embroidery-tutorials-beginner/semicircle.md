@@ -1,33 +1,33 @@
 ---
-title: "Semicircle"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, semicircle ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (37.2 x 76.2mm)."
+title: "ᎠᏰᏟ ᎤᏕᏲᎸ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎠᏰᏟ ᎤᏕᏲᎸ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (37.2 x 76.2mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, semicircle ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (37.2 x 76.2mm).
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎠᏰᏟ ᎤᏕᏲᎸ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (37.2 x 76.2mm).
 
-![image (7)](../../../media/embroidery-tutorials/image-7-1.png)
+![ᎠᏰᏟ ᎤᏕᏲᎸ (7)](../../../media/embroidery-tutorials/image-7-1.png)
 
-ᎢᏤ object ᎪᏢᏗᏱ ᎠᎴ bricks ᎾᎿ ᎠᏝᎥᎢ ᏂᏣᏛᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ. ᏰᎵᏉ [Starter Tutorials](../../game-tutorials/starter-tutorials/index.md) ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎠᎵᏍᏕᎸᏙᏗ ᏣᏚᎵᎭ. ᎾᏍᏉ, embroidery bricks ᎦᏳᎳ activated ᎨᏎᏍᏗ. ᎯᎠ ᎾᏛᏁᎲ ᏕᏣᏘᏲ **[Activate Embroidery-Bricks](activate-embroidery-bricks.md)** tutorial ᏭᏪᎶᎰ.
+ᎢᏤ object ᎪᏢᏗᏱ ᎠᎴ bricks ᎾᎿ ᎠᏝᎥᎢ ᏂᏣᏛᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ. ᏰᎵᏉ [ᎢᎬᏱ ᏗᏕᏲᏗ](../../game-tutorials/starter-tutorials/index.md) ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎠᎵᏍᏕᎸᏙᏗ ᏣᏚᎵᎭ. ᎾᏍᏉ, Embroidery bricks ᎦᏳᎳ ᏗᏍᏚᎢᏛ ᎨᏎᏍᏗ. ᎯᎠ ᎾᏛᏁᎲ ᏕᏣᏘᏲ **[Embroidery Bricks ᏗᏍᏚᎢᏍᏗ](activate-embroidery-bricks.md)** ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Semicircle](../../../media/embroidery-tutorials/Semicircle.pdf)
+[ᎠᏰᏟ ᎤᏕᏲᎸ](../../../media/embroidery-tutorials/Semicircle.pdf)
 
-### 1. ᎢᏤ Embroidery-Object ᎰᏢᎾ (ᎯᎪᏩᏔ [Create Embroidery-Objects](create-embroidery-objects.md)).
+### 1. ᎢᏤ ᎦᏰᏫᏍᏗ object ᎰᏢᎾ (ᎯᎪᏩᏔ [ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](create-embroidery-objects.md)).
 
 ### 2. ᏃᏊ ᎭᎴᎾ ᎠᎴ bricks ᎤᎾᏓᏡᎬ script ᎭᏫᏂ ᎠᏝᎥᎦ.
 
-![Semicircle](../../../media/embroidery-tutorials/Semicircle.png)
+![ᎠᏰᏟ ᎤᏕᏲᎸ](../../../media/embroidery-tutorials/Semicircle.png)
 
-### 3. Play ᏐᏈ ᏣᏤᎵ design ᎤᎴᏅᏗᏱ!
+### 3. Play ᏐᏈ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᎤᎴᏅᏗᏱ!
 
-Rotation degree ᎯᏃᎮᏍᏗ ᎨᏎᏍᏗ, ᎠᏂ 180 ÷ 60 ᏄᏍᏛ.
+ᎢᏳᏍᏗ ᎠᏓᏁᏟᏴᏍᏗ ᎯᏃᎮᏍᏗ ᎨᏎᏍᏗ, ᎠᏂ 180 ÷ 60 ᏄᏍᏛ.
 
-180 semicircle ᎤᎬᏩᎵ ᏂᎪᎯᎸ ᎤᏠᏱ ᏂᎦᎵᏍᏗ! ᎾᏍᎩ ᎢᏳᏍᏗ repetitions ᏚᏳᎪᏛ ᎭᎲᎦ, ᎠᏂ 60 ᏄᏍᏛ. **ᏐᎢ combinations ᎭᏰᎶᎲ!** ᎠᏓᏃᎮᏍᎩ: 30 ᎠᎴ 360 ÷ 30 ᎠᎴ 120 ᎠᎴ 360 ÷ 120.
+ᎠᏰᏟ ᎤᏕᏲᎸ ᎤᎬᏩᎵ 180 ᏂᎪᎯᎸ ᎤᏠᏱ ᏂᎦᎵᏍᏗ! ᎾᏍᎩ ᎢᏳᏍᏗ ᎢᎳᎪ ᎢᏳᏩᎪᏗ ᏚᏳᎪᏛ ᎭᎲᎦ, ᎠᏂ 60 ᏄᏍᏛ. **ᏐᎢ ᏗᏎᏍᏗ ᎭᏰᎶᎲ!** ᎠᏓᏃᎮᏍᎩ: 30 ᎠᎴ 180 ÷ 30 ᎠᎴ 120 ᎠᎴ 180 ÷ 120.
 
-Quarter circle (hint: 90 degrees) ᎠᎴ ᏐᎢ variations ᎦᏰᏫᏍᏗᏱ ᎾᏍᏉ ᎭᏰᎶᎲ.
+ᎤᏕᏲᎸ ᏅᎩᏁ ᎢᏯᏛᏁᏗ (ᎠᏏᎾᏌᏂ: 90°) ᎠᎴ ᏐᎢ ᏧᏓᎴᏅᏛ ᎦᏰᏫᏍᏗᏱ ᎾᏍᏉ ᎭᏰᎶᎲ.

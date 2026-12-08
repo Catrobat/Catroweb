@@ -1,45 +1,45 @@
 ---
-title: "Activate Embroidery-Bricks"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, Embroidery Bricks ᏄᏍᏛ activating ᎠᏏᎾᏘᏍᏗ."
+title: "Embroidery Bricks ᏗᏍᏚᎢᏍᏗ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, Embroidery bricks ᏗᏍᏚᎢᏍᏗ ᎭᏕᎶᏆ."
 order: 0
 flavors: [embroidery]
 source_hash: 'c941ea8a14749c3f461c6c6252e36fd9bb91033502dfedcc8dcfc426ce954dc5'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, Embroidery Bricks ᏄᏍᏛ activating ᎠᏏᎾᏘᏍᏗ.
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, Embroidery bricks ᏗᏍᏚᎢᏍᏗ ᎭᏕᎶᏆ.
 
-![Activate Embroidery-Bricks5](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks5.png)
+![Embroidery bricks ᏗᏍᏚᎢᏍᏗ](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks5.png)
 
-ᎯᎠ ᎤᎬᏩᎵ programming ᎠᎦᏔᎲᎢ ᎥᏝ ᏣᏚᎵᏍᎬᎾ. ᎯᎠ ᎢᎬᏱ ᎠᏓᎴᏂᏍᎬ embroidery ᏗᏕᏲᏗ ᎤᎬᏩᎵ. ᎤᎭᎲ, ᏣᏤᎵ designs ᏰᎵᏉ Ꭿ-design-ᎏ, Ꭿ-program-ᎏ, ᎠᎴ ᏣᏤᎵ ᎤᏣᏘ ᎣᏍᏓ ᎠᏄᏬ ᎭᏫᏂ ᎦᏰᏫᏍᏗ.
+ᎯᎠ ᎤᎬᏩᎵ ᏗᏁᎶᏗ ᎠᎦᏔᎲᎢ ᎥᏝ ᏣᏚᎵᏍᎬᎾ. ᎯᎠ ᎢᎬᏱ ᎠᏓᎴᏂᏍᎬ ᎦᏰᏫᏍᏗ ᏗᏕᏲᏗ ᎤᎬᏩᎵ. ᎿᏉ, ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᏰᎵ ᏘᏟᎶᎥ, ᎯᏃᏁᏗ ᎦᏰᏫᏍᎩ, ᎠᎴ ᏣᏤᎵ ᎤᏣᏘ ᎣᏍᏓ ᎠᏄᏬ ᎭᏫᏂ ᎦᏰᏫᏍᏗ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[ActivateEmbroideryBricks](../../../media/embroidery-tutorials/ActivateEmbroideryBricks.pdf)
+[Embroidery Bricks ᏗᏍᏚᎢᏍᏗ](../../../media/embroidery-tutorials/ActivateEmbroideryBricks.pdf)
 
-### 1. “Pocket Code” App ᎭᎴᎾ. ᏐᏈ ᏕᏣᎧᎿᏩᏛ!
+### 1. “Pocket Code” ᎭᎴᎾ. ᏐᏈ ᏕᏣᎧᎿᏩᏛ!
 
-### 2. Menu ᎭᏍᏚᎢ (dots ᎠᏜ ᎦᎸᎳᏗ).
+### 2. Menu ᎭᏍᏚᎢ (ᏦᎢ ᏧᏍᏗ ᏗᎦᏙᏍᏛ ᎠᏜ ᎦᎸᎳᏗ).
 
-![Activate Embroidery-Bricks](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks-1.png)
+![Menu ᎭᏍᏚᎢ](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks-1.png)
 
 ### 3. “Settings” ᏮᎶᎯ.
 
-![Activate Embroidery-Bricks3](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks3.png)
+![Settings](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks3.png)
 
 ### 4. “Embroidery extension” ᎭᏑᏰᎦ.
 
-![Activate Embroidery-Bricks4](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks4.png)
+![Embroidery extension ᎭᏑᏰᎦ](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks4.png)
 
-### 5. Embroidery-Bricks ᎤᏤᎵ ᎤᏩᏌ category bricks ᎭᏫᏂ ᏛᏣᏘᏲ!
+### 5. ᎦᏰᏫᏍᏗ bricks ᎤᏩᏌ ᎤᏤᎵ “Embroidery” ᏧᏓᎴᏅᏛ bricks ᎭᏫᏂ ᏛᏣᏘᏲ!
 
-[![Activate Embroidery-Bricks5](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks5.png)](../../../reference/#category_embroidery)
+[![“Embroidery” bricks](../../../media/embroidery-tutorials/Activate-Embroidery-Bricks5.png)](../../../reference/#category_embroidery)
 
-ᏃᏊ ᏂᎦᏛ embroidery bricks ᏐᎢ bricks ᎤᏠᏯᏍᏛ ᏛᏣᏘᏲ.
+ᎿᏉ ᏂᎦᏛ ᎦᏰᏫᏍᏗ bricks ᏐᎢ bricks ᎤᏠᏯᏍᏛ ᏛᏣᏘᏲ.
 
-ᎤᏟ ᎢᎦᎢ ᎠᏂᏏᏴᏫ brick ᎤᎬᏩᎵ ᎧᏃᎮᏍᎩ, bricks documentation [ᎠᏂ](../../../reference/) ᏘᎪᎵᏯ ᎠᎴ **[Embroidery-Bricks](embroidery-bricks/index.md)** tutorial ᎭᎵᏐᏲᎦ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᏏᏴᏫ brick ᎤᎬᏩᎵ, bricks ᎤᎬᏩᎵ ᎧᏃᎮᏛ [ᎠᏂ](../../../reference/) ᏘᎪᎵᏯ ᎠᎴ **[ᎦᏰᏫᏍᏗ Bricks](embroidery-bricks/index.md)** ᏗᏕᏲᏗ ᎭᎵᏐᏲᎦ.
 
-ᏃᏊ ᏰᎵᏉ ᎭᎴᎾ ᎠᎴ ᏣᏤᎵ designs ᏙᏢᎾ!
+ᎿᏉ ᏰᎵ ᎭᎴᎾ ᎠᎴ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᏙᏢᎾ!
 
-ᎢᏳᏃ ᎠᏓᏅᏖᏗ ᎠᎴ ᎠᎵᏍᏕᎸᏙᏗ ᏣᏚᎵᎭ, ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎠᎴ **[Create Embroidery-Objects](create-embroidery-objects.md)** tutorial ᎭᎵᏐᏲᎦ.
+ᎢᏳᏃ ᎠᏓᏅᏖᏗ ᎠᎴ ᎠᎵᏍᏕᎸᏙᏗ ᏣᏚᎵᎭ, ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎠᎴ **[ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](create-embroidery-objects.md)** ᏗᏕᏲᏗ ᎭᎵᏐᏲᎦ.

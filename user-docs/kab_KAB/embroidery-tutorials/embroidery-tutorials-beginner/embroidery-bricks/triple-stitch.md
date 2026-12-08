@@ -10,12 +10,12 @@ Agnu s tlata yeggan yal agnu tlata n tikkal.
 
 Agnu s tlata yettnuffu ɣer deffir deffir ugni amezwaru, yeggan, sakkin yettnuffu ɣer zdat tikkelt nniḍen u yeggan daɣen.
 
-![Start_triple_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)
+![Bdu agnu s tlata s teɣzi 10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)
 
 Ixeddem am [ugnu usrid](running-stitch.md).
 
-![TripleStitch](../../../../media/embroidery-tutorials/TripleStitch.png)
+![Ixeddem am ugnu usrid](../../../../media/embroidery-tutorials/TripleStitch.png)
 
 Aya yettaǧǧa izirig ad idum ugar.
 
-![image](../../../../media/embroidery-tutorials/image.png)
+![Aya yettaǧǧa izirig ad idum ugar](../../../../media/embroidery-tutorials/image.png)

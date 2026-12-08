@@ -12,10 +12,10 @@ Mgbe ihe nkiri ahụ malitere, a na-atọlite mgbanwe X ka ọ bụrụ 0.
 
 ![Ọ bụrụ Ma Ọ Bụghị Ya](../../../media/bricks/IfElse.png)
 
-Ọ bụrụ na a pịa anụmanụ ahụ ugbu a, a ga-enyocha ma X modulo 2 ọ bụ eziokwu, ya bụ, ma X ọ bụ ọnụọgụ na-abụghị abụọ (odd number).
+Ọ bụrụ na a pịa anụmanụ ahụ ugbu a, a ga-enyocha ma X modulo 2 ọ bụ eziokwu, ya bụ, ma X ọ bụ ọnụọgụ a na-apụghị ikewa nhata na abụọ (odd number).
 
 Ọ bụrụ na ọ bụ eziokwu, a ga-akpọ ụda Tweet1 ma gbakwunye 1 na mgbanwe X.
 
-Ma ọ bụghị ya, ọ bụrụ na X bụ ọnụọgụ abụọ (even), naanị X ka a ga-agbakwunye 1.
+Ma ọ bụghị ya, ọ bụrụ na X bụ ọnụọgụ a na-ekewa nhata na abụọ (even), naanị X ka a ga-agbakwunye 1.
 
 A na-ekewa okwu ndị a ga-eme site na Njedebe nke ọ bụrụ na.

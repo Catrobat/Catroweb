@@ -10,12 +10,12 @@ source_hash: 'ff138b7cc4c92a9ce83a241400a5001a12eab59eeb573554265b2d561ec4ffe4'
 
 ‘زگ زيگ’ نموني ۾ سلائي ڪريو.
 
-![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
+![زگ زيگ ٽانڪو شروع ڪريو، ڊيگهه: 2 ۽ ويڪر: 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)
 
 هن برڪ کي ڄاڻڻ لاءِ ڊيگهه ۽ ويڪر لاءِ مختلف قدر آزمايو.
 
-![ZigzagStitch](../../../../media/embroidery-tutorials/ZigzagStitch.png)
+![هن برڪ کي ڄاڻڻ لاءِ ڊيگهه ۽ ويڪر لاءِ مختلف قدر آزمايو](../../../../media/embroidery-tutorials/ZigzagStitch.png)
 
 توهان زگ زيگ ٽانڪي سان وڌيڪ ٿلهيون سلائيون ڪري سگهو ٿا.
 
-![image (1)](../../../../media/embroidery-tutorials/image-1.png)
+![توهان زگ زيگ ٽانڪي سان وڌيڪ ٿلهيون سلائيون ڪري سگهو ٿا](../../../../media/embroidery-tutorials/image-1.png)

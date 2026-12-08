@@ -4,18 +4,18 @@ source_hash: 'a08ec5cbeea4f82605553c61fb59a6a99b5b54299004e04f34fb01f5625ca763'
 
 ![When you receive](../../../media/bricks/when-you-receive-__2.png)
 
-ᎯᎠ block ᎬᏗ ᏣᏤᎵ object specific broadcast message ᎠᏛᎩᏍᎦ ᎠᎴ message ᎤᎩᏒ ᎣᏂ script ᏚᎸᏫᏍᏓᏁᎭ. Objects ᎠᎾᏓᏬᏂᏍᎬ ᎠᎴ ᎢᏳ ᎪᎱᏍᏗ ᏚᏂᎸᏫᏍᏓᏁᏗ ᏕᎦᏬᏂᏏ ᎤᎵᏍᏕᎸᏙᏗ.
+ᎯᎠ brick ᎬᏗ ᏣᏤᎵ object ᎠᏛᎩᏍᎦ ᏌᏊ ᎨᏥᏃᎯᏎᏗ, ᎠᎴ ᎤᏛᎦᏅ ᎣᏂ script ᏚᎸᏫᏍᏓᏁᎭ. Objects ᏗᏰᎵ ᏓᎾᏓᏬᏂᏍᎬ ᎠᎴ ᎪᎱᏍᏗ ᎢᏧᎳᎭ ᏧᏂᎸᏫᏍᏓᏁᏗ ᎤᎵᏍᏕᎸᏙᏗ.
 
 ![Broadcast](../../../media/bricks/broadcast2.png)
 
-**ᎦᏙ ᎤᏍᏗ broadcast messages ᏕᎦᏲᎯᏍᏗ?**
+**ᎦᏙ ᎤᏍᏗ ᎨᏥᏃᎯᏎᏗ ᏕᎦᏲᎯᏍᏗ?**
 
-Messages ᎬᏗ ᏰᎵᏉ ᏕᏣᏬᏂᏏ ᎠᎴ ᏕᏣᏓᏠᏏ ᏧᏓᎴᏅᏛ objects ᏌᏊ scene ᎭᏫᏂ. ᏌᏊ object message ᏂᎦᏛ ᏐᎢ objects ᏭᏲᎯᏏ ᏰᎵᏉ, ᎠᎴ objects ᏗᏂᎩᏒ ᏃᏊ ᎾᏍᎩ message ᏰᎵᏉ ᏗᏂᏬᏂᏏ ᎠᎴ ᏚᏂᎸᏫᏍᏓᏏ.
+ᎨᏥᏃᎯᏎᏗ ᎬᏗ ᏰᎵᏉ objects ᏧᏓᎴᏅᏛ ᎾᏍᎩᏯ scene ᎠᏁᎯ ᏗᏰᎵ ᏓᎾᏓᏬᏂᏍᎨᏍᏗ. ᏌᏊ object ᏰᎵᏉ ᎨᏥᏃᎯᏎᏗ ᏂᎦᏛ ᏐᎢ objects ᏚᏲᎯᏎᏗ, ᎠᎴ ᎾᏍᎩ objects ᏰᎵᏉ ᎤᎾᏛᎦᏁᏗ ᎠᎴ ᎪᎱᏍᏗ ᏧᏂᎸᏫᏍᏓᏁᏗ.
 
-ᎯᎠ messages **ᎥᏝ Ᏹ-displayed** ᎠᏜ ᎦᎸᎳᏗ screen ᎭᏫᏂ! ᎢᏳᏃ messages Ꮧ-display ᏣᏚᎵᎭ, “Looks” category ᎭᏫᏂ bricks ᏘᏴᏔ!
+ᎯᎠ ᎨᏥᏃᎯᏎᏗ **ᎥᏝ ᏱᎬᏂᎨᏍᎪ** ᏦᎳᏅ ᎦᎸᎳᏗ! ᎢᏳᏃ ᏦᎳᏅ ᎦᎸᎳᏗ ᎬᏂᎨᏒ ᏂᏴᏁᏗ ᏣᏚᎵᎭ, “Looks” ᎭᏫᏂ bricks ᎭᏴᏔ!
 
-**ᎦᏙ ᎤᏍᏗ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ?**
+**ᎦᏙ ᏄᏍᏗ ᏚᎸᏫᏍᏓᏁᎰ?**
 
-- *Sender object:* Sender object *“Broadcast”* block ᎬᏗ ᎠᎴᏂᏍᎦ ᎠᏓᏲᎯᏍᏗ. ᎯᎠ block ᏂᎦᏛ ᏐᎢ objects scene ᎭᏫᏂ (background ᎾᏍᏉ) message ᎤᏲᎯᏍᏗ ᎬᏔᏂᏓᏍᏗ.
-- *Receiving object:* Receiving object ᎾᏍᎩ messages ᎠᏛᎩᏍᎦ ᎠᎴ ᎠᏬᏂᏏ. ᎾᏍᎩ *“When you receive”* block ᎬᏗ ᎠᏲᎭ ᎢᏳᏃ specific message ᎠᎩᏒ.
-- *Message Handling:* Receiving object message ᎤᎩᏒ ᎣᏂ, *“When you receive”* block ᎡᎳᏗ ᏂᎦᏛ blocks ᏚᎸᏫᏍᏓᏁᎭ. ᎯᎠ custom behavior ᎠᎴ actions ᎰᏢᏗ ᏂᎬᏁᎭ ᎢᏳᏃ specific message ᎠᎩᏒ.
+- *ᎠᏲᎯᏍᎩ object:* ᎠᏲᎯᏍᎩ object *“Broadcast”* brick ᎬᏗ ᎨᏥᏃᎯᏎᏗ ᎠᏲᎯᏍᎦ. ᎯᎠ brick ᎨᏥᏃᎯᏎᏗ ᏂᎦᏛ ᏐᎢ objects ᏚᏲᎯᏎᎭ ᎾᎿ scene (background ᎾᏍᏉ).
+- *ᎠᏛᎩᏍᎩ object:* ᎠᏛᎩᏍᎩ object ᎨᏥᏃᎯᏎᏗ ᎠᏛᎩᏍᎦ. *“When you receive”* brick ᎬᏗ ᎠᎦᏘᏯ ᎾᏍᎩ ᎨᏥᏃᎯᏎᏗ ᎬᏩᎷᎯᏍᏗ.
+- *ᎨᏥᏃᎯᏎᏗ ᎠᏛᎦᏅ:* ᎠᏛᎩᏍᎩ object ᎨᏥᏃᎯᏎᏗ ᎤᏛᎦᏅ ᎣᏂ, ᏂᎦᏛ bricks *“When you receive”* ᎭᏫᏂ ᏚᎸᏫᏍᏓᏁᎭ. ᎯᎠ ᎬᏗ ᏰᎵᏉ ᎪᎱᏍᏗ ᏙᏣᏛᏁᏗ ᎢᏳᏃ ᎾᏍᎩ ᎨᏥᏃᎯᏎᏗ ᎬᏩᎷᏨ.

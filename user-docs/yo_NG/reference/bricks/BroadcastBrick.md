@@ -4,7 +4,7 @@ source_hash: '506490e42f1db106d6247eedb85c4a03ab23d2028796ed83688a2d63eb2964b8'
 
 ![Kéde](../../../media/bricks/broadcast2-1.png)
 
-Ó ń fi ìránṣẹ́ ránṣẹ́ sí àwọn apá mìíràn nínú iṣẹ́ àkànṣe rẹ, ní sísọ fún wọn láti bẹ̀rẹ̀ àwọn ìwé-àṣẹ tiwọn. Ó dà bíi ṣíṣe ìkéde tí gbogbo ènìyàn ń tẹ́tí sí.
+Ó ń fi ìránṣẹ́ ránṣẹ́ sí àwọn apá mìíràn nínú iṣẹ́ àkànṣe rẹ, ní sísọ fún wọn láti bẹ̀rẹ̀ àwọn àkọsílẹ̀ tiwọn. Ó dà bíi ṣíṣe ìkéde tí gbogbo ènìyàn ń tẹ́tí sí.
 
 **Kí ló dé tí a fi ń fi ìránṣẹ́ ìkéde ránṣẹ́?**
 

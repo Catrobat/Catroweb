@@ -10,7 +10,7 @@ Jẹ́ kí ẹ̀rọ náà ránṣọ láìdáwọ́dúró pẹ̀lú gígùn tí
 
 Lọ́pọ̀ ìgbà o máa ń so ìránṣọ títọ́ pọ̀ mọ́ bíríkì ìgbésẹ̀.
 
-![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)
+![Bẹ̀rẹ̀ ìránṣọ títọ́ pẹ̀lú gígùn 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)
 
 Ẹ̀rọ náà bẹ̀rẹ̀ ìránṣọ títọ́ tí yóò rán ní gbogbo **ìgbésẹ̀ 10**.
 
@@ -18,8 +18,8 @@ Lẹ́yìn náà ẹ̀rọ náà sún **ìgbésẹ̀ 200**.
 
 Èyí yóò yọrí sí **ìránṣọ 20**.
 
-![RunningStitch](../../../../media/embroidery-tutorials/RunningStitch.png)
+![Èyí yóò yọrí sí ìránṣọ 20](../../../../media/embroidery-tutorials/RunningStitch.png)
 
 Ìránṣọ títọ́ mú kí rírán ìlà ìránṣọ rọrùn nítorí o kò ní nílò ìlòpo mọ́.
 
-![image](../../../../media/embroidery-tutorials/image.png)
+![Ìránṣọ títọ́ mú kí rírán ìlà ìránṣọ rọrùn nítorí o kò ní nílò ìlòpo mọ́](../../../../media/embroidery-tutorials/image.png)

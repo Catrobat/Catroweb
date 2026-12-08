@@ -8,7 +8,7 @@ source_hash: '01f2537cce1e94032d3ecb7ff301bff5d435985fc54fb279e86ac0a1a2714e6c'
 
 هن سبق ۾، توهان سکندا ته زگ زيگ ٽانڪي سان تارو ڪيئن ڪڙهائي ڪجي (58.2 x 61.2mm).
 
-![image (4)](../../../media/embroidery-tutorials/image-4.png)
+![تارو – زگ زيگ](../../../media/embroidery-tutorials/image-4.png)
 
 توهان کي اڳ ئي خبر هئڻ گهرجي ته نئون آبجيڪٽ ڪيئن ٺاهجي ۽ ان ۾ برڪس ڪيئن لڳائجن. جيڪڏهن توهان کي اڃا مدد جي ضرورت آهي ته [شروعاتي سبق](../../game-tutorials/starter-tutorials/index.md) ۾ سبق ضرور ڏسو. ان کان سواءِ، ڪڙهائي برڪس اڳ ئي فعال ٿيل هئڻ گهرجن. توهان اهو **[ڪڙهائي برڪس فعال ڪريو](activate-embroidery-bricks.md)** سبق ۾ ڄاڻي سگهو ٿا ته اهو ڪيئن ڪجي.
 
@@ -16,12 +16,12 @@ source_hash: '01f2537cce1e94032d3ecb7ff301bff5d435985fc54fb279e86ac0a1a2714e6c'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Star ZigZag](../../../media/embroidery-tutorials/Star-ZigZag.pdf)
+[تارو – زگ زيگ](../../../media/embroidery-tutorials/Star-ZigZag.pdf)
 
 ### 1. هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو [ڪڙهائي-آبجيڪٽس ٺاهيو](create-embroidery-objects.md)).
 
 ### 2. هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو.
 
-![Star ZigZag](../../../media/embroidery-tutorials/Star-ZigZag.png)
+![هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو](../../../media/embroidery-tutorials/Star-ZigZag.png)
 
 ### 3. پنهنجو ڊيزائن شروع ڪرڻ لاءِ “هلايو” تي ٽيپ ڪريو!

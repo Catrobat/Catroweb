@@ -8,7 +8,7 @@ source_hash: '128b0e4989924dfe3a0f47dbab9ef3e9eaa0176018827a6c425ad9b43ac5889a'
 
 هن سبق ۾، توهان سکندا ته دائرو ڪيئن ڪڙهائي ڪجي (76.2 x 76.2mm).
 
-![image (6)](../../../media/embroidery-tutorials/image-6.png)
+![دائرو](../../../media/embroidery-tutorials/image-6.png)
 
 توهان کي اڳ ئي خبر هئڻ گهرجي ته نئون آبجيڪٽ ڪيئن ٺاهجي ۽ ان ۾ برڪس ڪيئن لڳائجن. جيڪڏهن توهان کي اڃا مدد جي ضرورت آهي ته [شروعاتي سبق](../../game-tutorials/starter-tutorials/index.md) ۾ سبق ضرور ڏسو. ان کان سواءِ، ڪڙهائي برڪس اڳ ئي فعال ٿيل هئڻ گهرجن. توهان اهو **[ڪڙهائي برڪس فعال ڪريو](activate-embroidery-bricks.md)** سبق ۾ ڄاڻي سگهو ٿا ته اهو ڪيئن ڪجي.
 
@@ -16,17 +16,17 @@ source_hash: '128b0e4989924dfe3a0f47dbab9ef3e9eaa0176018827a6c425ad9b43ac5889a'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Circle](../../../media/embroidery-tutorials/Circle.pdf)
+[دائرو](../../../media/embroidery-tutorials/Circle.pdf)
 
 ### 1. هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو [ڪڙهائي-آبجيڪٽس ٺاهيو](create-embroidery-objects.md)).
 
 ### 2. هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو.
 
-![Circle](../../../media/embroidery-tutorials/Circle.png)
+![هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو](../../../media/embroidery-tutorials/Circle.png)
 
 ### 3. پنهنجو ڊيزائن شروع ڪرڻ لاءِ “هلايو” تي ٽيپ ڪريو!
 
-![Circle (1)](../../../media/embroidery-tutorials/Circle-1.png)
+![پنهنجو ڊيزائن شروع ڪرڻ لاءِ “هلايو” تي ٽيپ ڪريو](../../../media/embroidery-tutorials/Circle-1.png)
 
 توهان کي گھمڻ جو درجو (degree) بيان ڪرڻو پوندو، جيئن هتي 360 ÷ 60 آهي.
 

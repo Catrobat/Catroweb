@@ -1,37 +1,37 @@
 ---
-title: "Spiral"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, spiral ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (103.9 x 116.6mm)."
+title: "ᎠᏓᎸᏪᏍᏗ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎠᏓᎸᏪᏍᏗ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (103.9 x 116.6mm)."
 order: 3
 flavors: [embroidery]
 source_hash: '7851b84ec24a676be2eb71f22afce741dde53df6c32e46030e48e15510bddd38'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, spiral ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (103.9 x 116.6mm).
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᎠᏓᎸᏪᏍᏗ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (103.9 x 116.6mm).
 
-![image (14)](../../../media/embroidery-tutorials/image-14.png)
+![ᎠᏓᎸᏪᏍᏗ (14)](../../../media/embroidery-tutorials/image-14.png)
 
-Loop ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
+Repeat brick ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
 
-**[Circle](../embroidery-tutorials-beginner/circle.md)** tutorial ᎯᎠ ᏧᏕᏲᏗ ᎤᎵᏍᏕᎸᏙᏗ ᏱᎩ.
+**[ᎤᏕᏲᎸ](../embroidery-tutorials-beginner/circle.md)** ᏗᏕᏲᏗ ᎯᎠ ᏗᏕᏲᏗ ᎤᎵᏍᏕᎸᏙᏗ ᏱᎩ.
 
-[Beginner](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ embroidery ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
+[ᎢᎬᏱ ᏗᏓᎴᏂᏍᎬ](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ ᎦᏰᏫᏍᏗ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Spiral](../../../media/embroidery-tutorials/Spiral.pdf)
+[ᎠᏓᎸᏪᏍᏗ](../../../media/embroidery-tutorials/Spiral.pdf)
 
-### 1. ᎢᏤ Embroidery-Object ᎰᏢᎾ (ᎯᎪᏩᏔ [Create Embroidery-Objects](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ script ᎯᏝᎥᎦ:
+### 1. ᎢᏤ ᎦᏰᏫᏍᏗ object ᎰᏢᎾ (ᎯᎪᏩᏔ [ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ script ᎯᏝᎥᎦ:
 
-![Spiral](../../../media/embroidery-tutorials/Spiral.png)
+![ᎠᏓᎸᏪᏍᏗ](../../../media/embroidery-tutorials/Spiral.png)
 
-### 2. Play ᏐᏈ ᏣᏤᎵ design ᎤᎴᏅᏗᏱ!
+### 2. Play ᏐᏈ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᎤᎴᏅᏗᏱ!
 
 “new” ᏐᏈ ᎢᏤ variable ᎪᏢᏗᏱ.
 
-![image (15)](../../../media/embroidery-tutorials/image-15.png)
+![ᎠᏓᎸᏪᏍᏗ (15)](../../../media/embroidery-tutorials/image-15.png)
 
-Variable “degree” data ᎭᏫᏂ ᏛᏣᏘᏲ.
+variable “degree” “Data” ᎭᏫᏂ ᏛᏣᏘᏲ.
 
-![Spiral (1)](../../../media/embroidery-tutorials/Spiral-1.png)
+![ᎠᏓᎸᏪᏍᏗ (1)](../../../media/embroidery-tutorials/Spiral-1.png)

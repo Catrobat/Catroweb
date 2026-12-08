@@ -6,7 +6,7 @@ flavors: [embroidery]
 source_hash: '140e5ab45da63f632822a8f22e03c4ea6fee1a994ac46a06a8935a5b49a6c70f'
 ---
 
-![Export Designs](../../../media/embroidery-tutorials/Export-Designs.png)
+![Sifeḍ Timuɣliwin](../../../media/embroidery-tutorials/Export-Designs.png)
 
 Deg uselmed-a, ad tlemded amek ara tseklesḍ u ad tebḍuḍ timuɣliwin-ik ifuken ɣef yibenk-ik aziraz.
 
@@ -14,17 +14,17 @@ I waya, ad teḥwaǧeḍ tamuɣli n ṭṭerz ifuken i tebɣiḍ ad tsifḍeḍ.
 
 *Dagi i tzemreḍ ad d-tsidreḍ aselmed-a s talɣa n PDF*:
 
-[Export Designs](../../../media/embroidery-tutorials/Export-Designs.pdf)
+[Sifeḍ Timuɣliwin](../../../media/embroidery-tutorials/Export-Designs.pdf)
 
 ### 1. Bdu asenfar-ik u rǧu alamma yeldi akk s lekmal-is. Ma ulac talɣa ad tili texṣer.
 
 ### 2. Sit ɣef tuɣalin u sit ɣef tqeffalt n beṭṭu.
 
-![Export Designs (1)](../../../media/embroidery-tutorials/Export-Designs-1.png)
+![Sit ɣef tuɣalin u sit ɣef tqeffalt n beṭṭu](../../../media/embroidery-tutorials/Export-Designs-1.png)
 
 ### 3. Bḍu afaylu-k n ṭṭerz s imayl neɣ sekles-it deg tiliɣri-k.
 
-![Export Designs (2)](../../../media/embroidery-tutorials/Export-Designs-2.png)
+![Bḍu afaylu-k n ṭṭerz s imayl neɣ sekles-it deg tiliɣri-k](../../../media/embroidery-tutorials/Export-Designs-2.png)
 
 Tawuri n beṭṭu tezmer ad tban cwiṭ temgarad deg yal tiliɣri.
 

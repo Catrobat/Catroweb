@@ -6,7 +6,7 @@ flavors: [embroidery]
 source_hash: 'b0f7035746ceec90bb5d9cf9661ce8ef18099a689e0761e2827f4364ce848234'
 ---
 
-![733-896-max](../../../media/embroidery-tutorials/733-896-max.png)
+![Isurifen n Ṭṭerz Imazwaren](../../../media/embroidery-tutorials/733-896-max.png)
 
 Tebɣiḍ ad tiliḍ d amesnulfu u deg yiwen n wakud ad tlemded aselkem s tarrayt n wurar? Tḥemmleḍ daɣen ad d-tsnulfuḍ tiɣawsiwin i tzemreḍ ad tesqedceḍ, ad telsed, u ad ten-tfazzed imir-nni kan?
 

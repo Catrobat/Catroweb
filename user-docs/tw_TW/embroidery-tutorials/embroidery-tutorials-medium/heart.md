@@ -8,7 +8,7 @@ source_hash: '311eb3757aceb623e34bef1fa09a9105437aa04092cf93219094cf30613ac926'
 
 Wɔ akwankyerɛ yi mu no, wubesua sɛnea wɔpam akoma bi (103.6 x 112.8mm).
 
-![image (10)](../../../media/embroidery-tutorials/image-10.png)
+![Akoma](../../../media/embroidery-tutorials/image-10.png)
 
 Ɛsɛ sɛ wunim nea loop yɛ ne sɛnea ɛyɛ adwuma dedaw.
 
@@ -20,18 +20,18 @@ Sɛ wopɛ nsɛm pii anaa nhwɛso a ɛfa nhyehyɛe ho a, hwɛ akwankyerɛ afoforo
 
 *Ha na wubetumi de akwankyerɛ no agu wo so wɔ PDF mu*:
 
-[Heart](../../../media/embroidery-tutorials/Heart.pdf)
+[Akoma](../../../media/embroidery-tutorials/Heart.pdf)
 
 ### 1. Bɔ Adepam-Ade foforo bi (hwɛ [Bɔ Adepam-Nneɛma](../embroidery-tutorials-beginner/create-embroidery-objects.md)) na fa nhyehyɛe ahorow yi hyɛ mu:
 
 ### 2. Nhyehyɛe Titiriw
 
-![Heart](../../../media/embroidery-tutorials/Heart.png)
+![Nhyehyɛe Titiriw](../../../media/embroidery-tutorials/Heart.png)
 
 ### 3. Kanko Fã Ahorow
 
 Wɔfrɛ ɔfã yi bere biara a wɔbɛsoma kanko fã (semicircle) nkra no. Fa ka wo nhyehyɛe no ho nso.
 
-![Heart (1)](../../../media/embroidery-tutorials/Heart-1.png)
+![Wɔfrɛ ɔfã yi bere biara a wɔbɛsoma kanko fã (semicircle) nkra no. Fa ka wo nhyehyɛe no ho nso](../../../media/embroidery-tutorials/Heart-1.png)
 
 ### 4. Mia “Hyɛ ase” so na hyɛ wo nhyehyɛe no ase!

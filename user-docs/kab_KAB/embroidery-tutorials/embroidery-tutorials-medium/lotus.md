@@ -8,7 +8,7 @@ source_hash: '964bdf5c874fb1e229ad33207011f3652011485340d5e22c9520e5f6689ab210'
 
 Deg uselmed-a, ad tlemded amek ara teṭṭerzeḍ lotus (64.8 x 64.8mm).
 
-![image (12)](../../../media/embroidery-tutorials/image-12.png)
+![Lotus](../../../media/embroidery-tutorials/image-12.png)
 
 Yessefk ad tissineḍ yakan d acu i d tinnedlit (loop) d wamek i tetteddu.
 
@@ -24,12 +24,12 @@ I wugar n yisallen neɣ n yisumar n tmuɣliwin, wali isurifen nniḍen.
 
 ### 2. Talɣa Tazwarant
 
-![Lotus](../../../media/embroidery-tutorials/Lotus.png)
+![Talɣa Tazwarant](../../../media/embroidery-tutorials/Lotus.png)
 
 ### 3. Tiferkiwin n Ujeǧǧig
 
 Aḥric-a yettwaɣra yal tikkelt ara yettwazen yizen n petal. Rnu-t ula ɣer uskript-ik.
 
-![Lotus (1)](../../../media/embroidery-tutorials/Lotus-1.png)
+![Aḥric-a yettwaɣra yal tikkelt ara yettwazen yizen n petal. Rnu-t ula ɣer uskript-ik](../../../media/embroidery-tutorials/Lotus-1.png)
 
 ### 4. Sit ɣef “Urar” akken ad tebduḍ tamuɣli-k!

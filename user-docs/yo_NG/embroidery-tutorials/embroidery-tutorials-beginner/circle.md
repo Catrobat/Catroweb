@@ -8,7 +8,7 @@ source_hash: '128b0e4989924dfe3a0f47dbab9ef3e9eaa0176018827a6c425ad9b43ac5889a'
 
 Nínú ìtọ́sọ́nà yìí, ìwọ yóò kọ́ bí a ṣe ń rán òbìrìkìtì kan (76.2 x 76.2mm).
 
-![image (6)](../../../media/embroidery-tutorials/image-6.png)
+![Òbìrìkìtì](../../../media/embroidery-tutorials/image-6.png)
 
 O yẹ kí o ti mọ bí a ṣe ń ṣẹ̀dá ohun tuntun àti bí a ṣe ń fi àwọn bíríkì sí i níbẹ̀. O lè wo àwọn ìtọ́sọ́nà nínú [Àwọn Ìtọ́sọ́nà Ìbẹ̀rẹ̀](../../game-tutorials/starter-tutorials/index.md) tí o bá ṣì nílò ìrànlọ́wọ́. Ní àfikún, a gbọ́dọ̀ ti mú àwọn bíríkì iṣẹ́ ọnà abẹ́rẹ́ ṣiṣẹ́ tẹ́lẹ̀. O lè rí bí a ṣe ń ṣe èyí nínú ìtọ́sọ́nà **[Mú àwọn bíríkì Iṣẹ́ ọnà abẹ́rẹ́ ṣiṣẹ́](activate-embroidery-bricks.md)**.
 
@@ -16,17 +16,17 @@ Fún àlàyé síwájú sí i tàbí àwọn àbá àwòrán, wo àwọn ìtọ�
 
 *Níbí ni o ti lè ṣe ìgbasílẹ̀ ìtọ́sọ́nà náà ní ìrísí PDF*:
 
-[Circle](../../../media/embroidery-tutorials/Circle.pdf)
+[Òbìrìkìtì](../../../media/embroidery-tutorials/Circle.pdf)
 
 ### 1. Ṣẹ̀dá Ohun Iṣẹ́ Ọnà Abẹ́rẹ́ tuntun kan (wo [Ṣẹ̀dá Àwọn Ohun Iṣẹ́ Ọnà Abẹ́rẹ́](create-embroidery-objects.md)).
 
-### 2. Nísinsìnyí bẹ̀rẹ̀ kí o sì fi àwọn bíríkì náà kún ìwé-àṣẹ rẹ ní ìtẹ̀léra.
+### 2. Nísinsìnyí bẹ̀rẹ̀ kí o sì fi àwọn bíríkì náà kún àkọsílẹ̀ rẹ ní ìtẹ̀léra.
 
-![Circle](../../../media/embroidery-tutorials/Circle.png)
+![Nísinsìnyí bẹ̀rẹ̀ kí o sì fi àwọn bíríkì náà kún àkọsílẹ̀ rẹ ní ìtẹ̀léra](../../../media/embroidery-tutorials/Circle.png)
 
 ### 3. Tẹ “Ṣeré” láti bẹ̀rẹ̀ àwòrán rẹ!
 
-![Circle (1)](../../../media/embroidery-tutorials/Circle-1.png)
+![Tẹ “Ṣeré” láti bẹ̀rẹ̀ àwòrán rẹ](../../../media/embroidery-tutorials/Circle-1.png)
 
 O gbọ́dọ̀ pàtó ìwọ̀n ìyípo (degree), gẹ́gẹ́ bí 360 ÷ 60 níbí.
 

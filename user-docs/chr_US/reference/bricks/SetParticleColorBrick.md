@@ -4,22 +4,22 @@ source_hash: 'f59fe963d22959f01b6b52114a000b84b3ea10677929561e0f4c48c8bfd78a0b'
 
 ![Set particle color to ‘#ff0000’](../../../media/bricks/Set_particle_colour_to_ff0000.png)
 
-ᎯᎠ brick actor emitted particles color ᎦᏁᏟᏴᏍᎦ. Party popper ᎭᏫᏂ confetti color ᎦᏁᏟᏴᏍᏗ ᎤᏠᏱ.
+ᎯᎠ brick ᎤᎵᏑᏫᏓ ᎦᏁᏟᏴᏍᎦ ᎾᏍᎩ ᎤᏍᏗ ᏧᏓᎴᏅᏛ object ᏓᎴᎲᏍᎬ. ᎤᏍᏗ ᏧᎵᏑᏫᏓ ᎪᏪᎵ ᎠᎵᏍᏓᏴᏗ ᎠᏂᎦᏔᏂᏍᎬ ᎦᏁᏟᏴᏍᏗ ᎤᏠᏱ.
 
-Hex code color hexadecimal values ᎬᏗ colors representing ᎢᏳᏩᎲ. ᏑᏓᎵ characters ᎤᎭ, ᎾᏍᎩ numbers (0-9) ᎠᎴ letters (A-F) ᏱᎩ. Code ᏂᎪᎯᎸ “#” ᎠᎴᏂᏍᎬ ᎭᏫᏂ ᎪᏪᎶᏛ, ᎯᎠ ᎤᏠᏱ: `#RRGGBB`.
+Hex ᎤᎵᏑᏫᏓ ᏗᏎᏍᏗ ᎬᏗ ᎤᎵᏑᏫᏓ ᏓᏃᎮᎭ. ᏑᏓᎵ ᏓᏟᎶᏍᏛ ᎤᎭ: ᏗᏎᏍᏗ (0-9) ᎠᎴ ᏗᎪᏪᎵ (A-F). ᏂᎪᎯᎸ “#” ᎬᏗ ᎠᏓᎴᏂᎭ, ᎯᎠ ᎾᏍᎩᏯ: `#RRGGBB`.
 
-- ᎢᎬᏱ ᏔᎵ characters (`RR`) color red component ᎠᏓᏃᎮᎭ.
-- ᏐᎢ ᏔᎵ characters (`GG`) color green component ᎠᏓᏃᎮᎭ.
-- ᎣᏂ ᏔᎵ characters (`BB`) color blue component ᎠᏓᏃᎮᎭ.
+- ᎢᎬᏱ ᏔᎵ (`RR`) ᎩᎦᎨ ᏂᎦᎥ ᏓᏃᎮᎭ.
+- ᏐᎢ ᏔᎵ (`GG`) ᎢᏤᎢ ᏂᎦᎥ ᏓᏃᎮᎭ.
+- ᎣᏂ ᏔᎵ (`BB`) ᏌᎪᏂᎨ ᏂᎦᎥ ᏓᏃᎮᎭ.
 
-ᏂᎦᏛ pair of characters `00` (color ᎥᏝ ᎤᎲᎾ) ᎤᏪᎶᎰ `FF` (color maximum amount) ᏭᏪᎶᎰ ᏰᎵᏉ ᎨᏎᏍᏗ. ᎠᏓᏃᎮᏍᎩ:
+ᏂᎦᏛ ᏔᎵ ᏰᎵᏉ `00` (ᎥᏝ ᎤᎵᏑᏫᏓ) ᎬᏗ `FF` (ᏂᎦᏛ ᎤᎵᏑᏫᏓ) ᎢᏯᏍᏗ. ᎠᏓᏃᎮᏍᎩ:
 
-`#000000` black ᎨᏎᏍᏗ (color ᎥᏝ).
+`#000000` ᎬᎿᎨ ᎨᏐ (ᎥᏝ ᎤᎵᏑᏫᏓ).
 
-`#FF0000` pure red ᎨᏎᏍᏗ.
+`#FF0000` ᎩᎦᎨ ᎤᏩᏒ ᎨᏐ.
 
-`#00FF00` pure green ᎨᏎᏍᏗ.
+`#00FF00` ᎢᏤᎢ ᎤᏩᏒ ᎨᏐ.
 
-`#0000FF` pure blue ᎨᏎᏍᏗ.
+`#0000FF` ᏌᎪᏂᎨ ᎤᏩᏒ ᎨᏐ.
 
-`#FFFFFF` white ᎨᏎᏍᏗ (maximum red, green, and blue).
+`#FFFFFF` ᎤᏁᎬ ᎨᏐ (ᏂᎦᏛ ᎩᎦᎨ, ᎢᏤᎢ ᎠᎴ ᏌᎪᏂᎨ).

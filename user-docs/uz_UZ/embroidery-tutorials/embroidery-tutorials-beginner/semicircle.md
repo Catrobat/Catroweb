@@ -3,7 +3,7 @@ title: "Yarim to'plam"
 description: "Ushbu darsda sen yarim to'rtinchi borani (37,2 x 76,2 mm) tikishni o'rganasiz."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Ushbu darsda sen yarim to'rtinchi borani (37,2 x 76,2 mm) tikishni o'rganasiz.
@@ -28,6 +28,6 @@ Ko'proq ma'lumot yoki dizayn takliflari uchun boshqa o'quv qo'llanmalariga qaran
 
 Bu yerda aylanish darajasini 180 ÷ 60 sifatida ko'rsatishingiz kerak.
 
-180 yarim to'rtinchiga nisbatan har doim ham xuddi shunday qoladi! Shuning uchun takrorlashlarni tegishli ravishda o'rnatishingiz kerak, masalan, 60 bu erda. **Boshqa kombinatsiyalarni sinab ko'ring!** Misol uchun: 30 va 360 ÷ 30 yoki 120 va 360 ÷ 120.
+180 yarim to'rtinchiga nisbatan har doim ham xuddi shunday qoladi! Shuning uchun takrorlashlarni tegishli ravishda o'rnatishingiz kerak, masalan, 60 bu erda. **Boshqa kombinatsiyalarni sinab ko'ring!** Misol uchun: 30 va 180 ÷ 30 yoki 120 va 180 ÷ 120.
 
 Shuningdek, to'rtta aylanmani (mavjud: 90 daraja) yoki boshqa o'zgarishlarni tikishga harakat qiling.

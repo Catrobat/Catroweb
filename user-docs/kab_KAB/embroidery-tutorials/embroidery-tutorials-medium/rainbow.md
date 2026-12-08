@@ -8,7 +8,7 @@ source_hash: 'd242a49d057bdd44a5c6b4c3536ff4575260ebd89a0214f6d222c27628108c95'
 
 Deg uselmed-a, ad tlemded amek ara teṭṭerzeḍ taslit n unzar (112 x 57.2mm).
 
-![Regenbogen](../../../media/embroidery-tutorials/Regenbogen.webp)
+![Taslit n Unzar](../../../media/embroidery-tutorials/Regenbogen.webp)
 
 Yessefk ad tissineḍ yakan d acu i d tinnedlit (loop) d wamek i tetteddu.
 
@@ -20,15 +20,15 @@ I wugar n yisallen neɣ n yisumar n tmuɣliwin, wali isurifen nniḍen.
 
 *Dagi i tzemreḍ ad d-tsidreḍ aselmed-a s talɣa n PDF*:
 
-[Rainbow](../../../media/embroidery-tutorials/Rainbow.pdf)
+[Taslit n Unzar](../../../media/embroidery-tutorials/Rainbow.pdf)
 
 ### 1. Snulfu-d Taɣawsa n Ṭṭerz tamaynut (wali [Snulfu-d Tiɣawsiwin n Ṭṭerz](../embroidery-tutorials-beginner/create-embroidery-objects.md)):
 
-![Rainbow](../../../media/embroidery-tutorials/Rainbow.png)
+![Snulfu-d Taɣawsa n Ṭṭerz tamaynut (wali Snulfu-d Tiɣawsiwin n Ṭṭerz)](../../../media/embroidery-tutorials/Rainbow.png)
 
 ### 2. Rnu askript-a:
 
-![Rainbow (1)](../../../media/embroidery-tutorials/Rainbow-1.png)
+![Rnu askript-a](../../../media/embroidery-tutorials/Rainbow-1.png)
 
 ### 3. Nɣel Taɣawsa
 
@@ -38,7 +38,7 @@ Sit ɣef tlata n tenqiḍin deg tɣemmert n ufella ayeffus n tmuɣli n tɣawsiwi
 
 Sakkin ddu ɣer “Copy” u fren taɣawsa.
 
-![Regenbogen (6)](../../../media/embroidery-tutorials/Regenbogen-6.png)
+![Sakkin ddu ɣer “Copy” u fren taɣawsa](../../../media/embroidery-tutorials/Regenbogen-6.png)
 
 Ma tsqedceḍ taɣawsa i yiman-is i yal taqenṭert, tzemreḍ ad ten-teṭṭerzeḍ s yiniten yemgaraden sakkin.
 
@@ -48,7 +48,7 @@ Akken ad nḍmen belli tiqenṭrin sɛant tura lqis yemgaraden, yessefk ad nbedd
 
 Akken ad txedmeḍ aya, ddu ɣer uskript n tɣawsa yettwaneɣlen u ssezgi azalen-a:
 
-![Rainbow (2)](../../../media/embroidery-tutorials/Rainbow-2.png)
+![Akken ad txedmeḍ aya, ddu ɣer uskript n tɣawsa yettwaneɣlen u ssezgi azalen-a](../../../media/embroidery-tutorials/Rainbow-2.png)
 
 ### 5. Ales asurif 3 d 4 i wugar n tqenṭrin!
 

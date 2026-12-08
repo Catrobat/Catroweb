@@ -16,27 +16,27 @@ Tí o kò bá tí ì mú Àwọn Bíríkì Iṣẹ́ Ọnà Abẹ́rẹ́ ṣi�
 
 *Níbí ni o ti lè ṣe ìgbasílẹ̀ ìtọ́sọ́nà náà ní ìrísí PDF*:
 
-[Embroidery-Bricks](../../../../media/embroidery-tutorials/Embroidery-Bricks.pdf)
+[Àwọn Bíríkì Iṣẹ́ Ọnà Abẹ́rẹ́](../../../../media/embroidery-tutorials/Embroidery-Bricks.pdf)
 
 **Tẹ orí àwọn bíríkì ọ̀tọ̀ọ̀tọ̀ láti mọ̀ sí i nípa wọn:**
 
-[![Stitch](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
+[![Rán abẹ́rẹ́](../../../../media/embroidery-tutorials/Stitch.png)](stitch.md)
 
 *Jẹ́ kí ẹ̀rọ náà rán abẹ́rẹ́ sínú aṣọ lẹ́ẹ̀kan!*
 
-[![Start_running_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
+[![Bẹ̀rẹ̀ ìránṣọ títọ́ pẹ̀lú gígùn 10](../../../../media/embroidery-tutorials/Start_running_stitch_with_length_10.png)](running-stitch.md)
 
 *Jẹ́ kí ẹ̀rọ náà ránṣọ láìdáwọ́dúró pẹ̀lú gígùn tí ó lè yí padà.*
 
-[![Start_zigzag_stitch_with_length_2and_width_10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
+[![Bẹ̀rẹ̀ ìránṣọ wọ́-wọ́ pẹ̀lú gígùn 2 àti ìbú 10](../../../../media/embroidery-tutorials/Start_zigzag_stitch_with_length_2and_width_10.png)](zigzag-stitch.md)
 
 *Ránṣọ láìdáwọ́dúró pẹ̀lú gígùn àti ìbú tí ó lè yí padà.*
 
-[![Start_triple_stitch_with_length_10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
+[![Bẹ̀rẹ̀ ìránṣọ mẹ́ta-mẹ́ta pẹ̀lú gígùn 10](../../../../media/embroidery-tutorials/Start_triple_stitch_with_length_10.png)](triple-stitch.md)
 
 *Ìránṣọ mẹ́ta-mẹ́ta ń rán gbogbo ìránṣọ ní ìgbà mẹ́ta.*
 
-[![Stop_current_stitch](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
+[![Dá ìránṣọ lọ́wọ́lọ́wọ́ dúró](../../../../media/embroidery-tutorials/Stop_current_stitch.png)](stop-current-stitch.md)
 
 *Dá ìránṣọ lọ́wọ́lọ́wọ́ dúró.*
 

@@ -8,7 +8,7 @@ source_hash: 'bda761d04fd0a5a4f3015747e1d0da8da37b6cd6aee80f912d615c81dcf6486c'
 
 هن سبق ۾، توهان سکندا ته لالي پاپ ڪيئن ڪڙهائي ڪجي (54.7 x 54.8mm).
 
-![image (9)](../../../media/embroidery-tutorials/image-9.png)
+![لالي پاپ](../../../media/embroidery-tutorials/image-9.png)
 
 توهان کي اڳ ئي خبر هئڻ گهرجي ته نئون آبجيڪٽ ڪيئن ٺاهجي ۽ ان ۾ برڪس ڪيئن لڳائجن. جيڪڏهن توهان کي اڃا مدد جي ضرورت آهي ته [شروعاتي سبق](../../game-tutorials/starter-tutorials/index.md) ۾ سبق ضرور ڏسو. ان کان سواءِ، ڪڙهائي برڪس اڳ ئي فعال ٿيل هئڻ گهرجن. توهان اهو **[ڪڙهائي برڪس فعال ڪريو](activate-embroidery-bricks.md)** سبق ۾ ڄاڻي سگهو ٿا ته اهو ڪيئن ڪجي.
 
@@ -16,13 +16,13 @@ source_hash: 'bda761d04fd0a5a4f3015747e1d0da8da37b6cd6aee80f912d615c81dcf6486c'
 
 *هتي توهان هي سبق PDF فارميٽ ۾ ڊائون لوڊ ڪري سگهو ٿا*:
 
-[Lollipop](../../../media/embroidery-tutorials/Lollipop.pdf)
+[لالي پاپ](../../../media/embroidery-tutorials/Lollipop.pdf)
 
 ### 1. هڪ نئون ڪڙهائي-آبجيڪٽ ٺاهيو (ڏسو [ڪڙهائي-آبجيڪٽس ٺاهيو](create-embroidery-objects.md)).
 
 ### 2. هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو.
 
-![Lollipop](../../../media/embroidery-tutorials/Lollipop.png)
+![هاڻي شروع ڪريو ۽ برڪس کي قدم بہ قدم پنهنجي اسڪرپٽ ۾ شامل ڪريو](../../../media/embroidery-tutorials/Lollipop.png)
 
 ### 3. پنهنجو ڊيزائن شروع ڪرڻ لاءِ “هلايو” تي ٽيپ ڪريو!
 

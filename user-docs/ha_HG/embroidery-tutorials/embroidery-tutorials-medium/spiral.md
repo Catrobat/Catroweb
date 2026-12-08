@@ -8,7 +8,7 @@ source_hash: '7851b84ec24a676be2eb71f22afce741dde53df6c32e46030e48e15510bddd38'
 
 A cikin wannan jagorar, za ka koyi yadda ake ɗinka karkace (103.9 x 116.6mm).
 
-![image (14)](../../../media/embroidery-tutorials/image-14.png)
+![Karkace](../../../media/embroidery-tutorials/image-14.png)
 
 Ya kamata ka riga ka san abin da maimaici (loop) yake da kuma yadda yake aiki.
 
@@ -20,18 +20,18 @@ Don ƙarin bayani ko shawarwarin ƙira, duba sauran jagororin.
 
 *A nan za ka iya sauke jagorar a tsarin PDF*:
 
-[Spiral](../../../media/embroidery-tutorials/Spiral.pdf)
+[Karkace (Turanci)](../../../media/embroidery-tutorials/Spiral.pdf)
 
 ### 1. Ƙirƙiri sabon Abin Ɗinkin Ado (duba [Ƙirƙiri Abubuwan Ɗinkin Ado](../embroidery-tutorials-beginner/create-embroidery-objects.md)) sannan ka saka rubutun shiri mai zuwa:
 
-![Spiral](../../../media/embroidery-tutorials/Spiral.png)
+![Ƙirƙiri sabon Abin Ɗinkin Ado (duba Ƙirƙiri Abubuwan Ɗinkin Ado) sannan ka saka rubutun shiri mai zuwa](../../../media/embroidery-tutorials/Spiral.png)
 
 ### 2. Danna “Kunna” don fara ƙirarka!
 
 Danna “new” don ƙirƙirar sabon mai canzawa (variable).
 
-![image (15)](../../../media/embroidery-tutorials/image-15.png)
+![Danna “new” don ƙirƙirar sabon mai canzawa (variable)](../../../media/embroidery-tutorials/image-15.png)
 
 Za ka samu mai canzawa “degree” a cikin bayanai (data).
 
-![Spiral (1)](../../../media/embroidery-tutorials/Spiral-1.png)
+![Za ka samu mai canzawa “degree” a cikin bayanai (data)](../../../media/embroidery-tutorials/Spiral-1.png)

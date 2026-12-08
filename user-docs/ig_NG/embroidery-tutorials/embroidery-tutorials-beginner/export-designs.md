@@ -16,7 +16,7 @@ Maka nke a, ị ga-achọ imewe ịkpa akwa zuru ezu nke ị chọrọ ibupụ. 
 
 [Export Designs](../../../media/embroidery-tutorials/Export-Designs.pdf)
 
-### 1. Malite ọrụ gị ma chere ruo mgbe ọ ga-emepe kpamkpam. Ma ọ bụghị ya, ụkpụrụ ahụ agaghị ezu oke.
+### 1. Malite ọrụ gị ma chere ruo mgbe ọ kwụsịrị ịgba na imewe gị zuru ezu. Ma ọ bụghị ya, ụkpụrụ ahụ agaghị ezu oke.
 
 ### 2. Pịa laghachi azụ ma pịa bọtịnụ kesaa.
 

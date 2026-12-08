@@ -8,7 +8,7 @@ source_hash: 'cf515e177d17b1e15b01942e3be8848d0d57ec6451d667095944b5ae6dea3937'
 
 ![Fi ase agoprama](../../../media/bricks/StartScene.png)
 
-Bere a agoprama no fi ase no, wɔde nsakraeɛ X to 0 so.
+Bere a agoprama no fi ase no, wɔde nsesadeɛ X to 0 so.
 
 ![Sɛ wɔmia so a Bere a Modulo](../../../media/bricks/WhenTappedWhenModulo.png)
 

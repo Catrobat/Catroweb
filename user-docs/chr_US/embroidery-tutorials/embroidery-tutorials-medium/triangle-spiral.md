@@ -1,35 +1,35 @@
 ---
-title: "Triangle-Spiral"
-description: "ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, triangle spiral ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (50.2 x 58mm)."
+title: "ᏦᎢ ᏧᏅᏏᏯ ᎠᏓᎸᏪᏍᏗ"
+description: "ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᏦᎢ ᏧᏅᏏᏯ ᎠᏓᎸᏪᏍᏗ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (50.2 x 58mm)."
 order: 6
 flavors: [embroidery]
 source_hash: '04b8bda9e77d4107c2717c77df26998012ae1cfe1a2f5ec794f24340f956b490'
 ---
 
-ᎯᎠ ᏧᏕᏲᏗ ᎭᏫᏂ, triangle spiral ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (50.2 x 58mm).
+ᎯᎠ ᏗᏕᏲᏗ ᎭᏫᏂ, ᏦᎢ ᏧᏅᏏᏯ ᎠᏓᎸᏪᏍᏗ ᎦᏰᏫᏍᏗᏱ ᎭᏕᎶᏆ (50.2 x 58mm).
 
-![Triangle-Spiral](../../../media/embroidery-tutorials/Triangle-Spiral.png)
+![ᏦᎢ ᏧᏅᏏᏯ ᎠᏓᎸᏪᏍᏗ](../../../media/embroidery-tutorials/Triangle-Spiral.png)
 
-Loop ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
+Repeat brick ᎦᏙ ᎤᏍᏗ ᎠᎴ ᏄᏍᏛ ᏚᎸᏫᏍᏓᏁᎲ ᎦᏳᎳ ᏦᎵᎨᏍᏗ.
 
-[Beginner](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ embroidery ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
+[ᎢᎬᏱ ᏗᏓᎴᏂᏍᎬ](../embroidery-tutorials-beginner/index.md) ᏭᏪᎶᎰ ᎦᏰᏫᏍᏗ ᏗᏕᏲᏗ ᏘᎪᎵᏯ ᎢᏳᏃ ᎠᏏ ᎪᎱᏍᏗ ᏂᏣᏰᏫᏒᎾ ᏱᎩ.
 
-ᎤᏟ ᎢᎦᎢ ᎧᏃᎮᏍᎩ ᎠᎴ design ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
+ᎤᏟ ᎧᏃᎮᏛ ᎠᎴ ᏗᏟᎶᏍᏔᏅ ᎠᏓᏅᏖᏗ ᎤᎬᏩᎵ ᏐᎢ ᏗᏕᏲᏗ ᏘᎪᎵᏯ.
 
-*ᎠᏂ ᏰᎵᏉ tutorial PDF-format ᎨᏒ ᏱᏣ download-Ꮟ*:
+*ᎠᏂ ᏰᎵ ᎯᎠ ᏗᏕᏲᏗ PDF ᎨᏒ ᎯᏯᏅ*:
 
-[Triangle-Spiral](../../../media/embroidery-tutorials/Triangle-Spiral-1.pdf)
+[ᏦᎢ ᏧᏅᏏᏯ ᎠᏓᎸᏪᏍᏗ](../../../media/embroidery-tutorials/Triangle-Spiral-1.pdf)
 
-### 1. ᎢᏤ Embroidery-Object ᎰᏢᎾ (ᎯᎪᏩᏔ [Create Embroidery-Objects](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ script ᎯᏝᎥᎦ:
+### 1. ᎢᏤ ᎦᏰᏫᏍᏗ object ᎰᏢᎾ (ᎯᎪᏩᏔ [ᎦᏰᏫᏍᏗ Objects ᏙᏢᏗᏱ](../embroidery-tutorials-beginner/create-embroidery-objects.md)) ᎠᎴ ᎯᎠ script ᎯᏝᎥᎦ:
 
-![Triangle-Spiral (2)](../../../media/embroidery-tutorials/Triangle-Spiral-2.png)
+![ᏦᎢ ᏧᏅᏏᏯ ᎠᏓᎸᏪᏍᏗ (2)](../../../media/embroidery-tutorials/Triangle-Spiral-2.png)
 
-### 2. Play ᏐᏈ ᏣᏤᎵ design ᎤᎴᏅᏗᏱ!
+### 2. Play ᏐᏈ ᏣᏤᎵ ᏗᏟᎶᏍᏔᏅ ᎤᎴᏅᏗᏱ!
 
 “new” ᏐᏈ ᎢᏤ variable ᎪᏢᏗᏱ.
 
-![image (15)](../../../media/embroidery-tutorials/image-15.png)
+![ᏦᎢ ᏧᏅᏏᏯ ᎠᏓᎸᏪᏍᏗ (15)](../../../media/embroidery-tutorials/image-15.png)
 
-Variable “degree” data ᎭᏫᏂ ᏛᏣᏘᏲ.
+variable “degree” “Data” ᎭᏫᏂ ᏛᏣᏘᏲ.
 
-![Spiral (1)](../../../media/embroidery-tutorials/Spiral-1.png)
+![ᏦᎢ ᏧᏅᏏᏯ ᎠᏓᎸᏪᏍᏗ (1)](../../../media/embroidery-tutorials/Spiral-1.png)
