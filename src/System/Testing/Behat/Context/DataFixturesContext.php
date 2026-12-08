@@ -65,7 +65,7 @@ class DataFixturesContext implements Context
 {
   use ContextTrait;
 
-  /** @Given user :username has refresh sessions :tokens */
+  #[\Behat\Step\Given('user :username has refresh sessions :tokens')]
   public function userHasRefreshSessions(string $username, string $tokens): void
   {
     $user = $this->getUserManager()->findUserByUsername($username);
@@ -76,13 +76,13 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /** @Then user :username should have :count refresh sessions */
+  #[\Behat\Step\Then('user :username should have :count refresh sessions')]
   public function userShouldHaveRefreshSessions(string $username, string $count): void
   {
     Assert::assertSame((int) $count, $this->getManager()->getRepository(\App\DB\Entity\RefreshToken::class)->count(['username' => $username]));
   }
 
-  /** @Then refresh session :token should be revoked */
+  #[\Behat\Step\Then('refresh session :token should be revoked')]
   public function refreshSessionShouldBeRevoked(string $token): void
   {
     Assert::assertNull($this->getManager()->getRepository(\App\DB\Entity\RefreshToken::class)->findOneBy(['refreshToken' => $token]));
@@ -96,18 +96,14 @@ class DataFixturesContext implements Context
 
   private array $users = [];
 
-  /**
-   * @BeforeFeature
-   */
+  #[\Behat\Hook\BeforeFeature]
   public static function resetElastic(): void
   {
     $process = new Process(['bin/console', 'fos:elastica:reset', '-q']);
     $process->run();
   }
 
-  /**
-   * @Given the docs are synced from the test docs folder
-   */
+  #[\Behat\Step\Given('the docs are synced from the test docs folder')]
   public function theDocsAreSyncedFromTheTestDocsRepo(): void
   {
     $sync = $this->getSymfonyService(DocsSync::class);
@@ -117,9 +113,8 @@ class DataFixturesContext implements Context
 
   /**
    * Indexes the synced docs for the docs search (the fake embedder gives them vectors).
-   *
-   * @Given the docs search index is up-to-date
    */
+  #[\Behat\Step\Given('the docs search index is up-to-date')]
   public function theDocsSearchIndexIsUpToDate(): void
   {
     $indexer = $this->getSymfonyService(DocsSearchIndexer::class);
@@ -127,19 +122,16 @@ class DataFixturesContext implements Context
     $indexer->rebuild();
   }
 
-  /**
-   * @Given the next Uuid Value will be :id
-   */
+  #[\Behat\Step\Given('the next Uuid Value will be :id')]
   public function theNextUuidValueWillBe(string $id): void
   {
     MyUuidGenerator::setNextValue($id);
   }
 
   /**
-   * @Given /^the current time is "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^the current time is "([^"]*)"$/')]
   public function theCurrentTimeIs(string $time): void
   {
     $date = new \DateTime($time, new \DateTimeZone('UTC'));
@@ -149,10 +141,7 @@ class DataFixturesContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //  Users
   // -------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @Given /^there are users:$/
-   */
+  #[\Behat\Step\Given('/^there are users:$/')]
   public function thereAreUsers(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -163,9 +152,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are followers:$/
-   */
+  #[\Behat\Step\Given('/^there are followers:$/')]
   public function thereAreFollowers(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -190,9 +177,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Given /^there are admins:$/
-   */
+  #[\Behat\Step\Given('/^there are admins:$/')]
   public function thereAreAdmins(TableNode $table): void
   {
     foreach ($table->getHash() as $user_config) {
@@ -203,10 +188,8 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are (\d+) additional users$/
-   * @Given /^there are (\d+) users$/
-   */
+  #[\Behat\Step\Given('/^there are (\d+) additional users$/')]
+  #[\Behat\Step\Given('/^there are (\d+) users$/')]
   public function thereAreManyUsers(string $user_count): void
   {
     $list = ['name'];
@@ -219,9 +202,7 @@ class DataFixturesContext implements Context
     $this->thereAreUsers($table);
   }
 
-  /**
-   * @Then /^the following users exist in the database:$/
-   */
+  #[\Behat\Step\Then('/^the following users exist in the database:$/')]
   public function theFollowingUsersExistInTheDatabase(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -229,18 +210,14 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Then /^the user "([^"]*)" should not exist$/
-   */
+  #[\Behat\Step\Then('/^the user "([^"]*)" should not exist$/')]
   public function theUserShouldNotExist(string $username): void
   {
     $user = $this->getUserManager()->findUserByUsername($username);
     Assert::assertNull($user);
   }
 
-  /**
-   * @Then /^the user "([^"]*)" with email "([^"]*)" should exist and be enabled$/
-   */
+  #[\Behat\Step\Then('/^the user "([^"]*)" with email "([^"]*)" should exist and be enabled$/')]
   public function theUserWithUsernameAndEmailShouldExistAndBeEnabled(string $username, string $email): void
   {
     $em = $this->getManager();
@@ -253,9 +230,7 @@ class DataFixturesContext implements Context
     Assert::assertTrue($user->IsEnabled());
   }
 
-  /**
-   * @Given :number_of_users users follow:
-   */
+  #[\Behat\Step\Given(':number_of_users users follow:')]
   public function thereAreNUsersThatFollow(string $number_of_users, TableNode $table): void
   {
     $user = $table->getHash()[0];
@@ -271,9 +246,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @When /^User "([^"]*)" is followed by "([^"]*)"$/
-   */
+  #[\Behat\Step\When('/^User "([^"]*)" is followed by "([^"]*)"$/')]
   public function userIsFollowed(string $user_id, string $follow_ids_as_string): void
   {
     /** @var User|null $user */
@@ -288,9 +261,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @When /^User "([^"]*)" is followed by user "([^"]*)"$/
-   */
+  #[\Behat\Step\When('/^User "([^"]*)" is followed by user "([^"]*)"$/')]
   public function userIsFollowedByUser(string $user_id, string $follow_id): void
   {
     /** @var User|null $user */
@@ -302,9 +273,7 @@ class DataFixturesContext implements Context
     $this->getUserManager()->updateUser($user);
   }
 
-  /**
-   * @Then /^user "([^"]*)" with email "([^"]*)" should exist$/
-   */
+  #[\Behat\Step\Then('/^user "([^"]*)" with email "([^"]*)" should exist$/')]
   public function userWithUsernameWithEmailShouldExist(string $username, string $email): void
   {
     $em = $this->getManager();
@@ -318,27 +287,21 @@ class DataFixturesContext implements Context
     Assert::assertEquals($email, $user->getEmail());
   }
 
-  /**
-   * @Then the user :user_name should have a last login date with the value :date
-   */
+  #[\Behat\Step\Then('the user :user_name should have a last login date with the value :date')]
   public function theUserShouldHaveALastLoginDate(string $user_name, string $date): void
   {
     $user = $this->getUserManager()->findUserByUsername($user_name);
     Assert::assertEquals('null' === $date ? '' : $date, $user?->getLastLogin()?->getTimestamp() ?? '');
   }
 
-  /**
-   * @Then the user :user_name should have a verification status of :verification_state
-   */
+  #[\Behat\Step\Then('the user :user_name should have a verification status of :verification_state')]
   public function theUserShouldHaveAVerificationStatus(string $user_name, string $verification_state): void
   {
     $user = $this->getUserManager()->findUserByUsername($user_name);
     Assert::assertEquals('true' === $verification_state, $user->isVerified());
   }
 
-  /**
-   * @Then the user :user_name should have a verification email requested at :date
-   */
+  #[\Behat\Step\Then('the user :user_name should have a verification email requested at :date')]
   public function theUserShouldHaveAVerificationEmailRequestedAt(string $user_name, string $date): void
   {
     $user = $this->getUserManager()->findUserByUsername($user_name);
@@ -348,10 +311,7 @@ class DataFixturesContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //  Surveys
   // -------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @Given /^there are surveys:$/
-   */
+  #[\Behat\Step\Given('/^there are surveys:$/')]
   public function thereAreSurveys(TableNode $table): void
   {
     $em = $this->getManager();
@@ -371,10 +331,7 @@ class DataFixturesContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //
   // -------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @Given /^there are studio join requests:$/
-   */
+  #[\Behat\Step\Given('/^there are studio join requests:$/')]
   public function thereAreStudioJoinRequests(TableNode $table): void
   {
     $em = $this->getManager();
@@ -405,10 +362,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are studio invites:$/
-   *
    * @throws \DateMalformedStringException
    */
+  #[\Behat\Step\Given('/^there are studio invites:$/')]
   public function thereAreStudioInvites(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -436,10 +392,7 @@ class DataFixturesContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //  MaintenanceInformation
   // -------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @Given /^there are maintenance information:$/
-   */
+  #[\Behat\Step\Given('/^there are maintenance information:$/')]
   public function thereAreMaintenanceInformation(TableNode $table): void
   {
     $em = $this->getManager();
@@ -466,12 +419,10 @@ class DataFixturesContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //  Projects
   // -------------------------------------------------------------------------------------------------------------------
-
   /**
-   * @Given /^there are projects:$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are projects:$/')]
   public function thereAreProjects(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -482,9 +433,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the not-for-kids status of project "([^"]*)" is set to "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^the not-for-kids status of project "([^"]*)" is set to "([^"]*)"$/')]
   public function theNotForKidsStatusOfProjectIsSetTo(string $project_id, string $value): void
   {
     $em = $this->getManager();
@@ -494,9 +443,7 @@ class DataFixturesContext implements Context
     $em->flush();
   }
 
-  /**
-   * @Given /^there are project code statistics:$/
-   */
+  #[\Behat\Step\Given('/^there are project code statistics:$/')]
   public function thereAreProjectCodeStatistics(TableNode $table): void
   {
     $em = $this->getManager();
@@ -546,9 +493,7 @@ class DataFixturesContext implements Context
     $em->flush();
   }
 
-  /**
-   * @Given /^the project "([^"]*)" has the description:$/
-   */
+  #[\Behat\Step\Given('/^the project "([^"]*)" has the description:$/')]
   public function theProjectHasTheDescription(string $project_name, PyStringNode $description): void
   {
     $project = $this->getProjectManager()->findOneByName($project_name);
@@ -557,9 +502,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^project "([^"]*)" has extracted code xml:$/
-   */
+  #[\Behat\Step\Given('/^project "([^"]*)" has extracted code xml:$/')]
   public function projectHasExtractedCodeXml(string $project_id, PyStringNode $xml): void
   {
     $extract_dir = $this->EXTRACT_RESOURCES_DIR.$project_id.'/';
@@ -570,9 +513,7 @@ class DataFixturesContext implements Context
     file_put_contents($extract_dir.'code.xml', (string) $xml);
   }
 
-  /**
-   * @Given /^project "([^"]*)" has no extracted files$/
-   */
+  #[\Behat\Step\Given('/^project "([^"]*)" has no extracted files$/')]
   public function projectHasNoExtractedFiles(string $project_id): void
   {
     $extract_dir = $this->EXTRACT_RESOURCES_DIR.$project_id.'/';
@@ -582,9 +523,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Then /^the following projects exist in the database:$/
-   */
+  #[\Behat\Step\Then('/^the following projects exist in the database:$/')]
   public function theFollowingProjectsExistInTheDatabase(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -593,10 +532,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are "([^"]*)" similar projects$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are "([^"]*)" similar projects$/')]
   public function thereAreNumberOfSimilarProjects(string $num_of_projects): void
   {
     for ($project = 1; $project <= $num_of_projects; ++$project) {
@@ -637,10 +575,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are downloadable projects:$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are downloadable projects:$/')]
   public function thereAreDownloadableProjects(TableNode $table): void
   {
     $file_repo = $this->getFileRepository();
@@ -652,10 +589,8 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are featured projects:$/
-   * @Given /^following projects are featured:$/
-   */
+  #[\Behat\Step\Given('/^there are featured projects:$/')]
+  #[\Behat\Step\Given('/^following projects are featured:$/')]
   public function thereAreFeaturedProjects(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -666,9 +601,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are featured banners:$/
-   */
+  #[\Behat\Step\Given('/^there are featured banners:$/')]
   public function thereAreFeaturedBanners(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -678,9 +611,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are feature flags:$/
-   */
+  #[\Behat\Step\Given('/^there are feature flags:$/')]
   public function thereAreFeatureFlags(TableNode $table): void
   {
     $manager = $this->getFeatureFlagManager();
@@ -689,10 +620,8 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Given /^there are example projects:$/
-   * @Given /^following projects are examples:$/
-   */
+  #[\Behat\Step\Given('/^there are example projects:$/')]
+  #[\Behat\Step\Given('/^following projects are examples:$/')]
   public function thereAreExampleProjects(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -703,10 +632,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are projects with a large description:$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are projects with a large description:$/')]
   public function thereAreProjectsWithALargeDescription(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -718,10 +646,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^I have a project "([^"]*)" with id "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^I have a project "([^"]*)" with id "([^"]*)"$/')]
   public function iHaveAProjectWithId(string $name, string $id): void
   {
     $config = [
@@ -735,9 +662,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given /^project "([^"]*)" is not visible$/
-   */
+  #[\Behat\Step\Given('/^project "([^"]*)" is not visible$/')]
   public function projectIsNotVisible(string $project_name): void
   {
     $project = $this->getProjectManager()->findOneByName($project_name);
@@ -747,27 +672,21 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Then /^there should be "([^"]*)" projects in the database$/
-   */
+  #[\Behat\Step\Then('/^there should be "([^"]*)" projects in the database$/')]
   public function thereShouldBeProjectsInTheDatabase(string $number_of_projects): void
   {
     $projects = $this->getProjectManager()->findAll();
     Assert::assertCount((int) $number_of_projects, $projects);
   }
 
-  /**
-   * @Then /^the project should not be tagged$/
-   */
+  #[\Behat\Step\Then('/^the project should not be tagged$/')]
   public function theProjectShouldNotBeTagged(): void
   {
     $project_tags = $this->getProjectManager()->findAll()[0]->getTags();
     Assert::assertEmpty($project_tags, 'The project is tagged but should not be tagged');
   }
 
-  /**
-   * @Then /^the project should be tagged with "([^"]*)" in the database$/
-   */
+  #[\Behat\Step\Then('/^the project should be tagged with "([^"]*)" in the database$/')]
   public function theProjectShouldBeTaggedWithInTheDatabase(string $tags_as_string): void
   {
     $project_tags = $this->getProjectManager()->findAll()[0]->getTags() ?? [];
@@ -783,9 +702,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Then the project should have no extension
-   */
+  #[\Behat\Step\Then('the project should have no extension')]
   public function theProjectShouldHaveNoExtension(): void
   {
     /** @var Project $project */
@@ -794,10 +711,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Then the project :id should have :downloads downloads
-   *
    * @throws ORMException
    */
+  #[\Behat\Step\Then('the project :id should have :downloads downloads')]
   public function theProjectShouldHaveDownloads(string $id, string $downloads): void
   {
     /** @var Project $project */
@@ -806,27 +722,21 @@ class DataFixturesContext implements Context
     Assert::assertEquals($downloads, $project->getDownloads());
   }
 
-  /**
-   * @Then the project with name :name should have :number_of_tags tags
-   */
+  #[\Behat\Step\Then('the project with name :name should have :number_of_tags tags')]
   public function theProjectWithNameShouldHaveTags(string $name, int $number_of_tags): void
   {
     $project = $this->getProjectManager()->findOneByName($name);
     Assert::assertCount($number_of_tags, $project->getTags());
   }
 
-  /**
-   * @Then the project with name :name should have :number_of_extensions extensions
-   */
+  #[\Behat\Step\Then('the project with name :name should have :number_of_extensions extensions')]
   public function theProjectWithNameShouldHaveExtensions(string $name, int $number_of_extensions): void
   {
     $project = $this->getProjectManager()->findOneByName($name);
     Assert::assertCount($number_of_extensions, $project->getExtensions());
   }
 
-  /**
-   * @Then the embroidery project should have the :extension file extension
-   */
+  #[\Behat\Step\Then('the embroidery project should have the :extension file extension')]
   public function theEmbroideryProjectShouldHaveTheExtension(string $extension): void
   {
     $project_extensions = $this->getProjectManager()->findOneByName('ZigZag Stich')->getExtensions();
@@ -837,10 +747,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Then the project with id :id should be marked with :arg2 extensions in the database
-   *
    * @throws ORMException
    */
+  #[\Behat\Step\Then('the project with id :id should be marked with :arg2 extensions in the database')]
   public function theProjectShouldBeMarkedWithExtensionsInTheDatabase(string $id, string $count): void
   {
     $project = $this->getProjectManager()->find($id);
@@ -853,12 +762,10 @@ class DataFixturesContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //  Comments
   // -------------------------------------------------------------------------------------------------------------------
-
   /**
-   * @Given /^there are comments:$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are comments:$/')]
   public function thereAreComments(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -871,9 +778,7 @@ class DataFixturesContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //  Notifications
   // -------------------------------------------------------------------------------------------------------------------
-  /**
-   * @Given /^there is a notification that "([^"]*)" follows "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^there is a notification that "([^"]*)" follows "([^"]*)"$/')]
   public function thereAreFollowNotifications(string $username, string $username_to_follow): void
   {
     /** @var User $user_to_follow */
@@ -893,10 +798,7 @@ class DataFixturesContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //  Statistics
   // -------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @Given /^there are media categories:$/
-   */
+  #[\Behat\Step\Given('/^there are media categories:$/')]
   public function thereAreMediaCategories(TableNode $table): void
   {
     $em = $this->getManager();
@@ -914,9 +816,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Given /^there are media assets:$/
-   */
+  #[\Behat\Step\Given('/^there are media assets:$/')]
   public function thereAreMediaAssets(TableNode $table): void
   {
     $em = $this->getManager();
@@ -953,9 +853,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Given /^there are flavors:$/
-   */
+  #[\Behat\Step\Given('/^there are flavors:$/')]
   public function thereAreFlavors(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -966,10 +864,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are likes:$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are likes:$/')]
   public function thereAreLikes(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -979,9 +876,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are tags:$/
-   */
+  #[\Behat\Step\Given('/^there are tags:$/')]
   public function thereAreTags(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -991,9 +886,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are extensions:$/
-   */
+  #[\Behat\Step\Given('/^there are extensions:$/')]
   public function thereAreExtensions(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1003,9 +896,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are forward remix relations:$/
-   */
+  #[\Behat\Step\Given('/^there are forward remix relations:$/')]
   public function thereAreForwardRemixRelations(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1015,9 +906,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are backward remix relations:$/
-   */
+  #[\Behat\Step\Given('/^there are backward remix relations:$/')]
   public function thereAreBackwardRemixRelations(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1029,9 +918,8 @@ class DataFixturesContext implements Context
 
   /**
    * Columns: id, name, username, and optionally "imported as" (the id of the Catrobat project imported from it).
-   *
-   * @Given /^there are Scratch projects:$/
    */
+  #[\Behat\Step\Given('/^there are Scratch projects:$/')]
   public function thereAreScratchProjects(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1051,17 +939,14 @@ class DataFixturesContext implements Context
 
   /**
    * The fake Scratch (FakeScratchFetcher) reports this modification time from now on, e.g. "2025-01-01T00:00:00.000Z".
-   *
-   * @Given the Scratch project :scratch_id was modified on Scratch at :modified
    */
+  #[\Behat\Step\Given('the Scratch project :scratch_id was modified on Scratch at :modified')]
   public function theScratchProjectWasModifiedOnScratchAt(int $scratch_id, string $modified): void
   {
     FakeScratchFetcher::setModified($scratch_id, $modified);
   }
 
-  /**
-   * @Given /^there are Scratch remix relations:$/
-   */
+  #[\Behat\Step\Given('/^there are Scratch remix relations:$/')]
   public function thereAreScratchRemixRelations(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1072,10 +957,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are project reactions:$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are project reactions:$/')]
   public function thereAreProjectReactions(TableNode $table): void
   {
     $em = $this->getManager();
@@ -1119,9 +1003,7 @@ class DataFixturesContext implements Context
     $em->flush();
   }
 
-  /**
-   * @Given /^there are catro notifications:$/
-   */
+  #[\Behat\Step\Given('/^there are catro notifications:$/')]
   public function thereAreCatroNotifications(TableNode $table): void
   {
     $em = $this->getManager();
@@ -1196,9 +1078,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Given /^the following catro notifications exist in the database:$/
-   */
+  #[\Behat\Step\Given('/^the following catro notifications exist in the database:$/')]
   public function followingCatroNotificationsExist(TableNode $table): void
   {
     $em = $this->getManager();
@@ -1213,9 +1093,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Given /^there are "([^"]*)"\+ notifications for "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^there are "([^"]*)"\+ notifications for "([^"]*)"$/')]
   public function thereAreNotificationsFor(string $count, string $username): void
   {
     $em = $this->getManager();
@@ -1232,9 +1110,7 @@ class DataFixturesContext implements Context
     $em->flush();
   }
 
-  /**
-   * @Given /^there are "([^"]*)" "([^"]*)" notifications for project "([^"]*)" from "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^there are "([^"]*)" "([^"]*)" notifications for project "([^"]*)" from "([^"]*)"$/')]
   public function thereAreSpecificNotificationsFor(string $amount, string $type, string $project_name, string $username): void
   {
     $em = $this->getManager();
@@ -1281,10 +1157,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^the users are created at:$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^the users are created at:$/')]
   public function theUsersAreCreatedAt(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1294,9 +1169,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the projects are approved:$/
-   */
+  #[\Behat\Step\Given('/^the projects are approved:$/')]
   public function theProjectsAreApproved(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1308,9 +1181,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the projects are auto-hidden:$/
-   */
+  #[\Behat\Step\Given('/^the projects are auto-hidden:$/')]
   public function theProjectsAreAutoHidden(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1322,9 +1193,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the comments are auto-hidden:$/
-   */
+  #[\Behat\Step\Given('/^the comments are auto-hidden:$/')]
   public function theCommentsAreAutoHidden(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1336,9 +1205,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the users are approved:$/
-   */
+  #[\Behat\Step\Given('/^the users are approved:$/')]
   public function theUsersAreApproved(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1350,9 +1217,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the users are unverified:$/
-   */
+  #[\Behat\Step\Given('/^the users are unverified:$/')]
   public function theUsersAreUnverified(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1364,9 +1229,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the users are profile-hidden:$/
-   */
+  #[\Behat\Step\Given('/^the users are profile-hidden:$/')]
   public function theUsersAreProfileHidden(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1378,9 +1241,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Then /^there should be "([^"]*)" users in the database$/
-   */
+  #[\Behat\Step\Then('/^there should be "([^"]*)" users in the database$/')]
   public function thereShouldBeUsersInTheDatabase(string $number_of_users): void
   {
     $users = $this->getUserManager()->findAll();
@@ -1388,10 +1249,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are studios:$/
-   *
    * @throws \DateMalformedStringException
    */
+  #[\Behat\Step\Given('/^there are studios:$/')]
   public function thereAreStudios(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1424,10 +1284,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are studio users:$/
-   *
    * @throws \DateMalformedStringException
    */
+  #[\Behat\Step\Given('/^there are studio users:$/')]
   public function thereAreStudioUsers(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1475,9 +1334,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are studio projects:$/
-   */
+  #[\Behat\Step\Given('/^there are studio projects:$/')]
   public function thereAreStudioProjects(TableNode $table): void
   {
     $studioManager = $this->getStudioManager();
@@ -1505,9 +1362,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are studio comments:$/
-   */
+  #[\Behat\Step\Given('/^there are studio comments:$/')]
   public function thereAreStudioComments(TableNode $table): void
   {
     $studioManager = $this->getStudioManager();
@@ -1551,9 +1406,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^there are achievements:$/
-   */
+  #[\Behat\Step\Given('/^there are achievements:$/')]
   public function thereAreAchievements(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1576,10 +1429,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are user achievements:$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are user achievements:$/')]
   public function thereAreUserAchievements(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1598,63 +1450,49 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Then there should be :number_of_achievements achievements in the database
-   */
+  #[\Behat\Step\Then('there should be :number_of_achievements achievements in the database')]
   public function thereShouldBeAchievementsInTheDatabase(int $number_of_achievements): void
   {
     $achievements = $this->getAchievementManager()->findAllAchievements();
     Assert::assertCount($number_of_achievements, $achievements);
   }
 
-  /**
-   * @Then there should be :number_of_tags tags in the database
-   */
+  #[\Behat\Step\Then('there should be :number_of_tags tags in the database')]
   public function thereShouldBeTagsInTheDatabase(int $number_of_tags): void
   {
     $tags = $this->getTagRepository()->findAll();
     Assert::assertCount($number_of_tags, $tags);
   }
 
-  /**
-   * @Then there should be :number_of_extensions extensions in the database
-   */
+  #[\Behat\Step\Then('there should be :number_of_extensions extensions in the database')]
   public function thereShouldBeExtensionsInTheDatabase(int $number_of_extensions): void
   {
     $tags = $this->getExtensionRepository()->findAll();
     Assert::assertCount($number_of_extensions, $tags);
   }
 
-  /**
-   * @Then there should be :number_of_flavors flavors in the database
-   */
+  #[\Behat\Step\Then('there should be :number_of_flavors flavors in the database')]
   public function thereShouldBeFlavorsInTheDatabase(int $number_of_flavors): void
   {
     $tags = $this->getFlavorRepository()->findAll();
     Assert::assertCount($number_of_flavors, $tags);
   }
 
-  /**
-   * @Then there should be :number_of_user_achievements user achievements in the database
-   */
+  #[\Behat\Step\Then('there should be :number_of_user_achievements user achievements in the database')]
   public function thereShouldBeUserAchievementsInTheDatabase(int $number_of_user_achievements): void
   {
     $user_achievements = $this->getAchievementManager()->findAllUserAchievements();
     Assert::assertCount($number_of_user_achievements, $user_achievements);
   }
 
-  /**
-   * @Then there should be :number_of_cron_jobs cron jobs in the database
-   */
+  #[\Behat\Step\Then('there should be :number_of_cron_jobs cron jobs in the database')]
   public function thereShouldBeCronJobsInTheDatabase(int $number_of_cron_jobs): void
   {
     $cron_jobs = $this->getCronJobRepository()->findAll();
     Assert::assertCount($number_of_cron_jobs, $cron_jobs);
   }
 
-  /**
-   * @Given I run the update achievements command
-   */
+  #[\Behat\Step\Given('I run the update achievements command')]
   public function iRunTheUpdateAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1664,9 +1502,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the update tags command
-   */
+  #[\Behat\Step\Given('I run the update tags command')]
   public function iRunTheUpdateTagsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1676,9 +1512,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the update extensions command
-   */
+  #[\Behat\Step\Given('I run the update extensions command')]
   public function iRunTheUpdateExtensionsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1688,9 +1522,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the update flavors command
-   */
+  #[\Behat\Step\Given('I run the update flavors command')]
   public function iRunTheUpdateFlavorsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1700,9 +1532,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the update user ranking command
-   */
+  #[\Behat\Step\Given('I run the update user ranking command')]
   public function iRunTheUpdateUserRankingCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1714,9 +1544,7 @@ class DataFixturesContext implements Context
     $this->getManager()->clear();
   }
 
-  /**
-   * @Given there are project downloads:
-   */
+  #[\Behat\Step\Given('there are project downloads:')]
   public function thereAreProjectDownloads(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1733,9 +1561,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given I run the cron job command
-   */
+  #[\Behat\Step\Given('I run the cron job command')]
   public function iRunTheCronJobsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1745,9 +1571,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the add bronze_user user achievements command
-   */
+  #[\Behat\Step\Given('I run the add bronze_user user achievements command')]
   public function iRunTheAddBronzeUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1757,9 +1581,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the add silver_user user achievements command
-   */
+  #[\Behat\Step\Given('I run the add silver_user user achievements command')]
   public function iRunTheAddSilverUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1769,9 +1591,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the add gold_user user achievements command
-   */
+  #[\Behat\Step\Given('I run the add gold_user user achievements command')]
   public function iRunTheAddGoldUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1781,9 +1601,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the add diamond_user user achievements command
-   */
+  #[\Behat\Step\Given('I run the add diamond_user user achievements command')]
   public function iRunTheAddDiamondUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1793,9 +1611,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the add verified_developer_silver user achievements command
-   */
+  #[\Behat\Step\Given('I run the add verified_developer_silver user achievements command')]
   public function iRunTheAddVerifiedDeveloperSilverAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1805,9 +1621,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the add verified_developer_gold user achievements command
-   */
+  #[\Behat\Step\Given('I run the add verified_developer_gold user achievements command')]
   public function iRunTheAddVerifiedDeveloperGoldAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1817,9 +1631,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the add perfect_profile user achievements command
-   */
+  #[\Behat\Step\Given('I run the add perfect_profile user achievements command')]
   public function iRunTheAddPerfectProfileAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1829,9 +1641,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the add translation user achievements command
-   */
+  #[\Behat\Step\Given('I run the add translation user achievements command')]
   public function iRunTheAddTranslationAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1840,9 +1650,7 @@ class DataFixturesContext implements Context
     );
   }
 
-  /**
-   * @Given I run the refresh project extensions command
-   */
+  #[\Behat\Step\Given('I run the refresh project extensions command')]
   public function iRunTheRefreshProjectExtensionsCommand(): void
   {
     CommandHelper::executeShellCommand(
@@ -1857,9 +1665,8 @@ class DataFixturesContext implements Context
    * queries see fixture data immediately. Use after fixtures are persisted
    * and before any search assertions to avoid races with the default 1s ES
    * refresh interval.
-   *
-   * @Given the search index is up-to-date
    */
+  #[\Behat\Step\Given('the search index is up-to-date')]
   public function theSearchIndexIsUpToDate(): void
   {
     CommandHelper::executeShellCommand(
@@ -1873,9 +1680,8 @@ class DataFixturesContext implements Context
    * Makes every document indexed so far searchable. The Doctrine listener writes to Elasticsearch on flush,
    * but a document only becomes visible after the next index refresh (1 s by default, longer right after
    * the @BeforeFeature reset), so a fixed sleep races on slow CI runners.
-   *
-   * @Given I wait for the search index to be updated
    */
+  #[\Behat\Step\Given('I wait for the search index to be updated')]
   public function iWaitForTheSearchIndexToBeUpdated(): void
   {
     /** @var IndexManager $index_manager */
@@ -1885,9 +1691,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Given there are project machine translations:
-   */
+  #[\Behat\Step\Given('there are project machine translations:')]
   public function thereAreProjectMachineTranslations(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1904,10 +1708,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Then there should be project machine translations:
-   *
    * @throws ORMException
    */
+  #[\Behat\Step\Then('there should be project machine translations:')]
   public function thereShouldBeProjectMachineTranslations(TableNode $table): void
   {
     $actual = [];
@@ -1930,9 +1733,7 @@ class DataFixturesContext implements Context
     Assert::assertEquals($expected, $actual);
   }
 
-  /**
-   * @Given there are project custom translations:
-   */
+  #[\Behat\Step\Given('there are project custom translations:')]
   public function thereAreProjectCustomTranslations(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
@@ -1953,10 +1754,9 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Then there should be project custom translations:
-   *
    * @throws ORMException
    */
+  #[\Behat\Step\Then('there should be project custom translations:')]
   public function thereShouldBeProjectCustomTranslations(TableNode $table): void
   {
     $table_rows = $table->getHash();
@@ -2020,27 +1820,21 @@ class DataFixturesContext implements Context
     return null;
   }
 
-  /**
-   * @Given the uploaded file :fileName exists
-   */
+  #[\Behat\Step\Given('the uploaded file :fileName exists')]
   public function theFileInTheFolderExists(string $filename): void
   {
     $filepath = $this->PUBLIC_DIR.$filename;
     Assert::assertFileExists($filepath, 'File should exist: '.$filepath);
   }
 
-  /**
-   * @Given the uploaded file :fileName does not exist
-   */
+  #[\Behat\Step\Given('the uploaded file :fileName does not exist')]
   public function theFileInTheFolderDoesNotExists(string $filename): void
   {
     $filepath = $this->PUBLIC_DIR.$filename;
     Assert::assertFileDoesNotExist($filepath, 'File should not exist: '.$filepath);
   }
 
-  /**
-   * @Given the studio with the name :name should exist with following values:
-   */
+  #[\Behat\Step\Given('the studio with the name :name should exist with following values:')]
   public function theStudioWithNameShouldHaveValues(string $name, TableNode $table): void
   {
     $studioManager = $this->getStudioManager();
@@ -2084,9 +1878,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Given there are statistics with :user_count user and :project_count projects
-   */
+  #[\Behat\Step\Given('there are statistics with :user_count user and :project_count projects')]
   public function thereAreStatistics(string $user_count, string $project_count): void
   {
     $statistic = $this->getStatisticsRepository()->findOneBy(['id' => 1]);
@@ -2100,9 +1892,7 @@ class DataFixturesContext implements Context
     $em->flush();
   }
 
-  /**
-   * @Then There should be statistics with :user_count user and :project_count projects
-   */
+  #[\Behat\Step\Then('There should be statistics with :user_count user and :project_count projects')]
   public function thereShouldBeStatistics(string $user_count, string $project_count): void
   {
     $statistic = $this->getStatisticsRepository()->findOneBy(['id' => 1]);
@@ -2115,10 +1905,7 @@ class DataFixturesContext implements Context
   // ---------------------------------------------------------------------------
   // Moderation fixture steps
   // ---------------------------------------------------------------------------
-
-  /**
-   * @Given /^the project "([^"]*)" is auto-hidden$/
-   */
+  #[\Behat\Step\Given('/^the project "([^"]*)" is auto-hidden$/')]
   public function theProjectIsAutoHidden(string $project_name): void
   {
     $project = $this->getProjectManager()->findOneByName($project_name);
@@ -2127,9 +1914,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the comment "([^"]*)" is auto-hidden$/
-   */
+  #[\Behat\Step\Given('/^the comment "([^"]*)" is auto-hidden$/')]
   public function theCommentIsAutoHidden(string $comment_id): void
   {
     $comment = $this->getManager()->find(UserComment::class, $comment_id);
@@ -2138,9 +1923,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the user "([^"]*)" profile is hidden$/
-   */
+  #[\Behat\Step\Given('/^the user "([^"]*)" profile is hidden$/')]
   public function theUserProfileIsHidden(string $username): void
   {
     $user = $this->getUserManager()->findUserByUsername($username);
@@ -2149,9 +1932,7 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @Given /^the studio "([^"]*)" is auto-hidden$/
-   */
+  #[\Behat\Step\Given('/^the studio "([^"]*)" is auto-hidden$/')]
   public function theStudioIsAutoHidden(string $studio_name): void
   {
     $repo = $this->getManager()->getRepository(Studio::class);
@@ -2162,14 +1943,13 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are moderation reports:$/
-   *
    * Supported columns:
    *   id, reporter, content_type, content_id, category, note,
    *   state, reporter_trust_score, created_at, resolved_at, resolved_by, flagged_assets (JSON)
    *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are moderation reports:$/')]
   public function thereAreModerationReports(TableNode $table): void
   {
     $em = $this->getManager();
@@ -2226,14 +2006,13 @@ class DataFixturesContext implements Context
   }
 
   /**
-   * @Given /^there are moderation appeals:$/
-   *
    * Supported columns:
    *   id, appellant, content_type, content_id, reason, state,
    *   created_at, resolved_at, resolved_by, resolution_note
    *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^there are moderation appeals:$/')]
   public function thereAreModerationAppeals(TableNode $table): void
   {
     $em = $this->getManager();
@@ -2280,9 +2059,7 @@ class DataFixturesContext implements Context
     $em->flush();
   }
 
-  /**
-   * @Then /^moderation report "([^"]*)" should have state "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^moderation report "([^"]*)" should have state "([^"]*)"$/')]
   public function moderationReportShouldHaveState(string $report_id, string $expected_state): void
   {
     $this->getManager()->clear(); // the browser request changed the row in another process
@@ -2291,9 +2068,7 @@ class DataFixturesContext implements Context
     Assert::assertSame($this->parseReportState($expected_state), $report->getState());
   }
 
-  /**
-   * @Then /^moderation appeal "([^"]*)" should have state "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^moderation appeal "([^"]*)" should have state "([^"]*)"$/')]
   public function moderationAppealShouldHaveState(string $appeal_id, string $expected_state): void
   {
     $appeal = $this->getManager()->find(ContentAppeal::class, $appeal_id);
@@ -2301,9 +2076,7 @@ class DataFixturesContext implements Context
     Assert::assertSame($this->parseAppealState($expected_state), $appeal->getState());
   }
 
-  /**
-   * @Then /^moderation reports for "([^"]*)" "([^"]*)" should all have state "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^moderation reports for "([^"]*)" "([^"]*)" should all have state "([^"]*)"$/')]
   public function moderationReportsForContentShouldHaveState(string $content_type, string $content_id, string $expected_state): void
   {
     $reports = $this->getManager()->getRepository(ContentReport::class)->findBy([
@@ -2318,9 +2091,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Then /^moderation appeals for "([^"]*)" "([^"]*)" should all have state "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^moderation appeals for "([^"]*)" "([^"]*)" should all have state "([^"]*)"$/')]
   public function moderationAppealsForContentShouldHaveState(string $content_type, string $content_id, string $expected_state): void
   {
     $appeals = $this->getManager()->getRepository(ContentAppeal::class)->findBy([
@@ -2335,9 +2106,7 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should be (hidden|visible)$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should be (hidden|visible)$/')]
   public function theProjectShouldBeHiddenOrVisible(string $project_identifier, string $visibility): void
   {
     $this->getManager()->clear(); // the browser request changed the row in another process
@@ -2349,9 +2118,7 @@ class DataFixturesContext implements Context
     Assert::assertSame('hidden' === $visibility, $project->getAutoHidden());
   }
 
-  /**
-   * @Then /^the comment "([^"]*)" should be (hidden|visible)$/
-   */
+  #[\Behat\Step\Then('/^the comment "([^"]*)" should be (hidden|visible)$/')]
   public function theCommentShouldBeHiddenOrVisible(string $comment_id, string $visibility): void
   {
     $this->getManager()->clear(); // the browser request changed the row in another process
@@ -2360,9 +2127,7 @@ class DataFixturesContext implements Context
     Assert::assertSame('hidden' === $visibility, $comment->getAutoHidden());
   }
 
-  /**
-   * @Then /^the user "([^"]*)" profile should be (hidden|visible)$/
-   */
+  #[\Behat\Step\Then('/^the user "([^"]*)" profile should be (hidden|visible)$/')]
   public function theUserProfileShouldBeHiddenOrVisible(string $user_identifier, string $visibility): void
   {
     $this->getManager()->clear(); // the browser request changed the row in another process
@@ -2371,9 +2136,7 @@ class DataFixturesContext implements Context
     Assert::assertSame('hidden' === $visibility, $user->getProfileHidden());
   }
 
-  /**
-   * @Then /^the user "([^"]*)" should have a moderation warning "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^the user "([^"]*)" should have a moderation warning "([^"]*)"$/')]
   public function theUserShouldHaveAModerationWarning(string $user_identifier, string $message): void
   {
     $user = $this->findUserByUsernameOrId($user_identifier);
@@ -2386,9 +2149,7 @@ class DataFixturesContext implements Context
     Assert::assertNotNull($warning, sprintf('No moderation warning "%s" for user "%s"', $message, $user_identifier));
   }
 
-  /**
-   * @Then /^the studio "([^"]*)" should be (hidden|visible)$/
-   */
+  #[\Behat\Step\Then('/^the studio "([^"]*)" should be (hidden|visible)$/')]
   public function theStudioShouldBeHiddenOrVisible(string $studio_identifier, string $visibility): void
   {
     $repo = $this->getManager()->getRepository(Studio::class);

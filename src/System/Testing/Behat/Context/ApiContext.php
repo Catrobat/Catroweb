@@ -162,7 +162,7 @@ class ApiContext implements Context
     return $this->kernel_browser;
   }
 
-  /** @Then the authentication cookies should hold a rotated session replacing :old_refresh */
+  #[\Behat\Step\Then('the authentication cookies should hold a rotated session replacing :old_refresh')]
   public function authenticationCookiesShouldHoldARotatedSession(string $old_refresh): void
   {
     $jar = $this->getKernelBrowser()->getCookieJar();
@@ -176,7 +176,7 @@ class ApiContext implements Context
     $this->getJwtManager()->parse($bearer->getValue());
   }
 
-  /** @Given I set authentication cookie :name to :value */
+  #[\Behat\Step\Given('I set authentication cookie :name to :value')]
   public function iSetAuthenticationCookie(string $name, string $value): void
   {
     Assert::assertContains($name, ['BEARER', 'REFRESH_TOKEN']);
@@ -190,7 +190,7 @@ class ApiContext implements Context
     $this->getKernelBrowser()->getCookieJar()->set(Cookie::fromString((string) $cookie, $uri));
   }
 
-  /** @Then the API authentication cookies should be cleared */
+  #[\Behat\Step\Then('the API authentication cookies should be cleared')]
   public function apiAuthenticationCookiesShouldBeCleared(): void
   {
     $service = $this->getSymfonyService(\App\Security\Authentication\CookieService::class);
@@ -224,22 +224,19 @@ class ApiContext implements Context
   // -------------------------------------------------------------------------------------------------------------------
   //  Hook
   // -------------------------------------------------------------------------------------------------------------------
-
   /**
-   * @BeforeScenario
-   *
    * @throws \Exception
    */
+  #[\Behat\Hook\BeforeScenario]
   public function followRedirects(): void
   {
     $this->getKernelBrowser()->followRedirects();
   }
 
   /**
-   * @BeforeScenario
-   *
    * @throws \Exception
    */
+  #[\Behat\Hook\BeforeScenario]
   public function generateSessionCookie(): void
   {
     $client = $this->getKernelBrowser();
@@ -255,9 +252,7 @@ class ApiContext implements Context
     $client->getCookieJar()->set($cookie);
   }
 
-  /**
-   * @BeforeScenario
-   */
+  #[\Behat\Hook\BeforeScenario]
   public function clearRequest(): void
   {
     $this->request_parameters = [];
@@ -267,10 +262,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @BeforeScenario
-   *
    * @throws \Exception
    */
+  #[\Behat\Hook\BeforeScenario]
   public function gatherContexts(BeforeScenarioScope $scope): void
   {
     /** @var InitializedSymfonyExtensionEnvironment $environment */
@@ -296,14 +290,13 @@ class ApiContext implements Context
    *
    * Get the response from $this->getKernelBrowser()->getResponse()
    *
-   * @When /^I request "([^"]*)" "([^"]*)"$/
-   * @When /^I :method :url with these parameters$/
-   *
    * @param string $method The desired HTTP method
    * @param string $uri    The requested URI
    *
    * @throws \Exception
    */
+  #[\Behat\Step\When('/^I request "([^"]*)" "([^"]*)"$/')]
+  #[\Behat\Step\When('/^I :method :url with these parameters$/')]
   public function iRequestWith(string $method, string $uri): void
   {
     $this->getKernelBrowser()->request(
@@ -326,70 +319,59 @@ class ApiContext implements Context
    *
    * Get the response from $this->getKernelBrowser()->getResponse()
    *
-   * @When /^I GET "([^"]*)"$/
-   * @When I GET :url with these parameters
-   * @When /^I GET from the api "([^"]*)"$/
-   * @When /^I download "([^"]*)"$/
-   * @When /^I get the recent projects with "([^"]*)"$/
-   * @When /^I get the most downloaded projects with "([^"]*)"$/
-   * @When /^I get the most viewed projects with "([^"]*)"$/
-   * @When /^I GET the tag list from "([^"]*)" with these parameters$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\When('/^I GET "([^"]*)"$/')]
+  #[\Behat\Step\When('I GET :url with these parameters')]
+  #[\Behat\Step\When('/^I GET from the api "([^"]*)"$/')]
+  #[\Behat\Step\When('/^I get the recent projects with "([^"]*)"$/')]
+  #[\Behat\Step\When('/^I get the most viewed projects with "([^"]*)"$/')]
+  #[\Behat\Step\When('/^I download "([^"]*)"$/')]
+  #[\Behat\Step\When('/^I get the most downloaded projects with "([^"]*)"$/')]
+  #[\Behat\Step\When('/^I GET the tag list from "([^"]*)" with these parameters$/')]
   public function iGetFrom(string $url): void
   {
     $this->iRequestWith('GET', $url);
   }
 
   /**
-   * @When /^I POST "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\When('/^I POST "([^"]*)"$/')]
   public function iPostTo(string $url): void
   {
     $this->iRequestWith('POST', $url);
   }
 
   /**
-   * @When /^I DELETE "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\When('/^I DELETE "([^"]*)"$/')]
   public function iDeleteFrom(string $url): void
   {
     $this->iRequestWith('DELETE', $url);
   }
 
-  /**
-   * @Given /^I am "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^I am "([^"]*)"$/')]
   public function iAm(string $username): void
   {
     $this->username = $username;
   }
 
-  /**
-   * @When I upload a valid Catrobat project
-   * @When I upload a valid Catrobat project with the same name
-   */
+  #[\Behat\Step\When('I upload a valid Catrobat project')]
+  #[\Behat\Step\When('I upload a valid Catrobat project with the same name')]
   public function iUploadAValidCatrobatProject(): void
   {
     $this->uploadProject($this->FIXTURES_DIR.'test.catrobat');
   }
 
-  /**
-   * @Given I save the upload id from the response
-   */
+  #[\Behat\Step\Given('I save the upload id from the response')]
   public function iSaveTheUploadIdFromTheResponse(): void
   {
     $this->saved_upload_id = (string) json_decode($this->getResponseContent(), true, 512, JSON_THROW_ON_ERROR)['id'];
   }
 
-  /**
-   * @When I complete the saved upload
-   */
+  #[\Behat\Step\When('I complete the saved upload')]
   public function iCompleteTheSavedUpload(): void
   {
     $this->request_content = null;
@@ -398,9 +380,8 @@ class ApiContext implements Context
 
   /**
    * The resumable upload: start it, send every chunk, then complete it. The last response is the completion's.
-   *
-   * @When I upload a valid Catrobat project in chunks
    */
+  #[\Behat\Step\When('I upload a valid Catrobat project in chunks')]
   public function iUploadAValidCatrobatProjectInChunks(): void
   {
     $path = $this->FIXTURES_DIR.'test.catrobat';
@@ -437,9 +418,7 @@ class ApiContext implements Context
     $this->iRequestWith('POST', '/api/projects/uploads/'.$upload['id'].'/complete');
   }
 
-  /**
-   * @When I upload a valid Catrobat project, setting the project_id parameter to the id of the last uploaded project
-   */
+  #[\Behat\Step\When('I upload a valid Catrobat project, setting the project_id parameter to the id of the last uploaded project')]
   public function iUploadAValidCatrobatProjectWithProjectId(): void
   {
     $project_id = $this->getIDOfLastUploadedProject();
@@ -448,9 +427,7 @@ class ApiContext implements Context
     $this->uploadProject($this->FIXTURES_DIR.'test.catrobat');
   }
 
-  /**
-   * @Then the response should have the same project id as the first upload
-   */
+  #[\Behat\Step\Then('the response should have the same project id as the first upload')]
   public function theResponseShouldHaveSameProjectId(): void
   {
     $current_id = $this->getIDOfLastUploadedProject();
@@ -458,10 +435,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @When user :username uploads a valid Catrobat project
-   *
    * @param string $username The name of the user who initiates the upload
    */
+  #[\Behat\Step\When('user :username uploads a valid Catrobat project')]
   public function userUploadsAValidCatrobatProject(string $username): void
   {
     /** @var User|null $user */
@@ -470,13 +446,12 @@ class ApiContext implements Context
   }
 
   /**
-   * @When /^I POST login with user "([^"]*)" and password "([^"]*)"$/
-   *
    * @throws \Exception
    * @throws \Exception
    * @throws \JsonException
    * @throws \JsonException
    */
+  #[\Behat\Step\When('/^I POST login with user "([^"]*)" and password "([^"]*)"$/')]
   public function iPostLoginUserWithPassword(string $uname, string $pwd): void
   {
     $this->request_content = $this->getAuthenticationRequestBody($uname, $pwd);
@@ -490,11 +465,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^I should receive an application file$/
-   *
    * @throws \Exception
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I should receive an application file$/')]
   public function iShouldReceiveAnApplicationFile(): void
   {
     $content_type = $this->getKernelBrowser()->getResponse()->headers->get('Content-Type');
@@ -504,20 +478,18 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then the uploaded project should be a remix root
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should be a remix root')]
   public function theUploadedProjectShouldBeARemixRoot(): void
   {
     $this->theProjectShouldBeARemixRoot($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should exist in the database
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should exist in the database')]
   public function theUploadedProjectShouldExistInTheDatabase(): void
   {
     // Trying to find the id of the last uploaded project in the database
@@ -529,10 +501,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response status code should be "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response status code should be "([^"]*)"$/')]
   public function theResponseStatusCodeShouldBe(string $status_code): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -545,9 +516,8 @@ class ApiContext implements Context
   /**
    * Every brick of the catalog (tests/TestData/CodeExport/catalog.json): its page and its API answer exist, and all of
    * Catroid's strings in them are filled in, none left as a marker or as its bare name.
-   *
-   * @Then every brick of the docs catalog has a page in :locale
    */
+  #[\Behat\Step\Then('every brick of the docs catalog has a page in :locale')]
   public function everyBrickOfTheDocsCatalogHasAPageIn(string $locale): void
   {
     $catalog = $this->getSymfonyService(DocsCatalog::class);
@@ -569,10 +539,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response Location header should be "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response Location header should be "([^"]*)"$/')]
   public function theResponseLocationHeaderShouldBe(string $expected_url): void
   {
     $location_header = $this->getKernelBrowser()->getResponse()->headers->get('Location');
@@ -580,38 +549,32 @@ class ApiContext implements Context
   }
 
   /**
-   * @Given /^I do not follow redirects$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^I do not follow redirects$/')]
   public function iDoNotFollowRedirects(): void
   {
     $this->getKernelBrowser()->followRedirects(false);
   }
 
   /**
-   * @Then /^the response should be in json format$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should be in json format$/')]
   public function theResponseShouldBeInJsonFormat(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
     Assert::assertJson($response->getContent() ?: '');
   }
 
-  /**
-   * @Given /^I have a request header "([^"]*)" with value "([^"]*)"$/
-   * @Given /^I have a request header "([^"]*)" with value '([^']*)'$/
-   */
+  #[\Behat\Step\Given('/^I have a request header "([^"]*)" with value "([^"]*)"$/')]
+  #[\Behat\Step\Given('/^I have a request header "([^"]*)" with value \'([^\']*)\'$/')]
   public function iHaveARequestHeaderWithValue(string $name, string $value): void
   {
     $this->request_headers[$name] = $value;
   }
 
-  /**
-   * @Given I have the following JSON request body:
-   */
+  #[\Behat\Step\Given('I have the following JSON request body:')]
   public function iHaveTheFollowingJsonRequestBody(PyStringNode $content): void
   {
     $this->request_content = $content->__toString();
@@ -620,10 +583,9 @@ class ApiContext implements Context
   /**
    * Dot path into the JSON response, e.g. "projects_count" or "data.0.projects_count".
    *
-   * @Then the JSON response field :path should be :expected
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the JSON response field :path should be :expected')]
   public function theJsonResponseFieldShouldBe(string $path, string $expected): void
   {
     $value = json_decode($this->getKernelBrowser()->getResponse()->getContent() ?: '', true, 512, JSON_THROW_ON_ERROR);
@@ -637,10 +599,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then the JSON response should not have field :path
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the JSON response should not have field :path')]
   public function theJsonResponseShouldNotHaveField(string $path): void
   {
     $value = json_decode($this->getKernelBrowser()->getResponse()->getContent() ?: '', true, 512, JSON_THROW_ON_ERROR);
@@ -655,11 +616,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^I should get the json object:$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I should get the json object:$/')]
   public function iShouldGetTheJsonObject(PyStringNode $string): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -667,10 +627,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then the response content must be empty
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('the response content must be empty')]
   public function theResponseContentMustBeEmpty(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -678,10 +637,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Given I use a valid JWT Bearer token for :username
-   *
    * @throws JWTEncodeFailureException
    */
+  #[\Behat\Step\Given('I use a valid JWT Bearer token for :username')]
   public function iUseAValidJwtBearerTokenFor(string $username): void
   {
     /** @var JWTManager $jwt_manager */
@@ -698,10 +656,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Given I use a JWT Bearer token for :username issued :seconds seconds ago
-   *
    * @throws JWTEncodeFailureException
    */
+  #[\Behat\Step\Given('I use a JWT Bearer token for :username issued :seconds seconds ago')]
   public function iUseAJwtBearerTokenForIssuedSecondsAgo(string $username, int $seconds): void
   {
     $user = $this->getUserManager()->findUserByUsername($username);
@@ -710,27 +667,22 @@ class ApiContext implements Context
     $this->request_headers['HTTP_authorization'] = 'Bearer '.$token;
   }
 
-  /**
-   * @Given I use an empty JWT Bearer token
-   */
+  #[\Behat\Step\Given('I use an empty JWT Bearer token')]
   public function iUseAnEmptyJwtBearerToken(): void
   {
     $this->request_headers['HTTP_authorization'] = '';
   }
 
-  /**
-   * @Given I use an invalid JWT Bearer token
-   */
+  #[\Behat\Step\Given('I use an invalid JWT Bearer token')]
   public function iUseAnInvalidJwtBearerToken(): void
   {
     $this->request_headers['HTTP_authorization'] = 'Bearer invalid-token';
   }
 
   /**
-   * @Given I use an expired JWT Bearer token for :username
-   *
    * @throws JWTEncodeFailureException
    */
+  #[\Behat\Step\Given('I use an expired JWT Bearer token for :username')]
   public function iUseAnExpiredJwtBearerTokenFor(string $username): void
   {
     $token = $this->getJwtEncoder()->encode(['username' => $username, 'exp' => 1]);
@@ -738,9 +690,7 @@ class ApiContext implements Context
     $this->request_headers['HTTP_authorization'] = 'Bearer '.$token;
   }
 
-  /**
-   * @When I upload a project with :project_attribute
-   */
+  #[\Behat\Step\When('I upload a project with :project_attribute')]
   public function iUploadAProjectWith(string $project_attribute): void
   {
     $filename = match ($project_attribute) {
@@ -756,39 +706,34 @@ class ApiContext implements Context
     $this->uploadProject($this->FIXTURES_DIR.'GeneratedFixtures/'.$filename);
   }
 
-  /**
-   * @When I upload an invalid project file
-   */
+  #[\Behat\Step\When('I upload an invalid project file')]
   public function iUploadAnInvalidProjectFile(): void
   {
     $this->uploadProject($this->FIXTURES_DIR.'/invalid_archive.catrobat');
   }
 
   /**
-   * @When I upload this generated project with id :id
-   *
    * @param string $id The desired id of the uploaded project
    */
+  #[\Behat\Step\When('I upload this generated project with id :id')]
   public function iUploadThisGeneratedProjectWithId(string $id): void
   {
     $this->uploadProject(sys_get_temp_dir().'/project_generated.catrobat', null, $id);
   }
 
   /**
-   * @Then the uploaded project should not be a remix root
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should not be a remix root')]
   public function theUploadedProjectShouldNotBeARemixRoot(): void
   {
     $this->theProjectShouldNotBeARemixRoot($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have remix migration date NOT NULL
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have remix migration date NOT NULL')]
   public function theUploadedProjectShouldHaveMigrationDateNotNull(): void
   {
     $project_manager = $this->getProjectManager();
@@ -797,160 +742,144 @@ class ApiContext implements Context
   }
 
   /**
-   * @Given the uploaded project should have a Scratch parent having id :id
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Given('the uploaded project should have a Scratch parent having id :id')]
   public function theUploadedProjectShouldHaveAScratchParentHavingScratchID(string $scratch_parent_id): void
   {
     $this->theProjectShouldHaveAScratchParentHavingScratchID($this->getIDOfLastUploadedProject(), $scratch_parent_id);
   }
 
   /**
-   * @Given the uploaded project should have no further Scratch parents
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Given('the uploaded project should have no further Scratch parents')]
   public function theUploadedProjectShouldHaveNoFurtherScratchParents(): void
   {
     $this->theProjectShouldHaveNoFurtherScratchParents($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have a Catrobat forward ancestor having id :id and depth :depth
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have a Catrobat forward ancestor having id :id and depth :depth')]
   public function theUploadedProjectShouldHaveACatrobatForwardAncestorHavingIdAndDepth(string $id, string $depth): void
   {
     $this->theProjectShouldHaveACatrobatForwardAncestorHavingIdAndDepth($this->getIDOfLastUploadedProject(), $id, $depth);
   }
 
   /**
-   * @Then the uploaded project should have a Catrobat forward ancestor having its own id and depth :depth
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have a Catrobat forward ancestor having its own id and depth :depth')]
   public function theUploadedProjectShouldHaveACatrobatForwardAncestorHavingItsOwnIdAndDepth(string $depth): void
   {
     $this->theProjectShouldHaveACatrobatForwardAncestorHavingIdAndDepth($this->getIDOfLastUploadedProject(), $this->getIDOfLastUploadedProject(), $depth);
   }
 
   /**
-   * @Then the uploaded project should have a Catrobat backward parent having id :id
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have a Catrobat backward parent having id :id')]
   public function theUploadedProjectShouldHaveACatrobatBackwardParentHavingId(string $id): void
   {
     $this->theProjectShouldHaveACatrobatBackwardParentHavingId($this->getIDOfLastUploadedProject(), $id);
   }
 
   /**
-   * @Then the uploaded project should have no Catrobat forward ancestors except self-relation
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have no Catrobat forward ancestors except self-relation')]
   public function theUploadedProjectShouldHaveNoCatrobatForwardAncestorsExceptSelfRelation(): void
   {
     $this->theProjectShouldHaveNoCatrobatForwardAncestorsExceptSelfRelation($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have no Catrobat backward parents
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have no Catrobat backward parents')]
   public function theUploadedProjectShouldHaveNoCatrobatBackwardParents(): void
   {
     $this->theProjectShouldHaveNoCatrobatBackwardParents($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have no further Catrobat backward parents
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have no further Catrobat backward parents')]
   public function theUploadedProjectShouldHaveNoFurtherCatrobatBackwardParents(): void
   {
     $this->theProjectShouldHaveNoFurtherCatrobatBackwardParents($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have no Catrobat ancestors except self-relation
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have no Catrobat ancestors except self-relation')]
   public function theUploadedProjectShouldHaveNoCatrobatAncestors(): void
   {
     $this->theProjectShouldHaveNoCatrobatAncestors($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have no Scratch parents
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have no Scratch parents')]
   public function theUploadedProjectShouldHaveNoScratchParents(): void
   {
     $this->theProjectShouldHaveNoScratchParents($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have a Catrobat forward descendant having id :id and depth :depth
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have a Catrobat forward descendant having id :id and depth :depth')]
   public function theUploadedProjectShouldHaveCatrobatForwardDescendantHavingIdAndDepth(string $id, string $depth): void
   {
     $this->theProjectShouldHaveCatrobatForwardDescendantHavingIdAndDepth($this->getIDOfLastUploadedProject(), $id, $depth);
   }
 
   /**
-   * @Then the uploaded project should have no Catrobat forward descendants except self-relation
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have no Catrobat forward descendants except self-relation')]
   public function theUploadedProjectShouldHaveNoCatrobatForwardDescendantsExceptSelfRelation(): void
   {
     $this->theProjectShouldHaveNoCatrobatForwardDescendantsExceptSelfRelation($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have no further Catrobat forward descendants
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have no further Catrobat forward descendants')]
   public function theUploadedProjectShouldHaveNoFurtherCatrobatForwardDescendants(): void
   {
     $this->theProjectShouldHaveNoFurtherCatrobatForwardDescendants($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @Then the uploaded project should have RemixOf :value in the xml
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have RemixOf :value in the xml')]
   public function theUploadedProjectShouldHaveRemixOfInTheXml(string $value): void
   {
     $this->theProjectShouldHaveRemixofInTheXml($this->getIDOfLastUploadedProject(), $value);
   }
 
   /**
-   * @Then the uploaded project should have no further Catrobat forward ancestors
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('the uploaded project should have no further Catrobat forward ancestors')]
   public function theUploadedProjectShouldHaveNoFurtherCatrobatForwardAncestors(): void
   {
     $this->theProjectShouldHaveNoFurtherCatrobatForwardAncestors($this->getIDOfLastUploadedProject());
   }
 
   /**
-   * @When /^I report a build error$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\When('/^I report a build error$/')]
   public function iReportABuildError(): void
   {
     $id = 1;
@@ -962,12 +891,11 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^will get the following JSON:$/
-   *
    * @throws \JsonException
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^will get the following JSON:$/')]
   public function willGetTheFollowingJson(PyStringNode $string): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -979,10 +907,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Given /^I am a user with role "([^"]*)"$/
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Given('/^I am a user with role "([^"]*)"$/')]
   public function iAmAUserWithRole(string $role): void
   {
     $this->insertUser([
@@ -994,10 +921,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the client response should contain "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the client response should contain "([^"]*)"$/')]
   public function theResponseShouldContain(string $needle): void
   {
     $content = $this->getResponseContent();
@@ -1005,10 +931,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^I save the next_cursor from the response$/
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('/^I save the next_cursor from the response$/')]
   public function iSaveTheNextCursorFromTheResponse(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1020,9 +945,8 @@ class ApiContext implements Context
 
   /**
    * Follows the Content-Location of a 202 to the background job (GET /api/jobs/{id}), with the same headers.
-   *
-   * @When /^I request the background job from the response$/
    */
+  #[\Behat\Step\When('/^I request the background job from the response$/')]
   public function iRequestTheBackgroundJobFromTheResponse(): void
   {
     $location = $this->getKernelBrowser()->getResponse()->headers->get('Content-Location');
@@ -1031,9 +955,7 @@ class ApiContext implements Context
     $this->iRequestWith('GET', $location);
   }
 
-  /**
-   * @When /^I request page 2 with the saved cursor at "([^"]*)"$/
-   */
+  #[\Behat\Step\When('/^I request page 2 with the saved cursor at "([^"]*)"$/')]
   public function iRequestPage2WithTheSavedCursorAt(string $url): void
   {
     Assert::assertNotNull($this->saved_cursor, 'No cursor saved — call "I save the next_cursor from the response" first');
@@ -1042,12 +964,11 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should contain the URL of the uploaded project$/
-   *
    * @throws \JsonException
    * @throws \Exception
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain the URL of the uploaded project$/')]
   public function theResponseShouldContainALocationHeaderWithURLOfTheUploadedProject(): void
   {
     $uploaded_project = $this->getManager()->getRepository(Project::class)->findOneBy([
@@ -1066,20 +987,18 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the client response should not contain "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the client response should not contain "([^"]*)"$/')]
   public function theResponseShouldNotContain(string $needle): void
   {
     Assert::assertStringNotContainsString($needle, $this->getResponseContent());
   }
 
   /**
-   * @Then /^the client response should contain "([^"]*)" before "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the client response should contain "([^"]*)" before "([^"]*)"$/')]
   public function theResponseShouldContainBefore(string $first, string $second): void
   {
     $content = $this->getResponseContent();
@@ -1091,11 +1010,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @When /^I update this project$/
-   *
    * @throws \Exception
    * @throws \Exception
    */
+  #[\Behat\Step\When('/^I update this project$/')]
   public function iUpdateThisProject(): void
   {
     $pm = $this->getProjectManager();
@@ -1110,35 +1028,28 @@ class ApiContext implements Context
     $this->uploadProject($file, $project->getUser());
   }
 
-  /**
-   * @Given /^I am a logged in as super admin$/
-   */
+  #[\Behat\Step\Given('/^I am a logged in as super admin$/')]
   public function iAmALoggedInAsSuperAdmin(): void
   {
     $this->iAmAUserWithRole('ROLE_SUPER_ADMIN');
   }
 
-  /**
-   * @Given /^I am logged in as normal user$/
-   */
+  #[\Behat\Step\Given('/^I am logged in as normal user$/')]
   public function iAmLoggedInAsNormalUser(): void
   {
     $this->iAmAUserWithRole('ROLE_USER');
   }
 
-  /**
-   * @Given /^I am a logged in as admin$/
-   */
+  #[\Behat\Step\Given('/^I am a logged in as admin$/')]
   public function iAmALoggedInAsAdmin(): void
   {
     $this->iAmAUserWithRole('ROLE_ADMIN');
   }
 
   /**
-   * @Then /^URI from "([^"]*)" should be "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^URI from "([^"]*)" should be "([^"]*)"$/')]
   public function uriFromShouldBe(string $arg1, string $arg2): void
   {
     $link = $this->getKernelBrowser()->getCrawler()->selectLink($arg1)->link();
@@ -1149,10 +1060,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response Header should contain the key "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response Header should contain the key "([^"]*)"$/')]
   public function theResponseHeaderShouldContainTheKey(string $headerKey): void
   {
     $headers = $this->getKernelBrowser()->getResponse()->headers;
@@ -1160,10 +1070,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response Header should contain the key "([^"]*)" with the value '([^']*)'$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response Header should contain the key "([^"]*)" with the value \'([^\']*)\'$/')]
   public function theResponseHeaderShouldContainTheKeyWithTheValue(string $headerKey, string $headerValue): void
   {
     $headers = $this->getKernelBrowser()->getResponse()->headers;
@@ -1173,11 +1082,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the project should get (.*)$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the project should get (.*)$/')]
   public function theProjectShouldGet(string $result): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1191,10 +1099,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Given /^the response code should be "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^the response code should be "([^"]*)"$/')]
   public function theResponseCodeShouldBe(string $code): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1202,11 +1109,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should contain the following project:$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain the following project:$/')]
   public function responseShouldContainTheFollowingProject(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1221,12 +1127,11 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should contain the following projects:$/
-   * @Then /^the response should contain projects in the following order:$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain the following projects:$/')]
+  #[\Behat\Step\Then('/^the response should contain projects in the following order:$/')]
   public function responseShouldContainProjectsInTheFollowingOrder(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1244,11 +1149,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should contain featured projects in the following order:$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain featured projects in the following order:$/')]
   public function responseShouldContainFeaturedProjectsInTheFollowingOrder(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1278,11 +1182,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have the default projects model structure$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have the default projects model structure$/')]
   public function responseShouldHaveDefaultProjectsModelStructure(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1303,12 +1206,11 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should contain the following users:$/
-   * @Then /^the response should contain users in the following order:$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain the following users:$/')]
+  #[\Behat\Step\Then('/^the response should contain users in the following order:$/')]
   public function responseShouldContainUsersInTheFollowingOrder(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1327,11 +1229,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then the response should contain the user :name
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('the response should contain the user :name')]
   public function responseShouldContainTheFollowingUser(string $name): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1344,11 +1245,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have the default users model structure$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have the default users model structure$/')]
   public function responseShouldHaveDefaultUsersModelStructure(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1367,11 +1267,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have the user model structure(?: excluding "(?P<excluded>([^"]+))")?$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have the user model structure(?: excluding "(?P<excluded>([^"]+))")?$/')]
   public function responseShouldHaveUserModelStructure(string $excluded = ''): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1392,11 +1291,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have the survey model structure$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have the survey model structure$/')]
   public function responseShouldHaveSurveyModelStructure(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1412,11 +1310,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have the project model structure$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have the project model structure$/')]
   public function responseShouldHaveProjectModelStructure(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1432,11 +1329,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have the default featured projects model structure$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have the default featured projects model structure$/')]
   public function responseShouldHaveDefaultFeaturedProjectsModelStructure(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1455,11 +1351,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have the default media files model structure$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have the default media files model structure$/')]
   public function responseShouldHaveDefaultMediaFilesModelStructure(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1478,11 +1373,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have language list structure$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have language list structure$/')]
   public function responseShouldHaveLanguageListStructure(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1502,11 +1396,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should contain the following languages:$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain the following languages:$/')]
   public function responseShouldContainTheFollowingLanguages(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1518,9 +1411,7 @@ class ApiContext implements Context
     }
   }
 
-  /**
-   * @Then /^I set request language to "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I set request language to "([^"]*)"$/')]
   public function iSetRequestLanguageTo(string $language): void
   {
     match ($language) {
@@ -1532,21 +1423,19 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^I set cookie "([^"]*)" to "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I set cookie "([^"]*)" to "([^"]*)"$/')]
   public function iSetCookie(string $key, string $value): void
   {
     $this->getKernelBrowser()->getCookieJar()->set(new Cookie($key, $value));
   }
 
   /**
-   * @Then /^the response should contain media files in the following order:$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain media files in the following order:$/')]
   public function responseShouldContainMediaFilesInTheFollowingOrder(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1568,11 +1457,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should contain (\d+) projects$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain (\d+) projects$/')]
   public function responseShouldContainNumberProjects(int $projects): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1584,9 +1472,7 @@ class ApiContext implements Context
       'Number of returned projects should be '.count($returned_projects));
   }
 
-  /**
-   * @Then the search response should contain :count projects
-   */
+  #[\Behat\Step\Then('the search response should contain :count projects')]
   public function theSearchResponseShouldContainProjects(int $count): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1596,9 +1482,7 @@ class ApiContext implements Context
     Assert::assertCount($count, $data['projects'], "Expected {$count} projects in response.");
   }
 
-  /**
-   * @Then the search response should contain :count users
-   */
+  #[\Behat\Step\Then('the search response should contain :count users')]
   public function theSearchResponseShouldContainUsers(int $count): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1608,9 +1492,7 @@ class ApiContext implements Context
     Assert::assertCount($count, $data['users'], "Expected {$count} users in response.");
   }
 
-  /**
-   * @Then the search response should contain the following projects:
-   */
+  #[\Behat\Step\Then('the search response should contain the following projects:')]
   public function theSearchResponseShouldContainTheFollowingProjects(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1632,9 +1514,7 @@ class ApiContext implements Context
     }
   }
 
-  /**
-   * @Then the search response should not contain any :key
-   */
+  #[\Behat\Step\Then('the search response should not contain any :key')]
   public function theSearchResponseShouldNotContainAny(string $key): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1646,9 +1526,7 @@ class ApiContext implements Context
     );
   }
 
-  /**
-   * @Then the search response should contain the following users:
-   */
+  #[\Behat\Step\Then('the search response should contain the following users:')]
   public function theSearchResponseShouldContainTheFollowingUsers(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1670,9 +1548,7 @@ class ApiContext implements Context
     }
   }
 
-  /**
-   * @Then the search response should contain :count studios
-   */
+  #[\Behat\Step\Then('the search response should contain :count studios')]
   public function theSearchResponseShouldContainStudios(int $count): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1682,9 +1558,7 @@ class ApiContext implements Context
     Assert::assertCount($count, $data['studios'], "Expected {$count} studios in response.");
   }
 
-  /**
-   * @Then the search response should contain :count scratch_projects
-   */
+  #[\Behat\Step\Then('the search response should contain :count scratch_projects')]
   public function theSearchResponseShouldContainScratchProjects(int $count): void
   {
     $data = json_decode($this->getKernelBrowser()->getResponse()->getContent() ?: '', true, 512, JSON_THROW_ON_ERROR);
@@ -1695,9 +1569,7 @@ class ApiContext implements Context
     Assert::assertGreaterThanOrEqual($count, $data['scratch_projects_total'] ?? null);
   }
 
-  /**
-   * @Then the search response should contain the following studios:
-   */
+  #[\Behat\Step\Then('the search response should contain the following studios:')]
   public function theSearchResponseShouldContainTheFollowingStudios(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1719,27 +1591,22 @@ class ApiContext implements Context
     }
   }
 
-  /**
-   * @Given /^I have a parameter "([^"]*)" with an invalid md5checksum of my file$/
-   */
+  #[\Behat\Step\Given('/^I have a parameter "([^"]*)" with an invalid md5checksum of my file$/')]
   public function iHaveAParameterWithAnInvalidMdchecksumOfMyFile(string $parameter): void
   {
     $this->request_parameters[$parameter] = 'INVALIDCHECKSUM';
   }
 
   /**
-   * @Given /^I have a parameter ":parameter" with the md5checksum of the file to be uploaded$/
-   *
    * @param string $parameter The HTTP request parameter holding the checksum
    */
+  #[\Behat\Step\Given('/^I have a parameter ":parameter" with the md5checksum of the file to be uploaded$/')]
   public function iHaveAParameterWithTheMdChecksumOfTheUploadFile(string $parameter): void
   {
     $this->request_parameters[$parameter] = md5_file($this->request_files['file']->getPathname());
   }
 
-  /**
-   * @Given /^I have the POST parameters:$/
-   */
+  #[\Behat\Step\Given('/^I have the POST parameters:$/')]
   public function iHaveThePostParameters(TableNode $table): void
   {
     foreach ($table->getHash() as $parameter) {
@@ -1748,10 +1615,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^i should receive a project file$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^i should receive a project file$/')]
   public function iShouldReceiveAProjectFile(): void
   {
     $content_type = $this->getKernelBrowser()->getResponse()->headers->get('Content-Type');
@@ -1759,10 +1625,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then it should be updated
-   *
    * @throws \JsonException
    */
+  #[\Behat\Step\Then('it should be updated')]
   public function itShouldBeUpdated(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -1772,47 +1637,39 @@ class ApiContext implements Context
     Assert::assertNotNull($location);
   }
 
-  /**
-   * @Given I try to upload a project with unnecessary files
-   */
+  #[\Behat\Step\Given('I try to upload a project with unnecessary files')]
   public function iTryToUploadAProjectWithUnnecessaryFiles(): void
   {
     $this->uploadProject($this->FIXTURES_DIR.'unnecessaryFiles.catrobat');
   }
 
-  /**
-   * @Given I try to upload a project with scenes and unnecessary files
-   */
+  #[\Behat\Step\Given('I try to upload a project with scenes and unnecessary files')]
   public function iTryToUploadAProjectWithScenesAndUnnecessaryFiles(): void
   {
     $this->uploadProject($this->FIXTURES_DIR.'unnecessaryFilesInScenes.catrobat');
   }
 
-  /**
-   * @When I upload this generated project
-   * @When I upload a generated project
-   */
+  #[\Behat\Step\When('I upload this generated project')]
+  #[\Behat\Step\When('I upload a generated project')]
   public function iUploadThisGeneratedProject(): void
   {
     $this->uploadProject(sys_get_temp_dir().'/project_generated.catrobat');
   }
 
   /**
-   * @When user :username uploads this generated project
-   *
    * @param string $username The name of the user uploading the project
    */
+  #[\Behat\Step\When('user :username uploads this generated project')]
   public function userUploadThisGeneratedProject(string $username): void
   {
     $this::userUploadThisGeneratedProjectWithID($username, '');
   }
 
   /**
-   * @When user :username uploads this generated project, ID :id
-   *
    * @param string $username The name of the user uploading the project
    * @param string $id       Desired id of the project
    */
+  #[\Behat\Step\When('user :username uploads this generated project, ID :id')]
   public function userUploadThisGeneratedProjectWithID(string $username, string $id): void
   {
     /** @var User|null $user */
@@ -1821,17 +1678,13 @@ class ApiContext implements Context
     $this->uploadProject(sys_get_temp_dir().'/project_generated.catrobat', $user, $id);
   }
 
-  /**
-   * @When I upload the project with the id ":id"
-   */
+  #[\Behat\Step\When('I upload the project with the id ":id"')]
   public function iUploadAProjectWithId(string $id): void
   {
     $this->uploadProject(sys_get_temp_dir().'/project_generated.catrobat', null, $id);
   }
 
-  /**
-   * @When I upload the generated project with the id :id and name :name
-   */
+  #[\Behat\Step\When('I upload the generated project with the id :id and name :name')]
   public function iUploadTheGeneratedProjectWithIdAndName(string $id, string $name): void
   {
     $this->uploadProject(sys_get_temp_dir().'/project_generated.catrobat', null, $id);
@@ -1844,28 +1697,21 @@ class ApiContext implements Context
     $this->new_uploaded_projects[] = $project;
   }
 
-  /**
-   * @When I upload this generated project again without extensions
-   */
+  #[\Behat\Step\When('I upload this generated project again without extensions')]
   public function iUploadTheGeneratedProjectAgainWithoutExtensions(): void
   {
     $this->iHaveAProjectWithAs('name', 'extensions');
     $this->iUploadThisGeneratedProject();
   }
 
-  /**
-   * @When I upload another project with name set to :name and url set to :url
-   */
+  #[\Behat\Step\When('I upload another project with name set to :name and url set to :url')]
   public function iUploadAnotherProjectWithNameSetToAndUrlSetTo(string $name, string $url): void
   {
     $this->iHaveAProjectWithAsTwoHeaderFields('name', $name, 'url', $url);
     $this->iUploadThisGeneratedProject();
   }
 
-  /**
-   * @When I upload another project with name set to :arg1, url set to :arg2 \
-   *       and catrobatLanguageVersion set to :arg3
-   */
+  #[\Behat\Step\When('I upload another project with name set to :arg1, url set to :arg2 and catrobatLanguageVersion set to :arg3')]
   public function iUploadAnotherProjectWithNameSetToUrlSetToAndCatrobatLanguageVersionSetTo(string $name, string $url, string $catrobat_language_version): void
   {
     $this->iHaveAProjectWithAsMultipleHeaderFields('name', $name, 'url', $url,
@@ -1874,12 +1720,11 @@ class ApiContext implements Context
   }
 
   /**
-   * @When I upload this generated project again with the tags :arg1
-   *
    * @param string $tags The tags of the project
    *
    * @throws \Exception
    */
+  #[\Behat\Step\When('I upload this generated project again with the tags :arg1')]
   public function iUploadThisProjectAgainWithTheTags(string $tags): void
   {
     $this->generateProjectFileWith([
@@ -1889,19 +1734,16 @@ class ApiContext implements Context
     $this->uploadProject($file);
   }
 
-  /**
-   * @Given /^I have a parameter "([^"]*)" with value "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^I have a parameter "([^"]*)" with value "([^"]*)"$/')]
   public function iHaveAParameterWithValue(string $name, string $value): void
   {
     $this->request_parameters[$name] = $value;
   }
 
   /**
-   * @Given I use the :language app
-   *
    * @param string $language The desired language
    */
+  #[\Behat\Step\Given('I use the :language app')]
   public function iUseTheApp(string $language): void
   {
     $deviceLanguage = match ($language) {
@@ -1913,19 +1755,16 @@ class ApiContext implements Context
     $this->iHaveARequestHeaderWithValue('HTTP_ACCEPT_LANGUAGE', $deviceLanguage);
   }
 
-  /**
-   * @Given /^the server name is "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^the server name is "([^"]*)"$/')]
   public function theServerNameIs(string $name): void
   {
     $this->request_headers['HTTP_HOST'] = $name;
   }
 
   /**
-   * @Given /^I have a project with "([^"]*)" set to "([^"]*)" and "([^"]*)" set to "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^I have a project with "([^"]*)" set to "([^"]*)" and "([^"]*)" set to "([^"]*)"$/')]
   public function iHaveAProjectWithAsTwoHeaderFields(string $key1, string $value1, string $key2, string $value2): void
   {
     $this->generateProjectFileWith([
@@ -1935,10 +1774,9 @@ class ApiContext implements Context
   }
 
   /**
-   * @Given I have a project with :key1 set to :value1, :key2 set to :value2 and :key3 set to :value3
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('I have a project with :key1 set to :value1, :key2 set to :value2 and :key3 set to :value3')]
   public function iHaveAProjectWithAsMultipleHeaderFields(string $key1, string $value1, string $key2, string $value2, string $key3, string $value3): void
   {
     $this->generateProjectFileWith([
@@ -1948,9 +1786,7 @@ class ApiContext implements Context
     ]);
   }
 
-  /**
-   * @Given I have a valid Catrobat file
-   */
+  #[\Behat\Step\Given('I have a valid Catrobat file')]
   public function iHaveAValidCatrobatFile(): void
   {
     $filepath = $this->FIXTURES_DIR.'test.catrobat';
@@ -1959,9 +1795,7 @@ class ApiContext implements Context
     $this->request_files['file'] = new UploadedFile($filepath, 'test.catrobat');
   }
 
-  /**
-   * @Given I add the file :fileName from path :fixturePath as :key
-   */
+  #[\Behat\Step\Given('I add the file :fileName from path :fixturePath as :key')]
   public function iSendAValidFileWithKey(string $fileName, string $fixturePath, string $key): void
   {
     $filepath = $this->FIXTURES_DIR.$fixturePath.'/'.$fileName;
@@ -1971,9 +1805,7 @@ class ApiContext implements Context
     $this->request_files[$key] = new UploadedFile($tempFilePath, $fileName);
   }
 
-  /**
-   * @Given I have a broken Catrobat file
-   */
+  #[\Behat\Step\Given('I have a broken Catrobat file')]
   public function iHaveABrokenCatrobatFile(): void
   {
     $filepath = $this->FIXTURES_DIR.'broken.catrobat';
@@ -1983,11 +1815,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Given /^I have a project with "([^"]*)" set to "([^"]*)"$/
-   * @Given /^there is a project with "([^"]*)" set to "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^I have a project with "([^"]*)" set to "([^"]*)"$/')]
+  #[\Behat\Step\Given('/^there is a project with "([^"]*)" set to "([^"]*)"$/')]
   public function iHaveAProjectWithAs(string $key, string $value): void
   {
     $this->generateProjectFileWith([
@@ -1996,9 +1827,7 @@ class ApiContext implements Context
   }
 
   // to df ->
-  /**
-   * @Then /^the project "([^"]*)" should be a remix root$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should be a remix root$/')]
   public function theProjectShouldBeARemixRoot(string $project_id): void
   {
     $project_manager = $this->getProjectManager();
@@ -2006,9 +1835,7 @@ class ApiContext implements Context
     Assert::assertTrue($uploaded_project->isRemixRoot());
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should not be a remix root$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should not be a remix root$/')]
   public function theProjectShouldNotBeARemixRoot(string $project_id): void
   {
     $project_manager = $this->getProjectManager();
@@ -2017,9 +1844,7 @@ class ApiContext implements Context
     Assert::assertFalse($uploaded_project->isRemixRoot());
   }
 
-  /**
-   * @Given /^the project "([^"]*)" should have a Scratch parent having id "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^the project "([^"]*)" should have a Scratch parent having id "([^"]*)"$/')]
   public function theProjectShouldHaveAScratchParentHavingScratchID(string $project_id, string $scratch_parent_id): void
   {
     $direct_edge_relation = $this->getScratchProjectRemixRepository()->findOneBy([
@@ -2032,9 +1857,7 @@ class ApiContext implements Context
       $direct_edge_relation;
   }
 
-  /**
-   * @Given /^the project "([^"]*)" should have no further Scratch parents$/
-   */
+  #[\Behat\Step\Given('/^the project "([^"]*)" should have no further Scratch parents$/')]
   public function theProjectShouldHaveNoFurtherScratchParents(string $project_id): void
   {
     $direct_edge_relations = $this->getScratchProjectRemixRepository()->findBy([
@@ -2049,9 +1872,7 @@ class ApiContext implements Context
     Assert::assertCount(0, $further_scratch_parent_relations);
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have a Catrobat forward ancestor having id "([^"]*)" and depth "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have a Catrobat forward ancestor having id "([^"]*)" and depth "([^"]*)"$/')]
   public function theProjectShouldHaveACatrobatForwardAncestorHavingIdAndDepth(string $project_id, string $ancestor_project_id, string $depth): void
   {
     $forward_ancestor_relation = $this->getProjectRemixForwardRepository()->findOneBy([
@@ -2073,9 +1894,7 @@ class ApiContext implements Context
       $forward_ancestor_relation;
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have a Catrobat backward parent having id "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have a Catrobat backward parent having id "([^"]*)"$/')]
   public function theProjectShouldHaveACatrobatBackwardParentHavingId(string $project_id, string $backward_parent_project_id): void
   {
     $backward_parent_relation = $this->getProjectRemixBackwardRepository()->findOneBy([
@@ -2088,9 +1907,7 @@ class ApiContext implements Context
       $backward_parent_relation;
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have no Catrobat forward ancestors except self-relation$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have no Catrobat forward ancestors except self-relation$/')]
   public function theProjectShouldHaveNoCatrobatForwardAncestorsExceptSelfRelation(string $project_id): void
   {
     $forward_ancestors_including_self_referencing_relation = $this
@@ -2102,9 +1919,7 @@ class ApiContext implements Context
       static fn (ProjectRemixRelation $relation): bool => $relation->getDepth() >= 1));
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have no further Catrobat forward ancestors$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have no further Catrobat forward ancestors$/')]
   public function theProjectShouldHaveNoFurtherCatrobatForwardAncestors(string $project_id): void
   {
     $forward_ancestors_including_self_referencing_relation = $this
@@ -2120,18 +1935,14 @@ class ApiContext implements Context
     Assert::assertCount(0, $further_forward_ancestor_relations);
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have no Catrobat backward parents$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have no Catrobat backward parents$/')]
   public function theProjectShouldHaveNoCatrobatBackwardParents(string $project_id): void
   {
     $backward_parent_relations = $this->getProjectRemixBackwardRepository()->findBy(['child_id' => $project_id]);
     Assert::assertCount(0, $backward_parent_relations);
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have no further Catrobat backward parents$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have no further Catrobat backward parents$/')]
   public function theProjectShouldHaveNoFurtherCatrobatBackwardParents(string $project_id): void
   {
     $backward_parent_relations = $this->getProjectRemixBackwardRepository()->findBy(['child_id' => $project_id]);
@@ -2144,27 +1955,21 @@ class ApiContext implements Context
     Assert::assertCount(0, $further_backward_parent_relations);
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have no Catrobat ancestors except self-relation$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have no Catrobat ancestors except self-relation$/')]
   public function theProjectShouldHaveNoCatrobatAncestors(string $project_id): void
   {
     $this->theProjectShouldHaveNoCatrobatForwardAncestorsExceptSelfRelation($project_id);
     $this->theProjectShouldHaveNoCatrobatBackwardParents($project_id);
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have no Scratch parents$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have no Scratch parents$/')]
   public function theProjectShouldHaveNoScratchParents(string $project_id): void
   {
     $scratch_parents = $this->getScratchProjectRemixRepository()->findBy(['catrobat_child_id' => $project_id]);
     Assert::assertCount(0, $scratch_parents);
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have a Catrobat forward descendant having id "([^"]*)" and depth "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have a Catrobat forward descendant having id "([^"]*)" and depth "([^"]*)"$/')]
   public function theProjectShouldHaveCatrobatForwardDescendantHavingIdAndDepth(string $project_id, string $descendant_project_id, string $depth): void
   {
     /** @var ProjectRemixRelation|null $forward_descendant_relation */
@@ -2187,9 +1992,7 @@ class ApiContext implements Context
       $forward_descendant_relation;
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have no Catrobat forward descendants except self-relation$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have no Catrobat forward descendants except self-relation$/')]
   public function theProjectShouldHaveNoCatrobatForwardDescendantsExceptSelfRelation(string $project_id): void
   {
     $forward_ancestors_including_self_referencing_relation = $this
@@ -2201,9 +2004,7 @@ class ApiContext implements Context
       static fn (ProjectRemixRelation $relation): bool => $relation->getDepth() >= 1));
   }
 
-  /**
-   * @Then the project :project_id should have no further Catrobat forward descendants
-   */
+  #[\Behat\Step\Then('the project :project_id should have no further Catrobat forward descendants')]
   public function theProjectShouldHaveNoFurtherCatrobatForwardDescendants(string $project_id): void
   {
     $forward_descendants_including_self_referencing_relation = $this
@@ -2219,9 +2020,7 @@ class ApiContext implements Context
     Assert::assertCount(0, $further_forward_descendant_relations);
   }
 
-  /**
-   * @Then /^the project "([^"]*)" should have RemixOf "([^"]*)" in the xml$/
-   */
+  #[\Behat\Step\Then('/^the project "([^"]*)" should have RemixOf "([^"]*)" in the xml$/')]
   public function theProjectShouldHaveRemixofInTheXml(string $project_id, string $value): void
   {
     $project_manager = $this->getProjectManager();
@@ -2233,9 +2032,7 @@ class ApiContext implements Context
     Assert::assertEquals($value, $project_xml_prop->header->remixOf->__toString());
   }
 
-  /**
-   * @Given /^I use a (debug|release) catroid build useragent$/
-   */
+  #[\Behat\Step\Given('/^I use a (debug|release) catroid build useragent$/')]
   public function iHaveSpecificBuild(string $build_type): void
   {
     $this->iUseTheUserAgentParameterized('0.998', Flavor::POCKETCODE, '0.9.60', $build_type);
@@ -2244,10 +2041,7 @@ class ApiContext implements Context
   // --------------------------------------------------------------------------------------------------------------------
   //  Error Logging
   // --------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @AfterStep
-   */
+  #[\Behat\Hook\AfterStep]
   public function saveResponseToFile(AfterStepScope $scope): void
   {
     if ('' === $this->ERROR_DIR) {
@@ -2266,9 +2060,7 @@ class ApiContext implements Context
     }
   }
 
-  /**
-   * @Then the Scratch project :scratch_id should be converted to :name version :version by :scratch_username
-   */
+  #[\Behat\Step\Then('the Scratch project :scratch_id should be converted to :name version :version by :scratch_username')]
   public function theScratchProjectShouldBeConvertedTo(int $scratch_id, string $name, int $version, string $scratch_username): void
   {
     $project = $this->findProjectConvertedFromScratch($scratch_id);
@@ -2281,9 +2073,7 @@ class ApiContext implements Context
     Assert::assertSame($scratch_username, $author->getScratchUsername());
   }
 
-  /**
-   * @Given the project converted from Scratch project :scratch_id was made by converter version :version
-   */
+  #[\Behat\Step\Given('the project converted from Scratch project :scratch_id was made by converter version :version')]
   public function theProjectConvertedFromScratchProjectWasMadeByConverterVersion(int $scratch_id, int $version): void
   {
     $project = $this->findProjectConvertedFromScratch($scratch_id);
@@ -2291,9 +2081,7 @@ class ApiContext implements Context
     $this->getManager()->flush();
   }
 
-  /**
-   * @When I download the project converted from Scratch project :scratch_id
-   */
+  #[\Behat\Step\When('I download the project converted from Scratch project :scratch_id')]
   public function iDownloadTheProjectConvertedFromScratchProject(int $scratch_id): void
   {
     $this->iRequestWith('GET', '/api/projects/'.$this->findProjectConvertedFromScratch($scratch_id)->getId().'/catrobat');
@@ -2310,21 +2098,19 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^I should be redirected to a catrobat project$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I should be redirected to a catrobat project$/')]
   public function iShouldBeRedirectedToACatrobatProject(): void
   {
     Assert::assertStringStartsWith('/app/project/', $this->getKernelBrowser()->getRequest()->getPathInfo());
   }
 
   /**
-   * @Then /^the response should contain all categories$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain all categories$/')]
   public function theResponseShouldContainAllCategories(): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -2351,11 +2137,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should contain example projects in the following order:$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should contain example projects in the following order:$/')]
   public function theResponseShouldContainExampleProjectsInTheFollowingOrder(TableNode $table): void
   {
     $response = $this->getKernelBrowser()->getResponse();
@@ -2374,11 +2159,10 @@ class ApiContext implements Context
   }
 
   /**
-   * @Then /^the response should have the default extended user model structure$/
-   *
    * @throws \JsonException
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^the response should have the default extended user model structure$/')]
   public function theResponseShouldHaveTheExtendedUserModelStructure(): void
   {
     $response = $this->getKernelBrowser()->getResponse();

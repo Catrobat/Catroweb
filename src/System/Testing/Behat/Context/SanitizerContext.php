@@ -14,9 +14,7 @@ class SanitizerContext implements Context
 {
   use ContextTrait;
 
-  /**
-   * @BeforeSuite
-   */
+  #[\Behat\Hook\BeforeSuite]
   public static function enableSanitizer(): void
   {
     $_ENV['TEXT_SANITIZER_ENABLED'] = 'true';
