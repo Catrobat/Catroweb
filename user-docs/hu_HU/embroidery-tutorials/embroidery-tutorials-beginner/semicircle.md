@@ -3,7 +3,7 @@ title: Félkör
 description: "Ebben az oktatóanyagban megtanulod, hogyan hímezhetsz félkört (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Ebben az oktatóanyagban megtanulod, hogyan hímezhetsz félkört (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ További információért vagy tervezési ötletekért nézd meg a többi oktat�
 
 Meg kell adnod a forgatás fokszámát, itt ez 180 ÷ 60.
 
-A félkör esetében a 180 mindig ugyanaz marad! Ezért az ismétlések számát megfelelően kell beállítanod, itt például 60. **Próbálj ki más kombinációkat!** Például: 30 és 360 ÷ 30, vagy 120 és 360 ÷ 120.
+A félkör esetében a 180 mindig ugyanaz marad! Ezért az ismétlések számát megfelelően kell beállítanod, itt például 60. **Próbálj ki más kombinációkat!** Például: 30 és 180 ÷ 30, vagy 120 és 180 ÷ 120.
 
 Próbálj ki negyedkört is (tipp: 90 fok), vagy más variációkat.

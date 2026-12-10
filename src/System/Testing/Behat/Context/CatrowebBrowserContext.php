@@ -34,7 +34,7 @@ class CatrowebBrowserContext extends BrowserContext
   private ?string $remembered_bearer = null;
   private ?string $remembered_refresh = null;
 
-  /** @Given I remember my authentication cookies */
+  #[\Behat\Step\Given('I remember my authentication cookies')]
   public function iRememberMyAuthenticationCookies(): void
   {
     $this->remembered_bearer = $this->getSession()->getCookie('BEARER');
@@ -43,7 +43,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertNotEmpty($this->remembered_refresh);
   }
 
-  /** @Then my authentication cookies should both be rotated */
+  #[\Behat\Step\Then('my authentication cookies should both be rotated')]
   public function authenticationCookiesShouldBothBeRotated(): void
   {
     Assert::assertNotEmpty($this->getSession()->getCookie('BEARER'));
@@ -52,7 +52,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertNotSame($this->remembered_refresh, $this->getSession()->getCookie('REFRESH_TOKEN'));
   }
 
-  /** @Then the raw-origin file :legacy is denied while :authorized is served as :mime */
+  #[\Behat\Step\Then('the raw-origin file :legacy is denied while :authorized is served as :mime')]
   public function rawOriginProjectFileIsDenied(string $legacy, string $authorized, string $mime): void
   {
     $base_url = $this->getMinkParameter('base_url');
@@ -98,7 +98,7 @@ class CatrowebBrowserContext extends BrowserContext
   // -------------------------------------------------------------------------------------------------------------------
 
   /**
-   * Initializes context with parameters from behat.yaml.
+   * Initializes context with parameters from behat.dist.php.
    */
   public function __construct(KernelInterface $kernel)
   {
@@ -109,15 +109,13 @@ class CatrowebBrowserContext extends BrowserContext
   // -------------------------------------------------------------------------------------------------------------------
   //  Hook
   // -------------------------------------------------------------------------------------------------------------------
-
   // --------------------------------------------------------------------------------------------------------------------
   //  Authentication
   // --------------------------------------------------------------------------------------------------------------------
   /**
    * Opens the reset link a user would receive by e-mail, without going through the mailer.
-   *
-   * @When /^I open the password reset link for "([^"]*)"$/
    */
+  #[\Behat\Step\When('/^I open the password reset link for "([^"]*)"$/')]
   public function iOpenThePasswordResetLinkFor(string $username): void
   {
     $user = $this->getUserManager()->findUserByUsername($username);
@@ -132,9 +130,8 @@ class CatrowebBrowserContext extends BrowserContext
 
   /**
    * Opens the verification link a user would receive by e-mail, without going through the mailer.
-   *
-   * @When /^I open the email verification link for "([^"]*)"$/
    */
+  #[\Behat\Step\When('/^I open the email verification link for "([^"]*)"$/')]
   public function iOpenTheEmailVerificationLinkFor(string $username): void
   {
     $user = $this->getUserManager()->findUserByUsername($username);
@@ -164,10 +161,8 @@ class CatrowebBrowserContext extends BrowserContext
     $this->getSession()->visit($signed_url);
   }
 
-  /**
-   * @Given /^I( [^"]*)? log in as "([^"]*)" with the password "([^"]*)"$/
-   * @Given /^I( [^"]*)? log in as "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^I( [^"]*)? log in as "([^"]*)" with the password "([^"]*)"$/')]
+  #[\Behat\Step\Given('/^I( [^"]*)? log in as "([^"]*)"$/')]
   public function iAmLoggedInAsWithThePassword(string $try_to, string $username, string $password = '123456'): void
   {
     $this->visit('/app/login');
@@ -193,9 +188,7 @@ class CatrowebBrowserContext extends BrowserContext
     $this->getUserDataFixtures()->setCurrentUserByUsername($username);
   }
 
-  /**
-   * @When /^I logout$/
-   */
+  #[\Behat\Step\When('/^I logout$/')]
   public function iLogout(): void
   {
     $this->assertElementOnPage('#btn-logout');
@@ -204,11 +197,10 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should be logged (in|out)$/
-   *
    * @throws ExpectationException
    * @throws ExpectationException
    */
+  #[\Behat\Step\Then('/^I should be logged (in|out)$/')]
   public function iShouldBeLogged(string $arg1): void
   {
     if ('in' === $arg1) {
@@ -223,17 +215,13 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Given /^I use a (debug|release) build of the Catroid app$/
-   */
+  #[\Behat\Step\Given('/^I use a (debug|release) build of the Catroid app$/')]
   public function iUseASpecificBuildTypeOfCatroidApp(string $build_type): void
   {
     $this->iUseTheUserAgentParameterized('0.998', Flavor::POCKETCODE, '0.9.60', $build_type);
   }
 
-  /**
-   * @Given /^I use an ios app$/
-   */
+  #[\Behat\Step\Given('/^I use an ios app$/')]
   public function iUseAnIOSApp(): void
   {
     // see org.catrobat.catroid.ui.WebViewActivity
@@ -245,10 +233,7 @@ class CatrowebBrowserContext extends BrowserContext
   // --------------------------------------------------------------------------------------------------------------------
   //  Everything -> ToDo CleanUp
   // --------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @Given /^I set the cookie "([^"]+)" to "([^"]*)"$/
-   */
+  #[\Behat\Step\Given('/^I set the cookie "([^"]+)" to "([^"]*)"$/')]
   public function iSetTheCookie(string $cookie_name, string $cookie_value): void
   {
     if ('NULL' === $cookie_value) {
@@ -259,18 +244,15 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Given /^cookie "([^"]+)" should exist"$/
-   *
    * @throws ExpectationException
    */
+  #[\Behat\Step\Given('/^cookie "([^"]+)" should exist"$/')]
   public function cookieShouldExist(string $cookie_name): void
   {
     $this->assertSession()->cookieExists($cookie_name);
   }
 
-  /**
-   * @Given /^cookie "([^"]+)" should not exist"$/
-   */
+  #[\Behat\Step\Given('/^cookie "([^"]+)" should not exist"$/')]
   public function cookieShouldNotExist(string $cookie_name): void
   {
     $cookie = $this->getSession()->getCookie($cookie_name);
@@ -278,10 +260,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Given /^cookie "([^"]+)" with value "([^"]*)" should exist"$/
-   *
    * @throws ExpectationException
    */
+  #[\Behat\Step\Given('/^cookie "([^"]+)" with value "([^"]*)" should exist"$/')]
   public function cookieWithValueShouldExist(string $cookie_name, string $cookie_value): void
   {
     $this->cookieShouldExist($cookie_name);
@@ -291,9 +272,7 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @When /^I open the menu$/
-   */
+  #[\Behat\Step\When('/^I open the menu$/')]
   public function iOpenTheMenu(): void
   {
     $sidebar_open = $this->getSession()->getPage()->find('css', '#sidebar')->isVisible();
@@ -304,9 +283,7 @@ class CatrowebBrowserContext extends BrowserContext
     $this->iWaitForAjaxToFinish();
   }
 
-  /**
-   * @Then /^I should see (\d+) "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should see (\d+) "([^"]*)"$/')]
   public function iShouldSeeNumberOfElements(string $element_count, string $css_selector): void
   {
     $elements = $this->getSession()->getPage()->findAll('css', $css_selector);
@@ -320,9 +297,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertEquals($element_count, $count);
   }
 
-  /**
-   * @Then /^I should see a node with id "([^"]*)" having name "([^"]*)" and username "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should see a node with id "([^"]*)" having name "([^"]*)" and username "([^"]*)"$/')]
   public function iShouldSeeANodeWithNameAndUsername(string $node_id, string $expected_node_name, string $expected_username): void
   {
     /** @var array $result */
@@ -336,9 +311,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertEquals($expected_username, $actual_username);
   }
 
-  /**
-   * @Then /^I should see an unavailable node with id "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should see an unavailable node with id "([^"]*)"$/')]
   public function iShouldSeeAnUnavailableNodeWithId(string $node_id): void
   {
     /** @var array $result */
@@ -352,9 +325,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertFalse(isset($result['username']));
   }
 
-  /**
-   * @Then /^I should see an edge from "([^"]*)" to "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should see an edge from "([^"]*)" to "([^"]*)"$/')]
   public function iShouldSeeAnEdgeFromTo(string $from_id, string $to_id): void
   {
     /** @var array $result */
@@ -368,9 +339,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertEquals($to_id, $result[0]['to']);
   }
 
-  /**
-   * @Given I enter :value into the :fieldName field
-   */
+  #[\Behat\Step\Given('I enter :value into the :fieldName field')]
   public function iEnterValueIntoNamedField(string $value, string $fieldName): void
   {
     $field = $this->getSession()->getPage()->findField($fieldName);
@@ -378,10 +347,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @When /^I select option (\d+) from the dropdown "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\When('/^I select option (\d+) from the dropdown "([^"]*)"$/')]
   public function selectOptionFromDropdown(int $index, string $dropdownId): void
   {
     $session = $this->getSession();
@@ -397,12 +365,11 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @When /^I switch to the new tab to preview the mail$/
-   *
    * Note: Due to limitations with the ChromeDriver (CDP-based) window switching,
    * this method constructs the preview URL from the current form and navigates
    * to it directly in the current window.
    */
+  #[\Behat\Step\When('/^I switch to the new tab to preview the mail$/')]
   public function iSwitchToNewTab(): void
   {
     $page = $this->getSession()->getPage();
@@ -437,10 +404,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the featured slider$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the featured slider$/')]
   public function iShouldSeeTheFeaturedSlider(): void
   {
     $this->iWaitForTheElementToBeVisible('#feature-slider');
@@ -448,12 +414,10 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^the selected language should be "([^"]*)"$/
-   *
-   * @Given /^the selected language is "([^"]*)"$/
-   *
    * @throws ExpectationException
    */
+  #[\Behat\Step\Then('/^the selected language should be "([^"]*)"$/')]
+  #[\Behat\Step\Given('/^the selected language is "([^"]*)"$/')]
   public function theSelectedLanguageShouldBe(string $arg1): void
   {
     switch ($arg1) {
@@ -478,9 +442,7 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Then /^I switch the language to "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I switch the language to "([^"]*)"$/')]
   public function iSwitchTheLanguageTo(string $arg1): void
   {
     match ($arg1) {
@@ -495,10 +457,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I click on the first "([^"]*)" button$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\Then('/^I click on the first "([^"]*)" button$/')]
   public function iClickOnTheFirstButton(string $arg1): void
   {
     $this->assertSession()->elementExists('css', $arg1);
@@ -513,10 +474,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I click on the column with the name "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I click on the column with the name "([^"]*)"$/')]
   public function iClickOnTheColumnName(string $arg1): void
   {
     $page = $this->getSession()->getPage();
@@ -580,10 +540,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I change the visibility of the project number "([^"]*)" in the list to "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I change the visibility of the project number "([^"]*)" in the list to "([^"]*)"$/')]
   public function iChangeTheVisibilityOfTheProject(string $project_number, string $visibility): void
   {
     // /param project_number contains the number of the project position in the list on the admin page
@@ -600,10 +559,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I change the visibility of the project number "([^"]*)" in the approve list to "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I change the visibility of the project number "([^"]*)" in the approve list to "([^"]*)"$/')]
   public function iChangeTheVisibilityOfTheProjectInTheApproveList(string $project_number, string $visibility): void
   {
     // /param project_number contains the number of the project position in the list on the admin page
@@ -620,10 +578,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I change the approval of the project number "([^"]*)" in the approve list to "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I change the approval of the project number "([^"]*)" in the approve list to "([^"]*)"$/')]
   public function iChangeTheApprovalOfTheProjectInApproveList(string $project_number, string $approved): void
   {
     // /param project_number contains the number of the project position in the list on the admin page
@@ -639,10 +596,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I change the flavor of the project number "([^"]*)" in the list to "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^I change the flavor of the project number "([^"]*)" in the list to "([^"]*)"$/')]
   public function iChangeTheFlavorOfTheProject(string $project_number, string $flavor): void
   {
     // /param project_number contains the number of the project position in the list on the admin page
@@ -695,10 +651,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I click on the username "([^"]*)"$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\Then('/^I click on the username "([^"]*)"$/')]
   public function iClickOnTheUsername(string $username): void
   {
     $this->assertSession()->elementExists('xpath', "//a[contains(text(),'".$username."')]");
@@ -711,10 +666,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I click on the project name "([^"]*)"$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\Then('/^I click on the project name "([^"]*)"$/')]
   public function iClickOnTheProjectName(string $project_name): void
   {
     $this->assertSession()->elementExists('xpath', "//a[contains(text(),'".$project_name."')]");
@@ -727,10 +681,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I click on the show button of the project number "([^"]*)" in the list$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\Then('/^I click on the show button of the project number "([^"]*)" in the list$/')]
   public function iClickOnTheShowButton(string $project_number): void
   {
     $page = $this->getSession()->getPage();
@@ -739,27 +692,21 @@ class CatrowebBrowserContext extends BrowserContext
     $page->find('xpath', $xpath)->click();
   }
 
-  /**
-   * @Then /^I click on the show button of project with id "([^"]*)" in the approve list$/
-   */
+  #[\Behat\Step\Then('/^I click on the show button of project with id "([^"]*)" in the approve list$/')]
   public function iClickOnTheShowButtonInTheApproveList(string $project_id): void
   {
     $page = $this->getSession()->getPage();
     $page->find('xpath', "//a[contains(@href,'/admin/project/approval/".$project_id."/show')]")->click();
   }
 
-  /**
-   * @Then /^I click on the code view button$/
-   */
+  #[\Behat\Step\Then('/^I click on the code view button$/')]
   public function iClickOnTheCodeViewButtonInTheApproveList(): void
   {
     $page = $this->getSession()->getPage();
     $page->findById('code-view')->click();
   }
 
-  /**
-   * @Given /^I write "([^"]*)" in textbox$/
-   */
+  #[\Behat\Step\Given('/^I write "([^"]*)" in textbox$/')]
   public function iWriteInTextbox(string $arg1): void
   {
     $textarea = $this->getSession()->getPage()->find('css', '#comment-message');
@@ -767,9 +714,7 @@ class CatrowebBrowserContext extends BrowserContext
     $textarea->setValue($arg1);
   }
 
-  /**
-   * @Then /^I click the "([^"]*)" RadioButton$/
-   */
+  #[\Behat\Step\Then('/^I click the "([^"]*)" RadioButton$/')]
   public function iClickTheRadiobutton(string $arg1): void
   {
     $page = $this->getSession()->getPage();
@@ -777,9 +722,7 @@ class CatrowebBrowserContext extends BrowserContext
     $radioButton->click();
   }
 
-  /**
-   * @Then /^comments or catro notifications should not exist$/
-   */
+  #[\Behat\Step\Then('/^comments or catro notifications should not exist$/')]
   public function commentsOrCatroNotificationsShouldNotExist(): void
   {
     $em = $this->getManager();
@@ -789,10 +732,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @When /^(?:|I )attach the avatar "(?P<path>[^"]*)" to "(?P<field>(?:[^"]|\\")*)"$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\When('/^(?:|I )attach the avatar "(?P<path>[^"]*)" to "(?P<field>(?:[^"]|\\\")*)"$/')]
   public function attachAvatarToField(string $field, string $path): void
   {
     $field = $this->fixStepArgument($field);
@@ -801,28 +743,24 @@ class CatrowebBrowserContext extends BrowserContext
 
   /**
    * Lets a small fixture stand in for a file above the real limit.
-   *
-   * @When I lower the upload size limit of the page to :bytes bytes
    */
+  #[\Behat\Step\When('I lower the upload size limit of the page to :bytes bytes')]
   public function iLowerTheUploadSizeLimitOfThePageTo(int $bytes): void
   {
     $this->getSession()->executeScript(sprintf("document.querySelector('.project-upload').dataset.maxFileSize = '%d'", $bytes));
   }
 
   /**
-   * @When I attach the project file :file to :field
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\When('I attach the project file :file to :field')]
   public function iAttachTheProjectFileTo(string $file, string $field): void
   {
     $path = $this->FIXTURES_DIR.$file;
     $this->getSession()->getPage()->attachFileToField($field, realpath($path) ?: $path);
   }
 
-  /**
-   * @Then /^the avatar img tag should( [^"]*)? have the "([^"]*)" data url$/
-   */
+  #[\Behat\Step\Then('/^the avatar img tag should( [^"]*)? have the "([^"]*)" data url$/')]
   public function theAvatarImgTagShouldHaveTheDataUrl(string $not, string $name): void
   {
     $name = trim($name);
@@ -857,10 +795,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @When /^I press enter in the search bar$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\When('/^I press enter in the search bar$/')]
   public function iPressEnterInTheSearchBar(): void
   {
     // Hacky solution since triggering the submit event is not working
@@ -869,27 +806,21 @@ class CatrowebBrowserContext extends BrowserContext
     $this->getSession()->getPage()->find('css', $arg1)->click();
   }
 
-  /**
-   * @Then /^I should see media file with id "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should see media file with id "([^"]*)"$/')]
   public function iShouldSeeMediaFileWithId(string $id): void
   {
     $link = $this->getSession()->getPage()->find('css', '#mediafile-'.$id);
     Assert::assertNotNull($link, 'media file is not visible');
   }
 
-  /**
-   * @Then /^I should not see media file with id "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should not see media file with id "([^"]*)"$/')]
   public function iShouldNotSeeMediaFileWithId(string $id): void
   {
     $link = $this->getSession()->getPage()->find('css', '#mediafile-'.$id);
     Assert::assertNull($link, 'media file is visible');
   }
 
-  /**
-   * @Then /^I should see media file with id ([0-9]+) in category "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should see media file with id ([0-9]+) in category "([^"]*)"$/')]
   public function iShouldSeeMediaFileWithIdInCategory(string $id, string $category): void
   {
     $link = $this->getSession()->getPage()
@@ -899,9 +830,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertNotNull($link, 'media file is visible in category');
   }
 
-  /**
-   * @Then /^I should see ([0-9]+) media files? in category "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should see ([0-9]+) media files? in category "([^"]*)"$/')]
   public function iShouldSeeNumberOfMediaFilesInCategory(string $count, string $category): void
   {
     $elements = $this->getSession()->getPage()
@@ -911,9 +840,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertEquals($count, count($elements));
   }
 
-  /**
-   * @When /^I should see the video available at "([^"]*)"$/
-   */
+  #[\Behat\Step\When('/^I should see the video available at "([^"]*)"$/')]
   public function iShouldSeeTheVideoAvailableAt(string $url): void
   {
     $page = $this->getSession()->getPage();
@@ -922,9 +849,7 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertTrue(str_contains((string) $video->getAttribute('src'), $url));
   }
 
-  /**
-   * @Then /^I should see the slider with the values "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I should see the slider with the values "([^"]*)"$/')]
   public function iShouldSeeTheSliderWithTheValues(string $values): void
   {
     $this->iWaitForTheElementToBeVisible('#feature-slider');
@@ -948,10 +873,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @When /^I press on the tag "([^"]*)"$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\When('/^I press on the tag "([^"]*)"$/')]
   public function iPressOnTheTag(string $arg1): void
   {
     $xpath = '//*[@id="tags"]/div/a[normalize-space()="'.$arg1.'"]';
@@ -966,10 +890,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @When /^I press on the extension "([^"]*)"$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\When('/^I press on the extension "([^"]*)"$/')]
   public function iPressOnTheExtension(string $name): void
   {
     $xpath = '//*[@id="extensions"]/div/a[normalize-space()="'.$name.'"]';
@@ -983,9 +906,7 @@ class CatrowebBrowserContext extends BrowserContext
     ;
   }
 
-  /**
-   * @Then /^I click the currently visible search icon$/
-   */
+  #[\Behat\Step\Then('/^I click the currently visible search icon$/')]
   public function iClickTheCurrentlyVisibleSearchIcon(): void
   {
     $icon = $this->getSession()->getPage()->findById('top-app-bar__btn-search');
@@ -994,10 +915,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Given I use a valid JWT token for :username
-   *
    * @throws JWTEncodeFailureException
    */
+  #[\Behat\Step\Given('I use a valid JWT token for :username')]
   public function iUseAValidJwtTokenFor(string $username): void
   {
     $user = $this->getUserManager()->findUserByUsername($username);
@@ -1006,10 +926,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Given I use a valid BEARER cookie for :username
-   *
    * @throws JWTEncodeFailureException
    */
+  #[\Behat\Step\Given('I use a valid BEARER cookie for :username')]
   public function iUseAValidBEARERCookieFor(string $username): void
   {
     $user = $this->getUserManager()->findUserByUsername($username);
@@ -1017,26 +936,20 @@ class CatrowebBrowserContext extends BrowserContext
     $this->getSession()->setCookie('BEARER', $token);
   }
 
-  /**
-   * @Given I use an invalid JWT authorization header for :username
-   */
-  public function iUseAnInvalidJwtTokenFor(): void
+  #[\Behat\Step\Given('I use an invalid JWT authorization header for :username')]
+  public function iUseAnInvalidJwtTokenFor(string $username): void
   {
     $token = 'invalidToken';
     $this->getSession()->setRequestHeader('Authorization', 'Bearer '.$token);
   }
 
-  /**
-   * @Given I use an empty JWT token for :username
-   */
-  public function iUseAnEmptyJwtTokenFor(): void
+  #[\Behat\Step\Given('I use an empty JWT token for :username')]
+  public function iUseAnEmptyJwtTokenFor(string $username): void
   {
     $this->getSession()->setRequestHeader('Authorization', '');
   }
 
-  /**
-   * @Given I have a project zip :project_zip_name
-   */
+  #[\Behat\Step\Given('I have a project zip :project_zip_name')]
   public function iHaveAProjectZip(string $project_zip_name): void
   {
     $filesystem = new Filesystem();
@@ -1046,20 +959,18 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Given I have a project
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('I have a project')]
   public function iHaveAProject(): void
   {
     $this->generateProjectFileWith([]);
   }
 
   /**
-   * @Given /^I am using pocketcode with language version "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^I am using pocketcode with language version "([^"]*)"$/')]
   public function iAmUsingPocketcodeWithLanguageVersion(string $version): void
   {
     $this->generateProjectFileWith([
@@ -1068,20 +979,18 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Given I have an embroidery project
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('I have an embroidery project')]
   public function iHaveAnEmbroideryProject(): void
   {
     $this->generateProjectFileWith([], true);
   }
 
   /**
-   * @Given /^I am using pocketcode for "([^"]*)" with version "([^"]*)"$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Given('/^I am using pocketcode for "([^"]*)" with version "([^"]*)"$/')]
   public function iAmUsingPocketcodeForWithVersion(string $platform, string $version): void
   {
     $this->generateProjectFileWith([
@@ -1091,10 +1000,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the reported table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the reported table:$/')]
   public function shouldSeeReportedTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1106,9 +1014,7 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Then /^I should see the table with all projects in the following order:$/
-   */
+  #[\Behat\Step\Then('/^I should see the table with all projects in the following order:$/')]
   public function shouldSeeFollowingTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1130,10 +1036,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the example table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the example table:$/')]
   public function shouldSeeExampleTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1145,9 +1050,7 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Then /^I should see the following not approved projects:$/
-   */
+  #[\Behat\Step\Then('/^I should see the following not approved projects:$/')]
   public function seeNotApprovedProjects(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1168,10 +1071,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the reported projects table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the reported projects table:$/')]
   public function seeReportedProjectsTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1186,10 +1088,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the ready maintenance information table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the ready maintenance information table:$/')]
   public function seeReadyMaintenanceInformationTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1206,10 +1107,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the survey table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the survey table:$/')]
   public function seeSurveyTable(TableNode $table): void
   {
     $survey_stats = $table->getHash();
@@ -1221,10 +1121,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the achievements table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the achievements table:$/')]
   public function seeAchievementTable(TableNode $table): void
   {
     $this->assertSession()->pageTextContains('Priority');
@@ -1246,10 +1145,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the tags table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the tags table:$/')]
   public function seeTagsTable(TableNode $table): void
   {
     $this->assertSession()->pageTextContains('Internal Title');
@@ -1265,10 +1163,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the extensions table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the extensions table:$/')]
   public function seeExtensionsTable(TableNode $table): void
   {
     $this->assertSession()->pageTextContains('Internal Title');
@@ -1284,10 +1181,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the scheduled tasks table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the scheduled tasks table:$/')]
   public function seeScheduledTasksTable(TableNode $table): void
   {
     foreach (['Name', 'Lane', 'State', 'Interval', 'Last run', 'Duration', 'Result', 'Next run'] as $header) {
@@ -1301,10 +1197,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the media package categories table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the media package categories table:$/')]
   public function seeMediaPackageCategoriesTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1317,10 +1212,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the media packages table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the media packages table:$/')]
   public function seeMediaPackages(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1331,10 +1225,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the media package files table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the media package files table:$/')]
   public function seeMediaPackageFilesTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1349,18 +1242,14 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Given /^there is a file "([^"]*)" with size "([^"]*)" bytes in the compressed-folder$/
-   */
+  #[\Behat\Step\Given('/^there is a file "([^"]*)" with size "([^"]*)" bytes in the compressed-folder$/')]
   public function thereIsAFileWithSizeBytesInTheExtractedFolder(string $filename, string $size): void
   {
     $this->generateFileInPath($this->getSymfonyParameter('catrobat.file.storage.dir'),
       $filename, $size);
   }
 
-  /**
-   * @Then the resources should not contain the unnecessary files
-   */
+  #[\Behat\Step\Then('the resources should not contain the unnecessary files')]
   public function theResourcesShouldNotContainTheUnnecessaryFiles(): void
   {
     $files = new \RecursiveIteratorIterator(
@@ -1374,9 +1263,7 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Given /^I am a valid user$/
-   */
+  #[\Behat\Step\Given('/^I am a valid user$/')]
   public function iAmAValidUser(): void
   {
     $this->insertUser([
@@ -1386,9 +1273,7 @@ class CatrowebBrowserContext extends BrowserContext
     ]);
   }
 
-  /**
-   * @Then /^I should get following like similarities:$/
-   */
+  #[\Behat\Step\Then('/^I should get following like similarities:$/')]
   public function iShouldGetFollowingLikeProjects(TableNode $table): void
   {
     $all_like_similarities = $this->getUserLikeSimilarityRelationRepository()->findAll();
@@ -1417,9 +1302,7 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Then /^I should get following remix similarities:$/
-   */
+  #[\Behat\Step\Then('/^I should get following remix similarities:$/')]
   public function iShouldGetFollowingRemixProjects(TableNode $table): void
   {
     $all_remix_similarities = $this->getUserRemixSimilarityRelationRepository()->findAll();
@@ -1444,9 +1327,7 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Given /^I have a project with arduino, mindstorms and phiro extensions$/
-   */
+  #[\Behat\Step\Given('/^I have a project with arduino, mindstorms and phiro extensions$/')]
   public function iHaveAProjectWithArduinoMindstormsAndPhiroExtensions(): void
   {
     $filesystem = new Filesystem();
@@ -1456,28 +1337,24 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^We can\'t test anything here$/
-   *
    * @throws \Exception
    */
+  #[\Behat\Step\Then('/^We can\\\'t test anything here$/')]
   public function weCantTestAnythingHere(): never
   {
     throw new \Exception(':(');
   }
 
-  /**
-   * @Then the button :button should be disabled until download is finished
-   */
+  #[\Behat\Step\Then('the button :button should be disabled until download is finished')]
   public function theButtonShouldBeDisabledUntilDownloadIsFinished(string $button): void
   {
     $this->theElementShouldBeVisible($button);
   }
 
   /**
-   * @Then /^I should see the featured table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the featured table:$/')]
   public function iShouldSeeTheFeaturedTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1490,9 +1367,7 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @Given /^I click on the "([^"]*)" link$/
-   */
+  #[\Behat\Step\Given('/^I click on the "([^"]*)" link$/')]
   public function iClickOnTheLink(string $arg1): void
   {
     $page = $this->getSession()->getPage();
@@ -1500,9 +1375,7 @@ class CatrowebBrowserContext extends BrowserContext
     $link->click();
   }
 
-  /**
-   * @Then /^I write "([^"]*)" in textarea with label "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I write "([^"]*)" in textarea with label "([^"]*)"$/')]
   public function iWriteInTextareaWithLabel(string $arg1, string $arg2): void
   {
     $textarea = $this->getSession()->getPage()->findField($arg2);
@@ -1511,10 +1384,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I click on the button named "([^"]*)"/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\Then('/^I click on the button named "([^"]*)"/')]
   public function iClickOnTheButton(string $arg1): void
   {
     $this->assertSession()->elementExists('named', ['button', $arg1]);
@@ -1528,10 +1400,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then /^I should see the user table:$/
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('/^I should see the user table:$/')]
   public function iShouldSeeTheUserTable(TableNode $table): void
   {
     $user_stats = $table->getHash();
@@ -1611,10 +1482,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @When I fill in the element :selector with :value
-   *
    * @throws ExpectationException
    */
+  #[\Behat\Step\When('I fill in the element :selector with :value')]
   public function iFillInTheElementWith(string $selector, string $value): void
   {
     $element = $this->getSession()->getPage()->find('css', $selector);
@@ -1625,10 +1495,9 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
-   * @Then the element :selector should not contain :value
-   *
    * @throws ExpectationException
    */
+  #[\Behat\Step\Then('the element :selector should not contain :value')]
   public function theElementShouldNotContain(string $selector, string $value): void
   {
     $element = $this->getSession()->getPage()->find('css', $selector);

@@ -100,6 +100,7 @@ behat.yaml
 
 ###> friends-of-behat/symfony-extension ###
 /behat.yaml
+/behat.php
 ###< friends-of-behat/symfony-extension ###
 
 ###> symfony/asset-mapper ###
