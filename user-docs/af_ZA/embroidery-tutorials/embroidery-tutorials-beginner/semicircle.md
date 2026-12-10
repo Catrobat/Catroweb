@@ -3,7 +3,7 @@ title: "Halfrond"
 description: "In hierdie handleiding sal jy leer hoe om 'n halfcircle (37,2 x 76,2 mm) te bord."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 In hierdie handleiding sal jy leer hoe om 'n halfcircle (37,2 x 76,2 mm) te bord.
@@ -28,6 +28,6 @@ Vir meer inligting of ontwerpvoorstelle, kyk na die ander tutoriale.
 
 Jy moet die graad van rotasie spesifiseer, as 180 ÷ 60 hier.
 
-180 bly altyd dieselfde vir 'n half sirkel! Jy moet dus die herhalings behoorlik stel, soos 60 hier. **Probeer ander kombinasies!** bv: 30 en 360 ÷ 30 of 120 en 360 ÷ 120.
+180 bly altyd dieselfde vir 'n half sirkel! Jy moet dus die herhalings behoorlik stel, soos 60 hier. **Probeer ander kombinasies!** bv: 30 en 180 ÷ 30 of 120 en 180 ÷ 120.
 
 Probeer ook 'n kwartcirkel (aanhaling: 90 grade) of ander variasies uittrek.

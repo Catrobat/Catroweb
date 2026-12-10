@@ -119,7 +119,7 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
   {
     $this->variant_generator->expects($this->never())->method('generate');
 
-    $tester = $this->runCommand([]);
+    $tester = $this->runCheckCommand([]);
     $this->assertStringNotContainsString('hidden:', $tester->getDisplay());
     $display = $tester->getDisplay();
 
@@ -146,7 +146,7 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
       ->with($screenshot, $this->screenshot_dir, 'screen_'.$this->broken_id)
     ;
 
-    $tester = $this->runCommand(['--hide' => true, '--force' => true, '--regenerate-thumbnails' => true]);
+    $tester = $this->runCheckCommand(['--hide' => true, '--force' => true, '--regenerate-thumbnails' => true]);
 
     $tester->assertCommandIsSuccessful();
     $this->assertStringContainsString('hidden: '.$this->broken_id, $tester->getDisplay());
@@ -163,7 +163,7 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
   {
     $this->variant_generator->expects($this->never())->method('generate');
     // 1 of 3 scanned projects lacks files: far above the 5% safety threshold.
-    $tester = $this->runCommand(['--hide' => true]);
+    $tester = $this->runCheckCommand(['--hide' => true]);
 
     $this->assertSame(1, $tester->getStatusCode());
     $this->assertStringContainsString('Refusing to hide', $tester->getDisplay());
@@ -175,14 +175,14 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
     $this->variant_generator->expects($this->never())->method('generate');
     (new Filesystem())->remove($this->extract_dir.$this->extract_only_id.'/code.xml');
 
-    $tester = $this->runCommand([]);
+    $tester = $this->runCheckCommand([]);
     $this->assertStringContainsString('missing_project_file: '.$this->extract_only_id, $tester->getDisplay());
   }
 
   /**
    * @param array<string, bool|list<string>> $options
    */
-  private function runCommand(array $options): CommandTester
+  private function runCheckCommand(array $options): CommandTester
   {
     $tester = new CommandTester(new CheckDataConsistencyCommand(
       $this->entity_manager,

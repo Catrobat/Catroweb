@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api\Services\Base;
 
 use App\Api\Services\Base\TranslatorAwareTrait;
-use Behat\Behat\Definition\Translator\Translator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @internal
@@ -51,7 +51,7 @@ final class TranslatorAwareTraitTest extends TestCase
   #[Group('unit')]
   public function testTransSuccess(): void
   {
-    $translator = $this->createMock(Translator::class);
+    $translator = $this->createMock(TranslatorInterface::class);
     $translator->expects($this->once())->method('trans')->willReturn('en');
     $this->object = $this->getMockBuilder(TranslatorAwareTraitTestClass::class)
       ->disableOriginalConstructor()
@@ -69,7 +69,7 @@ final class TranslatorAwareTraitTest extends TestCase
   #[Group('unit')]
   public function testTransFailureHandling(): void
   {
-    $translator = $this->createStub(Translator::class);
+    $translator = $this->createStub(TranslatorInterface::class);
     $translator->method('trans')
       ->willReturnCallback(function (): string {
         static $callCount = 0;

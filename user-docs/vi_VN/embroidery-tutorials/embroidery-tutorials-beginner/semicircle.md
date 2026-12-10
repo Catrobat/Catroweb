@@ -3,7 +3,7 @@ title: Nửa hình tròn
 description: "Trong hướng dẫn này, bạn sẽ học cách thêu một nửa hình tròn (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Trong hướng dẫn này, bạn sẽ học cách thêu một nửa hình tròn (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Bạn cần đã biết cách tạo đối tượng mới và thêm khối lện
 
 Bạn phải xác định góc xoay, ở đây là 180 ÷ 60.
 
-180 luôn luôn giữ nguyên đối với nửa hình tròn! Vì vậy bạn cần đặt số lần lặp cho phù hợp, ví dụ 60 ở đây. **Hãy thử các cách kết hợp khác!** Ví dụ: 30 và 360 ÷ 30, hoặc 120 và 360 ÷ 120.
+180 luôn luôn giữ nguyên đối với nửa hình tròn! Vì vậy bạn cần đặt số lần lặp cho phù hợp, ví dụ 60 ở đây. **Hãy thử các cách kết hợp khác!** Ví dụ: 30 và 180 ÷ 30, hoặc 120 và 180 ÷ 120.
 
 Cũng hãy thử thêu một phần tư hình tròn (gợi ý: 90 độ) hoặc các biến thể khác.

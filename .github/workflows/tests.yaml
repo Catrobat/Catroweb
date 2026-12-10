@@ -269,7 +269,7 @@ jobs:
   #  - To ease the debugging, besides a log file, screenshots of failing tests are uploaded as artifacts.
   #
   #  Notes:
-  #    - Check the behat.yaml when changing / creating new suites
+  #    - Check behat.dist.php when changing / creating new suites
   #    - suites will finish their work even if another suite fails (fail-fast: false)
   #
   tests_behat:

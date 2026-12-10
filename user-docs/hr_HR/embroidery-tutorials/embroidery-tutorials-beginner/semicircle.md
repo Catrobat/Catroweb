@@ -3,7 +3,7 @@ title: Polukrug
 description: "U ovom vodiču naučit ćeš kako izvesti polukrug (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 U ovom vodiču naučit ćeš kako izvesti polukrug (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Za više informacija ili prijedloge dizajna pogledaj ostale vodiče.
 
 Moraš odrediti stupanj rotacije, kao 180 ÷ 60 ovdje.
 
-180 uvijek ostaje isto za polukrug! Zato postavi ponavljanja prikladno, kao 60 ovdje. **Isprobaj druge kombinacije!** npr.: 30 i 360 ÷ 30 ili 120 i 360 ÷ 120.
+180 uvijek ostaje isto za polukrug! Zato postavi ponavljanja prikladno, kao 60 ovdje. **Isprobaj druge kombinacije!** npr.: 30 i 180 ÷ 30 ili 120 i 180 ÷ 120.
 
 Probaj izvesti i četvrtinu kruga (savjet: 90 stupnjeva) ili druge varijante.

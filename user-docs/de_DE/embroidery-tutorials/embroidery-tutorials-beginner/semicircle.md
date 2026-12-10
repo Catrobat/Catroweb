@@ -3,6 +3,7 @@ title: Halbkreis
 description: "In diesem Tutorial erfährst du, wie du einen Halbkreis (37,2 x 76,2mm) sticken kannst."
 order: 3
 reviewed: true
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 In diesem Tutorial erfährst du, wie du einen Halbkreis (37,2 x 76,2mm) sticken kannst.
@@ -27,6 +28,6 @@ Für mehr Informationen oder Designvorschläge schau dir doch auch die anderen T
 
 Du musst den Grad der Drehung festlegen, wie hier 180 ÷ 60.
 
-180 bleibt dabei bei einem Halbkreis immer gleich! Du musst also die Wiederholungen passend einstellen, wie hier 60. **Probiere andere Kombinationen aus!** z.B.: 30 und 180 ÷ 30 oder 180 und 360 ÷ 120.
+180 bleibt dabei bei einem Halbkreis immer gleich! Du musst also die Wiederholungen passend einstellen, wie hier 60. **Probiere andere Kombinationen aus!** z.B.: 30 und 180 ÷ 30 oder 120 und 180 ÷ 120.
 
 Probier doch auch aus, einen Viertelkreis (Tipp: 90 Grad) oder andere Varianten zu sticken.

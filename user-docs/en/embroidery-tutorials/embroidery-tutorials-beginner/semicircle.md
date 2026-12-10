@@ -27,6 +27,6 @@ For more information or design suggestions check out the other tutorials.
 
 You must specify the degree of rotation, as 180 ÷ 60 here.
 
-180 always remains the same for a semicircle! You must therefore set the repetitions appropriately, such as 60 here. **Try out other combinations!** e.g.: 30 and 360 ÷ 30 or 120 and 360 ÷ 120.
+180 always remains the same for a semicircle! You must therefore set the repetitions appropriately, such as 60 here. **Try out other combinations!** e.g.: 30 and 180 ÷ 30 or 120 and 180 ÷ 120.
 
 Try also embroidering a quarter circle (hint: 90 degrees) or other variations.
