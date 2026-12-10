@@ -15,7 +15,7 @@ bin/phpunit --coverage-html tests/TestReports/CoverageReports/PhpUnit \
 
 ## Behat
 
-Config `behat.yaml.dist`, features in `tests/BehatFeatures/`, contexts in `src/System/Testing/Behat/Context/`. Always pass a suite (`-s`); without it hooks run for every suite.
+Config `behat.dist.php`, features in `tests/BehatFeatures/`, contexts in `src/System/Testing/Behat/Context/`. Always pass a suite (`-s`); without it hooks run for every suite.
 
 ```bash
 bin/behat -s web-admin
@@ -33,6 +33,6 @@ yarn fix
 bin/phpstan analyse
 bin/psalm
 bin/console lint:twig templates/
-bin/console lint:yaml translations/ config/ .github/ docker/ behat.yaml.dist
+bin/console lint:yaml translations/ config/ .github/ docker/
 bin/console lint:container
 ```
