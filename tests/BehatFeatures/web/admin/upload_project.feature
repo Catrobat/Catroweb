@@ -18,7 +18,7 @@ Feature: Admin project upload page
   Scenario: Non-admin cannot access the upload page
     Given I am logged in as normal user
     When I GET "/admin/projects/upload/list"
-    Then the client response should contain "Access Denied"
+    Then the response status code should be "403"
 
   Scenario: Upload form has required fields
     Given I log in as "Admin" with the password "123456"

@@ -3,7 +3,7 @@ title: Semicerc
 description: "În acest tutorial vei învăța cum să brodezi un semicerc (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 În acest tutorial vei învăța cum să brodezi un semicerc (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Pentru mai multe informații sau sugestii de design, uită-te la celelalte tutor
 
 Trebuie să specifici gradul de rotire, ca 180 ÷ 60 aici.
 
-180 rămâne mereu același pentru un semicerc! Trebuie deci să setezi repetările în mod corespunzător, cum ar fi 60 aici. **Încearcă și alte combinații!** de exemplu: 30 și 360 ÷ 30 sau 120 și 360 ÷ 120.
+180 rămâne mereu același pentru un semicerc! Trebuie deci să setezi repetările în mod corespunzător, cum ar fi 60 aici. **Încearcă și alte combinații!** de exemplu: 30 și 180 ÷ 30 sau 120 și 180 ÷ 120.
 
 Încearcă și să brodezi un sfert de cerc (indiciu: 90 de grade) sau alte variante.

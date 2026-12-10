@@ -115,7 +115,7 @@ COPY .env .env.dev .env.test .env.prod ./
 COPY composer.json composer.lock symfony.lock ./
 COPY package.json yarn.lock .yarnrc.yml vite.config.mjs ./
 COPY vite/ vite/
-COPY behat.yaml.dist phpunit.xml.dist ./
+COPY behat.dist.php phpunit.xml.dist ./
 COPY config/ config/
 COPY translations/ translations/
 COPY docker/ docker/
@@ -138,10 +138,9 @@ COPY --from=node-build /app/public/build/ public/build/
 COPY --from=node-build /app/public/images/ public/images/
 COPY --from=node-build /app/public/favicon.ico public/favicon.ico
 
-# Overwrite behat config:
-RUN cp behat.yaml.dist behat.yaml && \
-    sed -i -r "s|(base_url:)(\s+.+)|base_url: http://app.catroweb/index_test.php/|g" behat.yaml && \
-    sed -i -r "s|(api_url:)(\s+.+)|api_url: http://chrome.catroweb:9222|g" behat.yaml
+# Behat config (behat.dist.php) reads these:
+ENV BEHAT_BASE_URL=http://app.catroweb/index_test.php/ \
+    BEHAT_CHROME_API_URL=http://chrome.catroweb:9222
 
 # Overwrite project config:
 ARG APP_ENVIRONMENT

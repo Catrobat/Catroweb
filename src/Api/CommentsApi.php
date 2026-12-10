@@ -8,6 +8,7 @@ use App\Api\Services\AuthenticationManager;
 use App\Api\Services\Base\AbstractApiController;
 use App\DB\Entity\Docs\DocPage;
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\Notifications\CommentNotification;
 use App\DB\Entity\User\Notifications\DocCommentNotification;
@@ -17,6 +18,7 @@ use App\Docs\DocsCatalog;
 use App\Docs\DocsLibrary;
 use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
+use App\Studio\StudioManager;
 use App\Translation\LibreTranslateApi;
 use App\Translation\TranslationDelegate;
 use App\Translation\TranslationResult;
@@ -58,6 +60,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     private readonly UserAvatarService $user_avatar_service,
     private readonly DocsLibrary $docs_library,
     private readonly DocsCatalog $docs_catalog,
+    private readonly StudioManager $studio_manager,
   ) {
   }
 
@@ -256,8 +259,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     }
 
     $project = $comment->getProject();
-    if (null === $comment->getDocPath()
-      && (!$project instanceof Project || !$this->project_manager->findProjectIfVisibleToCurrentUser($project->getId()) instanceof Project)) {
+    if (!$this->isCommentTargetVisible($comment)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -294,6 +296,12 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     }
 
     if ($comment->getAutoHidden() && !$this->canAccessHiddenComment($comment)) {
+      $responseCode = Response::HTTP_NOT_FOUND;
+
+      return null;
+    }
+
+    if (!$this->isCommentTargetVisible($comment)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -546,6 +554,38 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     }
 
     return $comment->getUser()?->getId() === $current_user->getId();
+  }
+
+  private function isCommentTargetVisible(UserComment $comment): bool
+  {
+    if (null !== $comment->getDocPath()) {
+      return true;
+    }
+
+    $project = $comment->getProject();
+    if ($project instanceof Project) {
+      return $this->project_manager->findProjectIfVisibleToCurrentUser($project->getId()) instanceof Project;
+    }
+
+    $studio = $comment->getStudio();
+    if ($studio instanceof Studio) {
+      if ($studio->getAutoHidden() || !$studio->isIsEnabled()) {
+        return false;
+      }
+
+      if ($studio->isIsPublic()) {
+        return true;
+      }
+
+      $current_user = $this->authentication_manager->getAuthenticatedUser();
+      if (!$current_user instanceof User) {
+        return false;
+      }
+
+      return true === $this->studio_manager->findStudioUser($current_user, $studio)?->isActive();
+    }
+
+    return false;
   }
 
   private function normalizeLimit(int $limit): int

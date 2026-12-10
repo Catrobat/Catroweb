@@ -3,7 +3,7 @@ title: "Gjysmëqira"
 description: "Në këtë mësimdhënie, do të mësoni se si të bordoni një gjysmëqyll (37.2 x 76.2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Në këtë mësimdhënie, do të mësoni se si të bordoni një gjysmëqyll (37.2 x 76.2 mm).
@@ -28,6 +28,6 @@ Për më shumë informacion ose sugjerime për dizajn, shikoni tutorialët e tje
 
 Ju duhet të specifikojnë shkallën e rrotullimit, si 180 ÷ 60 këtu.
 
-180 mbetet gjithmonë e njëjtë për një gjysmëqrull! Prandaj duhet të vendosni përsëritjet në mënyrë të përshtatshme, si 60 këtu. **Provoni kombinime të tjera!** p.sh.: 30 dhe 360 ÷ 30 ose 120 dhe 360 ÷ 120.
+180 mbetet gjithmonë e njëjtë për një gjysmëqrull! Prandaj duhet të vendosni përsëritjet në mënyrë të përshtatshme, si 60 këtu. **Provoni kombinime të tjera!** p.sh.: 30 dhe 180 ÷ 30 ose 120 dhe 180 ÷ 120.
 
 Mundohuni gjithashtu të bordoni një çerek katërt (sëshimi: 90 gradë) ose variacione të tjera.

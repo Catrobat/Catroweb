@@ -26,12 +26,12 @@ class RefreshEnvironmentContext implements Context
   /**
    * This hook is used to prepare the test database and generate all files.
    *
-   * @BeforeSuite
    *              -> Since we don't need to recreate the whole database for every scenario we do it only once per suite.
-   *                 Suites can be defined in behat.yaml.
+   *                 Suites can be defined in behat.dist.php.
    *
    * @throws ToolsException
    */
+  #[\Behat\Hook\BeforeSuite]
   public static function prepare(): void
   {
     self::loadEnvironmentVariables();
@@ -95,9 +95,8 @@ class RefreshEnvironmentContext implements Context
   /**
    * We do the cleanup before the scenarios and keep all the data after a scenario
    * to allow easy debugging at the end of a scenario. Also, we need to make sure that the DB is clean anyway.
-   *
-   * @BeforeScenario
    */
+  #[\Behat\Hook\BeforeScenario]
   public function databaseRollback(): void
   {
     DataBaseUtils::databaseRollback();
@@ -106,9 +105,8 @@ class RefreshEnvironmentContext implements Context
   /**
    * The DB rollback does not touch Elasticsearch, so documents of the previous scenario stay searchable. When a
    * scenario then reuses fewer ids, search hits a document whose row is gone and the finder throws (500).
-   *
-   * @BeforeScenario
    */
+  #[\Behat\Hook\BeforeScenario]
   public function emptySearchIndex(): void
   {
     /** @var IndexManager $index_manager */
@@ -118,7 +116,8 @@ class RefreshEnvironmentContext implements Context
     }
   }
 
-  /** @BeforeScenario @code_view_translation */
+  /**  @code_view_translation */
+  #[\Behat\Hook\BeforeScenario]
   public function emptyCodeViewTranslations(): void
   {
     /** @var CacheItemPoolInterface $cache */
@@ -129,10 +128,9 @@ class RefreshEnvironmentContext implements Context
   /**
    * Clear all files.
    *
-   * @BeforeScenario
-   *
    * @throws \Exception
    */
+  #[\Behat\Hook\BeforeScenario]
   public function emptyStorage(): void
   {
     FileHelper::emptyDirectory($this->getSymfonyParameterAsString('catrobat.file.extract.dir'));

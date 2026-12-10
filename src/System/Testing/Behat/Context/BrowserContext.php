@@ -205,10 +205,7 @@ class BrowserContext extends MinkContext implements Context
   // --------------------------------------------------------------------------------------------------------------------
   //  Session Handling
   // --------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @BeforeScenario
-   */
+  #[\Behat\Hook\BeforeScenario]
   public function setup(): void
   {
     // Mink only resets (not stops) the session between scenarios. Starting an already started
@@ -227,18 +224,15 @@ class BrowserContext extends MinkContext implements Context
 
   /**
    * Makes the browser's requests to matching URLs fail like a network error, until the scenario ends.
-   *
-   * @Given the browser's requests to :pattern fail
    */
+  #[\Behat\Step\Given('the browser\'s requests to :pattern fail')]
   public function theBrowsersRequestsToFail(string $pattern): void
   {
     $this->setBlockedUrls([$pattern]);
     $this->urls_blocked = true;
   }
 
-  /**
-   * @AfterScenario
-   */
+  #[\Behat\Hook\AfterScenario]
   public function unblockUrls(): void
   {
     if ($this->urls_blocked) {
@@ -264,9 +258,7 @@ class BrowserContext extends MinkContext implements Context
     $page->send('Network.setBlockedURLs', ['urls' => $patterns]);
   }
 
-  /**
-   * @Given I start a new session
-   */
+  #[\Behat\Step\Given('I start a new session')]
   public function iStartANewSession(): void
   {
     $this->getSession()->restart();
@@ -276,28 +268,24 @@ class BrowserContext extends MinkContext implements Context
   //  Assert Page Content
   // --------------------------------------------------------------------------------------------------------------------
   /**
-   * @Given /^the element "([^"]*)" should not exist$/
-   *
    * @throws ExpectationException
    */
+  #[\Behat\Step\Given('/^the element "([^"]*)" should not exist$/')]
   public function theElementShouldNotExist(string $locator): void
   {
     $this->assertSession()->elementNotExists('css', $locator);
   }
 
   /**
-   * @Given /^the element "([^"]*)" should exist$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\Given('/^the element "([^"]*)" should exist$/')]
   public function theElementShouldExist(string $locator): void
   {
     $this->assertSession()->elementExists('css', $locator);
   }
 
-  /**
-   * @Given /^the element "([^"]*)" should not be visible$/
-   */
+  #[\Behat\Step\Given('/^the element "([^"]*)" should not be visible$/')]
   public function theElementShouldNotBeVisible(string $locator): void
   {
     // See theElementShouldBeVisible: poll to bridge Lit's async update cycle.
@@ -313,9 +301,7 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertFalse($element->isVisible(), sprintf('Element "%s" should not be visible.', $locator));
   }
 
-  /**
-   * @Then /^the element "([^"]*)" should have (a|no) attribute "([^"]*)" with value "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^the element "([^"]*)" should have (a|no) attribute "([^"]*)" with value "([^"]*)"$/')]
   public function theElementShouldHaveAttributeWith(string $locator, string $should_have, string $attribute, string $value): void
   {
     $element = $this->getSession()->getPage()->find('css', $locator);
@@ -332,9 +318,7 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertTrue($element->isVisible(), 'Element is not visible.');
   }
 
-  /**
-   * @Then /^the element "([^"]*)" should have type "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^the element "([^"]*)" should have type "([^"]*)"$/')]
   public function theElementShouldHaveType(string $locator, string $expected_type): void
   {
     $page = $this->getMink()->getSession()->getPage();
@@ -343,9 +327,7 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertEquals($expected_type, $element->getAttribute('type'));
   }
 
-  /**
-   * @Then /^the element "([^"]*)" should not have type "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^the element "([^"]*)" should not have type "([^"]*)"$/')]
   public function theElementShouldNotHaveType(string $element, string $expected_type): void
   {
     $page = $this->getMink()->getSession()->getPage();
@@ -354,9 +336,7 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertNotEquals($expected_type, $node->getAttribute('type'));
   }
 
-  /**
-   * @Then /^the element "([^"]*)" should not be disabled$/
-   */
+  #[\Behat\Step\Then('/^the element "([^"]*)" should not be disabled$/')]
   public function theElementShouldNotBeDisabled(string $element): void
   {
     $node = $this->getMink()->getSession()->getPage()->find('css', $element);
@@ -364,9 +344,7 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertFalse($node->hasAttribute('disabled'), sprintf('Element "%s" should not be disabled.', $element));
   }
 
-  /**
-   * @Then /^the element "([^"]*)" should be disabled$/
-   */
+  #[\Behat\Step\Then('/^the element "([^"]*)" should be disabled$/')]
   public function theElementShouldBeDisabled(string $element): void
   {
     // JS-driven `el.disabled = true` reflects as an empty-string attribute (md-* elements and
@@ -376,9 +354,7 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertTrue($node->hasAttribute('disabled'), sprintf('Element "%s" should be disabled.', $element));
   }
 
-  /**
-   * @Given /^the element "([^"]*)" should be visible$/
-   */
+  #[\Behat\Step\Given('/^the element "([^"]*)" should be visible$/')]
   public function theElementShouldBeVisible(string $element): void
   {
     // md-* components apply state changes in Lit's async update cycle (unlike the synchronous
@@ -395,9 +371,7 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertTrue($node->isVisible(), sprintf('Element "%s" is not visible.', $element));
   }
 
-  /**
-   * @Given /^one of the elements "([^"]*)" or "([^"]*)" should be visible$/
-   */
+  #[\Behat\Step\Given('/^one of the elements "([^"]*)" or "([^"]*)" should be visible$/')]
   public function oneOfTheElementsOrShouldBeVisible(string $firstLocator, string $secondLocator): void
   {
     $firstElement = $this->getSession()->getPage()->find('css', $firstLocator);
@@ -416,10 +390,9 @@ class BrowserContext extends MinkContext implements Context
   //  Interacting with the web page
   // --------------------------------------------------------------------------------------------------------------------
   /**
-   * @When /^I click "([^"]*)"$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\When('/^I click "([^"]*)"$/')]
   public function iClick(string $arg1): void
   {
     $arg1 = trim($arg1);
@@ -427,7 +400,7 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->getPage()->find('css', $arg1)->click();
   }
 
-  /** @When /^I activate the button "([^"]*)"$/ */
+  #[\Behat\Step\When('/^I activate the button "([^"]*)"$/')]
   public function iActivateButton(string $selector): void
   {
     $this->assertSession()->elementExists('css', $selector);
@@ -437,17 +410,13 @@ class BrowserContext extends MinkContext implements Context
     ));
   }
 
-  /**
-   * @When /^I click browser's back button$/
-   */
+  #[\Behat\Step\When('/^I click browser\'s back button$/')]
   public function iClickBrowsersBackButton(): void
   {
     $this->getSession()->back();
   }
 
-  /**
-   * @Then /^I enter "([^"]*)" into visible "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I enter "([^"]*)" into visible "([^"]*)"$/')]
   public function iEnterIntoVisibleField(string $text, string $locator): void
   {
     $fields = $this->getSession()->getPage()->findAll('css', $locator);
@@ -468,11 +437,10 @@ class BrowserContext extends MinkContext implements Context
    * Example: Then the field "username" should be valid
    * Example: Then the field "username" should not be valid.
    *
-   * @Then /^the field "(?P<field>(?:[^"]|\\")*)" should (?P<not>(?:|not ))be valid$/
-   *
    * @throws DriverException
    * @throws UnsupportedDriverActionException
    */
+  #[\Behat\Step\Then('/^the field "(?P<field>(?:[^"]|\\\")*)" should (?P<not>(?:|not ))be valid$/')]
   public function fieldValidationState(string $field, string $not): void
   {
     $field = $this->fixStepArgument($field);
@@ -497,9 +465,7 @@ class BrowserContext extends MinkContext implements Context
     }
   }
 
-  /**
-   * @Then /^I select package "([^"]*)" for media package category$/
-   */
+  #[\Behat\Step\Then('/^I select package "([^"]*)" for media package category$/')]
   public function iSelectPackageForMediaPackageCategory(string $arg1): void
   {
     $this->getSession()->getPage()->find('css', '.select2-selection__rendered')->click();
@@ -513,9 +479,7 @@ class BrowserContext extends MinkContext implements Context
     }
   }
 
-  /**
-   * @Then /^I select flavor "([^"]*)" for media package file$/
-   */
+  #[\Behat\Step\Then('/^I select flavor "([^"]*)" for media package file$/')]
   public function iSelectFlavorForMediaPackageFile(string $arg1): void
   {
     $this->getSession()->getPage()->findAll('css', '.select2-selection__rendered')[1]->click();
@@ -529,9 +493,7 @@ class BrowserContext extends MinkContext implements Context
     }
   }
 
-  /**
-   * @Then /^I select flavor "([^"]*)" for example project/
-   */
+  #[\Behat\Step\Then('/^I select flavor "([^"]*)" for example project/')]
   public function iSelectFlavorForExampleProject(string $arg1): void
   {
     $this->getSession()->getPage()->find('css', '.select2-container')->click();
@@ -549,12 +511,11 @@ class BrowserContext extends MinkContext implements Context
    * Checks whether the browser downloaded a file and stored it into the default download directory.
    * The downloaded file gets deleted after the check.
    *
-   * @Then I should have downloaded a file named ":name"
-   *
    * @param string $name The name of the file that should have been downloaded
    *
    * @throws \Exception when an error occurs during checking if the file has been downloaded
    */
+  #[\Behat\Step\Then('I should have downloaded a file named ":name"')]
   public function iShouldHaveDownloadedAFileNamed(string $name): void
   {
     $received = false;
@@ -574,9 +535,7 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertEquals(true, $received, sprintf('File %s hasn\'t been found at location \'%s\'', $name, $file_path));
   }
 
-  /**
-   * @Then /^one of the "(?P<selector>[^"]*)" elements should contain "(?P<value>(?:[^"]|\\")*)"$/
-   */
+  #[\Behat\Step\Then('/^one of the "(?P<selector>[^"]*)" elements should contain "(?P<value>(?:[^"]|\\\")*)"$/')]
   public function assertOneOfTheElementsContain(string $selector, string $value): void
   {
     $elements = $this->getSession()->getPage()->findAll('css', $selector);
@@ -588,9 +547,7 @@ class BrowserContext extends MinkContext implements Context
     throw new ExpectationException("No element '{$selector}' contains '{$value}'", $this->getSession());
   }
 
-  /**
-   * @Then /^the element "(?P<selector>[^"]*)" should contain "(?P<value>(?:[^"]|\\")*)"$/
-   */
+  #[\Behat\Step\Then('/^the element "(?P<selector>[^"]*)" should contain "(?P<value>(?:[^"]|\\\")*)"$/')]
   public function theElementSelectorShouldContain(string $selector, string $value): void
   {
     $element = $this->getSession()->getPage()->find('css', $selector);
@@ -604,9 +561,7 @@ class BrowserContext extends MinkContext implements Context
     }
   }
 
-  /**
-   * @Then /^none of the "(?P<selector>[^"]*)" elements should contain "(?P<value>(?:[^"]|\\")*)"$/
-   */
+  #[\Behat\Step\Then('/^none of the "(?P<selector>[^"]*)" elements should contain "(?P<value>(?:[^"]|\\\")*)"$/')]
   public function assertNoneOfTheElementsContain(string $selector, string $value): void
   {
     $elements = $this->getSession()->getPage()->findAll('css', $selector);
@@ -621,9 +576,7 @@ class BrowserContext extends MinkContext implements Context
     }
   }
 
-  /**
-   * @When I scroll to the bottom of the page
-   */
+  #[\Behat\Step\When('I scroll to the bottom of the page')]
   public function iScrollToTheBottomOfThePage(): void
   {
     $this->getSession()->executeScript(
@@ -631,9 +584,7 @@ class BrowserContext extends MinkContext implements Context
     );
   }
 
-  /**
-   * @When I scroll vertical on :id using a value of :value
-   */
+  #[\Behat\Step\When('I scroll vertical on :id using a value of :value')]
   public function scrollVertical(string $selectorID, string $value): void
   {
     $this->getSession()->getDriver()->evaluateScript(
@@ -641,9 +592,7 @@ class BrowserContext extends MinkContext implements Context
     );
   }
 
-  /**
-   * @When I scroll horizontal on :id :className using a value of :value
-   */
+  #[\Behat\Step\When('I scroll horizontal on :id :className using a value of :value')]
   public function scrollHorizontal(string $selectorID, string $className, string $value): void
   {
     $this->getSession()->getDriver()->evaluateScript(
@@ -651,9 +600,7 @@ class BrowserContext extends MinkContext implements Context
     );
   }
 
-  /**
-   * @Then /^I choose "([^"]*)" from selector "([^"]*)"$/
-   */
+  #[\Behat\Step\Then('/^I choose "([^"]*)" from selector "([^"]*)"$/')]
   public function iChooseItemFromSelector(string $text, string $selector): void
   {
     $node = $this->getSession()->getPage()->find('css', $selector);
@@ -686,9 +633,8 @@ class BrowserContext extends MinkContext implements Context
   // --------------------------------------------------------------------------------------------------------------------
   /**
    * Try to use this function only if it is not possible to define a waiting condition.
-   *
-   * @When /^I wait (\d+) milliseconds$/
    */
+  #[\Behat\Step\When('/^I wait (\d+) milliseconds$/')]
   public function iWaitMilliseconds(string $milliseconds): void
   {
     $this->getSession()->wait((int) $milliseconds);
@@ -696,9 +642,8 @@ class BrowserContext extends MinkContext implements Context
 
   /**
    * Waits until a page is fully loaded.
-   *
-   * @Given I wait for the page to be loaded
    */
+  #[\Behat\Step\Given('I wait for the page to be loaded')]
   public function iWaitForThePageToBeLoaded(): void
   {
     $this->getSession()->wait(5_000, "document.readyState === 'complete'");
@@ -707,17 +652,14 @@ class BrowserContext extends MinkContext implements Context
 
   /**
    * Wait for AJAX to finish.
-   *
-   * @Given /^I wait for AJAX to finish$/
    */
+  #[\Behat\Step\Given('/^I wait for AJAX to finish$/')]
   public function iWaitForAjaxToFinish(): void
   {
     $this->getSession()->wait(1000);
   }
 
-  /**
-   * @Given I am on the page :page with header :header equal to :value
-   */
+  #[\Behat\Step\Given('I am on the page :page with header :header equal to :value')]
   public function iAmOnThePageWithHeaderEqualTo(string $page, string $header, string $value): void
   {
     $this->getSession()->setRequestHeader($header, $value);
@@ -725,10 +667,9 @@ class BrowserContext extends MinkContext implements Context
   }
 
   /**
-   * @Then I wait for the element :selector to be visible
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('I wait for the element :selector to be visible')]
   public function iWaitForTheElementToBeVisible(string $locator): void
   {
     $tries = 100;
@@ -757,10 +698,9 @@ class BrowserContext extends MinkContext implements Context
    * If an element is visible within a timeout, it needs to hide/be removed in the same timeout again.
    * Can be used for loading spinners, for example.
    *
-   * @Then I wait for the element :selector to appear and if so to disappear again
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('I wait for the element :selector to appear and if so to disappear again')]
   public function iWaitForTheElementToAppearAndDisappear(string $locator): void
   {
     $tries = 100;
@@ -798,10 +738,9 @@ class BrowserContext extends MinkContext implements Context
   }
 
   /**
-   * @Then I wait for the element :selector to contain :text
-   *
    * @throws ResponseTextException
    */
+  #[\Behat\Step\Then('I wait for the element :selector to contain :text')]
   public function iWaitForTheElementToContain(string $locator, string $text): void
   {
     $tries = 100;
@@ -822,10 +761,7 @@ class BrowserContext extends MinkContext implements Context
   // --------------------------------------------------------------------------------------------------------------------
   //  Error Logging
   // --------------------------------------------------------------------------------------------------------------------
-
-  /**
-   * @AfterStep
-   */
+  #[\Behat\Hook\AfterStep]
   public function makeScreenshot(AfterStepScope $scope): void
   {
     try {
@@ -839,12 +775,10 @@ class BrowserContext extends MinkContext implements Context
   // --------------------------------------------------------------------------------------------------------------------
   //  Visual regression (web-visual suite, compared against tests/visual/baselines by tests/visual/compare.sh)
   // --------------------------------------------------------------------------------------------------------------------
-
   /**
    * Call before navigating: it only stores the choice (and declines cookies so the banner stays out of the shot).
-   *
-   * @Given I use the :scheme color scheme
    */
+  #[\Behat\Step\Given('I use the :scheme color scheme')]
   public function iUseTheColorScheme(string $scheme): void
   {
     $this->getSession()->executeScript(
@@ -852,17 +786,13 @@ class BrowserContext extends MinkContext implements Context
     );
   }
 
-  /**
-   * @Given I use a :width x :height viewport
-   */
+  #[\Behat\Step\Given('I use a :width x :height viewport')]
   public function iUseAViewport(int $width, int $height): void
   {
     $this->getSession()->resizeWindow($width, $height);
   }
 
-  /**
-   * @Then I take a visual snapshot :name
-   */
+  #[\Behat\Step\Then('I take a visual snapshot :name')]
   public function iTakeAVisualSnapshot(string $name): void
   {
     // external-svg-loader fills <svg data-src> asynchronously; badges and the popup background need it.
@@ -889,9 +819,7 @@ class BrowserContext extends MinkContext implements Context
     file_put_contents($dir.'/'.$name.'.png', $this->getSession()->getScreenshot());
   }
 
-  /**
-   * @When /^I get page content$/
-   */
+  #[\Behat\Step\When('/^I get page content$/')]
   public function iGetPageContent(): never
   {
     var_dump($this->getSession()->getPage()->getContent());
@@ -899,10 +827,9 @@ class BrowserContext extends MinkContext implements Context
   }
 
   /**
-   * @Then /^I click on xpath "([^"]*)"$/
-   *
    * @throws ElementNotFoundException
    */
+  #[\Behat\Step\Then('/^I click on xpath "([^"]*)"$/')]
   public function iClickOnXpath(string $arg1): void
   {
     $this->assertSession()->elementExists('xpath', $arg1);

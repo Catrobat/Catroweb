@@ -3,7 +3,7 @@ title: "Zirkulu erdia"
 description: "Tutorial honetan, zirkulu erdia bordatzen ikasiko duzu (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Tutorial honetan, zirkulu erdia bordatzen ikasiko duzu (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Informazio gehiago edo diseinu-aholkuak beste tutorialetan ikus daitezke.
 
 Errotatiboaren grafika zehaztu behar da, 180 ÷ 60 hemen.
 
-180 beti berdin da zirkulu erdian! Beraz, errepikapenak behar bezala ezarri behar dira, adibidez 60 hemen. **Saiatu beste konbinazio batzuk egiten!** Adibidez: 30 eta 360 ÷ 30 edo 120 eta 360 ÷ 120.
+180 beti berdin da zirkulu erdian! Beraz, errepikapenak behar bezala ezarri behar dira, adibidez 60 hemen. **Saiatu beste konbinazio batzuk egiten!** Adibidez: 30 eta 180 ÷ 30 edo 120 eta 180 ÷ 120.
 
 Saiatu zirkulu laurdena (azala: 90 gradu) edo beste aldaera batzuk bordatzen.

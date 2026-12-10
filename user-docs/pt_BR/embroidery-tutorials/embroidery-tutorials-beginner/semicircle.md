@@ -3,7 +3,7 @@ title: Semicírculo
 description: "Neste tutorial, você vai aprender a bordar um semicírculo (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Neste tutorial, você vai aprender a bordar um semicírculo (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Para mais informações ou ideias de desenhos, veja os outros tutoriais.
 
 Você precisa dizer quantos graus girar, aqui é 180 ÷ 60.
 
-Para um semicírculo, o 180 fica sempre igual! Por isso, você precisa escolher o número de repetições certo, aqui é 60. **Teste outras combinações!** Por exemplo: 30 e 360 ÷ 30 ou 120 e 360 ÷ 120.
+Para um semicírculo, o 180 fica sempre igual! Por isso, você precisa escolher o número de repetições certo, aqui é 60. **Teste outras combinações!** Por exemplo: 30 e 180 ÷ 30 ou 120 e 180 ÷ 120.
 
 Tente também bordar um quarto de círculo (dica: 90 graus) ou outras variações.
