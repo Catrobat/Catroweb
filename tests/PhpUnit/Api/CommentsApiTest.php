@@ -543,6 +543,7 @@ final class CommentsApiTest extends TestCase
   {
     $comment = $this->createStub(UserComment::class);
     $comment->method('getIsDeleted')->willReturn(false);
+    $comment->method('getDocPath')->willReturn('bricks/test');
     $comment->method('getText')->willReturn('test');
 
     $comment_repository = $this->createStub(UserCommentRepository::class);
