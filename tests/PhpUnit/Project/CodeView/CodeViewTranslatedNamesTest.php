@@ -58,6 +58,42 @@ final class CodeViewTranslatedNamesTest extends TestCase
     );
   }
 
+  public function testUnusedSymbolsAreCollectedOnlyWhenNamesAreIncluded(): void
+  {
+    $export = [
+      'symbols' => [
+        $this->symbol('name-0', 'project', 'score'),
+        $this->symbol('name-1', 'sprite-0', 'hp'),
+      ],
+      'scenes' => [],
+    ];
+
+    $this->assertSame(['name-0' => 'score', 'name-1' => 'hp'], CodeViewTranslationContent::texts($export));
+    $this->assertSame([], CodeViewTranslationContent::texts($export, include_names: false));
+  }
+
+  public function testMultiplayerVariablesCollideWithProjectAndLocalNames(): void
+  {
+    $export = ['symbols' => [
+      $this->symbol('name-0', 'multiplayer', 'rounds'),
+      $this->symbol('name-1', 'project', 'Score'),
+      $this->symbol('name-2', 'multiplayer', 'turn'),
+      $this->symbol('name-3', 'sprite-0', 'leben'),
+      $this->symbol('name-4', 'sprite-0', 'tempo'),
+      $this->symbol('name-5', 'multiplayer', 'ping'),
+    ]];
+
+    $this->assertSame(
+      [['key' => 'name-4', 'text' => 'Speed'], ['key' => 'name-5', 'text' => 'Latency']],
+      CodeViewTranslatedNames::updates($export, [
+        'name-0' => 'Score',
+        'name-3' => 'Turn',
+        'name-4' => 'Speed',
+        'name-5' => 'Latency',
+      ])
+    );
+  }
+
   private function symbol(string $id, string $scope, string $name): array
   {
     return ['id' => $id, 'kind' => 'variable', 'scope' => $scope, 'name' => $name];

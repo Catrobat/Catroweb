@@ -72,8 +72,10 @@ final class CodeViewTranslatedNames
       return true;
     }
 
-    return 'project' === $owner
-      ? count($owners) > (isset($owners['project']) ? 1 : 0)
-      : isset($owners['project']);
+    if ('project' === $owner || 'multiplayer' === $owner) {
+      return count($owners) > (isset($owners[$owner]) ? 1 : 0);
+    }
+
+    return isset($owners['project']) || isset($owners['multiplayer']);
   }
 }

@@ -60,6 +60,22 @@ class CodeViewObject
   protected ?bool $is_group = null;
 
   /**
+   * Local variable and list declarations belonging to this object.
+   *
+   * @var CodeViewDeclarationGroup[]|null
+   *
+   * @SerializedName("declarations")
+   *
+   * @Assert\All({
+   *
+   *   @Assert\Type("OpenAPI\Server\Model\CodeViewDeclarationGroup")
+   * })
+   *
+   * @Type("array<OpenAPI\Server\Model\CodeViewDeclarationGroup>")
+   */
+  protected ?array $declarations = null;
+
+  /**
    * @var CodeViewBrick[]|null
    *
    * @SerializedName("scripts")
@@ -127,6 +143,7 @@ class CodeViewObject
     if (is_array($data)) {
       $this->name = array_key_exists('name', $data) ? $data['name'] : $this->name;
       $this->is_group = array_key_exists('is_group', $data) ? $data['is_group'] : $this->is_group;
+      $this->declarations = array_key_exists('declarations', $data) ? $data['declarations'] : $this->declarations;
       $this->scripts = array_key_exists('scripts', $data) ? $data['scripts'] : $this->scripts;
       $this->looks = array_key_exists('looks', $data) ? $data['looks'] : $this->looks;
       $this->sounds = array_key_exists('sounds', $data) ? $data['sounds'] : $this->sounds;
@@ -170,6 +187,30 @@ class CodeViewObject
   public function setIsGroup(?bool $is_group = null): self
   {
     $this->is_group = $is_group;
+
+    return $this;
+  }
+
+  /**
+   * Gets declarations.
+   *
+   * @return CodeViewDeclarationGroup[]|null
+   */
+  public function getDeclarations(): ?array
+  {
+    return $this->declarations;
+  }
+
+  /**
+   * Sets declarations.
+   *
+   * @param CodeViewDeclarationGroup[]|null $declarations Local variable and list declarations belonging to this object
+   *
+   * @return $this
+   */
+  public function setDeclarations(?array $declarations = null): self
+  {
+    $this->declarations = $declarations;
 
     return $this;
   }

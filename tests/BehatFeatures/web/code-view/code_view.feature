@@ -237,6 +237,44 @@ Feature: As a visitor I want to see inline code view on the project page
     And I should see "Wait"
     And I should see "second"
 
+  @code_view_translation
+  Scenario: Code view shows global, multiplayer and local variable and list declarations
+    Given project "1" has extracted code xml:
+      """
+      <program>
+        <symbol kind="variable" scope="project" name="score"/>
+        <symbol kind="variable" scope="multiplayer" name="turn"/>
+        <symbol kind="list" scope="project" name="items"/>
+        <object name="Cat">
+          <symbol kind="variable" scope="local" name="hp"/>
+          <symbol kind="list" scope="local" name="bag"/>
+          <script type="StartScript">
+            <brick type="SetVariableBrick" variable="score"/>
+          </script>
+        </object>
+      </program>
+      """
+    And I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I click ".cookie-consent-decline"
+    When I activate the button "#code-view-toggle"
+    And I wait for the element "#code-view-panel" to contain "Variables for all actors and objects"
+    Then the element ".cv-declarations--project" should contain "Variables for connected devices"
+    And the element ".cv-declarations--project" should contain "Lists for all actors and objects"
+    And the element ".cv-declarations--project" should contain "score"
+    And the element ".cv-declarations--project" should contain "turn"
+    And the element ".cv-declarations--project" should contain "items"
+    And the element ".cv-declarations--local" should contain "Variables for this actor or object only"
+    And the element ".cv-declarations--local" should contain "Lists for this actor or object only"
+    And the element ".cv-declarations--local" should contain "hp"
+    And the element ".cv-declarations--local" should contain "bag"
+    When I activate the button "[data-code-translate]"
+    And I wait for the element "[data-code-translation-status]" to contain "Choose the source language"
+    When I select "fr" from "code-view-source-language"
+    And I activate the button "[data-code-translate]"
+    Then I wait for the element ".cv-declarations--project" to contain "translated score"
+    And the element ".cv-declarations--local" should contain "translated hp"
+
   Scenario: Code view says so when a project's code cannot be shown
     Given project "1" has extracted code xml:
       """

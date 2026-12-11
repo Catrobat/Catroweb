@@ -23,7 +23,7 @@ final class CodeSymbols {
 	CodeSymbols(Project project) {
 		this.project = project;
 		register(project.getUserVariables(), "variable", "project");
-		register(project.getMultiplayerVariables(), "variable", "project");
+		register(project.getMultiplayerVariables(), "variable", "multiplayer");
 		register(project.getUserLists(), "list", "project");
 	}
 

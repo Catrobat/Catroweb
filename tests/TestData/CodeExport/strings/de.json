@@ -121,6 +121,11 @@
     "preference_title_enable_plot_bricks": "Erweiterung Plotter und Laser",
     "preference_title_enable_quadcopter_bricks": "Erweiterung Parrot AR.Drone 2.0",
     "preference_title_enable_raspi_bricks": "Erweiterung Raspberry Pi",
-    "preference_title_enable_test_bricks": "Erweiterung Tests"
+    "preference_title_enable_test_bricks": "Erweiterung Tests",
+    "global_vars_headline": "Variablen für alle Figuren und Objekte",
+    "multiplayer_vars_headline": "Variablen für verbundene Geräte",
+    "local_vars_headline": "Variablen nur für diese Figur oder dieses Objekt",
+    "global_lists_headline": "Listen für alle Figuren und Objekte",
+    "local_lists_headline": "Listen nur für diese Figur oder dieses Objekt"
   }
 }

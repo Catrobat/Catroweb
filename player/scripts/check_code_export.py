@@ -91,6 +91,13 @@ def check(export, project):
     if "error" in export:
         return [f"{project}: not exported: {export['error']}"]
     found = [] if not export.get("missing_layouts") else [f"{project}: {export['missing_layouts']} layouts missing"]
+    for symbol in export.get("symbols", []):
+        scope = symbol.get("scope")
+        kind = symbol.get("kind")
+        if kind not in ("variable", "list") or not isinstance(symbol.get("id"), str) or not isinstance(symbol.get("name"), str):
+            found.append(f"{project}: invalid symbol {symbol!r}")
+        elif scope not in ("project", "multiplayer") and not (isinstance(scope, str) and re.fullmatch(r"sprite-\d+", scope)):
+            found.append(f"{project}: invalid symbol scope {scope!r} in {symbol!r}")
     for scene in export["scenes"]:
         for sprite in scene["objects"] + [g for o in scene["objects"] for g in o.get("group", [])]:
             for script in sprite["scripts"]:

@@ -73,6 +73,19 @@ class CodeViewTextSegment
   protected ?string $key = null;
 
   /**
+   * Scope of a variable or list segment.
+   *
+   * @SerializedName("scope")
+   *
+   * @Assert\Choice({ "project", "multiplayer", "local" })
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $scope = null;
+
+  /**
    * Constructor.
    *
    * @param array|null $data Associated array of property values initializing the model
@@ -83,6 +96,7 @@ class CodeViewTextSegment
       $this->kind = array_key_exists('kind', $data) ? $data['kind'] : $this->kind;
       $this->text = array_key_exists('text', $data) ? $data['text'] : $this->text;
       $this->key = array_key_exists('key', $data) ? $data['key'] : $this->key;
+      $this->scope = array_key_exists('scope', $data) ? $data['scope'] : $this->scope;
     }
   }
 
@@ -144,6 +158,28 @@ class CodeViewTextSegment
   public function setKey(?string $key = null): self
   {
     $this->key = $key;
+
+    return $this;
+  }
+
+  /**
+   * Gets scope.
+   */
+  public function getScope(): ?string
+  {
+    return $this->scope;
+  }
+
+  /**
+   * Sets scope.
+   *
+   * @param string|null $scope Scope of a variable or list segment
+   *
+   * @return $this
+   */
+  public function setScope(?string $scope = null): self
+  {
+    $this->scope = $scope;
 
     return $this;
   }

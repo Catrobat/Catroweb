@@ -93,6 +93,121 @@ class CodeTreeBuilderTest extends TestCase
     $this->assertSame('/project-files/p1/assets/images/cat%201.png', $tree['scenes'][0]['objects'][0]['looks'][0]['url']);
   }
 
+  public function testProjectAndLocalVariableAndListDeclarations(): void
+  {
+    $export = [
+      'files_in_scene_folders' => false,
+      'symbols' => [
+        ['id' => 'name-0', 'kind' => 'variable', 'scope' => 'project', 'name' => 'score'],
+        ['id' => 'name-1', 'kind' => 'variable', 'scope' => 'multiplayer', 'name' => 'turn'],
+        ['id' => 'name-2', 'kind' => 'list', 'scope' => 'project', 'name' => 'items'],
+        ['id' => 'name-3', 'kind' => 'variable', 'scope' => 'sprite-0', 'name' => 'hp'],
+        ['id' => 'name-4', 'kind' => 'list', 'scope' => 'sprite-0', 'name' => 'bag'],
+        ['id' => 'name-5', 'kind' => 'variable', 'scope' => 'sprite-2', 'name' => 'cooldown'],
+        ['id' => 'name-6', 'kind' => 'variable', 'scope' => 'sprite-3', 'name' => 'stageFlag'],
+      ],
+      'scenes' => [
+        [
+          'name' => 'Scene 1',
+          'objects' => [
+            [
+              'name' => 'Hero',
+              'looks' => [],
+              'sounds' => [],
+              'scripts' => [[
+                'type' => 'StartScript',
+                'category' => 'event',
+                'parts' => [['kind' => 'label', 'text' => 'When scene starts']],
+                'bricks' => [[
+                  'type' => 'SetVariableBrick',
+                  'category' => 'data',
+                  'parts' => [
+                    ['kind' => 'choice', 'text' => 'score', 'segments' => [['kind' => 'variable', 'text' => 'score', 'source' => 'score', 'symbol' => 'name-0']]],
+                    ['kind' => 'formula', 'text' => 'turn + hp', 'segments' => [
+                      ['kind' => 'variable', 'text' => 'turn', 'source' => 'turn', 'symbol' => 'name-1'],
+                      ['kind' => 'formula', 'text' => ' + '],
+                      ['kind' => 'variable', 'text' => 'hp', 'source' => 'hp', 'symbol' => 'name-3'],
+                    ]],
+                  ],
+                ]],
+              ]],
+            ],
+            [
+              'name' => 'Party',
+              'looks' => [],
+              'sounds' => [],
+              'scripts' => [],
+              'group' => [
+                ['name' => 'Mage', 'looks' => [], 'sounds' => [], 'scripts' => []],
+              ],
+            ],
+          ],
+        ],
+        [
+          'name' => 'Scene 2',
+          'objects' => [
+            ['name' => 'Boss', 'looks' => [], 'sounds' => [], 'scripts' => []],
+          ],
+        ],
+      ],
+    ];
+
+    $tree = $this->builder($export)->buildCodeTree($this->project(), 'en');
+    $this->assertSame([
+      [
+        'scope' => 'project',
+        'kind' => 'variable',
+        'heading' => 'Variables for all actors and objects',
+        'items' => [['name' => 'score', 'key' => 'name-0']],
+      ],
+      [
+        'scope' => 'multiplayer',
+        'kind' => 'variable',
+        'heading' => 'Variables for connected devices',
+        'items' => [['name' => 'turn', 'key' => 'name-1']],
+      ],
+      [
+        'scope' => 'project',
+        'kind' => 'list',
+        'heading' => 'Lists for all actors and objects',
+        'items' => [['name' => 'items', 'key' => 'name-2']],
+      ],
+    ], $tree['declarations']);
+
+    $hero = $tree['scenes'][0]['objects'][0];
+    $this->assertSame([
+      [
+        'scope' => 'local',
+        'kind' => 'variable',
+        'heading' => 'Variables for this actor or object only',
+        'items' => [['name' => 'hp', 'key' => 'name-3']],
+      ],
+      [
+        'scope' => 'local',
+        'kind' => 'list',
+        'heading' => 'Lists for this actor or object only',
+        'items' => [['name' => 'bag', 'key' => 'name-4']],
+      ],
+    ], $hero['declarations']);
+
+    $brick = $hero['scripts'][0]['bricks'][0];
+    $this->assertSame('project', $brick['parts'][0]['segments'][0]['scope']);
+    $this->assertSame('multiplayer', $brick['parts'][1]['segments'][0]['scope']);
+    $this->assertSame('local', $brick['parts'][1]['segments'][2]['scope']);
+
+    $party = $tree['scenes'][0]['objects'][1];
+    $this->assertSame([], $party['declarations']);
+    $this->assertSame('cooldown', $party['children'][0]['declarations'][0]['items'][0]['name']);
+    $this->assertSame('stageFlag', $tree['scenes'][1]['objects'][0]['declarations'][0]['items'][0]['name']);
+
+    $german = $this->builder($export)->buildCodeTree($this->project(), 'de');
+    $this->assertSame('Variablen für alle Figuren und Objekte', $german['declarations'][0]['heading']);
+    $this->assertSame('Variablen für verbundene Geräte', $german['declarations'][1]['heading']);
+    $this->assertSame('Listen für alle Figuren und Objekte', $german['declarations'][2]['heading']);
+    $this->assertSame('Variablen nur für diese Figur oder dieses Objekt', $german['scenes'][0]['objects'][0]['declarations'][0]['heading']);
+    $this->assertSame('Listen nur für diese Figur oder dieses Objekt', $german['scenes'][0]['objects'][0]['declarations'][1]['heading']);
+  }
+
   public function testAProjectWhoseCodeCannotBeShown(): void
   {
     $this->expectException(CodeTreeBuildException::class);

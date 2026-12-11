@@ -41,6 +41,20 @@ final class CodeViewTranslationContent
       }
     }
 
+    if ($include_names && is_array($export['symbols'] ?? null)) {
+      foreach ($export['symbols'] as $symbol) {
+        if (!is_array($symbol)) {
+          continue;
+        }
+        $id = $symbol['id'] ?? null;
+        $kind = $symbol['kind'] ?? null;
+        $name = $symbol['name'] ?? null;
+        if (is_string($id) && in_array($kind, ['variable', 'list'], true) && is_string($name) && '' !== trim($name)) {
+          $texts[$id] ??= $name;
+        }
+      }
+    }
+
     return $texts;
   }
 

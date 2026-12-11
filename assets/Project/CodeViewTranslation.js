@@ -8,6 +8,7 @@ export function bindCodeViewTranslation(container, panel, exportKey, reload) {
   const segments = Array.from(panel.querySelectorAll('[data-cv-translation-key]'), (element) => ({
     element,
     original: element.textContent,
+    originalTitle: element.getAttribute('title'),
   }))
   if (!exportKey || !toolbar || segments.length === 0) return
 
@@ -103,17 +104,23 @@ export function bindCodeViewTranslation(container, panel, exportKey, reload) {
       element.textContent = text ?? segment.original
       if (text === undefined || !language) {
         element.removeAttribute('lang')
+        if (segment.originalTitle) {
+          element.setAttribute('title', segment.originalTitle)
+        }
         continue
       }
       element.lang = language
       if (['list', 'variable'].includes(element.dataset.cvTranslationKind)) {
+        element.removeAttribute('title')
         const name = document.createElement('button')
         name.type = 'button'
         name.className = 'cv-translation-name'
         name.textContent = text
         element.replaceChildren(name)
         const tooltip = new Tooltip(name, {
-          title: segment.original,
+          title: segment.originalTitle
+            ? `${segment.original} (${segment.originalTitle})`
+            : segment.original,
           container: document.body,
           trigger: 'hover focus click',
         })
