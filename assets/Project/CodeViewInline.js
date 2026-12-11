@@ -10,21 +10,79 @@ function categoryClass(category) {
   return CATEGORIES.classes.includes(name) ? name : 'unknown'
 }
 
+function collectDeclarationTitles(declarations, titles) {
+  if (!Array.isArray(declarations)) return
+  for (const group of declarations) {
+    if (group.scope && group.kind && group.heading && !titles.has(`${group.scope}:${group.kind}`)) {
+      titles.set(`${group.scope}:${group.kind}`, group.heading)
+    }
+  }
+}
+
+function collectObjectDeclarationTitles(objects, titles) {
+  if (!Array.isArray(objects)) return
+  for (const obj of objects) {
+    collectDeclarationTitles(obj.declarations, titles)
+    if (Array.isArray(obj.children)) collectObjectDeclarationTitles(obj.children, titles)
+  }
+}
+
+function collectScopeHeadings(data) {
+  const titles = new Map()
+  collectDeclarationTitles(data.declarations, titles)
+  for (const scene of data.scenes || []) {
+    collectObjectDeclarationTitles(scene.objects, titles)
+  }
+  return titles
+}
+
+function renderSegment(segment, scopeHeadings) {
+  const original = escapeHtml(segment.text || '')
+  if (!segment.key) return original
+  const scopeAttr = segment.scope ? ` data-cv-scope="${escapeAttr(segment.scope)}"` : ''
+  const scopeTitle = segment.scope
+    ? scopeHeadings?.get(`${segment.scope}:${segment.kind}`)
+    : undefined
+  const titleAttr = scopeTitle ? ` title="${escapeAttr(scopeTitle)}"` : ''
+  const keyAttr = `data-cv-translation-key="${escapeAttr(segment.key)}"`
+  const kindAttr = `data-cv-translation-kind="${escapeAttr(segment.kind)}"`
+  return `<span ${keyAttr} ${kindAttr}${scopeAttr}${titleAttr}>${original}</span>`
+}
+
+function renderDeclarations(declarations, scopeHeadings, isProject) {
+  if (!Array.isArray(declarations) || declarations.length === 0) return ''
+  const modifier = isProject ? ' cv-declarations--project' : ' cv-declarations--local'
+  let html = `<div class="cv-declarations${modifier}">`
+  for (const group of declarations) {
+    const items = group.items || []
+    if (items.length === 0) continue
+    const scope = group.scope || 'project'
+    const kind = group.kind || 'variable'
+    html +=
+      `<div class="cv-decl-group" data-cv-scope="${escapeAttr(scope)}"` +
+      ` data-cv-decl-kind="${escapeAttr(kind)}">`
+    html += `<div class="cv-decl-group__title">${escapeHtml(group.heading || '')}</div>`
+    html += '<div class="cv-decl-group__items">'
+    for (const item of items) {
+      const content = renderSegment({ text: item.name, key: item.key, kind, scope }, scopeHeadings)
+      html +=
+        `<span class="cv-decl-chip" data-cv-scope="${escapeAttr(scope)}"` +
+        ` data-cv-decl-kind="${escapeAttr(kind)}">${content}</span>`
+    }
+    html += '</div></div>'
+  }
+  html += '</div>'
+  return html
+}
+
 // A brick's text as the app shows it: labels, formula fields and drop-down choices
-function renderParts(parts) {
+function renderParts(parts, scopeHeadings) {
   if (!Array.isArray(parts)) return ''
   return parts
     .map((part) => {
       const text =
         Array.isArray(part.segments) && part.segments.length > 0
-          ? part.segments
-              .map((segment) => {
-                const original = escapeHtml(segment.text || '')
-                return segment.key
-                  ? `<span data-cv-translation-key="${escapeAttr(segment.key)}" data-cv-translation-kind="${escapeAttr(segment.kind)}">${original}</span>`
-                  : original
-              })
-              .join('')
+          ? part.segments.map((segment) => renderSegment(segment, scopeHeadings)).join('')
           : escapeHtml(part.text || '')
       if (part.kind === 'formula') return `<span class="cv-field">${text}</span>`
       if (part.kind === 'choice') return `<span class="cv-field cv-field--choice">${text}</span>`
@@ -33,44 +91,52 @@ function renderParts(parts) {
     .join(' ')
 }
 
-function renderBrickList(bricks) {
+function renderBrickList(bricks, scopeHeadings) {
   if (!Array.isArray(bricks) || bricks.length === 0) return ''
-  return `<div class="cv-block__children">${bricks.map(renderBrick).join('')}</div>`
+  const items = bricks.map((brick) => renderBrick(brick, scopeHeadings)).join('')
+  return `<div class="cv-block__children">${items}</div>`
 }
 
-function renderBrick(brick) {
+function renderBrick(brick, scopeHeadings) {
   const cat = categoryClass(brick.category || 'unknown')
   const commented = brick.commented_out ? ' cv-block--commented' : ''
-  const text = renderParts(brick.parts) || escapeHtml(brick.type || '')
+  const text = renderParts(brick.parts, scopeHeadings) || escapeHtml(brick.type || '')
 
   // An if's or loop's bricks, then its else / end if / end of loop with theirs
   let sections = ''
   if (Array.isArray(brick.sections)) {
     brick.sections.forEach((section, i) => {
-      if (i > 0) sections += `<div class="cv-branch-label">${renderParts(section.parts)}</div>`
-      sections += renderBrickList(section.bricks)
+      if (i > 0) {
+        const branch = renderParts(section.parts, scopeHeadings)
+        sections += `<div class="cv-branch-label">${branch}</div>`
+      }
+      sections += renderBrickList(section.bricks, scopeHeadings)
     })
   }
 
   return `<div class="cv-block cv-block--${cat}${commented}">${text}${sections}</div>`
 }
 
-function renderScript(script) {
+function renderScript(script, scopeHeadings) {
   const cat = categoryClass(script.category || 'event')
   const commented = script.commented_out ? ' cv-block--commented' : ''
-  const text = renderParts(script.parts) || escapeHtml(script.type || '')
+  const text = renderParts(script.parts, scopeHeadings) || escapeHtml(script.type || '')
+  const children = renderBrickList(script.bricks, scopeHeadings)
 
-  return `<div class="cv-block cv-block--${cat}${commented}"><strong>${text}</strong>${renderBrickList(script.bricks)}</div>`
+  return (
+    `<div class="cv-block cv-block--${cat}${commented}">` +
+    `<strong>${text}</strong>${children}</div>`
+  )
 }
 
-function renderScriptsTab(scripts) {
+function renderScriptsTab(scripts, scopeHeadings) {
   if (!Array.isArray(scripts) || scripts.length === 0) {
     return '<div class="cv-status"><span>--</span></div>'
   }
 
   let html = ''
   for (let i = 0; i < scripts.length; i++) {
-    html += renderScript(scripts[i])
+    html += renderScript(scripts[i], scopeHeadings)
   }
   return html
 }
@@ -125,7 +191,7 @@ function getSpriteThumbUrl(obj) {
   return ''
 }
 
-function renderSpriteCard(obj, expanded, container) {
+function renderSpriteCard(obj, expanded, container, scopeHeadings) {
   const name = escapeHtml(obj.name || '')
   const scriptCount = arrayLen(obj.scripts)
   const looksCount = arrayLen(obj.looks)
@@ -142,6 +208,10 @@ function renderSpriteCard(obj, expanded, container) {
   const expandedAttr = expanded ? 'true' : 'false'
   const bodyClass = expanded ? '' : ' d-none'
   const hasTabs = looksCount > 0 || soundsCount > 0
+  const localDecls = renderDeclarations(obj.declarations, scopeHeadings, false)
+  const scriptsContent =
+    localDecls +
+    (scriptCount > 0 || !localDecls ? renderScriptsTab(obj.scripts, scopeHeadings) : '')
 
   const thumbUrl = getSpriteThumbUrl(obj)
   const thumbHtml = thumbUrl
@@ -182,7 +252,7 @@ function renderSpriteCard(obj, expanded, container) {
 
     html +=
       '<div class="cv-tab-panel cv-tab-panel--active" data-tab-panel="scripts">' +
-      renderScriptsTab(obj.scripts) +
+      scriptsContent +
       '</div>'
     if (looksCount > 0) {
       html +=
@@ -197,7 +267,7 @@ function renderSpriteCard(obj, expanded, container) {
         '</div>'
     }
   } else {
-    html += renderScriptsTab(obj.scripts)
+    html += scriptsContent
   }
 
   html += '</div>'
@@ -206,7 +276,7 @@ function renderSpriteCard(obj, expanded, container) {
   if (obj.is_group && Array.isArray(obj.children) && obj.children.length > 0) {
     html += '<div class="cv-group">'
     for (let i = 0; i < obj.children.length; i++) {
-      html += renderSpriteCard(obj.children[i], false, container)
+      html += renderSpriteCard(obj.children[i], false, container, scopeHeadings)
     }
     html += '</div>'
   }
@@ -215,7 +285,7 @@ function renderSpriteCard(obj, expanded, container) {
   return html
 }
 
-function renderScene(scene, showHeader, expanded, container) {
+function renderScene(scene, showHeader, expanded, container, scopeHeadings) {
   let html = '<div class="cv-scene">'
 
   if (showHeader) {
@@ -236,7 +306,7 @@ function renderScene(scene, showHeader, expanded, container) {
 
   const objects = scene.objects || []
   for (let i = 0; i < objects.length; i++) {
-    html += renderSpriteCard(objects[i], i === 0, container)
+    html += renderSpriteCard(objects[i], i === 0, container, scopeHeadings)
   }
 
   html += '</div></div>'
@@ -256,6 +326,7 @@ function renderCodeView(data, container) {
     )
   }
 
+  const scopeHeadings = collectScopeHeadings(data)
   const showSceneHeaders = scenes.length > 1
 
   // Expand/Collapse All toolbar
@@ -269,8 +340,10 @@ function renderCodeView(data, container) {
     '</button>' +
     '</div>'
 
+  html += renderDeclarations(data.declarations, scopeHeadings, true)
+
   for (let i = 0; i < scenes.length; i++) {
-    html += renderScene(scenes[i], showSceneHeaders, i === 0, container)
+    html += renderScene(scenes[i], showSceneHeaders, i === 0, container, scopeHeadings)
   }
   return html
 }

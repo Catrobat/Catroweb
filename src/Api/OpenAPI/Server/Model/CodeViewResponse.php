@@ -42,6 +42,22 @@ use Symfony\Component\Validator\Constraints as Assert;
 class CodeViewResponse
 {
   /**
+   * Global and multiplayer variable and list declarations.
+   *
+   * @var CodeViewDeclarationGroup[]|null
+   *
+   * @SerializedName("declarations")
+   *
+   * @Assert\All({
+   *
+   *   @Assert\Type("OpenAPI\Server\Model\CodeViewDeclarationGroup")
+   * })
+   *
+   * @Type("array<OpenAPI\Server\Model\CodeViewDeclarationGroup>")
+   */
+  protected ?array $declarations = null;
+
+  /**
    * @var CodeViewScene[]|null
    *
    * @SerializedName("scenes")
@@ -63,8 +79,33 @@ class CodeViewResponse
   public function __construct(?array $data = null)
   {
     if (is_array($data)) {
+      $this->declarations = array_key_exists('declarations', $data) ? $data['declarations'] : $this->declarations;
       $this->scenes = array_key_exists('scenes', $data) ? $data['scenes'] : $this->scenes;
     }
+  }
+
+  /**
+   * Gets declarations.
+   *
+   * @return CodeViewDeclarationGroup[]|null
+   */
+  public function getDeclarations(): ?array
+  {
+    return $this->declarations;
+  }
+
+  /**
+   * Sets declarations.
+   *
+   * @param CodeViewDeclarationGroup[]|null $declarations Global and multiplayer variable and list declarations
+   *
+   * @return $this
+   */
+  public function setDeclarations(?array $declarations = null): self
+  {
+    $this->declarations = $declarations;
+
+    return $this;
   }
 
   /**

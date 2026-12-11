@@ -16,7 +16,22 @@ function attribute(tag, name) {
   return new RegExp(`${name}="([^"]*)"`).exec(tag)?.[1]
 }
 
-function brick(type, text, variable) {
+function resolveSymbol(symbols, name, kind, objectIndex) {
+  const localScope = `sprite-${objectIndex}`
+  return (
+    symbols.find(
+      (symbol) => symbol.kind === kind && symbol.scope === localScope && symbol.name === name,
+    ) ??
+    symbols.find(
+      (symbol) =>
+        symbol.kind === kind &&
+        (symbol.scope === 'project' || symbol.scope === 'multiplayer') &&
+        symbol.name === name,
+    )
+  )
+}
+
+function brick(type, text, variable, list, symbols, objectIndex) {
   const parts = [{ kind: 'label', text: MARKERS[type] ?? type }]
   if (type === 'WaitBrick') {
     parts.push(
@@ -35,14 +50,23 @@ function brick(type, text, variable) {
       ],
     })
   }
-  if (variable) {
-    const symbol = { kind: 'variable', text: variable, source: variable, symbol: 'name-0' }
+  for (const [kind, name] of [
+    ['variable', variable],
+    ['list', list],
+  ]) {
+    if (!name) continue
+    let entry = resolveSymbol(symbols, name, kind, objectIndex)
+    if (!entry) {
+      entry = { id: `name-${symbols.length}`, kind, scope: 'project', name }
+      symbols.push(entry)
+    }
+    const segment = { kind, text: name, source: name, symbol: entry.id }
     parts.push(
-      { kind: 'choice', text: variable, segments: [symbol] },
+      { kind: 'choice', text: name, segments: [segment] },
       {
         kind: 'formula',
-        text: `"${variable}" + 1`,
-        segments: [{ kind: 'formula', text: '"' }, symbol, { kind: 'formula', text: '" + 1' }],
+        text: `"${name}" + 1`,
+        segments: [{ kind: 'formula', text: '"' }, segment, { kind: 'formula', text: '" + 1' }],
       },
     )
   }
@@ -62,25 +86,48 @@ function exportXml(xml) {
   const env = /ENV:(\w+)/.exec(xml)
   if (env) return { env: process.env[env[1]] ?? null }
   const objects = []
-  for (const tag of xml.match(/<object [^>]*>|<look [^>]*>|<script [^>]*>|<brick [^>]*>/g) ?? []) {
-    if (tag.startsWith('<object')) {
+  const symbols = []
+  const pattern = /<symbol [^>]*>|<object [^>]*>|<look [^>]*>|<script [^>]*>|<brick [^>]*>/g
+  for (const tag of xml.match(pattern) ?? []) {
+    if (tag.startsWith('<symbol')) {
+      const kind = attribute(tag, 'kind') ?? 'variable'
+      const rawScope = attribute(tag, 'scope') ?? 'project'
+      const name = attribute(tag, 'name') ?? ''
+      const scope = rawScope === 'local' ? `sprite-${Math.max(0, objects.length - 1)}` : rawScope
+      if (name) symbols.push({ id: `name-${symbols.length}`, kind, scope, name })
+    } else if (tag.startsWith('<object')) {
       objects.push({ name: attribute(tag, 'name') ?? '', looks: [], sounds: [], scripts: [] })
     } else if (tag.startsWith('<look') && objects.length > 0) {
       objects.at(-1).looks.push({ name: attribute(tag, 'name') ?? '' })
     } else if (tag.startsWith('<script') && objects.length > 0) {
-      objects.at(-1).scripts.push({ ...brick(attribute(tag, 'type') ?? ''), bricks: [] })
+      const start = brick(
+        attribute(tag, 'type') ?? '',
+        null,
+        null,
+        null,
+        symbols,
+        objects.length - 1,
+      )
+      objects.at(-1).scripts.push({ ...start, bricks: [] })
     } else if (objects.at(-1)?.scripts.length > 0) {
       objects
         .at(-1)
         .scripts.at(-1)
         .bricks.push(
-          brick(attribute(tag, 'type') ?? '', attribute(tag, 'text'), attribute(tag, 'variable')),
+          brick(
+            attribute(tag, 'type') ?? '',
+            attribute(tag, 'text'),
+            attribute(tag, 'variable'),
+            attribute(tag, 'list'),
+            symbols,
+            objects.length - 1,
+          ),
         )
     }
   }
   return {
     translation_parts: true,
-    symbols: [{ id: 'name-0', kind: 'variable', scope: 'project', name: 'puntos' }],
+    symbols,
     files_in_scene_folders: false,
     scenes: [{ name: 'Scene 1', objects }],
   }
