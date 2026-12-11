@@ -39,7 +39,7 @@ use App\DB\Entity\Project\ProjectCodeStatistics;
  */
 class CodeStatisticsParser
 {
-  final public const string CURRENT_SCORING_VERSION = 'rubric_2021_v2';
+  final public const string CURRENT_SCORING_VERSION = 'rubric_2021_v3';
 
   final public const string LEGACY_SCORING_VERSION = 'legacy_keyword_counts_v1';
 

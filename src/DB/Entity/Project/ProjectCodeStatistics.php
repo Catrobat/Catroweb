@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DB\Entity\Project;
 
+use App\Project\CodeStatistics\CodeStatisticsParser;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -81,7 +82,7 @@ class ProjectCodeStatistics
   private int $score_bonus = 0;
 
   #[ORM\Column(type: Types::STRING, length: 64, options: ['default' => 'rubric_2021_v2'])]
-  private string $scoring_version = 'rubric_2021_v2';
+  private string $scoring_version = CodeStatisticsParser::CURRENT_SCORING_VERSION;
 
   public function __construct()
   {
