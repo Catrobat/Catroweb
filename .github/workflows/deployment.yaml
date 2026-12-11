@@ -134,3 +134,25 @@ jobs:
   # GitHub Actions-based smoketest was removed because GH runners cannot
   # reliably reach the production server (HTTP 000 / network timeout), causing
   # false-positive rollbacks on every deployment.
+
+  # The release PR's workflow (create_release_pull_request.yaml) drafts a release; publish it once its version is live.
+  publish_release:
+    needs: deploy
+    if: ${{ github.event_name == 'push' && needs.deploy.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - name: Publish the drafted release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(grep -oP "(?<=APP_VERSION=')[0-9]+\.[0-9]+\.[0-9]+" .env)"
+          if [ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" != "true" ]; then
+            echo "No draft release $tag, nothing to publish"
+            exit 0
+          fi
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false --latest

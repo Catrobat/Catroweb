@@ -77,10 +77,11 @@ jobs:
         if: steps.cpr.outputs.pull-request-number != ''
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # GitHub's own notes: every merged PR since the last release. (A git log here needs the full history and tags,
+        # which actions/checkout does not fetch by default; it produced empty notes for v26.12.0.)
         run: |
-          notes=$(git log --pretty=format:"* %s" "$(git describe --tags --abbrev=0 2>/dev/null || git rev-list --max-parents=0 HEAD)"..HEAD)
           gh release create "v${{ steps.version.outputs.new_version }}" \
             --target "release/v${{ steps.version.outputs.new_version }}" \
             --title "v${{ steps.version.outputs.new_version }}" \
-            --notes "$notes" \
+            --generate-notes \
             --draft
