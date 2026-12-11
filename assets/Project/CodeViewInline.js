@@ -116,13 +116,14 @@ function renderProjectDeclarations(declarations, scopeHeadings, container) {
         ` aria-label="${escapeAttr(container.dataset.transDeclFilter || 'Filter variables and lists')}">`
       : ''
   return (
-    '<div class="cv-declarations cv-declarations--project">' +
-    `<div class="cv-decl-header" role="button" tabindex="0" aria-expanded="${expanded}">` +
-    '<i class="material-icons cv-decl-header__chevron">expand_more</i>' +
-    `<span class="cv-decl-header__title">${escapeHtml(container.dataset.transDeclTitle || 'Variables and lists')}</span>` +
-    `<span class="cv-decl-header__summary">${escapeHtml(summary + multiplayerSummary)}</span>` +
+    '<div class="cv-sprite cv-declarations cv-declarations--project">' +
+    `<div class="cv-sprite__header" role="button" tabindex="0" aria-expanded="${expanded}">` +
+    '<i class="material-icons cv-sprite__icon">data_object</i>' +
+    `<span class="cv-sprite__name">${escapeHtml(container.dataset.transDeclTitle || 'Variables and lists')}</span>` +
+    `<span class="cv-sprite__badge">${escapeHtml(summary + multiplayerSummary)}</span>` +
+    '<i class="material-icons cv-sprite__chevron">expand_more</i>' +
     '</div>' +
-    `<div class="cv-decl-body${expanded ? '' : ' d-none'}">` +
+    `<div class="cv-sprite__body cv-decl-body${expanded ? '' : ' d-none'}">` +
     filter +
     renderDeclarationGroups(declarations, scopeHeadings, GROUP_PREVIEW.project, container) +
     '</div></div>'
@@ -501,11 +502,9 @@ function handleToggle(e) {
     const panel = expandBtn.closest('.code-view-panel')
     if (!panel) return
     const expandAll = expandBtn.dataset.cvExpand === 'all'
-    panel
-      .querySelectorAll('.cv-sprite__header, .cv-scene__header, .cv-decl-header')
-      .forEach((h) => {
-        setExpanded(h, expandAll)
-      })
+    panel.querySelectorAll('.cv-sprite__header, .cv-scene__header').forEach((h) => {
+      setExpanded(h, expandAll)
+    })
     return
   }
 
@@ -521,12 +520,6 @@ function handleToggle(e) {
 
   if (e.target.closest('.cv-uses__clear')) {
     clearUses(panel)
-    return
-  }
-
-  const declHeader = e.target.closest('.cv-decl-header')
-  if (declHeader) {
-    setExpanded(declHeader, declHeader.getAttribute('aria-expanded') !== 'true')
     return
   }
 
@@ -595,9 +588,7 @@ function bindToggleEvents(panel) {
   })
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
-      const header = e.target.closest(
-        '.cv-sprite__header, .cv-scene__header, .cv-decl-header, .cv-decl-chip',
-      )
+      const header = e.target.closest('.cv-sprite__header, .cv-scene__header, .cv-decl-chip')
       if (header) {
         e.preventDefault()
         handleToggle(e)

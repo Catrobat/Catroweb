@@ -343,9 +343,9 @@ Feature: As a visitor I want to see inline code view on the project page
     And I wait for the page to be loaded
     And I click ".cookie-consent-decline"
     When I activate the button "#code-view-toggle"
-    And I wait for the element ".cv-decl-header" to contain "Variables: 26 · Lists: 0"
+    And I wait for the element ".cv-declarations--project .cv-sprite__header" to contain "Variables: 26 · Lists: 0"
     Then the element ".cv-decl-body" should not be visible
-    When I activate the button ".cv-decl-header"
+    When I activate the button ".cv-declarations--project .cv-sprite__header"
     Then the element ".cv-decl-body" should be visible
     And the element ".cv-decl-group__title" should contain "(26)"
     And the element ".cv-decl-more" should contain "+2 more"
