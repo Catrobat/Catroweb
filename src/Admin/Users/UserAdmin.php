@@ -132,10 +132,8 @@ class UserAdmin extends AbstractAdmin
   #[\Override]
   protected function configureExportFields(): array
   {
-    // Avoid sensitive properties to be exported.
-    return array_filter(
-      parent::configureExportFields(),
-      static fn (string $v): bool => !\in_array($v, ['password', 'salt'], true)
-    );
+    // Allowlist: the default exports every mapped column, including tokens and
+    // columns without a getter (profile_hidden_at), which made the export fail.
+    return ['id', 'username', 'email', 'enabled', 'verified', 'approved', 'is_minor', 'consent_status', 'createdAt', 'lastLogin'];
   }
 }

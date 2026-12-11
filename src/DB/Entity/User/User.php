@@ -46,7 +46,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   #[ORM\Column(name: 'id', type: Types::GUID)]
   #[ORM\GeneratedValue(strategy: 'CUSTOM')]
   #[ORM\CustomIdGenerator(class: MyUuidGenerator::class)]
-  protected string $id;
+  protected ?string $id = null;
 
   /**
    * @deprecated Kept for the transitional release while
