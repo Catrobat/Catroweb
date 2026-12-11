@@ -44,6 +44,9 @@ jobs:
         with:
           node-version: '26'
 
+      - name: Code view text mode (unit tests)
+        run: node --test web/code-export/text.test.mjs
+
       - name: Build Catroid at the pinned commit
         run: ./scripts/prepare.sh
         env:
@@ -59,7 +62,7 @@ jobs:
         run: ./scripts/smoke.sh
 
       - name: Code view export (Catroid's catrobatTests and the fixtures show as in the app)
-        run: python3 scripts/check_code_export.py build/dist/js/webapp/code-export build/catroid/catroid/src/androidTest/assets/catrobatTests fixtures
+        run: python3 scripts/check_code_export.py --texts build/web/code-export-texts.json build/dist/js/webapp/code-export build/catroid/catroid/src/androidTest/assets/catrobatTests fixtures
 
       - name: Brick catalog (every category, brick and formula element of Catroid, no brick stubbed)
         run: python3 scripts/check_catalog.py build/dist/js/webapp/code-export build/web/stub-report.tsv build/catroid/catroid/src/main/java/org/catrobat/catroid/ui/fragment/CategoryBricksFactory.kt
@@ -67,19 +70,22 @@ jobs:
       - name: Conformance (Catroid's catrobatTests on the stage, compared with conformance.tsv)
         run: ./scripts/conformance.sh
 
-      - name: PHP, rsvg-convert and sox for share's Scratch converter
+      - name: PHP, rsvg-convert and sox for share's Scratch converter and code view
         uses: shivammathur/setup-php@v2
         with:
           php-version: 8.5
-          extensions: imagick
+          extensions: imagick, intl
           tools: composer
 
-      - name: Catroweb's PHP dependencies (the converter's autoloader)
+      - name: Catroweb's PHP dependencies (the converter's and the code view's autoloader)
         working-directory: .
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends librsvg2-bin sox libsox-fmt-mp3
           composer install --no-dev --no-scripts --prefer-dist --no-progress
+
+      - name: Code view text mode (its English is what share's code view shows for the same markers)
+        run: python3 scripts/check_code_text.py build/dist/js/webapp/code-export build/web/code-export-texts.json
 
       - name: Scratch imports (fixtures/scratch converted by share's converter, loaded and played)
         run: ./scripts/scratch_check.sh

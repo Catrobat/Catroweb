@@ -3,6 +3,7 @@
 //
 //   node export.mjs code.xml > code.json
 //   node export.mjs --catalog > catalog.json   (every brick and formula element, codeview/CodeCatalog; build.sh)
+//   node export.mjs --text code.xml > code.txt  (the code as plain text in English, text.mjs; Catroid's PRs)
 //
 // share runs it with Node's permission model, allowed to read only this folder and the file it exports (no writes,
 // child processes or workers), and with an empty environment: the XML is untrusted (CodeExportRunner on share).
@@ -80,8 +81,10 @@ if (process.argv[2] === '--catalog') {
 // biome-ignore lint/suspicious/noControlCharactersInRegex: these control characters are what it takes out
 const MARKER_CHARACTERS = /[\x01\x02\x1f]|&#(?:0*(?:1|2|31)|[xX]0*(?:1|2|1[fF]));/g
 
+const textMode = process.argv[2] === '--text'
+
 // Outside the try: a file that cannot be read fails Node (share tries again), it does not say the project is broken.
-let xml = readFileSync(process.argv[2], 'utf8')
+let xml = readFileSync(process.argv[textMode ? 3 : 2], 'utf8')
 // until none is left: taking one out can join a new one ("&&#1;#1;")
 for (let before = ''; before !== xml; ) {
   before = xml
@@ -94,4 +97,18 @@ try {
 } catch (e) {
   json = JSON.stringify({ error: String(e?.message ?? e) })
 }
-process.stdout.write(json)
+
+if (!textMode) {
+  process.stdout.write(json)
+} else {
+  // Only the text mode loads text.mjs and the English translations: share's export does not need them.
+  const code = JSON.parse(json)
+  if ('error' in code) {
+    process.stderr.write(`code.xml cannot be shown: ${code.error}\n`)
+    process.exitCode = 1
+  } else {
+    const { codeText } = await import('./text.mjs')
+    const english = JSON.parse(readFileSync(join(here, 'strings', 'en.json'), 'utf8'))
+    process.stdout.write(codeText(code, english))
+  }
+}
