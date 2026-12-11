@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4767817ebbc7cb2437956a6e6ef38c64",
+    "content-hash": "709f1b1ee27522ede2eb8e7ee27a9f59",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -2274,63 +2274,67 @@
         },
         {
             "name": "gesdinet/jwt-refresh-token-bundle",
-            "version": "v2.2.2",
+            "version": "v3.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/markitosgv/JWTRefreshTokenBundle.git",
-                "reference": "63e3a1f2c7f5342fcda6868bb57d74e61c209f0c"
+                "reference": "8b08cf8e03f04b5aac8c398ad49df842864ae957"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/markitosgv/JWTRefreshTokenBundle/zipball/63e3a1f2c7f5342fcda6868bb57d74e61c209f0c",
-                "reference": "63e3a1f2c7f5342fcda6868bb57d74e61c209f0c",
+                "url": "https://api.github.com/repos/markitosgv/JWTRefreshTokenBundle/zipball/8b08cf8e03f04b5aac8c398ad49df842864ae957",
+                "reference": "8b08cf8e03f04b5aac8c398ad49df842864ae957",
                 "shasum": ""
             },
             "require": {
                 "doctrine/persistence": "^3.1 || ^4.0",
-                "lexik/jwt-authentication-bundle": "^2.15 || ^3.0",
-                "php": "^8.2",
-                "symfony/config": "^6.4 || ^7.0 || ^7.2 || ^8.0",
-                "symfony/console": "^6.4 || ^7.0 || ^7.2 || ^8.0",
-                "symfony/dependency-injection": "^6.4 || ^7.0 || ^7.2 || ^8.0",
+                "lexik/jwt-authentication-bundle": "^3.0",
+                "php": "^8.4",
+                "symfony/config": "^8.1",
+                "symfony/console": "^8.1",
+                "symfony/dependency-injection": "^8.1",
                 "symfony/deprecation-contracts": "^2.1 || ^3.0 || ^4.0",
-                "symfony/event-dispatcher": "^6.4 || ^7.0 || ^7.2 || ^8.0",
-                "symfony/http-foundation": "^6.4 || ^7.0 || ^7.2 || ^8.0",
-                "symfony/http-kernel": "^6.4 || ^7.0 || ^7.2 || ^8.0",
-                "symfony/property-access": "^6.4 || ^7.0 || ^7.2 || ^8.0",
-                "symfony/security-bundle": "^6.4 || ^7.0 || ^7.2 || ^8.0",
-                "symfony/security-core": "^6.4 || ^7.0 || ^7.2 || ^8.0",
-                "symfony/security-http": "^6.4 || ^7.0 || ^7.2 || ^8.0"
+                "symfony/event-dispatcher": "^8.1",
+                "symfony/http-foundation": "^8.1.7",
+                "symfony/http-kernel": "^8.1",
+                "symfony/property-access": "^8.1",
+                "symfony/security-bundle": "^8.1",
+                "symfony/security-core": "^8.1",
+                "symfony/security-http": "^8.1"
             },
             "conflict": {
                 "doctrine/mongodb-odm": "<2.7",
                 "doctrine/orm": "<2.20"
             },
             "require-dev": {
-                "api-platform/openapi": "^4.0",
-                "doctrine/dbal": "^3.7 || ^4.0",
+                "api-platform/openapi": "^4.0 || ^5.0",
+                "doctrine/dbal": "^4.0",
                 "doctrine/mongodb-odm": "^2.7",
                 "doctrine/orm": "^2.20 || ^3.0",
                 "ergebnis/composer-normalize": "*",
+                "friendsofphp/php-cs-fixer": "^3.95",
                 "matthiasnoback/symfony-config-test": "^5.1 || ^6.0",
                 "matthiasnoback/symfony-dependency-injection-test": "^5.1 || ^6.0",
-                "mongodb/mongodb": "^2.1",
+                "mongodb/mongodb": "^2.4.2",
                 "phpstan/phpstan": "^2.2",
                 "phpstan/phpstan-doctrine": "^2.0",
-                "phpunit/phpunit": "^10.5 || ^12.2 || ^13.0",
+                "phpunit/phpunit": "^10.5.62 || ^12.5.8 || ^13.0",
                 "rector/jack": "^1.0.0",
                 "rector/rector": "^2.2",
-                "symfony/cache": "^6.4 || ^7.0 || ^7.2 || ^8.0",
+                "symfony/cache": "^8.1",
+                "symfony/rate-limiter": "^8.1",
+                "symfony/yaml": "^8.1.6",
                 "vimeo/psalm": "^7.0@beta"
             },
             "suggest": {
                 "api-platform/core": "To document the refresh token in the OpenAPI specification when using API Platform",
-                "doctrine/dbal": "To store the refresh tokens through a plain connection, without the ORM or the ODM"
+                "doctrine/dbal": "To store the refresh tokens through a plain connection, without the ORM or the ODM",
+                "symfony/rate-limiter": "To bound how often the refresh endpoint will answer"
             },
             "type": "symfony-bundle",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "2.x-dev"
+                    "dev-master": "3.x-dev"
                 }
             },
             "autoload": {
@@ -2354,9 +2358,9 @@
             ],
             "support": {
                 "issues": "https://github.com/markitosgv/JWTRefreshTokenBundle/issues",
-                "source": "https://github.com/markitosgv/JWTRefreshTokenBundle/tree/v2.2.2"
+                "source": "https://github.com/markitosgv/JWTRefreshTokenBundle/tree/v3.1.0"
             },
-            "time": "2026-08-04T10:50:29+00:00"
+            "time": "2026-11-01T20:40:32+00:00"
         },
         {
             "name": "google/apiclient",
@@ -3439,35 +3443,35 @@
         },
         {
             "name": "lcobucci/jwt",
-            "version": "5.6.0",
+            "version": "5.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lcobucci/jwt.git",
-                "reference": "bb3e9f21e4196e8afc41def81ef649c164bca25e"
+                "reference": "d7e47accd18c44268e1dcf01eec19f24d6904862"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lcobucci/jwt/zipball/bb3e9f21e4196e8afc41def81ef649c164bca25e",
-                "reference": "bb3e9f21e4196e8afc41def81ef649c164bca25e",
+                "url": "https://api.github.com/repos/lcobucci/jwt/zipball/d7e47accd18c44268e1dcf01eec19f24d6904862",
+                "reference": "d7e47accd18c44268e1dcf01eec19f24d6904862",
                 "shasum": ""
             },
             "require": {
                 "ext-openssl": "*",
                 "ext-sodium": "*",
-                "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+                "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
                 "psr/clock": "^1.0"
             },
             "require-dev": {
-                "infection/infection": "^0.29",
-                "lcobucci/clock": "^3.2",
-                "lcobucci/coding-standard": "^11.0",
-                "phpbench/phpbench": "^1.2",
-                "phpstan/extension-installer": "^1.2",
-                "phpstan/phpstan": "^1.10.7",
-                "phpstan/phpstan-deprecation-rules": "^1.1.3",
-                "phpstan/phpstan-phpunit": "^1.3.10",
-                "phpstan/phpstan-strict-rules": "^1.5.0",
-                "phpunit/phpunit": "^11.1"
+                "infection/infection": "^0.35",
+                "lcobucci/clock": "^3.7",
+                "lcobucci/coding-standard": "^12.1",
+                "phpbench/phpbench": "^1.7",
+                "phpstan/extension-installer": "^1.4.3",
+                "phpstan/phpstan": "^2.3",
+                "phpstan/phpstan-deprecation-rules": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.1",
+                "phpunit/phpunit": "^13.4"
             },
             "suggest": {
                 "lcobucci/clock": ">= 3.2"
@@ -3496,7 +3500,7 @@
             ],
             "support": {
                 "issues": "https://github.com/lcobucci/jwt/issues",
-                "source": "https://github.com/lcobucci/jwt/tree/5.6.0"
+                "source": "https://github.com/lcobucci/jwt/tree/5.7.0"
             },
             "funding": [
                 {
@@ -3508,7 +3512,7 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2025-10-17T11:30:53+00:00"
+            "time": "2026-11-19T21:02:34+00:00"
         },
         {
             "name": "league/commonmark",
@@ -11400,16 +11404,16 @@
         },
         {
             "name": "symfony/property-access",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-access.git",
-                "reference": "ef39edef17b04c451ef16d3c384b055a540c544d"
+                "reference": "b1cbd97efb2e685134caf66bee0fef4558ec75eb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-access/zipball/ef39edef17b04c451ef16d3c384b055a540c544d",
-                "reference": "ef39edef17b04c451ef16d3c384b055a540c544d",
+                "url": "https://api.github.com/repos/symfony/property-access/zipball/b1cbd97efb2e685134caf66bee0fef4558ec75eb",
+                "reference": "b1cbd97efb2e685134caf66bee0fef4558ec75eb",
                 "shasum": ""
             },
             "require": {
@@ -11463,7 +11467,7 @@
                 "reflection"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-access/tree/v8.2.0"
+                "source": "https://github.com/symfony/property-access/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -11483,26 +11487,26 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:28:56+00:00"
+            "time": "2026-12-10T11:05:09+00:00"
         },
         {
             "name": "symfony/property-info",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/property-info.git",
-                "reference": "b9383c59655b11ce74c656580470a386ffb36a8f"
+                "reference": "27e4a42d39e97bf29957e9a0ec11c3200cc6472a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/property-info/zipball/b9383c59655b11ce74c656580470a386ffb36a8f",
-                "reference": "b9383c59655b11ce74c656580470a386ffb36a8f",
+                "url": "https://api.github.com/repos/symfony/property-info/zipball/27e4a42d39e97bf29957e9a0ec11c3200cc6472a",
+                "reference": "27e4a42d39e97bf29957e9a0ec11c3200cc6472a",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4.1",
                 "symfony/string": "^7.4|^8.0",
-                "symfony/type-info": "^7.4.24|^8.1.12"
+                "symfony/type-info": "^7.4.26|~8.1.14|^8.2.1"
             },
             "conflict": {
                 "phpdocumentor/reflection-docblock": "<5.2|>=7",
@@ -11554,7 +11558,7 @@
                 "validator"
             ],
             "support": {
-                "source": "https://github.com/symfony/property-info/tree/v8.2.0"
+                "source": "https://github.com/symfony/property-info/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -11574,7 +11578,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T20:28:37+00:00"
+            "time": "2026-12-09T15:16:20+00:00"
         },
         {
             "name": "symfony/rate-limiter",
@@ -11928,16 +11932,16 @@
         },
         {
             "name": "symfony/security-bundle",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-bundle.git",
-                "reference": "69f1e1b4217ca063147b4e5c4d3744b2aaa9a349"
+                "reference": "550d0cdeab91f1a6c60b854f33349ac09f73ba3c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-bundle/zipball/69f1e1b4217ca063147b4e5c4d3744b2aaa9a349",
-                "reference": "69f1e1b4217ca063147b4e5c4d3744b2aaa9a349",
+                "url": "https://api.github.com/repos/symfony/security-bundle/zipball/550d0cdeab91f1a6c60b854f33349ac09f73ba3c",
+                "reference": "550d0cdeab91f1a6c60b854f33349ac09f73ba3c",
                 "shasum": ""
             },
             "require": {
@@ -11954,7 +11958,7 @@
                 "symfony/password-hasher": "^7.4|^8.0",
                 "symfony/security-core": "^8.2",
                 "symfony/security-csrf": "^8.2",
-                "symfony/security-http": "^8.2",
+                "symfony/security-http": "^8.2.1",
                 "symfony/service-contracts": "^2.5|^3"
             },
             "conflict": {
@@ -12011,7 +12015,7 @@
             "description": "Provides a tight integration of the Security component into the Symfony full-stack framework",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-bundle/tree/v8.2.0"
+                "source": "https://github.com/symfony/security-bundle/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -12031,20 +12035,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T23:16:02+00:00"
+            "time": "2026-12-10T11:05:09+00:00"
         },
         {
             "name": "symfony/security-core",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-core.git",
-                "reference": "517fde33773050b9f272077b974935c22a5eba37"
+                "reference": "d12a5847b8b6e53e2fe9067e18ae4fb370fad783"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-core/zipball/517fde33773050b9f272077b974935c22a5eba37",
-                "reference": "517fde33773050b9f272077b974935c22a5eba37",
+                "url": "https://api.github.com/repos/symfony/security-core/zipball/d12a5847b8b6e53e2fe9067e18ae4fb370fad783",
+                "reference": "d12a5847b8b6e53e2fe9067e18ae4fb370fad783",
                 "shasum": ""
             },
             "require": {
@@ -12096,7 +12100,7 @@
             "description": "Symfony Security Component - Core Library",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-core/tree/v8.2.0"
+                "source": "https://github.com/symfony/security-core/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -12116,7 +12120,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T13:10:27+00:00"
+            "time": "2026-12-07T18:36:22+00:00"
         },
         {
             "name": "symfony/security-csrf",
@@ -12193,16 +12197,16 @@
         },
         {
             "name": "symfony/security-http",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-http.git",
-                "reference": "5117d74eb5c2996168b6ca2ab9487a881f00c085"
+                "reference": "6b56a290353c36ca51e0a6339ad8c883a6604677"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-http/zipball/5117d74eb5c2996168b6ca2ab9487a881f00c085",
-                "reference": "5117d74eb5c2996168b6ca2ab9487a881f00c085",
+                "url": "https://api.github.com/repos/symfony/security-http/zipball/6b56a290353c36ca51e0a6339ad8c883a6604677",
+                "reference": "6b56a290353c36ca51e0a6339ad8c883a6604677",
                 "shasum": ""
             },
             "require": {
@@ -12262,7 +12266,7 @@
             "description": "Symfony Security Component - HTTP Integration",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-http/tree/v8.2.0"
+                "source": "https://github.com/symfony/security-http/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -12282,7 +12286,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T23:16:02+00:00"
+            "time": "2026-12-10T11:05:09+00:00"
         },
         {
             "name": "symfony/serializer",
@@ -13091,16 +13095,16 @@
         },
         {
             "name": "symfony/type-info",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/type-info.git",
-                "reference": "5c580dedcbcd312b8544af28f0a6bb7cf375d4fc"
+                "reference": "4fa285725e6920c2e86600018b34f78770759839"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/type-info/zipball/5c580dedcbcd312b8544af28f0a6bb7cf375d4fc",
-                "reference": "5c580dedcbcd312b8544af28f0a6bb7cf375d4fc",
+                "url": "https://api.github.com/repos/symfony/type-info/zipball/4fa285725e6920c2e86600018b34f78770759839",
+                "reference": "4fa285725e6920c2e86600018b34f78770759839",
                 "shasum": ""
             },
             "require": {
@@ -13152,7 +13156,7 @@
                 "type"
             ],
             "support": {
-                "source": "https://github.com/symfony/type-info/tree/v8.2.0"
+                "source": "https://github.com/symfony/type-info/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -13172,7 +13176,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T12:56:42+00:00"
+            "time": "2026-12-08T15:34:46+00:00"
         },
         {
             "name": "symfony/validator",
