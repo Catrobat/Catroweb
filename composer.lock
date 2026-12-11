@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "709f1b1ee27522ede2eb8e7ee27a9f59",
+    "content-hash": "6b0578380a2a0b04661209f1fbe89975",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -625,29 +625,29 @@
         },
         {
             "name": "doctrine/collections",
-            "version": "2.6.0",
+            "version": "3.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/doctrine/collections.git",
-                "reference": "7713da39d8e237f28411d6a616a3dce5e20d5de2"
+                "reference": "9cc6668eac8bea1b5f2f3d35e73b0e9370836d0c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/doctrine/collections/zipball/7713da39d8e237f28411d6a616a3dce5e20d5de2",
-                "reference": "7713da39d8e237f28411d6a616a3dce5e20d5de2",
+                "url": "https://api.github.com/repos/doctrine/collections/zipball/9cc6668eac8bea1b5f2f3d35e73b0e9370836d0c",
+                "reference": "9cc6668eac8bea1b5f2f3d35e73b0e9370836d0c",
                 "shasum": ""
             },
             "require": {
                 "doctrine/deprecations": "^1",
-                "php": "^8.1",
-                "symfony/polyfill-php84": "^1.30"
+                "php": "^8.4",
+                "symfony/polyfill-php86": "^1.36"
             },
             "require-dev": {
                 "doctrine/coding-standard": "^14",
                 "ext-json": "*",
                 "phpstan/phpstan": "^2.1.30",
                 "phpstan/phpstan-phpunit": "^2.0.7",
-                "phpunit/phpunit": "^10.5.58 || ^11.5.42 || ^12.4"
+                "phpunit/phpunit": "^12.4"
             },
             "type": "library",
             "autoload": {
@@ -691,7 +691,7 @@
             ],
             "support": {
                 "issues": "https://github.com/doctrine/collections/issues",
-                "source": "https://github.com/doctrine/collections/tree/2.6.0"
+                "source": "https://github.com/doctrine/collections/tree/3.1.1"
             },
             "funding": [
                 {
@@ -707,98 +707,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-01-15T10:01:58+00:00"
-        },
-        {
-            "name": "doctrine/common",
-            "version": "3.5.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/doctrine/common.git",
-                "reference": "d9ea4a54ca2586db781f0265d36bea731ac66ec5"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/doctrine/common/zipball/d9ea4a54ca2586db781f0265d36bea731ac66ec5",
-                "reference": "d9ea4a54ca2586db781f0265d36bea731ac66ec5",
-                "shasum": ""
-            },
-            "require": {
-                "doctrine/persistence": "^2.0 || ^3.0 || ^4.0",
-                "php": "^7.1 || ^8.0"
-            },
-            "require-dev": {
-                "doctrine/coding-standard": "^9.0 || ^10.0",
-                "doctrine/collections": "^1",
-                "phpstan/phpstan": "^1.4.1",
-                "phpstan/phpstan-phpunit": "^1",
-                "phpunit/phpunit": "^7.5.20 || ^8.5 || ^9.0",
-                "squizlabs/php_codesniffer": "^3.0",
-                "symfony/phpunit-bridge": "^6.1",
-                "vimeo/psalm": "^4.4"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Doctrine\\Common\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Guilherme Blanco",
-                    "email": "guilhermeblanco@gmail.com"
-                },
-                {
-                    "name": "Roman Borschel",
-                    "email": "roman@code-factory.org"
-                },
-                {
-                    "name": "Benjamin Eberlei",
-                    "email": "kontakt@beberlei.de"
-                },
-                {
-                    "name": "Jonathan Wage",
-                    "email": "jonwage@gmail.com"
-                },
-                {
-                    "name": "Johannes Schmitt",
-                    "email": "schmittjoh@gmail.com"
-                },
-                {
-                    "name": "Marco Pivetta",
-                    "email": "ocramius@gmail.com"
-                }
-            ],
-            "description": "PHP Doctrine Common project is a library that provides additional functionality that other Doctrine projects depend on such as better reflection support, proxies and much more.",
-            "homepage": "https://www.doctrine-project.org/projects/common.html",
-            "keywords": [
-                "common",
-                "doctrine",
-                "php"
-            ],
-            "support": {
-                "issues": "https://github.com/doctrine/common/issues",
-                "source": "https://github.com/doctrine/common/tree/3.5.0"
-            },
-            "funding": [
-                {
-                    "url": "https://www.doctrine-project.org/sponsorship.html",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://www.patreon.com/phpdoctrine",
-                    "type": "patreon"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/doctrine%2Fcommon",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2025-01-01T22:12:03+00:00"
+            "time": "2026-11-03T10:57:17+00:00"
         },
         {
             "name": "doctrine/dbal",
@@ -3376,31 +3285,30 @@
         },
         {
             "name": "knplabs/knp-menu-bundle",
-            "version": "v3.7.0",
+            "version": "v3.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/KnpLabs/KnpMenuBundle.git",
-                "reference": "aa22e57f8f41c34ad5e382aae4d0c12998c0eb5a"
+                "reference": "52407da3ac631077fc64f1c2641f35e06e07bbf8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/KnpLabs/KnpMenuBundle/zipball/aa22e57f8f41c34ad5e382aae4d0c12998c0eb5a",
-                "reference": "aa22e57f8f41c34ad5e382aae4d0c12998c0eb5a",
+                "url": "https://api.github.com/repos/KnpLabs/KnpMenuBundle/zipball/52407da3ac631077fc64f1c2641f35e06e07bbf8",
+                "reference": "52407da3ac631077fc64f1c2641f35e06e07bbf8",
                 "shasum": ""
             },
             "require": {
                 "knplabs/knp-menu": "^3.8",
-                "php": "^8.1",
-                "symfony/config": "^6.4 | ^7.0 | ^8.0",
-                "symfony/dependency-injection": "^6.4 | ^7.0 | ^8.0",
-                "symfony/deprecation-contracts": "^2.5 | ^3.3",
-                "symfony/http-kernel": "^6.4 | ^7.0 | ^8.0"
+                "php": "^8.2",
+                "symfony/config": "^6.4 || ^7.4 || ^8.0",
+                "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.0",
+                "symfony/deprecation-contracts": "^2.5 || ^3.3",
+                "symfony/http-kernel": "^6.4 || ^7.4 || ^8.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^10.5 | ^11.5 | ^12.4",
-                "symfony/expression-language": "^6.4 | ^7.0 | ^8.0",
-                "symfony/phpunit-bridge": "^7.0 | ^8.0",
-                "symfony/templating": "^6.4 | ^7.0 | ^8.0"
+                "phpunit/phpunit": "^11.5 || ^12.5 || ^13.2",
+                "symfony/expression-language": "^6.4 || ^7.4 || ^8.0",
+                "symfony/phpunit-bridge": "^7.4 || ^8.0"
             },
             "type": "symfony-bundle",
             "extra": {
@@ -3437,9 +3345,9 @@
             ],
             "support": {
                 "issues": "https://github.com/KnpLabs/KnpMenuBundle/issues",
-                "source": "https://github.com/KnpLabs/KnpMenuBundle/tree/v3.7.0"
+                "source": "https://github.com/KnpLabs/KnpMenuBundle/tree/v3.8.0"
             },
-            "time": "2025-11-30T08:30:04+00:00"
+            "time": "2026-10-11T15:22:17+00:00"
         },
         {
             "name": "lcobucci/jwt",
@@ -6513,21 +6421,20 @@
         },
         {
             "name": "sonata-project/admin-bundle",
-            "version": "4.43.0",
+            "version": "4.46.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sonata-project/SonataAdminBundle.git",
-                "reference": "3fbcc80282d7438855482240109725b1d3bcef3a"
+                "reference": "e7f7b673e712d8eb7097c5b2f5ab5063ee1738ba"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sonata-project/SonataAdminBundle/zipball/3fbcc80282d7438855482240109725b1d3bcef3a",
-                "reference": "3fbcc80282d7438855482240109725b1d3bcef3a",
+                "url": "https://api.github.com/repos/sonata-project/SonataAdminBundle/zipball/e7f7b673e712d8eb7097c5b2f5ab5063ee1738ba",
+                "reference": "e7f7b673e712d8eb7097c5b2f5ab5063ee1738ba",
                 "shasum": ""
             },
             "require": {
                 "doctrine/collections": "^2.0 || ^3.0",
-                "doctrine/common": "^3.0",
                 "knplabs/knp-menu": "^3.6",
                 "knplabs/knp-menu-bundle": "^3.0",
                 "php": "^8.2",
@@ -6538,33 +6445,33 @@
                 "sonata-project/exporter": "^3.1.1",
                 "sonata-project/form-extensions": "^2.0",
                 "sonata-project/twig-extensions": "^2.0",
-                "symfony/asset": "^6.4 || ^7.3 || ^8.0",
-                "symfony/config": "^6.4 || ^7.3 || ^8.0",
-                "symfony/console": "^6.4 || ^7.3 || ^8.0",
-                "symfony/dependency-injection": "^6.4 || ^7.3 || ^8.0",
+                "symfony/asset": "^6.4 || ^7.4 || ^8.1",
+                "symfony/config": "^6.4 || ^7.4 || ^8.1",
+                "symfony/console": "^6.4 || ^7.4 || ^8.1",
+                "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.1",
                 "symfony/deprecation-contracts": "^3.6",
-                "symfony/doctrine-bridge": "^6.4 || ^7.3 || ^8.0",
-                "symfony/event-dispatcher": "^6.4 || ^7.3 || ^8.0",
+                "symfony/doctrine-bridge": "^6.4 || ^7.4 || ^8.1",
+                "symfony/event-dispatcher": "^6.4 || ^7.4 || ^8.1",
                 "symfony/event-dispatcher-contracts": "^2.0 || ^3.0",
-                "symfony/expression-language": "^6.4 || ^7.3 || ^8.0",
-                "symfony/form": "^6.4 || ^7.3 || ^8.0",
-                "symfony/framework-bundle": "^6.4 || ^7.3 || ^8.0",
-                "symfony/http-foundation": "^6.4 || ^7.3 || ^8.0",
-                "symfony/http-kernel": "^6.4 || ^7.3 || ^8.0",
-                "symfony/options-resolver": "^6.4 || ^7.3 || ^8.0",
-                "symfony/property-access": "^6.4 || ^7.3 || ^8.0",
-                "symfony/routing": "^6.4 || ^7.3 || ^8.0",
-                "symfony/security-bundle": "^6.4 || ^7.3 || ^8.0",
-                "symfony/security-core": "^6.4 || ^7.3 || ^8.0",
-                "symfony/security-csrf": "^6.4 || ^7.3 || ^8.0",
-                "symfony/serializer": "^6.4 || ^7.3 || ^8.0",
+                "symfony/expression-language": "^6.4 || ^7.4 || ^8.1",
+                "symfony/form": "^6.4 || ^7.4 || ^8.1",
+                "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.1",
+                "symfony/http-foundation": "^6.4 || ^7.4 || ^8.1",
+                "symfony/http-kernel": "^6.4 || ^7.4 || ^8.1",
+                "symfony/options-resolver": "^6.4 || ^7.4 || ^8.1",
+                "symfony/property-access": "^6.4 || ^7.4 || ^8.1",
+                "symfony/routing": "^6.4 || ^7.4 || ^8.1",
+                "symfony/security-bundle": "^6.4 || ^7.4 || ^8.1",
+                "symfony/security-core": "^6.4 || ^7.4 || ^8.1",
+                "symfony/security-csrf": "^6.4 || ^7.4 || ^8.1",
+                "symfony/serializer": "^6.4 || ^7.4 || ^8.1",
                 "symfony/stimulus-bundle": "^2.22 || ^3.0",
-                "symfony/string": "^6.4 || ^7.3 || ^8.0",
-                "symfony/translation": "^6.4 || ^7.3 || ^8.0",
+                "symfony/string": "^6.4 || ^7.4 || ^8.1",
+                "symfony/translation": "^6.4 || ^7.4 || ^8.1",
                 "symfony/translation-contracts": "^2.3 || ^3.0",
-                "symfony/twig-bridge": "^6.4 || ^7.3 || ^8.0",
-                "symfony/twig-bundle": "^6.4 || ^7.3 || ^8.0",
-                "symfony/validator": "^6.4 || ^7.3 || ^8.0",
+                "symfony/twig-bridge": "^6.4 || ^7.4 || ^8.1",
+                "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.1",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.1",
                 "twig/string-extra": "^3.0",
                 "twig/twig": "^3.15"
             },
@@ -6585,12 +6492,12 @@
                 "phpunit/phpunit": "^11.5.38",
                 "psr/event-dispatcher": "^1.0",
                 "rector/rector": "^1.1 || ^2.0",
-                "symfony/browser-kit": "^6.4 || ^7.3 || ^8.0",
-                "symfony/css-selector": "^6.4 || ^7.3 || ^8.0",
-                "symfony/filesystem": "^6.4 || ^7.3 || ^8.0",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.1",
+                "symfony/css-selector": "^6.4 || ^7.4 || ^8.1",
+                "symfony/filesystem": "^6.4 || ^7.4 || ^8.1",
                 "symfony/maker-bundle": "^1.25",
                 "symfony/security-acl": "^3.1",
-                "symfony/yaml": "^6.4 || ^7.3 || ^8.0"
+                "symfony/yaml": "^6.4 || ^7.4 || ^8.1"
             },
             "suggest": {
                 "twig/extra-bundle": "Auto configures the Twig Intl extension"
@@ -6628,7 +6535,7 @@
             ],
             "support": {
                 "issues": "https://github.com/sonata-project/SonataAdminBundle/issues",
-                "source": "https://github.com/sonata-project/SonataAdminBundle/tree/4.43.0"
+                "source": "https://github.com/sonata-project/SonataAdminBundle/tree/4.46.0"
             },
             "funding": [
                 {
@@ -6640,50 +6547,49 @@
                     "type": "github"
                 },
                 {
-                    "url": "https://github.com/core23",
+                    "url": "https://github.com/greg0ire",
                     "type": "github"
                 },
                 {
-                    "url": "https://github.com/greg0ire",
+                    "url": "https://github.com/jordisala1991",
                     "type": "github"
                 }
             ],
-            "time": "2026-06-03T14:04:40+00:00"
+            "time": "2026-11-29T17:06:41+00:00"
         },
         {
             "name": "sonata-project/block-bundle",
-            "version": "5.4.0",
+            "version": "5.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sonata-project/SonataBlockBundle.git",
-                "reference": "6c7b38af2662ab81197fae2697f46bfa28db9384"
+                "reference": "29af366c71839edcc943bfb78ded8f2dad5ba6a5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sonata-project/SonataBlockBundle/zipball/6c7b38af2662ab81197fae2697f46bfa28db9384",
-                "reference": "6c7b38af2662ab81197fae2697f46bfa28db9384",
+                "url": "https://api.github.com/repos/sonata-project/SonataBlockBundle/zipball/29af366c71839edcc943bfb78ded8f2dad5ba6a5",
+                "reference": "29af366c71839edcc943bfb78ded8f2dad5ba6a5",
                 "shasum": ""
             },
             "require": {
-                "doctrine/collections": "^1.8 || ^2.0",
-                "doctrine/common": "^3.0",
+                "doctrine/collections": "^2.0 || ^3.0",
                 "php": "^8.2",
                 "psr/container": "^1.0 || ^2.0",
                 "psr/log": "^2.0 || ^3.0",
                 "sonata-project/form-extensions": "^2.0",
-                "symfony/asset": "^6.4 || ^7.3 || ^8.0",
-                "symfony/config": "^6.4 || ^7.3 || ^8.0",
-                "symfony/console": "^6.4 || ^7.3 || ^8.0",
-                "symfony/dependency-injection": "^6.4 || ^7.3 || ^8.0",
-                "symfony/event-dispatcher": "^6.4 || ^7.3 || ^8.0",
+                "symfony/asset": "^6.4 || ^7.4 || ^8.1",
+                "symfony/config": "^6.4 || ^7.4 || ^8.1",
+                "symfony/console": "^6.4 || ^7.4 || ^8.1",
+                "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.1",
+                "symfony/event-dispatcher": "^6.4 || ^7.4 || ^8.1",
                 "symfony/event-dispatcher-contracts": "^2.0 || ^3.0",
-                "symfony/form": "^6.4 || ^7.3 || ^8.0",
-                "symfony/framework-bundle": "^6.4 || ^7.3 || ^8.0",
-                "symfony/http-foundation": "^6.4 || ^7.3 || ^8.0",
-                "symfony/http-kernel": "^6.4 || ^7.3 || ^8.0",
-                "symfony/options-resolver": "^6.4 || ^7.3 || ^8.0",
-                "symfony/twig-bundle": "^6.4 || ^7.3 || ^8.0",
-                "symfony/validator": "^6.4 || ^7.3 || ^8.0",
+                "symfony/form": "^6.4 || ^7.4 || ^8.1",
+                "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.1",
+                "symfony/http-foundation": "^6.4 || ^7.4 || ^8.1",
+                "symfony/http-kernel": "^6.4 || ^7.4 || ^8.1",
+                "symfony/options-resolver": "^6.4 || ^7.4 || ^8.1",
+                "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.1",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.1",
                 "twig/twig": "^3.0"
             },
             "conflict": {
@@ -6702,9 +6608,9 @@
                 "phpstan/phpstan-symfony": "^1.0 || ^2.0",
                 "phpunit/phpunit": "^11.5.38 || ^12.3.10",
                 "rector/rector": "^1.1 || ^2.0",
-                "symfony/browser-kit": "^6.4 || ^7.3 || ^8.0",
-                "symfony/error-handler": "^6.4 || ^7.3 || ^8.0",
-                "symfony/stopwatch": "^6.4 || ^7.3 || ^8.0"
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.1",
+                "symfony/error-handler": "^6.4 || ^7.4 || ^8.1",
+                "symfony/stopwatch": "^6.4 || ^7.4 || ^8.1"
             },
             "suggest": {
                 "knplabs/knp-menu-bundle": "Required to use the menu block"
@@ -6738,7 +6644,7 @@
             ],
             "support": {
                 "issues": "https://github.com/sonata-project/SonataBlockBundle/issues",
-                "source": "https://github.com/sonata-project/SonataBlockBundle/tree/5.4.0"
+                "source": "https://github.com/sonata-project/SonataBlockBundle/tree/5.6.0"
             },
             "funding": [
                 {
@@ -6758,26 +6664,27 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-11-30T18:19:11+00:00"
+            "time": "2026-11-21T20:09:22+00:00"
         },
         {
             "name": "sonata-project/doctrine-extensions",
-            "version": "2.6.0",
+            "version": "2.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sonata-project/sonata-doctrine-extensions.git",
-                "reference": "1a7ce987cf1761e88fa55dc157e941b44bf11e42"
+                "reference": "504e087b32081d9337c8e7e5251c0a8eccf642d9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sonata-project/sonata-doctrine-extensions/zipball/1a7ce987cf1761e88fa55dc157e941b44bf11e42",
-                "reference": "1a7ce987cf1761e88fa55dc157e941b44bf11e42",
+                "url": "https://api.github.com/repos/sonata-project/sonata-doctrine-extensions/zipball/504e087b32081d9337c8e7e5251c0a8eccf642d9",
+                "reference": "504e087b32081d9337c8e7e5251c0a8eccf642d9",
                 "shasum": ""
             },
             "require": {
                 "doctrine/dbal": "^3.4 || ^4.0",
                 "doctrine/persistence": "^3.0.2 || ^4.0",
-                "php": "^8.2"
+                "php": "^8.2",
+                "symfony/polyfill-php86": "^1.43"
             },
             "conflict": {
                 "doctrine/doctrine-bundle": "<2.7",
@@ -6793,14 +6700,15 @@
                 "matthiasnoback/symfony-config-test": "^6.1",
                 "matthiasnoback/symfony-dependency-injection-test": "^6.1",
                 "phpstan/extension-installer": "^1.0",
+                "phpstan/phpstan": "^1.1 || ^2.0",
+                "phpstan/phpstan-phpunit": "^1.0 || ^2.0",
                 "phpstan/phpstan-strict-rules": "^1.0 || ^2.0",
-                "phpunit/phpunit": "^10.5.54 || ^11.5.38 || ^12.3.10",
-                "psalm/plugin-phpunit": "^0.18 || ^0.19",
+                "phpunit/phpunit": "^11.5.38 || ^12.3.10",
                 "rector/rector": "^1.1 || ^2.0",
-                "symfony/dependency-injection": "^6.4 || ^7.3 || ^8.0",
-                "symfony/doctrine-bridge": "^6.4 || ^7.3 || ^8.0",
-                "symfony/expression-language": "^6.4 || ^7.3 || ^8.0",
-                "symfony/framework-bundle": "^6.4 || ^7.3 || ^8.0"
+                "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.1",
+                "symfony/doctrine-bridge": "^6.4 || ^7.4 || ^8.1",
+                "symfony/expression-language": "^6.4 || ^7.4 || ^8.1",
+                "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.1"
             },
             "suggest": {
                 "doctrine/mongodb-odm": "If you use mongo",
@@ -6838,15 +6746,11 @@
             ],
             "support": {
                 "issues": "https://github.com/sonata-project/sonata-doctrine-extensions/issues",
-                "source": "https://github.com/sonata-project/sonata-doctrine-extensions/tree/2.6.0"
+                "source": "https://github.com/sonata-project/sonata-doctrine-extensions/tree/2.8.0"
             },
             "funding": [
                 {
                     "url": "https://github.com/VincentLanglet",
-                    "type": "github"
-                },
-                {
-                    "url": "https://github.com/core23",
                     "type": "github"
                 },
                 {
@@ -6856,9 +6760,13 @@
                 {
                     "url": "https://github.com/jordisala1991",
                     "type": "github"
+                },
+                {
+                    "url": "https://github.com/phansys",
+                    "type": "github"
                 }
             ],
-            "time": "2025-11-23T16:39:05+00:00"
+            "time": "2026-12-03T13:11:06+00:00"
         },
         {
             "name": "sonata-project/doctrine-orm-admin-bundle",
@@ -7098,35 +7006,35 @@
         },
         {
             "name": "sonata-project/form-extensions",
-            "version": "2.7.0",
+            "version": "2.8.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sonata-project/form-extensions.git",
-                "reference": "f4f46206377a4eb4fcdef343698198bdca88c834"
+                "reference": "dc0bfc7819da757bf174f995450a5118ed806bc7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sonata-project/form-extensions/zipball/f4f46206377a4eb4fcdef343698198bdca88c834",
-                "reference": "f4f46206377a4eb4fcdef343698198bdca88c834",
+                "url": "https://api.github.com/repos/sonata-project/form-extensions/zipball/dc0bfc7819da757bf174f995450a5118ed806bc7",
+                "reference": "dc0bfc7819da757bf174f995450a5118ed806bc7",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.2",
                 "symfony/deprecation-contracts": "^3.6",
-                "symfony/event-dispatcher": "^6.4 || ^7.3 || ^8.0",
-                "symfony/form": "^6.4 || ^7.3 || ^8.0",
-                "symfony/options-resolver": "^6.4 || ^7.3 || ^8.0",
-                "symfony/property-access": "^6.4 || ^7.3 || ^8.0",
-                "symfony/security-csrf": "^6.4 || ^7.3 || ^8.0",
-                "symfony/translation": "^6.4 || ^7.3 || ^8.0",
+                "symfony/event-dispatcher": "^6.4 || ^7.4 || ^8.1",
+                "symfony/form": "^6.4 || ^7.4 || ^8.1",
+                "symfony/options-resolver": "^6.4 || ^7.4 || ^8.1",
+                "symfony/property-access": "^6.4 || ^7.4 || ^8.1",
+                "symfony/security-csrf": "^6.4 || ^7.4 || ^8.1",
+                "symfony/translation": "^6.4 || ^7.4 || ^8.1",
                 "symfony/translation-contracts": "^2.5 || ^3.0",
-                "symfony/validator": "^6.4 || ^7.3 || ^8.0",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.1",
                 "twig/twig": "^3.0"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.4",
                 "matthiasnoback/symfony-config-test": "^6.1.0",
-                "matthiasnoback/symfony-dependency-injection-test": "dev-ci-updates as 6.1.0.1",
+                "matthiasnoback/symfony-dependency-injection-test": "^6.2",
                 "phpstan/extension-installer": "^1.0",
                 "phpstan/phpdoc-parser": "^1.0",
                 "phpstan/phpstan": "^1.0 || ^2.0",
@@ -7135,13 +7043,13 @@
                 "phpstan/phpstan-symfony": "^1.0 || ^2.0",
                 "phpunit/phpunit": "^11.5.38 || ^12.3.10",
                 "rector/rector": "^1.1 || ^2.0",
-                "symfony/config": "^6.4 || ^7.3 || ^8.0",
-                "symfony/dependency-injection": "^6.4 || ^7.3 || ^8.0",
-                "symfony/framework-bundle": "^6.4 || ^7.3 || ^8.0",
-                "symfony/http-foundation": "^6.4 || ^7.3 || ^8.0",
-                "symfony/http-kernel": "^6.4 || ^7.3 || ^8.0",
-                "symfony/twig-bridge": "^6.4.3 || ^7.1",
-                "symfony/twig-bundle": "^6.4 || ^7.3 || ^8.0"
+                "symfony/config": "^6.4 || ^7.4 || ^8.1",
+                "symfony/dependency-injection": "^6.4 || ^7.4 || ^8.1",
+                "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.1",
+                "symfony/http-foundation": "^6.4 || ^7.4 || ^8.1",
+                "symfony/http-kernel": "^6.4 || ^7.4 || ^8.1",
+                "symfony/twig-bridge": "^6.4.3 || ^7.4 || ^8.1",
+                "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.1"
             },
             "type": "symfony-bundle",
             "autoload": {
@@ -7172,7 +7080,7 @@
             ],
             "support": {
                 "issues": "https://github.com/sonata-project/form-extensions/issues",
-                "source": "https://github.com/sonata-project/form-extensions/tree/2.7.0"
+                "source": "https://github.com/sonata-project/form-extensions/tree/2.8.0"
             },
             "funding": [
                 {
@@ -7192,7 +7100,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-11-23T16:45:01+00:00"
+            "time": "2026-11-15T17:18:46+00:00"
         },
         {
             "name": "sonata-project/twig-extensions",
@@ -8541,16 +8449,16 @@
         },
         {
             "name": "symfony/expression-language",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/expression-language.git",
-                "reference": "a73323f448dea72e8793362bcb253c312a5fc552"
+                "reference": "74b50338bb8c8bf6399eccd60990d758541a9efb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/expression-language/zipball/a73323f448dea72e8793362bcb253c312a5fc552",
-                "reference": "a73323f448dea72e8793362bcb253c312a5fc552",
+                "url": "https://api.github.com/repos/symfony/expression-language/zipball/74b50338bb8c8bf6399eccd60990d758541a9efb",
+                "reference": "74b50338bb8c8bf6399eccd60990d758541a9efb",
                 "shasum": ""
             },
             "require": {
@@ -8585,7 +8493,7 @@
             "description": "Provides an engine that can compile and evaluate expressions",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/expression-language/tree/v8.2.0"
+                "source": "https://github.com/symfony/expression-language/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -8605,7 +8513,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:09:33+00:00"
+            "time": "2026-12-10T08:24:23+00:00"
         },
         {
             "name": "symfony/filesystem",
@@ -8821,16 +8729,16 @@
         },
         {
             "name": "symfony/form",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/form.git",
-                "reference": "95df39f7314f3a29d96f8c8122e34a7b7ce67458"
+                "reference": "d91399d9056c075a74e5ce074ee33b3186e18f55"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/form/zipball/95df39f7314f3a29d96f8c8122e34a7b7ce67458",
-                "reference": "95df39f7314f3a29d96f8c8122e34a7b7ce67458",
+                "url": "https://api.github.com/repos/symfony/form/zipball/d91399d9056c075a74e5ce074ee33b3186e18f55",
+                "reference": "d91399d9056c075a74e5ce074ee33b3186e18f55",
                 "shasum": ""
             },
             "require": {
@@ -8899,7 +8807,7 @@
             "description": "Allows to easily create, process and reuse HTML forms",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/form/tree/v8.2.0"
+                "source": "https://github.com/symfony/form/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -8919,7 +8827,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-28T11:47:39+00:00"
+            "time": "2026-12-10T11:37:07+00:00"
         },
         {
             "name": "symfony/framework-bundle",
@@ -9478,16 +9386,16 @@
         },
         {
             "name": "symfony/intl",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/intl.git",
-                "reference": "6099741ac3427343793574cf568a077ea086b135"
+                "reference": "f96f1dd7c7ac3052622d0b74b8c2e4d5b81c2e0a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/intl/zipball/6099741ac3427343793574cf568a077ea086b135",
-                "reference": "6099741ac3427343793574cf568a077ea086b135",
+                "url": "https://api.github.com/repos/symfony/intl/zipball/f96f1dd7c7ac3052622d0b74b8c2e4d5b81c2e0a",
+                "reference": "f96f1dd7c7ac3052622d0b74b8c2e4d5b81c2e0a",
                 "shasum": ""
             },
             "require": {
@@ -9543,7 +9451,7 @@
                 "localization"
             ],
             "support": {
-                "source": "https://github.com/symfony/intl/tree/v8.2.0"
+                "source": "https://github.com/symfony/intl/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -9563,7 +9471,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T09:50:06+00:00"
+            "time": "2026-11-28T16:34:09+00:00"
         },
         {
             "name": "symfony/lock",
@@ -12290,16 +12198,16 @@
         },
         {
             "name": "symfony/serializer",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/serializer.git",
-                "reference": "1f4e3b5cde126e0c542bbead01fcfe4611a693cb"
+                "reference": "1bb21cc9cb80ea6bb51496d37ae32bd61c0d289e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/serializer/zipball/1f4e3b5cde126e0c542bbead01fcfe4611a693cb",
-                "reference": "1f4e3b5cde126e0c542bbead01fcfe4611a693cb",
+                "url": "https://api.github.com/repos/symfony/serializer/zipball/1bb21cc9cb80ea6bb51496d37ae32bd61c0d289e",
+                "reference": "1bb21cc9cb80ea6bb51496d37ae32bd61c0d289e",
                 "shasum": ""
             },
             "require": {
@@ -12371,7 +12279,7 @@
             "description": "Handles serializing and deserializing data structures, including object graphs, into array structures or other formats like XML and JSON.",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/serializer/tree/v8.2.0"
+                "source": "https://github.com/symfony/serializer/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -12391,7 +12299,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:09:33+00:00"
+            "time": "2026-12-10T11:05:09+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -12714,16 +12622,16 @@
         },
         {
             "name": "symfony/translation",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/translation.git",
-                "reference": "264c617ec5632d333b0802fa17c3736ecce72125"
+                "reference": "cb75d64cca8c101fe7e2982ee2af8bb5e33b16a1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/translation/zipball/264c617ec5632d333b0802fa17c3736ecce72125",
-                "reference": "264c617ec5632d333b0802fa17c3736ecce72125",
+                "url": "https://api.github.com/repos/symfony/translation/zipball/cb75d64cca8c101fe7e2982ee2af8bb5e33b16a1",
+                "reference": "cb75d64cca8c101fe7e2982ee2af8bb5e33b16a1",
                 "shasum": ""
             },
             "require": {
@@ -12789,7 +12697,7 @@
             "description": "Provides tools to internationalize your application",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/translation/tree/v8.2.0"
+                "source": "https://github.com/symfony/translation/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -12809,7 +12717,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-26T07:35:06+00:00"
+            "time": "2026-12-10T11:05:09+00:00"
         },
         {
             "name": "symfony/translation-contracts",
@@ -13180,16 +13088,16 @@
         },
         {
             "name": "symfony/validator",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/validator.git",
-                "reference": "e2c2d28e2c1376f5b13489f9b99251c8823f744e"
+                "reference": "54ecd9e1aed9f45a0b35311cb43ab05f6c0b3797"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/validator/zipball/e2c2d28e2c1376f5b13489f9b99251c8823f744e",
-                "reference": "e2c2d28e2c1376f5b13489f9b99251c8823f744e",
+                "url": "https://api.github.com/repos/symfony/validator/zipball/54ecd9e1aed9f45a0b35311cb43ab05f6c0b3797",
+                "reference": "54ecd9e1aed9f45a0b35311cb43ab05f6c0b3797",
                 "shasum": ""
             },
             "require": {
@@ -13259,7 +13167,7 @@
             "description": "Provides tools to validate values",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/validator/tree/v8.2.0"
+                "source": "https://github.com/symfony/validator/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -13279,7 +13187,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-28T11:47:39+00:00"
+            "time": "2026-12-10T11:37:07+00:00"
         },
         {
             "name": "symfony/var-dumper",
