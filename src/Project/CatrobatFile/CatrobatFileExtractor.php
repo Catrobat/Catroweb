@@ -72,7 +72,7 @@ class CatrobatFileExtractor
       }
 
       $entry_name = $stat['name'];
-      if (str_contains($entry_name, '..') || str_starts_with($entry_name, '/')) {
+      if (self::isUnsafeEntryName($entry_name)) {
         $zip->close();
         throw new InvalidCatrobatFileException('errors.file.invalid', 505, 'Path traversal detected');
       }
@@ -105,6 +105,19 @@ class CatrobatFileExtractor
     }
 
     return new ExtractedCatrobatFile($full_extract_dir, $full_extract_path, $temp_path);
+  }
+
+  /**
+   * An absolute path or a ".." path segment could write outside the extract directory.
+   * Dots inside a name are fine: Catroid keeps the names of imported files, such as "Loading....png".
+   */
+  private static function isUnsafeEntryName(string $entry_name): bool
+  {
+    if (str_starts_with($entry_name, '/')) {
+      return true;
+    }
+
+    return in_array('..', explode('/', str_replace('\\', '/', $entry_name)), true);
   }
 
   private function promoteDirectoryContents(string $nested_dir, string $target_dir): void

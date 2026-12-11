@@ -8,6 +8,7 @@ use App\Project\CatrobatFile\CatrobatFileExtractor;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
 use App\System\Testing\PhpUnit\Extension\BootstrapExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\File\File;
@@ -18,6 +19,8 @@ use Symfony\Component\HttpFoundation\File\File;
 #[CoversClass(CatrobatFileExtractor::class)]
 class CatrobatFileExtractorTest extends TestCase
 {
+  private const string CODE_XML = '<program><header><programName>Test</programName><catrobatLanguageVersion>0.99</catrobatLanguageVersion><description></description><notesAndCredits></notesAndCredits><applicationVersion>1.0</applicationVersion><url></url><remixOf></remixOf><tags></tags></header><objectList></objectList></program>';
+
   private CatrobatFileExtractor $catrobat_file_extractor;
 
   #[\Override]
@@ -63,12 +66,63 @@ class CatrobatFileExtractorTest extends TestCase
     unlink($nested_catrobat_file);
   }
 
+  /**
+   * @throws \Exception
+   */
+  public function testExtractsFileNamesWithDotsInARow(): void
+  {
+    // Catroid keeps the names of imported files, so a look can be saved as "Loading....png".
+    $catrobat_file = $this->createCatrobatFile([
+      'code.xml' => self::CODE_XML,
+      'images/Loading....png' => 'look',
+      'sounds/Beep..mp3' => 'sound',
+    ]);
+    $extracted = $this->catrobat_file_extractor->extract(new File($catrobat_file));
+    self::assertFileExists($extracted->getPath().'images/Loading....png');
+    self::assertFileExists($extracted->getPath().'sounds/Beep..mp3');
+    unlink($catrobat_file);
+  }
+
+  #[DataProvider('provideEntryNamesOutsideTheExtractDirectory')]
+  public function testRejectsEntriesOutsideTheExtractDirectory(string $entry_name): void
+  {
+    $catrobat_file = $this->createCatrobatFile([$entry_name => 'escape']);
+    try {
+      $this->catrobat_file_extractor->extract(new File($catrobat_file));
+      self::fail('The archive was extracted');
+    } catch (InvalidCatrobatFileException $exception) {
+      self::assertSame('Path traversal detected', $exception->getDebugMessage());
+    } finally {
+      unlink($catrobat_file);
+    }
+  }
+
+  public static function provideEntryNamesOutsideTheExtractDirectory(): array
+  {
+    return [
+      'parent directory' => ['../escape.txt'],
+      'parent directory inside a path' => ['images/../../escape.txt'],
+      'parent directory with backslashes' => ['images\..\..\escape.txt'],
+      'absolute path' => ['/tmp/escape.txt'],
+    ];
+  }
+
   private function createNestedCatrobatFile(): string
+  {
+    return $this->createCatrobatFile(['ProjectName/code.xml' => self::CODE_XML]);
+  }
+
+  /**
+   * @param array<string, string> $files
+   */
+  private function createCatrobatFile(array $files): string
   {
     $tmp_file = (string) tempnam(sys_get_temp_dir(), 'catrobat_test_').'.catrobat';
     $zip = new \ZipArchive();
     $zip->open($tmp_file, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
-    $zip->addFromString('ProjectName/code.xml', '<program><header><programName>Test</programName><catrobatLanguageVersion>0.99</catrobatLanguageVersion><description></description><notesAndCredits></notesAndCredits><applicationVersion>1.0</applicationVersion><url></url><remixOf></remixOf><tags></tags></header><objectList></objectList></program>');
+    foreach ($files as $name => $content) {
+      $zip->addFromString($name, $content);
+    }
     $zip->close();
 
     return $tmp_file;
