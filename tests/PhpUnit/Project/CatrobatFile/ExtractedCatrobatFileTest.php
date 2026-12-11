@@ -10,6 +10,7 @@ use App\Project\CatrobatFile\InvalidCatrobatFileException;
 use App\System\Testing\PhpUnit\Extension\BootstrapExtension;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -544,6 +545,37 @@ class ExtractedCatrobatFileTest extends TestCase
     Assert::assertTrue($this->extracted_catrobat_file->isFileMentionedInXml('4728a2ce6b682ac056b8f8185353108d_Moving Mole.png'));
     Assert::assertTrue($this->extracted_catrobat_file->isFileMentionedInXml('1fb4ecf442b988ad20279d95acaf608e_Whacked Mole.png'));
     Assert::assertTrue($this->extracted_catrobat_file->isFileMentionedInXml('0370b09e8cd2cd025397a47e24b129d5_Hit2.m4a'));
+  }
+
+  /**
+   * Catroid saves a painted look as "<sprite name>.png" and XStream escapes these characters in code.xml.
+   */
+  #[DataProvider('provideXmlEscapedFileNameData')]
+  public function testDecodesXmlEscapedFileNames(string $escaped_file_name, string $file_name): void
+  {
+    $directory = BootstrapExtension::$CACHE_DIR.'program_with_escaped_file_name/';
+    $filesystem = new Filesystem();
+    $filesystem->dumpFile($directory.'code.xml', '<?xml version="1.0" encoding="UTF-8"?><program><objectList><object name="Heart">'
+      .'<lookList><look fileName="'.$escaped_file_name.'" name="Heart"/></lookList></object></objectList></program>');
+
+    try {
+      $this->extracted_catrobat_file = new ExtractedCatrobatFile($directory, '/webpath', 'hash');
+      Assert::assertTrue($this->extracted_catrobat_file->isFileMentionedInXml($file_name));
+    } finally {
+      $filesystem->remove($directory);
+    }
+  }
+
+  public static function provideXmlEscapedFileNameData(): array
+  {
+    return [
+      'less-than sign' => ['Heart &lt;3.png', 'Heart <3.png'],
+      'greater-than sign' => ['Arrow -&gt;.png', 'Arrow ->.png'],
+      'ampersand' => ['Tom &amp; Jerry.png', 'Tom & Jerry.png'],
+      'apostrophe' => ['Tom&apos;s look.png', "Tom's look.png"],
+      'quotation mark' => ['&quot;Hi&quot;.png', '"Hi".png'],
+      'escaped entity text' => ['&amp;lt;3.png', '&lt;3.png'],
+    ];
   }
 
   /**
