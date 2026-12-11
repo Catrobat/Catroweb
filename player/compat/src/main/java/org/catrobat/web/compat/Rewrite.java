@@ -57,6 +57,7 @@ public final class Rewrite {
 			Map.entry("java/io/CharConversionException", "org/catrobat/web/java/CharConversionException"),
 			Map.entry("java/util/concurrent/atomic/AtomicReferenceArray", "org/catrobat/web/java/AtomicReferenceArray"),
 			Map.entry("java/util/concurrent/atomic/AtomicIntegerArray", "org/catrobat/web/java/AtomicIntegerArray"),
+			Map.entry("java/util/concurrent/ConcurrentLinkedQueue", "org/catrobat/web/java/ConcurrentLinkedQueue"),
 			Map.entry("android/media/MediaPlayer", "org/catrobat/web/android/MediaPlayer"),
 			Map.entry("android/media/MediaMetadataRetriever", "org/catrobat/web/android/MediaMetadataRetriever"),
 			Map.entry("android/hardware/SensorManager", "org/catrobat/web/android/SensorManager"),
