@@ -139,7 +139,6 @@ class TwigExtension extends AbstractExtension
 
   public function getLanguageOptions(): array
   {
-    $hl_locale_code = null;
     $path = $this->catrobat_translation_dir;
     $current_language = $this->request_stack->getCurrentRequest()->getLocale();
 
@@ -180,7 +179,8 @@ class TwigExtension extends AbstractExtension
       }
     }
 
-    if ($current_language !== $hl_locale_code) {
+    // Only a locale without its own option (en_US, en_AU) falls back to the option whose code it contains.
+    if (!in_array(true, array_column($list, 2), true)) {
       return $this->setSelectedLanguage($list, $current_language);
     }
 
