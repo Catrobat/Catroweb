@@ -78,11 +78,11 @@ class UserRequestValidator extends AbstractRequestValidator
   public function validateUpdateRequest(User $user, UpdateUserRequest $request, string $locale): ValidationWrapper
   {
     if (!is_null($request->getEmail()) && $user->getEmail() !== $request->getEmail()) {
-      $this->validateEmail($request->getEmail(), $locale, self::MODE_UPDATE);
+      $this->validateEmail($request->getEmail(), $locale, self::MODE_UPDATE, $user);
     }
 
     if (!is_null($request->getUsername()) && $user->getUsername() !== $request->getUsername()) {
-      $this->validateUsername($request->getUsername(), $locale, self::MODE_UPDATE);
+      $this->validateUsername($request->getUsername(), $locale, self::MODE_UPDATE, $user);
     }
 
     if (!is_null($request->getPassword())) {
@@ -106,7 +106,7 @@ class UserRequestValidator extends AbstractRequestValidator
     return $this->getValidationWrapper();
   }
 
-  private function validateEmail(?string $email, string $locale, string $mode): void
+  private function validateEmail(?string $email, string $locale, string $mode, ?User $current_user = null): void
   {
     $KEY = 'email';
     $emailParts = explode('.', (string) $email);
@@ -120,12 +120,12 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailInvalid', [], $locale), $KEY);
     } elseif (!$this->isValidTLD($tld)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailInvalid', [], $locale), $KEY);
-    } elseif (self::MODE_RESET_PASSWORD !== $mode && null != $this->user_manager->findUserByEmail($email)) {
+    } elseif (self::MODE_RESET_PASSWORD !== $mode && $this->isUsedByAnotherUser($this->user_manager->findUserByEmail($email), $current_user)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailAlreadyInUse', [], $locale), $KEY);
     }
   }
 
-  private function validateUsername(?string $username, string $locale, string $mode): void
+  private function validateUsername(?string $username, string $locale, string $mode, ?User $current_user = null): void
   {
     $KEY = 'username';
 
@@ -141,11 +141,19 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameContainsEmail', [], $locale), $KEY);
     } elseif ($this->link_detector->containsLink($username)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameContainsLink', [], $locale), $KEY);
-    } elseif (null != $this->user_manager->findUserByUsername($username)) {
+    } elseif ($this->isUsedByAnotherUser($this->user_manager->findUserByUsername($username), $current_user)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameAlreadyInUse', [], $locale), $KEY);
     } elseif (0 === strncasecmp($username, User::$SCRATCH_PREFIX, strlen(User::$SCRATCH_PREFIX))) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameInvalid', [], $locale), $KEY);
     }
+  }
+
+  /**
+   * The lookups ignore case, so a new spelling of your own username or email finds your own account.
+   */
+  private function isUsedByAnotherUser(?User $found_user, ?User $current_user): bool
+  {
+    return null !== $found_user && $found_user->getId() !== $current_user?->getId();
   }
 
   private function validatePassword(?string $password, string $locale, string $mode): void
