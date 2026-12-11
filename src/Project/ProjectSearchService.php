@@ -24,6 +24,9 @@ class ProjectSearchService
   public function search(string $query, ?int $limit = 20, int $offset = 0, string $max_version = '', ?string $flavor = null, bool $is_debug_request = false): array
   {
     $project_query = $this->projectSearchQuery($query, $max_version, $flavor, $is_debug_request);
+    if (null === $project_query) {
+      return [];
+    }
 
     return ElasticsearchPagination::find($this->program_finder, $project_query, $limit, $offset);
   }
@@ -31,23 +34,23 @@ class ProjectSearchService
   public function searchCount(string $query, string $max_version = '', ?string $flavor = null, bool $is_debug_request = false): int
   {
     $project_query = $this->projectSearchQuery($query, $max_version, $flavor, $is_debug_request);
+    if (null === $project_query) {
+      return 0;
+    }
 
     $paginator = $this->program_finder->findPaginated($project_query);
 
     return $paginator->getNbResults();
   }
 
-  private function projectSearchQuery(string $query, string $max_version = '', ?string $flavor = null, bool $is_debug_request = false): BoolQuery
+  private function projectSearchQuery(string $query, string $max_version = '', ?string $flavor = null, bool $is_debug_request = false): ?BoolQuery
   {
-    $query = Util::escapeTerm($query);
-
-    $words = explode(' ', $query);
-    foreach ($words as &$word) {
-      $word .= '*';
+    $words = preg_split('/\s+/u', trim($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    if ([] === $words) {
+      return null;
     }
 
-    unset($word);
-    $query = implode(' ', $words);
+    $query = implode(' ', array_map(static fn (string $word): string => Util::escapeTerm($word).'*', $words));
 
     $query_string = new QueryString();
     $query_string->setQuery($query);

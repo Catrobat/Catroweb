@@ -81,7 +81,12 @@ class AuthenticationRequestValidator extends AbstractRequestValidator
       return null;
     }
 
-    if ($decoded->expires_at < time() || $decoded->issued_at > time() || empty($decoded->user_id) || !isset($decoded->email) || !isset($decoded->name)) {
+    if (!isset($decoded->expires_at, $decoded->issued_at)
+      || $decoded->expires_at < time()
+      || $decoded->issued_at > time()
+      || empty($decoded->user_id)
+      || !isset($decoded->email)
+      || !isset($decoded->name)) {
       return null;
     }
 
@@ -131,8 +136,13 @@ class AuthenticationRequestValidator extends AbstractRequestValidator
       return null;
     }
 
-    if ($decoded->exp < time() || $decoded->iat > time() || $decoded->aud !== $this->apple_client_id
-      || 'https://appleid.apple.com' !== $decoded->iss || empty($decoded->sub) || !isset($decoded->email)) {
+    if (!isset($decoded->exp, $decoded->iat, $decoded->aud, $decoded->iss)
+      || $decoded->exp < time()
+      || $decoded->iat > time()
+      || $decoded->aud !== $this->apple_client_id
+      || 'https://appleid.apple.com' !== $decoded->iss
+      || empty($decoded->sub)
+      || !isset($decoded->email)) {
       return null;
     }
 
@@ -145,50 +155,53 @@ class AuthenticationRequestValidator extends AbstractRequestValidator
     ];
   }
 
-  /**
-   * @throws \JsonException
-   */
   public static function jwt_decode(string $id_token): ?array
   {
-    try {
-      [$header, $payload] = explode('.', $id_token, 3);
-    } catch (\Exception) {
+    $parts = explode('.', $id_token, 3);
+    if (count($parts) < 2) {
+      return null;
+    }
+
+    [$header, $payload] = $parts;
+
+    $decoded_header = self::decodeBase64Url($header);
+    $decoded_payload = self::decodeBase64Url($payload);
+    if (null === $decoded_header || null === $decoded_payload) {
       return null;
     }
 
     try {
-      $decoded_header = base64_decode($header, true);
-      if (false === $decoded_header) {
-        return null;
-      }
-
-      $header = json_decode($decoded_header, true, 512, JSON_THROW_ON_ERROR);
+      $decoded_header_json = json_decode($decoded_header, true, 512, JSON_THROW_ON_ERROR);
+      $decoded_payload_json = json_decode($decoded_payload, true, 512, JSON_THROW_ON_ERROR);
     } catch (\JsonException) {
       return null;
     }
 
-    // if the token was urlencoded, do some fixes to ensure that it is valid base64 encoded
-    $payload = str_replace(['-', '_'], ['+', '/'], $payload);
-    // complete token if needed
-    switch (strlen($payload) % 4) {
+    if (!is_array($decoded_header_json) || !is_array($decoded_payload_json)) {
+      return null;
+    }
+
+    return ['header' => $decoded_header_json, 'payload' => $decoded_payload_json];
+  }
+
+  private static function decodeBase64Url(string $segment): ?string
+  {
+    $normalized = str_replace(['-', '_'], ['+', '/'], $segment);
+    switch (strlen($normalized) % 4) {
       case 0:
         break;
-
       case 2:
+        $normalized .= '==';
+        break;
       case 3:
-        $payload .= '=';
+        $normalized .= '=';
         break;
       default:
         return null;
     }
 
-    $decoded_payload = base64_decode($payload, true);
-    if (false === $decoded_payload) {
-      return null;
-    }
+    $decoded = base64_decode($normalized, true);
 
-    $payload = json_decode($decoded_payload, true, 512, JSON_THROW_ON_ERROR);
-
-    return ['header' => $header, 'payload' => $payload];
+    return false === $decoded ? null : $decoded;
   }
 }

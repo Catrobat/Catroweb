@@ -100,21 +100,42 @@ class StudioRequestValidator extends AbstractRequestValidator
 
     if (!$image_file->isValid()) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileInvalid', [], $locale), $KEY);
-    } elseif (!in_array($image_file->getMimeType(), $allowedMimeTypes, true)) {
-      $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileInvalidType', [], $locale), $KEY);
-    } elseif ($image_file->getSize() > $maxFileSize) {
-      $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileTooLarge', [], $locale), $KEY);
+
+      return;
     }
 
-    try {
-      $imagick = new \Imagick($image_file->getPathname());
-      $imagick->valid(); // Validate the image file
-      $imagick->clear();
-      $imagick->destroy();
-    } catch (\ImagickException) {
+    if (!in_array($image_file->getMimeType(), $allowedMimeTypes, true)) {
+      $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileInvalidType', [], $locale), $KEY);
+
+      return;
+    }
+
+    $fileSize = $image_file->getSize();
+    if (false === $fileSize) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileInvalid', [], $locale), $KEY);
 
       return;
+    }
+
+    if ($fileSize > $maxFileSize) {
+      $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileTooLarge', [], $locale), $KEY);
+
+      return;
+    }
+
+    $imagick = null;
+    try {
+      $imagick = new \Imagick($image_file->getPathname());
+      if (!$imagick->valid()) {
+        $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileInvalid', [], $locale), $KEY);
+      }
+    } catch (\ImagickException) {
+      $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileInvalid', [], $locale), $KEY);
+    } finally {
+      if ($imagick instanceof \Imagick) {
+        $imagick->clear();
+        $imagick->destroy();
+      }
     }
   }
 }

@@ -3,7 +3,7 @@ title: "Polukrug"
 description: "U ovom nastavku naučit ćeš kako da ukrašite polukrug (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 U ovom nastavku naučit ćeš kako da ukrašite polukrug (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Za više informacija ili predloge za dizajn pogledajte ostale nastavnike.
 
 Morate specificirati stepen rotacije, kao 180 ÷ 60 ovdje.
 
-180 uvijek ostaje isto za poluk! Zato morate pravilno postaviti ponavljanje, kao što je 60 ovdje. **Pokušaj druge kombinacije!** npr.: 30 i 360 ÷ 30 ili 120 i 360 ÷ 120.
+180 uvijek ostaje isto za poluk! Zato morate pravilno postaviti ponavljanje, kao što je 60 ovdje. **Pokušaj druge kombinacije!** npr.: 30 i 180 ÷ 30 ili 120 i 180 ÷ 120.
 
 Pokušajte i ukrašiti četvrtokrug (poruka: 90 stepeni) ili druge varijacije.

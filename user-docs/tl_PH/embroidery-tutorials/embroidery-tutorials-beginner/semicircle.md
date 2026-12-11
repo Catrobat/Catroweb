@@ -3,7 +3,7 @@ title: "Semicircle"
 description: "Sa tutorial na ito, matututunan mo kung paano mag-embroider ng isang semicircle (37.2 x 76.2mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Sa tutorial na ito, matututunan mo kung paano mag-embroider ng isang semicircle (37.2 x 76.2mm).
@@ -28,6 +28,6 @@ Para sa karagdagang impormasyon o mga suhestiyon para sa disenyo, tingnan ang ib
 
 Kailangan mong tukuyin ang antas ng pag-ikot, bilang 180 ÷ 60 dito.
 
-180 ay laging pareho sa isang semicircle! Kaya dapat mong isetel ang mga pag-uulit nang tama, tulad ng 60 dito. **Subukan ang iba pang mga kumbinasyon!** halimbawa: 30 at 360 ÷ 30 o 120 at 360 ÷ 120.
+180 ay laging pareho sa isang semicircle! Kaya dapat mong isetel ang mga pag-uulit nang tama, tulad ng 60 dito. **Subukan ang iba pang mga kumbinasyon!** halimbawa: 30 at 180 ÷ 30 o 120 at 180 ÷ 120.
 
 Subukan din ang pag-embroider ng isang quarter circle (sinyas: 90 degrees) o iba pang mga pagkakaiba.

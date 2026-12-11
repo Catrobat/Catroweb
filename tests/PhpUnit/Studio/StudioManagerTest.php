@@ -303,4 +303,31 @@ class StudioManagerTest extends KernelTestCase
 
     $this->assertEquals(0, $this->object->countStudioComments($this->studio));
   }
+
+  #[Group('integration')]
+  public function testEditAndDeleteGuardMissingEntitiesAndOrphanedComments(): void
+  {
+    $this->assertInstanceOf(User::class, $this->user);
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertInstanceOf(ProjectDataFixtures::class, $this->project_fixture);
+
+    $this->assertNull($this->object->editStudioComment($this->user, 'nonexistent-comment-id', 'edited'));
+    $this->object->deleteCommentFromStudio($this->user, 'nonexistent-comment-id');
+
+    // Deleting a project that does not belong to the studio must be a safe no-op.
+    $unlinkedProject = $this->project_fixture->insertProject(['owned by' => $this->user->getUsername(), 'name' => 'unlinked '.uniqid()]);
+    $this->object->deleteProjectFromStudio($this->user, $this->studio, $unlinkedProject);
+
+    // An orphaned studio comment (null author) must still be deletable by a studio admin.
+    $comment = $this->object->addCommentToStudio($this->user, $this->studio, 'orphaned comment');
+    $this->assertInstanceOf(UserComment::class, $comment);
+    $commentId = (string) $comment->getId();
+    $this->entity_manager->getConnection()->executeStatement('UPDATE user_comment SET user_id = NULL WHERE id = ?', [$commentId]);
+    $this->entity_manager->refresh($comment);
+
+    $this->assertNull($this->object->editStudioComment($this->user, $commentId, 'updated'));
+    $this->object->deleteCommentFromStudio($this->user, $commentId);
+
+    $this->assertNull($this->object->findStudioCommentById($commentId));
+  }
 }

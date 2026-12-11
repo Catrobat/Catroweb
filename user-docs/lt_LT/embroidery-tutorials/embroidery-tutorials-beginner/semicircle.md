@@ -3,7 +3,7 @@ title: Pusapskritimis
 description: "Šioje pamokoje sužinosi, kaip išsiuvinėti pusapskritimį (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Šioje pamokoje sužinosi, kaip išsiuvinėti pusapskritimį (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Daugiau informacijos ar dizainų idėjų rasi kitose pamokose.
 
 Turi nurodyti sukimosi laipsnius, čia – 180 ÷ 60.
 
-180 pusapskritimiui visada lieka tas pats! Todėl kartojimų skaičių turi nustatyti atitinkamai, čia – 60. **Išbandyk kitus derinius!** Pavyzdžiui: 30 ir 360 ÷ 30 arba 120 ir 360 ÷ 120.
+180 pusapskritimiui visada lieka tas pats! Todėl kartojimų skaičių turi nustatyti atitinkamai, čia – 60. **Išbandyk kitus derinius!** Pavyzdžiui: 30 ir 180 ÷ 30 arba 120 ir 180 ÷ 120.
 
 Pabandyk išsiuvinėti ir ketvirtį apskritimo (užuomina: 90 laipsnių) ar kitus variantus.

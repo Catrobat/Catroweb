@@ -48,7 +48,7 @@ docker compose -f docker/docker-compose.dev.yaml build --no-cache app.catroweb  
 
 Ports: app 8080, phpMyAdmin 8081, MariaDB 3306 (`db.catroweb.dev` / `catroweb_dev`, `root`/`root`), Elasticsearch 9200, headless Chrome 9222, Mailpit 8025 (catches all dev mail), LibreTranslate 5005 (only with `--profile translation`).
 
-- Volume-mounted: `assets/`, `src/`, `templates/`, `config/`, `tests/`. **Not** mounted: `node_modules/`, `vendor/`, `public/build/`, `behat.yaml.dist`.
+- Volume-mounted: `assets/`, `src/`, `templates/`, `config/`, `tests/`. **Not** mounted: `node_modules/`, `vendor/`, `public/build/`, `behat.dist.php`.
 - After JS changes for Behat: `yarn run dev && docker cp public/build/. app.catroweb:/var/www/catroweb/public/build/ && docker exec app.catroweb bin/console cache:clear --env=test`.
 - When `yarn run dev-server` runs, `pentatrion/vite-bundle` auto-detects it and serves via HMR; otherwise it reads `public/build/.vite/manifest.json`.
 - **ES major upgrades**: ES refuses a data volume from a non-adjacent major. Wipe: `docker compose -f docker/docker-compose.dev.yaml rm -sf elasticsearch && docker volume rm docker_esdata1`, restart, `bin/console fos:elastica:populate`.
@@ -127,7 +127,7 @@ Before committing (all must pass): `bin/php-cs-fixer fix <file>` → `bin/phpsta
 
 ## Behat
 
-**Always pass `-s <suite>`** — without it, hooks run 20+ times per test. Suites are defined in `behat.yaml.dist`; a new suite also needs the matrix in `.github/workflows/tests.yaml`, and in Docker a `docker cp behat.yaml.dist app.catroweb:/var/www/catroweb/behat.yaml`.
+**Always pass `-s <suite>`** — without it, hooks run 20+ times per test. Suites are defined in `behat.dist.php`; a new suite also needs the matrix in `.github/workflows/tests.yaml`, and in Docker a `docker cp behat.dist.php app.catroweb:/var/www/catroweb/behat.dist.php`.
 
 ```bash
 docker exec app.catroweb bin/behat -f pretty -s web-admin "tests/BehatFeatures/web/admin/file.feature:206"

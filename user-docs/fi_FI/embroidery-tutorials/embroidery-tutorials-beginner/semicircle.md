@@ -3,7 +3,7 @@ title: Puoliympyrä
 description: "Tässä ohjeessa opit brodeeraamaan puoliympyrän (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 Tässä ohjeessa opit brodeeraamaan puoliympyrän (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ Lisätietoja tai kuviovinkkejä saat muista ohjeista.
 
 Sinun pitää määrittää kiertokulma, tässä 180 ÷ 60.
 
-Puoliympyrässä 180 pysyy aina samana! Sinun pitää siis asettaa toistojen määrä sopivaksi, tässä 60. **Kokeile muita yhdistelmiä!** Esimerkiksi: 30 ja 360 ÷ 30 tai 120 ja 360 ÷ 120.
+Puoliympyrässä 180 pysyy aina samana! Sinun pitää siis asettaa toistojen määrä sopivaksi, tässä 60. **Kokeile muita yhdistelmiä!** Esimerkiksi: 30 ja 180 ÷ 30 tai 120 ja 180 ÷ 120.
 
 Kokeile myös brodeerata neljännesympyrä (vihje: 90 astetta) tai muita muunnelmia.

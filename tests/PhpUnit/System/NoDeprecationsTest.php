@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\PhpUnit\System;
 
-use App\System\Commands\ConsoleApplication;
 use Doctrine\Deprecations\Deprecation;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadataFactory;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -16,7 +16,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  *
  * @internal
  */
-#[CoversClass(ConsoleApplication::class)]
+#[CoversNothing]
 final class NoDeprecationsTest extends KernelTestCase
 {
   public function testEntityMappingsUseSortDirection(): void
@@ -47,7 +47,7 @@ final class NoDeprecationsTest extends KernelTestCase
       return true;
     }, E_USER_DEPRECATED);
     try {
-      $this->assertNotEmpty(new ConsoleApplication(self::bootKernel())->all());
+      $this->assertNotEmpty(new Application(self::bootKernel())->all());
     } finally {
       restore_error_handler();
     }

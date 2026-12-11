@@ -3,7 +3,7 @@ title: Halvsirkel
 description: "I denne veiledningen lærer du hvordan du broderer en halvsirkel (37,2 x 76,2 mm)."
 order: 5
 flavors: [embroidery]
-source_hash: 'd9a3da7afd4f0b931a6fe4c5573b22fd6a929f65c4fbc7066fc547248920258a'
+source_hash: '049dca07591372fe0236967b3fc38e4205a298d09c1cd7ead20c13f1bfa03c46'
 ---
 
 I denne veiledningen lærer du hvordan du broderer en halvsirkel (37,2 x 76,2 mm).
@@ -28,6 +28,6 @@ For mer informasjon eller designforslag kan du se på de andre veiledningene.
 
 Du må angi rotasjonsvinkelen, som her er 180 ÷ 60.
 
-180 er alltid det samme for en halvsirkel! Du må derfor sette antall gjentakelser riktig, for eksempel 60 her. **Prøv andre kombinasjoner!** For eksempel: 30 og 360 ÷ 30, eller 120 og 360 ÷ 120.
+180 er alltid det samme for en halvsirkel! Du må derfor sette antall gjentakelser riktig, for eksempel 60 her. **Prøv andre kombinasjoner!** For eksempel: 30 og 180 ÷ 30, eller 120 og 180 ÷ 120.
 
 Prøv også å brodere en kvartsirkel (hint: 90 grader) eller andre variasjoner.

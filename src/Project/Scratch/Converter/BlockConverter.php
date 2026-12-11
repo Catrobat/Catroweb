@@ -667,6 +667,10 @@ final class BlockConverter
 
     $list = $this->doc->createElement('formulaList');
     foreach ($procedure['ids'] as $i => $argument_id) {
+      if (!isset($procedure['names'][$i])) {
+        continue;
+      }
+
       $formula = isset($b['inputs'][$argument_id]) ? $this->formulaOfInput($b, $argument_id, 'text') : Formula::string('');
       $list->appendChild($formula->toElement($this->doc, 'formula', ['input' => $procedure['names'][$i]]));
     }
@@ -794,8 +798,9 @@ final class BlockConverter
       return Formula::string($this->field($block, 'TEXT')); // "001" stays text
     }
 
-    if (($block['shadow'] ?? false) && !str_starts_with((string) ($block['opcode'] ?? ''), 'math_') && 'text' !== ($block['opcode'] ?? null) && [] !== ($block['fields'] ?? [])) {
-      return Formula::literal(self::pair(reset($block['fields']))[0]); // a menu, e.g. a costume name
+    $fields = $block['fields'] ?? null;
+    if (($block['shadow'] ?? false) && !str_starts_with((string) ($block['opcode'] ?? ''), 'math_') && 'text' !== ($block['opcode'] ?? null) && \is_array($fields) && [] !== $fields) {
+      return Formula::literal(self::pair(reset($fields))[0]); // a menu, e.g. a costume name
     }
 
     return $this->guarded($value, fn (): Formula => $this->reporter($block));
@@ -1090,9 +1095,9 @@ final class BlockConverter
       return null;
     }
 
-    $fields = $this->blocks[$value]['fields'] ?? [];
+    $fields = $this->blocks[$value]['fields'] ?? null;
 
-    return [] === $fields ? null : self::pair(reset($fields))[0];
+    return !\is_array($fields) || [] === $fields ? null : self::pair(reset($fields))[0];
   }
 
   /** Selected value of a menu input (its shadow block holds the same-named field), or null if a reporter was dropped in. */

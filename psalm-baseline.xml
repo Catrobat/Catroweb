@@ -48,11 +48,6 @@
       <code><![CDATA[$action]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/Services/Authentication/AuthenticationRequestValidator.php">
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$payload]]></code>
-    </PossiblyUndefinedArrayOffset>
-  </file>
   <file src="src/Api/Services/AuthenticationManager.php">
     <PossiblyNullPropertyFetch>
       <code><![CDATA[$request->headers]]></code>
@@ -148,7 +143,6 @@
   </file>
   <file src="src/Application/Twig/TwigExtension.php">
     <PossiblyNullReference>
-      <code><![CDATA[get]]></code>
       <code><![CDATA[getLocale]]></code>
       <code><![CDATA[getLocale]]></code>
     </PossiblyNullReference>
@@ -179,7 +173,6 @@
       <code><![CDATA[$flavor]]></code>
     </PossiblyNullArgument>
     <PossiblyNullArrayAccess>
-      <code><![CDATA[$flavor[0]]]></code>
       <code><![CDATA[$flavor[0]]]></code>
     </PossiblyNullArrayAccess>
     <PossiblyUndefinedArrayOffset>
@@ -213,26 +206,6 @@
       <code><![CDATA[$project_xml_properties->header]]></code>
       <code><![CDATA[$project_xml_properties->header]]></code>
     </PossiblyNullPropertyAssignment>
-  </file>
-  <file src="src/Project/EntityListener/ExampleProjectImageEntityListeners.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$example_project->getId()]]></code>
-      <code><![CDATA[$example_project->getId()]]></code>
-      <code><![CDATA[$example_project->old_image_type]]></code>
-      <code><![CDATA[$example_project->removed_id]]></code>
-      <code><![CDATA[$file->guessExtension()]]></code>
-      <code><![CDATA[$file->guessExtension()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Project/EntityListener/FeaturedProjectImageEntityListeners.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$featured_project->getId()]]></code>
-      <code><![CDATA[$featured_project->getId()]]></code>
-      <code><![CDATA[$featured_project->old_image_type]]></code>
-      <code><![CDATA[$featured_project->removed_id]]></code>
-      <code><![CDATA[$file->guessExtension()]]></code>
-      <code><![CDATA[$file->guessExtension()]]></code>
-    </PossiblyNullArgument>
   </file>
   <file src="src/Project/EntityListener/ProjectPostPersistEntityListener.php">
     <PossiblyNullReference>
@@ -330,20 +303,10 @@
   </file>
   <file src="src/Studio/StudioManager.php">
     <PossiblyNullArgument>
-      <code><![CDATA[$comment->getStudio()]]></code>
-      <code><![CDATA[$comment->getStudio()]]></code>
       <code><![CDATA[$studio]]></code>
-      <code><![CDATA[$studioComment->getStudio()]]></code>
-      <code><![CDATA[$studio_project]]></code>
       <code><![CDATA[$user->getId()]]></code>
       <code><![CDATA[$user->getUsername()]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getStudio]]></code>
-      <code><![CDATA[getStudio]]></code>
-      <code><![CDATA[getUserIdentifier]]></code>
-      <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="src/System/Commands/Create/CreateExampleProjectCommand.php">
     <PossiblyNullArgument>

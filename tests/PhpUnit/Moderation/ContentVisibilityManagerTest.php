@@ -11,6 +11,8 @@ use App\Moderation\ContentVisibilityManager;
 use App\Security\Authentication\JwtRefresh\RefreshTokenService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
+use Doctrine\ORM\Query\Expr;
+use Doctrine\ORM\Query\Expr\Func;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -134,5 +136,66 @@ final class ContentVisibilityManagerTest extends TestCase
 
     $manager = new ContentVisibilityManager($em, $this->createStub(RefreshTokenService::class));
     $manager->showContent(ContentType::User, 'user-id');
+  }
+
+  #[Group('unit')]
+  public function testShowContentUserPreservesCommentUuidStringsInReportedExclusions(): void
+  {
+    $user = $this->createStub(User::class);
+    $reportedCommentId = 'a1b2c3d4-0000-4000-8000-000000000001';
+    $innocentCommentId = 'b2c3d4e5-0000-4000-8000-000000000002';
+
+    $makeSelectQb = function (array $rows): QueryBuilder {
+      $query = $this->createStub(Query::class);
+      $query->method('getSingleColumnResult')->willReturn($rows);
+
+      $qb = $this->createStub(QueryBuilder::class);
+      $qb->method('select')->willReturnSelf();
+      $qb->method('from')->willReturnSelf();
+      $qb->method('where')->willReturnSelf();
+      $qb->method('andWhere')->willReturnSelf();
+      $qb->method('setParameter')->willReturnSelf();
+      $qb->method('groupBy')->willReturnSelf();
+      $qb->method('getQuery')->willReturn($query);
+
+      return $qb;
+    };
+
+    /** @var \ArrayObject<string, mixed> $setParameters */
+    $setParameters = new \ArrayObject();
+    $updateQuery = $this->createMock(Query::class);
+    $updateQuery->expects($this->once())->method('execute')->willReturn(1);
+
+    $expr = $this->createStub(Expr::class);
+    $expr->method('notIn')->willReturn($this->createStub(Func::class));
+
+    $updateQb = $this->createStub(QueryBuilder::class);
+    $updateQb->method('update')->willReturnSelf();
+    $updateQb->method('set')->willReturnSelf();
+    $updateQb->method('where')->willReturnSelf();
+    $updateQb->method('andWhere')->willReturnSelf();
+    $updateQb->method('groupBy')->willReturnSelf();
+    $updateQb->method('expr')->willReturn($expr);
+    $updateQb->method('getQuery')->willReturn($updateQuery);
+    $updateQb->method('setParameter')->willReturnCallback(static function (string $key, mixed $value) use ($updateQb, $setParameters): QueryBuilder {
+      $setParameters[$key] = $value;
+
+      return $updateQb;
+    });
+
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('find')->willReturn($user);
+    $em->method('createQueryBuilder')->willReturnOnConsecutiveCalls(
+      $makeSelectQb([]),
+      $makeSelectQb([$reportedCommentId, $innocentCommentId]),
+      $makeSelectQb([$reportedCommentId]),
+      $updateQb,
+    );
+
+    $manager = new ContentVisibilityManager($em, $this->createStub(RefreshTokenService::class));
+    $manager->showContent(ContentType::User, 'user-id');
+
+    $this->assertTrue($setParameters->offsetExists('reported_ids'));
+    $this->assertSame([$reportedCommentId], $setParameters->offsetGet('reported_ids'));
   }
 }

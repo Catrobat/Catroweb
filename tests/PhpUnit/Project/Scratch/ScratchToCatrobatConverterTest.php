@@ -620,6 +620,29 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('123', (new \DOMXPath($xml))->evaluate('string(//userDefinedBrickLabel/label)'));
   }
 
+  public function testMismatchedProcedureArgumentsAndNonArrayShadowFieldsDoNotCrash(): void
+  {
+    $xml = self::convertBlocks([
+      'def' => ['opcode' => 'procedures_definition', 'next' => 'say', 'topLevel' => true, 'inputs' => ['custom_block' => [1, 'proto']], 'fields' => []],
+      'proto' => ['opcode' => 'procedures_prototype', 'shadow' => true, 'inputs' => [], 'fields' => [], 'mutation' => [
+        'proccode' => 'greet %s',
+        'argumentids' => '["id1","extra_id"]',
+        'argumentnames' => '["who"]',
+        'warp' => 'false',
+      ]],
+      'say' => ['opcode' => 'looks_say', 'next' => 'call', 'inputs' => ['MESSAGE' => [1, 'bad_shadow']], 'fields' => []],
+      'bad_shadow' => ['opcode' => 'looks_costume', 'shadow' => true, 'inputs' => [], 'fields' => null],
+      'call' => ['opcode' => 'procedures_call', 'next' => 'sw', 'inputs' => ['id1' => [1, [10, 'world']], 'extra_id' => [1, [10, 'ignored']]], 'fields' => [], 'mutation' => [
+        'proccode' => 'greet %s',
+      ]],
+      'sw' => ['opcode' => 'looks_switchcostumeto', 'next' => null, 'inputs' => ['COSTUME' => [1, 'bad_shadow']], 'fields' => []],
+    ]);
+
+    $xpath = new \DOMXPath($xml);
+    $this->assertSame(1.0, $xpath->evaluate('count(//brick[@type="UserDefinedBrick"]/formulaList/formula)'));
+    $this->assertSame('who', $xpath->evaluate('string(//brick[@type="UserDefinedBrick"]/formulaList/formula/@input)'));
+  }
+
   public function testNegativeCurrentCostumeIndexOnSpriteDoesNotCrash(): void
   {
     $image = new \Imagick();

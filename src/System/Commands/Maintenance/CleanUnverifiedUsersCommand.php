@@ -51,7 +51,13 @@ class CleanUnverifiedUsersCommand extends Command
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
     $io = new SymfonyStyle($input, $output);
-    $days = (int) $input->getOption('days');
+    $days = filter_var($input->getOption('days'), FILTER_VALIDATE_INT);
+    if (false === $days || $days < 1) {
+      $io->error('Days must be a positive integer.');
+
+      return Command::INVALID;
+    }
+
     $dryRun = $input->getOption('dry-run');
 
     $cutoff = new \DateTimeImmutable("-{$days} days");
