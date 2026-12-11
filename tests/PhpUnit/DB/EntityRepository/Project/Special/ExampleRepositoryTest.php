@@ -29,6 +29,9 @@ final class ExampleRepositoryTest extends TestCase
     $capturedDql = new \ArrayObject();
 
     $query = $this->createStub(Query::class);
+    $query->method('setParameters')->willReturnSelf();
+    $query->method('setFirstResult')->willReturnSelf();
+    $query->method('setMaxResults')->willReturnSelf();
     $query->method('getSingleScalarResult')->willReturn('5');
 
     $em = $this->createMock(EntityManagerInterface::class);
