@@ -231,4 +231,20 @@ class CodeStatisticsParserTest extends TestCase
     // Cat's two tap scripts are found: tapped scripts on the same object (2 points).
     self::assertSame(2, $stats->getScoreParallelism());
   }
+
+  public function testIfElseBrickOfACurrentFileReachesTheIfElseLevel(): void
+  {
+    // Current files keep the else branch inside the IfLogicBeginBrick; there is no IfLogicElseBrick.
+    $stats = $this->parser->parse($this->fixtures_path.'if_else_project.xml');
+
+    // if (1 point) + if/else (2 points)
+    self::assertSame(3, $stats->getScoreLogicalThinking());
+  }
+
+  public function testIfThenBrickStaysAtTheIfLevel(): void
+  {
+    $stats = $this->parser->parse($this->fixtures_path.'if_then_project.xml');
+
+    self::assertSame(1, $stats->getScoreLogicalThinking());
+  }
 }

@@ -58,6 +58,15 @@ class CodeStatisticsParser
     'RaspiIfLogicBeginBrick',
   ];
 
+  // Current files keep the else branch inside these bricks (elseBranchBricks);
+  // older files have a separate IfLogicElseBrick instead.
+  private const array LOGICAL_THINKING_IF_ELSE_BRICKS = [
+    'IfLogicBeginBrick',
+    'PhiroIfLogicBeginBrick',
+    'RaspiIfLogicBeginBrick',
+    'IfLogicElseBrick',
+  ];
+
   private const array FLOW_CONTROL_DEVELOPING_BRICKS = [
     'ForeverBrick',
     'RepeatBrick',
@@ -376,7 +385,7 @@ class CodeStatisticsParser
 
     $stats->setScoreLogicalThinking($this->sumRubricLevels(
       $this->hasAnyTypeCount($brick_counts, self::LOGICAL_THINKING_BRICKS),
-      ($brick_counts['IfLogicElseBrick'] ?? 0) > 0,
+      $this->hasAnyTypeCount($brick_counts, self::LOGICAL_THINKING_IF_ELSE_BRICKS),
       $context['has_logical_operator'],
     ));
 
