@@ -30,7 +30,7 @@ class ProjectMachineTranslationRepository extends ServiceEntityRepository
    */
   public function getCachedTranslation(Project $project, ?string $source_language, string $target_language): ?array
   {
-    $criteria = new Criteria(firstResult: 0, accessRawFieldValues: true)
+    $criteria = new Criteria(firstResult: 0)
       ->where(Criteria::expr()->eq('project', $project))
       ->andWhere(Criteria::expr()->eq('target_language', $target_language))
       ->andWhere(Criteria::expr()->eq('source_hash', ProjectMachineTranslation::sourceHash($project)))
