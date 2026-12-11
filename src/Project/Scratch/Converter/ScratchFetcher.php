@@ -123,7 +123,7 @@ class ScratchFetcher
       try {
         foreach ($responses as $md5ext => $response) {
           $body = $this->content($response);
-          if (md5($body) !== substr($md5ext, 0, 32)) {
+          if (!hash_equals(substr($md5ext, 0, 32), md5($body))) {
             throw new ScratchConversionException('Asset does not match its checksum: '.$md5ext);
           }
 

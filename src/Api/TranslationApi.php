@@ -63,7 +63,7 @@ class TranslationApi extends AbstractApiController implements TranslationApiInte
     if (null !== $if_none_match) {
       $candidates = array_map(trim(...), explode(',', $if_none_match));
       foreach ($candidates as $candidate) {
-        if (trim($candidate, '"') === $etag_value) {
+        if (hash_equals($etag_value, trim($candidate, '"'))) {
           $responseHeaders['ETag'] = $etag_header;
           $responseCode = Response::HTTP_NOT_MODIFIED;
 
