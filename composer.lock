@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "65e8c8acb2ae2253b2008a5ea7b36495",
+    "content-hash": "109d452b372cd3f29908abca6fe08e6c",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -15208,6 +15208,82 @@
             "time": "2026-01-12T21:07:10+00:00"
         },
         {
+            "name": "danog/ipc",
+            "version": "1.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/danog/ipc.git",
+                "reference": "a1212885f47de3ae83013905c1b474d5ccd6ca11"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/danog/ipc/zipball/a1212885f47de3ae83013905c1b474d5ccd6ca11",
+                "reference": "a1212885f47de3ae83013905c1b474d5ccd6ca11",
+                "shasum": ""
+            },
+            "require": {
+                "amphp/byte-stream": "^2.1.2",
+                "amphp/parallel": "^2.3.1",
+                "amphp/parser": "^1.1.1",
+                "amphp/process": "^2",
+                "amphp/serialization": "^1",
+                "php": ">=8.2",
+                "revolt/event-loop": "^1"
+            },
+            "require-dev": {
+                "amphp/amp": "v3.x-dev",
+                "amphp/php-cs-fixer-config": "v2.x-dev",
+                "amphp/phpunit-util": "v3.x-dev",
+                "phpunit/phpunit": "^9.6.22",
+                "psalm/phar": "^7"
+            },
+            "suggest": {
+                "ext-posix": "Required for FIFO support",
+                "ext-sockets": "Required for UNIX socket support on Windows (TCP is used otherwise)"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "lib/functions.php"
+                ],
+                "psr-4": {
+                    "Amp\\Ipc\\": "lib"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Daniil Gentili",
+                    "email": "daniil@daniil.it"
+                },
+                {
+                    "name": "Aaron Piotrowski",
+                    "email": "aaron@trowski.com"
+                },
+                {
+                    "name": "Stephen Coakley",
+                    "email": "me@stephencoakley.com"
+                }
+            ],
+            "description": "IPC component for Amp.",
+            "homepage": "https://github.com/danog/ipc",
+            "keywords": [
+                "async",
+                "asynchronous",
+                "concurrent",
+                "multi-processing",
+                "multi-threading"
+            ],
+            "support": {
+                "issues": "https://github.com/danog/ipc/issues",
+                "source": "https://github.com/danog/ipc/tree/1.3.0"
+            },
+            "time": "2026-12-02T10:36:45+00:00"
+        },
+        {
             "name": "daverandom/libdns",
             "version": "v2.1.0",
             "source": {
@@ -18383,16 +18459,16 @@
         },
         {
             "name": "psalm/plugin-phpunit",
-            "version": "1.3.8",
+            "version": "1.3.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/psalm-plugin-phpunit.git",
-                "reference": "668483d92912567a4cffc897504e8a167eb77555"
+                "reference": "102288ffd0681136433588828d9da3c9a6d45e3f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/psalm-plugin-phpunit/zipball/668483d92912567a4cffc897504e8a167eb77555",
-                "reference": "668483d92912567a4cffc897504e8a167eb77555",
+                "url": "https://api.github.com/repos/psalm/psalm-plugin-phpunit/zipball/102288ffd0681136433588828d9da3c9a6d45e3f",
+                "reference": "102288ffd0681136433588828d9da3c9a6d45e3f",
                 "shasum": ""
             },
             "require": {
@@ -18440,20 +18516,20 @@
                 "issues": "https://github.com/psalm/psalm-plugin-phpunit/issues",
                 "source": "https://github.com/psalm/psalm-plugin-phpunit"
             },
-            "time": "2026-12-04T16:04:04+00:00"
+            "time": "2026-12-07T17:32:04+00:00"
         },
         {
             "name": "psalm/plugin-symfony",
-            "version": "v5.16.3",
+            "version": "v5.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/psalm-plugin-symfony.git",
-                "reference": "78b0d8194c2b381be91efa5230dc5028470bdd12"
+                "reference": "e80fba023dcaf26e2528944d51df86b699e740d8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/psalm-plugin-symfony/zipball/78b0d8194c2b381be91efa5230dc5028470bdd12",
-                "reference": "78b0d8194c2b381be91efa5230dc5028470bdd12",
+                "url": "https://api.github.com/repos/psalm/psalm-plugin-symfony/zipball/e80fba023dcaf26e2528944d51df86b699e740d8",
+                "reference": "e80fba023dcaf26e2528944d51df86b699e740d8",
                 "shasum": ""
             },
             "require": {
@@ -18515,20 +18591,20 @@
                 "issues": "https://github.com/psalm/psalm-plugin-symfony/issues",
                 "source": "https://github.com/psalm/psalm-plugin-symfony"
             },
-            "time": "2026-11-26T19:33:01+00:00"
+            "time": "2026-12-07T10:38:06+00:00"
         },
         {
             "name": "psalm/psalm-plugin-api",
-            "version": "0.5.4",
+            "version": "0.5.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/psalm/psalm-plugin-api.git",
-                "reference": "00adae83bc9d189614b98f0f35ab0d207389236e"
+                "reference": "09095dc61b97eea3cf1053e237f49820ffd91be0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/psalm/psalm-plugin-api/zipball/00adae83bc9d189614b98f0f35ab0d207389236e",
-                "reference": "00adae83bc9d189614b98f0f35ab0d207389236e",
+                "url": "https://api.github.com/repos/psalm/psalm-plugin-api/zipball/09095dc61b97eea3cf1053e237f49820ffd91be0",
+                "reference": "09095dc61b97eea3cf1053e237f49820ffd91be0",
                 "shasum": ""
             },
             "conflict": {
@@ -18548,9 +18624,9 @@
             "description": "Stable, semantically versioned API for Psalm plugins",
             "support": {
                 "issues": "https://github.com/psalm/psalm-plugin-api/issues",
-                "source": "https://github.com/psalm/psalm-plugin-api/tree/0.5.4"
+                "source": "https://github.com/psalm/psalm-plugin-api/tree/0.5.5"
             },
-            "time": "2026-11-29T20:35:40+00:00"
+            "time": "2026-12-01T15:44:46+00:00"
         },
         {
             "name": "react/cache",
@@ -21002,26 +21078,29 @@
         },
         {
             "name": "vimeo/psalm",
-            "version": "7.24.1",
+            "version": "7.27.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vimeo/psalm.git",
-                "reference": "a269933bc8bcd14d304a23c7ecb4a32efe8989c5"
+                "reference": "9f975e58b1bce903057056221368dbe6dcf63e19"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vimeo/psalm/zipball/a269933bc8bcd14d304a23c7ecb4a32efe8989c5",
-                "reference": "a269933bc8bcd14d304a23c7ecb4a32efe8989c5",
+                "url": "https://api.github.com/repos/vimeo/psalm/zipball/9f975e58b1bce903057056221368dbe6dcf63e19",
+                "reference": "9f975e58b1bce903057056221368dbe6dcf63e19",
                 "shasum": ""
             },
             "require": {
                 "amphp/amp": "^3",
                 "amphp/byte-stream": "^2",
                 "amphp/parallel": "^2.4.0",
+                "amphp/process": "^2.1",
+                "amphp/sync": "^2.3",
                 "composer-runtime-api": "^2",
                 "composer/semver": "^1.4 || ^2.0 || ^3.0",
                 "composer/xdebug-handler": "^2.0 || ^3.0",
                 "danog/advanced-json-rpc": "^3.1",
+                "danog/ipc": "^1.3",
                 "ext-ctype": "*",
                 "ext-dom": "*",
                 "ext-filter": "*",
@@ -21039,7 +21118,7 @@
                 "psalm/plugin-mockery": "^1.3.2",
                 "psalm/plugin-phpunit": "^1.3.6",
                 "psalm/plugin-symfony": "^5.14",
-                "psalm/psalm-plugin-api": "0.5.4",
+                "psalm/psalm-plugin-api": "0.5.5",
                 "sebastian/diff": "^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.0",
                 "spatie/array-to-xml": "^2.17.0 || ^3.0",
                 "symfony/console": "^6.0 || ^7.0 || ^8.0",
@@ -21062,7 +21141,7 @@
                 "nunomaduro/mock-final-classes": "^1.1",
                 "php-parallel-lint/php-parallel-lint": "^1.2",
                 "phpstan/phpdoc-parser": "^1.6",
-                "phpunit/phpunit": "^10.5 || ^11.5 || ^12.5 || ^13.0",
+                "phpunit/phpunit": "^10.5 || ^11.5 || ^12.5 || >=13.0 <13.5",
                 "slevomat/coding-standard": "^8.4",
                 "squizlabs/php_codesniffer": "^3.6",
                 "symfony/process": "^6.0 || ^7.0 || ^8.0"
@@ -21074,11 +21153,13 @@
                 "ext-posix": "Used with ext-pcntl to analyse in parallel",
                 "ext-readline": "Used by psalm-review",
                 "ext-zlib": "Used to compress caching data when ext-zstd isn't available",
-                "ext-zstd": ">=0.15.0 is required, used to compress caching data"
+                "ext-zstd": ">=0.15.0 is required, used to compress caching data",
+                "llm/skills": "Installs Psalm's agent skill, for AI coding agents"
             },
             "bin": [
                 "psalm",
                 "psalm-language-server",
+                "psalm-mcp",
                 "psalm-plugin",
                 "psalm-refactor",
                 "psalm-review",
@@ -21129,7 +21210,7 @@
                 "issues": "https://github.com/vimeo/psalm/issues",
                 "source": "https://github.com/vimeo/psalm"
             },
-            "time": "2026-11-29T23:45:39+00:00"
+            "time": "2026-12-04T11:33:32+00:00"
         },
         {
             "name": "vincentlanglet/twig-cs-fixer",
@@ -21268,16 +21349,16 @@
         },
         {
             "name": "webmozart/assert",
-            "version": "2.5.1",
+            "version": "2.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webmozarts/assert.git",
-                "reference": "e578132c01bd0c64108386ab20d8217cd175ddec"
+                "reference": "b0d359fa709f74e89a1bd1e83c502aed6209f4eb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webmozarts/assert/zipball/e578132c01bd0c64108386ab20d8217cd175ddec",
-                "reference": "e578132c01bd0c64108386ab20d8217cd175ddec",
+                "url": "https://api.github.com/repos/webmozarts/assert/zipball/b0d359fa709f74e89a1bd1e83c502aed6209f4eb",
+                "reference": "b0d359fa709f74e89a1bd1e83c502aed6209f4eb",
                 "shasum": ""
             },
             "require": {
@@ -21328,9 +21409,9 @@
             ],
             "support": {
                 "issues": "https://github.com/webmozarts/assert/issues",
-                "source": "https://github.com/webmozarts/assert/tree/2.5.1"
+                "source": "https://github.com/webmozarts/assert/tree/2.6.0"
             },
-            "time": "2026-11-15T13:41:13+00:00"
+            "time": "2026-12-09T11:00:09+00:00"
         },
         {
             "name": "weirdan/doctrine-psalm-plugin",

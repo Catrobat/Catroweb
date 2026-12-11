@@ -334,7 +334,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     if (null !== $if_none_match) {
       $candidates = array_map(trim(...), explode(',', $if_none_match));
       foreach ($candidates as $candidate) {
-        if (trim($candidate, '"') === $etag_value) {
+        if (hash_equals($etag_value, trim($candidate, '"'))) {
           $responseCode = Response::HTTP_NOT_MODIFIED;
 
           return null;

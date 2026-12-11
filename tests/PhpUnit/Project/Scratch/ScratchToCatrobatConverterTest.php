@@ -89,7 +89,7 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame(1.0, $xpath->evaluate('count('.$b.'/scriptList)'));
     $this->assertSame(1.0, $xpath->evaluate('count(//objectList/object[3][@reference])'));
     $this->assertSame(0.0, $xpath->evaluate('count(//object[@name="C"]//brick[@type="CloneBrick"])'));
-    $this->assertStringContainsString('unknown sprite', $xpath->evaluate('string(//object[@name="C"]//brick[@type="NoteBrick"])'));
+    $this->assertStringContainsString('unknown sprite', self::text($xpath, '//object[@name="C"]//brick[@type="NoteBrick"]'));
     // B's variable is first written by its own brick, now inside A, so B's variable list refers to it there.
     $this->assertSame(1.0, $xpath->evaluate('count('.$b.'/userVariables/userVariable[@reference])'));
     // B's brick refers back to A, the object it sits in.
@@ -132,7 +132,7 @@ final class ScratchToCatrobatConverterTest extends TestCase
     }
 
     $this->assertSame([], $this->unsupported);
-    $this->assertStringContainsString('fisheye', (string) (new \DOMXPath($this->xml))->evaluate('string(//brick[@type="NoteBrick"])'));
+    $this->assertStringContainsString('fisheye', self::text(new \DOMXPath($this->xml), '//brick[@type="NoteBrick"]'));
   }
 
   public function testNegativeNumbersAreUnaryMinus(): void
@@ -415,7 +415,7 @@ final class ScratchToCatrobatConverterTest extends TestCase
       'get' => ['opcode' => 'event_whenbroadcastreceived', 'next' => null, 'topLevel' => true, 'inputs' => [], 'fields' => ['BROADCAST_OPTION' => ['Start Project', 'b1']]],
     ]);
     $xpath = new \DOMXPath($xml);
-    $received = $xpath->evaluate('string(//script[@type="BroadcastScript"][brickList[not(*)]]/receivedMessage)');
+    $received = self::text($xpath, '//script[@type="BroadcastScript"][brickList[not(*)]]/receivedMessage');
     $this->assertSame('start project', strtolower($received));
     $this->assertSame(1.0, $xpath->evaluate('count(//brick[@type="BroadcastBrick"][broadcastMessage="'.$received.'"])'));
   }
@@ -605,7 +605,7 @@ final class ScratchToCatrobatConverterTest extends TestCase
     ];
     $xml = self::convertBlocks([...$procedure('fast', true), ...$procedure('normal', false)], ['variables' => ['v1' => ['v', 0]]]);
     $xpath = new \DOMXPath($xml);
-    $yields = static fn (string $refresh): float => $xpath->evaluate('count(//script[@type="UserDefinedScript"][screenRefresh="'.$refresh.'"]//loopBricks/brick[last()][@type="WaitBrick"][.//value="TIMER"])');
+    $yields = static fn (string $refresh): mixed => $xpath->evaluate('count(//script[@type="UserDefinedScript"][screenRefresh="'.$refresh.'"]//loopBricks/brick[last()][@type="WaitBrick"][.//value="TIMER"])');
     $this->assertSame(0.0, $yields('false'));
     $this->assertSame(1.0, $yields('true'));
   }
@@ -742,6 +742,14 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $xml->loadXML((string) $zip->getFromName('code.xml') ?: '<program/>');
 
     return $xml;
+  }
+
+  private static function text(\DOMXPath $xpath, string $path): string
+  {
+    $value = $xpath->evaluate('string('.$path.')');
+    self::assertIsString($value);
+
+    return $value;
   }
 
   private static function child(\DOMElement $parent, string $step): ?\DOMElement
