@@ -83,6 +83,7 @@ use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\ConsentLog;
 use App\DB\Entity\User\Notifications\BroadcastNotification;
 use App\DB\Entity\User\User;
+use App\Docs\Search\DocsSearchIndexer;
 use App\Security\Authentication\ApiAuthenticationSuccessHandler;
 use App\Security\Authentication\JwtRefresh\ApiRefreshTokenSuccessHandler;
 use App\Security\Captcha\CaptchaVerifier;
@@ -229,6 +230,11 @@ return static function (ContainerConfigurator $containerConfigurator): void {
   $services->set(App\Api\CodeViewTranslationApi::class)->tag('open_api_server.api', ['api' => 'codeViewTranslation']);
   $services->set(JobsApi::class)->tag('open_api_server.api', ['api' => 'jobs']);
   $services->set(App\Api\DocsApi::class)->tag('open_api_server.api', ['api' => 'docs']);
+
+  // The app_doc provider (fos_elastica.php): the bundle tags only the providers it builds, not a configured service.
+  $services->set(DocsSearchIndexer::class)
+    ->tag('fos_elastica.pager_provider', ['index' => DocsSearchIndexer::INDEX])
+  ;
 
   // Messenger's restart signal (messenger:stop-workers), shared by every release: in the database, not the release's
   // own var/cache, and with a fixed namespace. A cache.pool would derive its namespace from the release directory.
