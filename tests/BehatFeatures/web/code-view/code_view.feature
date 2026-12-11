@@ -298,3 +298,64 @@ Feature: As a visitor I want to see inline code view on the project page
     When I activate the button "#code-view-toggle"
     And I wait for AJAX to finish
     Then I wait for the element "#code-view-panel" to contain "code can't be shown"
+
+  @code_view_translation
+  Scenario: Long declarations start collapsed, cut off, filter and highlight where a variable is used
+    Given project "1" has extracted code xml:
+      """
+      <program>
+        <symbol kind="variable" scope="project" name="v01"/>
+        <symbol kind="variable" scope="project" name="v02"/>
+        <symbol kind="variable" scope="project" name="v03"/>
+        <symbol kind="variable" scope="project" name="v04"/>
+        <symbol kind="variable" scope="project" name="v05"/>
+        <symbol kind="variable" scope="project" name="v06"/>
+        <symbol kind="variable" scope="project" name="v07"/>
+        <symbol kind="variable" scope="project" name="v08"/>
+        <symbol kind="variable" scope="project" name="v09"/>
+        <symbol kind="variable" scope="project" name="v10"/>
+        <symbol kind="variable" scope="project" name="v11"/>
+        <symbol kind="variable" scope="project" name="v12"/>
+        <symbol kind="variable" scope="project" name="v13"/>
+        <symbol kind="variable" scope="project" name="v14"/>
+        <symbol kind="variable" scope="project" name="v15"/>
+        <symbol kind="variable" scope="project" name="v16"/>
+        <symbol kind="variable" scope="project" name="v17"/>
+        <symbol kind="variable" scope="project" name="v18"/>
+        <symbol kind="variable" scope="project" name="v19"/>
+        <symbol kind="variable" scope="project" name="v20"/>
+        <symbol kind="variable" scope="project" name="v21"/>
+        <symbol kind="variable" scope="project" name="v22"/>
+        <symbol kind="variable" scope="project" name="v23"/>
+        <symbol kind="variable" scope="project" name="v24"/>
+        <symbol kind="variable" scope="project" name="v25"/>
+        <symbol kind="variable" scope="project" name="v26"/>
+        <object name="Cat">
+          <symbol kind="variable" scope="local" name="hp"/>
+          <script type="StartScript">
+            <brick type="SetVariableBrick" variable="v02"/>
+            <brick type="SetVariableBrick" variable="hp"/>
+          </script>
+        </object>
+      </program>
+      """
+    And I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I click ".cookie-consent-decline"
+    When I activate the button "#code-view-toggle"
+    And I wait for the element ".cv-decl-header" to contain "Variables: 26 · Lists: 0"
+    Then the element ".cv-decl-body" should not be visible
+    When I activate the button ".cv-decl-header"
+    Then the element ".cv-decl-body" should be visible
+    And the element ".cv-decl-group__title" should contain "(26)"
+    And the element ".cv-decl-more" should contain "+2 more"
+    And the element "[data-cv-decl-key='name-25']" should not be visible
+    When I activate the button ".cv-decl-more"
+    Then the element "[data-cv-decl-key='name-25']" should be visible
+    When I enter "v26" into visible ".cv-decl-filter"
+    Then the element "[data-cv-decl-key='name-0']" should not be visible
+    And the element "[data-cv-decl-key='name-25']" should be visible
+    When I activate the button "[data-cv-decl-key='name-1']"
+    Then I wait for the element ".cv-uses" to contain "Bricks using v02: 1"
+    And the element ".cv-block .cv-use" should contain "v02"
+    And the element ".cv-declarations--local" should contain "hp"

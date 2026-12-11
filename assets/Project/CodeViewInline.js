@@ -49,10 +49,12 @@ function renderSegment(segment, scopeHeadings) {
   return `<span ${keyAttr} ${kindAttr}${scopeAttr}${titleAttr}>${original}</span>`
 }
 
-function renderDeclarations(declarations, scopeHeadings, isProject) {
-  if (!Array.isArray(declarations) || declarations.length === 0) return ''
-  const modifier = isProject ? ' cv-declarations--project' : ' cv-declarations--local'
-  let html = `<div class="cv-declarations${modifier}">`
+// Declarations: more than this many names start collapsed (project) or cut off behind "+N more" (each group)
+const COLLAPSE_ABOVE = 12
+const GROUP_PREVIEW = { project: 24, local: 12 }
+
+function renderDeclarationGroups(declarations, scopeHeadings, preview, container) {
+  let html = ''
   for (const group of declarations) {
     const items = group.items || []
     if (items.length === 0) continue
@@ -61,18 +63,81 @@ function renderDeclarations(declarations, scopeHeadings, isProject) {
     html +=
       `<div class="cv-decl-group" data-cv-scope="${escapeAttr(scope)}"` +
       ` data-cv-decl-kind="${escapeAttr(kind)}">`
-    html += `<div class="cv-decl-group__title">${escapeHtml(group.heading || '')}</div>`
+    html +=
+      `<div class="cv-decl-group__title">${escapeHtml(group.heading || '')}` +
+      ` <span class="cv-decl-group__count">(${items.length})</span></div>`
     html += '<div class="cv-decl-group__items">'
-    for (const item of items) {
+    items.forEach((item, i) => {
       const content = renderSegment({ text: item.name, key: item.key, kind, scope }, scopeHeadings)
+      const extra = i >= preview ? ' cv-decl-chip--extra' : ''
       html +=
-        `<span class="cv-decl-chip" data-cv-scope="${escapeAttr(scope)}"` +
+        `<span class="cv-decl-chip${extra}" role="button" tabindex="0"` +
+        ` data-cv-decl-key="${escapeAttr(item.key || '')}" data-cv-scope="${escapeAttr(scope)}"` +
         ` data-cv-decl-kind="${escapeAttr(kind)}">${content}</span>`
+    })
+    if (items.length > preview) {
+      const more = (container.dataset.transDeclMore || '+%count% more').replace(
+        '%count%',
+        String(items.length - preview),
+      )
+      html += `<button type="button" class="cv-decl-more">${escapeHtml(more)}</button>`
     }
     html += '</div></div>'
   }
-  html += '</div>'
   return html
+}
+
+function countItems(declarations, kind) {
+  return declarations
+    .filter((group) => (group.kind || 'variable') === kind)
+    .reduce((sum, group) => sum + (group.items || []).length, 0)
+}
+
+// The project's declarations: a collapsible section like a scene, closed when it is long, with a filter for big ones
+function renderProjectDeclarations(declarations, scopeHeadings, container) {
+  if (!Array.isArray(declarations) || declarations.length === 0) return ''
+  const total = countItems(declarations, 'variable') + countItems(declarations, 'list')
+  if (total === 0) return ''
+  const expanded = total <= COLLAPSE_ABOVE
+  const summary = (container.dataset.transDeclSummary || 'Variables: %variables% · Lists: %lists%')
+    .replace('%variables%', String(countItems(declarations, 'variable')))
+    .replace('%lists%', String(countItems(declarations, 'list')))
+  const multiplayer = declarations
+    .filter((group) => group.scope === 'multiplayer')
+    .reduce((sum, group) => sum + (group.items || []).length, 0)
+  const multiplayerSummary =
+    multiplayer > 0
+      ? ` · ${(container.dataset.transDeclMultiplayer || 'Multiplayer: %count%').replace('%count%', String(multiplayer))}`
+      : ''
+  const filter =
+    total > GROUP_PREVIEW.project
+      ? '<input type="search" class="form-control form-control-sm cv-decl-filter"' +
+        ` placeholder="${escapeAttr(container.dataset.transDeclFilter || 'Filter variables and lists')}"` +
+        ` aria-label="${escapeAttr(container.dataset.transDeclFilter || 'Filter variables and lists')}">`
+      : ''
+  return (
+    '<div class="cv-declarations cv-declarations--project">' +
+    `<div class="cv-decl-header" role="button" tabindex="0" aria-expanded="${expanded}">` +
+    '<i class="material-icons cv-decl-header__chevron">expand_more</i>' +
+    `<span class="cv-decl-header__title">${escapeHtml(container.dataset.transDeclTitle || 'Variables and lists')}</span>` +
+    `<span class="cv-decl-header__summary">${escapeHtml(summary + multiplayerSummary)}</span>` +
+    '</div>' +
+    `<div class="cv-decl-body${expanded ? '' : ' d-none'}">` +
+    filter +
+    renderDeclarationGroups(declarations, scopeHeadings, GROUP_PREVIEW.project, container) +
+    '</div></div>'
+  )
+}
+
+function renderLocalDeclarations(declarations, scopeHeadings, container) {
+  if (!Array.isArray(declarations) || declarations.length === 0) return ''
+  const groups = renderDeclarationGroups(
+    declarations,
+    scopeHeadings,
+    GROUP_PREVIEW.local,
+    container,
+  )
+  return groups ? `<div class="cv-declarations cv-declarations--local">${groups}</div>` : ''
 }
 
 // A brick's text as the app shows it: labels, formula fields and drop-down choices
@@ -208,7 +273,7 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings) {
   const expandedAttr = expanded ? 'true' : 'false'
   const bodyClass = expanded ? '' : ' d-none'
   const hasTabs = looksCount > 0 || soundsCount > 0
-  const localDecls = renderDeclarations(obj.declarations, scopeHeadings, false)
+  const localDecls = renderLocalDeclarations(obj.declarations, scopeHeadings, container)
   const scriptsContent =
     localDecls +
     (scriptCount > 0 || !localDecls ? renderScriptsTab(obj.scripts, scopeHeadings) : '')
@@ -338,14 +403,95 @@ function renderCodeView(data, container) {
     '<button type="button" class="cv-toolbar__btn" data-cv-expand="none">' +
     '<i class="material-icons">unfold_less</i>' +
     '</button>' +
+    '</div>' +
+    '<div class="cv-uses" role="status" hidden>' +
+    '<span class="cv-uses__text"></span>' +
+    `<button type="button" class="cv-uses__clear">${escapeHtml(container.dataset.transDeclClear || 'Clear')}</button>` +
     '</div>'
 
-  html += renderDeclarations(data.declarations, scopeHeadings, true)
+  html += renderProjectDeclarations(data.declarations, scopeHeadings, container)
 
   for (let i = 0; i < scenes.length; i++) {
     html += renderScene(scenes[i], showSceneHeaders, i === 0, container, scopeHeadings)
   }
   return html
+}
+
+function setExpanded(header, expanded) {
+  const body = header.nextElementSibling
+  if (!body) return
+  header.setAttribute('aria-expanded', String(expanded))
+  body.classList.toggle('d-none', !expanded)
+}
+
+// Opens the scene, object and Scripts tab around a brick, so a highlighted use can be seen
+function reveal(element) {
+  const tabPanel = element.closest('.cv-tab-panel')
+  if (tabPanel && !tabPanel.classList.contains('cv-tab-panel--active')) {
+    tabPanel.parentElement
+      .querySelector(`.cv-tab[data-tab="${tabPanel.dataset.tabPanel}"]`)
+      ?.click()
+  }
+  for (const body of [element.closest('.cv-sprite__body'), element.closest('.cv-scene__body')]) {
+    const header = body?.previousElementSibling
+    if (header?.matches('.cv-sprite__header, .cv-scene__header')) setExpanded(header, true)
+  }
+}
+
+function clearUses(panel) {
+  panel.querySelectorAll('.cv-use').forEach((el) => {
+    el.classList.remove('cv-use')
+  })
+  panel.querySelectorAll('.cv-decl-chip--active').forEach((el) => {
+    el.classList.remove('cv-decl-chip--active')
+  })
+  const status = panel.querySelector('.cv-uses')
+  if (status) status.hidden = true
+}
+
+// Highlights every brick part that uses a variable or list, opens what contains them and scrolls to the first
+function showUses(panel, key, container) {
+  const wasActive = panel.querySelector(
+    `.cv-decl-chip--active[data-cv-decl-key="${CSS.escape(key)}"]`,
+  )
+  clearUses(panel)
+  if (wasActive || !key) return
+  const selector = `[data-cv-translation-key="${CSS.escape(key)}"]`
+  const uses = Array.from(panel.querySelectorAll(`.cv-block ${selector}`))
+  uses.forEach((use) => {
+    use.classList.add('cv-use')
+    reveal(use)
+  })
+  const chips = panel.querySelectorAll(`.cv-decl-chip[data-cv-decl-key="${CSS.escape(key)}"]`)
+  chips.forEach((chip) => {
+    chip.classList.add('cv-decl-chip--active')
+  })
+  const name = (chips[0] ?? uses[0])?.textContent.trim() ?? ''
+  const status = panel.querySelector('.cv-uses')
+  if (status) {
+    status.querySelector('.cv-uses__text').textContent = (
+      container.dataset.transDeclUses || 'Bricks using %name%: %count%'
+    )
+      .replace('%name%', name)
+      .replace('%count%', String(new Set(uses.map((use) => use.closest('.cv-block'))).size))
+    status.hidden = false
+  }
+  uses[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+function filterDeclarations(input) {
+  const query = input.value.trim().toLocaleLowerCase()
+  const section = input.closest('.cv-declarations')
+  section.classList.toggle('cv-declarations--filtering', query !== '')
+  section.querySelectorAll('.cv-decl-group').forEach((group) => {
+    let visible = 0
+    group.querySelectorAll('.cv-decl-chip').forEach((chip) => {
+      const match = query === '' || chip.textContent.toLocaleLowerCase().includes(query)
+      chip.classList.toggle('cv-decl-chip--hidden', !match)
+      if (match) visible++
+    })
+    group.hidden = visible === 0
+  })
 }
 
 function handleToggle(e) {
@@ -355,18 +501,39 @@ function handleToggle(e) {
     const panel = expandBtn.closest('.code-view-panel')
     if (!panel) return
     const expandAll = expandBtn.dataset.cvExpand === 'all'
-    panel.querySelectorAll('.cv-sprite__header').forEach((h) => {
-      const body = h.nextElementSibling
-      if (!body) return
-      h.setAttribute('aria-expanded', String(expandAll))
-      body.classList.toggle('d-none', !expandAll)
-    })
-    panel.querySelectorAll('.cv-scene__header').forEach((h) => {
-      const body = h.nextElementSibling
-      if (!body) return
-      h.setAttribute('aria-expanded', String(expandAll))
-      body.classList.toggle('d-none', !expandAll)
-    })
+    panel
+      .querySelectorAll('.cv-sprite__header, .cv-scene__header, .cv-decl-header')
+      .forEach((h) => {
+        setExpanded(h, expandAll)
+      })
+    return
+  }
+
+  const container = document.getElementById('code-view-inline')
+  const panel = e.currentTarget
+
+  const more = e.target.closest('.cv-decl-more')
+  if (more) {
+    more.closest('.cv-decl-group').classList.add('cv-decl-group--all')
+    more.remove()
+    return
+  }
+
+  if (e.target.closest('.cv-uses__clear')) {
+    clearUses(panel)
+    return
+  }
+
+  const declHeader = e.target.closest('.cv-decl-header')
+  if (declHeader) {
+    setExpanded(declHeader, declHeader.getAttribute('aria-expanded') !== 'true')
+    return
+  }
+
+  // A declared name: highlight where it is used (names in bricks keep their click for the translation tooltip)
+  const chip = e.target.closest('.cv-decl-chip')
+  if (chip) {
+    showUses(panel, chip.dataset.cvDeclKey, container)
     return
   }
 
@@ -423,9 +590,14 @@ function handleToggle(e) {
 
 function bindToggleEvents(panel) {
   panel.addEventListener('click', handleToggle)
+  panel.addEventListener('input', (e) => {
+    if (e.target.matches('.cv-decl-filter')) filterDeclarations(e.target)
+  })
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
-      const header = e.target.closest('.cv-sprite__header, .cv-scene__header')
+      const header = e.target.closest(
+        '.cv-sprite__header, .cv-scene__header, .cv-decl-header, .cv-decl-chip',
+      )
       if (header) {
         e.preventDefault()
         handleToggle(e)

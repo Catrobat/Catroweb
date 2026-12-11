@@ -486,10 +486,91 @@
 
 .cv-declarations--project {
   margin-bottom: 0.75rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.25rem;
   background: light-dark(#fff, #2a2a2a);
   border: 1px solid light-dark(#e0e0e0, #3a3a3a);
   box-shadow: 0 1px 3px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.25));
+}
+
+.cv-decl-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  font-weight: 700;
+  color: light-dark(#333, #eee);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.cv-decl-header:hover {
+  background: light-dark(#f3f3f3, #333);
+}
+.cv-decl-header:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: 2px;
+}
+.cv-decl-header__chevron {
+  font-size: 1.1rem;
+  transition: transform 0.25s ease;
+}
+.cv-decl-header[aria-expanded='true'] > .cv-decl-header__chevron {
+  transform: rotate(180deg);
+}
+.cv-decl-header__summary {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: light-dark(#666, #aaa);
+}
+
+.cv-decl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.cv-decl-filter {
+  max-width: 20rem;
+}
+
+.cv-decl-group__count {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.cv-decl-more {
+  padding: 0.15rem 0.45rem;
+  border: 0;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: light-dark(#00687a, #7fd3e3);
+  background: transparent;
+}
+.cv-decl-more:hover {
+  text-decoration: underline;
+}
+
+.cv-uses {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  background: light-dark(#fff8c4, #4a4300);
+}
+.cv-uses[hidden] {
+  display: none;
+}
+.cv-uses__clear {
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  color: light-dark(#00687a, #7fd3e3);
 }
 
 .cv-declarations--local {
@@ -531,6 +612,40 @@
 
 .cv-decl-chip[data-cv-scope='local'] {
   background: light-dark(rgba(211, 47, 47, 0.04), rgba(211, 47, 47, 0.14));
+  box-shadow: none;
+  outline: 1px dashed light-dark(rgba(211, 47, 47, 0.45), rgba(211, 47, 47, 0.6));
+  outline-offset: -1px;
+}
+
+.cv-decl-chip {
+  cursor: pointer;
+}
+.cv-decl-chip--active {
+  background: light-dark(#fff176, #6d5f00);
+}
+
+.cv-declarations--local {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  padding: 0.35rem 0.6rem;
+}
+
+/* Scope where a variable or list is used, the same as its chip: global solid red, multiplayer blue, local dashed */
+.cv-block [data-cv-scope] {
+  text-decoration: underline 2px light-dark(rgba(211, 47, 47, 0.6), rgba(239, 83, 80, 0.8));
+  text-underline-offset: 3px;
+}
+.cv-block [data-cv-scope='multiplayer'] {
+  text-decoration-color: light-dark(rgba(2, 136, 209, 0.7), rgba(79, 195, 247, 0.85));
+}
+.cv-block [data-cv-scope='local'] {
+  text-decoration-style: dashed;
+}
+.cv-block .cv-use {
+  border-radius: 3px;
+  background: light-dark(#fff176, #6d5f00);
+  box-shadow: 0 0 0 2px light-dark(#fff176, #6d5f00);
 }
 
 .cv-asset-list {
@@ -618,4 +733,23 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* Declaration visibility (after the chip rules: these must win) */
+.cv-decl-chip:focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: 2px;
+}
+.cv-declarations:not(.cv-declarations--filtering)
+  .cv-decl-group:not(.cv-decl-group--all)
+  .cv-decl-chip--extra,
+.cv-declarations--filtering .cv-decl-more {
+  display: none;
+}
+.cv-decl-chip.cv-decl-chip--hidden {
+  display: none;
+}
+/* LegacyBase.css hides every placeholder with !important */
+.cv-decl-filter::placeholder {
+  color: light-dark(#6c757d, #999) !important;
 }
