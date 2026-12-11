@@ -87,33 +87,31 @@ function renderDeclarationGroups(declarations, scopeHeadings, preview, container
   return html
 }
 
-function countItems(declarations, kind) {
-  return declarations
-    .filter((group) => (group.kind || 'variable') === kind)
-    .reduce((sum, group) => sum + (group.items || []).length, 0)
+function countItems(declarations, matches) {
+  return declarations.filter(matches).reduce((sum, group) => sum + (group.items || []).length, 0)
 }
 
-// The project's declarations: a collapsible section like a scene, closed when it is long, with a filter for big ones
+// The project's declarations: a collapsible card like an object's, closed when it is long, with a filter for big ones
 function renderProjectDeclarations(declarations, scopeHeadings, container) {
   if (!Array.isArray(declarations) || declarations.length === 0) return ''
-  const total = countItems(declarations, 'variable') + countItems(declarations, 'list')
+  const variables = countItems(declarations, (group) => (group.kind || 'variable') === 'variable')
+  const lists = countItems(declarations, (group) => group.kind === 'list')
+  const total = variables + lists
   if (total === 0) return ''
   const expanded = total <= COLLAPSE_ABOVE
   const summary = (container.dataset.transDeclSummary || 'Variables: %variables% · Lists: %lists%')
-    .replace('%variables%', String(countItems(declarations, 'variable')))
-    .replace('%lists%', String(countItems(declarations, 'list')))
-  const multiplayer = declarations
-    .filter((group) => group.scope === 'multiplayer')
-    .reduce((sum, group) => sum + (group.items || []).length, 0)
+    .replace('%variables%', String(variables))
+    .replace('%lists%', String(lists))
+  const multiplayer = countItems(declarations, (group) => group.scope === 'multiplayer')
   const multiplayerSummary =
     multiplayer > 0
       ? ` · ${(container.dataset.transDeclMultiplayer || 'Multiplayer: %count%').replace('%count%', String(multiplayer))}`
       : ''
+  const filterLabel = escapeAttr(container.dataset.transDeclFilter || 'Filter variables and lists')
   const filter =
     total > GROUP_PREVIEW.project
       ? '<input type="search" class="form-control form-control-sm cv-decl-filter"' +
-        ` placeholder="${escapeAttr(container.dataset.transDeclFilter || 'Filter variables and lists')}"` +
-        ` aria-label="${escapeAttr(container.dataset.transDeclFilter || 'Filter variables and lists')}">`
+        ` placeholder="${filterLabel}" aria-label="${filterLabel}">`
       : ''
   return (
     '<div class="cv-sprite cv-declarations cv-declarations--project">' +
@@ -446,8 +444,7 @@ function clearUses(panel) {
   panel.querySelectorAll('.cv-decl-chip--active').forEach((el) => {
     el.classList.remove('cv-decl-chip--active')
   })
-  const status = panel.querySelector('.cv-uses')
-  if (status) status.hidden = true
+  panel.querySelector('.cv-uses').hidden = true
 }
 
 // Highlights every brick part that uses a variable or list, opens what contains them and scrolls to the first
@@ -469,14 +466,12 @@ function showUses(panel, key, container) {
   })
   const name = (chips[0] ?? uses[0])?.textContent.trim() ?? ''
   const status = panel.querySelector('.cv-uses')
-  if (status) {
-    status.querySelector('.cv-uses__text').textContent = (
-      container.dataset.transDeclUses || 'Bricks using %name%: %count%'
-    )
-      .replace('%name%', name)
-      .replace('%count%', String(new Set(uses.map((use) => use.closest('.cv-block'))).size))
-    status.hidden = false
-  }
+  status.querySelector('.cv-uses__text').textContent = (
+    container.dataset.transDeclUses || 'Bricks using %name%: %count%'
+  )
+    .replace('%name%', name)
+    .replace('%count%', String(new Set(uses.map((use) => use.closest('.cv-block'))).size))
+  status.hidden = false
   uses[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 

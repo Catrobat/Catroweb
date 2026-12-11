@@ -594,6 +594,7 @@
   color: light-dark(#1a1a1a, #f0f0f0);
   background: light-dark(rgba(211, 47, 47, 0.08), rgba(211, 47, 47, 0.2));
   box-shadow: inset 0 0 0 1px light-dark(rgba(211, 47, 47, 0.22), rgba(211, 47, 47, 0.35));
+  cursor: pointer;
 }
 
 .cv-decl-chip[data-cv-scope='multiplayer'] {
@@ -608,9 +609,6 @@
   outline-offset: -1px;
 }
 
-.cv-decl-chip {
-  cursor: pointer;
-}
 .cv-decl-chip--active {
   background: light-dark(#fff176, #6d5f00);
 }
