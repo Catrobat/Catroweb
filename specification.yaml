@@ -6931,6 +6931,11 @@ components:
     CodeViewResponse:
       type: object
       properties:
+        declarations:
+          type: array
+          description: 'Global and multiplayer variable and list declarations'
+          items:
+            $ref: '#/components/schemas/CodeViewDeclarationGroup'
         scenes:
           type: array
           items:
@@ -6956,6 +6961,11 @@ components:
         is_group:
           type: boolean
           example: false
+        declarations:
+          type: array
+          description: 'Local variable and list declarations belonging to this object'
+          items:
+            $ref: '#/components/schemas/CodeViewDeclarationGroup'
         scripts:
           type: array
           items:
@@ -6974,6 +6984,35 @@ components:
           description: 'Child objects if this is a group sprite'
           items:
             $ref: '#/components/schemas/CodeViewObject'
+
+    CodeViewDeclarationGroup:
+      type: object
+      description: 'Variable or list declarations grouped under a localized Catroid headline'
+      properties:
+        scope:
+          type: string
+          enum: ['project', 'multiplayer', 'local']
+        kind:
+          type: string
+          enum: ['variable', 'list']
+        heading:
+          type: string
+          example: 'Variables for all actors and objects'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CodeViewDeclaration'
+
+    CodeViewDeclaration:
+      type: object
+      properties:
+        name:
+          type: string
+          example: 'score'
+        key:
+          type: string
+          description: 'Identifies this declaration for machine translation'
+          example: 'name-0'
 
     CodeViewAsset:
       type: object
@@ -7046,6 +7085,10 @@ components:
         key:
           description: 'Identifies a segment with a machine-translatable source'
           type: string
+        scope:
+          description: 'Scope of a variable or list segment'
+          type: string
+          enum: ['project', 'multiplayer', 'local']
 
     CodeViewTranslationResponse:
       type: object
