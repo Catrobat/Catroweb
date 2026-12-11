@@ -26,7 +26,7 @@
     "gesdinet/jwt-refresh-token-bundle": "3.1.*",
     "google/apiclient": "2.20.*",
     "guzzlehttp/guzzle": "7.16.*",
-    "hwi/oauth-bundle": "2.5.*",
+    "hwi/oauth-bundle": "2.6.*",
     "jms/serializer-bundle": "*",
     "league/commonmark": "2.10.*",
     "lexik/jwt-authentication-bundle": "3.2.*",
