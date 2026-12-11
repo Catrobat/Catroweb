@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "709f1b1ee27522ede2eb8e7ee27a9f59",
+    "content-hash": "b609c1bf52cadd0f7464213864766cca",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -2880,29 +2880,29 @@
         },
         {
             "name": "hwi/oauth-bundle",
-            "version": "2.5.0",
+            "version": "2.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hwi/HWIOAuthBundle.git",
-                "reference": "a3ebcd8c8c326ac3f268e954ccee3c165fe2b5f3"
+                "reference": "3853da9b574e70821f2c642fbd21940a177990ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hwi/HWIOAuthBundle/zipball/a3ebcd8c8c326ac3f268e954ccee3c165fe2b5f3",
-                "reference": "a3ebcd8c8c326ac3f268e954ccee3c165fe2b5f3",
+                "url": "https://api.github.com/repos/hwi/HWIOAuthBundle/zipball/3853da9b574e70821f2c642fbd21940a177990ea",
+                "reference": "3853da9b574e70821f2c642fbd21940a177990ea",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.3",
                 "symfony/deprecation-contracts": "^3.0",
-                "symfony/form": "^6.4 || ^7.4 || ^8.0",
-                "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.0",
-                "symfony/http-client": "^6.4 || ^7.4 || ^8.0",
-                "symfony/http-foundation": "^6.4 || ^7.4 || ^8.0",
-                "symfony/options-resolver": "^6.4 || ^7.4 || ^8.0",
-                "symfony/routing": "^6.4 || ^7.4 || ^8.0",
-                "symfony/security-bundle": "^6.4 || ^7.4 || ^8.0",
-                "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.0"
+                "symfony/form": "^6.4 || ^7.4 || ^8.1",
+                "symfony/framework-bundle": "^6.4 || ^7.4 || ^8.1",
+                "symfony/http-client": "^6.4 || ^7.4 || ^8.1",
+                "symfony/http-foundation": "^6.4 || ^7.4 || ^8.1",
+                "symfony/options-resolver": "^6.4 || ^7.4 || ^8.1",
+                "symfony/routing": "^6.4 || ^7.4 || ^8.1",
+                "symfony/security-bundle": "^6.4 || ^7.4 || ^8.1",
+                "symfony/twig-bundle": "^6.4 || ^7.4 || ^8.1"
             },
             "conflict": {
                 "twig/twig": "<1.43|>=2.0,<2.13"
@@ -2916,14 +2916,14 @@
                 "phpstan/phpstan": "^2.1",
                 "phpstan/phpstan-symfony": "^2.0",
                 "phpunit/phpunit": "^12.3",
-                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.0",
-                "symfony/css-selector": "^6.4 || ^7.4 || ^8.0",
+                "symfony/browser-kit": "^6.4 || ^7.4 || ^8.1",
+                "symfony/css-selector": "^6.4 || ^7.4 || ^8.1",
                 "symfony/monolog-bundle": "^3.4 || ^4.0",
-                "symfony/property-access": "^6.4 || ^7.4 || ^8.0",
-                "symfony/stopwatch": "^6.4 || ^7.4 || ^8.0",
-                "symfony/translation": "^6.4 || ^7.4 || ^8.0",
-                "symfony/validator": "^6.4 || ^7.4 || ^8.0",
-                "symfony/yaml": "^6.4 || ^7.4 || ^8.0"
+                "symfony/property-access": "^6.4 || ^7.4 || ^8.1",
+                "symfony/stopwatch": "^6.4 || ^7.4 || ^8.1",
+                "symfony/translation": "^6.4 || ^7.4 || ^8.1",
+                "symfony/validator": "^6.4 || ^7.4 || ^8.1",
+                "symfony/yaml": "^6.4 || ^7.4 || ^8.1"
             },
             "suggest": {
                 "doctrine/doctrine-bundle": "to use Doctrine user provider",
@@ -3035,7 +3035,7 @@
             ],
             "support": {
                 "issues": "https://github.com/hwi/HWIOAuthBundle/issues",
-                "source": "https://github.com/hwi/HWIOAuthBundle/tree/2.5.0"
+                "source": "https://github.com/hwi/HWIOAuthBundle/tree/2.6.0"
             },
             "funding": [
                 {
@@ -3043,7 +3043,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-02-19T21:38:10+00:00"
+            "time": "2026-10-27T18:16:34+00:00"
         },
         {
             "name": "jms/metadata",
@@ -8821,16 +8821,16 @@
         },
         {
             "name": "symfony/form",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/form.git",
-                "reference": "95df39f7314f3a29d96f8c8122e34a7b7ce67458"
+                "reference": "d91399d9056c075a74e5ce074ee33b3186e18f55"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/form/zipball/95df39f7314f3a29d96f8c8122e34a7b7ce67458",
-                "reference": "95df39f7314f3a29d96f8c8122e34a7b7ce67458",
+                "url": "https://api.github.com/repos/symfony/form/zipball/d91399d9056c075a74e5ce074ee33b3186e18f55",
+                "reference": "d91399d9056c075a74e5ce074ee33b3186e18f55",
                 "shasum": ""
             },
             "require": {
@@ -8899,7 +8899,7 @@
             "description": "Allows to easily create, process and reuse HTML forms",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/form/tree/v8.2.0"
+                "source": "https://github.com/symfony/form/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -8919,7 +8919,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-28T11:47:39+00:00"
+            "time": "2026-12-10T11:37:07+00:00"
         },
         {
             "name": "symfony/framework-bundle",
@@ -9090,16 +9090,16 @@
         },
         {
             "name": "symfony/http-client",
-            "version": "v8.2.0",
+            "version": "v8.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-client.git",
-                "reference": "88dbd3f478bd5ceca3d177e53a428eb80f3f612f"
+                "reference": "8ee2ae4e6890d6ae90539dcb75033c6a5fdc2360"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-client/zipball/88dbd3f478bd5ceca3d177e53a428eb80f3f612f",
-                "reference": "88dbd3f478bd5ceca3d177e53a428eb80f3f612f",
+                "url": "https://api.github.com/repos/symfony/http-client/zipball/8ee2ae4e6890d6ae90539dcb75033c6a5fdc2360",
+                "reference": "8ee2ae4e6890d6ae90539dcb75033c6a5fdc2360",
                 "shasum": ""
             },
             "require": {
@@ -9170,7 +9170,7 @@
                 "http"
             ],
             "support": {
-                "source": "https://github.com/symfony/http-client/tree/v8.2.0"
+                "source": "https://github.com/symfony/http-client/tree/v8.2.1"
             },
             "funding": [
                 {
@@ -9190,7 +9190,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-28T11:47:39+00:00"
+            "time": "2026-12-10T08:10:15+00:00"
         },
         {
             "name": "symfony/http-client-contracts",
