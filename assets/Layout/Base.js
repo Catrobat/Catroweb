@@ -41,7 +41,9 @@ const appVersion = document.getElementById('app-version').dataset.appVersion
 const bugsnagApiKey = document.getElementById('bugsnag').dataset.apiKey
 if (bugsnagApiKey) {
   import('@bugsnag/js').then(({ default: Bugsnag }) => {
-    Bugsnag.start({ apiKey: bugsnagApiKey, appVersion, onError: () => !reloading })
+    // Browsers without ElementInternals (Safari < 16.4) can't run the Material web components; their errors are noise.
+    const supported = 'attachInternals' in HTMLElement.prototype
+    Bugsnag.start({ apiKey: bugsnagApiKey, appVersion, onError: () => supported && !reloading })
     import('@bugsnag/browser-performance').then(({ default: BugsnagPerformance }) => {
       BugsnagPerformance.start({ apiKey: bugsnagApiKey, appVersion })
     })
