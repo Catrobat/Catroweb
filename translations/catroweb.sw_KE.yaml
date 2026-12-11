@@ -586,6 +586,14 @@ codeView:
   scripts: 'Hati'
   looks: 'Muonekano'
   sounds: 'Sauti'
+  declarations:
+    title: 'Vigeu na orodha'
+    summary: 'Vigeu: %variables% · Orodha: %lists%'
+    multiplayer: 'Wachezaji wengi: %count%'
+    more: '+%count% zaidi'
+    filter: 'Chuja vigeu na orodha'
+    uses: 'Vitalu vinavyotumia %name%: %count%'
+    clear: 'Futa'
   unavailable: 'Msimbo wa mradi huu hauwezi kuonyeshwa.'
   translation:
     action: 'Tafsiri'

@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skripte'
   looks: 'Aussehen'
   sounds: 'Klänge'
+  declarations:
+    title: 'Variablen und Listen'
+    summary: 'Variablen: %variables% · Listen: %lists%'
+    multiplayer: 'Mehrspieler: %count%'
+    more: '+%count% weitere'
+    filter: 'Variablen und Listen filtern'
+    uses: 'Bausteine mit %name%: %count%'
+    clear: 'Zurücksetzen'
   translation:
     action: 'Übersetzen'
     translateTo: 'Auf %language% übersetzen'

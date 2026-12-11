@@ -607,6 +607,14 @@ codeView:
   scripts: 'Komut dosyaları'
   looks: 'Görüntü'
   sounds: 'Sesler'
+  declarations:
+    title: 'Değişkenler ve listeler'
+    summary: 'Değişkenler: %variables% · Listeler: %lists%'
+    multiplayer: 'Çok oyunculu: %count%'
+    more: '+%count% daha'
+    filter: 'Değişkenleri ve listeleri filtrele'
+    uses: '%name% kullanan bloklar: %count%'
+    clear: 'Temizle'
   unavailable: 'Bu projenin kodu gösterilemiyor.'
   translation:
     action: 'Çevir'

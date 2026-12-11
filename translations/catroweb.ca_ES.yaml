@@ -608,6 +608,14 @@ codeView:
   scripts: 'Scripts'
   looks: 'Aparences'
   sounds: 'Sons'
+  declarations:
+    title: 'Variables i llistes'
+    summary: 'Variables: %variables% · Llistes: %lists%'
+    multiplayer: 'Multijugador: %count%'
+    more: '+%count% més'
+    filter: 'Filtra variables i llistes'
+    uses: 'Blocs que fan servir %name%: %count%'
+    clear: 'Esborra'
   unavailable: 'No es pot mostrar el codi d''aquest projecte.'
   translation:
     action: 'Tradueix'

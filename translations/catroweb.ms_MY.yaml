@@ -608,6 +608,14 @@ codeView:
   scripts: "Skrip"
   looks: "Rupa"
   sounds: "Bunyi"
+  declarations:
+    title: 'Pemboleh ubah dan senarai'
+    summary: 'Pemboleh ubah: %variables% · Senarai: %lists%'
+    multiplayer: 'Berbilang pemain: %count%'
+    more: '+%count% lagi'
+    filter: 'Tapis pemboleh ubah dan senarai'
+    uses: 'Blok yang guna %name%: %count%'
+    clear: 'Kosongkan'
   unavailable: 'Kod projek ini tidak dapat dipaparkan.'
   translation:
     action: 'Terjemah'

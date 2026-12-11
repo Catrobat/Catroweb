@@ -587,6 +587,14 @@ codeView:
   scripts: 'ਸਕ੍ਰਿਪਟ'
   looks: 'ਵੇਖਦਾ ਹੈ'
   sounds: 'ਆਵਾਜ਼ਾਂ'
+  declarations:
+    title: 'ਵੇਰੀਏਬਲ ਅਤੇ ਸੂਚੀਆਂ'
+    summary: 'ਵੇਰੀਏਬਲ: %variables% · ਸੂਚੀਆਂ: %lists%'
+    multiplayer: 'ਮਲਟੀਪਲੇਅਰ: %count%'
+    more: '+%count% ਹੋਰ'
+    filter: 'ਵੇਰੀਏਬਲ ਅਤੇ ਸੂਚੀਆਂ ਫਿਲਟਰ ਕਰੋ'
+    uses: '%name% ਵਰਤਣ ਵਾਲੇ ਬਲਾਕ: %count%'
+    clear: 'ਸਾਫ਼ ਕਰੋ'
   unavailable: 'ਇਸ ਪ੍ਰੋਜੈਕਟ ਦਾ ਕੋਡ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ।'
   translation:
     action: 'ਅਨੁਵਾਦ ਕਰ'

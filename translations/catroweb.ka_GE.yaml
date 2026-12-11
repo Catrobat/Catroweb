@@ -586,6 +586,14 @@ codeView:
   scripts: "სკრიპტები"
   looks: "იერსახეები"
   sounds: "ხმები"
+  declarations:
+    title: 'ცვლადები და სიები'
+    summary: 'ცვლადები: %variables% · სიები: %lists%'
+    multiplayer: 'მრავალმოთამაშიანი: %count%'
+    more: '+კიდევ %count%'
+    filter: 'ცვლადების და სიების ფილტრი'
+    uses: 'ბლოკები, რომლებიც იყენებს %name%: %count%'
+    clear: 'გასუფთავება'
   unavailable: 'ამ პროექტის კოდის ჩვენება შეუძლებელია.'
   translation:
     action: 'თარგმნა'

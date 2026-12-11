@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skriptlər'
   looks: 'Görünüşlər'
   sounds: 'Səslər'
+  declarations:
+    title: 'Dəyişənlər və siyahılar'
+    summary: 'Dəyişənlər: %variables% · Siyahılar: %lists%'
+    multiplayer: 'Çox oyunçulu: %count%'
+    more: '+%count% daha'
+    filter: 'Dəyişənləri və siyahıları süz'
+    uses: '%name% istifadə edən bloklar: %count%'
+    clear: 'Təmizlə'
   unavailable: 'Bu layihənin kodu göstərilə bilmir.'
   translation:
     action: 'Tərcümə et'

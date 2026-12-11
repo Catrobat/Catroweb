@@ -595,6 +595,14 @@ codeView:
   scripts: 'スクリプト'
   looks: '外見'
   sounds: 'サウンド'
+  declarations:
+    title: '変数とリスト'
+    summary: '変数: %variables% · リスト: %lists%'
+    multiplayer: 'マルチプレイヤー: %count%'
+    more: '+%count% 件'
+    filter: '変数とリストを絞り込む'
+    uses: '%name% を使うブロック: %count%'
+    clear: 'クリア'
   unavailable: 'このプロジェクトのコードは表示できません。'
   translation:
     action: '翻訳'

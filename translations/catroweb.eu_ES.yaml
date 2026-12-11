@@ -608,6 +608,14 @@ codeView:
   scripts: 'Scriptak'
   looks: 'Itxurak'
   sounds: 'Soinuak'
+  declarations:
+    title: 'Aldagaiak eta zerrendak'
+    summary: 'Aldagaiak: %variables% · Zerrendak: %lists%'
+    multiplayer: 'Jokalari anitz: %count%'
+    more: '+%count% gehiago'
+    filter: 'Iragazi aldagaiak eta zerrendak'
+    uses: '%name% erabiltzen duten blokeak: %count%'
+    clear: 'Garbitu'
   unavailable: 'Ezin da proiektu honen kodea erakutsi.'
   translation:
     action: 'Itzuli'

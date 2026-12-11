@@ -74,8 +74,7 @@ export function bindCodeViewTranslation(container, panel, exportKey, reload) {
     const targetChanged = displayed && displayed.target !== targetSelect.value
     const sourceChanged = displayed && displayed.source !== sourceSelect.value
     const pending = Boolean(targetChanged || sourceChanged)
-    translate.classList.toggle('btn-primary', pending)
-    translate.classList.toggle('btn-outline-primary', !pending)
+    translate.classList.toggle('cv-toolbar__btn--pending', pending)
     if (targetChanged) {
       translateLabel.textContent = dataset.translateTo.replace('%language%', () =>
         languageName(targetSelect.value),

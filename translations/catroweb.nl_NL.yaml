@@ -608,6 +608,14 @@ codeView:
   scripts: 'Scripts'
   looks: 'Uiterlijk'
   sounds: 'Geluiden'
+  declarations:
+    title: 'Variabelen en lijsten'
+    summary: 'Variabelen: %variables% · Lijsten: %lists%'
+    multiplayer: 'Multiplayer: %count%'
+    more: '+%count% meer'
+    filter: 'Variabelen en lijsten filteren'
+    uses: 'Blokken die %name% gebruiken: %count%'
+    clear: 'Wissen'
   unavailable: 'De code van dit project kan niet worden getoond.'
   translation:
     action: 'Vertalen'

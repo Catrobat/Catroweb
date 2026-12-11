@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skriptit'
   looks: 'Asut'
   sounds: 'Äänet'
+  declarations:
+    title: 'Muuttujat ja listat'
+    summary: 'Muuttujat: %variables% · Listat: %lists%'
+    multiplayer: 'Moninpeli: %count%'
+    more: '+%count% lisää'
+    filter: 'Suodata muuttujia ja listoja'
+    uses: 'Palikat, jotka käyttävät %name%: %count%'
+    clear: 'Tyhjennä'
   unavailable: 'Tämän projektin koodia ei voi näyttää.'
   translation:
     action: 'Käännä'

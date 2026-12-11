@@ -611,6 +611,14 @@ codeView:
   scripts: 'اسکریپت'
   looks: 'شکل ها'
   sounds: 'صداها'
+  declarations:
+    title: 'متغیرها و فهرست‌ها'
+    summary: 'متغیرها: %variables% · فهرست‌ها: %lists%'
+    multiplayer: 'چندنفره: %count%'
+    more: '+%count% بیشتر'
+    filter: 'فیلتر متغیرها و فهرست‌ها'
+    uses: 'بلوک‌هایی که از %name% استفاده می‌کنند: %count%'
+    clear: 'پاک کن'
   unavailable: 'کد این پروژه قابل نمایش نیست.'
   translation:
     action: 'ترجمه'

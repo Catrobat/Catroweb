@@ -608,6 +608,14 @@ codeView:
   scripts: 'Scripts'
   looks: 'Apparences'
   sounds: 'Sons'
+  declarations:
+    title: 'Variables et listes'
+    summary: 'Variables : %variables% · Listes : %lists%'
+    multiplayer: 'Multijoueur : %count%'
+    more: '+%count% de plus'
+    filter: 'Filtrer les variables et les listes'
+    uses: 'Briques qui utilisent %name% : %count%'
+    clear: 'Effacer'
   unavailable: 'Le code de ce projet ne peut pas être affiché.'
   translation:
     action: 'Traduire'

@@ -586,6 +586,14 @@ codeView:
   scripts: "Àwọn ìwé àfọwọ́kọ"
   looks: "Àwọn ìrísí"
   sounds: "Àwọn ohùn"
+  declarations:
+    title: 'Àwọn oníyípadà àti àtòkọ'
+    summary: 'Àwọn oníyípadà: %variables% · Àtòkọ: %lists%'
+    multiplayer: 'Ọ̀pọ̀ olùṣeré: %count%'
+    more: '+%count% síi'
+    filter: 'Ṣàlẹ̀mọ́ àwọn oníyípadà àti àtòkọ'
+    uses: 'Àwọn búlọ́ọ̀kù tó ń lo %name%: %count%'
+    clear: 'Pa rẹ́'
   unavailable: 'A kò lè fi kóòdù iṣẹ́ yìí hàn.'
   translation:
     action: 'Túmọ̀'

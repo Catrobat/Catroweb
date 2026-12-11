@@ -608,6 +608,14 @@ codeView:
   scripts: 'اسڪرپٽ'
   looks: 'ڏيکَ'
   sounds: 'آواز'
+  declarations:
+    title: 'ويريبل ۽ لسٽون'
+    summary: 'ويريبل: %variables% · لسٽون: %lists%'
+    multiplayer: 'گهڻا رانديگر: %count%'
+    more: '+%count% وڌيڪ'
+    filter: 'ويريبل ۽ لسٽون فلٽر ڪريو'
+    uses: '%name% استعمال ڪندڙ بلاڪ: %count%'
+    clear: 'صاف ڪريو'
   unavailable: 'هن پروجيڪٽ جو ڪوڊ ڏيکاري نٿو سگهجي.'
   translation:
     action: 'ترجمو ڪر'

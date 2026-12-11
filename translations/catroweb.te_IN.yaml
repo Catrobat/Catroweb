@@ -610,6 +610,14 @@ codeView:
   scripts: 'స్క్రిప్ట్‌లు'
   looks: 'రూపాలు'
   sounds: 'శబ్దాలు'
+  declarations:
+    title: 'వేరియబుల్స్ మరియు జాబితాలు'
+    summary: 'వేరియబుల్స్: %variables% · జాబితాలు: %lists%'
+    multiplayer: 'మల్టీప్లేయర్: %count%'
+    more: '+మరో %count%'
+    filter: 'వేరియబుల్స్ మరియు జాబితాలను ఫిల్టర్ చేయి'
+    uses: '%name% వాడే బ్లాక్‌లు: %count%'
+    clear: 'తుడిచివేయి'
   unavailable: 'ఈ ప్రాజెక్ట్ కోడ్‌ను చూపించలేము.'
   translation:
     action: 'అనువదించు'

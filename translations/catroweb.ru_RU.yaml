@@ -608,6 +608,14 @@ codeView:
   scripts: 'Скрипты'
   looks: 'Образы'
   sounds: 'Звуки'
+  declarations:
+    title: 'Переменные и списки'
+    summary: 'Переменные: %variables% · Списки: %lists%'
+    multiplayer: 'Мультиплеер: %count%'
+    more: '+ещё %count%'
+    filter: 'Фильтр переменных и списков'
+    uses: 'Блоки с %name%: %count%'
+    clear: 'Очистить'
   unavailable: 'Код этого проекта нельзя показать.'
   translation:
     action: 'Перевести'

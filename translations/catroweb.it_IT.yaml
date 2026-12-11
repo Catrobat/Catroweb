@@ -608,6 +608,14 @@ codeView:
   scripts: 'Script'
   looks: 'Costumi'
   sounds: 'Suoni'
+  declarations:
+    title: 'Variabili e liste'
+    summary: 'Variabili: %variables% · Liste: %lists%'
+    multiplayer: 'Multigiocatore: %count%'
+    more: '+altri %count%'
+    filter: 'Filtra variabili e liste'
+    uses: 'Mattoncini che usano %name%: %count%'
+    clear: 'Cancella'
   unavailable: 'Il codice di questo progetto non può essere mostrato.'
   translation:
     action: 'Traduci'

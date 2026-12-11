@@ -609,6 +609,14 @@ codeView:
   scripts: ස්ක්‍රිප්ට්
   looks: පෙනුම්
   sounds: ශබ්ද
+  declarations:
+    title: 'විචල්‍ය සහ ලැයිස්තු'
+    summary: 'විචල්‍ය: %variables% · ලැයිස්තු: %lists%'
+    multiplayer: 'බහු ක්‍රීඩක: %count%'
+    more: '+තවත් %count%'
+    filter: 'විචල්‍ය සහ ලැයිස්තු පෙරන්න'
+    uses: '%name% භාවිත කරන කොටස්: %count%'
+    clear: 'හිස් කරන්න'
   unavailable: 'මේ ව්‍යාපෘතියේ කේතය පෙන්නන්න බැහැ.'
   translation:
     action: 'පරිවර්තනය කරන්න'

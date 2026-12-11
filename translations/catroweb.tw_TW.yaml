@@ -586,6 +586,14 @@ codeView:
   scripts: 'Scripts'
   looks: 'Nhwɛsoɔ'
   sounds: 'Nnyegyeɛ'
+  declarations:
+    title: 'Nsakraeɛ ne nhyehyɛeɛ'
+    summary: 'Nsakraeɛ: %variables% · Nhyehyɛeɛ: %lists%'
+    multiplayer: 'Agodifoɔ pii: %count%'
+    more: '+%count% bio'
+    filter: 'Hwɛ nsakraeɛ ne nhyehyɛeɛ mu'
+    uses: 'Blɔk a ɛde %name% di dwuma: %count%'
+    clear: 'Pepa'
   unavailable: 'Yɛntumi nkyerɛ saa adwuma yi kood.'
   translation:
     action: 'Kyerɛ aseɛ'

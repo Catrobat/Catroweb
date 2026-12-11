@@ -608,6 +608,14 @@ codeView:
   scripts: 'תסריט'
   looks: 'מראה'
   sounds: 'צלילים'
+  declarations:
+    title: 'משתנים ורשימות'
+    summary: 'משתנים: %variables% · רשימות: %lists%'
+    multiplayer: 'מרובה משתתפים: %count%'
+    more: '+%count% נוספים'
+    filter: 'סינון משתנים ורשימות'
+    uses: 'לבנים שמשתמשות ב־%name%: %count%'
+    clear: 'ניקוי'
   unavailable: 'אי אפשר להציג את הקוד של הפרויקט הזה.'
   translation:
     action: 'תרגם'

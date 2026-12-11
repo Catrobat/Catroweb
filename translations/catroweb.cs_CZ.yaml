@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skript'
   looks: 'Vzhledy'
   sounds: 'Zvuky'
+  declarations:
+    title: 'Proměnné a seznamy'
+    summary: 'Proměnné: %variables% · Seznamy: %lists%'
+    multiplayer: 'Multiplayer: %count%'
+    more: '+%count% další'
+    filter: 'Filtrovat proměnné a seznamy'
+    uses: 'Bloky s %name%: %count%'
+    clear: 'Vymazat'
   unavailable: 'Kód tohoto projektu nelze zobrazit.'
   translation:
     action: 'Přeložit'

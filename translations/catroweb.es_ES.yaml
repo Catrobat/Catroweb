@@ -608,6 +608,14 @@ codeView:
   scripts: 'Líneas de Comandos'
   looks: 'Aparencia'
   sounds: 'Sonidos'
+  declarations:
+    title: 'Variables y listas'
+    summary: 'Variables: %variables% · Listas: %lists%'
+    multiplayer: 'Multijugador: %count%'
+    more: '+%count% más'
+    filter: 'Filtrar variables y listas'
+    uses: 'Bloques que usan %name%: %count%'
+    clear: 'Borrar'
   unavailable: 'No se puede mostrar el código de este proyecto.'
   translation:
     action: 'Traducir'

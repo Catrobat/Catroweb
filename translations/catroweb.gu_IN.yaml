@@ -608,6 +608,14 @@ codeView:
   scripts: 'સ્ક્રિપ્ટ્સ'
   looks: 'દેખાવ'
   sounds: 'અવાજો'
+  declarations:
+    title: 'ચલો અને યાદીઓ'
+    summary: 'ચલો: %variables% · યાદીઓ: %lists%'
+    multiplayer: 'મલ્ટિપ્લેયર: %count%'
+    more: '+%count% વધુ'
+    filter: 'ચલો અને યાદીઓ ફિલ્ટર કરો'
+    uses: '%name% વાપરતા બ્લોક: %count%'
+    clear: 'સાફ કરો'
   unavailable: 'આ પ્રોજેક્ટનો કોડ બતાવી શકાતો નથી.'
   translation:
     action: 'અનુવાદ કર'

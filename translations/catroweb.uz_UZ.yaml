@@ -586,6 +586,14 @@ codeView:
   scripts: "Skriptlar"
   looks: "Koʻrinishlar"
   sounds: "Tovushlar"
+  declarations:
+    title: 'O‘zgaruvchilar va ro‘yxatlar'
+    summary: 'O‘zgaruvchilar: %variables% · Ro‘yxatlar: %lists%'
+    multiplayer: 'Ko‘p o‘yinchi: %count%'
+    more: '+yana %count%'
+    filter: 'O‘zgaruvchilar va ro‘yxatlarni saralash'
+    uses: '%name% ishlatilgan bloklar: %count%'
+    clear: 'Tozalash'
   unavailable: 'Bu loyihaning kodini koʻrsatib boʻlmaydi.'
   translation:
     action: 'Tarjima qilish'

@@ -610,6 +610,14 @@ codeView:
   scripts: 'سکریپټ'
   looks: 'ښکاري'
   sounds: 'غږونه'
+  declarations:
+    title: 'متغیرونه او لیستونه'
+    summary: 'متغیرونه: %variables% · لیستونه: %lists%'
+    multiplayer: 'څو لوبغاړي: %count%'
+    more: '+%count% نور'
+    filter: 'متغیرونه او لیستونه فلټر کړه'
+    uses: 'هغه بلاکونه چې %name% کاروي: %count%'
+    clear: 'پاک کړه'
   unavailable: 'د دې پروژې کوډ نه شي ښودل کېدای.'
   translation:
     action: 'ژباړه'
