@@ -588,6 +588,14 @@ codeView:
   scripts: '腳本'
   looks: '外觀'
   sounds: '音效'
+  declarations:
+    title: '變數和清單'
+    summary: '變數：%variables% · 清單：%lists%'
+    multiplayer: '多人：%count%'
+    more: '+另外 %count% 個'
+    filter: '篩選變數和清單'
+    uses: '使用 %name% 的積木：%count%'
+    clear: '清除'
   unavailable: '無法顯示這個專案的程式碼。'
   translation:
     action: '翻譯'

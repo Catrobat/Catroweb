@@ -609,6 +609,14 @@ codeView:
   scripts: 'Skripty'
   looks: 'Vzhľady'
   sounds: 'Zvuky'
+  declarations:
+    title: 'Premenné a zoznamy'
+    summary: 'Premenné: %variables% · Zoznamy: %lists%'
+    multiplayer: 'Multiplayer: %count%'
+    more: '+%count% ďalších'
+    filter: 'Filtrovať premenné a zoznamy'
+    uses: 'Bloky s %name%: %count%'
+    clear: 'Vymazať'
   unavailable: 'Kód tohto projektu sa nedá zobraziť.'
   translation:
     action: 'Preložiť'

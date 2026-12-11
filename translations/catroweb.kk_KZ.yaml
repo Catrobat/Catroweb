@@ -609,6 +609,14 @@ codeView:
   scripts: 'Скрипттер'
   looks: 'Көрініс'
   sounds: 'Дыбыстар'
+  declarations:
+    title: 'Айнымалылар мен тізімдер'
+    summary: 'Айнымалылар: %variables% · Тізімдер: %lists%'
+    multiplayer: 'Көп ойыншы: %count%'
+    more: '+тағы %count%'
+    filter: 'Айнымалылар мен тізімдерді сүзу'
+    uses: '%name% қолданатын блоктар: %count%'
+    clear: 'Тазалау'
   unavailable: 'Бұл жобаның кодын көрсету мүмкін емес.'
   translation:
     action: 'Аудару'

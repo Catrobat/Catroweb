@@ -586,6 +586,14 @@ codeView:
   scripts: 'Script'
   looks: 'Ọdịdị'
   sounds: 'Ụda'
+  declarations:
+    title: 'Mgbanwe na ndepụta'
+    summary: 'Mgbanwe: %variables% · Ndepụta: %lists%'
+    multiplayer: 'Ọtụtụ ndị egwuregwu: %count%'
+    more: '+%count% ọzọ'
+    filter: 'Họọ mgbanwe na ndepụta'
+    uses: 'Blọk ndị na-eji %name%: %count%'
+    clear: 'Hichapụ'
   unavailable: 'Enweghị ike igosi koodu ọrụ a.'
   translation:
     action: 'Tụgharịa'

@@ -608,6 +608,14 @@ codeView:
   scripts: 'স্ক্রিপ্টসমূহ'
   looks: 'চেহারা'
   sounds: 'শব্দ'
+  declarations:
+    title: 'ভেরিয়েবল ও তালিকা'
+    summary: 'ভেরিয়েবল: %variables% · তালিকা: %lists%'
+    multiplayer: 'মাল্টিপ্লেয়ার: %count%'
+    more: '+আরও %count%টি'
+    filter: 'ভেরিয়েবল ও তালিকা ফিল্টার করো'
+    uses: '%name% ব্যবহার করা ব্লক: %count%'
+    clear: 'মুছে ফেলো'
   unavailable: 'এই প্রকল্পের কোড দেখানো যাচ্ছে না।'
   translation:
     action: 'অনুবাদ করো'

@@ -608,6 +608,14 @@ codeView:
   scripts: 'Σενάρια'
   looks: 'Όψεις'
   sounds: 'Ήχοι'
+  declarations:
+    title: 'Μεταβλητές και λίστες'
+    summary: 'Μεταβλητές: %variables% · Λίστες: %lists%'
+    multiplayer: 'Πολλαπλών παικτών: %count%'
+    more: '+%count% ακόμα'
+    filter: 'Φιλτράρισμα μεταβλητών και λιστών'
+    uses: 'Πλακίδια με %name%: %count%'
+    clear: 'Καθαρισμός'
   unavailable: 'Ο κώδικας αυτού του έργου δεν μπορεί να εμφανιστεί.'
   translation:
     action: 'Μετάφραση'

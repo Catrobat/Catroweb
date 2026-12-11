@@ -586,6 +586,14 @@ codeView:
   scripts: 'Scripte'
   looks: 'Arată'
   sounds: 'Sunete'
+  declarations:
+    title: 'Variabile și liste'
+    summary: 'Variabile: %variables% · Liste: %lists%'
+    multiplayer: 'Multiplayer: %count%'
+    more: '+încă %count%'
+    filter: 'Filtrează variabilele și listele'
+    uses: 'Blocuri care folosesc %name%: %count%'
+    clear: 'Șterge'
   unavailable: 'Codul acestui proiect nu poate fi afișat.'
   translation:
     action: 'Tradu'

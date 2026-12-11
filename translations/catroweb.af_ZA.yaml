@@ -609,6 +609,14 @@ codeView:
   scripts: 'Skripte'
   looks: 'Voorkoms'
   sounds: 'Klanke'
+  declarations:
+    title: 'Veranderlikes en lyste'
+    summary: 'Veranderlikes: %variables% · Lyste: %lists%'
+    multiplayer: 'Multispeler: %count%'
+    more: '+%count% meer'
+    filter: 'Filtreer veranderlikes en lyste'
+    uses: 'Blokke wat %name% gebruik: %count%'
+    clear: 'Maak skoon'
   unavailable: 'Hierdie projek se kode kan nie gewys word nie.'
   translation:
     action: 'Vertaal'

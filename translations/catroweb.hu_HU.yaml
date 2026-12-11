@@ -608,6 +608,14 @@ codeView:
   scripts: 'Szkript'
   looks: 'Kinézetek'
   sounds: 'Hangok'
+  declarations:
+    title: 'Változók és listák'
+    summary: 'Változók: %variables% · Listák: %lists%'
+    multiplayer: 'Többjátékos: %count%'
+    more: '+%count% további'
+    filter: 'Változók és listák szűrése'
+    uses: '%name% változót használó blokkok: %count%'
+    clear: 'Törlés'
   unavailable: 'A projekt kódja nem jeleníthető meg.'
   translation:
     action: 'Fordítás'

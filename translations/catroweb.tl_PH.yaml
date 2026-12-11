@@ -608,6 +608,14 @@ codeView:
   scripts: 'Mga script'
   looks: 'Larawan'
   sounds: 'Tunog'
+  declarations:
+    title: 'Mga variable at listahan'
+    summary: 'Mga variable: %variables% · Mga listahan: %lists%'
+    multiplayer: 'Multiplayer: %count%'
+    more: '+%count% pa'
+    filter: 'I-filter ang mga variable at listahan'
+    uses: 'Mga brick na gumagamit ng %name%: %count%'
+    clear: 'I-clear'
   unavailable: 'Hindi maipakita ang code ng proyektong ito.'
   translation:
     action: 'Isalin'

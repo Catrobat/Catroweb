@@ -608,6 +608,14 @@ codeView:
   scripts: 'Manuskripter'
   looks: 'Udseender'
   sounds: 'Lyde'
+  declarations:
+    title: 'Variabler og lister'
+    summary: 'Variabler: %variables% · Lister: %lists%'
+    multiplayer: 'Multiplayer: %count%'
+    more: '+%count% mere'
+    filter: 'Filtrér variabler og lister'
+    uses: 'Klodser der bruger %name%: %count%'
+    clear: 'Ryd'
   unavailable: 'Dette projekts kode kan ikke vises.'
   translation:
     action: 'Oversæt'

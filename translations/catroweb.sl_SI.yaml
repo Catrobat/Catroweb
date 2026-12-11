@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skripti'
   looks: 'Videzi'
   sounds: 'Zvoki'
+  declarations:
+    title: 'Spremenljivke in seznami'
+    summary: 'Spremenljivke: %variables% · Seznami: %lists%'
+    multiplayer: 'Večigralsko: %count%'
+    more: '+še %count%'
+    filter: 'Filtriraj spremenljivke in sezname'
+    uses: 'Bloki, ki uporabljajo %name%: %count%'
+    clear: 'Počisti'
   unavailable: 'Kode tega projekta ni mogoče prikazati.'
   translation:
     action: 'Prevedi'

@@ -609,6 +609,14 @@ codeView:
   scripts: 'Các kịch bản'
   looks: 'Các giao diện'
   sounds: 'Âm thanh'
+  declarations:
+    title: 'Biến và danh sách'
+    summary: 'Biến: %variables% · Danh sách: %lists%'
+    multiplayer: 'Nhiều người chơi: %count%'
+    more: '+%count% nữa'
+    filter: 'Lọc biến và danh sách'
+    uses: 'Khối dùng %name%: %count%'
+    clear: 'Xoá'
   unavailable: 'Không thể hiển thị mã của dự án này.'
   translation:
     action: 'Dịch'

@@ -608,6 +608,14 @@ codeView:
   scripts: 'النص البرمجي'
   looks: 'المناظر'
   sounds: 'الأصوات'
+  declarations:
+    title: 'المتغيرات والقوائم'
+    summary: 'المتغيرات: %variables% · القوائم: %lists%'
+    multiplayer: 'متعدد اللاعبين: %count%'
+    more: '+%count% أخرى'
+    filter: 'تصفية المتغيرات والقوائم'
+    uses: 'الكتل التي تستخدم %name%: %count%'
+    clear: 'مسح'
   unavailable: 'لا يمكن عرض كود هذا المشروع.'
   translation:
     action: 'ترجم'

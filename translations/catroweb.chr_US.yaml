@@ -586,6 +586,14 @@ codeView:
   scripts: 'ᏗᎪᏪᎵ'
   looks: 'ᏄᏍᏛ ᏗᎪᏩᏛᏗ'
   sounds: 'ᏗᎧᏁᎬ'
+  declarations:
+    title: 'Variables and lists'
+    summary: 'Variables: %variables% · Lists: %lists%'
+    multiplayer: 'Multiplayer: %count%'
+    more: '+%count% more'
+    filter: 'Filter variables and lists'
+    uses: 'Bricks using %name%: %count%'
+    clear: 'Clear'
   unavailable: 'ᎯᎠ ᏚᎸᏫᏍᏓᏁᎸ ᏗᎾᎦᎾᏌᎢᏍᏗ ᏗᎪᏪᎵ ᎥᏝ ᏰᎵ ᎬᏂᎨᏒ ᏱᏂᎬᏁᏗ.'
   translation:
     action: 'ᎯᏁᏟᏴᏍᏓ'

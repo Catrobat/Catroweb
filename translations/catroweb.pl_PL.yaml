@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skrypty'
   looks: 'Wygląd'
   sounds: 'Dźwięki'
+  declarations:
+    title: 'Zmienne i listy'
+    summary: 'Zmienne: %variables% · Listy: %lists%'
+    multiplayer: 'Wieloosobowe: %count%'
+    more: '+%count% więcej'
+    filter: 'Filtruj zmienne i listy'
+    uses: 'Klocki używające %name%: %count%'
+    clear: 'Wyczyść'
   unavailable: 'Nie można wyświetlić kodu tego projektu.'
   translation:
     action: 'Przetłumacz'

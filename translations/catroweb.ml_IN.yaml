@@ -608,6 +608,14 @@ codeView:
   scripts: 'സ്ക്രിപ്റ്റുകൾ'
   looks: 'രൂപങ്ങൾ'
   sounds: 'ശബ്ദങ്ങൾ'
+  declarations:
+    title: 'വേരിയബിളുകളും ലിസ്റ്റുകളും'
+    summary: 'വേരിയബിളുകൾ: %variables% · ലിസ്റ്റുകൾ: %lists%'
+    multiplayer: 'മൾട്ടിപ്ലെയർ: %count%'
+    more: '+%count% കൂടി'
+    filter: 'വേരിയബിളുകളും ലിസ്റ്റുകളും ഫിൽട്ടർ ചെയ്യുക'
+    uses: '%name% ഉപയോഗിക്കുന്ന ബ്ലോക്കുകൾ: %count%'
+    clear: 'മായ്ക്കുക'
   unavailable: 'ഈ പ്രോജക്റ്റിന്റെ കോഡ് കാണിക്കാൻ കഴിയില്ല.'
   translation:
     action: 'വിവർത്തനം ചെയ്യുക'

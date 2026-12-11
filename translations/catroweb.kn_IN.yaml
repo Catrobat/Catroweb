@@ -609,6 +609,14 @@ codeView:
   scripts: 'ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು'
   looks: 'ನೋಟಗಳು'
   sounds: 'ಧ್ವನಿಗಳು'
+  declarations:
+    title: 'ಚರಗಳು ಮತ್ತು ಪಟ್ಟಿಗಳು'
+    summary: 'ಚರಗಳು: %variables% · ಪಟ್ಟಿಗಳು: %lists%'
+    multiplayer: 'ಮಲ್ಟಿಪ್ಲೇಯರ್: %count%'
+    more: '+%count% ಇನ್ನಷ್ಟು'
+    filter: 'ಚರಗಳು ಮತ್ತು ಪಟ್ಟಿಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ'
+    uses: '%name% ಬಳಸುವ ಬ್ಲಾಕ್‌ಗಳು: %count%'
+    clear: 'ತೆರವುಗೊಳಿಸಿ'
   unavailable: 'ಈ ಪ್ರಾಜೆಕ್ಟ್‌ನ ಕೋಡ್ ತೋರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.'
   translation:
     action: 'ಅನುವಾದಿಸು'

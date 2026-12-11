@@ -586,6 +586,14 @@ codeView:
   scripts: 'Скрипти'
   looks: 'Изгледи'
   sounds: 'Звуци'
+  declarations:
+    title: 'Променливи и листи'
+    summary: 'Променливи: %variables% · Листи: %lists%'
+    multiplayer: 'Мултиплеер: %count%'
+    more: '+уште %count%'
+    filter: 'Филтрирај променливи и листи'
+    uses: 'Блокови што користат %name%: %count%'
+    clear: 'Исчисти'
   unavailable: 'Кодот на овој проект не може да се прикаже.'
   translation:
     action: 'Преведи'

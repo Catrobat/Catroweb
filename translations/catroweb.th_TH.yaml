@@ -608,6 +608,14 @@ codeView:
   scripts: 'สคริปต์'
   looks: 'รูปลักษณ์'
   sounds: 'เสียง'
+  declarations:
+    title: 'ตัวแปรและลิสต์'
+    summary: 'ตัวแปร: %variables% · ลิสต์: %lists%'
+    multiplayer: 'ผู้เล่นหลายคน: %count%'
+    more: '+อีก %count%'
+    filter: 'กรองตัวแปรและลิสต์'
+    uses: 'บล็อกที่ใช้ %name%: %count%'
+    clear: 'ล้าง'
   unavailable: 'ไม่สามารถแสดงโค้ดของโปรเจกต์นี้ได้'
   translation:
     action: 'แปล'

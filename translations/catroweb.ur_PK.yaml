@@ -608,6 +608,14 @@ codeView:
   scripts: اسکرپٹس
   looks: شکلیں
   sounds: 'آوازیں'
+  declarations:
+    title: 'متغیرات اور فہرستیں'
+    summary: 'متغیرات: %variables% · فہرستیں: %lists%'
+    multiplayer: 'ملٹی پلیئر: %count%'
+    more: '+%count% مزید'
+    filter: 'متغیرات اور فہرستیں فلٹر کریں'
+    uses: '%name% استعمال کرنے والے بلاک: %count%'
+    clear: 'صاف کریں'
   unavailable: 'اس پروجیکٹ کا کوڈ نہیں دکھایا جا سکتا۔'
   translation:
     action: 'ترجمہ کرو'

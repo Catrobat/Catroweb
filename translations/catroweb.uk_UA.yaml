@@ -609,6 +609,14 @@ codeView:
   scripts: 'Скрипти'
   looks: 'Вигляди'
   sounds: 'Звуки'
+  declarations:
+    title: 'Змінні та списки'
+    summary: 'Змінні: %variables% · Списки: %lists%'
+    multiplayer: 'Мультиплеєр: %count%'
+    more: '+ще %count%'
+    filter: 'Фільтр змінних і списків'
+    uses: 'Блоки з %name%: %count%'
+    clear: 'Очистити'
   unavailable: 'Код цього проєкту неможливо показати.'
   translation:
     action: 'Перекласти'

@@ -588,6 +588,14 @@ codeView:
   scripts: 'Naskah'
   looks: 'Tampilan'
   sounds: 'Suara'
+  declarations:
+    title: 'Variabel dan daftar'
+    summary: 'Variabel: %variables% · Daftar: %lists%'
+    multiplayer: 'Multipemain: %count%'
+    more: '+%count% lagi'
+    filter: 'Saring variabel dan daftar'
+    uses: 'Balok yang memakai %name%: %count%'
+    clear: 'Hapus'
   unavailable: 'Kode proyek ini tidak bisa ditampilkan.'
   translation:
     action: 'Terjemahkan'

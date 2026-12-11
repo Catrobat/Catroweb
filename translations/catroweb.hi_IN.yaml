@@ -592,6 +592,14 @@ codeView:
   scripts: 'लिपिया:'
   looks: 'नज़ारे:'
   sounds: 'ध्वनियाँ'
+  declarations:
+    title: 'वेरिएबल और सूचियाँ'
+    summary: 'वेरिएबल: %variables% · सूचियाँ: %lists%'
+    multiplayer: 'मल्टीप्लेयर: %count%'
+    more: '+%count% और'
+    filter: 'वेरिएबल और सूचियाँ फ़िल्टर करें'
+    uses: '%name% इस्तेमाल करने वाले ब्लॉक: %count%'
+    clear: 'साफ़ करें'
   translation:
     action: 'अनुवाद करो'
     translateTo: '%language% में अनुवाद करो'

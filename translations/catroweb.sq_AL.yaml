@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skriptet '
   looks: 'Pamje'
   sounds: 'Tingull'
+  declarations:
+    title: 'Variablat dhe listat'
+    summary: 'Variablat: %variables% · Listat: %lists%'
+    multiplayer: 'Shumë lojtarë: %count%'
+    more: '+%count% të tjera'
+    filter: 'Filtro variablat dhe listat'
+    uses: 'Blloqet që përdorin %name%: %count%'
+    clear: 'Pastro'
   unavailable: 'Kodi i këtij projekti nuk mund të shfaqet.'
   translation:
     action: 'Përkthe'

@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skripte'
   looks: 'Izgledi'
   sounds: 'Zvuci'
+  declarations:
+    title: 'Varijable i liste'
+    summary: 'Varijable: %variables% · Liste: %lists%'
+    multiplayer: 'Multiplayer: %count%'
+    more: '+još %count%'
+    filter: 'Filtriraj varijable i liste'
+    uses: 'Blokovi koji koriste %name%: %count%'
+    clear: 'Očisti'
   unavailable: 'Kôd ovog projekta se ne može prikazati.'
   translation:
     action: 'Prevedi'

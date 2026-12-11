@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skript'
   looks: 'Utseenden'
   sounds: 'Ljud'
+  declarations:
+    title: 'Variabler och listor'
+    summary: 'Variabler: %variables% · Listor: %lists%'
+    multiplayer: 'Flerspelare: %count%'
+    more: '+%count% till'
+    filter: 'Filtrera variabler och listor'
+    uses: 'Block som använder %name%: %count%'
+    clear: 'Rensa'
   unavailable: 'Det går inte att visa koden för det här projektet.'
   translation:
     action: 'Översätt'

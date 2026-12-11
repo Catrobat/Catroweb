@@ -586,6 +586,14 @@ codeView:
   scripts: "Iskripten"
   looks: "Udmawen"
   sounds: "Imeslan"
+  declarations:
+    title: 'Imuttiyen d tebdarin'
+    summary: 'Imuttiyen: %variables% · Tibdarin: %lists%'
+    multiplayer: 'Aṭas n yimyuraren: %count%'
+    more: '+%count% nniḍen'
+    filter: 'Sizdeg imuttiyen d tebdarin'
+    uses: 'Iḥedren i yesseqdacen %name%: %count%'
+    clear: 'Sfeḍ'
   unavailable: 'Tangalt n usenfar-a ur tezmir ara ad tettwaskan.'
   translation:
     action: 'Suqel'

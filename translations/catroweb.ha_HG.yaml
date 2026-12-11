@@ -586,6 +586,14 @@ codeView:
   scripts: "Rubutun umarni"
   looks: "Kamanni"
   sounds: "Sautuka"
+  declarations:
+    title: 'Masu canzawa da jeri'
+    summary: 'Masu canzawa: %variables% · Jeri: %lists%'
+    multiplayer: 'Mai yawan ''yan wasa: %count%'
+    more: '+%count% ƙari'
+    filter: 'Tace masu canzawa da jeri'
+    uses: 'Tubalan da ke amfani da %name%: %count%'
+    clear: 'Share'
   unavailable: 'Ba za a iya nuna lambar wannan aikin ba.'
   translation:
     action: 'Fassara'

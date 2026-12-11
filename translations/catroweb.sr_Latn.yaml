@@ -608,6 +608,14 @@ codeView:
   scripts: 'Skripte'
   looks: 'Izgledi'
   sounds: 'Zvuci'
+  declarations:
+    title: 'Promenljive i liste'
+    summary: 'Promenljive: %variables% · Liste: %lists%'
+    multiplayer: 'Više igrača: %count%'
+    more: '+još %count%'
+    filter: 'Filtriraj promenljive i liste'
+    uses: 'Blokovi koji koriste %name%: %count%'
+    clear: 'Obriši'
   unavailable: 'Kod ovog projekta ne može da se prikaže.'
   translation:
     action: 'Prevedi'

@@ -588,6 +588,14 @@ codeView:
   scripts: 'ஸ்கிரிப்ட்கள்'
   looks: 'தோற்றம்'
   sounds: 'ஒலிகள்'
+  declarations:
+    title: 'மாறிகளும் பட்டியல்களும்'
+    summary: 'மாறிகள்: %variables% · பட்டியல்கள்: %lists%'
+    multiplayer: 'பல வீரர்: %count%'
+    more: '+மேலும் %count%'
+    filter: 'மாறிகளையும் பட்டியல்களையும் வடிகட்டு'
+    uses: '%name% பயன்படுத்தும் தொகுதிகள்: %count%'
+    clear: 'அழி'
   unavailable: 'இந்தத் திட்டத்தின் குறியீட்டைக் காட்ட முடியாது.'
   translation:
     action: 'மொழிபெயர்'

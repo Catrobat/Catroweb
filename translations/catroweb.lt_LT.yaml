@@ -608,6 +608,14 @@ codeView:
   scripts: 'Scenarijai'
   looks: 'Išvaizdos'
   sounds: 'Garsai'
+  declarations:
+    title: 'Kintamieji ir sąrašai'
+    summary: 'Kintamieji: %variables% · Sąrašai: %lists%'
+    multiplayer: 'Keli žaidėjai: %count%'
+    more: '+dar %count%'
+    filter: 'Filtruoti kintamuosius ir sąrašus'
+    uses: 'Blokai, naudojantys %name%: %count%'
+    clear: 'Išvalyti'
   unavailable: 'Šio projekto kodo negalima parodyti.'
   translation:
     action: 'Versti'

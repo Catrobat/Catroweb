@@ -588,6 +588,14 @@ codeView:
   scripts: '스크립트'
   looks: '모양'
   sounds: '소리'
+  declarations:
+    title: '변수와 리스트'
+    summary: '변수: %variables% · 리스트: %lists%'
+    multiplayer: '멀티플레이어: %count%'
+    more: '+%count%개 더'
+    filter: '변수와 리스트 필터'
+    uses: '%name%을(를) 쓰는 블록: %count%'
+    clear: '지우기'
   unavailable: '이 프로젝트의 코드를 보여 줄 수 없어요.'
   translation:
     action: '번역'
