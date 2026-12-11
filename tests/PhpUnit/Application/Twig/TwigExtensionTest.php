@@ -8,6 +8,7 @@ use App\Admin\System\FeatureFlag\FeatureFlagManager;
 use App\Application\Twig\TwigExtension;
 use App\DB\EntityRepository\System\StatisticRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -82,6 +83,27 @@ class TwigExtensionTest extends TestCase
 
     $this->assertTrue($this->isSelected($short, $list));
     $this->assertFalse($this->isSelected($notShort, $list));
+  }
+
+  /**
+   * @throws Exception
+   */
+  #[DataProvider('provideSelectedLanguageData')]
+  public function testSelectsExactlyOneLanguage(string $locale, string $selected): void
+  {
+    $list = $this->createTwigExtension($locale)->getLanguageOptions();
+
+    $this->assertSame([$selected], array_column(array_filter($list, fn (array $option): bool => $option[2]), 0));
+  }
+
+  public static function provideSelectedLanguageData(): array
+  {
+    return [
+      'British English' => ['en_GB', 'en_GB'],
+      'German' => ['de_DE', 'de_DE'],
+      'US English, which has no option of its own' => ['en_US', 'en'],
+      'Australian English, which is not listed' => ['en_AU', 'en'],
+    ];
   }
 
   /**
