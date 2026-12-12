@@ -109,7 +109,7 @@ class ParentalConsentService
   public function confirmConsent(User $user, ?string $ip_address = null): void
   {
     $user->setConsentStatus('granted');
-    $this->entity_manager->flush();
+    // Its flush saves the status too: never a grant without its record.
     $this->logAction($user, 'consent_granted', $user->getParentEmail() ?? '', $ip_address);
   }
 
