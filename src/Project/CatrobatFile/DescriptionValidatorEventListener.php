@@ -18,7 +18,7 @@ class DescriptionValidatorEventListener
 
   public function validate(ExtractedCatrobatFile $file): void
   {
-    if (strlen($file->getDescription()) > ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH) {
+    if (ProjectsRequestValidator::textLength($file->getDescription()) > ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH) {
       throw new InvalidCatrobatFileException('errors.description.toolong', 527);
     }
   }
