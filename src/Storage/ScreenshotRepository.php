@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Storage;
 
 use App\Storage\Images\ImageVariantGenerator;
+use App\Storage\Images\RasterImage;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -110,8 +111,7 @@ class ScreenshotRepository
    */
   public function saveScreenshot(string $filepath, string $id): void
   {
-    $screen = $this->getImagick();
-    $screen->readImage($filepath);
+    $screen = RasterImage::readFile($filepath);
     $this->saveImagickScreenshot($screen, $id);
     $this->overwriteOriginalScreenshot($screen, $id);
     $screen->clear();
@@ -183,11 +183,6 @@ class ScreenshotRepository
     return self::DEFAULT_THUMBNAIL;
   }
 
-  public function getImagick(): \Imagick
-  {
-    return new \Imagick();
-  }
-
   public function deleteThumbnail(string $id): void
   {
     $this->deleteFiles($this->thumbnail_dir, $id);
@@ -235,8 +230,7 @@ class ScreenshotRepository
    */
   public function saveScreenshotTemp(string $filepath, string $id): void
   {
-    $screen = $this->getImagick();
-    $screen->readImage($filepath);
+    $screen = RasterImage::readFile($filepath);
     $screen->cropThumbnailImage(480, 480);
 
     $filename = $this->tmp_dir.$this->generateFileNameFromId($id);
@@ -268,8 +262,7 @@ class ScreenshotRepository
    */
   public function saveThumbnail(string $filepath, string $id): void
   {
-    $thumb = $this->getImagick();
-    $thumb->readImage($filepath);
+    $thumb = RasterImage::readFile($filepath);
     $thumb->cropThumbnailImage(80, 80);
 
     $filename = $this->thumbnail_dir.$this->generateFileNameFromId($id);
@@ -303,8 +296,7 @@ class ScreenshotRepository
   private function saveThumbnailTemp(string $filepath, string $id): void
   {
     new Filesystem()->mkdir($this->tmp_dir.'thumb');
-    $thumb = $this->getImagick();
-    $thumb->readImage($filepath);
+    $thumb = RasterImage::readFile($filepath);
     $thumb->cropThumbnailImage(80, 80);
 
     $filename = $this->tmp_dir.'thumb/'.$this->generateFileNameFromId($id);

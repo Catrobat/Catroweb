@@ -262,6 +262,25 @@ class ProjectManagerTest extends TestCase
     }
   }
 
+  public function testARejectedUploadLeavesNoExtractionBehind(): void
+  {
+    $private = sys_get_temp_dir().'/catroweb_rejected_'.uniqid().'/';
+    mkdir($private.'images', 0o777, true);
+    touch($private.'images/a.png');
+
+    $extracted_file = $this->createStub(ExtractedCatrobatFile::class);
+    $extracted_file->method('getPath')->willReturn($private);
+    $event_dispatcher = $this->createStub(EventDispatcherInterface::class);
+    $event_dispatcher->method('dispatch')->willThrowException(new InvalidCatrobatFileException('errors.file.invalid', 505));
+
+    try {
+      $this->createProjectManagerWithMocks(event_dispatcher: $event_dispatcher, extracted_file: $extracted_file)->addProject($this->request);
+      $this->fail('The upload was accepted');
+    } catch (InvalidCatrobatFileException) {
+      $this->assertDirectoryDoesNotExist($private);
+    }
+  }
+
   public function testAConvertedScratchProjectHasItsScratchIdFromTheFirstPersist(): void
   {
     $this->request->method('getScratchId')->willReturn(10128407);

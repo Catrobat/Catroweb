@@ -7,6 +7,7 @@ namespace App\Api\Services\Studio;
 use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\ValidationWrapper;
 use App\DB\Entity\Studio\Studio;
+use App\Storage\Images\RasterImage;
 use App\Studio\StudioManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -125,7 +126,7 @@ class StudioRequestValidator extends AbstractRequestValidator
 
     $imagick = null;
     try {
-      $imagick = new \Imagick($image_file->getPathname());
+      $imagick = RasterImage::readFile($image_file->getPathname(), ['jpeg', 'png', 'gif', 'webp']);
       if (!$imagick->valid()) {
         $this->getValidationWrapper()->addError($this->__('api.createStudio.imageFileInvalid', [], $locale), $KEY);
       }

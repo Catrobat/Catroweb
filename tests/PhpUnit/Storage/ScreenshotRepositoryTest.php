@@ -165,13 +165,6 @@ class ScreenshotRepositoryTest extends TestCase
     Assert::assertFileDoesNotExist($cached_zip);
   }
 
-  public function testGetImagickReturnsFreshInstance(): void
-  {
-    $first = $this->screenshot_repository->getImagick();
-    $second = $this->screenshot_repository->getImagick();
-    Assert::assertNotSame($first, $second);
-  }
-
   /**
    * @throws \ImagickException
    */

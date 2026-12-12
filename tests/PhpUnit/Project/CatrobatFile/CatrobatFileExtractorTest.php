@@ -107,6 +107,47 @@ class CatrobatFileExtractorTest extends TestCase
     ];
   }
 
+  public function testCountsTheBytesAnEntryReallyInflatesToNotTheDeclaredSize(): void
+  {
+    $catrobat_file = $this->createCatrobatFile(['code.xml' => self::CODE_XML, 'images/big.png' => str_repeat("\0", 64 * 1024)]);
+    $this->declareUncompressedSize($catrobat_file, 'images/big.png', 10);
+    $zip = new \ZipArchive();
+    $zip->open($catrobat_file);
+    self::assertSame(10, $zip->statName('images/big.png')['size'] ?? null);
+    $zip->close();
+    $extract_dir = sys_get_temp_dir().'/catrobat_extract_'.bin2hex(random_bytes(4)).'/';
+    mkdir($extract_dir);
+    try {
+      new CatrobatFileExtractor($extract_dir, '/webpath', new NullLogger(), 16 * 1024)->extract(new File($catrobat_file));
+      self::fail('The archive was extracted');
+    } catch (InvalidCatrobatFileException $exception) {
+      self::assertSame('Uncompressed size exceeds limit', $exception->getDebugMessage());
+      self::assertSame([], array_diff((array) scandir($extract_dir), ['.', '..']));
+    } finally {
+      unlink($catrobat_file);
+      rmdir($extract_dir);
+    }
+  }
+
+  /**
+   * Patches the uncompressed size field in the local file header and in the central directory.
+   */
+  private function declareUncompressedSize(string $zip_file, string $entry_name, int $size): void
+  {
+    $zip = (string) file_get_contents($zip_file);
+    $packed = pack('V', $size);
+    foreach ([["PK\x03\x04", 22, 30], ["PK\x01\x02", 24, 46]] as [$signature, $size_offset, $name_offset]) {
+      $offset = -1;
+      while (false !== ($offset = strpos($zip, $signature, $offset + 1))) {
+        if (substr($zip, $offset + $name_offset, strlen($entry_name)) === $entry_name) {
+          $zip = substr_replace($zip, $packed, $offset + $size_offset, 4);
+        }
+      }
+    }
+
+    file_put_contents($zip_file, $zip);
+  }
+
   private function createNestedCatrobatFile(): string
   {
     return $this->createCatrobatFile(['ProjectName/code.xml' => self::CODE_XML]);
