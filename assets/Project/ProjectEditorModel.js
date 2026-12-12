@@ -1,5 +1,6 @@
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
+import { extractFieldErrors } from '../Api/ResponseHelper'
 
 export const DIALOG = {
   CLOSE_EDITOR: 'close_editor',
@@ -163,12 +164,11 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
           } else if (response.status === 403) {
             window.location.href = `${this.baseUrl}/${this.theme}`
           } else if (response.status === 422) {
-            response.json().then((json) => {
-              this.textFieldModels.forEach((textField) => {
-                if (json[textField.programSection]) {
-                  textField.setError(json[textField.programSection])
-                }
-              })
+            return response.json().then((json) => {
+              const errors = extractFieldErrors(json)
+              for (const textField of this.textFieldModels) {
+                textField.setError(errors[textField.programSection] ?? '')
+              }
             })
           }
         })
