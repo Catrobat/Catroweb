@@ -117,7 +117,12 @@ class ProjectsRequestValidator extends AbstractRequestValidator
   // HTML maxlength counts UTF-16 code units, including two for supplementary characters.
   public static function textLength(string $text): int
   {
-    return intdiv(strlen(mb_convert_encoding($text, 'UTF-16LE', 'UTF-8')), 2);
+    $encoded = mb_convert_encoding($text, 'UTF-16LE', 'UTF-8');
+    if (false === $encoded) {
+      throw new \UnexpectedValueException('Cannot measure project text in UTF-16.');
+    }
+
+    return intdiv(strlen($encoded), 2);
   }
 
   private function validateName(string $name, string $locale): void
