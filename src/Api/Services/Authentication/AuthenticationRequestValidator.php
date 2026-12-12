@@ -37,7 +37,6 @@ class AuthenticationRequestValidator extends AbstractRequestValidator
   {
     return match ($provider) {
       'google' => $this->verifyGoogleIdToken($id_token),
-      'facebook' => $this->verifyFacebookIdToken($id_token),
       'apple' => $this->verifyAppleIdToken($id_token),
       default => throw new \InvalidArgumentException(sprintf('Unknown OAuth provider "%s"', $provider)),
     };
@@ -66,34 +65,6 @@ class AuthenticationRequestValidator extends AbstractRequestValidator
       'email' => $payload['email'] ?? null,
       'name' => $payload['name'] ?? null,
       'email_verified' => $payload['email_verified'] ?? false,
-    ];
-  }
-
-  /**
-   * @return array{id: mixed, email: mixed, name: mixed}|null
-   */
-  private function verifyFacebookIdToken(string $id_token): ?array
-  {
-    try {
-      $public_key = $_ENV['FB_OAUTH_PUBLIC_KEY'] ?? '';
-      $decoded = JWT::decode($id_token, new Key($public_key, 'RS256'));
-    } catch (\Exception) {
-      return null;
-    }
-
-    if (!isset($decoded->expires_at, $decoded->issued_at)
-      || $decoded->expires_at < time()
-      || $decoded->issued_at > time()
-      || empty($decoded->user_id)
-      || !isset($decoded->email)
-      || !isset($decoded->name)) {
-      return null;
-    }
-
-    return [
-      'id' => $decoded->user_id,
-      'email' => $decoded->email,
-      'name' => $decoded->name,
     ];
   }
 

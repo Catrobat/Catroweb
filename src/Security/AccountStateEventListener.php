@@ -19,10 +19,8 @@ class AccountStateEventListener
   private const array EXEMPT_RULES = [
     ['pattern' => '#^/api/authentication#'],
     ['pattern' => '#^/api/users/?$#', 'methods' => ['POST']],
-    ['pattern' => '#^/api/users/me/?$#', 'methods' => ['PATCH']],
     ['pattern' => '#^/api/users/reset-password#'],
     ['pattern' => '#^/api/(projects|comments|users|studios)/[^/]+/appeal$#'],
-    ['pattern' => '#^/api/projects/[^/]+/reaction#'],
   ];
 
   public function __construct(
@@ -60,7 +58,12 @@ class AccountStateEventListener
       return;
     }
 
-    if (null === $user->getDateOfBirth()) {
+    // Unverified or unregistered users fix their email or birth date here; suspended users may not.
+    $self_update = 'PATCH' === $method && 1 === preg_match('#^/api/users/me/?$#', $path);
+    // Minors waiting for parental consent may still like projects.
+    $reaction = 1 === preg_match('#^/api/projects/[^/]+/reaction#', $path);
+
+    if (!$self_update && null === $user->getDateOfBirth()) {
       $event->setResponse(ApiErrorResponse::create(
         Response::HTTP_FORBIDDEN,
         'forbidden',
@@ -70,7 +73,7 @@ class AccountStateEventListener
       return;
     }
 
-    if (!$user->isVerified()) {
+    if (!$self_update && !$user->isVerified()) {
       $event->setResponse(ApiErrorResponse::create(
         Response::HTTP_FORBIDDEN,
         'forbidden',
@@ -80,7 +83,7 @@ class AccountStateEventListener
       return;
     }
 
-    if (in_array($user->getConsentStatus(), ['pending', 'revoked'], true)) {
+    if (!$self_update && !$reaction && in_array($user->getConsentStatus(), ['pending', 'revoked'], true)) {
       $event->setResponse(ApiErrorResponse::create(
         Response::HTTP_FORBIDDEN,
         'forbidden',

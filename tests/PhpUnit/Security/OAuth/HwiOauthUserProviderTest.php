@@ -55,6 +55,7 @@ class HwiOauthUserProviderTest extends WebTestCase
     "id":  "1",
     "foo": "bar",
     "email": "test@localhost.org",
+    "verified_email": true,
     "first_name": "test",
     "last_name": "user"
 }
@@ -190,6 +191,33 @@ json;
     $this->assertNull($user->getGoogleId());
     $this->assertFalse($user->isVerified());
     $this->assertTrue($this->user_manager->isPasswordValid($user, 'squatter-password'));
+  }
+
+  public function testSignInRefusesToLinkAVerifiedAccountWhenTheProviderDidNotVerifyTheEmail(): void
+  {
+    $this->createUserWithRefreshToken('owner8150', 'owner8150@localhost.org', true);
+
+    try {
+      $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-8150-a', 'owner8150@localhost.org', false));
+      $this->fail('linking must be refused');
+    } catch (CustomUserMessageAccountStatusException) {
+    }
+
+    $this->entityManager()->clear();
+    $user = $this->user_manager->findUserByUsername('owner8150');
+    $this->assertInstanceOf(User::class, $user);
+    $this->assertNull($user->getGoogleId());
+  }
+
+  public function testSignInRefusesToCreateAnAccountWhenTheProviderDidNotVerifyTheEmail(): void
+  {
+    try {
+      $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-8150-b', 'new8150@localhost.org', false));
+      $this->fail('creating the account must be refused');
+    } catch (CustomUserMessageAccountStatusException) {
+    }
+
+    $this->assertNull($this->user_manager->findUserByEmail('new8150@localhost.org'));
   }
 
   public function testSignInKeepsTheCredentialsOfAVerifiedAccount(): void

@@ -51,14 +51,6 @@ class RefreshTokenService
     return $token;
   }
 
-  public function invalidateRefreshTokenOfUser(string $username): void
-  {
-    $refreshToken = $this->refresh_manager->getLastFromUsername($username);
-    if (null !== $refreshToken) {
-      $this->refresh_manager->delete($refreshToken);
-    }
-  }
-
   public function refreshRequestAuthentication(Request $request): void
   {
     // Apache's "SetEnvIf Authorization" passes an empty header on every request; that carries no credentials.

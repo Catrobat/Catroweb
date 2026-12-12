@@ -27,8 +27,6 @@ class AuthenticationRequestValidatorTest extends TestCase
 
   private static \OpenSSLAsymmetricKey $key;
 
-  private ?string $fb_public_key_backup = null;
-
   #[\Override]
   public static function setUpBeforeClass(): void
   {
@@ -37,29 +35,16 @@ class AuthenticationRequestValidatorTest extends TestCase
     self::$key = $key;
   }
 
-  #[\Override]
-  protected function setUp(): void
-  {
-    $this->fb_public_key_backup = $_ENV['FB_OAUTH_PUBLIC_KEY'] ?? null;
-    $details = openssl_pkey_get_details(self::$key);
-    self::assertIsArray($details);
-    $_ENV['FB_OAUTH_PUBLIC_KEY'] = $details['key'];
-  }
-
-  #[\Override]
-  protected function tearDown(): void
-  {
-    if (null === $this->fb_public_key_backup) {
-      unset($_ENV['FB_OAUTH_PUBLIC_KEY']);
-    } else {
-      $_ENV['FB_OAUTH_PUBLIC_KEY'] = $this->fb_public_key_backup;
-    }
-  }
-
   public function testUnknownProviderIsRejectedWithoutTouchingTheToken(): void
   {
     $this->expectException(\InvalidArgumentException::class);
     $this->validator()->verify('test', 'ee.ee.ee');
+  }
+
+  public function testFacebookIsNoLongerAcceptedAsProvider(): void
+  {
+    $this->expectException(\InvalidArgumentException::class);
+    $this->validator()->verify('facebook', $this->sign(['user_id' => 'fb-1', 'email' => 'fb@example.com', 'name' => 'FB User', 'issued_at' => time() - 60, 'expires_at' => time() + 3600]));
   }
 
   public function testValidGoogleTokenReturnsItsClaims(): void
@@ -84,30 +69,6 @@ class AuthenticationRequestValidatorTest extends TestCase
     $token = $this->sign(['iss' => 'https://accounts.google.com', 'aud' => 'someone-else', 'sub' => 'g-1', 'email' => 'g@example.com'] + $this->times());
 
     $this->assertNull($this->validator()->verify('google', $token));
-  }
-
-  public function testValidFacebookTokenReturnsItsClaims(): void
-  {
-    $token = $this->sign(['user_id' => 'fb-1', 'email' => 'fb@example.com', 'name' => 'FB User', 'issued_at' => time() - 60, 'expires_at' => time() + 3600]);
-
-    $this->assertSame(
-      ['id' => 'fb-1', 'email' => 'fb@example.com', 'name' => 'FB User'],
-      $this->validator()->verify('facebook', $token),
-    );
-  }
-
-  public function testExpiredFacebookTokenIsInvalid(): void
-  {
-    $token = $this->sign(['user_id' => 'fb-1', 'email' => 'fb@example.com', 'name' => 'FB User', 'issued_at' => time() - 7200, 'expires_at' => time() - 3600]);
-
-    $this->assertNull($this->validator()->verify('facebook', $token));
-  }
-
-  public function testFacebookTokenWithoutNameIsInvalid(): void
-  {
-    $token = $this->sign(['user_id' => 'fb-1', 'email' => 'fb@example.com', 'issued_at' => time() - 60, 'expires_at' => time() + 3600]);
-
-    $this->assertNull($this->validator()->verify('facebook', $token));
   }
 
   public function testValidAppleTokenReturnsItsClaimsAndFetchesTheKeysOnce(): void
@@ -147,13 +108,6 @@ class AuthenticationRequestValidatorTest extends TestCase
     $token = $this->sign(['iss' => 'https://appleid.apple.com', 'aud' => self::APPLE_ID, 'sub' => '001234.abcd', 'email' => 'a@example.com'] + $this->times(), 'other-key');
 
     $this->assertNull($this->validator()->verify('apple', $token));
-  }
-
-  public function testFacebookTokenWithoutTimestampClaimsIsInvalidWithoutWarning(): void
-  {
-    $token = $this->sign(['user_id' => 'fb-1', 'email' => 'fb@example.com', 'name' => 'FB User']);
-
-    $this->assertNull($this->validator()->verify('facebook', $token));
   }
 
   public function testAppleTokenWithoutTimestampClaimsIsInvalidWithoutWarning(): void

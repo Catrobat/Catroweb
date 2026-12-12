@@ -98,6 +98,12 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         'limit' => 5,
         'interval' => '1 hour',
       ],
+      // Every email change on PATCH /api/users/me sends a verification mail.
+      'email_change_daily' => [
+        'policy' => 'sliding_window',
+        'limit' => 5,
+        'interval' => '24 hours',
+      ],
       'parent_portal_daily' => [
         'policy' => 'sliding_window',
         'limit' => 1,

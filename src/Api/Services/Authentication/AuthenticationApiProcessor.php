@@ -59,12 +59,17 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
       return $user;
     }
 
+    // Linking or creating an account by email needs the provider to vouch for it (Apple sends "true" as a string).
+    if (!filter_var($payload['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+      throw new HttpException(Response::HTTP_UNAUTHORIZED, 'The sign-in provider has not verified this email address.');
+    }
+
     /** @var User|null $user */
     $user = $this->user_manager->findUserByEmail($email);
     if ($user) {
       // User already exists but is not connected to this service
       try {
-        $this->user_manager->claimUnverifiedAccountForOAuth($user, filter_var($payload['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN));
+        $this->user_manager->claimUnverifiedAccountForOAuth($user);
       } catch (CustomUserMessageAccountStatusException $e) {
         throw new HttpException(Response::HTTP_UNAUTHORIZED, $e->getMessageKey(), $e);
       }
@@ -94,7 +99,6 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
   {
     match ($resource_owner) {
       'google' => $user->setGoogleId($id),
-      'facebook' => $user->setFacebookId($id),
       'apple' => $user->setAppleId($id),
       default => throw new \LogicException(sprintf('Unknown OAuth provider "%s"', $resource_owner)),
     };

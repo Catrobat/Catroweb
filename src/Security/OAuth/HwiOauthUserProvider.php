@@ -11,6 +11,7 @@ use App\User\Achievements\AchievementManager;
 use App\User\UserManager;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use HWI\Bundle\OAuthBundle\Security\Core\User\OAuthAwareUserProviderInterface;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
@@ -48,6 +49,13 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
     $access_token = $response->getAccessToken();
     // register new user
     if (!$user instanceof User) {
+      // Linking or creating an account by email needs the provider to vouch for it.
+      // Google's v1 userinfo says "verified_email"; Apple's id token says "email_verified" (bool or "true")
+      $data = $response->getData();
+      if (!filter_var($data['email_verified'] ?? $data['verified_email'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+        throw new CustomUserMessageAccountStatusException('The sign-in provider has not verified this email address.');
+      }
+
       $user = $this->user_manager->findUserByEmail($response->getEmail());
       // if user with the given email doesnt exists create a new user
       $isNewUser = false;
@@ -62,9 +70,7 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
         $user->setVerified(true);
         $isNewUser = true;
       } else {
-        // Google's v1 userinfo says "verified_email"; Apple's id token says "email_verified" (bool or "true")
-        $data = $response->getData();
-        $this->user_manager->claimUnverifiedAccountForOAuth($user, filter_var($data['email_verified'] ?? $data['verified_email'] ?? false, FILTER_VALIDATE_BOOLEAN));
+        $this->user_manager->claimUnverifiedAccountForOAuth($user);
       }
 
       $user->{$setter_id}($username);

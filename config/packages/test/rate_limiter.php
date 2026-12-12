@@ -58,6 +58,9 @@ return static function (ContainerConfigurator $containerConfigurator): void {
       'password_reset_burst' => [
         'policy' => 'no_limit',
       ],
+      'email_change_daily' => [
+        'policy' => 'no_limit',
+      ],
       'search_burst' => [
         'policy' => 'no_limit',
       ],
