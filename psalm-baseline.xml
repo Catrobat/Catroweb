@@ -48,15 +48,6 @@
       <code><![CDATA[$action]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/Services/AuthenticationManager.php">
-    <PossiblyNullPropertyFetch>
-      <code><![CDATA[$request->headers]]></code>
-    </PossiblyNullPropertyFetch>
-    <PossiblyNullReference>
-      <code><![CDATA[getUser]]></code>
-      <code><![CDATA[has]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/Api/Services/MediaLibrary/MediaLibraryResponseManager.php">
     <PossiblyNullArgument>
       <code><![CDATA[$category->getDescription()]]></code>
