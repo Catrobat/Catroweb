@@ -7,6 +7,13 @@ The app is deployed with Deployer (`deploy.php`, one `share` stage). Production 
 1. Run the **Create Release PR** workflow. It bumps the version in `.env` and drafts a GitHub release.
 2. Merge the release PR. The **Deployment** workflow (`.github/workflows/deployment.yaml`) runs on `.env` changes to `main` and deploys. It can also be started manually with a branch or tag.
 
+A release does not contain the test front controller `public/index_test.php`: Deployer's `deploy:clear_paths` task removes the files listed in `clear_paths` (`deploy.php`) before the release goes live.
+
+Branches and tags from before that entry still contain the file:
+
+- **Deploying one:** don't use the workflow, it reads that ref's `deploy.php`. [Deploy manually](#manual-deploy) from a checkout of current `main` with `DEPLOY_BRANCH` set to the ref, so the current `clear_paths` applies.
+- **Already live, or about to be rolled back to:** run `rm -f /var/www/share/releases/*/public/index_test.php` on the server. It covers the live release and the kept ones; `bin/dep rollback share` does not remove the file itself.
+
 Deployer's `smoke_test` task checks health on the server after the release is live; a failure fails the deploy but does not roll back (`bin/dep rollback share` does). After a passing smoke test, `deploy:cleanup` keeps the newest 5 releases (`keep_releases`) and deletes older ones.
 
 ## User docs
