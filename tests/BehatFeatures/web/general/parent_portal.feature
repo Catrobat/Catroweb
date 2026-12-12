@@ -52,3 +52,33 @@ Feature: Parent Portal
     And I am on "/app/"
     And I wait for the page to be loaded
     Then I should be on "/app/consent-pending"
+
+  Scenario: Opening the parental consent link does not give consent
+    When I open the parental consent link for "ChildTwo"
+    And I wait for the page to be loaded
+    Then I should see "Parental Consent Required"
+    When I log in as "ChildTwo" with the password "123456"
+    And I am on "/app/"
+    And I wait for the page to be loaded
+    Then I should be on "/app/consent-pending"
+
+  Scenario: The button on the page of the parental consent link gives consent
+    When I open the parental consent link for "ChildTwo"
+    And I wait for the page to be loaded
+    And I press "Give Parental Consent"
+    And I wait for the page to be loaded
+    Then I should see "Consent Granted"
+    When I log in as "ChildTwo" with the password "123456"
+    And I am on "/app/"
+    And I wait for the page to be loaded
+    Then I should be on "/app/"
+
+  Scenario: The parental consent form is refused without the token of its page
+    When I open the parental consent link for "ChildTwo"
+    And I wait for the page to be loaded
+    And I fill in the element ".login-container [name='_csrf_token']" with "wrong"
+    And I press "Give Parental Consent"
+    And I wait for the page to be loaded
+    Then I should see "Invalid request. Please try again."
+    And I should see "Parental Consent Required"
+    And I should not see "Consent Granted"
