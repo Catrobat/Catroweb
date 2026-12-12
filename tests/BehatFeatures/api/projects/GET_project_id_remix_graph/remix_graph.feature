@@ -81,3 +81,40 @@ Feature: Get project remix graph
     And I request "GET" "/api/projects/1/remix-graph"
     Then the response status code should be "200"
     And the response Header should contain the key "Cache-Control" with the value 'no-store, private'
+
+  Scenario Outline: Hidden, moderated and debug projects are unavailable nodes except for their owner and admins
+    Given there are admins:
+      | name  |
+      | Admin |
+    And there are projects:
+      | id | name           | owned by | visible | debug |
+      | 4  | secret project | User1    | false   | false |
+      | 5  | flagged remix  | User1    | true    | false |
+      | 6  | debug remix    | User1    | true    | true  |
+    And the projects are auto-hidden:
+      | id |
+      | 5  |
+    And there are forward remix relations:
+      | ancestor_id | descendant_id | depth |
+      | 1           | 4             | 1     |
+      | 4           | 4             | 0     |
+      | 1           | 5             | 1     |
+      | 5           | 5             | 0     |
+      | 1           | 6             | 1     |
+      | 6           | 6             | 0     |
+    And I use a valid JWT Bearer token for "<viewer>"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/projects/1/remix-graph"
+    Then the response status code should be "200"
+    And the client response should contain "catrobat_4"
+    And the client response should contain "catrobat_5"
+    And the client response should contain "catrobat_6"
+    And the client response should <see> "secret project"
+    And the client response should <see> "flagged remix"
+    And the client response should <see> "debug remix"
+
+    Examples:
+      | viewer   | see         |
+      | Catrobat | not contain |
+      | User1    | contain     |
+      | Admin    | contain     |

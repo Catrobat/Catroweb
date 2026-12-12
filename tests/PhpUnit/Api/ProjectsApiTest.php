@@ -610,6 +610,32 @@ final class ProjectsApiTest extends KernelTestCase
     $this->assertSame(Response::HTTP_OK, $response_code);
   }
 
+  /**
+   * Unknown flavors and malformed versions are answered, but would let any request add a cache entry.
+   *
+   * @throws Exception
+   */
+  #[Group('unit')]
+  public function testUnknownFlavorsAndVersionsBypassTheSharedListCache(): void
+  {
+    $this->useViewer(isMinor: false);
+    $response_manager = $this->createMock(ProjectsResponseManager::class);
+    $response_manager->expects($this->once())->method('getCachedResponse')->willReturn(null);
+    $response_manager->expects($this->once())->method('cacheResponse');
+    $response_manager->method('createProjectsListResponse')->willReturn(new ProjectsListResponse());
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+    $this->facade->method('getLoader')->willReturn($this->createStub(ProjectsApiLoader::class));
+
+    $response_code = 0;
+    $response_headers = [];
+    $this->object->projectsGet('en', 'popular', '1.14', 20, null, 'id', 'pocketcode', $response_code, $response_headers);
+    $this->object->projectsGet('en', 'popular', '', 20, null, 'id', 'random-'.uniqid(), $response_code, $response_headers);
+    $this->object->projectsGet('en', 'most_viewed', 'x'.uniqid(), 20, null, 'id', 'pocketcode', $response_code, $response_headers);
+    $this->object->projectsCategoriesGet('1.14; DROP', 'luna', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+  }
+
   private function useViewer(bool $isMinor): void
   {
     $user = $this->createStub(User::class);

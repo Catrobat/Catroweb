@@ -11,6 +11,7 @@ use App\Api\Services\Reactions\ReactionsApiFacade;
 use App\Api\Services\Reactions\ReactionsApiProcessor;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
+use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectDownloads;
 use App\DB\Entity\User\User;
@@ -190,7 +191,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     if (in_array($category, ['random', 'example', 'scratch', 'trending', 'popular'], true)) {
       $offset = $this->decodeCursorToOffset($cursor);
       $locale = $this->facade->getResponseManager()->sanitizeLocale($accept_language);
-      $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%d_%s', $category, $locale, $flavor, $max_version, $limit, $offset, md5($attributes)));
+      $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%d_%s', $category, $locale, $flavor, $max_version, $limit, $offset, md5($attributes)), $flavor, $max_version);
 
       $cached = null === $cache_id ? null : $this->facade->getResponseManager()->getCachedResponse($cache_id);
       if (null !== $cached) {
@@ -251,7 +252,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $cache_id = null;
     if ('recent' !== $category) {
       $locale = $this->facade->getResponseManager()->sanitizeLocale($accept_language);
-      $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%s_%s', $category, $locale, $flavor, $max_version, $limit, $cursor ?? '', md5($attributes)));
+      $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%s_%s', $category, $locale, $flavor, $max_version, $limit, $cursor ?? '', md5($attributes)), $flavor, $max_version);
     }
     if (null !== $cache_id) {
       $cached = $this->facade->getResponseManager()->getCachedResponse($cache_id);
@@ -525,7 +526,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       $flavor,
       $locale,
       $max_version
-    ));
+    ), $flavor, $max_version);
 
     $cached = null === $cache_id ? null : $rm->getCachedResponse($cache_id);
     if (null !== $cached) {
@@ -994,11 +995,13 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     }
 
     $viewer = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
-    $nodes = array_map(function (array $node) use ($viewer): array {
+    $is_admin = $viewer?->hasRole('ROLE_ADMIN') || $viewer?->isSuperAdmin();
+    $nodes = array_map(function (array $node) use ($viewer, $is_admin): array {
       $owner_id = $node['_ownerId'] ?? null;
       $is_owner = \is_string($owner_id) && '' !== $owner_id && $owner_id === $viewer?->getId();
-      unset($node['_ownerId']);
-      if ($viewer?->isMinor() && ($node['notForKids'] ?? false) && !$is_owner) {
+      $is_hidden = ($node['_hidden'] ?? false) && !$is_owner && !$is_admin; // invisible, moderated or debug build
+      unset($node['_ownerId'], $node['_hidden']);
+      if ($is_hidden || ($viewer?->isMinor() && ($node['notForKids'] ?? false) && !$is_owner)) {
         $node['available'] = false;
         $node['name'] = null;
         $node['username'] = null;
@@ -1033,11 +1036,19 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
 
   /**
    * Cached project lists are shared by every viewer, but a minor's lists drop not-for-kids projects
-   * (except their own), so those lists are never read from or written to the shared cache.
+   * (except their own), so those lists are never read from or written to the shared cache. Neither are lists for
+   * an unknown flavor or a malformed max_version: they are answered as before, but must not fill the cache.
    */
-  private function sharedListCacheId(string $cache_id): ?string
+  private function sharedListCacheId(string $cache_id, string $flavor = '', string $max_version = ''): ?string
   {
-    return true === $this->facade->getAuthenticationManager()->getAuthenticatedUser()?->isMinor() ? null : $cache_id;
+    if (true === $this->facade->getAuthenticationManager()->getAuthenticatedUser()?->isMinor()) {
+      return null;
+    }
+
+    $known_flavor = '' === $flavor || \in_array($flavor, Flavor::ALL, true);
+    $known_version = '' === $max_version || 1 === preg_match('/^\d{1,3}\.\d{1,6}$/', $max_version);
+
+    return $known_flavor && $known_version ? $cache_id : null;
   }
 
   #[\Override]

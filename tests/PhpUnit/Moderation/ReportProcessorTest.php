@@ -302,6 +302,67 @@ final class ReportProcessorTest extends TestCase
     $this->assertTrue($result['auto_hidden']);
   }
 
+  /**
+   * Reports at the threshold, by a reporter of trust $trust, on content owned by $owner.
+   *
+   * @return array{report: ContentReport, auto_hidden: bool}
+   */
+  private function reportAtThreshold(ContentType $content_type, ?User $owner, float $trust, int $expected_review_requests): array
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('contentExists')->willReturn(true);
+    $visibility->method('getContentOwnerId')->willReturn('owner-id');
+    $visibility->method('isContentHidden')->willReturn(false);
+
+    $trust_calculator = $this->createStub(TrustScoreCalculator::class);
+    $trust_calculator->method('calculate')->willReturn($trust);
+
+    $report_repo = $this->createStub(ContentReportRepository::class);
+    $report_repo->method('hasUserAlreadyReported')->willReturn(false);
+    $report_repo->method('getCumulativeTrustScore')->willReturn(12.0);
+    $report_repo->method('getRecentReportVelocity')->willReturn(2);
+
+    $auto_mod = $this->createMock(AutoModerationService::class);
+    $auto_mod->expects($this->never())->method('autoHideContent');
+    $auto_mod->expects($this->exactly($expected_review_requests))->method('requestReview')->with($content_type, 'content-id');
+
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('find')->willReturn($owner);
+
+    return $this->buildProcessor(
+      report_repository: $report_repo,
+      trust_calculator: $trust_calculator,
+      auto_moderation: $auto_mod,
+      visibility_manager: $visibility,
+      entity_manager: $em,
+    )->processReport($this->createUserStub(), $content_type, 'content-id', 'other');
+  }
+
+  #[Group('unit')]
+  public function testUserReportsNeverHideTheAccount(): void
+  {
+    $result = $this->reportAtThreshold(ContentType::User, $this->createUserStub('owner-id'), 5.0, 1);
+
+    $this->assertFalse($result['auto_hidden']);
+  }
+
+  #[Group('unit')]
+  public function testContentOfModeratorsIsNotAutoHidden(): void
+  {
+    $result = $this->reportAtThreshold(ContentType::Project, $this->createUserStub('owner-id', roles: ['ROLE_MODERATOR']), 5.0, 1);
+
+    $this->assertFalse($result['auto_hidden']);
+  }
+
+  #[Group('unit')]
+  public function testReviewIsRequestedOnlyWhenTheThresholdIsCrossed(): void
+  {
+    // 12.0 - 1.0 was already past the threshold: admins were told by an earlier report.
+    $result = $this->reportAtThreshold(ContentType::User, $this->createUserStub('owner-id'), 1.0, 0);
+
+    $this->assertFalse($result['auto_hidden']);
+  }
+
   #[Group('unit')]
   public function testAlreadyHiddenContentCannotBeReported(): void
   {

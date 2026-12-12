@@ -8,6 +8,8 @@ Catroweb is a platform for children. Content is hidden from everyone but its own
 | Adults-only text signal | "18+", "+18", "nsfw", "Ab 18", "solo adultos", "только для взрослых", … in a saved text | `AgeSignalDetector` → `AutoModerationService::flagAgeSignal`        |
 | NSFW image              | Images at or above `CONTENT_SAFETY_CONTENT_THRESHOLD` (see [Image scans](#image-scans)) | `ScanContentImagesHandler` → `AutoModerationService::flagForReview` |
 
+Community reports never hide an account, nor content of an admin or moderator: when their score passes the threshold the reports stay queued and admins are notified once (`review_requested`, `AutoModerationService::requestReview`).
+
 Profanity is a separate concern: `TextSanitizer` censors words from `config/moderation/wordlists/`. Age signals are not censored; the text is saved as written so the reviewer sees it.
 
 ## Automatic flags
@@ -22,6 +24,7 @@ Where it runs:
 
 - Project upload and re-upload (`ProjectUploadModerationListener`, on `ProjectAfterInsertEvent`): name, description and notes are checked in the request; the images are scanned on the `default` worker 30 s later, because the upload moves the extracted files into place after its listeners ran. Restores from a backup are skipped.
 - `PATCH /api/projects/{id}`: name, description and notes when one of them changed; a new screenshot is scanned.
+- `PUT /api/projects/{id}/translation/{field}/{language}`: the custom translation, censored and length-checked like the field itself.
 - `POST` / `PATCH /api/studios`: name and description; a new cover is scanned.
 - Registration and `PATCH /api/users/me`: username, about and "currently working on" (queued only, see above).
 - Avatars are scanned synchronously by `UserRequestValidator` and rejected with 422 instead.

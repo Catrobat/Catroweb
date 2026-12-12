@@ -133,3 +133,30 @@ Feature: Server stores new custom translation
     And there should be project custom translations:
       | project_id | language | name            | description            | credit            |
       | 1          | fr       | translated name | translated description | translated credit |
+
+  Scenario: A custom translation with an adults-only signal hides the project for review
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"text":"Contains 18+ content"}
+      """
+    When I request "PUT" "/api/projects/1/translation/description/fr"
+    Then the response status code should be "200"
+    And the project "1" should be hidden
+
+  Scenario: A custom translation longer than the project's own field is rejected
+    Given there are project custom translations:
+      | project_id | language | name            | description            | credit            |
+      | 1          | fr       | translated name | translated description | translated credit |
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"text":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      """
+    When I request "PUT" "/api/projects/1/translation/name/fr"
+    Then the response status code should be "422"
+    And there should be project custom translations:
+      | project_id | language | name            | description            | credit            |
+      | 1          | fr       | translated name | translated description | translated credit |
