@@ -24,7 +24,7 @@ class AuthenticationManager
     private readonly RefreshTokenGeneratorInterface $refresh_token_generator,
     private readonly RefreshTokenManagerInterface $refresh_manager,
     protected RequestHelper $request_helper,
-    #[Autowire('%lexik_jwt_authentication.token_ttl%')]
+    #[Autowire('%env(int:REFRESH_TOKEN_TTL)%')]
     protected int $refresh_token_ttl,
   ) {
   }
