@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Project\Scratch\Converter;
 
+use App\Storage\Images\RasterImage;
 use Symfony\Component\Process\Process;
 
 /**
@@ -19,6 +20,7 @@ class AssetNormalizer
   // ponytail: costumes render at 1 stage unit per pixel, so they look soft when the 480x360 stage
   // is scaled up on a phone. Render at 2x and halve the sprite size if that matters.
   private const int MAX_SIDE = 2048;
+  private const array BITMAP_FORMATS = ['png', 'jpeg', 'gif', 'bmp'];
   private const int MAX_SOUND_BYTES = 32 * 1024 * 1024;
   private const int MP3_ABOVE_BYTES = 256 * 1024; // short effects stay WAV: MP3 pads them with silence
   private const int TOOL_TIMEOUT = 20;
@@ -32,9 +34,6 @@ class AssetNormalizer
    */
   public function costumeToPng(string $bytes, array $costume, float $deadline): string
   {
-    \Imagick::setResourceLimit(\Imagick::RESOURCETYPE_MEMORY, 256 * 1024 * 1024);
-    \Imagick::setResourceLimit(\Imagick::RESOURCETYPE_AREA, 4 * self::MAX_SIDE * self::MAX_SIDE);
-
     $format = strtolower((string) ($costume['dataFormat'] ?? ''));
     $resolution = max(1, (int) ($costume['bitmapResolution'] ?? 1));
     $center_x = (float) ($costume['rotationCenterX'] ?? 0);
@@ -47,7 +46,6 @@ class AssetNormalizer
     }
 
     try {
-      $image = new \Imagick();
       if ('svg' === $format) {
         if ($costume['scratch2'] ?? false) {
           $bytes = self::scratch2Svg($bytes);
@@ -57,19 +55,17 @@ class AssetNormalizer
           return self::blank(); // Scratch's blank costume is a 0x0 SVG
         }
 
-        $image->readImageBlob($this->rasterizeSvg($bytes, $size, $deadline), 'costume.png');
+        $image = RasterImage::read($this->rasterizeSvg($bytes, $size, $deadline), ['png']);
         // Scratch measures the rotation center from the viewBox origin, in viewBox units.
         [$box_x, $box_y, $box_w, $box_h] = self::viewBox($bytes) ?? [0.0, 0.0, (float) $size[0], (float) $size[1]];
         $center_x = ($center_x - $box_x) * $image->getImageWidth() / max(1e-9, $box_w);
         $center_y = ($center_y - $box_y) * $image->getImageHeight() / max(1e-9, $box_h);
       } elseif (\in_array($format, ['png', 'jpg', 'jpeg', 'gif', 'bmp'], true)) {
-        $probe = new \Imagick();
-        $probe->pingImageBlob($bytes);
-        if ($probe->getImageWidth() > self::MAX_SIDE * $resolution || $probe->getImageHeight() > self::MAX_SIDE * $resolution) {
+        $image = RasterImage::read($bytes, self::BITMAP_FORMATS);
+        if ($image->getImageWidth() > self::MAX_SIDE * $resolution || $image->getImageHeight() > self::MAX_SIDE * $resolution) {
           throw new ScratchConversionException('A costume is too large.');
         }
 
-        $image->readImageBlob($bytes);
         $image->setIteratorIndex(0);
         if ($resolution > 1) {
           $image->resizeImage(max(1, intdiv($image->getImageWidth(), $resolution)), max(1, intdiv($image->getImageHeight(), $resolution)), \Imagick::FILTER_LANCZOS, 1);
@@ -305,14 +301,9 @@ class AssetNormalizer
   /** A Scratch 2 bitmap costume with its text layer, an image of the same size, drawn over it. */
   public function withTextLayer(string $costume, string $text): string
   {
-    \Imagick::setResourceLimit(\Imagick::RESOURCETYPE_MEMORY, 256 * 1024 * 1024);
-    \Imagick::setResourceLimit(\Imagick::RESOURCETYPE_AREA, 4 * self::MAX_SIDE * self::MAX_SIDE);
-
     try {
-      $image = new \Imagick();
-      $image->readImageBlob($costume);
-      $layer = new \Imagick();
-      $layer->readImageBlob($text);
+      $image = RasterImage::read($costume, self::BITMAP_FORMATS);
+      $layer = RasterImage::read($text, self::BITMAP_FORMATS);
       $image->compositeImage($layer, \Imagick::COMPOSITE_OVER, 0, 0);
       $image->setImageFormat('png32');
 

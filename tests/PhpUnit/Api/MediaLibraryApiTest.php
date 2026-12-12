@@ -604,9 +604,13 @@ final class MediaLibraryApiTest extends TestCase
     $validator->method('validateFile')->willReturn([]);
     $this->facade->method('getRequestValidator')->willReturn($validator);
 
-    $processor = $this->createStub(MediaLibraryApiProcessor::class);
+    $processor = $this->createMock(MediaLibraryApiProcessor::class);
     $asset = $this->createStub(MediaAsset::class);
-    $processor->method('createAsset')->willReturn($asset);
+    // The extension follows the sniffed MIME type, not the client's file name.
+    $processor->expects($this->once())->method('createAsset')
+      ->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), 'png', $this->anything())
+      ->willReturn($asset)
+    ;
     $this->facade->method('getProcessor')->willReturn($processor);
 
     $response_manager = $this->createStub(MediaLibraryResponseManager::class);
@@ -616,7 +620,7 @@ final class MediaLibraryApiTest extends TestCase
 
     $file = $this->createStub(UploadedFile::class);
     $file->method('getMimeType')->willReturn('image/png');
-    $file->method('getClientOriginalExtension')->willReturn('png');
+    $file->method('getClientOriginalExtension')->willReturn('php');
 
     $response = $this->api->mediaAssetsPost($file, 'Dog Image', 'uuid', ['pocketcode'], 'en', null, null, $response_code, $response_headers);
 

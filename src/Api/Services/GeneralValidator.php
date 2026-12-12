@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Api\Services;
 
+use App\Storage\Images\RasterImage;
+
 class GeneralValidator
 {
   final public const array VALID_PICTURE_MIME_TYPES = ['jpeg', 'png', 'gif', 'webp', 'bmp'];
@@ -24,8 +26,7 @@ class GeneralValidator
       }
 
       try {
-        $imagick = new \Imagick();
-        $imagick->readImageBlob($image_binary);
+        $imagick = RasterImage::read($image_binary);
         if ($jpeg_if_mime_type_not_supported && !in_array($image_type, self::VALID_PICTURE_MIME_TYPES, true)) {
           $imagick->setImageFormat('JPEG');
         }

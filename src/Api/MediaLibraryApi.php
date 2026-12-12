@@ -6,6 +6,7 @@ namespace App\Api;
 
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\MediaLibrary\MediaLibraryApiFacade;
+use App\Api\Services\MediaLibrary\MediaLibraryRequestValidator;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Flavor;
@@ -373,7 +374,8 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
 
     $file_mime_type = $file->getMimeType() ?? '';
     $validation_errors = $this->facade->getRequestValidator()->validateFile($file, $file_mime_type);
-    if ([] !== $validation_errors) {
+    $extension = MediaLibraryRequestValidator::EXTENSIONS[$file_mime_type] ?? null;
+    if ([] !== $validation_errors || null === $extension) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
       return null;
@@ -382,9 +384,6 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     $file_type = str_starts_with($file_mime_type, 'audio/') ? DbMediaFileType::SOUND : DbMediaFileType::IMAGE;
 
     $flavor_entities = $this->loadFlavors($flavors);
-    $extension = $file->getClientOriginalExtension() ?: $file->guessExtension();
-    $extension = $extension ? strtolower($extension) : 'bin';
-
     $asset = $this->facade->getProcessor()->createAsset(
       $name,
       $description,

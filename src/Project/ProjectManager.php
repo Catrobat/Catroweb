@@ -196,7 +196,20 @@ class ProjectManager
     }
 
     $extracted_file = $this->file_extractor->extract($file);
+    try {
+      return $this->addExtractedProject($request, $extracted_file);
+    } finally {
+      // On success the extraction has already moved to the project's extract dir; a rejected upload leaves nothing.
+      new Filesystem()->remove($extracted_file->getPath());
+    }
+  }
 
+  /**
+   * @throws ORMException
+   */
+  private function addExtractedProject(AddProjectRequest $request, ExtractedCatrobatFile $extracted_file): ?Project
+  {
+    $file = $request->getProjectFile();
     $this->file_sanitizer->sanitize($extracted_file);
 
     try {
@@ -370,8 +383,6 @@ class ProjectManager
     if (is_dir($extracted_file->getPath())) {
       $filesystem->rename($extracted_file->getPath(), $compressed_file_directory);
     }
-
-    $filesystem->remove($extracted_file->getPath());
 
     return $project;
   }

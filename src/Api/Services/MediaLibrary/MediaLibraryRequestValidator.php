@@ -9,6 +9,24 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class MediaLibraryRequestValidator extends AbstractRequestValidator
 {
+  /** The stored file's extension comes from the sniffed MIME type, never from the client's file name. */
+  final public const array EXTENSIONS = [
+    'image/jpeg' => 'jpg',
+    'image/png' => 'png',
+    'image/gif' => 'gif',
+    'image/webp' => 'webp',
+    'image/svg+xml' => 'svg',
+    'image/bmp' => 'bmp',
+    'audio/mpeg' => 'mp3',
+    'audio/mp3' => 'mp3',
+    'audio/wav' => 'wav',
+    'audio/ogg' => 'ogg',
+    'audio/flac' => 'flac',
+    'audio/aac' => 'aac',
+    'audio/x-wav' => 'wav',
+    'audio/x-m4a' => 'm4a',
+  ];
+
   public function validateFile(UploadedFile $file, string $mime_type): array
   {
     $errors = [];
@@ -18,24 +36,7 @@ class MediaLibraryRequestValidator extends AbstractRequestValidator
       $errors[] = 'File size exceeds 10MB limit';
     }
 
-    $allowed_mime_types = [
-      'image/jpeg',
-      'image/png',
-      'image/gif',
-      'image/webp',
-      'image/svg+xml',
-      'image/bmp',
-      'audio/mpeg',
-      'audio/mp3',
-      'audio/wav',
-      'audio/ogg',
-      'audio/flac',
-      'audio/aac',
-      'audio/x-wav',
-      'audio/x-m4a',
-    ];
-
-    if (!in_array($mime_type, $allowed_mime_types, true)) {
+    if (!isset(self::EXTENSIONS[$mime_type])) {
       $errors[] = sprintf('Invalid file type - %s', $mime_type);
     }
 

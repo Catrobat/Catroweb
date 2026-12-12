@@ -54,10 +54,19 @@ class ImageVariantGenerator
     $supportsAvif = $this->supportsAvif();
     $written = [];
 
+    $source = RasterImage::readFile($sourcePath);
+    // Strip metadata (EXIF, ICC) for smaller files and privacy; preserve orientation first.
+    $source->autoOrient();
+    $source->stripImage();
+
     foreach (ImageVariantLayout::variants() as $variant) {
       foreach (ImageVariantLayout::densities() as $dpr) {
         $width = ImageVariantLayout::widthFor($variant, $dpr);
-        $resized = $this->loadAndResize($sourcePath, $width);
+        $resized = clone $source;
+        if ($resized->getImageWidth() > $width) {
+          // Lanczos-quality downscale.
+          $resized->resizeImage($width, 0, \Imagick::FILTER_LANCZOS, 1);
+        }
 
         try {
           foreach (ImageVariantLayout::formats() as $format) {
@@ -90,26 +99,6 @@ class ImageVariantGenerator
         unlink($path);
       }
     }
-  }
-
-  /**
-   * @throws \ImagickException
-   */
-  private function loadAndResize(string $sourcePath, int $targetWidth): \Imagick
-  {
-    $imagick = new \Imagick();
-    $imagick->readImage($sourcePath);
-    // Strip metadata (EXIF, ICC) for smaller files and privacy; preserve orientation first.
-    $imagick->autoOrient();
-    $imagick->stripImage();
-
-    $currentWidth = $imagick->getImageWidth();
-    if ($currentWidth > $targetWidth) {
-      // Lanczos-quality downscale.
-      $imagick->resizeImage($targetWidth, 0, \Imagick::FILTER_LANCZOS, 1);
-    }
-
-    return $imagick;
   }
 
   /**

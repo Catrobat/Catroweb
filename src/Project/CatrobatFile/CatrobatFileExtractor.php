@@ -8,6 +8,7 @@ use App\Storage\FileHelper;
 use App\Utils\TimeUtils;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 
 class CatrobatFileExtractor
@@ -26,6 +27,7 @@ class CatrobatFileExtractor
     #[Autowire('%catrobat.file.extract.path%')]
     private readonly string $extract_path,
     private readonly LoggerInterface $logger,
+    private readonly int $max_total_size = self::MAX_TOTAL_SIZE,
   ) {
     FileHelper::verifyDirectoryExists($extract_dir);
     $this->extract_dir = $extract_dir;
@@ -78,18 +80,20 @@ class CatrobatFileExtractor
       }
 
       $total_size += $stat['size'];
-      if ($total_size > self::MAX_TOTAL_SIZE) {
+      if ($total_size > $this->max_total_size) {
         $zip->close();
         throw new InvalidCatrobatFileException('errors.file.invalid', 505, 'Uncompressed size exceeds limit');
       }
     }
 
-    if (!$zip->extractTo($full_extract_dir)) {
+    try {
+      $this->extractEntries($zip, $full_extract_dir);
+    } catch (\Throwable $throwable) {
+      new Filesystem()->remove($full_extract_dir);
+      throw $throwable;
+    } finally {
       $zip->close();
-      throw new InvalidCatrobatFileException('errors.file.invalid', 505, 'Failed to extract archive');
     }
-
-    $zip->close();
 
     // Some Catrobat apps wrap project files in a subdirectory. If code.xml is not at the
     // root but exists inside a single subdirectory, promote that subdirectory to root.
@@ -105,6 +109,39 @@ class CatrobatFileExtractor
     }
 
     return new ExtractedCatrobatFile($full_extract_dir, $full_extract_path, $temp_path);
+  }
+
+  /**
+   * Counts the bytes actually written, not the sizes the archive declares: an entry can claim a few bytes and inflate
+   * to gigabytes.
+   *
+   * @throws InvalidCatrobatFileException
+   */
+  private function extractEntries(\ZipArchive $zip, string $target_dir): void
+  {
+    $budget = $this->max_total_size;
+    for ($i = 0; $i < $zip->numFiles; ++$i) {
+      $path = $target_dir.$zip->getNameIndex($i);
+      if (str_ends_with($path, '/')) {
+        is_dir($path) || mkdir($path, 0o777, true);
+        continue;
+      }
+
+      is_dir(dirname($path)) || mkdir(dirname($path), 0o777, true);
+      $in = $zip->getStreamIndex($i);
+      $out = fopen($path, 'w');
+      $written = false === $in || false === $out ? false : stream_copy_to_stream($in, $out, $budget + 1);
+      is_resource($in) && fclose($in);
+      is_resource($out) && fclose($out);
+      if (false === $written) {
+        throw new InvalidCatrobatFileException('errors.file.invalid', 505, 'Failed to extract archive');
+      }
+
+      $budget -= $written;
+      if ($budget < 0) {
+        throw new InvalidCatrobatFileException('errors.file.invalid', 505, 'Uncompressed size exceeds limit');
+      }
+    }
   }
 
   /**
