@@ -44,10 +44,6 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     this.onReload = onReload
   }
 
-  this.setOnUnauthorized = (onUnauthorized) => {
-    this.onUnauthorized = onUnauthorized
-  }
-
   this.setOnMachineTranslationFailed = (onMachineTranslationFailed) => {
     this.onMachineTranslationFailed = onMachineTranslationFailed
   }
@@ -113,21 +109,26 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     }
   }
 
+  // A translation spans several requests. Report every failed field, including network failures.
+  const writeTranslation = async (writeField) => {
+    const results = await Promise.allSettled(this.textFieldModels.map(writeField))
+    let failed = false
+    results.forEach((result, index) => {
+      const field = this.textFieldModels[index]
+      // An unchanged or disabled field has no request.
+      if (result.status === 'rejected' || result.value?.ok === false) {
+        field.setError(document.getElementById('edit-text-ui').dataset.transError)
+        failed = true
+      } else {
+        field.clearError()
+      }
+    })
+    if (!failed) this.onClose()
+  }
+
   this.deleteTranslationResult = (result) => {
     if (result.isDenied) {
-      Promise.all(this.textFieldModels.map((textField) => textField.delete(this.selectedLanguage)))
-        .then((results) => {
-          if (results.length === this.textFieldModels.length) {
-            this.onClose()
-          }
-        })
-        .catch((reason) => {
-          for (const error of reason) {
-            if (error === 401) {
-              this.onUnauthorized()
-            }
-          }
-        })
+      return writeTranslation((field) => field.delete(this.selectedLanguage))
     }
   }
 
@@ -176,15 +177,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
           console.error(`Unexpected error on updating project: ${reason}`)
         })
     } else {
-      Promise.all(
-        this.textFieldModels.map((textFieldModel) =>
-          textFieldModel.handleTranslations(this.selectedLanguage),
-        ),
-      )
-        .catch((error) => {
-          console.error(error)
-        })
-        .finally(() => this.onClose())
+      return writeTranslation((field) => field.handleTranslations(this.selectedLanguage))
     }
   }
 

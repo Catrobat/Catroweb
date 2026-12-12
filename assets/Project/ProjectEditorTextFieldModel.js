@@ -43,32 +43,22 @@ export function ProjectEditorTextFieldModel(
     return { [this.programSection]: this.text }
   }
 
-  this.handleTranslations = (language) => {
+  this.handleTranslations = async (language) => {
     if (this.areChangesSaved() || !this.enabled) {
       return null
     }
-    if (this.text === '') {
-      return this.delete(language)
-    } else {
-      return this.customTranslationApi.saveCustomTranslation(
-        this.programId,
-        this.text,
-        language,
-        this.clearError,
-        this.setError,
-      )
-    }
+    const text = this.text
+    const response =
+      text === ''
+        ? await this.delete(language)
+        : await this.customTranslationApi.saveCustomTranslation(this.programId, text, language)
+    // A retry only needs to submit the fields that failed or changed since this request.
+    if (response.ok) this.lastSavedText = text
+    return response
   }
 
   this.delete = (language) => {
-    this.clearError()
-
-    return this.customTranslationApi.deleteCustomTranslation(
-      this.programId,
-      language,
-      this.clearError,
-      this.setError,
-    )
+    return this.customTranslationApi.deleteCustomTranslation(this.programId, language)
   }
 
   this.setText = (text) => {
