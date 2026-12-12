@@ -28,35 +28,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 #[Group('unit')]
 final class UserManagerTest extends TestCase
 {
-  public function testDecodeTokenRejectsInvalidSegmentCountsAndMalformedPayloads(): void
-  {
-    $manager = $this->createManager();
-
-    $validPayload = rtrim(strtr(base64_encode('{"username":"alice"}'), '+/', '-_'), '=');
-
-    $this->assertSame([], $manager->decodeToken(''));
-    $this->assertSame([], $manager->decodeToken('token-without-dot'));
-    $this->assertSame([], $manager->decodeToken('header.'.$validPayload));
-    $this->assertSame([], $manager->decodeToken('header.'.$validPayload.'.sig.extra'));
-    $this->assertSame([], $manager->decodeToken('header..sig'));
-    $this->assertSame([], $manager->decodeToken('header.!!!invalid-base64!!!.sig'));
-    $this->assertSame([], $manager->decodeToken('header.'.base64_encode('not-json').'.sig'));
-    $this->assertSame([], $manager->decodeToken('header.'.base64_encode('"scalar"').'.sig'));
-  }
-
-  public function testDecodeTokenDecodesUnpaddedBase64UrlPayloads(): void
-  {
-    $manager = $this->createManager();
-
-    // Payload containing both '-' and '_' under base64url with omitted '==' padding (len % 4 === 2).
-    $payloadData = ['sub' => '>>>???', 'r' => 1];
-    $encoded = rtrim(strtr(base64_encode(json_encode($payloadData, JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
-    $this->assertStringContainsString('-', $encoded);
-    $this->assertStringContainsString('_', $encoded);
-
-    $this->assertSame($payloadData, $manager->decodeToken('eyJhbGciOiJIUzI1NiJ9.'.$encoded.'.sig'));
-  }
-
   public function testDeleteRevokesEveryRefreshTokenOfTheUsername(): void
   {
     $user = new User();

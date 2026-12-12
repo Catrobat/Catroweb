@@ -706,20 +706,6 @@ class ProjectManager
     );
   }
 
-  /**
-   * @throws \JsonException
-   */
-  public function decodeToken(string $token): array
-  {
-    $tokenParts = explode('.', $token);
-    $tokenPayload = base64_decode($tokenParts[1], true);
-    if (false === $tokenPayload) {
-      return [];
-    }
-
-    return json_decode($tokenPayload, true, 512, JSON_THROW_ON_ERROR);
-  }
-
   public function getProjects(string $category, string $max_version = '',
     int $limit = 20, int $offset = 0, ?string $flavor = null): array
   {
