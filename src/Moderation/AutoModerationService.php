@@ -302,8 +302,9 @@ class AutoModerationService
     return $this->entity_manager->createQueryBuilder()
       ->select('u')
       ->from(User::class, 'u')
-      ->where('u.roles LIKE :role')
+      ->where('u.roles LIKE :role OR u.roles LIKE :super_admin_role')
       ->setParameter('role', '%"ROLE_ADMIN"%')
+      ->setParameter('super_admin_role', '%"ROLE_SUPER_ADMIN"%')
       ->getQuery()
       ->getResult()
     ;
