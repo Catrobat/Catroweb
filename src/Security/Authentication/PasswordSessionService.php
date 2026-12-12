@@ -65,6 +65,8 @@ class PasswordSessionService
   public function resetPassword(User $user, string $hash): void
   {
     $user->setPassword($hash);
+    // An account made by an OAuth sign-in now has a password its owner knows (see User::hasOnlyOAuthSignIn()).
+    $user->setOauthPasswordCreated(true);
     $this->revokeAll($user->getUserIdentifier());
     $this->entity_manager->flush();
   }

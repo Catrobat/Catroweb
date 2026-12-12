@@ -237,12 +237,85 @@ Feature: Update user
     """
       {
         "dry_run": false,
+        "current_password": "54321",
         "email": "user@catrobat.at"
       }
     """
     And I request "PATCH" "/api/users/me"
     Then the response code should be "204"
     And user "Catroweb" with email "user@catrobat.at" should exist
+
+  Scenario: Update user email without current password
+    Given I use a valid JWT Bearer token for "Catroweb"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "user@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "422"
+    And I should get the json object:
+    """
+      {
+        "error": {
+          "code": 422,
+          "type": "validation_error",
+          "message": "Validation failed",
+          "details": [
+            {"field": "current_password", "message": "Current password is missing"}
+          ]
+        }
+      }
+    """
+    And user "Catroweb" with email "Catroweb@catrobat.at" should exist
+
+  Scenario: Update user email with a wrong current password
+    Given I use a valid JWT Bearer token for "Catroweb"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "current_password": "wrong-password",
+        "email": "user@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "422"
+    And I should get the json object:
+    """
+      {
+        "error": {
+          "code": 422,
+          "type": "validation_error",
+          "message": "Validation failed",
+          "details": [
+            {"field": "current_password", "message": "Current password is wrong"}
+          ]
+        }
+      }
+    """
+    And user "Catroweb" with email "Catroweb@catrobat.at" should exist
+
+  Scenario: An account made by an OAuth sign-in can change the email without a password
+    Given there are users:
+      | name      | id | oauth_user |
+      | OAuthUser | 6  | true       |
+    And I use a valid JWT Bearer token for "OAuthUser"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "oauth-new@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+    And user "OAuthUser" with email "oauth-new@catrobat.at" should exist
 
   Scenario: Update user with invalid email
     Given I use a valid JWT Bearer token for "Catroweb"
@@ -251,6 +324,7 @@ Feature: Update user
     And I have the following JSON request body:
     """
       {
+        "current_password": "54321",
         "email": "catroweb"
       }
     """
@@ -278,6 +352,7 @@ Feature: Update user
     """
       {
         "dry_run": false,
+        "current_password": "12345",
         "email": "User1@catrobat.at"
       }
     """
@@ -345,6 +420,7 @@ Feature: Update user
     And I have the following JSON request body:
     """
       {
+        "current_password": "54321",
         "email": "user@catrobat.invalid"
       }
     """
@@ -387,6 +463,7 @@ Feature: Update user
     And I have the following JSON request body:
     """
       {
+        "current_password": "12345",
         "email": "new@catrobat.at"
       }
     """
@@ -402,6 +479,7 @@ Feature: Update user
     And I have the following JSON request body:
     """
       {
+        "current_password": "vwxyz",
         "email": "fixed@catrobat.at"
       }
     """

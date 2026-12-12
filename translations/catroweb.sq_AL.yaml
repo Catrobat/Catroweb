@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Nuk je identifikuar në llogarinë tënde Catrobat "%username%" prej dy vitesh dhe ajo nuk ka projekte apo komente. Që komuniteti ynë të mbetet i gjallë, do ta fshijmë pas %days% ditësh. Nëse do ta mbash, mjafton të identifikohesh një herë.'
   button: 'Identifikohu për ta mbajtur llogarinë'
 
+emailChanged:
+  subject: 'Adresa e email-it e llogarisë tënde Catrobat u ndryshua'
+  content: 'Adresa e email-it e llogarisë tënde Catrobat "%username%" sapo u ndryshua. Tani e tutje do t''i dërgojmë email-et tona në adresën e re.'
+  notYou: 'Nëse nuk e ke bërë ti këtë ndryshim, na shkruaj menjëherë në %supportEmail% që të mund të të ndihmojmë.'
+
 docs:
   play_example: "Luaj një shembull"
   home_search: "Gjej një bllok ose një udhëzim"

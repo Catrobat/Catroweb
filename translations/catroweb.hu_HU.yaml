@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Két éve nem jelentkeztél be a(z) "%username%" Catrobat-fiókodba, és nincsenek benne projektek vagy hozzászólások. Hogy a közösségünk élénk maradjon, %days% nap múlva töröljük. Ha meg szeretnéd tartani, csak jelentkezz be egyszer.'
   button: 'Bejelentkezés a fiókom megtartásához'
 
+emailChanged:
+  subject: 'Megváltozott a Catrobat-fiókod e-mail-címe'
+  content: 'A(z) "%username%" Catrobat-fiókod e-mail-címe az imént megváltozott. Mostantól az új címre küldjük az e-mailjeinket.'
+  notYou: 'Ha nem te változtattad meg, azonnal írj nekünk a(z) %supportEmail% címre, hogy segíthessünk.'
+
 docs:
   play_example: "Játssz egy példával"
   home_search: "Keress blokkot vagy útmutatót"

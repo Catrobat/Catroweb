@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'Nu te-ai mai conectat la contul tău Catrobat „%username%” de doi ani și acesta nu are proiecte sau comentarii. Ca să păstrăm comunitatea noastră activă, îl vom șterge în %days% zile. Dacă vrei să-l păstrezi, conectează-te o singură dată.'
   button: 'Conectează-te ca să-ți păstrezi contul'
 
+emailChanged:
+  subject: 'Adresa de e-mail a contului tău Catrobat a fost schimbată'
+  content: 'Adresa de e-mail a contului tău Catrobat „%username%” tocmai a fost schimbată. De acum înainte, vom trimite e-mailurile noastre la noua adresă.'
+  notYou: 'Dacă nu tu ai făcut această schimbare, scrie-ne imediat la %supportEmail% ca să te putem ajuta.'
+
 docs:
   play_example: "Joacă un exemplu"
   home_search: "Găsește un bloc sau un tutorial"

@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Et ole kirjautunut Catrobat-tilillesi "%username%" kahteen vuoteen, eikä sillä ole projekteja tai kommentteja. Jotta yhteisömme pysyy vilkkaana, poistamme sen %days% päivän kuluttua. Jos haluat säilyttää sen, kirjaudu sisään kerran.'
   button: 'Kirjaudu sisään ja säilytä tilini'
 
+emailChanged:
+  subject: 'Catrobat-tilisi sähköpostiosoite on vaihdettu'
+  content: 'Catrobat-tilisi "%username%" sähköpostiosoite vaihdettiin juuri. Tästä lähtien lähetämme sähköpostimme uuteen osoitteeseen.'
+  notYou: 'Jos et tehnyt tätä muutosta itse, kirjoita meille heti osoitteeseen %supportEmail%, jotta voimme auttaa sinua.'
+
 docs:
   play_example: "Pelaa esimerkkiä"
   home_search: "Etsi palikka tai ohje"

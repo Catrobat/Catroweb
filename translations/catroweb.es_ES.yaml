@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Hace dos años que no inicias sesión en tu cuenta de Catrobat "%username%" y no tiene proyectos ni comentarios. Para que nuestra comunidad siga activa, la eliminaremos dentro de %days% días. Si quieres conservarla, solo tienes que iniciar sesión una vez.'
   button: 'Iniciar sesión para conservar mi cuenta'
 
+emailChanged:
+  subject: 'Se ha cambiado la dirección de correo de tu cuenta de Catrobat'
+  content: 'Se acaba de cambiar la dirección de correo de tu cuenta de Catrobat "%username%". A partir de ahora enviaremos nuestros correos a la nueva dirección.'
+  notYou: 'Si no has hecho este cambio, escríbenos enseguida a %supportEmail% para que podamos ayudarte.'
+
 docs:
   play_example: "Juega con un ejemplo"
   home_search: "Busca un bloque o tutorial"

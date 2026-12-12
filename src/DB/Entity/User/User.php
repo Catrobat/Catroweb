@@ -495,6 +495,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
     $this->oauth_user = $oauth_user;
   }
 
+  /**
+   * An account made by an OAuth sign-in gets a random password nobody knows, until its owner sets one with a password reset.
+   */
+  public function hasOnlyOAuthSignIn(): bool
+  {
+    return $this->oauth_user && !$this->oauth_password_created;
+  }
+
   public function getFacebookId(): ?string
   {
     return $this->facebook_id;

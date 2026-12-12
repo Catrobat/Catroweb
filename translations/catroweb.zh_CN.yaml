@@ -1047,6 +1047,11 @@ inactiveAccount:
   content: '你已经两年没有登录 Catrobat 帐户“%username%”了，而且它没有任何项目或评论。为了让社区保持活跃，我们将在 %days% 天后删除它。如果你想保留它，只需登录一次即可。'
   button: '登录以保留我的帐户'
 
+emailChanged:
+  subject: '你的 Catrobat 帐户邮箱地址已更改'
+  content: '你的 Catrobat 帐户“%username%”的邮箱地址刚刚被更改。今后我们会把邮件发送到新的地址。'
+  notYou: '如果这不是你本人操作的，请立即发邮件到 %supportEmail%，以便我们帮助你。'
+
 docs:
   play_example: "玩一个示例"
   home_search: "查找积木或教程"

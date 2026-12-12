@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Od dwóch lat nie logujesz się na swoje konto Catrobat „%username%” i nie ma na nim żadnych projektów ani komentarzy. Aby nasza społeczność była aktywna, usuniemy je za %days% dni. Jeśli chcesz je zachować, po prostu zaloguj się raz.'
   button: 'Zaloguj się, aby zachować konto'
 
+emailChanged:
+  subject: 'Adres e-mail twojego konta Catrobat został zmieniony'
+  content: 'Adres e-mail twojego konta Catrobat „%username%” został właśnie zmieniony. Od teraz będziemy wysyłać wiadomości na nowy adres.'
+  notYou: 'Jeśli to nie ty wprowadziłeś(-aś) tę zmianę, od razu napisz do nas na adres %supportEmail%, abyśmy mogli ci pomóc.'
+
 docs:
   play_example: "Zagraj w przykładową grę"
   home_search: "Znajdź bloczek lub poradnik"

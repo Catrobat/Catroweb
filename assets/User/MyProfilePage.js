@@ -191,7 +191,25 @@ class OwnProfile {
   }
 
   initSaveProfileSettings() {
+    const emailField = document.getElementById('profile-email')
+    const initialEmail = emailField.getAttribute('value') ?? ''
+    // Same rule as the API: a new spelling of the same address is no change
+    const emailChanged = () => emailField.value.toLowerCase() !== initialEmail.toLowerCase()
+    // Not rendered for accounts that sign in only with OAuth: they have no password to confirm with
+    const passwordField = document.getElementById('profile-email-current-password')
+    const syncPasswordField = () => {
+      if (passwordField) {
+        document
+          .getElementById('profile-email-current-password-wrapper')
+          .classList.toggle('d-none', !emailChanged())
+        passwordField.required = emailChanged()
+      }
+    }
+    emailField.addEventListener('input', syncPasswordField)
+
     document.getElementById('profile_settings-save_action').addEventListener('click', () => {
+      // Also when the value changed without an input event (autofill, restored form state)
+      syncPasswordField()
       const form = document.getElementById('profile-settings-form')
       if (form.reportValidity() === true) {
         const formData = new window.FormData(form)
@@ -199,6 +217,9 @@ class OwnProfile {
         formData.forEach((value, key) => {
           data[key] = value
         })
+        if (!emailChanged()) {
+          delete data.current_password
+        }
         this.updateProfile(data, () => {
           window.location.search = 'profileChangeSuccess'
         })

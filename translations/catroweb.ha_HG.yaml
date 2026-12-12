@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'Ba ka shiga asusunka na Catrobat "%username%" ba tsawon shekaru biyu, kuma ba shi da ayyuka ko sharhi. Don al''ummarmu ta ci gaba da kasancewa mai rai, za mu goge shi cikin kwanaki %days%. Idan kana son ka riƙe shi, kawai ka shiga sau ɗaya.'
   button: 'Shiga don riƙe asusuna'
 
+emailChanged:
+  subject: 'An canza adireshin imel na asusunka na Catrobat'
+  content: 'An canza adireshin imel na asusunka na Catrobat "%username%" yanzu. Daga yanzu za mu aika imel ɗinmu zuwa sabon adireshin.'
+  notYou: 'Idan ba kai ka yi wannan canjin ba, ka rubuto mana nan take a %supportEmail% domin mu taimaka maka.'
+
 docs:
   play_example: "Kunna misali"
   home_search: "Nemi bulon umarni ko darasi"

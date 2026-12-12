@@ -8,10 +8,12 @@ use App\Api\Services\Base\AbstractApiProcessor;
 use App\DB\Entity\User\User;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
+use App\System\Mail\MailerAdapter;
 use App\User\UserAvatarService;
 use App\User\UserManager;
 use OpenAPI\Server\Model\RegisterRequest;
 use OpenAPI\Server\Model\UpdateUserRequest;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class UserApiProcessor extends AbstractApiProcessor
 {
@@ -20,6 +22,8 @@ class UserApiProcessor extends AbstractApiProcessor
     private readonly TextSanitizer $textSanitizer,
     private readonly UserAvatarService $user_avatar_service,
     private readonly AutoModerationService $auto_moderation,
+    private readonly MailerAdapter $mailer,
+    private readonly TranslatorInterface $translator,
   ) {
   }
 
@@ -81,6 +85,8 @@ class UserApiProcessor extends AbstractApiProcessor
 
   public function updateUser(User $user, UpdateUserRequest $request): void
   {
+    $previous_email = $user->getEmail();
+    $previous_username = $user->getUsername();
     if (null !== $request->getEmail() && '' !== $request->getEmail() && '0' !== $request->getEmail()) {
       $user->setEmail($request->getEmail());
     }
@@ -116,6 +122,17 @@ class UserApiProcessor extends AbstractApiProcessor
     $this->user_manager->updateUser($user);
     if (null !== $request->getUsername() || null !== $request->getAbout() || null !== $request->getCurrentlyWorkingOn()) {
       $this->auto_moderation->flagUserProfile($user);
+    }
+
+    // Tells the previous address about the change, in case someone else made it. A new spelling of the same address is no change.
+    if (null !== $previous_email && mb_strtolower($previous_email) !== mb_strtolower((string) $user->getEmail())) {
+      $this->mailer->send(
+        $previous_email,
+        $this->translator->trans('emailChanged.subject', [], 'catroweb'),
+        'Email/EmailChangedEmail.html.twig',
+        ['username' => $previous_username], // the name the owner knows, even if this request renamed the account
+        'verification' // sent together with the verification mail to the new address
+      );
     }
   }
 }
