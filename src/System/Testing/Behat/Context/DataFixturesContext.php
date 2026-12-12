@@ -1914,6 +1914,15 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
+  #[\Behat\Step\Then('/^the project "([^"]*)" should( not)? be approved$/')]
+  public function theProjectShouldBeApproved(string $project_name, string $not = ''): void
+  {
+    $this->getManager()->clear(); // the request changed the row through another entity manager
+    $project = $this->getProjectManager()->findOneByName($project_name);
+    Assert::assertNotNull($project, sprintf('Project "%s" not found', $project_name));
+    Assert::assertSame('' === $not, $project->getApproved());
+  }
+
   #[\Behat\Step\Given('/^the comment "([^"]*)" is auto-hidden$/')]
   public function theCommentIsAutoHidden(string $comment_id): void
   {
@@ -2071,6 +2080,7 @@ class DataFixturesContext implements Context
   #[\Behat\Step\Then('/^moderation appeal "([^"]*)" should have state "([^"]*)"$/')]
   public function moderationAppealShouldHaveState(string $appeal_id, string $expected_state): void
   {
+    $this->getManager()->clear(); // the browser request changed the row in another process
     $appeal = $this->getManager()->find(ContentAppeal::class, $appeal_id);
     Assert::assertNotNull($appeal, sprintf('Appeal %s not found', $appeal_id));
     Assert::assertSame($this->parseAppealState($expected_state), $appeal->getState());

@@ -115,6 +115,11 @@ Before committing (all must pass): `bin/php-cs-fixer fix <file>` → `bin/phpsta
 - `AccountStateEventListener` blocks write calls from unverified/suspended users with 403 (auth, registration, password reset, appeal exempt).
 - Rate limiters: `config/packages/rate_limiter.php`, trait `src/Api/RateLimitTrait.php`. Config key `report_burst` → constructor param `$reportBurstLimiter`; admins usually exempt; 429 with null body.
 
+## Admin roles (Sonata)
+
+- Section access comes from `ROLE_<ADMIN_SERVICE_ID>_ALL` (dots → `_`); a role naming a missing admin grants nothing, silently. Scoped roles get these plus `ROLE_SONATA_ADMIN`, never `ROLE_ADMIN`.
+- `ROLE_SONATA_ADMIN` only passes `^/admin/`: every custom admin controller action must call `$this->admin->checkAccess()` itself.
+
 ## Moderation
 
 `src/Moderation/`. Non-obvious rules:
@@ -138,6 +143,7 @@ docker exec app.catroweb bin/behat -f pretty -s web-admin "tests/BehatFeatures/w
 - POST endpoints need `And I have a request header "CONTENT_TYPE" with value "application/json"`; JSON bodies go in heredocs (`"""`), not tables.
 - Fixtures: admins via `there are admins:`; `created_at` via `the users are created at:`; give studios an `id` for deterministic UUIDs. `setId()` after `persist()` is ignored with AUTO_INCREMENT — insert via DBAL.
 - Doctrine ManyToMany inverse collections (`$user->getFollowers()`) come back empty due to identity-map caching; query with DQL JOINs.
+- The `ApiContext` client follows redirects, so a 403 may come from the redirect target after the action already ran. Add `I do not follow redirects` when asserting that an action is denied.
 - `index_test.php` hardcodes `new Kernel('test', false)`; `APP_DEBUG=1` has no effect. Inspect state at `http://localhost:8080/index_test.php/` after a scenario.
 - Mink `locatePath` prepends the front-controller segment even for leading-slash paths; to test that a static file is denied, request the raw origin over HTTP.
 - Twig `path()` for `/{theme}/...` routes needs `theme: request_theme|default('pocketcode')` when rendered from API context.

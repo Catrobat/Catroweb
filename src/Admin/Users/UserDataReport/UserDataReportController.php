@@ -29,6 +29,8 @@ class UserDataReportController extends CRUDController
    */
   public function retrieveAction(string $id): Response
   {
+    $this->admin->checkAccess('show');
+
     $user = $this->user_manager->find($id);
     if (!$user instanceof User) {
       throw new NotFoundHttpException(sprintf('Unable to find user with id: %s', $id));

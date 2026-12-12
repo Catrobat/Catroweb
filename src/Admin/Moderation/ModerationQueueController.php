@@ -43,6 +43,8 @@ class ModerationQueueController extends CRUDController
 
   private function resolveReport(string $action, ?string $message = null): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     /** @var ContentReport|null $report */
     $report = $this->admin->getSubject();
     if (null === $report) {
