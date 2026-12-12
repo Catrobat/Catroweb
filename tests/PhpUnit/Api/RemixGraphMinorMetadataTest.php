@@ -126,4 +126,54 @@ final class RemixGraphMinorMetadataTest extends TestCase
     yield 'adult viewer' => ['Adult', 'adult-id', false, false];
     yield 'guest' => [null, null, false, false];
   }
+
+  #[DataProvider('hiddenProjectViewers')]
+  public function testHiddenProjectsAreUnavailableExceptForOwnerAndAdmins(?string $id, array $roles, bool $masked): void
+  {
+    $viewer = null;
+    if (null !== $id) {
+      $viewer = new User();
+      $viewer->setId($id);
+      $viewer->setRoles($roles);
+    }
+    $authentication = $this->createStub(AuthenticationManager::class);
+    $authentication->method('getAuthenticatedUser')->willReturn($viewer);
+    $loader = $this->createStub(ProjectsApiLoader::class);
+    $loader->method('findProjectByID')->willReturn(new Project());
+    $facade = $this->createStub(ProjectsApiFacade::class);
+    $facade->method('getAuthenticationManager')->willReturn($authentication);
+    $facade->method('getLoader')->willReturn($loader);
+    $remix = $this->createStub(RemixManager::class);
+    $remix->method('getRenderableRemixGraph')->willReturn([
+      'projectId' => 'hidden', 'projectCount' => 1, 'scratchCount' => 0, 'remixCount' => 0, 'edges' => [],
+      'nodes' => [['id' => 'catrobat_hidden', 'projectId' => 'hidden', 'source' => 'catrobat', 'available' => true, 'name' => 'Hidden', 'username' => 'Owner', '_ownerId' => 'owner-id', 'notForKids' => false, '_hidden' => true]],
+    ]);
+    $limiter = new RateLimiterFactory(['id' => 'remix-test', 'policy' => 'no_limit'], new InMemoryStorage());
+    $api = new ProjectsApi($facade, $this->createStub(ReactionsApiFacade::class), $this->createStub(CodeTreeBuilder::class), $remix, $this->createStub(ScreenshotRepository::class), $limiter, $limiter, $limiter, new RequestStack(), new NullLogger(), $limiter, $limiter, $limiter, $this->createStub(ScratchManager::class), $this->createStub(ResumableUploadStore::class));
+    $code = 0;
+    $headers = [];
+
+    $result = $api->projectsIdRemixGraphGet('hidden', $code, $headers);
+
+    $this->assertIsArray($result);
+    $node = $result['nodes'][0];
+    $this->assertArrayNotHasKey('_hidden', $node);
+    $this->assertSame(!$masked, $node['available']);
+    $this->assertSame($masked ? null : 'Hidden', $node['name']);
+    $this->assertSame($masked ? null : 'Owner', $node['username']);
+    if ($masked) {
+      $this->assertSame('/images/default/not_available.png', $node['thumbnailUrl']);
+    }
+  }
+
+  /**
+   * @return iterable<string, array{?string, list<string>, bool}>
+   */
+  public static function hiddenProjectViewers(): iterable
+  {
+    yield 'guest' => [null, [], true];
+    yield 'other user' => ['other-id', [], true];
+    yield 'owner' => ['owner-id', [], false];
+    yield 'admin' => ['admin-id', ['ROLE_ADMIN'], false];
+  }
 }

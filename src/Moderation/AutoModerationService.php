@@ -195,6 +195,16 @@ class AutoModerationService
     $this->entity_manager->persist($report);
   }
 
+  /**
+   * Community reports passed the hide threshold on content that is never hidden automatically (accounts, content of
+   * admins and moderators): it stays visible, admins are notified.
+   */
+  public function requestReview(ContentType $content_type, string $content_id): void
+  {
+    $this->notifyAdmins($content_type, $content_id, 'was reported by the community and needs review (it stays visible)', self::ACTION_REVIEW_REQUESTED);
+    $this->entity_manager->flush();
+  }
+
   public function autoHideContent(ContentType $content_type, string $content_id, float $cumulative_score): void
   {
     // Idempotency guard: if content is already hidden (e.g. by a concurrent request),
@@ -292,8 +302,9 @@ class AutoModerationService
     return $this->entity_manager->createQueryBuilder()
       ->select('u')
       ->from(User::class, 'u')
-      ->where('u.roles LIKE :role')
+      ->where('u.roles LIKE :role OR u.roles LIKE :super_admin_role')
       ->setParameter('role', '%"ROLE_ADMIN"%')
+      ->setParameter('super_admin_role', '%"ROLE_SUPER_ADMIN"%')
       ->getQuery()
       ->getResult()
     ;

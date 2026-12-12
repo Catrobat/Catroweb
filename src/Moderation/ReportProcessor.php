@@ -68,7 +68,7 @@ class ReportProcessor
 
     $this->checkRateLimit($reporter);
 
-    $effective_weight = $this->isPrivilegedReporter($reporter)
+    $effective_weight = $this->isPrivileged($reporter)
         ? $trust_score
         : min($trust_score, self::MAX_REPORT_WEIGHT);
 
@@ -115,6 +115,11 @@ class ReportProcessor
           $cumulative_score,
           $velocity
         );
+      } elseif ($this->isReviewOnly($content_type, $content_id)) {
+        // The report stays queued; admins are told once, when this report crossed the threshold.
+        if ($cumulative_score - $effective_weight < self::AUTO_HIDE_THRESHOLD) {
+          $this->auto_moderation->requestReview($content_type, $content_id);
+        }
       } else {
         $this->auto_moderation->autoHideContent($content_type, $content_id, $cumulative_score);
         $auto_hidden = true;
@@ -199,21 +204,36 @@ class ReportProcessor
   /**
    * @throws ReportException
    */
-  private function isPrivilegedReporter(User $reporter): bool
+  private function isPrivileged(User $user): bool
   {
-    if ($reporter->hasRole('ROLE_ADMIN')) {
+    if ($user->hasRole('ROLE_ADMIN')) {
       return true;
     }
-    if ($reporter->hasRole('ROLE_SUPER_ADMIN')) {
+    if ($user->hasRole('ROLE_SUPER_ADMIN')) {
       return true;
     }
 
-    return $reporter->hasRole('ROLE_MODERATOR');
+    return $user->hasRole('ROLE_MODERATOR');
+  }
+
+  /**
+   * Accounts and content of admins and moderators are never hidden by community reports: admins review them.
+   */
+  private function isReviewOnly(ContentType $content_type, string $content_id): bool
+  {
+    if (ContentType::User === $content_type) {
+      return true;
+    }
+
+    $owner_id = $this->visibility_manager->getContentOwnerId($content_type, $content_id);
+    $owner = null === $owner_id ? null : $this->entity_manager->find(User::class, $owner_id);
+
+    return $owner instanceof User && $this->isPrivileged($owner);
   }
 
   private function checkRateLimit(User $reporter): void
   {
-    if ($this->isPrivilegedReporter($reporter)) {
+    if ($this->isPrivileged($reporter)) {
       return;
     }
 

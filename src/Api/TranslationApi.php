@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api;
 
 use App\Api\Services\Base\AbstractApiController;
+use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Api\Services\Translation\TranslationApiFacade;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Translation\ProjectMachineTranslation;
@@ -196,6 +197,18 @@ class TranslationApi extends AbstractApiController implements TranslationApiInte
     $text = $project_custom_translation_save_request->getText() ?? '';
     if ('' === trim($text)) {
       $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return;
+    }
+
+    // The limits of PATCH /api/projects/{id}
+    $max_length = match ($field) {
+      'name' => ProjectsRequestValidator::MAX_NAME_LENGTH,
+      'description' => ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH,
+      default => ProjectsRequestValidator::MAX_CREDITS_LENGTH,
+    };
+    if (strlen($text) > $max_length) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
       return;
     }

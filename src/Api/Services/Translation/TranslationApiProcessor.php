@@ -6,22 +6,39 @@ namespace App\Api\Services\Translation;
 
 use App\Api\Services\Base\AbstractApiProcessor;
 use App\DB\Entity\Project\Project;
+use App\DB\Enum\ContentType;
+use App\Moderation\AutoModerationService;
+use App\Moderation\TextSanitizer;
 use App\Translation\TranslationDelegate;
 
 class TranslationApiProcessor extends AbstractApiProcessor
 {
-  public function __construct(private readonly TranslationDelegate $translation_delegate)
-  {
+  public function __construct(
+    private readonly TranslationDelegate $translation_delegate,
+    private readonly TextSanitizer $text_sanitizer,
+    private readonly AutoModerationService $auto_moderation,
+  ) {
   }
 
+  /**
+   * Moderated like the project's own texts (PATCH /api/projects/{id}): censored, and an adults-only signal hides the
+   * project for review.
+   */
   public function saveCustomTranslation(Project $project, string $field, string $language, string $text): bool
   {
-    return match ($field) {
+    $text = (string) $this->text_sanitizer->sanitize($text);
+    $saved = match ($field) {
       'name' => $this->translation_delegate->addProjectNameCustomTranslation($project, $language, $text),
       'description' => $this->translation_delegate->addProjectDescriptionCustomTranslation($project, $language, $text),
       'credit' => $this->translation_delegate->addProjectCreditCustomTranslation($project, $language, $text),
       default => false,
     };
+
+    if ($saved) {
+      $this->auto_moderation->flagAgeSignal(ContentType::Project, (string) $project->getId(), ...['credit' === $field ? 'credits' : $field => $text]);
+    }
+
+    return $saved;
   }
 
   public function deleteCustomTranslation(Project $project, string $field, string $language): bool

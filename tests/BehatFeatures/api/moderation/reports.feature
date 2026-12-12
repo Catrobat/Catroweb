@@ -394,3 +394,46 @@ Feature: Moderation Reports API
     When I request "GET" "/api/notifications?type=all&limit=10"
     Then the response status code should be "200"
     And the client response should contain "has been hidden due to community reports"
+
+  # "there are admins" creates super admins (ROLE_SUPER_ADMIN only): they get admin notifications too.
+  Scenario: Reports never hide an account, admins are asked to review it
+    Given there are admins:
+      | name  |
+      | Admin |
+    And I use a valid JWT Bearer token for "Admin"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"category": "impersonation", "note": "Pretending to be someone else"}
+      """
+    When I request "POST" "/api/users/1/report"
+    Then the response status code should be "201"
+    And the user "Catrobat" profile should be visible
+    And the project "project1" should be visible
+    When I request "GET" "/api/notifications?type=all&limit=10"
+    Then the response status code should be "200"
+    And the client response should contain "was reported by the community and needs review"
+    And the client response should contain "review_url"
+
+  Scenario: Reports never hide content of an admin, admins are asked to review it
+    Given there are users:
+      | id | name  | role       |
+      | 10 | Admin | ROLE_ADMIN |
+    And there are admins:
+      | name   |
+      | Admin2 |
+    And there are projects:
+      | id | name          | owned by |
+      | 2  | admin project | Admin2   |
+    And I use a valid JWT Bearer token for "Admin"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"category": "spam", "note": "Obvious spam project"}
+      """
+    When I request "POST" "/api/projects/2/report"
+    Then the response status code should be "201"
+    And the project "admin project" should be visible
+    When I request "GET" "/api/notifications?type=all&limit=10"
+    Then the response status code should be "200"
+    And the client response should contain "was reported by the community and needs review"

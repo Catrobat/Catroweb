@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api;
 
 use App\Api\Services\AuthenticationManager;
+use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Api\Services\Translation\TranslationApiFacade;
 use App\Api\Services\Translation\TranslationApiLoader;
 use App\Api\Services\Translation\TranslationApiProcessor;
@@ -490,6 +491,31 @@ final class TranslationApiTest extends TestCase
     $api->projectsIdTranslationFieldLanguagePut('1', 'invalid', 'fr', $request, 'en', $code, $headers);
 
     $this->assertSame(Response::HTTP_BAD_REQUEST, $code);
+  }
+
+  #[Group('unit')]
+  public function testCustomTranslationPutNameTooLong(): void
+  {
+    $user = $this->createStub(User::class);
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $facade = $this->createStub(TranslationApiFacade::class);
+    $facade->method('getAuthenticationManager')->willReturn($auth_manager);
+
+    $project = $this->createProjectStub();
+    $project->method('getUser')->willReturn($user);
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('find')->willReturn($project);
+
+    $api = $this->buildApi(facade: $facade, project_manager: $project_manager);
+
+    $code = 200;
+    $headers = [];
+    $request = new ProjectCustomTranslationSaveRequest(['text' => str_repeat('a', ProjectsRequestValidator::MAX_NAME_LENGTH + 1)]);
+    $api->projectsIdTranslationFieldLanguagePut('1', 'name', 'fr', $request, 'en', $code, $headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $code);
   }
 
   // --- projectsIdTranslationFieldLanguageDelete ---

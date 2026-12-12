@@ -287,7 +287,7 @@ class NotificationsResponseManager extends AbstractResponseManager
       $content_id = $notification->getContentId();
 
       // Owners get auto_hidden too; only admins can open the queue.
-      if (null !== $content_id && $user->hasRole('ROLE_ADMIN') && in_array($action, self::ADMIN_REVIEW_ACTIONS, true)) {
+      if (null !== $content_id && ($user->hasRole('ROLE_ADMIN') || $user->isSuperAdmin()) && in_array($action, self::ADMIN_REVIEW_ACTIONS, true)) {
         $response['review_url'] = $this->url_generator->generate('admin_moderation_reports_list', [
           'filter' => ['content_id' => ['type' => StringOperatorType::TYPE_EQUAL, 'value' => $content_id]],
         ]);
