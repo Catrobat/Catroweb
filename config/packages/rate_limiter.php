@@ -155,6 +155,23 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         'limit' => 10,
         'interval' => '5 minutes',
       ],
+      'studio_comment_daily' => [
+        'policy' => 'sliding_window',
+        'limit' => 50,
+        'interval' => '24 hours',
+      ],
+      // Join/leave cycles write a membership or join request each time. Every added project notifies every member: a
+      // batch costs one token per project, so a full batch of 50 fits.
+      'studio_join_burst' => [
+        'policy' => 'sliding_window',
+        'limit' => 10,
+        'interval' => '15 minutes',
+      ],
+      'studio_project_add_burst' => [
+        'policy' => 'sliding_window',
+        'limit' => 100,
+        'interval' => '1 hour',
+      ],
       'notification_burst' => [
         'policy' => 'sliding_window',
         'limit' => 30,

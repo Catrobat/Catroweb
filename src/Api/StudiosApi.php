@@ -11,6 +11,7 @@ use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioInvite;
 use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\Studio\StudioUser;
+use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\Studio\StudioManager;
 use OpenAPI\Server\Api\StudiosApiInterface;
@@ -37,6 +38,9 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     private readonly RateLimiterFactory $studioCreateDailyLimiter,
     private readonly RateLimiterFactory $studioCommentBurstLimiter,
     private readonly RateLimiterFactory $studioInviteRedeemBurstLimiter,
+    private readonly RateLimiterFactory $studioCommentDailyLimiter,
+    private readonly RateLimiterFactory $studioJoinBurstLimiter,
+    private readonly RateLimiterFactory $studioProjectAddBurstLimiter,
   ) {
   }
 
@@ -250,6 +254,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
+    if (null === $this->checkUserRateLimit($user, $this->studioJoinBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return;
+    }
+
     $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
     $responseCode = $joined ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY;
   }
@@ -343,6 +353,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
+    if (null === $this->checkUserRateLimit($user, $this->studioProjectAddBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return;
+    }
+
     $result = $this->facade->getProcessor()->addProject($user, $studio, $project_id);
     if ('not_found' === $result) {
       $responseCode = Response::HTTP_NOT_FOUND;
@@ -385,6 +401,13 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     $project_ids = $studio_batch_add_projects_request->getProjectIds();
     if (null === $project_ids || [] === $project_ids) {
       $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return null;
+    }
+
+    // Every added project notifies every member, so a batch costs one token per project.
+    if (!$this->studioProjectAddBurstLimiter->create($user->getId())->consume(\count($project_ids))->isAccepted()) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
@@ -518,7 +541,8 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    if (null === $this->checkUserRateLimit($user, $this->studioCommentBurstLimiter)) {
+    if (null === $this->checkUserRateLimit($user, $this->studioCommentBurstLimiter)
+      || null === $this->checkUserRateLimit($user, $this->studioCommentDailyLimiter)) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
@@ -557,7 +581,22 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
+    // A reply goes under a visible top-level comment of this studio (replies are looked up by parent_id alone).
     $parent_id = $studio_comment_create_request->getParentId() ?? '';
+    if ('' !== $parent_id) {
+      $parent = $this->facade->getLoader()->loadStudioComment($parent_id);
+      if (!$parent instanceof UserComment || $parent->getAutoHidden() || $parent->getIsDeleted()) {
+        $responseCode = Response::HTTP_NOT_FOUND;
+
+        return null;
+      }
+
+      if ($parent->getStudio()?->getId() !== $studio->getId() || null !== $parent->getParentId()) {
+        $responseCode = Response::HTTP_BAD_REQUEST;
+
+        return null;
+      }
+    }
 
     $comment = $this->facade->getProcessor()->addComment($user, $studio, $message, $parent_id);
     if (null === $comment) {
