@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\User\EntityListener;
+
+use App\DB\Entity\User\User;
+use App\Security\Authentication\PasswordSessionService;
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
+use Doctrine\ORM\Event\PostRemoveEventArgs;
+use Doctrine\ORM\Event\PostUpdateEventArgs;
+use Doctrine\ORM\Events;
+
+/** Refresh tokens are stored by username: one that outlives its account or its name opens the next account with that name. */
+#[AsEntityListener(event: Events::postUpdate, method: 'postUpdate', entity: User::class)]
+#[AsEntityListener(event: Events::postRemove, method: 'postRemove', entity: User::class)]
+readonly class UserSessionEntityListeners
+{
+  public function __construct(private PasswordSessionService $password_sessions)
+  {
+  }
+
+  public function postUpdate(User $user, PostUpdateEventArgs $args): void
+  {
+    $changes = $args->getObjectManager()->getUnitOfWork()->getEntityChangeSet($user);
+    if (isset($changes['username'])) {
+      $this->password_sessions->revokeAll((string) $changes['username'][0]);
+    }
+
+    if (isset($changes['username']) || isset($changes['credentials_changed_at'])) {
+      $this->password_sessions->revokeAll($user->getUserIdentifier());
+    }
+  }
+
+  public function postRemove(User $user, PostRemoveEventArgs $args): void
+  {
+    $this->password_sessions->revokeAll($user->getUserIdentifier());
+  }
+}
