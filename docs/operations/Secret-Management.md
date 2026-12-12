@@ -8,6 +8,7 @@ The committed `.env` holds **intentionally insecure dev-only defaults** so the p
 | ------------------- | ------------------------------------- | --------------------------------------------------------------- |
 | `APP_SECRET`        | `93055246cfa39f62f5be97928084989a`    | `.env.prod.local` or real env var                               |
 | `JWT_PASSPHRASE`    | `catroweb`                            | `.env.prod.local` or real env var                               |
+| `CAPTCHA_SECRET`    | `default-secret`                      | See [CAPTCHA setup](../captcha-setup.md)                        |
 | `DATABASE_URL`      | `pdo-mysql://root:root@localhost/...` | `.env.prod.local` or real env var                               |
 | `DATABASE_PASSWORD` | `root`                                | `.env.prod.local` or real env var                               |
 | `MAILER_DSN`        | `null://null`                         | `.env.prod.local` or real env var                               |
@@ -31,6 +32,7 @@ Example contents:
 ```env
 APP_SECRET=<generate-with: php -r "echo bin2hex(random_bytes(16));">
 JWT_PASSPHRASE=<generate-with: openssl rand -base64 32>
+CAPTCHA_SECRET=<secret-from-cap-dashboard>
 DATABASE_URL=pdo-mysql://catroweb:<db-password>@localhost/catroweb
 DATABASE_PASSWORD=<db-password>
 MAILER_DSN=<your-mailer-dsn>
@@ -51,6 +53,10 @@ chmod 644 .jwt/public.pem
 **Important:** The `JWT_PASSPHRASE` in `.env.prod.local` must match the passphrase used to generate the keys.
 
 ## Safety Checks
+
+### Deployment check
+
+After dumping the production environment, Deployer runs `bin/console catrobat:check:secrets --env=prod --no-debug` in the new release. If `APP_SECRET`, `JWT_PASSPHRASE` or `CAPTCHA_SECRET` still uses its development default, the command prints the affected names and stops deployment before database migrations and release activation.
 
 ### Runtime Warning
 
