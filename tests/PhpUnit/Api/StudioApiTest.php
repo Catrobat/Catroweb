@@ -15,6 +15,7 @@ use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
+use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
 use OpenAPI\Server\Model\StudioCommentCreateRequest;
 use OpenAPI\Server\Model\StudioCommentListResponse;
 use OpenAPI\Server\Model\StudioCommentResponse;
@@ -23,6 +24,7 @@ use OpenAPI\Server\Model\StudioListResponse;
 use OpenAPI\Server\Model\StudioMemberListResponse;
 use OpenAPI\Server\Model\StudioProjectListResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
@@ -56,12 +58,14 @@ final class StudioApiTest extends TestCase
     $this->facade->method('getResponseManager')->willReturn($this->response_manager);
     $this->facade->method('getAuthenticationManager')->willReturn($this->auth_manager);
 
-    $this->api = new StudiosApi(
-      $this->facade,
-      new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
-      new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
-      new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
-    );
+    $this->api = $this->createApi();
+  }
+
+  private function createApi(?RateLimiterFactory $invite_redeem = null, ?RateLimiterFactory $project_add = null): StudiosApi
+  {
+    $no_limit = new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage());
+
+    return new StudiosApi($this->facade, $no_limit, $no_limit, $invite_redeem ?? $no_limit, $no_limit, $no_limit, $project_add ?? $no_limit);
   }
 
   #[Group('unit')]
@@ -70,12 +74,7 @@ final class StudioApiTest extends TestCase
     $user = $this->createStub(User::class);
     $user->method('getId')->willReturn('user-1');
     $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
-    $api = new StudiosApi(
-      $this->facade,
-      new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
-      new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
-      new RateLimiterFactory(['id' => 'redeem', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '15 minutes'], new InMemoryStorage()),
-    );
+    $api = $this->createApi(invite_redeem: new RateLimiterFactory(['id' => 'redeem', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '15 minutes'], new InMemoryStorage()));
     $request = new StudioJoinWithCodeRequest(['code' => 'NOSUCHCODE']);
     $response_headers = [];
 
@@ -375,6 +374,61 @@ final class StudioApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_CREATED, $response_code);
     $this->assertInstanceOf(StudioCommentResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  #[DataProvider('invalidParents')]
+  public function testPostCommentRejectsInvalidParent(?UserComment $parent, int $expected_code): void
+  {
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn(new User());
+    $this->loader->method('loadVisibleStudio')->willReturn(new Studio()->setId('studio-1')->setAllowComments(true));
+    $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $this->loader->method('loadStudioComment')->willReturn($parent);
+    $request = new StudioCommentCreateRequest(['message' => 'Hello', 'parent_id' => 'parent']);
+    $code = 200;
+    $headers = [];
+
+    $result = $this->api->studiosIdCommentsPost('studio-1', $request, 'en', $code, $headers);
+
+    self::assertSame($expected_code, $code);
+    self::assertNull($result);
+  }
+
+  /**
+   * @return iterable<string, array{UserComment|null, int}>
+   */
+  public static function invalidParents(): iterable
+  {
+    $studio = new Studio()->setId('studio-1');
+    $other_studio = new Studio()->setId('studio-2');
+
+    yield 'missing' => [null, Response::HTTP_NOT_FOUND];
+    yield 'hidden' => [new UserComment()->setStudio($studio)->setAutoHidden(true), Response::HTTP_NOT_FOUND];
+    yield 'deleted' => [new UserComment()->setStudio($studio)->setIsDeleted(true), Response::HTTP_NOT_FOUND];
+    yield 'other studio' => [new UserComment()->setStudio($other_studio), Response::HTTP_BAD_REQUEST];
+    yield 'project comment' => [new UserComment(), Response::HTTP_BAD_REQUEST];
+    yield 'reply' => [new UserComment()->setStudio($studio)->setParentId('top'), Response::HTTP_BAD_REQUEST];
+  }
+
+  #[Group('unit')]
+  public function testBatchAddCostsOneProjectAddTokenPerProject(): void
+  {
+    $user = new User();
+    $user->setId('user-1');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->loader->method('loadVisibleStudio')->willReturn(new Studio());
+    $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $this->processor->method('addProjects')->willReturn(['added' => [], 'failed' => []]);
+    $api = $this->createApi(project_add: new RateLimiterFactory(['id' => 'add', 'policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'], new InMemoryStorage()));
+    $request = new StudioBatchAddProjectsRequest(['project_ids' => ['p1', 'p2']]);
+    $code = 200;
+    $headers = [];
+
+    $api->studiosIdBatchAddProjectsPost('studio', $request, 'en', $code, $headers);
+    self::assertSame(Response::HTTP_OK, $code);
+
+    $api->studiosIdBatchAddProjectsPost('studio', $request, 'en', $code, $headers);
+    self::assertSame(Response::HTTP_TOO_MANY_REQUESTS, $code);
   }
 
   #[Group('unit')]

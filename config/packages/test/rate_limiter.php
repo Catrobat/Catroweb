@@ -82,6 +82,15 @@ return static function (ContainerConfigurator $containerConfigurator): void {
       'studio_create_daily' => [
         'policy' => 'no_limit',
       ],
+      'studio_comment_daily' => [
+        'policy' => 'no_limit',
+      ],
+      'studio_join_burst' => [
+        'policy' => 'no_limit',
+      ],
+      'studio_project_add_burst' => [
+        'policy' => 'no_limit',
+      ],
     ],
   ]);
 };
