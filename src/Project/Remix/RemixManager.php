@@ -144,7 +144,7 @@ class RemixManager
         'username' => $catrobat_nodes_data[$node_id]['username'] ?? null,
         '_ownerId' => $catrobat_nodes_data[$node_id]['ownerId'] ?? null,
         'notForKids' => ($catrobat_nodes_data[$node_id]['not_for_kids'] ?? 0) > 0,
-        '_hidden' => isset($catrobat_nodes_data[$node_id]) && (!$catrobat_nodes_data[$node_id]['visible'] || $catrobat_nodes_data[$node_id]['auto_hidden'] || $catrobat_nodes_data[$node_id]['debug_build']),
+        '_hidden' => isset($catrobat_nodes_data[$node_id]) && (!$catrobat_nodes_data[$node_id]['visible'] || $catrobat_nodes_data[$node_id]['auto_hidden']),
       ];
     }
 

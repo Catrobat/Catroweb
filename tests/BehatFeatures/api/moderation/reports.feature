@@ -395,10 +395,11 @@ Feature: Moderation Reports API
     Then the response status code should be "200"
     And the client response should contain "has been hidden due to community reports"
 
+  # Admin notifications go to ROLE_ADMIN accounts ("there are admins" creates super admins only).
   Scenario: Reports never hide an account, admins are asked to review it
-    Given there are admins:
-      | name  |
-      | Admin |
+    Given there are users:
+      | id | name  | role       |
+      | 10 | Admin | ROLE_ADMIN |
     And I use a valid JWT Bearer token for "Admin"
     And I have a request header "CONTENT_TYPE" with value "application/json"
     And I have the following JSON request body:
@@ -414,9 +415,11 @@ Feature: Moderation Reports API
     And the client response should contain "was reported by the community and needs review"
 
   Scenario: Reports never hide content of an admin, admins are asked to review it
-    Given there are admins:
+    Given there are users:
+      | id | name  | role       |
+      | 10 | Admin | ROLE_ADMIN |
+    And there are admins:
       | name   |
-      | Admin  |
       | Admin2 |
     And there are projects:
       | id | name          | owned by |

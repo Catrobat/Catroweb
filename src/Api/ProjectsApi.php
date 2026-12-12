@@ -999,7 +999,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $nodes = array_map(function (array $node) use ($viewer, $is_admin): array {
       $owner_id = $node['_ownerId'] ?? null;
       $is_owner = \is_string($owner_id) && '' !== $owner_id && $owner_id === $viewer?->getId();
-      $is_hidden = ($node['_hidden'] ?? false) && !$is_owner && !$is_admin; // invisible, moderated or debug build
+      $is_hidden = ($node['_hidden'] ?? false) && !$is_owner && !$is_admin; // invisible or moderated; debug builds stay listed
       unset($node['_ownerId'], $node['_hidden']);
       if ($is_hidden || ($viewer?->isMinor() && ($node['notForKids'] ?? false) && !$is_owner)) {
         $node['available'] = false;

@@ -82,7 +82,7 @@ Feature: Get project remix graph
     Then the response status code should be "200"
     And the response Header should contain the key "Cache-Control" with the value 'no-store, private'
 
-  Scenario Outline: Hidden, moderated and debug projects are unavailable nodes except for their owner and admins
+  Scenario Outline: Hidden and moderated projects are unavailable nodes except for their owner and admins, debug builds stay listed
     Given there are admins:
       | name  |
       | Admin |
@@ -111,7 +111,7 @@ Feature: Get project remix graph
     And the client response should contain "catrobat_6"
     And the client response should <see> "secret project"
     And the client response should <see> "flagged remix"
-    And the client response should <see> "debug remix"
+    And the client response should contain "debug remix"
 
     Examples:
       | viewer   | see         |
