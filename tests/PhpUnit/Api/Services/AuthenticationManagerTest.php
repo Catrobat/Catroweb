@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api\Services;
 
 use App\Api\Services\AuthenticationManager;
-use App\User\UserManager;
+use App\DB\Entity\User\User;
 use App\Utils\RequestHelper;
 use Gesdinet\JWTRefreshTokenBundle\Generator\RefreshTokenGeneratorInterface;
 use Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenInterface;
@@ -15,7 +15,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * @internal
@@ -24,9 +26,30 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 final class AuthenticationManagerTest extends TestCase
 {
   #[Group('unit')]
+  public function testAuthenticatedUserIsTheUserOfTheSecurityToken(): void
+  {
+    $token_storage = new TokenStorage();
+    $manager = new AuthenticationManager(
+      $token_storage,
+      $this->createStub(JWTTokenManagerInterface::class),
+      $this->createStub(RefreshTokenGeneratorInterface::class),
+      $this->createStub(RefreshTokenManagerInterface::class),
+      $this->createStub(RequestHelper::class),
+      3600,
+    );
+    $this->assertNull($manager->getAuthenticatedUser());
+
+    $user = new User();
+    $user->setUsername('signed-in');
+    $token_storage->setToken(new UsernamePasswordToken($user, 'api'));
+
+    $this->assertSame($user, $manager->getAuthenticatedUser());
+  }
+
+  #[Group('unit')]
   public function testCreatedRefreshTokenIsSavedBeforeReturningItsOriginalValue(): void
   {
-    $user = new \App\DB\Entity\User\User();
+    $user = new User();
     $user->setUsername('profile-user');
     $token = \App\DB\Entity\RefreshToken::createForUserWithTtl('new-profile-session', $user, 3600);
     $generator = $this->createMock(RefreshTokenGeneratorInterface::class);
@@ -41,7 +64,6 @@ final class AuthenticationManagerTest extends TestCase
     $manager = new AuthenticationManager(
       $this->createStub(TokenStorageInterface::class),
       $this->createStub(JWTTokenManagerInterface::class),
-      $this->createStub(UserManager::class),
       $generator,
       $refresh_manager,
       $this->createStub(RequestHelper::class),
@@ -84,7 +106,6 @@ final class AuthenticationManagerTest extends TestCase
     $manager = new AuthenticationManager(
       $this->createStub(TokenStorageInterface::class),
       $this->createStub(JWTTokenManagerInterface::class),
-      $this->createStub(UserManager::class),
       $this->createStub(RefreshTokenGeneratorInterface::class),
       $refresh_manager,
       $request_helper,
