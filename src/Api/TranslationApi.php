@@ -207,7 +207,7 @@ class TranslationApi extends AbstractApiController implements TranslationApiInte
       'description' => ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH,
       default => ProjectsRequestValidator::MAX_CREDITS_LENGTH,
     };
-    if (strlen($text) > $max_length) {
+    if (ProjectsRequestValidator::textLength($text) > $max_length) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
       return;
