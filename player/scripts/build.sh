@@ -79,8 +79,8 @@ for round in $(seq 1 12); do
     # deploy:player ships both. version.txt changes with its inputs, so share makes its stored code views again.
     E=build/dist/js/webapp/code-export
     rm -rf $E && mkdir -p $E
-    cp build/dist/js/code_export/webapp/code-export.js web/code-export/export.mjs web/code-export/package.json \
-      web/code-export/package-lock.json $E/
+    cp build/dist/js/code_export/webapp/code-export.js web/code-export/export.mjs web/code-export/text.mjs \
+      web/code-export/package.json web/code-export/package-lock.json $E/
     python3 scripts/export_code_resources.py ${JAVA_HOME:+$JAVA_HOME/bin/}javap $IN/R.jar build/catroid/catroid/src/main/res \
       build/catroid/catroid/src/catroid/res $E
     (cd $E && npm ci --omit=dev --ignore-scripts --no-audit --no-fund --silent && rm package.json package-lock.json)

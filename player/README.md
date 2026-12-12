@@ -166,6 +166,15 @@ empty environment the export has no secrets to send anywhere.
 - `scripts/check_code_export.py` exports Catroid's `catrobatTests` and the fixtures and fails on any project that does
   not export or brick that shows wrong (getView failed, a layout or category missing, an empty formula field, a
   drop-down without a selection, a string marker that Catroid's code cut or joined); the Player workflow runs it.
+- `node export.mjs --text <code.xml>` writes the project's code as plain text in English instead
+  (`web/code-export/text.mjs`), for places without share's code view, such as the job summary of a Catroid pull request
+  that adds or changes a Catrobat Language Test: the global variables, global lists and multiplayer variables, then each
+  scene, each object with its local variables and lists, and each script with one line per brick, its parts in order
+  (nested bricks indented, an if's else and end or a loop's end at its brick's indent, `//` before a commented-out
+  brick, `unknown` with the type and error of a brick that cannot be shown). Its markers resolve as `CodeViewLocalizer` resolves them for
+  English, from `strings/en.json`. `check_code_export.py` also shows every project in text mode; with `--texts` it saves
+  every text with a marker, which `scripts/check_code_text.py` resolves with both and compares (the Player workflow
+  runs both, and `node --test web/code-export/text.test.mjs`).
 
 ### Brick catalog
 

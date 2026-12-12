@@ -1,12 +1,14 @@
 """Checks the code view's export (README.md, "Code view export") on Catroid's own test projects and the fixtures:
 every project exports, and every brick shows as the app does, with no getView failure, no layout missing, no category
 unknown, no empty formula field, no drop-down without a selection and no broken string marker (Catroid's string code
-cutting or joining a marker, which share could then not translate).
+cutting or joining a marker, which share could then not translate). The text mode (export.mjs --text) shows every
+project too, with no string marker left in its text.
 
-  check_code_export.py <built code-export dir> <dir with .catrobat files>...
+  check_code_export.py [--texts <file>] <built code-export dir> <dir with .catrobat files>...
 
 Runs export.mjs under Node like share does (one process per project, with Node's permission model) and prints one line
-per problem, then a summary with the export's start and per-project times."""
+per problem, then a summary with the export's start and per-project times. --texts saves every text of the exports
+with a string marker in it, for check_code_text.py."""
 import json
 import re
 import subprocess
@@ -105,15 +107,32 @@ def check(export, project):
     return found
 
 
-def run(export_dir, xml):
+def text_problems(result, project):
+    """The text mode (export.mjs --text) of a project that exports: it shows, with every string marker resolved."""
+    if result.returncode:
+        return [f"{project}: text mode failed: {result.stderr.strip()[-300:]}"]
+    if any(c in result.stdout for c in "\x01\x02\x1f"):
+        return [f"{project}: string marker left in the text mode"]
+    return []
+
+
+def marker_texts(node):
+    """Every text of an export with a string marker in it."""
+    if isinstance(node, str):
+        return {node} if "\x01" in node else set()
+    values = node.values() if isinstance(node, dict) else node if isinstance(node, list) else ()
+    return set().union(*map(marker_texts, values))
+
+
+def run(export_dir, xml, *mode):
     return subprocess.run(["node", "--permission", f"--allow-fs-read={export_dir}", f"--allow-fs-read={xml}",
-                           "--max-old-space-size=1024", str(Path(export_dir) / "export.mjs"), str(xml)],
+                           "--max-old-space-size=1024", str(Path(export_dir) / "export.mjs"), *mode, str(xml)],
                           capture_output=True, text=True, timeout=120)
 
 
-def main(export_dir, *project_dirs):
+def main(export_dir, *project_dirs, texts_file=None):
     export_dir = str(Path(export_dir).resolve())
-    found, times, bricks = [], [], 0
+    found, times, bricks, texts = [], [], 0, set()
     with tempfile.TemporaryDirectory() as tmp:
         empty = Path(tmp) / "empty.xml"
         empty.write_text("<program/>")
@@ -139,8 +158,13 @@ def main(export_dir, *project_dirs):
             export = json.loads(result.stdout)
             bricks += count(export)
             found += check(export, name)
+            if "error" not in export:
+                found += text_problems(run(export_dir, xml, "--text"), name)
+                texts |= marker_texts(export)
             if project.name == "speak-and-wait.catrobat" and "error" not in export:
                 found += translation_problems(export, name)
+    if texts_file:
+        Path(texts_file).write_text(json.dumps(sorted(texts), ensure_ascii=False))
     for line in found:
         print(line)
     print(f"{len(projects)} projects, {bricks} scripts and bricks, {len(found)} problems; Node with the export: "
@@ -158,4 +182,11 @@ if __name__ == "__main__":
     assert problems({"type": "X", "category": "motion", "parts": [{"kind": "label", "text": "\x01s:a"}]}, "p") == [
         "p X: broken string marker in '\\x01s:a'"]
     assert count({"scenes": [{"objects": [{"scripts": [{"type": "S", "bricks": [{"type": "B", "sections": []}]}]}]}]}) == 2
-    sys.exit(main(*sys.argv[1:]))
+    assert marker_texts({"name": "\x01s:a\x02", "objects": [{"parts": [{"text": "b \x01s:c\x02"}, {"text": "d"}]}]}) == {
+        "\x01s:a\x02", "b \x01s:c\x02"}
+    assert text_problems(subprocess.CompletedProcess([], 0, "Wait \x01s:x\x02", ""), "p") == [
+        "p: string marker left in the text mode"]
+    assert text_problems(subprocess.CompletedProcess([], 1, "", "boom"), "p") == ["p: text mode failed: boom"]
+    args = sys.argv[1:]
+    texts_file = args[1] if args[:1] == ["--texts"] else None
+    sys.exit(main(*args[2 if texts_file else 0:], texts_file=texts_file))
