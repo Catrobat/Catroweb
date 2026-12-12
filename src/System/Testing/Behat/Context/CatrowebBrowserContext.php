@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Routing\RouterInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
+use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
 /**
  * Class CatrowebBrowserContext.
@@ -139,11 +140,41 @@ class CatrowebBrowserContext extends BrowserContext
 
     $verify_email = $this->getSymfonyService(VerifyEmail::class);
     Assert::assertInstanceOf(VerifyEmail::class, $verify_email);
+
+    $this->openSignedUrl(static fn (): string => (string) $verify_email->init($user)->getContext()['signedUrl']);
+  }
+
+  /**
+   * Opens the consent link a parent would receive by e-mail, without going through the mailer.
+   */
+  #[\Behat\Step\When('/^I open the parental consent link for "([^"]*)"$/')]
+  public function iOpenTheParentalConsentLinkFor(string $username): void
+  {
+    $user = $this->getUserManager()->findUserByUsername($username);
+    Assert::assertNotNull($user, 'Unknown user: '.$username);
+
+    $verify_email_helper = $this->getSymfonyService(VerifyEmailHelperInterface::class);
+    Assert::assertInstanceOf(VerifyEmailHelperInterface::class, $verify_email_helper);
+
+    $this->openSignedUrl(static fn (): string => $verify_email_helper->generateSignature(
+      'parental_consent_confirm',
+      (string) $user->getId(),
+      (string) $user->getParentEmail(),
+      ['theme' => 'app', 'id' => (string) $user->getId()]
+    )->getSignedUrl());
+  }
+
+  /**
+   * The signature covers the whole absolute URL, so the URL is signed for the address the browser will open
+   * (host and the test front controller), and opened unchanged.
+   *
+   * @param callable(): string $create_signed_url
+   */
+  private function openSignedUrl(callable $create_signed_url): void
+  {
     $router = $this->getSymfonyService(RouterInterface::class);
     Assert::assertInstanceOf(RouterInterface::class, $router);
 
-    // The signature covers the whole absolute URL, so sign it for the address the browser will open
-    // (host and the test front controller), and open it unchanged.
     $base_url = $this->getMinkParameter('base_url');
     Assert::assertIsString($base_url);
     $base = Request::create($base_url);
@@ -153,7 +184,7 @@ class CatrowebBrowserContext extends BrowserContext
       ->setBaseUrl(rtrim($base->getPathInfo(), '/'))
     ;
     try {
-      $signed_url = (string) $verify_email->init($user)->getContext()['signedUrl'];
+      $signed_url = $create_signed_url();
     } finally {
       $router->setContext($original);
     }

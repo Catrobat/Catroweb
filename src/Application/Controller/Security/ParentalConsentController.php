@@ -25,7 +25,11 @@ class ParentalConsentController extends AbstractController
   ) {
   }
 
-  #[Route(path: '/consent/confirm', name: 'parental_consent_confirm', methods: ['GET'])]
+  /**
+   * Mail scanners and link previews open links on their own. Opening the link therefore only shows a form,
+   * and sending that form records the consent.
+   */
+  #[Route(path: '/consent/confirm', name: 'parental_consent_confirm', methods: ['GET', 'POST'])]
   public function confirmConsent(Request $request): Response
   {
     $id = $request->query->get('id');
@@ -54,7 +58,19 @@ class ParentalConsentController extends AbstractController
       return $this->redirectToRoute('index');
     }
 
-    $this->consent_service->confirmConsent($user, $request->getClientIp());
+    if ($request->isMethod('POST')) {
+      if ($this->isCsrfTokenValid('parental_consent_'.$user->getId(), $request->request->getString('_csrf_token'))) {
+        $this->consent_service->confirmConsent($user, $request->getClientIp());
+      } else {
+        $this->addFlash('error', 'Invalid request. Please try again.');
+      }
+    }
+
+    if ('granted' !== $user->getConsentStatus()) {
+      return $this->render('Security/ParentPortal/ConfirmConsent.html.twig', [
+        'child' => $user,
+      ]);
+    }
 
     return $this->render('Security/ParentPortal/ConsentConfirmed.html.twig', [
       'username' => $user->getUsername(),
