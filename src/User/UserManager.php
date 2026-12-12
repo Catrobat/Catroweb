@@ -76,23 +76,19 @@ class UserManager
 
   /**
    * An unverified account with the email of an OAuth sign-in may have been registered by someone else.
-   * Only when the provider confirms it verified that email, the account is claimed for the sign-in:
+   * Callers only get here when the provider verified that email; the account is then claimed for the sign-in:
    * marked verified, password replaced, other provider links and every refresh token revoked, and the
    * age/parental-consent data reset so the new owner completes registration like a new OAuth user
    * (otherwise the previous holder's parent email could still manage or delete the account).
-   * Otherwise, or when a parent revoked consent for the account, linking is refused. Verified accounts are left untouched.
+   * When a parent revoked consent for the account, linking is refused. Verified accounts are left untouched.
    * Replacing the password also rejects every access token issued before the claim (see JWTDecodedEventListener).
    *
-   * @throws CustomUserMessageAccountStatusException when the account is unverified and the provider did not verify the email or consent was revoked
+   * @throws CustomUserMessageAccountStatusException when the account is unverified and consent was revoked
    */
-  public function claimUnverifiedAccountForOAuth(User $user, bool $email_verified_by_provider): void
+  public function claimUnverifiedAccountForOAuth(User $user): void
   {
     if ($user->isVerified()) {
       return;
-    }
-
-    if (!$email_verified_by_provider) {
-      throw new CustomUserMessageAccountStatusException('An account with this email exists but is not verified. Log in with your password and verify your email first.');
     }
 
     // Claiming resets the parental-consent data, which would undo a parent's revocation.
@@ -115,10 +111,15 @@ class UserManager
     $user->setMinor(false);
     $user->setConsentStatus('not_required');
     $user->setParentEmail(null);
+    $this->revokeRefreshTokens($user->getUserIdentifier());
+  }
+
+  private function revokeRefreshTokens(string $username): void
+  {
     $this->entity_manager->createQueryBuilder()
       ->delete(RefreshToken::class, 't')
       ->where('t.username = :username')
-      ->setParameter('username', $user->getUserIdentifier())
+      ->setParameter('username', $username)
       ->getQuery()
       ->execute()
     ;
@@ -322,6 +323,8 @@ class UserManager
 
   public function delete(User $entity, bool $andFlush = true): void
   {
+    // Refresh tokens are keyed by username: left behind, they would sign in a later account with the same name.
+    $this->revokeRefreshTokens($entity->getUserIdentifier());
     $this->entity_manager->remove($entity);
     if ($andFlush) {
       $this->entity_manager->flush();

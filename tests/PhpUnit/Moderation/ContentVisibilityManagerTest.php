@@ -8,7 +8,7 @@ use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\DB\Enum\ContentType;
 use App\Moderation\ContentVisibilityManager;
-use App\Security\Authentication\JwtRefresh\RefreshTokenService;
+use App\Security\Authentication\PasswordSessionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr;
@@ -49,7 +49,7 @@ final class ContentVisibilityManagerTest extends TestCase
       })
     ;
 
-    $manager = new ContentVisibilityManager($em, $this->createStub(RefreshTokenService::class));
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class));
 
     // showContent should return early without clearing auto_hidden
     // because the owner is suspended. We verify by checking isContentHidden after.
@@ -88,12 +88,12 @@ final class ContentVisibilityManagerTest extends TestCase
       })
     ;
 
-    $manager = new ContentVisibilityManager($em, $this->createStub(RefreshTokenService::class));
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class));
     $manager->showContent(ContentType::Project, 'project-id');
   }
 
   #[Group('unit')]
-  public function testHideContentUserInvalidatesRefreshToken(): void
+  public function testHideContentUserRevokesAllRefreshTokens(): void
   {
     $user = $this->createStub(User::class);
     $user->method('getUserIdentifier')->willReturn('suspended-user');
@@ -112,13 +112,13 @@ final class ContentVisibilityManagerTest extends TestCase
     $em->method('find')->willReturn($user);
     $em->method('createQueryBuilder')->willReturn($qb);
 
-    $refresh_token_service = $this->createMock(RefreshTokenService::class);
-    $refresh_token_service->expects($this->once())
-      ->method('invalidateRefreshTokenOfUser')
+    $password_sessions = $this->createMock(PasswordSessionService::class);
+    $password_sessions->expects($this->once())
+      ->method('revokeAll')
       ->with('suspended-user')
     ;
 
-    $manager = new ContentVisibilityManager($em, $refresh_token_service);
+    $manager = new ContentVisibilityManager($em, $password_sessions);
     $manager->hideContent(ContentType::User, 'user-id');
   }
 
@@ -134,7 +134,7 @@ final class ContentVisibilityManagerTest extends TestCase
     $em = $this->createStub(EntityManagerInterface::class);
     $em->method('find')->willReturn($user);
 
-    $manager = new ContentVisibilityManager($em, $this->createStub(RefreshTokenService::class));
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class));
     $manager->showContent(ContentType::User, 'user-id');
   }
 
@@ -192,7 +192,7 @@ final class ContentVisibilityManagerTest extends TestCase
       $updateQb,
     );
 
-    $manager = new ContentVisibilityManager($em, $this->createStub(RefreshTokenService::class));
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class));
     $manager->showContent(ContentType::User, 'user-id');
 
     $this->assertTrue($setParameters->offsetExists('reported_ids'));

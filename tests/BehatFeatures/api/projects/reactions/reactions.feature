@@ -3,10 +3,12 @@ Feature: Project reactions API
 
   Background:
     Given there are users:
-      | id | name       | password |
-      | 1  | Catrobat   | 123456   |
-      | 2  | OtherUser  | 123456   |
-      | 3  | ThirdUser  | 123456   |
+      | id | name       | password | verified | profile_hidden |
+      | 1  | Catrobat   | 123456   | true     | false          |
+      | 2  | OtherUser  | 123456   | true     | false          |
+      | 3  | ThirdUser  | 123456   | true     | false          |
+      | 4  | Unverified | 123456   | false    | false          |
+      | 5  | Suspended  | 123456   | true     | true           |
     And there are projects:
       | id | name       | owned by  | visible |
       | 1  | Project1   | Catrobat  | true    |
@@ -91,6 +93,34 @@ Feature: Project reactions API
     """
     And I request "POST" "/api/projects/1/reaction"
     Then the response status code should be "401"
+
+  Scenario: An unverified user cannot react
+    Given I use a valid JWT Bearer token for "Unverified"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "type": "thumbs_up"
+      }
+    """
+    And I request "POST" "/api/projects/1/reaction"
+    Then the response status code should be "403"
+    And the client response should contain "Email verification required."
+
+  Scenario: A suspended user cannot react
+    Given I use a valid JWT Bearer token for "Suspended"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "type": "thumbs_up"
+      }
+    """
+    And I request "POST" "/api/projects/1/reaction"
+    Then the response status code should be "403"
+    And the client response should contain "Your account has been suspended."
 
   Scenario: Adding a reaction with invalid type returns 422
     Given I use a valid JWT Bearer token for "OtherUser"

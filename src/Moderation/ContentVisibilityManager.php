@@ -12,7 +12,7 @@ use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportState;
-use App\Security\Authentication\JwtRefresh\RefreshTokenService;
+use App\Security\Authentication\PasswordSessionService;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -20,7 +20,7 @@ class ContentVisibilityManager
 {
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
-    private readonly RefreshTokenService $refresh_token_service,
+    private readonly PasswordSessionService $password_sessions,
   ) {
   }
 
@@ -37,7 +37,7 @@ class ContentVisibilityManager
       $entity->setProfileHidden(true);
       $entity->markCredentialsChanged();
       $this->hideAllUserContent($entity);
-      $this->refresh_token_service->invalidateRefreshTokenOfUser($entity->getUserIdentifier());
+      $this->password_sessions->revokeAll($entity->getUserIdentifier());
     }
   }
 

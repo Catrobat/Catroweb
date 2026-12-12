@@ -25,6 +25,13 @@ Feature: Delete logged in user
     Then the response status code should be "204"
     And the user "Catrobat" should not exist
 
+  Scenario: Deleting the account revokes all its refresh sessions
+    Given user "Catrobat" has refresh sessions "first-session,second-session"
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I request "DELETE" "/api/users/me"
+    Then the response status code should be "204"
+    And user "Catrobat" should have "0" refresh sessions
+
   Scenario: Delete user without JWT Bearer token should return 401 status code
     And I request "DELETE" "/api/users/me"
     Then the response status code should be "401"

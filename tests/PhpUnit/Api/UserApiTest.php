@@ -80,6 +80,7 @@ final class UserApiTest extends TestCase
       $this->createNoLimitRateLimiterFactory('phpunit_user_registration'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset'),
       $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
+      $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily'),
       new RequestStack(),
       $captchaVerifier,
       $this->createStub(EntityManagerInterface::class),
@@ -350,6 +351,50 @@ final class UserApiTest extends TestCase
     $this->assertNull($response);
   }
 
+  #[Group('unit')]
+  public function testUserPatchLimitsEmailChangesOnly(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $user->method('getEmail')->willReturn('old@catrobat.org');
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+    $validator_wrapper = $this->createStub(ValidationWrapper::class);
+    $validator_wrapper->method('hasError')->willReturn(false);
+    $request_validator = $this->createStub(UserRequestValidator::class);
+    $request_validator->method('validateUpdateRequest')->willReturn($validator_wrapper);
+    $facade = $this->createStub(UserApiFacade::class);
+    $facade->method('getAuthenticationManager')->willReturn($authentication_manager);
+    $facade->method('getRequestValidator')->willReturn($request_validator);
+    $facade->method('getProcessor')->willReturn($this->createStub(UserApiProcessor::class));
+
+    $object = new UsersApi(
+      $facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration'),
+      $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset'),
+      $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
+      new RateLimiterFactory(['id' => 'phpunit_email_change_daily', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], new InMemoryStorage()),
+      new RequestStack(),
+      $this->createStub(CaptchaVerifier::class),
+      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(StudioApiLoader::class),
+      $this->createStub(StudioResponseManager::class),
+      $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
+    );
+
+    $change_email = new UpdateUserRequest(['email' => 'new@catrobat.org']);
+    $same_email = new UpdateUserRequest(['email' => 'old@catrobat.org']);
+    $statuses = [];
+    foreach ([$change_email, $change_email, $same_email] as $request) {
+      $response_code = 200;
+      $response_headers = [];
+      $object->usersMePatch($request, 'en', $response_code, $response_headers);
+      $statuses[] = $response_code;
+    }
+
+    $this->assertSame([Response::HTTP_NO_CONTENT, Response::HTTP_TOO_MANY_REQUESTS, Response::HTTP_NO_CONTENT], $statuses);
+  }
+
   /**
    * @throws \Exception|Exception
    */
@@ -373,6 +418,7 @@ final class UserApiTest extends TestCase
       $this->createNoLimitRateLimiterFactory('phpunit_user_registration'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset'),
       $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
+      $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily'),
       new RequestStack(),
       $captchaVerifier,
       $this->createStub(EntityManagerInterface::class),

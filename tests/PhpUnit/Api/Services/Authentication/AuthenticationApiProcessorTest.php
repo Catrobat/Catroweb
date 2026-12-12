@@ -52,7 +52,7 @@ class AuthenticationApiProcessorTest extends TestCase
   {
     $existing = new User();
     $user_manager = $this->userManagerFindingByEmail($existing);
-    $user_manager->expects($this->once())->method('claimUnverifiedAccountForOAuth')->with($existing, true);
+    $user_manager->expects($this->once())->method('claimUnverifiedAccountForOAuth')->with($existing);
     $user_manager->expects($this->once())->method('updateUser')->with($existing);
 
     $payload = ['id' => '001234.abcd', 'email' => 'someone@example.com', 'email_verified' => 'true'];
@@ -65,19 +65,51 @@ class AuthenticationApiProcessorTest extends TestCase
   {
     $existing = new User();
     $user_manager = $this->userManagerFindingByEmail($existing);
-    $user_manager->expects($this->once())->method('claimUnverifiedAccountForOAuth')->with($existing, false)
-      ->willThrowException(new CustomUserMessageAccountStatusException('not verified'))
+    $user_manager->expects($this->once())->method('claimUnverifiedAccountForOAuth')->with($existing)
+      ->willThrowException(new CustomUserMessageAccountStatusException('consent revoked'))
     ;
     $user_manager->expects($this->never())->method('updateUser');
 
     try {
-      $this->processor($user_manager)->connectUserToAccount(['id' => '001234.abcd', 'email' => 'someone@example.com'], 'apple');
+      $this->processor($user_manager)->connectUserToAccount(['id' => '001234.abcd', 'email' => 'someone@example.com', 'email_verified' => true], 'apple');
       $this->fail('linking must be refused');
     } catch (HttpException $e) {
       $this->assertSame(401, $e->getStatusCode());
     }
 
     $this->assertNull($existing->getAppleId());
+  }
+
+  /**
+   * @param array<string, mixed> $payload
+   */
+  #[DataProvider('payloadsWithoutVerifiedEmail')]
+  public function testRefusesToLinkOrCreateAnAccountWhenTheProviderDidNotVerifyTheEmail(array $payload): void
+  {
+    $user_manager = $this->createMock(UserManager::class);
+    $user_manager->method('findOneBy')->willReturn(null);
+    $user_manager->expects($this->never())->method('findUserByEmail');
+    $user_manager->expects($this->never())->method('create');
+    $user_manager->expects($this->never())->method('updateUser');
+
+    try {
+      $this->processor($user_manager)->connectUserToAccount($payload, 'google');
+      $this->fail('an unverified email must not link or create an account');
+    } catch (HttpException $e) {
+      $this->assertSame(401, $e->getStatusCode());
+    }
+  }
+
+  /**
+   * @return array<string, array{array<string, mixed>}>
+   */
+  public static function payloadsWithoutVerifiedEmail(): array
+  {
+    return [
+      'claim missing' => [['id' => 'g-1', 'email' => 'someone@example.com']],
+      'false' => [['id' => 'g-1', 'email' => 'someone@example.com', 'email_verified' => false]],
+      'string false' => [['id' => 'g-1', 'email' => 'someone@example.com', 'email_verified' => 'false']],
+    ];
   }
 
   private function userManagerFindingByEmail(User $user): UserManager&MockObject

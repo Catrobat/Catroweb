@@ -3,11 +3,12 @@ Feature: Update user
 
   Background:
     Given there are users:
-      | name     | password | id | verified |
-      | Catrobat | 12345    | 1  | true     |
-      | User1    | vwxyz    | 2  | false    |
-      | NewUser  | 54321    | 3  | true     |
-      | Catroweb | 54321    | 4  | false    |
+      | name      | password | id | verified | profile_hidden |
+      | Catrobat  | 12345    | 1  | true     | false          |
+      | User1     | vwxyz    | 2  | false    | false          |
+      | NewUser   | 54321    | 3  | true     | false          |
+      | Catroweb  | 54321    | 4  | false    | false          |
+      | Suspended | 54321    | 5  | true     | true           |
     And I wait 500 milliseconds
 
   Scenario: Update user with dry_run option
@@ -393,3 +394,31 @@ Feature: Update user
     Then the response code should be "204"
     And the user "Catrobat" should have a verification status of "false"
     And the user "Catrobat" should have a verification email requested at "1406901600"
+
+  Scenario: An unverified user can still fix the email
+    Given I use a valid JWT Bearer token for "User1"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "fixed@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+
+  Scenario: A suspended user cannot update the profile
+    Given I use a valid JWT Bearer token for "Suspended"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "username": "Renamed"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "403"
+    And the client response should contain "Your account has been suspended."
+    And the user "Renamed" should not exist

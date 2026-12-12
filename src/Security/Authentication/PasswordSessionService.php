@@ -13,7 +13,7 @@ use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 
-/** Revokes refresh sessions when an account's password or username changes. */
+/** Revokes refresh sessions when an account's password or username changes, or the account is suspended. */
 class PasswordSessionService
 {
   public function __construct(
@@ -69,7 +69,7 @@ class PasswordSessionService
     $this->entity_manager->flush();
   }
 
-  private function revokeAll(string $username): void
+  public function revokeAll(string $username): void
   {
     $this->entity_manager->createQueryBuilder()
       ->delete(RefreshToken::class, 't')

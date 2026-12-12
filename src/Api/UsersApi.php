@@ -47,6 +47,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     private readonly RateLimiterFactory $registrationBurstLimiter,
     private readonly RateLimiterFactory $passwordResetBurstLimiter,
     private readonly RateLimiterFactory $dataExportDailyLimiter,
+    private readonly RateLimiterFactory $emailChangeDailyLimiter,
     private readonly RequestStack $request_stack,
     private readonly CaptchaVerifier $captchaVerifier,
     private readonly EntityManagerInterface $entity_manager,
@@ -259,6 +260,14 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     $responseCode = Response::HTTP_NO_CONTENT;
 
     if (true === $update_user_request->isDryRun()) {
+      return null;
+    }
+
+    // Every email change sends a verification mail.
+    $email = $update_user_request->getEmail();
+    if (null !== $email && $email !== $user->getEmail() && null === $this->checkUserRateLimit($user, $this->emailChangeDailyLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
       return null;
     }
 
