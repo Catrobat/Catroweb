@@ -114,13 +114,20 @@ class ProjectsRequestValidator extends AbstractRequestValidator
     return $this->getValidationWrapper();
   }
 
+  // HTML maxlength counts UTF-16 code units, including two for supplementary characters.
+  public static function textLength(string $text): int
+  {
+    return intdiv(strlen(mb_convert_encoding($text, 'UTF-16LE', 'UTF-8')), 2);
+  }
+
   private function validateName(string $name, string $locale): void
   {
     $KEY = 'name';
 
-    if (strlen($name) < self::MIN_NAME_LENGTH) {
+    $length = self::textLength($name);
+    if ($length < self::MIN_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.project.nameEmpty', [], $locale), $KEY);
-    } elseif (strlen($name) > self::MAX_NAME_LENGTH) {
+    } elseif ($length > self::MAX_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.project.nameTooLong', [], $locale), $KEY);
     }
   }
@@ -129,7 +136,7 @@ class ProjectsRequestValidator extends AbstractRequestValidator
   {
     $KEY = 'description';
 
-    if (strlen($description) > self::MAX_DESCRIPTION_LENGTH) {
+    if (self::textLength($description) > self::MAX_DESCRIPTION_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.project.descriptionTooLong', [], $locale), $KEY);
     }
   }
@@ -138,7 +145,7 @@ class ProjectsRequestValidator extends AbstractRequestValidator
   {
     $KEY = 'credits';
 
-    if (strlen($credits) > self::MAX_CREDITS_LENGTH) {
+    if (self::textLength($credits) > self::MAX_CREDITS_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.project.creditsTooLong', [], $locale), $KEY);
     }
   }
