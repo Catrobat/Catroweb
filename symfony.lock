@@ -460,24 +460,6 @@
     "rector/rector": {
         "version": "0.12.23"
     },
-    "rosell-dk/exec-with-fallback": {
-        "version": "1.2.0"
-    },
-    "rosell-dk/file-util": {
-        "version": "0.1.1"
-    },
-    "rosell-dk/image-mime-type-guesser": {
-        "version": "0.3"
-    },
-    "rosell-dk/image-mime-type-sniffer": {
-        "version": "1.1.1"
-    },
-    "rosell-dk/locate-binaries": {
-        "version": "1.0"
-    },
-    "rosell-dk/webp-convert": {
-        "version": "2.3.2"
-    },
     "ruflin/elastica": {
         "version": "6.1.1"
     },

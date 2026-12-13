@@ -1,6 +1,6 @@
 # Debugging with Xdebug & PhpStorm
 
-The dev Docker image ships Xdebug 3 with `xdebug.mode=coverage` only. To step-debug, set `xdebug.mode=debug` (natively: in the CLI and Apache/FPM `php.ini`; install with `pecl install xdebug` or the `php8.5-xdebug` package) and restart PHP.
+The dev Docker image ships Xdebug 3 with `xdebug.mode=coverage` only. To step-debug, set `xdebug.mode=debug` and restart PHP: in Docker in `/etc/php/8.5/cli/php.ini` and `/etc/php/8.5/fpm/php.ini` (PHP-FPM behind nginx; restart the container), natively in the CLI and FPM `php.ini` (install with `pecl install xdebug` or the `php8.5-xdebug` package).
 
 1. Set breakpoints in PhpStorm and click **Start Listening for PHP Debug Connections**.
 2. Trigger a session:
