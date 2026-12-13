@@ -29,6 +29,8 @@ class AchievementsAdminController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     $achievements = $this->achievement_manager->findAllAchievements();
     $numberOfUserAchievements = [];
     foreach ($achievements as $achievement) {

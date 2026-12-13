@@ -18,7 +18,7 @@
     {# logged in #}
     {% if app.user %}
 
-      {% if is_granted('ROLE_ADMIN') %}
+      {% if is_granted('ROLE_SONATA_ADMIN') %}
         <li class="nav-item">
           <a class="nav-link" href="{{ url('sonata_admin_dashboard') }}" id="btn-admin">
             <span class="sidebar-link-icon material-icons">security</span>

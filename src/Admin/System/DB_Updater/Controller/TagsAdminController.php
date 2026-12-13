@@ -27,6 +27,8 @@ class TagsAdminController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     return $this->render('Admin/SystemManagement/DbUpdater/Tags.html.twig', [
       'action' => 'update_tags',
       'updateTagsUrl' => $this->admin->generateUrl('update_tags'),
