@@ -252,7 +252,7 @@ class ScanContentImagesHandlerTest extends TestCase
     $extracted_file_repository->method('loadProjectExtractedFile')->willReturn(new ExtractedCatrobatFile($this->dir, '', 'p1'));
 
     $screenshot_repository = $this->createStub(ScreenshotRepository::class);
-    $screenshot_repository->method('getScreenshotDir')->willReturn($this->dir.'missing/');
+    $screenshot_repository->method('getScreenshotDir')->willReturnMap([['p1', $this->dir.'missing/']]); // a hidden project has its own folder
     $screenshot_repository->method('getScreenshotVariantBasename')->willReturn('screen_p1');
 
     return new ScanContentImagesHandler(

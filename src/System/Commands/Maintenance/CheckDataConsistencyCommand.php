@@ -44,8 +44,6 @@ class CheckDataConsistencyCommand extends Command
     private readonly ImageVariantGenerator $image_variant_generator,
     #[Autowire('%catrobat.file.extract.dir%')]
     private readonly string $extract_dir,
-    #[Autowire('%catrobat.thumbnail.dir%')]
-    private readonly string $thumbnail_dir,
   ) {
     parent::__construct();
   }
@@ -79,7 +77,6 @@ HELP)
     $regenerate = $input->getOption('regenerate-thumbnails');
     /** @var list<string> $only_ids */
     $only_ids = $input->getOption('project');
-    $screenshot_dir = $this->screenshot_repository->getScreenshotDir();
 
     /** @var array<string, list<string>> $found */
     $found = ['missing_project_file' => [], 'missing_screenshot' => [], 'missing_thumbnail' => [], 'missing_variants' => []];
@@ -106,8 +103,9 @@ HELP)
           $found['missing_project_file'][] = $id;
         }
 
+        $screenshot_dir = $this->screenshot_repository->getScreenshotDir($id);
         $screenshot = $screenshot_dir.'screen_'.$id.'.png';
-        $thumbnail = $this->thumbnail_dir.'screen_'.$id.'.png';
+        $thumbnail = $this->screenshot_repository->getThumbnailDir($id).'screen_'.$id.'.png';
         $basename = $this->screenshot_repository->getScreenshotVariantBasename($id);
         if (!is_file($screenshot)) {
           $found['missing_screenshot'][] = $id;

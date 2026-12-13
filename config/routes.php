@@ -47,6 +47,12 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     ->requirements(['id' => '[a-zA-Z0-9-]+', 'path' => '.+'])
   ;
 
+  $routingConfigurator->add('protected_project_image', '/project-files/{id}/images/{folder}/{filename}')
+    ->controller([App\Project\Controller\ProjectImagesController::class, 'image'])
+    ->methods(['GET', 'HEAD'])
+    ->requirements(['id' => '[a-zA-Z0-9-]+', 'folder' => 'screenshots|thumbnails', 'filename' => '[^/]+'])
+  ;
+
   $routingConfigurator->add('deny_legacy_project_files', '/{resource_root}/{storage}/{path}')
     ->controller([App\Project\Controller\ProjectFilesController::class, 'deny'])
     ->defaults(['path' => ''])

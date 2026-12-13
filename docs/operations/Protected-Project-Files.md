@@ -14,6 +14,17 @@ Extracted project files are served through Symfony, never as static files.
 
 Without nginx, Symfony sends a `BinaryFileResponse` (HEAD and ranges supported). nginx enables `X-Accel-Redirect` only via the server-owned FastCGI parameter `PROJECT_FILE_ACCEL=1` (request headers can't enable it). The internal `/__protected-project-resources/` alias assumes the standard `public/resources` layout; if storage parameters change, update the alias with them. `docker/nginx/catroweb.conf` mirrors these rules for the Docker dev/test images; there only `index.php` enables the offload, the Behat front controller `index_test.php` (test storage in `public/resources_test`) is served by Symfony.
 
+## Images of hidden projects
+
+Screenshots and thumbnails are static files while the project is public. When it is hidden (`visible = 0`: deleted by its owner or not approved, `auto_hidden = 1`: moderation), `HiddenProjectImagesListener` moves them to `var/hidden-project-images/<project id>/`, outside the web root, and back when it is restored.
+
+- `ScreenshotRepository` knows where the images of a project are. While the project's folder exists, new images are saved there too, and all links lead to `/project-files/{id}/images/{screenshots|thumbnails}/{file}`, which nginx already forwards to PHP.
+- That route serves the owner, admins (`ROLE_ADMIN`) and whoever may open the project page (a featured project stays open when it is not `visible`). Everyone else gets a 404.
+- When the project itself goes (its owner's account is deleted, or the moderation purge takes it), its images are deleted from both places.
+- `catrobat:sync:hidden-project-images` runs daily for what the listener can't see: projects hidden before it existed, changes by raw SQL, and moves that failed. Run it by hand to hide the images of such a project at once.
+- `bin/borg_restore_share.sh` only restores `public/resources`. Add `var/hidden-project-images` to the backup to keep these images through a restore.
+- **CDN:** the static files are cached for a year under their full link (`?t=<file time>`), and moving a file doesn't remove those copies. Purge the links of the project when a picture has to disappear at once. A restored project gets new links.
+
 ## Rollout order (still required)
 
 The nginx config lives in the private `Catrobat/infrastructure` repo, whose `main` auto-deploys, so don't merge its PRs as a review shortcut.

@@ -137,6 +137,7 @@ class RefreshEnvironmentContext implements Context
     FileHelper::emptyDirectory($this->getSymfonyParameterAsString('catrobat.file.storage.dir'));
     FileHelper::emptyDirectory($this->getSymfonyParameterAsString('catrobat.screenshot.dir'));
     FileHelper::emptyDirectory($this->getSymfonyParameterAsString('catrobat.thumbnail.dir'));
+    FileHelper::emptyDirectory($this->getSymfonyParameterAsString('catrobat.hidden_images.dir'));
     FileHelper::emptyDirectory($this->getSymfonyParameterAsString('catrobat.featuredimage.dir'));
     FakeScratchFetcher::reset();
   }

@@ -8,6 +8,8 @@ Catroweb is a platform for children. Content is hidden from everyone but its own
 | Adults-only text signal | "18+", "+18", "nsfw", "Ab 18", "solo adultos", "только для взрослых", … in a saved text | `AgeSignalDetector` → `AutoModerationService::flagAgeSignal`        |
 | NSFW image              | Images at or above `CONTENT_SAFETY_CONTENT_THRESHOLD` (see [Image scans](#image-scans)) | `ScanContentImagesHandler` → `AutoModerationService::flagForReview` |
 
+The screenshot and thumbnail of a hidden project are not public either, see [Images of hidden projects](Protected-Project-Files.md#images-of-hidden-projects).
+
 Community reports never hide an account, nor content of an admin or moderator: when their score passes the threshold the reports stay queued and admins are notified once (`review_requested`, `AutoModerationService::requestReview`).
 
 Profanity is a separate concern: `TextSanitizer` censors words from `config/moderation/wordlists/`. Age signals are not censored; the text is saved as written so the reviewer sees it.

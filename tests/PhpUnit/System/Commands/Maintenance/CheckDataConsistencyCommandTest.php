@@ -36,6 +36,8 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
 
   private string $thumbnail_dir;
 
+  private string $hidden_images_dir;
+
   private ImageVariantGenerator&MockObject $variant_generator;
 
   /** project with only a zip: healthy file, but no screenshot */
@@ -61,6 +63,7 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
     $this->extract_dir = $this->parameter('catrobat.file.extract.dir');
     $this->screenshot_dir = $this->parameter('catrobat.screenshot.dir');
     $this->thumbnail_dir = $this->parameter('catrobat.thumbnail.dir');
+    $this->hidden_images_dir = $this->parameter('catrobat.hidden_images.dir');
 
     $owner = $this->service(UserDataFixtures::class)->insertUser(['name' => 'consistency_'.uniqid()]);
     $fixtures = $this->service(ProjectDataFixtures::class);
@@ -76,6 +79,7 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
       $this->extract_dir.$this->extract_only_id,
       $this->screenshot_dir.'screen_'.$this->broken_id.'.png',
       $this->thumbnail_dir.'screen_'.$this->broken_id.'.png',
+      $this->hidden_images_dir.$this->broken_id,
     ];
     $fs->dumpFile($this->created_paths[0], 'zip');
     $image = new \Imagick();
@@ -150,7 +154,8 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
 
     $tester->assertCommandIsSuccessful();
     $this->assertStringContainsString('hidden: '.$this->broken_id, $tester->getDisplay());
-    $this->assertFileExists($this->thumbnail_dir.'screen_'.$this->broken_id.'.png');
+    $this->assertFileExists($this->hidden_images_dir.$this->broken_id.'/thumbnails/screen_'.$this->broken_id.'.png');
+    $this->assertFileDoesNotExist($this->thumbnail_dir.'screen_'.$this->broken_id.'.png');
     $broken = $this->findProject($this->broken_id);
     $this->assertFalse($broken->getVisible());
     $this->assertTrue($broken->hasMissingFiles());
@@ -168,6 +173,16 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
     $this->assertSame(1, $tester->getStatusCode());
     $this->assertStringContainsString('Refusing to hide', $tester->getDisplay());
     $this->assertTrue($this->findProject($this->broken_id)->getVisible());
+  }
+
+  public function testImagesOfAHiddenProjectAreNotMissing(): void
+  {
+    $this->variant_generator->expects($this->never())->method('generate');
+    $this->service(ScreenshotRepository::class)->hide($this->broken_id);
+
+    $tester = $this->runCheckCommand([]);
+    $this->assertStringNotContainsString('missing_screenshot: '.$this->broken_id, $tester->getDisplay());
+    $this->assertStringContainsString('missing_thumbnail: '.$this->broken_id, $tester->getDisplay());
   }
 
   public function testExtractedDirWithoutCodeXmlCountsAsMissing(): void
@@ -190,7 +205,6 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
       $this->service(ScreenshotRepository::class),
       $this->variant_generator,
       $this->extract_dir,
-      $this->thumbnail_dir,
     ));
     // Scope the scan to our projects; the test DB is shared with other tests.
     $options['--project'] = [$this->zip_only_id, $this->extract_only_id, $this->broken_id];

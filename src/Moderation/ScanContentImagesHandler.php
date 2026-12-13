@@ -143,7 +143,7 @@ final readonly class ScanContentImagesHandler
     }
 
     // The screenshot shown on the site first (it may have been replaced via the API), then the project's own.
-    $paths = [$this->screenshot_repository->getScreenshotDir().$this->screenshot_repository->getScreenshotVariantBasename($content_id).'.png'];
+    $paths = [$this->screenshot_repository->getScreenshotDir($content_id).$this->screenshot_repository->getScreenshotVariantBasename($content_id).'.png'];
     $dir = $this->extracted_file_repository->loadProjectExtractedFile($project)?->getPath();
     $images = [];
     if (null !== $dir && is_dir($dir)) {
