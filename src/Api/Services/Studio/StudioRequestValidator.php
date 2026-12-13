@@ -31,7 +31,7 @@ class StudioRequestValidator extends AbstractRequestValidator
 
   public function validateUpdate(Studio $studio, ?string $name, ?string $description, ?UploadedFile $image_file, string $accept_language): ValidationWrapper
   {
-    $this->validateName($name, $accept_language, self::MODE_UPDATE, $studio->getName());
+    $this->validateName($name, $accept_language, self::MODE_UPDATE, $studio);
     $this->validateDescription($description, $accept_language, self::MODE_UPDATE);
     $this->validateImageFile($image_file, $accept_language);
 
@@ -47,7 +47,7 @@ class StudioRequestValidator extends AbstractRequestValidator
     return $this->getValidationWrapper();
   }
 
-  private function validateName(?string $name, string $locale, string $mode, ?string $currentName = null): void
+  private function validateName(?string $name, string $locale, string $mode, ?Studio $current_studio = null): void
   {
     $KEY = 'name';
 
@@ -65,9 +65,17 @@ class StudioRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameTooShort', [], $locale), $KEY);
     } elseif (strlen($name) > self::MAX_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameTooLong', [], $locale), $KEY);
-    } elseif ($name !== $currentName && null != $this->studio_manager->findStudioByName($name)) {
+    } elseif ($this->isUsedByAnotherStudio($this->studio_manager->findStudioByName($name), $current_studio)) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameAlreadyInUse', [], $locale), $KEY);
     }
+  }
+
+  /**
+   * The lookup ignores case and accents, so a new spelling of a studio's own name finds the studio itself.
+   */
+  private function isUsedByAnotherStudio(?Studio $found_studio, ?Studio $current_studio): bool
+  {
+    return $found_studio instanceof Studio && $found_studio->getId() !== $current_studio?->getId();
   }
 
   private function validateDescription(?string $description, string $locale, string $mode): void
