@@ -453,7 +453,7 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
-  public function testDeleteProjectNotMemberReturnsForbidden(): void
+  public function testDeleteProjectForbiddenByProcessorReturnsForbidden(): void
   {
     $response_code = 200;
     $response_headers = [];
@@ -463,7 +463,8 @@ final class StudioApiTest extends TestCase
 
     $studio = $this->createStub(Studio::class);
     $this->loader->method('loadVisibleStudio')->willReturn($studio);
-    $this->loader->method('loadStudioUser')->willReturn(null);
+    // Membership is decided by the processor: the project's owner may remove it without being a member.
+    $this->processor->method('removeProject')->willReturn('forbidden');
 
     $this->api->studiosIdProjectsProjectIdDelete('some-id', 'project-1', 'en', $response_code, $response_headers);
 
