@@ -23,8 +23,13 @@ class RestoreBackupCommand extends Command
     );
 
     CommandHelper::executeShellCommand(
-      ['sh', 'bin/borg_restore_share.sh'], [86400],
+      ['sh', 'bin/borg_restore_share.sh'], ['timeout' => 86400],
       'Executing borg restore script [timeout = 24h]', $output
+    );
+
+    // A project hidden after the backup was taken has its images back in the public folders.
+    CommandHelper::executeShellCommand(
+      ['bin/console', 'catrobat:sync:hidden-project-images'], ['timeout' => 3600], 'Hiding the images of hidden projects', $output
     );
 
     $output->writeln('Import finished!');
