@@ -124,7 +124,7 @@ class ApproveProjectsAdmin extends AbstractAdmin
     $qb->andWhere(
       $qb->expr()->eq($qb->getRootAliases()[0].'.approved', $qb->expr()->literal(false))
     );
-    // Approvers may not view projects hidden by moderation, so they must not approve them either.
+    // Projects hidden by moderation are decided in the moderation queue, not approved here.
     $qb->andWhere(
       $qb->expr()->eq($qb->getRootAliases()[0].'.auto_hidden', $qb->expr()->literal(false))
     );
