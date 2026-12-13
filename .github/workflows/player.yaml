@@ -47,6 +47,9 @@ jobs:
       - name: Code view text mode (unit tests)
         run: node --test web/code-export/text.test.mjs
 
+      - name: Prepare stops when the pin cannot be fetched
+        run: bash scripts/test_prepare.sh
+
       - name: Build Catroid at the pinned commit
         run: ./scripts/prepare.sh
         env:
