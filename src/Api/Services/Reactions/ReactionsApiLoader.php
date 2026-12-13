@@ -36,11 +36,16 @@ class ReactionsApiLoader extends AbstractApiLoader
   }
 
   /**
-   * To take a reaction back: possible for hidden projects too, like deleting a comment.
+   * To take a reaction back: possible for hidden projects too, like deleting a comment, but only for those who reacted.
+   * For everybody else a hidden project looks like one that doesn't exist.
    */
-  public function findProject(string $id): ?Project
+  public function findProjectToRemoveReaction(string $id, User $user): ?Project
   {
-    return $this->project_manager->find($id);
+    if ([] !== $this->getUserReactions($id, $user)) {
+      return $this->project_manager->find($id);
+    }
+
+    return $this->findProjectIfVisibleToCurrentUser($id);
   }
 
   /**

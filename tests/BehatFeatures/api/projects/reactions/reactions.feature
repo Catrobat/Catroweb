@@ -248,6 +248,12 @@ Feature: Project reactions API
       | the project "Project2" is auto-hidden |
       | project "Project2" is not visible     |
 
+  Scenario: Removing a non-existent reaction from a hidden project returns 404
+    Given I use a valid JWT Bearer token for "OtherUser"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "DELETE" "/api/projects/3/reaction?type=thumbs_up"
+    Then the response status code should be "404"
+
   Scenario: Removing a reaction from a non-existent project returns 404
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "HTTP_ACCEPT" with value "application/json"

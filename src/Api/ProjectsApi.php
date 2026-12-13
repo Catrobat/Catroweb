@@ -834,7 +834,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return;
     }
 
-    $project = $this->reactions_facade->getLoader()->findProject($id);
+    $project = $this->reactions_facade->getLoader()->findProjectToRemoveReaction($id, $user);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
 

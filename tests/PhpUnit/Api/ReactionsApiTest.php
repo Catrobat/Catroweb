@@ -284,7 +284,7 @@ final class ReactionsApiTest extends TestCase
     $this->reactions_facade->method('getAuthenticationManager')->willReturn($authentication_manager);
 
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProject')->willReturn(null);
+    $loader->method('findProjectToRemoveReaction')->willReturn(null);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $this->object->projectsIdReactionDelete('id', 'thumbs_up', 'en', $response_code, $response_headers);
@@ -308,7 +308,7 @@ final class ReactionsApiTest extends TestCase
 
     $project = $this->createStub(Project::class);
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProject')->willReturn($project);
+    $loader->method('findProjectToRemoveReaction')->willReturn($project);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $this->object->projectsIdReactionDelete('id', 'invalid_type', 'en', $response_code, $response_headers);
@@ -332,7 +332,7 @@ final class ReactionsApiTest extends TestCase
 
     $project = $this->createStub(Project::class);
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProject')->willReturn($project);
+    $loader->method('findProjectToRemoveReaction')->willReturn($project);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $processor = $this->createStub(ReactionsApiProcessor::class);
