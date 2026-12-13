@@ -2797,7 +2797,7 @@ paths:
       tags:
         - Search
       summary: 'Search for projects, users,..'
-      description: 'The default is to search in all categories. Uses cursor-based pagination.'
+      description: 'The default is to search in all categories. Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query
