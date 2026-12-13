@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "95701aa8280fafa080f585adc7bb054a",
+    "content-hash": "90d7b1ea2b1217f02f0bbf59acf2d8e8",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -16570,11 +16570,11 @@
         },
         {
             "name": "phpstan/phpstan",
-            "version": "2.3.7",
+            "version": "2.4.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
-                "reference": "90c91c2498849ab8cc4e873864bbf1cb2bf6ea12",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504",
+                "reference": "ea68c21b4f16a6969196a8c663dcf58e7bae5504",
                 "shasum": ""
             },
             "require": {
@@ -16630,20 +16630,20 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T10:31:11+00:00"
+            "time": "2026-12-04T09:27:29+00:00"
         },
         {
             "name": "phpstan/phpstan-doctrine",
-            "version": "2.1.6",
+            "version": "2.1.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpstan-doctrine.git",
-                "reference": "c2b97f70ea0661b34926b3375a6bc900d66988b5"
+                "reference": "d0c72ffd52db1872f86e147ef402061674ee2d54"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan-doctrine/zipball/c2b97f70ea0661b34926b3375a6bc900d66988b5",
-                "reference": "c2b97f70ea0661b34926b3375a6bc900d66988b5",
+                "url": "https://api.github.com/repos/phpstan/phpstan-doctrine/zipball/d0c72ffd52db1872f86e147ef402061674ee2d54",
+                "reference": "d0c72ffd52db1872f86e147ef402061674ee2d54",
                 "shasum": ""
             },
             "require": {
@@ -16705,34 +16705,34 @@
             ],
             "support": {
                 "issues": "https://github.com/phpstan/phpstan-doctrine/issues",
-                "source": "https://github.com/phpstan/phpstan-doctrine/tree/2.1.6"
+                "source": "https://github.com/phpstan/phpstan-doctrine/tree/2.1.9"
             },
-            "time": "2026-12-07T13:43:22+00:00"
+            "time": "2026-12-10T13:32:18+00:00"
         },
         {
             "name": "phpstan/phpstan-phpunit",
-            "version": "2.1.7",
+            "version": "2.1.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpstan-phpunit.git",
-                "reference": "23501e313a071323b92c8d101cb318af423d07d6"
+                "reference": "7d08a1a33175e0e57fa5e0aceb09d1b4badb69db"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/23501e313a071323b92c8d101cb318af423d07d6",
-                "reference": "23501e313a071323b92c8d101cb318af423d07d6",
+                "url": "https://api.github.com/repos/phpstan/phpstan-phpunit/zipball/7d08a1a33175e0e57fa5e0aceb09d1b4badb69db",
+                "reference": "7d08a1a33175e0e57fa5e0aceb09d1b4badb69db",
                 "shasum": ""
             },
             "require": {
                 "phar-io/version": "^3.2",
                 "php": "^7.4 || ^8.0",
-                "phpstan/phpstan": "^2.3.6"
+                "phpstan/phpstan": "^2.4.0"
             },
             "conflict": {
                 "phpunit/phpunit": "<7.0"
             },
             "require-dev": {
-                "nikic/php-parser": "^5",
+                "nikic/php-parser": "^5.9",
                 "php-parallel-lint/php-parallel-lint": "^1.2",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
@@ -16763,9 +16763,9 @@
             ],
             "support": {
                 "issues": "https://github.com/phpstan/phpstan-phpunit/issues",
-                "source": "https://github.com/phpstan/phpstan-phpunit/tree/2.1.7"
+                "source": "https://github.com/phpstan/phpstan-phpunit/tree/2.1.10"
             },
-            "time": "2026-12-03T11:58:11+00:00"
+            "time": "2026-12-08T10:07:50+00:00"
         },
         {
             "name": "phpstan/phpstan-symfony",
@@ -21059,5 +21059,5 @@
         "ext-zip": "8.5",
         "ext-bcmath": "8.5"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
