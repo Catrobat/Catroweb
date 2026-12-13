@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Kamu tidak log masuk ke akaun Catrobat kamu "%username%" selama dua tahun dan akaun itu tiada projek atau komen. Untuk memastikan komuniti kami terus meriah, kami akan memadamkannya dalam %days% hari. Jika kamu mahu menyimpannya, log masuk sekali sahaja.'
   button: 'Log masuk untuk simpan akaun saya'
 
+emailChanged:
+  subject: 'Alamat e-mel akaun Catrobat kamu telah ditukar'
+  content: 'Alamat e-mel akaun Catrobat kamu "%username%" baru sahaja ditukar. Mulai sekarang, kami akan menghantar e-mel ke alamat baharu.'
+  notYou: 'Jika bukan kamu yang membuat perubahan ini, tulis kepada kami di %supportEmail% dengan segera supaya kami dapat membantu kamu.'
+
 docs:
   play_example: "Mainkan contoh"
   home_search: "Cari blok atau tutorial"

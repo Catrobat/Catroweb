@@ -17,6 +17,8 @@ class BroadcastNotificationController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     return $this->render('Admin/UserCommunication/BroadcastNotification.html.twig');
   }
 }

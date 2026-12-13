@@ -73,6 +73,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2 # the merge commit and its base, to see whether docker/nsfw-scanner changed
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
@@ -90,12 +92,21 @@ jobs:
 
       # Same registry flakiness as in the dynamic analysis workflow: pulls from
       # registry-1.docker.io time out and take the whole job down. Retry with backoff.
+      # The NSFW scanner's build downloads its model (~4 min) and nothing below uses it: it is built only when a pull
+      # request changes it.
       - name: Build and start all containers (Docker Compose)
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           cd docker
+          services=""
+          if [ "$EVENT" = pull_request ] && git diff --quiet HEAD^1 HEAD -- nsfw-scanner; then
+            services=$(docker compose -f docker-compose.dev.yaml config --services | grep -vx nsfw-scanner | tr '\n' ' ')
+          fi
           attempt=1
           max_attempts=3
-          until docker compose -f docker-compose.dev.yaml up -d; do
+          # shellcheck disable=SC2086 # $services is a list
+          until docker compose -f docker-compose.dev.yaml up -d $services; do
             if [ "$attempt" -ge "$max_attempts" ]; then
               echo "docker compose up failed after $max_attempts attempts"
               exit 1

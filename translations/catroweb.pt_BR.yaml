@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Você não entra na sua conta Catrobat "%username%" há dois anos, e ela não tem projetos nem comentários. Para manter nossa comunidade ativa, vamos excluí-la em %days% dias. Se quiser mantê-la, é só entrar uma vez.'
   button: 'Entrar para manter minha conta'
 
+emailChanged:
+  subject: 'O e-mail da sua conta Catrobat foi alterado'
+  content: 'O endereço de e-mail da sua conta Catrobat "%username%" acabou de ser alterado. A partir de agora, enviaremos nossos e-mails para o novo endereço.'
+  notYou: 'Se não foi você que fez essa alteração, escreva para nós imediatamente em %supportEmail% para que possamos ajudar.'
+
 docs:
   play_example: "Jogue um exemplo"
   home_search: "Encontre um bloco ou tutorial"

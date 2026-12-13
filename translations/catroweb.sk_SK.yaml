@@ -1065,6 +1065,11 @@ inactiveAccount:
   content: 'Do svojho účtu Catrobat „%username%“ si sa neprihlásil(a) už dva roky a nemá žiadne projekty ani komentáre. Aby naša komunita zostala živá, vymažeme ho o %days% dní. Ak si ho chceš ponechať, stačí sa raz prihlásiť.'
   button: 'Prihlásiť sa a ponechať si účet'
 
+emailChanged:
+  subject: 'E-mailová adresa tvojho účtu Catrobat bola zmenená'
+  content: 'E-mailová adresa tvojho účtu Catrobat „%username%“ bola práve zmenená. Odteraz budeme posielať e-maily na novú adresu.'
+  notYou: 'Ak si túto zmenu neurobil(a) ty, hneď nám napíš na %supportEmail%, aby sme ti mohli pomôcť.'
+
 docs:
   play_example: "Spusť ukážku"
   home_search: "Nájdi blok alebo návod"

@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Sonata\AdminBundle\Admin\AdminInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -32,6 +33,9 @@ final class UserDataReportControllerTest extends TestCase
     $entityManager->expects($this->never())->method('createQuery');
 
     $controller = new UserDataReportController($userManager, $notificationRepository, $entityManager);
+
+    $admin = $this->createStub(AdminInterface::class);
+    new \ReflectionProperty($controller, 'admin')->setValue($controller, $admin);
 
     $this->expectException(NotFoundHttpException::class);
     $this->expectExceptionMessage('Unable to find user with id: missing-user-id');

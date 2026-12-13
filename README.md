@@ -78,7 +78,7 @@ Core project docs are maintained in-repo:
 
 The user documentation (guides at `/app/docs`, written for app users, not developers) lives in [`user-docs/`](./user-docs/README.md). Its content is licensed under CC BY-SA 4.0 ([`user-docs/LICENSE`](./user-docs/LICENSE)); that license covers `user-docs/` only, the rest of Catroweb stays under the AGPL-3.0 ([`LICENSE`](./LICENSE)).
 
-The recommended Docker setup includes Node 22 and Yarn 4.12.0 for frontend builds.
+The Docker image builds the frontend itself (Node 26, Yarn 4.12.0 via Corepack). For `yarn` commands (linters, `yarn run dev`) install Node and Yarn on the host.
 
 ## Operations & Infrastructure
 

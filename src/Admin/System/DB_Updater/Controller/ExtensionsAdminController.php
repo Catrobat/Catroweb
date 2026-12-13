@@ -27,6 +27,8 @@ class ExtensionsAdminController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     return $this->render('Admin/SystemManagement/DbUpdater/Extensions.html.twig', [
       'action' => 'update_extensions',
       'updateExtensionsUrl' => $this->admin->generateUrl('update_extensions'),

@@ -124,6 +124,10 @@ class ApproveProjectsAdmin extends AbstractAdmin
     $qb->andWhere(
       $qb->expr()->eq($qb->getRootAliases()[0].'.approved', $qb->expr()->literal(false))
     );
+    // Projects hidden by moderation are decided in the moderation queue, not approved here.
+    $qb->andWhere(
+      $qb->expr()->eq($qb->getRootAliases()[0].'.auto_hidden', $qb->expr()->literal(false))
+    );
 
     /* @psalm-suppress LessSpecificReturnStatement, MoreSpecificReturnType */
     return $query; // @phpstan-ignore return.type

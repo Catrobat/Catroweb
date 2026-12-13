@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'You have not logged in to your Catrobat account "%username%" for two years and it has no projects or comments. To keep our community lively, we will delete it in %days% days. If you want to keep it, just log in once.'
   button: 'Log in to keep my account'
 
+emailChanged:
+  subject: 'The email address of your Catrobat account was changed'
+  content: 'The email address of your Catrobat account "%username%" was just changed. From now on, we will send our emails to the new address.'
+  notYou: 'If you did not make this change, write to us at %supportEmail% right away so we can help you.'
+
 docs:
   play_example: "Play an example"
   home_search: "Find a brick or tutorial"

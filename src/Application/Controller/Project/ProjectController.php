@@ -96,6 +96,7 @@ class ProjectController extends AbstractController
       'auto_hidden' => $project->getAutoHidden(),
       'max_name_size' => ProjectsRequestValidator::MAX_NAME_LENGTH,
       'max_description_size' => ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH,
+      'max_credits_size' => ProjectsRequestValidator::MAX_CREDITS_LENGTH,
     ]);
   }
 

@@ -8,6 +8,7 @@ use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
 use App\Security\Captcha\CaptchaVerifier;
 use App\Security\ParentalConsent\ParentalConsentService;
+use App\Utils\RateLimitKey;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -55,7 +56,7 @@ class ParentPortalController extends AbstractController
 
     $ip = $request->getClientIp() ?? 'unknown';
 
-    $limiter = $this->parentPortalDailyLimiter->create($ip);
+    $limiter = $this->parentPortalDailyLimiter->create(RateLimitKey::forIp($ip));
     if (!$limiter->consume()->isAccepted()) {
       return new Response(null, Response::HTTP_TOO_MANY_REQUESTS);
     }

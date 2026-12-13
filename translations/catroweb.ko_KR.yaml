@@ -1044,6 +1044,11 @@ inactiveAccount:
   content: 'Catrobat 계정 "%username%"에 2년 동안 로그인하지 않았고, 계정에 프로젝트나 댓글도 없어요. 커뮤니티를 활기차게 유지하기 위해 %days%일 후에 계정을 삭제할 거예요. 계정을 지키고 싶다면 한 번만 로그인하면 돼요.'
   button: '로그인해서 계정 유지하기'
 
+emailChanged:
+  subject: 'Catrobat 계정의 이메일 주소가 변경되었어요'
+  content: 'Catrobat 계정 "%username%"의 이메일 주소가 방금 변경되었어요. 앞으로는 새 주소로 이메일을 보낼게요.'
+  notYou: '직접 변경하지 않았다면 바로 %supportEmail%로 연락해 주세요. 도와드릴게요.'
+
 docs:
   play_example: "예제 플레이하기"
   home_search: "블록이나 튜토리얼 찾기"

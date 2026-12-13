@@ -7,6 +7,7 @@ namespace Tests\PhpUnit\Api;
 use App\Api\SearchApi;
 use App\Api\Services\Search\SearchApiFacade;
 use App\Project\Scratch\ScratchSearch;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\SearchResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -37,6 +38,46 @@ final class SearchApiTest extends TestCase
 
     $this->assertEquals(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(SearchResponse::class, $response);
+  }
+
+  #[Group('unit')]
+  public function testOversizedQueriesAreRejectedBeforeSearching(): void
+  {
+    $facade = $this->createMock(SearchApiFacade::class);
+    $facade->expects($this->never())->method('getProjectSearchService');
+    $facade->expects($this->never())->method('getScratchSearch');
+    $api = $this->createSearchApi($facade);
+
+    foreach (['all' => str_repeat('界', 201), 'scratch' => str_repeat("cat\t", 20).'jump'] as $type => $query) {
+      $response_code = 200;
+      $response_headers = [];
+      $response = $api->searchGet($query, $type, 20, null, $response_code, $response_headers);
+
+      $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+      $this->assertInstanceOf(ErrorResponse::class, $response);
+      $this->assertSame('invalid_query', $response->getError()?->getType());
+    }
+  }
+
+  #[Group('unit')]
+  public function testSearchAcceptsBothLimitsAndNormalizesWhitespace(): void
+  {
+    // 20 words, 200 Unicode characters including two spaces per separator.
+    $word = str_repeat('界', 8);
+    $query = str_repeat($word.'  ', 19).'0123456789';
+    $scratch_search = $this->createMock(ScratchSearch::class);
+    $scratch_search->expects($this->once())->method('search')
+      ->with(str_repeat($word.' ', 19).'0123456789', 20, 0, $this->anything())
+      ->willReturn(['projects' => [], 'total' => 0])
+    ;
+    $facade = $this->createStub(SearchApiFacade::class);
+    $facade->method('getScratchSearch')->willReturn($scratch_search);
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->createSearchApi($facade)->searchGet($query, 'scratch', 20, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
   }
 
   /**

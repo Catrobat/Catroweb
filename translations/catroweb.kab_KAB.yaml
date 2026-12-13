@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'Ur teqqineḍ ara ɣer umiḍan-ik Catrobat "%username%" seg sin iseggasen, ulac deg-s isenfaren neɣ iwenniten. Akken ad teqqim temɣiwant-nneɣ d tudrint, ad t-nekkes deg %days% n wussan. Ma tebɣiḍ ad t-teǧǧeḍ, qqen kan yiwet n tikkelt.'
   button: 'Qqen akken ad ḥerzeɣ amiḍan-iw'
 
+emailChanged:
+  subject: 'Tansa n yimayl n umiḍan-ik Catrobat tettwabeddel'
+  content: 'Tansa n yimayl n umiḍan-ik Catrobat "%username%" tettwabeddel tura kan. Seg tura ad nazen imaylen-nneɣ ɣer tansa tamaynut.'
+  notYou: 'Ma mačči d kečč i yeskren abeddel-a, aru-yaɣ-d tura ɣer %supportEmail% akken ad k-nɛiwen.'
+
 docs:
   play_example: "Urar s umedya"
   home_search: "Af iḥric neɣ tamsirt"

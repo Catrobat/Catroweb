@@ -26,6 +26,8 @@ class SpecialUpdaterAdminController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     return $this->render('Admin/SystemManagement/DbUpdater/Special.html.twig', [
       'updateSpecialUrl' => $this->admin->generateUrl('update_special'),
     ]);

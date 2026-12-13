@@ -38,11 +38,15 @@ class SendMailToUserController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     return $this->render('Admin/UserCommunication/SendMail.html.twig');
   }
 
   public function sendAction(Request $request): Response
   {
+    $this->admin->checkAccess('edit');
+
     /** @var User|null $user */
     $user = $this->user_manager->findUserByUsername((string) $request->query->get('username'));
     if (!$user) {
@@ -134,6 +138,8 @@ class SendMailToUserController extends CRUDController
 
   public function previewAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     $template = (string) $request->query->get('template');
 
     return match ($template) {

@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'V svoj račun Catrobat »%username%« se nisi prijavil(a) že dve leti in nima nobenih projektov ali komentarjev. Da ostane naša skupnost živahna, ga bomo izbrisali čez %days% dni. Če ga želiš obdržati, se samo enkrat prijavi.'
   button: 'Prijavi se in obdrži račun'
 
+emailChanged:
+  subject: 'E-poštni naslov tvojega računa Catrobat je bil spremenjen'
+  content: 'E-poštni naslov tvojega računa Catrobat »%username%« je bil pravkar spremenjen. Odslej bomo e-pošto pošiljali na novi naslov.'
+  notYou: 'Če te spremembe nisi naredil(a) ti, nam takoj piši na %supportEmail%, da ti lahko pomagamo.'
+
 docs:
   play_example: "Zaženi primer"
   home_search: "Poišči blok ali vodič"

@@ -61,6 +61,11 @@ set('writable_dirs', [
   'public/resources',
 ]);
 
+// Tracked files a release must not ship, removed by deploy:clear_paths
+set('clear_paths', [
+  'public/index_test.php', // Behat's front controller: boots the app in the test environment
+]);
+
 // Symfony directories
 set('bin_dir', 'bin');
 set('var_dir', 'var');
@@ -198,6 +203,11 @@ task('deploy:player', function () {
   // A meta refresh drops the #<project id>; the script keeps it.
   run('cp {{release_path}}/public/favicon.ico {{release_path}}/public/player/favicon.ico');
   run("printf '%s' '<!doctype html><script>location.replace(\"{$version}/index.html\" + location.hash)</script><meta http-equiv=\"refresh\" content=\"0; url={$version}/index.html\">' > {{release_path}}/public/player/index.html");
+});
+
+task('deploy:check-secrets', function () {
+  cd('{{release_path}}');
+  run('{{bin/php}} bin/console catrobat:check:secrets --env=prod --no-debug');
 });
 
 task('deploy:jwt', function () {
@@ -352,6 +362,7 @@ task('deploy', [
   'deploy:encore',
   'deploy:player',
   'dump:env',
+  'deploy:check-secrets',
   'deploy:jwt',
   'deploy:cache:clear',
   'database:migrate',

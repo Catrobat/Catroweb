@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Dalawang taon ka nang hindi nagla-log in sa iyong Catrobat account na "%username%" at wala itong mga proyekto o komento. Para manatiling buhay ang ating komunidad, buburahin namin ito sa loob ng %days% araw. Kung gusto mo itong panatilihin, mag-log in ka lang nang isang beses.'
   button: 'Mag-log in para panatilihin ang account ko'
 
+emailChanged:
+  subject: 'Binago ang email address ng iyong Catrobat account'
+  content: 'Kababago lang ng email address ng iyong Catrobat account na "%username%". Mula ngayon, ipapadala namin ang aming mga email sa bagong address.'
+  notYou: 'Kung hindi ikaw ang gumawa ng pagbabagong ito, sumulat kaagad sa amin sa %supportEmail% para matulungan ka namin.'
+
 docs:
   play_example: "Maglaro ng halimbawa"
   home_search: "Humanap ng bloke o gabay"
