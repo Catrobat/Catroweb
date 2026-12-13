@@ -284,7 +284,7 @@ final class ReactionsApiTest extends TestCase
     $this->reactions_facade->method('getAuthenticationManager')->willReturn($authentication_manager);
 
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn(null);
+    $loader->method('findProject')->willReturn(null);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $this->object->projectsIdReactionDelete('id', 'thumbs_up', 'en', $response_code, $response_headers);
@@ -308,7 +308,7 @@ final class ReactionsApiTest extends TestCase
 
     $project = $this->createStub(Project::class);
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+    $loader->method('findProject')->willReturn($project);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $this->object->projectsIdReactionDelete('id', 'invalid_type', 'en', $response_code, $response_headers);
@@ -332,7 +332,7 @@ final class ReactionsApiTest extends TestCase
 
     $project = $this->createStub(Project::class);
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+    $loader->method('findProject')->willReturn($project);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $processor = $this->createStub(ReactionsApiProcessor::class);
@@ -359,7 +359,7 @@ final class ReactionsApiTest extends TestCase
     $this->reactions_facade->method('getAuthenticationManager')->willReturn($authentication_manager);
 
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn(null);
+    $loader->method('findProjectIfReadableByCurrentUser')->willReturn(null);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $response = $this->object->projectsIdReactionsGet('id', 'en', $response_code, $response_headers);
@@ -384,7 +384,7 @@ final class ReactionsApiTest extends TestCase
 
     $project = $this->createStub(Project::class);
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+    $loader->method('findProjectIfReadableByCurrentUser')->willReturn($project);
     $loader->method('getReactionCounts')->willReturn([
       'total' => 5, 'thumbs_up' => 2, 'smile' => 1, 'love' => 1, 'wow' => 1, 'active_types' => ['thumbs_up', 'smile', 'love', 'wow'],
     ]);
@@ -418,7 +418,7 @@ final class ReactionsApiTest extends TestCase
 
     $project = $this->createStub(Project::class);
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+    $loader->method('findProjectIfReadableByCurrentUser')->willReturn($project);
     $loader->method('getReactionCounts')->willReturn([
       'total' => 3, 'thumbs_up' => 1, 'smile' => 1, 'love' => 1, 'wow' => 0, 'active_types' => ['thumbs_up', 'smile', 'love'],
     ]);
@@ -452,7 +452,7 @@ final class ReactionsApiTest extends TestCase
     $this->reactions_facade->method('getAuthenticationManager')->willReturn($authentication_manager);
 
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn(null);
+    $loader->method('findProjectIfReadableByCurrentUser')->willReturn(null);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $response = $this->object->projectsIdReactionsUsersGet('id', 'en', null, 20, null, $response_code, $response_headers);
@@ -476,7 +476,7 @@ final class ReactionsApiTest extends TestCase
 
     $project = $this->createStub(Project::class);
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+    $loader->method('findProjectIfReadableByCurrentUser')->willReturn($project);
     $loader->method('getReactionUsersPaginated')->willReturn([
       'data' => [],
       'next_cursor' => null,
@@ -511,7 +511,7 @@ final class ReactionsApiTest extends TestCase
 
     $project = $this->createStub(Project::class);
     $loader = $this->createStub(ReactionsApiLoader::class);
-    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+    $loader->method('findProjectIfReadableByCurrentUser')->willReturn($project);
     $loader->method('getReactionUsersPaginated')->willReturn([
       'data' => [],
       'next_cursor' => null,

@@ -834,7 +834,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return;
     }
 
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
+    $project = $this->reactions_facade->getLoader()->findProject($id);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
@@ -860,7 +860,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     array &$responseHeaders,
   ): array|object|null {
     $user = $this->reactions_facade->getAuthenticationManager()->getAuthenticatedUser();
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
+    $project = $this->reactions_facade->getLoader()->findProjectIfReadableByCurrentUser($id);
 
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
@@ -888,7 +888,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     int &$responseCode,
     array &$responseHeaders,
   ): array|object|null {
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
+    $project = $this->reactions_facade->getLoader()->findProjectIfReadableByCurrentUser($id);
 
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;

@@ -12,9 +12,9 @@ Feature: Read what belongs to an account that is not public
       | 3  | Disabled  | false   | false          | not_required   |
       | 4  | Pending   | true    | false          | pending        |
       | 5  | Revoked   | true    | false          | revoked        |
-    And there are admins:
-      | id | name  |
-      | 6  | Admin |
+    And there are users:
+      | id | name  | role       |
+      | 6  | Admin | ROLE_ADMIN |
     And I have a request header "HTTP_ACCEPT" with value "application/json"
 
   Scenario Outline: Other users get a 404

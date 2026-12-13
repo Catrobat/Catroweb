@@ -175,6 +175,24 @@ Feature: Project reactions API
     And I request "POST" "/api/projects/2/reaction"
     Then the response status code should be "404"
 
+  Scenario: Admins can read the reactions of a non-visible project, but not react to it
+    Given there are users:
+      | id | name  | role       |
+      | 6  | Admin | ROLE_ADMIN |
+    And I use a valid JWT Bearer token for "Admin"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    When I request "GET" "/api/projects/3/reactions"
+    Then the response status code should be "200"
+    Given I have the following JSON request body:
+    """
+      {
+        "type": "thumbs_up"
+      }
+    """
+    When I request "POST" "/api/projects/3/reaction"
+    Then the response status code should be "404"
+
   Scenario: Adding a duplicate reaction returns 409 (already exists)
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "HTTP_ACCEPT" with value "application/json"
@@ -212,6 +230,23 @@ Feature: Project reactions API
     And I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "DELETE" "/api/projects/1/reaction?type=thumbs_up"
     Then the response status code should be "204"
+
+  Scenario Outline: A reaction can still be removed after the project was hidden
+    Given <hidden>
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "DELETE" "/api/projects/2/reaction?type=thumbs_up"
+    Then the response status code should be "204"
+    Given I use a valid JWT Bearer token for "OtherUser"
+    When I request "GET" "/api/projects/2/reactions"
+    Then the response status code should be "200"
+    And the JSON response field "thumbs_up" should be "0"
+    And the JSON response field "love" should be "1"
+
+    Examples:
+      | hidden                                |
+      | the project "Project2" is auto-hidden |
+      | project "Project2" is not visible     |
 
   Scenario: Removing a reaction from a non-existent project returns 404
     Given I use a valid JWT Bearer token for "Catrobat"
@@ -260,9 +295,9 @@ Feature: Project reactions API
     Then the response status code should be "200"
 
   Scenario Outline: Reactions of a project hidden by moderation are only for its owner and admins
-    Given there are admins:
-      | id | name  |
-      | 6  | Admin |
+    Given there are users:
+      | id | name  | role       |
+      | 6  | Admin | ROLE_ADMIN |
     And the project "Project2" is auto-hidden
     And I use a valid JWT Bearer token for "<viewer>"
     And I have a request header "HTTP_ACCEPT" with value "application/json"

@@ -19,9 +19,28 @@ class ReactionsApiLoader extends AbstractApiLoader
   ) {
   }
 
-  public function findProjectIfVisibleToCurrentUser(string $id): ?Project
+  /**
+   * To read the reactions: whoever may open the project page, the owner and admins.
+   */
+  public function findProjectIfReadableByCurrentUser(string $id): ?Project
   {
     return $this->project_manager->findProjectIfReadableByCurrentUser($id);
+  }
+
+  /**
+   * To react: whoever may open the project page, like for a comment.
+   */
+  public function findProjectIfVisibleToCurrentUser(string $id): ?Project
+  {
+    return $this->project_manager->findProjectIfVisibleToCurrentUser($id);
+  }
+
+  /**
+   * To take a reaction back: possible for hidden projects too, like deleting a comment.
+   */
+  public function findProject(string $id): ?Project
+  {
+    return $this->project_manager->find($id);
   }
 
   /**
