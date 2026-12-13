@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Api;
 
-use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Search\SearchApiFacade;
+use App\Api\Services\Search\SearchQuery;
 use App\Api\Traits\CursorPaginationTrait;
 use OpenAPI\Server\Api\SearchApiInterface;
 use OpenAPI\Server\Model\ErrorResponse;
@@ -19,9 +19,6 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
 {
   use CursorPaginationTrait;
   use RateLimitTrait;
-
-  private const int MAX_QUERY_LENGTH = 200;
-  private const int MAX_QUERY_WORDS = 20;
 
   public function __construct(
     private readonly SearchApiFacade $facade,
@@ -48,12 +45,11 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
       return [];
     }
 
-    // Normalize once so backends splitting on spaces cannot count empty terms.
-    $words = mb_strlen($query) <= self::MAX_QUERY_LENGTH ? preg_split('/\s+/u', $query, -1, PREG_SPLIT_NO_EMPTY) : false;
-    if (false === $words || count($words) > self::MAX_QUERY_WORDS) {
+    $words = SearchQuery::words($query);
+    if (null === $words) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
-      return ApiErrorResponse::createModel($responseCode, 'invalid_query', 'query must have at most '.self::MAX_QUERY_LENGTH.' characters and '.self::MAX_QUERY_WORDS.' words.');
+      return SearchQuery::invalidQueryResponse();
     }
     if ([] === $words) {
       return [];

@@ -535,7 +535,7 @@ paths:
       tags:
         - 'Users'
       summary: 'Search for users'
-      description: 'Search for users associated by keywords. Uses cursor-based pagination.'
+      description: 'Search for users associated by keywords. Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query
@@ -927,7 +927,7 @@ paths:
       tags:
         - 'Projects'
       summary: 'Search for projects associated with a keywords'
-      description: 'Uses cursor-based pagination.'
+      description: 'Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query
