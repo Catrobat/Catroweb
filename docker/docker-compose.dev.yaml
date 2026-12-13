@@ -237,7 +237,7 @@ services:
       - db.catroweb.test
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.2
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
     container_name: elasticsearch
     shm_size: '512mb'
     environment:
