@@ -50,6 +50,7 @@ else
   exit 1
 fi
 
-# === Start Apache ===
-log "All services are ready. Starting Apache..."
-exec /usr/sbin/apache2ctl -D FOREGROUND
+# === Start PHP-FPM and nginx ===
+log "All services are ready. Starting PHP-FPM and nginx..."
+php-fpm8.5 --daemonize
+exec nginx -g 'daemon off;'
