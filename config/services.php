@@ -115,6 +115,8 @@ return static function (ContainerConfigurator $containerConfigurator): void {
   $parameters->set('catrobat.file.storage.dir', '%kernel.project_dir%/public/resources/programs/');
   $parameters->set('catrobat.file.storage.path', 'resources/programs/');
   $parameters->set('catrobat.file.assets.dir', '%kernel.project_dir%/public/resources/assets/');
+  // Screenshots and thumbnails of hidden projects (ScreenshotRepository::sync()), outside the web root.
+  $parameters->set('catrobat.hidden_images.dir', '%kernel.project_dir%/var/hidden-project-images/');
   $parameters->set('catrobat.media.dir', '%catrobat.pubdir%resources/media/');
   $parameters->set('catrobat.media.path', 'resources/media/');
   $parameters->set('catrobat.media.sample.dir', '%kernel.project_dir%/tests/TestData/DataFixtures/Media/SampleMedia/');

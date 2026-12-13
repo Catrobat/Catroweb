@@ -169,6 +169,27 @@ class ProjectManager
     return !$this->isHiddenBecauseDebugBuild($project);
   }
 
+  /**
+   * The images of a hidden project stay visible to its owner, even after deleting it, and to admins (appeals, moderation
+   * queue, admin lists). Everyone else sees them if they may open the project page.
+   */
+  public function areImagesVisibleToCurrentUser(string $id): bool
+  {
+    $project = $this->find($id);
+    if (null === $project) {
+      return false;
+    }
+
+    $user = $this->security->getUser();
+
+    return (null !== $user && $project->getUser() === $user)
+      || $this->security->isGranted('ROLE_ADMIN')
+      // Scoped admins whose project lists show hidden projects
+      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL')
+      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL')
+      || $this->isProjectVisibleForCurrentUser($project);
+  }
+
   /*
    * Adds a new project and notifies all followers of the uploader about it.
    *
@@ -700,8 +721,8 @@ class ProjectManager
     }
 
     return $this->image_variant_url_builder->build(
-      $this->screenshot_repository->getScreenshotDir(),
-      $this->screenshot_repository->getScreenshotPublicPath(),
+      $this->screenshot_repository->getScreenshotDir($id),
+      $this->screenshot_repository->getScreenshotPublicPath($id),
       $this->screenshot_repository->getScreenshotVariantBasename($id),
     );
   }

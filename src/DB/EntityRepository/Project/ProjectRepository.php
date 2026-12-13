@@ -58,6 +58,14 @@ class ProjectRepository extends ServiceEntityRepository
   }
 
   /**
+   * Asks the database, not a loaded entity: another request may just have hidden the project. A deleted row is hidden too.
+   */
+  public function isHidden(string $id): bool
+  {
+    return 0 === $this->count(['id' => $id, 'visible' => true, 'auto_hidden' => false]);
+  }
+
+  /**
    * @param bool $include_debug debug-build uploads too; the caller decides who may see them
    */
   public function getProjectByID(string $program_id, bool $include_private = false, bool $include_debug = false): array

@@ -28,13 +28,14 @@ Feature: The background tasks page shows the scheduled tasks, the queues and fai
       | Delete expired projects based on retention rules             | 1 day    |
       | Detect broken projects                                       | 1 day    |
       | Garbage collect orphaned assets                              | 1 week   |
+      | Keep the images of hidden projects off the web               | 1 day    |
       | Re-sanitize user-generated content                           | 1 month  |
       | Remove and add new projects to the random projects' category | 1 week   |
       | Retroactively unlock custom translation achievements         | 1 month  |
       | Update project popularity scores                             | 6 hours  |
       | Update user rankings                                         | 1 day    |
       | Clean up background jobs                                     | 1 hour   |
-    And there should be "26" cron jobs in the database
+    And there should be "27" cron jobs in the database
 
   Scenario: The queues are shown, and no job has failed
     Given I log in as "Admin"
@@ -62,4 +63,4 @@ Feature: The background tasks page shows the scheduled tasks, the queues and fai
     When I click ".btn-reset-cron-job"
     And I wait for the page to be loaded
     Then I should see "The task runs at the next scheduler tick"
-    And there should be "25" cron jobs in the database
+    And there should be "26" cron jobs in the database

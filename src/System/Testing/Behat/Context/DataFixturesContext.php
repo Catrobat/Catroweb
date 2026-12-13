@@ -46,6 +46,7 @@ use App\Docs\Search\DocsSearchIndexer;
 use App\Moderation\ReportProcessor;
 use App\Project\CodeStatistics\CodeStatisticsParser;
 use App\Storage\FileHelper;
+use App\Storage\ScreenshotRepository;
 use App\System\Commands\DBUpdater\UpdateAchievementsCommand;
 use App\System\Commands\Helpers\CommandHelper;
 use App\System\Testing\Behat\ContextTrait;
@@ -520,6 +521,22 @@ class DataFixturesContext implements Context
     if (is_dir($extract_dir)) {
       FileHelper::emptyDirectory($extract_dir);
       rmdir($extract_dir);
+    }
+  }
+
+  #[\Behat\Step\Given('/^project "([^"]*)" has a screenshot$/')]
+  public function projectHasAScreenshot(string $project_id): void
+  {
+    $this->service(ScreenshotRepository::class)->saveProjectAssets($this->FIXTURES_DIR.'AvatarImages/logo.png', $project_id);
+  }
+
+  #[\Behat\Step\Then('/^the images of project "([^"]*)" should( not)? be in the public folders$/')]
+  public function theImagesOfProjectShouldBeInThePublicFolders(string $project_id, string $not = ''): void
+  {
+    foreach (['catrobat.screenshot.dir', 'catrobat.thumbnail.dir'] as $dir) {
+      $images = glob($this->getSymfonyParameterAsString($dir).'screen_'.$project_id.'[-.]*');
+      Assert::assertIsArray($images);
+      Assert::assertSame('' === $not, [] !== $images, implode(', ', $images));
     }
   }
 

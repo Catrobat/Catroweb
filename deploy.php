@@ -38,6 +38,7 @@ set('keep_releases', 5);
 set('shared_dirs', [
   'var/log',
   'var/code-view', // code views made by the player's code export (App\Project\CodeView)
+  'var/hidden-project-images', // screenshots and thumbnails of hidden projects (App\Storage\ScreenshotRepository)
   'var/sessions',
   'var/resumable_uploads', // project files arriving in chunks (App\Project\Upload); must survive a deploy mid-upload
   'public/resources',
@@ -55,6 +56,7 @@ set('writable_dirs', [
   'var/cache',
   'var/log',
   'var/code-view',
+  'var/hidden-project-images',
   'var/sessions',
   'public/resources',
 ]);

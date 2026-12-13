@@ -130,6 +130,7 @@ class ProjectManagerTest extends TestCase
     ?NotificationManager $notification_service = null,
     ?ProjectDeduplicationService $deduplication_service = null,
     string $extract_dir = '',
+    ?Security $security = null,
   ): ProjectManager {
     $file_extractor = $this->createStub(CatrobatFileExtractor::class);
     $file_extractor->method('getExtractDir')->willReturn($extract_dir);
@@ -142,7 +143,7 @@ class ProjectManagerTest extends TestCase
     $extension_repository = $this->createStub(ExtensionRepository::class);
     $catrobat_file_sanitizer = $this->createStub(CatrobatFileSanitizer::class);
     $notification_service ??= $this->createStub(NotificationManager::class);
-    $security = $this->createStub(Security::class);
+    $security ??= $this->createStub(Security::class);
 
     if (null === $malware_scanner) {
       $malware_scanner = $this->createStub(MalwareScanner::class);
@@ -176,6 +177,48 @@ class ProjectManagerTest extends TestCase
       $deduplication_service ?? $this->createStub(ProjectDeduplicationService::class),
       $this->createStub(\App\Storage\Images\ImageVariantUrlBuilder::class),
     );
+  }
+
+  #[DataProvider('provideViewersOfProjectImages')]
+  public function testImagesOfAHiddenProjectAreOnlyForItsOwnerAndAdmins(string $viewer, bool $visible, bool $auto_hidden, bool $expected): void
+  {
+    $owner = new User();
+    $project = new Project();
+    $project->setUser($owner);
+    $project->setVisible($visible);
+    $project->setAutoHidden($auto_hidden);
+
+    $repository = $this->createStub(ProjectRepository::class);
+    $repository->method('find')->willReturnMap([['1', null, null, $project]]);
+    $security = $this->createStub(Security::class);
+    $security->method('getUser')->willReturn(match ($viewer) {
+      'guest' => null,
+      'owner' => $owner,
+      default => new User(),
+    });
+    $security->method('isGranted')->willReturnCallback(static fn (string $role): bool => match ($viewer) {
+      'admin' => 'ROLE_ADMIN' === $role,
+      'approval admin' => 'ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL' === $role,
+      'projects admin' => 'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL' === $role,
+      'featured admin' => 'ROLE_ADMIN_BLOCK_FEATURED_BANNERS_ALL' === $role,
+      default => false,
+    });
+    $project_manager = $this->createProjectManagerWithMocks(program_repository: $repository, security: $security);
+
+    $this->assertSame($expected, $project_manager->areImagesVisibleToCurrentUser('1'));
+    $this->assertFalse($project_manager->areImagesVisibleToCurrentUser('2'), 'no such project');
+  }
+
+  /**
+   * @return iterable<string, array{string, bool, bool, bool}>
+   */
+  public static function provideViewersOfProjectImages(): iterable
+  {
+    foreach (['guest' => false, 'other user' => false, 'featured admin' => false, 'owner' => true, 'admin' => true, 'approval admin' => true, 'projects admin' => true] as $viewer => $expected) {
+      yield $viewer.', deleted project' => [$viewer, false, false, $expected];
+      yield $viewer.', hidden by moderation' => [$viewer, true, true, $expected];
+      yield $viewer.', visible project' => [$viewer, true, false, true];
+    }
   }
 
   /**
