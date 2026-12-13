@@ -68,7 +68,8 @@ final class SearchApiTest extends TestCase
     $scratch_search = $this->createMock(ScratchSearch::class);
     $scratch_search->expects($this->once())->method('search')
       ->with(str_repeat($word.' ', 19).'0123456789', 20, 0, $this->anything())
-      ->willReturn(['projects' => [], 'total' => 0]);
+      ->willReturn(['projects' => [], 'total' => 0])
+    ;
     $facade = $this->createStub(SearchApiFacade::class);
     $facade->method('getScratchSearch')->willReturn($scratch_search);
     $response_code = 200;
