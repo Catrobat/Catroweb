@@ -6,7 +6,6 @@ namespace App\Api\Services\User;
 
 use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\GeneralValidator;
-use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Api\Services\ValidationWrapper;
 use App\DB\Entity\User\User;
 use App\Moderation\LinkDetector;
@@ -142,9 +141,9 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameMissing', [], $locale), $KEY);
     } elseif (self::MODE_UPDATE === $mode && '' === trim((string) $username)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameEmpty', [], $locale), $KEY);
-    } elseif (ProjectsRequestValidator::textLength((string) $username) < self::MIN_USERNAME_LENGTH) {
+    } elseif (self::textLength((string) $username) < self::MIN_USERNAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooShort', [], $locale), $KEY);
-    } elseif (ProjectsRequestValidator::textLength((string) $username) > self::MAX_USERNAME_LENGTH || $this->canonicalUsernameLength((string) $username) > self::MAX_USERNAME_LENGTH) {
+    } elseif (self::textLength((string) $username) > self::MAX_USERNAME_LENGTH || $this->canonicalUsernameLength((string) $username) > self::MAX_USERNAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooLong', [], $locale), $KEY);
     } elseif (filter_var(str_replace(' ', '', (string) $username), FILTER_VALIDATE_EMAIL)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameContainsEmail', [], $locale), $KEY);

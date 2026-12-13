@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Project\CatrobatFile;
 
+use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Project\Event\ProjectBeforeInsertEvent;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -22,7 +23,7 @@ class NameValidatorEventListener
       throw new InvalidCatrobatFileException('errors.name.missing', 509);
     }
 
-    if (ProjectsRequestValidator::textLength($file->getName()) > ProjectsRequestValidator::MAX_NAME_LENGTH) {
+    if (AbstractRequestValidator::textLength($file->getName()) > ProjectsRequestValidator::MAX_NAME_LENGTH) {
       throw new InvalidCatrobatFileException('errors.name.toolong', 526);
     }
   }

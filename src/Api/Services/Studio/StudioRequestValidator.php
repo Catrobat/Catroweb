@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Api\Services\Studio;
 
 use App\Api\Services\Base\AbstractRequestValidator;
-use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Api\Services\ValidationWrapper;
 use App\DB\Entity\Studio\Studio;
 use App\Storage\Images\RasterImage;
@@ -60,7 +59,7 @@ class StudioRequestValidator extends AbstractRequestValidator
       return;
     }
 
-    $length = ProjectsRequestValidator::textLength($name);
+    $length = self::textLength($name);
     if ('' === trim($name)) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameEmpty', [], $locale), $KEY);
     } elseif ($length < self::MIN_NAME_LENGTH) {
@@ -86,7 +85,7 @@ class StudioRequestValidator extends AbstractRequestValidator
 
     if ('' === trim($description)) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.descriptionEmpty', [], $locale), $KEY);
-    } elseif (ProjectsRequestValidator::textLength($description) > self::MAX_DESCRIPTION_LENGTH) {
+    } elseif (self::textLength($description) > self::MAX_DESCRIPTION_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.descriptionTooLong', [], $locale), $KEY);
     }
   }
