@@ -34,44 +34,22 @@ export class CustomTranslationApi {
     }
   }
 
-  async deleteCustomTranslation(programId, language, successCallback, errorCallback) {
-    try {
-      const response = await fetch(
-        `${this.baseUrl}/api/projects/${programId}/translation/${this.programSection}/${language}`,
-        {
-          method: 'DELETE',
-        },
-      )
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`)
-      }
-      successCallback(language)
-    } catch (error) {
-      errorCallback(error)
-    }
+  deleteCustomTranslation(programId, language) {
+    return fetch(
+      `${this.baseUrl}/api/projects/${programId}/translation/${this.programSection}/${language}`,
+      { method: 'DELETE' },
+    )
   }
 
-  async saveCustomTranslation(programId, text, language, successCallback, errorCallback) {
-    try {
-      const response = await fetch(
-        `${this.baseUrl}/api/projects/${programId}/translation/${this.programSection}/${language}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ text }),
-        },
-      )
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`)
-      }
-      successCallback(language)
-    } catch (error) {
-      errorCallback(error)
-    }
+  saveCustomTranslation(programId, text, language) {
+    return fetch(
+      `${this.baseUrl}/api/projects/${programId}/translation/${this.programSection}/${language}`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      },
+    )
   }
 
   async getCustomTranslationLanguages(programId) {
