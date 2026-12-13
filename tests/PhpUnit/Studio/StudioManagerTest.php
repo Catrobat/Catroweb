@@ -124,7 +124,7 @@ class StudioManagerTest extends KernelTestCase
   #[\Override]
   protected function tearDown(): void
   {
-    if (!isset($this->object, $this->studio, $this->user)) {
+    if (!isset($this->studio, $this->user)) { // setUp() sets the studio last
       parent::tearDown();
 
       return;

@@ -335,15 +335,16 @@ class DocsCatalog implements ResetInterface
           $bricks[] = $this->tree->brick($brick, $locale);
         }
       }
-      if ([] === $bricks || !\is_string($category['key'] ?? null)) {
+      $key = $category['key'] ?? null;
+      if ([] === $bricks || !\is_string($key)) {
         continue;
       }
       // A category's colour is that of most of its bricks (category_device lists bricks of many styles).
       $colors = array_count_values(array_map(fn (array $brick): string => $this->colorClass((string) $brick['category']), $bricks));
       arsort($colors);
       $categories[] = [
-        'key' => $category['key'],
-        'name' => $this->localizer->localize((string) ($category['name'] ?? $category['key']), $locale),
+        'key' => $key,
+        'name' => $this->localizer->localize((string) ($category['name'] ?? $key), $locale),
         'color' => array_key_first($colors),
         'bricks' => $bricks,
       ];
