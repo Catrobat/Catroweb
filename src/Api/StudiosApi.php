@@ -448,13 +448,6 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $studioUser = $this->facade->getLoader()->loadStudioUser($user, $studio);
-    if (!$studioUser instanceof StudioUser) {
-      $responseCode = Response::HTTP_FORBIDDEN;
-
-      return;
-    }
-
     $result = $this->facade->getProcessor()->removeProject($user, $studio, $project_id);
     if ('not_found' === $result) {
       $responseCode = Response::HTTP_NOT_FOUND;
