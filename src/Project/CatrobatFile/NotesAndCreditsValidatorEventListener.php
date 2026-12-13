@@ -18,7 +18,7 @@ class NotesAndCreditsValidatorEventListener
 
   public function validate(ExtractedCatrobatFile $file): void
   {
-    if (strlen($file->getNotesAndCredits()) > ProjectsRequestValidator::MAX_CREDITS_LENGTH) {
+    if (ProjectsRequestValidator::textLength($file->getNotesAndCredits()) > ProjectsRequestValidator::MAX_CREDITS_LENGTH) {
       throw new InvalidCatrobatFileException('errors.notesAndCredits.toolong', 707);
     }
   }
