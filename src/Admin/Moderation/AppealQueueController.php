@@ -23,6 +23,8 @@ class AppealQueueController extends CRUDController
 
   public function approveAppealAction(): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     /** @var ContentAppeal|null $appeal */
     $appeal = $this->admin->getSubject();
     if (null === $appeal) {
@@ -48,6 +50,8 @@ class AppealQueueController extends CRUDController
 
   public function rejectAppealAction(): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     /** @var ContentAppeal|null $appeal */
     $appeal = $this->admin->getSubject();
     if (null === $appeal) {

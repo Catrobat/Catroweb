@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api;
 
 use App\DB\Entity\User\User;
+use App\Utils\RateLimitKey;
 use Symfony\Component\RateLimiter\RateLimit;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
 
@@ -19,7 +20,7 @@ trait RateLimitTrait
 
   private function checkIpRateLimit(string $ip, RateLimiterFactory $limiter): ?RateLimit
   {
-    $rate_limit = $limiter->create($ip)->consume();
+    $rate_limit = $limiter->create(RateLimitKey::forIp($ip))->consume();
 
     return $rate_limit->isAccepted() ? $rate_limit : null;
   }

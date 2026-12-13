@@ -380,6 +380,8 @@ paths:
         Or you can update multiple attributes at once. E.g. username + email.
         A password change revokes all refresh tokens; only a caller with a valid REFRESH_TOKEN cookie
         gets new auth cookies, everyone else must sign in again. A username change revokes the tokens of the old name.
+        An email change needs current_password (except for an account that signs in only with OAuth) and sends a
+        notice to the previous address if it was verified.
         '
       requestBody:
         required: true
@@ -1195,6 +1197,7 @@ paths:
         Update one of your projects. All attributes are optional.
         For example you can update only the description.
         Or you can update multiple attributes at once.
+        The editor and API count UTF-16 code units. The limits are 255 for the name, 10000 for the description and 3000 for credits.
         '
       requestBody:
         required: true
@@ -2075,7 +2078,7 @@ paths:
       tags:
         - 'Translation'
       summary: 'Save a custom translation'
-      description: 'Creates or updates a custom translation for a project field. Only the project owner can do this.'
+      description: 'Creates or updates a custom translation for a project field. Only the project owner can do this. The same text limits apply as when updating the project.'
       requestBody:
         required: true
         content:
@@ -2797,7 +2800,7 @@ paths:
       tags:
         - Search
       summary: 'Search for projects, users,..'
-      description: 'The default is to search in all categories. Uses cursor-based pagination.'
+      description: 'The default is to search in all categories. Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query
@@ -4947,7 +4950,7 @@ components:
               type: string
               format: password
               example: current password
-              description: 'The current password of the user. Required for changing the password.'
+              description: 'The current password of the user. Required for changing the password, and for changing the email unless the account signs in only with OAuth.'
 
     DryRun:
       type: object

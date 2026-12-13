@@ -22,7 +22,7 @@ class NameValidatorEventListener
       throw new InvalidCatrobatFileException('errors.name.missing', 509);
     }
 
-    if (strlen($file->getName()) > ProjectsRequestValidator::MAX_NAME_LENGTH) {
+    if (ProjectsRequestValidator::textLength($file->getName()) > ProjectsRequestValidator::MAX_NAME_LENGTH) {
       throw new InvalidCatrobatFileException('errors.name.toolong', 526);
     }
   }

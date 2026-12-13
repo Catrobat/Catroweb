@@ -21,6 +21,8 @@ class ProjectsController extends CRUDController
 
   public function hardDeleteAction(): RedirectResponse
   {
+    $this->admin->checkAccess('delete');
+
     $project = $this->getProjectOrRedirect();
     if ($project instanceof RedirectResponse) {
       return $project;
@@ -40,6 +42,8 @@ class ProjectsController extends CRUDController
 
   public function softDeleteAction(): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     $project = $this->getProjectOrRedirect();
     if ($project instanceof RedirectResponse) {
       return $project;
@@ -54,6 +58,8 @@ class ProjectsController extends CRUDController
 
   public function toggleProtectedAction(): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     $project = $this->getProjectOrRedirect();
     if ($project instanceof RedirectResponse) {
       return $project;
@@ -70,6 +76,8 @@ class ProjectsController extends CRUDController
 
   public function toggleApprovedAction(): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     $project = $this->getProjectOrRedirect();
     if ($project instanceof RedirectResponse) {
       return $project;

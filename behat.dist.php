@@ -265,6 +265,7 @@ return (new Config())
         'tests/BehatFeatures/web/admin/maintenance_information.feature',
         'tests/BehatFeatures/web/admin/media_library_assets.feature',
         'tests/BehatFeatures/web/admin/media_library_categories.feature',
+        'tests/BehatFeatures/web/admin/scoped_admin_roles.feature',
         'tests/BehatFeatures/web/admin/survey.feature',
         'tests/BehatFeatures/web/admin/upload_project.feature',
         'tests/BehatFeatures/web/admin/users_users.feature'

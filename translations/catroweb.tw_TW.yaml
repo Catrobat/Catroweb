@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'Wonwuraa wo Catrobat akawnt "%username%" mu mfeɛ mmienu ni, na adwuma anaa adwenkyerɛ biara nni mu. Sɛnea ɛbɛyɛ a yɛn mpɔtam bɛkɔ so ayɛ den no, yɛbɛyi afi hɔ nna %days% mu. Sɛ wopɛ sɛ wokora so a, wura mu prɛko pɛ.'
   button: 'Wura mu na kora m''akawnt so'
 
+emailChanged:
+  subject: 'Wɔasesa wo Catrobat akawnt no email address'
+  content: 'Wɔasesa wo Catrobat akawnt "%username%" no email address seesei ara. Efi saa bere yi, yɛde yɛn email bɛkɔ address foforo no so.'
+  notYou: 'Sɛ ɛnyɛ wo na woyɛɛ nsakrae yi a, kyerɛw brɛ yɛn ntɛm wɔ %supportEmail% na yɛatumi aboa wo.'
+
 docs:
   play_example: "Di nhwɛso bi"
   home_search: "Hwehwɛ ahyɛde anaa adesua"

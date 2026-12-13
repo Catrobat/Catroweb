@@ -70,10 +70,25 @@ Feature:
     And I wait for the element "#user-settings-modal" to be visible
     And I click ".profile__user-settings .nav-link[data-bs-target='#profile-settings-modal']"
     And I wait for the element "#profile-settings-modal" to be visible
+    Then the element "#profile-email-current-password" should not be visible
     When I fill in "email" with "first@email.com"
+    Then the element "#profile-email-current-password" should be visible
+    When I fill in "current_password" with "123456"
     And I click "#profile_settings-save_action"
     And I wait for the page to be loaded
     Then I should be on "/app/verify-pending"
+
+  Scenario: changing email with a wrong current password should not work
+    Given I click "#top-app-bar__btn-settings"
+    And I wait for the element "#user-settings-modal" to be visible
+    And I click ".profile__user-settings .nav-link[data-bs-target='#profile-settings-modal']"
+    And I wait for the element "#profile-settings-modal" to be visible
+    When I fill in "email" with "first@email.com"
+    And I fill in "current_password" with "wrong-password"
+    And I click "#profile_settings-save_action"
+    And I wait for AJAX to finish
+    And I wait for the element ".swal2-shown" to be visible
+    Then I should see "Current password is wrong"
 
   Scenario: changing email addresses with an invalid email should not work
     Given I click "#top-app-bar__btn-settings"
@@ -81,11 +96,14 @@ Feature:
     And I click ".profile__user-settings .nav-link[data-bs-target='#profile-settings-modal']"
     And I wait for the element "#profile-settings-modal" to be visible
     When I fill in "email" with "first"
+    And I fill in "current_password" with "123456"
     And I click "#profile_settings-save_action"
+    And I wait for AJAX to finish
     And I wait for the element ".swal2-shown" to be visible
     Then I should see "Email invalid"
     When I fill in "email" with "first@email"
     And I click "#profile_settings-save_action"
+    And I wait for AJAX to finish
     And I wait for the element ".swal2-shown" to be visible
     Then I should see "Email invalid"
 

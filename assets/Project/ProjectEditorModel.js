@@ -1,5 +1,6 @@
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
+import { extractFieldErrors } from '../Api/ResponseHelper'
 
 export const DIALOG = {
   CLOSE_EDITOR: 'close_editor',
@@ -44,10 +45,6 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     this.onReload = onReload
   }
 
-  this.setOnUnauthorized = (onUnauthorized) => {
-    this.onUnauthorized = onUnauthorized
-  }
-
   this.setOnMachineTranslationFailed = (onMachineTranslationFailed) => {
     this.onMachineTranslationFailed = onMachineTranslationFailed
   }
@@ -80,6 +77,12 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   }
 
   this.setLanguage = (language) => {
+    if (language !== this.selectedLanguage) {
+      // Nothing is saved in a newly picked language, even if a partial save reached the previous one.
+      for (const textField of this.textFieldModels) {
+        if (textField.enabled) textField.lastSavedText = ''
+      }
+    }
     this.selectedLanguage = language
   }
 
@@ -113,21 +116,44 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     }
   }
 
+  // A translation spans several requests. Report every failed field, including network failures.
+  const writeTranslation = async (writeField) => {
+    const results = await Promise.allSettled(this.textFieldModels.map(writeField))
+    let failed = false
+    for (const [index, result] of results.entries()) {
+      const field = this.textFieldModels[index]
+      // An unchanged or disabled field has no request.
+      if (result.status === 'rejected' || result.value?.ok === false) {
+        field.setError(await writeErrorMessage(result.value))
+        failed = true
+      } else {
+        field.clearError()
+      }
+    }
+    if (failed) {
+      this.onButtonEnabled?.(!this.areChangesSaved())
+    } else {
+      this.onClose()
+    }
+  }
+
+  const writeErrorMessage = async (response) => {
+    const fallback = document.getElementById('edit-text-ui').dataset.transError
+    if (response?.status !== 403) return fallback
+    const body = await response.json().catch(() => null)
+    const page = document.querySelector('.js-project')?.dataset ?? {}
+    if (body?.error?.message === 'Email verification required.') {
+      return page.transAccountNotVerified || fallback
+    }
+    if (body?.error?.message === 'Your account has been suspended.') {
+      return page.transAccountSuspended || fallback
+    }
+    return fallback
+  }
+
   this.deleteTranslationResult = (result) => {
     if (result.isDenied) {
-      Promise.all(this.textFieldModels.map((textField) => textField.delete(this.selectedLanguage)))
-        .then((results) => {
-          if (results.length === this.textFieldModels.length) {
-            this.onClose()
-          }
-        })
-        .catch((reason) => {
-          for (const error of reason) {
-            if (error === 401) {
-              this.onUnauthorized()
-            }
-          }
-        })
+      return writeTranslation((field) => field.delete(this.selectedLanguage))
     }
   }
 
@@ -163,12 +189,11 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
           } else if (response.status === 403) {
             window.location.href = `${this.baseUrl}/${this.theme}`
           } else if (response.status === 422) {
-            response.json().then((json) => {
-              this.textFieldModels.forEach((textField) => {
-                if (json[textField.programSection]) {
-                  textField.setError(json[textField.programSection])
-                }
-              })
+            return response.json().then((json) => {
+              const errors = extractFieldErrors(json)
+              for (const textField of this.textFieldModels) {
+                textField.setError(errors[textField.programSection] ?? '')
+              }
             })
           }
         })
@@ -176,15 +201,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
           console.error(`Unexpected error on updating project: ${reason}`)
         })
     } else {
-      Promise.all(
-        this.textFieldModels.map((textFieldModel) =>
-          textFieldModel.handleTranslations(this.selectedLanguage),
-        ),
-      )
-        .catch((error) => {
-          console.error(error)
-        })
-        .finally(() => this.onClose())
+      return writeTranslation((field) => field.handleTranslations(this.selectedLanguage))
     }
   }
 

@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'ᏔᎵ ᏧᏕᏘᏴᏛ ᎥᏝ ᏱᏫᏣᏴᎭ ᏣᏤᎵ Catrobat ᏕᏣᏙᎥ "%username%", ᎠᎴ ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᎠᎴᏱᎩ ᎧᏃᎮᏛ ᏱᎦᏁᎭ. ᎦᏚᎲ ᎬᏂᏛ ᎤᏍᏆᏂᎪᏙᏗ, %days% ᏧᏒᎯᏛ ᎣᏂ ᏓᏲᏣᏛᏔᏂ. ᎢᏳᏃ ᎯᏍᏆᏂᎪᏙᏗ ᏣᏚᎵᏍᎨᏍᏗ, ᏑᏓᎴᎩ ᎤᏩᏒ ᏫᏴᎭ.'
   button: 'ᏫᏴᎭ ᏕᏥᏙᎥ ᎦᏍᏆᏂᎪᏙᏗ'
 
+emailChanged:
+  subject: 'ᏣᏤᎵ Catrobat ᏕᏣᏙᎥ email ᎠᏓᏁᏟᏴᏍᏔᏅ'
+  content: 'ᏣᏤᎵ Catrobat ᏕᏣᏙᎥ "%username%" email ᎪᎯ ᎠᏓᏁᏟᏴᏍᏔᏅ. ᎪᎯ ᎢᏳᏓᎴᎩ ᎢᏤ email ᏫᏙᏓᏲᏥᏅᏍᏓ.'
+  notYou: 'ᎢᏳᏃ ᏂᎯ ᎥᏝ ᏱᏣᏁᏟᏴᏍᏔᏅ, ᏞᎩᏳ ᎯᏬᏪᎳ %supportEmail% ᎾᏍᎩ ᎢᏨᏍᏕᎸᏗ.'
+
 docs:
   play_example: "ᎯᏁᏍᎨᎢ"
   home_search: "ᎯᏩᏛᎯ ᎠᏓᏁᎸ ᎠᎴ ᎠᏕᎶᏆᏍᎩ"

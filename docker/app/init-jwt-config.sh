@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Jwt tokens need openssl keys with full access
+# The web server user only reads the keys; nobody needs to write them after they are created.
 # Uses JWT_PASSPHRASE from environment, falls back to dev default "catroweb"
 JWT_PASS="${JWT_PASSPHRASE:-catroweb}"
 
@@ -12,5 +12,5 @@ else
   openssl pkey -in .jwt/private.pem -out .jwt/public.pem -pubout -passin "pass:${JWT_PASS}"
   echo "JWT keys initialized"
 fi
-# Readable for the web server, writable only by the owner
-chmod -R a+rX,go-w .jwt
+chmod 755 .jwt
+chmod 644 .jwt/*.pem

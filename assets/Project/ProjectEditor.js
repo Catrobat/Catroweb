@@ -135,9 +135,5 @@ export function ProjectEditor(projectDescriptionCredits, programId, model) {
   model.setOnClose(() => this.close())
 
   model.setOnReload(() => window.location.reload())
-
-  model.setOnUnauthorized(() => {
-    window.location.href = '../login'
-  })
   // end region
 }

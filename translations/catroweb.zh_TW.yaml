@@ -1044,6 +1044,11 @@ inactiveAccount:
   content: '你已經兩年沒有登入 Catrobat 帳號「%username%」了，而且它沒有任何專案或留言。為了讓社群保持活躍，我們將在 %days% 天後刪除它。如果你想保留帳號，只要登入一次就可以了。'
   button: '登入以保留我的帳號'
 
+emailChanged:
+  subject: '你的 Catrobat 帳號電子郵件地址已變更'
+  content: '你的 Catrobat 帳號「%username%」的電子郵件地址剛剛被變更。之後我們會把郵件寄到新的地址。'
+  notYou: '如果這不是你本人操作的，請立即寫信到 %supportEmail%，讓我們可以協助你。'
+
 docs:
   play_example: "玩一個範例"
   home_search: "搜尋積木或教學"

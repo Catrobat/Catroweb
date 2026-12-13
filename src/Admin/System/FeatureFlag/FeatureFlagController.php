@@ -22,6 +22,8 @@ class FeatureFlagController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     $this->manager->synchronizeDefaults();
 
     return parent::listAction($request);

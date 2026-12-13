@@ -21,10 +21,16 @@ class ApproveProjectsController extends CRUDController
    */
   public function approveAction(): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     /** @var Project|null $object */
     $object = $this->admin->getSubject();
     if (null === $object) {
       return new RedirectResponse($this->admin->generateUrl('list'));
+    }
+
+    if ($object->getAutoHidden()) {
+      return $this->redirectHeldProject();
     }
 
     $object->setApproved(true);
@@ -38,6 +44,8 @@ class ApproveProjectsController extends CRUDController
 
   public function skipAction(): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     $object = $this->admin->getSubject();
     $this->addFlash('sonata_flash_warning', $object->getName().' skipped');
 
@@ -50,8 +58,14 @@ class ApproveProjectsController extends CRUDController
    */
   public function invisibleAction(): RedirectResponse
   {
+    $this->admin->checkAccess('edit');
+
     /** @var Project $project */
     $project = $this->admin->getSubject();
+    if ($project->getAutoHidden()) {
+      return $this->redirectHeldProject();
+    }
+
     $project->setApproved(true);
     $project->setVisible(false);
 
@@ -60,6 +74,13 @@ class ApproveProjectsController extends CRUDController
     $this->addFlash('sonata_flash_success', $project->getName().' set to invisible'.$this->getRemainingProjectCount().' remaining.');
 
     return new RedirectResponse($this->getRedirectionUrl());
+  }
+
+  private function redirectHeldProject(): RedirectResponse
+  {
+    $this->addFlash('sonata_flash_error', 'This project is hidden by moderation and cannot be approved here.');
+
+    return new RedirectResponse($this->admin->generateUrl('list'));
   }
 
   private function getRedirectionUrl(): string

@@ -27,6 +27,8 @@ class FlavorsAdminController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     return $this->render('Admin/SystemManagement/DbUpdater/Flavors.html.twig', [
       'action' => 'update_flavors',
       'updateFlavorsUrl' => $this->admin->generateUrl('update_flavors'),

@@ -44,6 +44,8 @@ class CronJobsAdminController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     $tasks = [];
     foreach (CronTasks::all() as $task) {
       $job = $this->cron_job_repository->findByName($task->name);

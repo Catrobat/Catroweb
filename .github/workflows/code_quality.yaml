@@ -95,6 +95,7 @@ jobs:
       - name: 'Setup Node and yarn dependencies'
         uses: ./.github/actions/setup-yarn-node-modules
       - run: yarn run test-js
+      - run: node --test tests/js/
 
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # ** MD,YAML **

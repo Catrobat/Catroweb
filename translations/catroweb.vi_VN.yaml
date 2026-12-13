@@ -1065,6 +1065,11 @@ inactiveAccount:
   content: 'Bạn đã không đăng nhập vào tài khoản Catrobat “%username%” trong hai năm và tài khoản này không có dự án hay bình luận nào. Để cộng đồng luôn sôi nổi, chúng mình sẽ xóa nó sau %days% ngày. Nếu bạn muốn giữ lại, chỉ cần đăng nhập một lần.'
   button: 'Đăng nhập để giữ tài khoản'
 
+emailChanged:
+  subject: 'Địa chỉ email của tài khoản Catrobat của bạn đã được thay đổi'
+  content: 'Địa chỉ email của tài khoản Catrobat “%username%” của bạn vừa được thay đổi. Từ giờ, chúng tôi sẽ gửi email đến địa chỉ mới.'
+  notYou: 'Nếu bạn không thực hiện thay đổi này, hãy viết cho chúng tôi ngay tại %supportEmail% để chúng tôi có thể giúp bạn.'
+
 docs:
   play_example: "Chơi thử một ví dụ"
   home_search: "Tìm khối lệnh hoặc bài hướng dẫn"

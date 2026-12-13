@@ -1051,6 +1051,11 @@ inactiveAccount:
   content: 'Catrobat アカウント「%username%」に2年間ログインしておらず、プロジェクトやコメントもありません。コミュニティを活発に保つため、%days% 日後にこのアカウントを削除します。残したい場合は、一度ログインするだけで大丈夫です。'
   button: 'ログインしてアカウントを残す'
 
+emailChanged:
+  subject: 'Catrobat アカウントのメールアドレスが変更されました'
+  content: 'Catrobat アカウント「%username%」のメールアドレスが変更されました。今後のメールは新しいアドレスに送信します。'
+  notYou: 'この変更に心当たりがない場合は、すぐに %supportEmail% までご連絡ください。サポートします。'
+
 docs:
   play_example: "サンプルで遊ぶ"
   home_search: "ブロックやガイドを探そう"
