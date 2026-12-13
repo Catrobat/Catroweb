@@ -45,6 +45,24 @@
       },
     }) }}
 
+    {# Changing the email needs the password; MyProfilePage.js shows this field once the email differs. #}
+    {% if not app.user.hasOnlyOAuthSignIn() %}
+      <div id="profile-email-current-password-wrapper" class="d-none">
+        {{ include('Components/TextField.html.twig', {
+          text_field:
+          {
+            id: 'profile-email-current-password',
+            label: '' ~ 'profile.oldPass'|trans({}, 'catroweb'),
+            name: 'current_password',
+            trailing_icon: 'visibility',
+            type: 'password',
+            required: false,
+            tabindex: 3,
+          },
+        }) }}
+      </div>
+    {% endif %}
+
     {{ include('Components/TextField.html.twig', {
       text_field:
       {
@@ -54,7 +72,7 @@
         name: 'currently_working_on',
         leading_icon: 'schedule',
         required: false,
-        tabindex: 3,
+        tabindex: 4,
       },
     }) }}
 

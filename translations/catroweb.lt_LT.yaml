@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Jau dvejus metus neprisijungei prie savo Catrobat paskyros „%username%“, ir joje nėra jokių projektų ar komentarų. Kad mūsų bendruomenė būtų gyva, ištrinsime ją po %days% d. Jei nori ją išsaugoti, tiesiog prisijunk vieną kartą.'
   button: 'Prisijungti ir išsaugoti paskyrą'
 
+emailChanged:
+  subject: 'Tavo Catrobat paskyros el. pašto adresas pakeistas'
+  content: 'Tavo Catrobat paskyros „%username%“ el. pašto adresas ką tik buvo pakeistas. Nuo šiol laiškus siųsime naujuoju adresu.'
+  notYou: 'Jei šio pakeitimo nedarei tu, nedelsdamas (-a) parašyk mums adresu %supportEmail%, kad galėtume tau padėti.'
+
 docs:
   play_example: "Pažaisk su pavyzdžiu"
   home_search: "Rask bloką arba pamoką"

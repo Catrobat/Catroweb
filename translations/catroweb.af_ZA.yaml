@@ -1065,6 +1065,11 @@ inactiveAccount:
   content: 'Jy het al twee jaar lank nie by jou Catrobat-rekening "%username%" aangeteken nie, en dit het geen projekte of kommentaar nie. Om ons gemeenskap lewendig te hou, sal ons dit oor %days% dae skrap. As jy dit wil hou, teken net een keer aan.'
   button: 'Teken aan om my rekening te hou'
 
+emailChanged:
+  subject: 'Die e-posadres van jou Catrobat-rekening is verander'
+  content: 'Die e-posadres van jou Catrobat-rekening "%username%" is pas verander. Van nou af stuur ons ons e-posse na die nuwe adres.'
+  notYou: 'As jy nie hierdie verandering gemaak het nie, skryf dadelik aan ons by %supportEmail% sodat ons jou kan help.'
+
 docs:
   play_example: "Speel ’n voorbeeld"
   home_search: "Soek ’n blok of les"

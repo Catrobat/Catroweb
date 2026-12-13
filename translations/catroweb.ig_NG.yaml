@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'Ị banyebeghị n''akaụntụ Catrobat gị "%username%" afọ abụọ, o nweghịkwa ọrụ ma ọ bụ nkọwa ọ bụla. Iji mee ka obodo anyị dịrị ndụ, anyị ga-ehichapụ ya n''ime ụbọchị %days%. Ọ bụrụ na ịchọrọ idebe ya, banye naanị otu ugboro.'
   button: 'Banye iji debe akaụntụ m'
 
+emailChanged:
+  subject: 'A gbanwela adreesị email nke akaụntụ Catrobat gị'
+  content: 'A gbanwechara adreesị email nke akaụntụ Catrobat gị "%username%" ugbu a. Site ugbu a gaa n''ihu, anyị ga-ezipu email anyị na adreesị ọhụrụ ahụ.'
+  notYou: 'Ọ bụrụ na ọ bụghị gị mere mgbanwe a, degara anyị ozugbo na %supportEmail% ka anyị nwee ike inyere gị aka.'
+
 docs:
   play_example: "Gwuo otu ihe atụ"
   home_search: "Chọta blọk ma ọ bụ ihe ọmụmụ"

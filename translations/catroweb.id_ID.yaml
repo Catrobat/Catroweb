@@ -1044,6 +1044,11 @@ inactiveAccount:
   content: 'Kamu belum masuk ke akun Catrobat-mu "%username%" selama dua tahun dan akun itu tidak punya proyek atau komentar. Supaya komunitas kami tetap hidup, kami akan menghapusnya dalam %days% hari. Kalau kamu ingin menyimpannya, cukup masuk sekali saja.'
   button: 'Masuk untuk menyimpan akunku'
 
+emailChanged:
+  subject: 'Alamat email akun Catrobat-mu telah diubah'
+  content: 'Alamat email akun Catrobat-mu "%username%" baru saja diubah. Mulai sekarang, kami akan mengirim email ke alamat yang baru.'
+  notYou: 'Kalau bukan kamu yang melakukan perubahan ini, segera kirim email ke %supportEmail% supaya kami bisa membantumu.'
+
 docs:
   play_example: "Mainkan contoh"
   home_search: "Cari blok atau tutorial"

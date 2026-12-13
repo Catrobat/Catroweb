@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'Sen ikki yildan beri “%username%” Catrobat hisobingga kirmading va unda hech qanday loyiha yoki izoh yoʻq. Hamjamiyatimiz faol boʻlib qolishi uchun uni %days% kundan keyin oʻchiramiz. Agar uni saqlab qolmoqchi boʻlsang, bir marta kirishing kifoya.'
   button: 'Hisobimni saqlash uchun kirish'
 
+emailChanged:
+  subject: 'Catrobat hisobingning elektron pochta manzili oʻzgartirildi'
+  content: '“%username%” Catrobat hisobingning elektron pochta manzili hozirgina oʻzgartirildi. Bundan buyon xatlarimizni yangi manzilga yuboramiz.'
+  notYou: 'Agar bu oʻzgarishni sen qilmagan boʻlsang, senga yordam bera olishimiz uchun darhol %supportEmail% manziliga yoz.'
+
 docs:
   play_example: "Namunani o‘yna"
   home_search: "Blok yoki dars top"

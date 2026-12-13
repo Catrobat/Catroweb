@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
+use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -62,12 +63,52 @@ class UserRequestValidatorUpdateTest extends TestCase
   {
     $other_user = $this->createUser('2', 'Catroweb', 'catroweb@example.com');
 
-    $errors = $this->validateUpdate(['email' => 'Catroweb@example.com'], $other_user);
+    $errors = $this->validateUpdate(['email' => 'Catroweb@example.com', 'current_password' => '123456'], $other_user, true);
 
     $this->assertSame(['email' => 'api.registerUser.emailAlreadyInUse'], $errors);
   }
 
-  private function validateUpdate(array $request_data, User $found_user): array
+  public function testChangingTheEmailNeedsTheCurrentPassword(): void
+  {
+    $errors = $this->validateUpdate(['email' => 'new@example.com'], null);
+
+    $this->assertSame(['current_password' => 'api.updateUser.currentPasswordMissing'], $errors);
+  }
+
+  public function testChangingTheEmailWithAWrongCurrentPasswordIsRejected(): void
+  {
+    $errors = $this->validateUpdate(['email' => 'new@example.com', 'current_password' => 'wrong'], null, false);
+
+    $this->assertSame(['current_password' => 'api.updateUser.currentPasswordWrong'], $errors);
+  }
+
+  public function testChangingTheEmailWithTheCurrentPasswordIsAllowed(): void
+  {
+    $errors = $this->validateUpdate(['email' => 'new@example.com', 'current_password' => '123456'], null, true);
+
+    $this->assertSame([], $errors);
+  }
+
+  public function testAnAccountWithOnlyAnOAuthSignInChangesTheEmailWithoutAPassword(): void
+  {
+    $this->user->setOauthUser(true);
+
+    $errors = $this->validateUpdate(['email' => 'new@example.com'], null);
+
+    $this->assertSame([], $errors);
+  }
+
+  public function testAnOAuthAccountThatSetItsOwnPasswordNeedsItToChangeTheEmail(): void
+  {
+    $this->user->setOauthUser(true);
+    $this->user->setOauthPasswordCreated(true);
+
+    $errors = $this->validateUpdate(['email' => 'new@example.com'], null);
+
+    $this->assertSame(['current_password' => 'api.updateUser.currentPasswordMissing'], $errors);
+  }
+
+  private function validateUpdate(array $request_data, ?User $found_user, bool $password_correct = false): array
   {
     $symfony_validator = $this->createStub(ValidatorInterface::class);
     $symfony_validator->method('validate')->willReturn(new ConstraintViolationList());
@@ -78,12 +119,16 @@ class UserRequestValidatorUpdateTest extends TestCase
     $user_manager->method('findUserByEmail')->willReturn($found_user);
     $cache = $this->createStub(CacheInterface::class);
     $cache->method('get')->willReturn(['com' => true]);
+    $password_hasher = $this->createStub(PasswordHasherInterface::class);
+    $password_hasher->method('verify')->willReturn($password_correct);
+    $password_hasher_factory = $this->createStub(PasswordHasherFactoryInterface::class);
+    $password_hasher_factory->method('getPasswordHasher')->willReturn($password_hasher);
 
     $validator = new UserRequestValidator(
       $symfony_validator,
       $translator,
       $user_manager,
-      $this->createStub(PasswordHasherFactoryInterface::class),
+      $password_hasher_factory,
       $cache,
       $this->createStub(LoggerInterface::class),
       $this->createStub(ContentSafetyScanner::class),
@@ -99,6 +144,7 @@ class UserRequestValidatorUpdateTest extends TestCase
     $user->setId($id);
     $user->setUsername($username);
     $user->setEmail($email);
+    $user->setPassword('hashed password');
 
     return $user;
   }
