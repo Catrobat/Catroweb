@@ -59,6 +59,11 @@ set('writable_dirs', [
   'public/resources',
 ]);
 
+// Tracked files a release must not ship, removed by deploy:clear_paths
+set('clear_paths', [
+  'public/index_test.php', // Behat's front controller: boots the app in the test environment
+]);
+
 // Symfony directories
 set('bin_dir', 'bin');
 set('var_dir', 'var');
