@@ -12,7 +12,7 @@ Extracted project files are served through Symfony, never as static files.
 
 ## nginx offload
 
-Without nginx, Symfony sends a `BinaryFileResponse` (HEAD and ranges supported). nginx enables `X-Accel-Redirect` only via the server-owned FastCGI parameter `PROJECT_FILE_ACCEL=1` (request headers can't enable it). The internal `/__protected-project-resources/` alias assumes the standard `public/resources` layout; if storage parameters change, update the alias with them.
+Without nginx, Symfony sends a `BinaryFileResponse` (HEAD and ranges supported). nginx enables `X-Accel-Redirect` only via the server-owned FastCGI parameter `PROJECT_FILE_ACCEL=1` (request headers can't enable it). The internal `/__protected-project-resources/` alias assumes the standard `public/resources` layout; if storage parameters change, update the alias with them. `docker/nginx/catroweb.conf` mirrors these rules for the Docker dev/test images; there only `index.php` enables the offload, the Behat front controller `index_test.php` (test storage in `public/resources_test`) is served by Symfony.
 
 ## Rollout order (still required)
 
