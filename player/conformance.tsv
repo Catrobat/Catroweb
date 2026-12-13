@@ -27,6 +27,24 @@ bricks/data/StoreCSVIntoUserList/testSeparators.catrobat	pass
 bricks/data/StoreCSVIntoUserList/testStringOperations.catrobat	pass	
 bricks/data/testReplaceItemInList.catrobat	pass	
 bricks/data/testSeveralLineWebRequest.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testAllButtonsStartTheirScripts.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testAnyAndSpecificButtonScriptsBothStart.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testAnyCountsExplicitlyUsedB.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testAnyIgnoresUnusedB.catrobat	fail	no result
+bricks/device/WhenGamepadButtonPressed/testAnyStartsScriptForEachNewPress.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testAnyStartsScriptForEachPressInSameFrame.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testOnlyMatchingButtonStarts.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testPressAndReleaseInSameFrameStartsOnce.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testPressReleasePressInSameFrameStartsTwice.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testPressStartsScriptOnce.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testPressWhileScriptRunningRestartsScript.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testReleaseStartsNothing.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testReleaseThenPressStartsAgain.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testRepeatedPressWithoutReleaseStartsOnce.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testSensorTrueInsideEventScript.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testSpecificButtonScriptRunsAfterAnyScript.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testSpecificButtonScriptsStayIndependent.catrobat	pass	
+bricks/device/WhenGamepadButtonPressed/testStartsInBackgroundObjectsAndClones.catrobat	pass	
 bricks/device/testResetTimer.catrobat	pass	
 bricks/embroidery/WriteEmbroideryToFile/testEmbroiderySaved.catrobat	pass	
 bricks/embroidery/WriteEmbroideryToFile/testNoEmbroiderySaved.catrobat	pass	
@@ -45,8 +63,8 @@ bricks/events/BroadcastWait/testWaitForReceiver.catrobat	pass
 bricks/events/BroadcastWait/testWaitForSeveralReceivers.catrobat	pass	
 bricks/events/testEmptyEvent.catrobat	pass	
 bricks/looks/testBackgroundBrightness.catrobat	pass	
-bricks/looks/testChangeSize.catrobat	fail	on sprite "Background" Brick at position 2 in "StartScript" AssertEqualsError expected: <#ffffff> actual: <#FFFFFF> deviation: -^
-bricks/looks/testDeleteWebLook.catrobat	fail	on sprite "sprite" Brick at position 6 in "StartScript" AssertEqualsError expected: <#ffffff> actual: <#FFFFFF> deviation: -^
+bricks/looks/testChangeSize.catrobat	pass	
+bricks/looks/testDeleteWebLook.catrobat	pass	
 bricks/looks/testLookNameAndNumberOfLooks.catrobat	pass	
 bricks/looks/testNextBackgroundMultiple.catrobat	pass	
 bricks/looks/testNextBackgroundNone.catrobat	pass	
@@ -58,6 +76,13 @@ bricks/looks/testSetTransparency.catrobat	pass
 bricks/motion/Vibration/testVibrationBrick.catrobat	pass	
 bricks/motion/testChangeXby.catrobat	pass	
 bricks/motion/testPlaceAtXY.catrobat	pass	
+bricks/testing/WhenStageExited/testCatchRunsInBackgroundObjectsAndClones.catrobat	pass	
+bricks/testing/WhenStageExited/testCatchRunsOnceInEachCloneInParallel.catrobat	pass	
+bricks/testing/WhenStageExited/testFinishStageRunsAllCatchScriptsInParallel.catrobat	pass	
+bricks/testing/WhenStageExited/testFinishStageRunsCatch.catrobat	pass	
+bricks/testing/WhenStageExited/testStageKeepsRunningDuringCatch.catrobat	pass	
+bricks/testing/WhenStageExited/testUnusedGamepadBRunsCatch.catrobat	fail	no result
+bricks/testing/WhenStageExited/testUsedGamepadBDoesNotExit.catrobat	pass	
 bricks/user/testReportBrick.catrobat	pass	
 clone/CATROID-275-regression.catrobat	pass	
 clone/testBrickInWhenStartAsCloneCommentedOutRegression.catrobat	pass	
@@ -85,16 +110,17 @@ colorAtXY/testColorAtXY.catrobat	pass
 colorAtXY/testColorAtXYInvalidParameters.catrobat	pass	
 colorAtXY/testColorAtXYNextLook.catrobat	pass	
 colorAtXY/testColorAtXYOfClone.catrobat	pass	
-colorAtXY/testColorAtXYOutsideStage.catrobat	fail	on sprite "Background" Brick at position 4 in "StartScript" AssertEqualsError expected: <#ffffff> actual: <#FFFFFF> deviation: -^
+colorAtXY/testColorAtXYOutsideStage.catrobat	pass	
 colorAtXY/testColorAtXYRoundFloat.catrobat	pass	
 colorAtXY/testColorAtXYValidParameters.catrobat	pass	
-colorAtXY/testColorAtXYWithoutLooks.catrobat	fail	on sprite "Background" Brick at position 4 in "StartScript" AssertEqualsError expected: <#ffffff> actual: <#FFFFFF> deviation: -^
+colorAtXY/testColorAtXYWithoutLooks.catrobat	pass	
 colorEqualsColor/testColorEqualsColorWithTolerance.catrobat	pass	
 colorEqualsColor/testColorEqualsColorWithToleranceInvalidParameters.catrobat	pass	
 data/Variable_ReadFrom-WriteOn_Device.catrobat	pass	
 data/testDeleteAllElementsFromList.catrobat	pass	
 data/testDeleteItemOfUserList.catrobat	pass	
 data/testGlobalListsThatAreSharedBetweenScenes.catrobat	pass	
+data/testIndexOfItemFunction.catrobat	pass	
 data/testInsertIntoList.catrobat	pass	
 data/testListReadWriteWithComplexItems.catrobat	pass	
 data/testListReadWriteWithComplexListNames.catrobat	pass	
@@ -138,7 +164,7 @@ formula/testModuloFunction.catrobat	pass
 formula/testNaturalLogarithmFunction.catrobat	pass	
 formula/testNumberOfItems.catrobat	pass	
 formula/testNumberOfItemsFunction.catrobat	pass	
-formula/testNumberOfLooks.catrobat	fail	on sprite "Looks downloaded from the web" Brick at position 4 in "StartScript" AssertEqualsError expected: <1> actual: <0.0> deviation: ^
+formula/testNumberOfLooks.catrobat	pass	
 formula/testPowerFunction.catrobat	pass	
 formula/testRandomFunction.catrobat	pass	
 formula/testRegularExpressionFunction.catrobat	pass	
@@ -185,6 +211,20 @@ script/whenTappedScript/testTapOutsideSpriteDoesTapOnBackground.catrobat	pass
 script/whenTappedScript/testTapSpriteshowAfterHideDoesTapSprite.catrobat	pass	
 script/whenTappedScript/testTapStageNegXPosY.catrobat	pass	
 script/whenTappedScript/testTapStagePosXNegY.catrobat	pass	
+sensor/gamepadButtonPressed/testAnySensorCountsExplicitlyUsedB.catrobat	pass	
+sensor/gamepadButtonPressed/testAnySensorIgnoresUnusedB.catrobat	fail	no result
+sensor/gamepadButtonPressed/testAnySensorTrueWhileAnyButtonHeld.catrobat	pass	
+sensor/gamepadButtonPressed/testSensorAllButtons.catrobat	pass	
+sensor/gamepadButtonPressed/testSensorFalseAtStageStart.catrobat	pass	
+sensor/gamepadButtonPressed/testSensorInIfAndRepeatUntil.catrobat	pass	
+sensor/gamepadButtonPressed/testSensorStaysTrueAcrossSceneChanges.catrobat	pass	
+sensor/gamepadButtonPressed/testSensorTracksButtonsIndependently.catrobat	pass	
+sensor/gamepadButtonPressed/testSensorTrueWhileHeld.catrobat	pass	
+sensor/gamepadButtonPressed/testWhenConditionBecomesTrueWithGamepadSensor.catrobat	pass	
+sensor/gamepadStick/testSimulatedStickPositionReachesSensors.catrobat	pass	
+sensor/gamepadStick/testStickPositionIsLimitedTo100.catrobat	pass	
+sensor/gamepadStick/testStickSensorsAreZeroAtStageStart.catrobat	pass	
+sensor/gamepadStick/testWhenConditionWithStickSensor.catrobat	pass	
 sensor/testStageWidthStageHeightSensorPortrait1080x2050.catrobat	pass	
 sensor/testStageWidthStageHeightSensorsMaximized350x3000.catrobat	pass	
 sensor/testStageWidthStageHeightSensorsSquare1080x1080.catrobat	pass	
