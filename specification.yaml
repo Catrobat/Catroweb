@@ -1197,6 +1197,7 @@ paths:
         Update one of your projects. All attributes are optional.
         For example you can update only the description.
         Or you can update multiple attributes at once.
+        The editor and API count UTF-16 code units. The limits are 255 for the name, 10000 for the description and 3000 for credits.
         '
       requestBody:
         required: true
@@ -2077,7 +2078,7 @@ paths:
       tags:
         - 'Translation'
       summary: 'Save a custom translation'
-      description: 'Creates or updates a custom translation for a project field. Only the project owner can do this.'
+      description: 'Creates or updates a custom translation for a project field. Only the project owner can do this. The same text limits apply as when updating the project.'
       requestBody:
         required: true
         content:
