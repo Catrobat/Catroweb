@@ -34,8 +34,9 @@ class StudioApiProcessor extends AbstractApiProcessor
    * Runs before validation: redaction can make a text longer and stripping invisible characters can make it empty, so
    * the limits are checked on what gets stored.
    *
-   * Redaction can also shorten a text (a long link becomes "[link removed]"), but not to half of it. A text over twice
-   * its limit is returned as it is: it fails validation anyway, and sanitizing costs more than linear time.
+   * A text over twice its limit is returned as it is and fails validation: sanitizing costs more than linear time, so
+   * it must not run on arbitrarily large input. Such a text could only fit once redacted if it is mostly links, which
+   * are rejected rather than shortened to "[link removed]".
    */
   public function sanitizeText(?string $text, int $max_length): ?string
   {
