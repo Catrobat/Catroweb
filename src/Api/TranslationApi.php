@@ -194,7 +194,7 @@ class TranslationApi extends AbstractApiController implements TranslationApiInte
       return;
     }
 
-    $text = $project_custom_translation_save_request->getText() ?? '';
+    $text = $this->facade->getProcessor()->sanitizeText($project_custom_translation_save_request->getText() ?? '');
     if ('' === trim($text)) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
