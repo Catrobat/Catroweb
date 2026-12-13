@@ -184,6 +184,9 @@ class ProjectManager
 
     return (null !== $user && $project->getUser() === $user)
       || $this->security->isGranted('ROLE_ADMIN')
+      // Scoped admins whose project lists show hidden projects
+      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL')
+      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL')
       || $this->isProjectVisibleForCurrentUser($project);
   }
 

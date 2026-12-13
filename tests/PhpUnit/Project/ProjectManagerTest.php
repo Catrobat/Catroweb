@@ -196,7 +196,13 @@ class ProjectManagerTest extends TestCase
       'owner' => $owner,
       default => new User(),
     });
-    $security->method('isGranted')->willReturnCallback(static fn (string $role): bool => 'admin' === $viewer && 'ROLE_ADMIN' === $role);
+    $security->method('isGranted')->willReturnCallback(static fn (string $role): bool => match ($viewer) {
+      'admin' => 'ROLE_ADMIN' === $role,
+      'approval admin' => 'ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL' === $role,
+      'projects admin' => 'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL' === $role,
+      'featured admin' => 'ROLE_ADMIN_BLOCK_FEATURED_BANNERS_ALL' === $role,
+      default => false,
+    });
     $project_manager = $this->createProjectManagerWithMocks(program_repository: $repository, security: $security);
 
     $this->assertSame($expected, $project_manager->areImagesVisibleToCurrentUser('1'));
@@ -208,7 +214,7 @@ class ProjectManagerTest extends TestCase
    */
   public static function provideViewersOfProjectImages(): iterable
   {
-    foreach (['guest' => false, 'other user' => false, 'owner' => true, 'admin' => true] as $viewer => $expected) {
+    foreach (['guest' => false, 'other user' => false, 'featured admin' => false, 'owner' => true, 'admin' => true, 'approval admin' => true, 'projects admin' => true] as $viewer => $expected) {
       yield $viewer.', deleted project' => [$viewer, false, false, $expected];
       yield $viewer.', hidden by moderation' => [$viewer, true, true, $expected];
       yield $viewer.', visible project' => [$viewer, true, false, true];
