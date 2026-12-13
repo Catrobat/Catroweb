@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api\Services\Projects;
 
 use App\Api\Services\Projects\ProjectsRequestValidator;
-use App\Api\Services\User\UserApiLoader;
 use App\DB\Entity\Project\Project;
 use App\DB\EntityRepository\Project\ProjectRepository;
+use App\User\UserManager;
 use OpenAPI\Server\Model\UpdateProjectRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,14 +32,14 @@ final class ProjectsRequestValidatorTest extends TestCase
     $symfony_validator = $this->createStub(ValidatorInterface::class);
     $translator = $this->createStub(TranslatorInterface::class);
     $translator->method('trans')->willReturnArgument(0);
-    $user_api_loader = $this->createStub(UserApiLoader::class);
+    $user_manager = $this->createStub(UserManager::class);
     $this->taken_slug_project = $this->createStub(Project::class);
     $project_repository = $this->createStub(ProjectRepository::class);
     $project_repository->method('findOneBy')->willReturnCallback(
       fn (array $criteria): ?Project => 'taken-slug' === $criteria['slug'] ? $this->taken_slug_project : null
     );
 
-    $this->validator = new ProjectsRequestValidator($symfony_validator, $translator, $user_api_loader, $project_repository);
+    $this->validator = new ProjectsRequestValidator($symfony_validator, $translator, $user_manager, $project_repository);
   }
 
   #[Group('unit')]

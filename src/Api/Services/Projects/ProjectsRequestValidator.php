@@ -6,11 +6,11 @@ namespace App\Api\Services\Projects;
 
 use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\GeneralValidator;
-use App\Api\Services\User\UserApiLoader;
 use App\Api\Services\ValidationWrapper;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ProjectRepository;
+use App\User\UserManager;
 use OpenAPI\Server\Model\UpdateProjectRequest;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -43,16 +43,16 @@ class ProjectsRequestValidator extends AbstractRequestValidator
     'search', 'settings', 'studio', 'studios', 'undefined', 'upload', 'user', 'users',
   ];
 
-  public function __construct(ValidatorInterface $validator, TranslatorInterface $translator, private readonly UserApiLoader $user_api_loader, private readonly ProjectRepository $project_repository)
+  public function __construct(ValidatorInterface $validator, TranslatorInterface $translator, private readonly UserManager $user_manager, private readonly ProjectRepository $project_repository)
   {
     parent::__construct($validator, $translator);
   }
 
   public function validateProfileAccess(string $user_id, ?User $viewer): bool
   {
-    $user = $this->user_api_loader->findUserByID($user_id);
+    $user = $this->user_manager->find($user_id);
 
-    return $user instanceof User && $this->user_api_loader->canAccessProfile($user, $viewer);
+    return $user instanceof User && $this->user_manager->canAccessProfile($user, $viewer);
   }
 
   public function validateUploadFile(string $checksum, UploadedFile $file, string $locale): ValidationWrapper

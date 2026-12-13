@@ -6,7 +6,6 @@ namespace App\Api;
 
 use App\Api\Services\Achievements\AchievementsApiFacade;
 use App\Api\Services\Base\AbstractApiController;
-use App\Api\Services\User\UserApiLoader;
 use App\User\UserManager;
 use OpenAPI\Server\Api\AchievementsApiInterface;
 use OpenAPI\Server\Model\AchievementsCountResponse;
@@ -22,7 +21,6 @@ class AchievementsApi extends AbstractApiController implements AchievementsApiIn
   public function __construct(
     private readonly AchievementsApiFacade $facade,
     private readonly UserManager $user_manager,
-    private readonly UserApiLoader $user_api_loader,
     private readonly RateLimiterFactory $achievementBurstLimiter,
   ) {
   }
@@ -111,7 +109,7 @@ class AchievementsApi extends AbstractApiController implements AchievementsApiIn
   {
     $user = $this->user_manager->find($id);
     $viewer = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
-    if (!$user instanceof \App\DB\Entity\User\User || !$this->user_api_loader->canAccessProfile($user, $viewer)) {
+    if (!$user instanceof \App\DB\Entity\User\User || !$this->user_manager->canAccessProfile($user, $viewer)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;

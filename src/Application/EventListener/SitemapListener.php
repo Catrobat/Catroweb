@@ -8,6 +8,7 @@ use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Docs\DocPageRepository;
 use App\Docs\DocsCatalog;
+use App\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Presta\SitemapBundle\Event\SitemapPopulateEvent;
@@ -118,7 +119,8 @@ class SitemapListener
       ->from(User::class, 'u')
       ->where('u.enabled = true')
       ->andWhere('u.profile_hidden = false')
-      ->andWhere("u.consent_status NOT IN ('pending', 'revoked')")
+      ->andWhere('u.consent_status NOT IN (:blocked_consent)')
+      ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
       ->orderBy('u.id', \SortDirection::Ascending)
       ->setMaxResults(self::BATCH_SIZE)
     ;

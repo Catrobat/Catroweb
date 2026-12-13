@@ -10,7 +10,6 @@ use App\Api\Services\Achievements\AchievementsApiLoader;
 use App\Api\Services\Achievements\AchievementsApiProcessor;
 use App\Api\Services\Achievements\AchievementsResponseManager;
 use App\Api\Services\AuthenticationManager;
-use App\Api\Services\User\UserApiLoader;
 use App\DB\Entity\User\User;
 use App\User\UserManager;
 use OpenAPI\Server\Model\AchievementResponse;
@@ -37,18 +36,14 @@ class AchievementsApiTest extends TestCase
 
   protected Stub&UserManager $user_manager;
 
-  private Stub&UserApiLoader $user_api_loader;
-
   #[\Override]
   protected function setUp(): void
   {
     $this->facade = $this->createStub(AchievementsApiFacade::class);
     $this->user_manager = $this->createStub(UserManager::class);
-    $this->user_api_loader = $this->createStub(UserApiLoader::class);
     $this->object = new AchievementsApi(
       $this->facade,
       $this->user_manager,
-      $this->user_api_loader,
       $this->createNoLimitRateLimiterFactory('phpunit_achievements_burst'),
     );
   }
@@ -194,7 +189,7 @@ class AchievementsApiTest extends TestCase
     $response_headers = [];
 
     $this->user_manager->method('find')->willReturn($this->createStub(User::class));
-    $this->user_api_loader->method('canAccessProfile')->willReturn(false);
+    $this->user_manager->method('canAccessProfile')->willReturn(false);
 
     $response = $this->object->usersIdAchievementsGet('hidden-id', 'en', $response_code, $response_headers);
 
@@ -210,7 +205,7 @@ class AchievementsApiTest extends TestCase
 
     $user = $this->createStub(User::class);
     $this->user_manager->method('find')->willReturn($user);
-    $this->user_api_loader->method('canAccessProfile')->willReturn(true);
+    $this->user_manager->method('canAccessProfile')->willReturn(true);
 
     $loader = $this->createStub(AchievementsApiLoader::class);
     $loader->method('getUnlockedAchievements')->willReturn([]);
