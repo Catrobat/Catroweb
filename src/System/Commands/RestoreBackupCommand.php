@@ -22,10 +22,13 @@ class RestoreBackupCommand extends Command
       ['bin/console', 'catrobat:purge', '--force'], [], 'Purging database', $output
     );
 
-    CommandHelper::executeShellCommand(
+    $exit_code = CommandHelper::executeShellCommand(
       ['sh', 'bin/borg_restore_share.sh'], ['timeout' => 86400],
       'Executing borg restore script [timeout = 24h]', $output
     );
+    if (0 !== $exit_code) {
+      return Command::FAILURE; // The sync can't tell that images are missing.
+    }
 
     // A project hidden after the backup was taken has its images back in the public folders.
     CommandHelper::executeShellCommand(
