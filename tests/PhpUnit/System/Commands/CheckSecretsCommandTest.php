@@ -21,14 +21,6 @@ class CheckSecretsCommandTest extends TestCase
 {
   private const string OVERRIDE = 'synthetic-override';
 
-  /** @return iterable<string, array{string, string, string, string}> */
-  public static function defaults(): iterable
-  {
-    yield 'application' => ['93055246cfa39f62f5be97928084989a', self::OVERRIDE, self::OVERRIDE, 'APP_SECRET'];
-    yield 'JWT' => [self::OVERRIDE, 'catroweb', self::OVERRIDE, 'JWT_PASSPHRASE'];
-    yield 'CAPTCHA' => [self::OVERRIDE, self::OVERRIDE, 'default-secret', 'CAPTCHA_SECRET'];
-  }
-
   #[DataProvider('defaults')]
   public function testRejectsEachDefaultWithoutPrintingValues(string $app, string $jwt, string $captcha, string $name): void
   {
@@ -39,6 +31,14 @@ class CheckSecretsCommandTest extends TestCase
     foreach ([$app, $jwt, $captcha] as $value) {
       $this->assertStringNotContainsString($value, $tester->getDisplay());
     }
+  }
+
+  /** @return iterable<string, array{string, string, string, string}> */
+  public static function defaults(): iterable
+  {
+    yield 'application' => ['93055246cfa39f62f5be97928084989a', self::OVERRIDE, self::OVERRIDE, 'APP_SECRET'];
+    yield 'JWT' => [self::OVERRIDE, 'catroweb', self::OVERRIDE, 'JWT_PASSPHRASE'];
+    yield 'CAPTCHA' => [self::OVERRIDE, self::OVERRIDE, 'default-secret', 'CAPTCHA_SECRET'];
   }
 
   public function testAcceptsOverriddenSecrets(): void
