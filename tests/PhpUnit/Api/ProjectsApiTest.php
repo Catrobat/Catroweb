@@ -755,7 +755,7 @@ final class ProjectsApiTest extends KernelTestCase
     $response_headers = [];
 
     $request_validator = $this->createStub(ProjectsRequestValidator::class);
-    $request_validator->method('validateUserExists')->willReturn(true);
+    $request_validator->method('validateProfileAccess')->willReturn(true);
     $this->facade->method('getRequestValidator')->willReturn($request_validator);
 
     $response = $this->object->projectsUserIdGet('id', '', 20, null, '', '', $response_code, $response_headers);
@@ -775,7 +775,7 @@ final class ProjectsApiTest extends KernelTestCase
     $response_headers = [];
 
     $request_validator = $this->createStub(ProjectsRequestValidator::class);
-    $request_validator->method('validateUserExists')->willReturn(false);
+    $request_validator->method('validateProfileAccess')->willReturn(false);
     $this->facade->method('getRequestValidator')->willReturn($request_validator);
 
     $response = $this->object->projectsUserIdGet('id', '', 20, null, '', '', $response_code, $response_headers);

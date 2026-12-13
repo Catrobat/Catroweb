@@ -118,6 +118,7 @@ class SitemapListener
       ->from(User::class, 'u')
       ->where('u.enabled = true')
       ->andWhere('u.profile_hidden = false')
+      ->andWhere("u.consent_status NOT IN ('pending', 'revoked')")
       ->orderBy('u.id', \SortDirection::Ascending)
       ->setMaxResults(self::BATCH_SIZE)
     ;

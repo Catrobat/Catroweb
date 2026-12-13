@@ -161,6 +161,20 @@ Feature: Project reactions API
     And I request "POST" "/api/projects/3/reaction"
     Then the response status code should be "404"
 
+  Scenario: Adding a reaction to a project hidden by moderation returns 404 for non-owner
+    Given the project "Project2" is auto-hidden
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "type": "love"
+      }
+    """
+    And I request "POST" "/api/projects/2/reaction"
+    Then the response status code should be "404"
+
   Scenario: Adding a duplicate reaction returns 409 (already exists)
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "HTTP_ACCEPT" with value "application/json"
@@ -244,6 +258,32 @@ Feature: Project reactions API
     And I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/projects/3/reactions"
     Then the response status code should be "200"
+
+  Scenario Outline: Reactions of a project hidden by moderation are only for its owner and admins
+    Given there are admins:
+      | id | name  |
+      | 6  | Admin |
+    And the project "Project2" is auto-hidden
+    And I use a valid JWT Bearer token for "<viewer>"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/projects/2/reactions"
+    Then the response status code should be "<status>"
+    When I request "GET" "/api/projects/2/reactions/users"
+    Then the response status code should be "<status>"
+
+    Examples:
+      | viewer    | status |
+      | OtherUser | 200    |
+      | Admin     | 200    |
+      | ThirdUser | 404    |
+
+  Scenario: Guests can't read the reactions of a project hidden by moderation
+    Given the project "Project2" is auto-hidden
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/projects/2/reactions"
+    Then the response status code should be "404"
+    When I request "GET" "/api/projects/2/reactions/users"
+    Then the response status code should be "404"
 
   # === GET /api/projects/{id}/reactions/users - Get reaction users ===
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Controller\User;
 
+use App\Api\Services\User\UserApiLoader;
 use App\DB\Entity\User\User;
 use App\Project\ProjectManager;
 use App\User\UserManager;
@@ -20,6 +21,7 @@ class ProfileController extends AbstractController
   public function __construct(
     protected ProjectManager $project_manager,
     protected UserManager $user_manager,
+    private readonly UserApiLoader $user_api_loader,
   ) {
   }
 
@@ -46,7 +48,9 @@ class ProfileController extends AbstractController
         return $this->redirectToRoute('index');
       }
 
-      if ($user->getProfileHidden() && !$this->isGranted('ROLE_ADMIN')) {
+      /** @var User|null $viewer */
+      $viewer = $this->getUser();
+      if (!$this->user_api_loader->canAccessProfile($user, $viewer)) {
         return $this->redirectToRoute('index');
       }
 

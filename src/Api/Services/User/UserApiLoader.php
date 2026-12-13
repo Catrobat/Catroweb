@@ -12,6 +12,8 @@ use Doctrine\ORM\QueryBuilder;
 
 class UserApiLoader extends AbstractApiLoader
 {
+  private const array BLOCKED_CONSENT = ['pending', 'revoked'];
+
   public function __construct(
     private readonly UserManager $user_manager,
     private readonly EntityManagerInterface $entity_manager,
@@ -24,9 +26,16 @@ class UserApiLoader extends AbstractApiLoader
     return $this->user_manager->find($id);
   }
 
+  /**
+   * Whether the viewer may read the profile and what belongs to it: followers, studios, projects, achievements.
+   * Everybody may read the accounts that onlyPubliclyVisible() lists. The placeholder of a Scratch author isn't listed,
+   * because it is never enabled, but its profile is the page that links to the author on Scratch.
+   */
   public function canAccessProfile(User $user, ?User $viewer): bool
   {
-    if (!$user->getProfileHidden()) {
+    if (!$user->getProfileHidden()
+      && ($user->isEnabled() || $user->isScratchUser())
+      && !in_array($user->getConsentStatus(), self::BLOCKED_CONSENT, true)) {
       return true;
     }
 
@@ -113,8 +122,8 @@ class UserApiLoader extends AbstractApiLoader
   }
 
   /**
-   * Suspended (profile hidden), disabled (incl. Scratch placeholder accounts) and consent-pending or
-   * revoked accounts 404 on their own profile, so user lists leave them out too.
+   * Suspended (profile hidden), disabled and consent-pending or revoked accounts 404 on their own profile
+   * (see canAccessProfile()), so user lists leave them out too, and the placeholder accounts of Scratch authors.
    */
   private function onlyPubliclyVisible(QueryBuilder $qb): QueryBuilder
   {
@@ -122,7 +131,7 @@ class UserApiLoader extends AbstractApiLoader
       ->andWhere('u.enabled = true')
       ->andWhere('u.profile_hidden = false')
       ->andWhere('u.consent_status NOT IN (:blocked_consent)')
-      ->setParameter('blocked_consent', ['pending', 'revoked'])
+      ->setParameter('blocked_consent', self::BLOCKED_CONSENT)
     ;
   }
 }

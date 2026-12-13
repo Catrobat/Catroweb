@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Api\Services\Projects;
 
 use App\Api\Services\Projects\ProjectsApiProcessor;
 use App\Api\Services\Projects\ProjectsRequestValidator;
+use App\Api\Services\User\UserApiLoader;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\EntityRepository\System\BackgroundJobRepository;
 use App\Moderation\AutoModerationService;
@@ -14,7 +15,6 @@ use App\Project\CatrobatFile\ExtractedFileRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
 use App\Project\ProjectManager;
 use App\Storage\ScreenshotRepository;
-use App\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenAPI\Server\Model\UpdateProjectRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -92,7 +92,7 @@ final class ProjectsApiProcessorTest extends TestCase
     return new ProjectsRequestValidator(
       $this->createStub(ValidatorInterface::class),
       $translator,
-      $this->createStub(UserManager::class),
+      $this->createStub(UserApiLoader::class),
       $this->createStub(ProjectRepository::class),
     );
   }

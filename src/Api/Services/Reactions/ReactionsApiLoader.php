@@ -19,26 +19,9 @@ class ReactionsApiLoader extends AbstractApiLoader
   ) {
   }
 
-  public function findProjectIfVisibleToCurrentUser(string $id, ?User $user): ?Project
+  public function findProjectIfVisibleToCurrentUser(string $id): ?Project
   {
-    $project = $this->project_manager->find($id);
-
-    if (!$project instanceof Project || $this->project_manager->isHiddenFromCurrentMinor($project)
-      || $this->project_manager->isHiddenBecauseFilesAreMissing($project)) {
-      return null;
-    }
-
-    // Admin-hidden projects are only visible to their owner
-    if (!$project->isVisible()) {
-      if ($user instanceof User && $project->getUser() === $user) {
-        return $project;
-      }
-
-      return null;
-    }
-
-    // Visible projects (including private ones) are accessible via direct link
-    return $project;
+    return $this->project_manager->findProjectIfReadableByCurrentUser($id);
   }
 
   /**

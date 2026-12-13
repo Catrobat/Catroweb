@@ -615,7 +615,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   #[\Override]
   public function projectsUserIdGet(string $id, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders): ?ProjectsListResponse
   {
-    if (!$this->facade->getRequestValidator()->validateUserExists($id)) {
+    $viewer = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$this->facade->getRequestValidator()->validateProfileAccess($id, $viewer)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -780,7 +781,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id, $user);
+    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
@@ -833,7 +834,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return;
     }
 
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id, $user);
+    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
@@ -859,7 +860,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     array &$responseHeaders,
   ): array|object|null {
     $user = $this->reactions_facade->getAuthenticationManager()->getAuthenticatedUser();
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id, $user);
+    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
 
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
@@ -887,8 +888,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     int &$responseCode,
     array &$responseHeaders,
   ): array|object|null {
-    $user = $this->reactions_facade->getAuthenticationManager()->getAuthenticatedUser();
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id, $user);
+    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
 
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
