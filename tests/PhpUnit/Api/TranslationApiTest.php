@@ -20,6 +20,7 @@ use App\Translation\ProjectTranslationJob;
 use App\Translation\TranslationResult;
 use OpenAPI\Server\Model\ProjectCustomTranslationSaveRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\Stub;
@@ -472,6 +473,7 @@ final class TranslationApiTest extends TestCase
     $auth_manager->method('getAuthenticatedUser')->willReturn($user);
 
     $processor = $this->createStub(TranslationApiProcessor::class);
+    $processor->method('sanitizeText')->willReturnArgument(0);
     $processor->method('saveCustomTranslation')->willThrowException(new \InvalidArgumentException());
 
     $facade = $this->createStub(TranslationApiFacade::class);
@@ -493,15 +495,23 @@ final class TranslationApiTest extends TestCase
     $this->assertSame(Response::HTTP_BAD_REQUEST, $code);
   }
 
+  /**
+   * The limit applies to the sanitized text: redacting an email address can push a text at the limit over it.
+   */
   #[Group('unit')]
-  public function testCustomTranslationPutNameTooLong(): void
+  #[DataProvider('tooLongNameProvider')]
+  public function testCustomTranslationPutNameTooLong(string $text, string $sanitized): void
   {
     $user = $this->createStub(User::class);
 
     $auth_manager = $this->createStub(AuthenticationManager::class);
     $auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $processor = $this->createMock(TranslationApiProcessor::class);
+    $processor->expects($this->once())->method('sanitizeText')->with($text)->willReturn($sanitized);
+    $processor->expects($this->never())->method('saveCustomTranslation');
     $facade = $this->createStub(TranslationApiFacade::class);
     $facade->method('getAuthenticationManager')->willReturn($auth_manager);
+    $facade->method('getProcessor')->willReturn($processor);
 
     $project = $this->createProjectStub();
     $project->method('getUser')->willReturn($user);
@@ -512,10 +522,19 @@ final class TranslationApiTest extends TestCase
 
     $code = 200;
     $headers = [];
-    $request = new ProjectCustomTranslationSaveRequest(['text' => str_repeat('a', ProjectsRequestValidator::MAX_NAME_LENGTH + 1)]);
+    $request = new ProjectCustomTranslationSaveRequest(['text' => $text]);
     $api->projectsIdTranslationFieldLanguagePut('1', 'name', 'fr', $request, 'en', $code, $headers);
 
     $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $code);
+  }
+
+  public static function tooLongNameProvider(): \Generator
+  {
+    $too_long = str_repeat('a', ProjectsRequestValidator::MAX_NAME_LENGTH + 1);
+    yield 'too long as sent' => [$too_long, $too_long];
+
+    $at_limit = str_repeat('a', ProjectsRequestValidator::MAX_NAME_LENGTH - 7).' x@y.io';
+    yield 'too long after redaction' => [$at_limit, str_repeat('a', ProjectsRequestValidator::MAX_NAME_LENGTH - 7).' [contact removed]'];
   }
 
   // --- projectsIdTranslationFieldLanguageDelete ---

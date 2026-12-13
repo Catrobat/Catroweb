@@ -126,6 +126,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
+    $this->facade->getProcessor()->sanitizeUpdateRequest($update_project_request);
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdateRequest($update_project_request, $accept_language, $project);
 
     if ($validation_wrapper->hasError()) {

@@ -56,6 +56,16 @@ class ProjectsApiProcessor extends AbstractApiProcessor
     $this->project_manager->save($project);
   }
 
+  /**
+   * Runs before validation: redaction can make a text longer, so the length limits are checked on what gets stored.
+   */
+  public function sanitizeUpdateRequest(UpdateProjectRequest $request): void
+  {
+    $request->setName($this->textSanitizer->sanitize($request->getName()));
+    $request->setDescription($this->textSanitizer->sanitize($request->getDescription()));
+    $request->setCredits($this->textSanitizer->sanitize($request->getCredits()));
+  }
+
   public function updateProject(Project $project, UpdateProjectRequest $request): bool|int
   {
     $project_touched = false;
@@ -64,9 +74,9 @@ class ProjectsApiProcessor extends AbstractApiProcessor
     $extracted_file_properties_before_update = [];
 
     if (!is_null($request->getName()) || !is_null($request->getDescription()) || !is_null($request->getCredits())) {
-      $name = $this->textSanitizer->sanitize($request->getName());
-      $description = $this->textSanitizer->sanitize($request->getDescription());
-      $credits = $this->textSanitizer->sanitize($request->getCredits());
+      $name = $request->getName();
+      $description = $request->getDescription();
+      $credits = $request->getCredits();
 
       $project_touched = true;
       $text_touched = true;
