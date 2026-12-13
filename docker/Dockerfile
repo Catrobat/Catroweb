@@ -56,7 +56,7 @@ RUN apt-get update && \
     php8.5-xml \
     php8.5-zip \
     php8.5-bcmath \
-    libapache2-mod-php8.5 \
+    php8.5-fpm \
     librsvg2-bin \
     sox \
     libsox-fmt-mp3 \
@@ -64,7 +64,7 @@ RUN apt-get update && \
     acl \
     make \
     libtool \
-    apache2 \
+    nginx \
     git \
     curl && \
     curl -fsSL https://deb.nodesource.com/setup_26.x | bash - && \
@@ -82,19 +82,20 @@ RUN if [ "$INSTALL_XDEBUG" = "true" ]; then \
     rm -rf /var/lib/apt/lists/*; \
     fi
 
-# Overwrite default apache config
-RUN a2enmod rewrite deflate headers
-COPY /docker/apache/catroweb.conf /etc/apache2/sites-available/catroweb.conf
-RUN a2dissite 000-default.conf && \
-    a2ensite catroweb.conf
+# Web server: nginx + PHP-FPM, as in production. FPM keeps the container environment (e.g. LIBRETRANSLATE_URL).
+COPY /docker/nginx/catroweb.conf /etc/nginx/sites-available/catroweb.conf
+RUN rm /etc/nginx/sites-enabled/default && \
+    ln -s /etc/nginx/sites-available/catroweb.conf /etc/nginx/sites-enabled/catroweb.conf && \
+    mkdir -p /run/php && \
+    printf "\n%s\n" "clear_env = no" >> /etc/php/8.5/fpm/pool.d/www.conf
 
 # Increase PHP upload limits for project file uploads (admin upload page allows up to 100 MB)
-RUN printf "\n%s\n%s\n" "upload_max_filesize = 100M" "post_max_size = 105M" >> /etc/php/8.5/apache2/php.ini && \
+RUN printf "\n%s\n%s\n" "upload_max_filesize = 100M" "post_max_size = 105M" >> /etc/php/8.5/fpm/php.ini && \
     printf "\n%s\n%s\n" "upload_max_filesize = 100M" "post_max_size = 105M" >> /etc/php/8.5/cli/php.ini
 
 # Overwrite php config (only if xdebug is installed)
 RUN if [ "$INSTALL_XDEBUG" = "true" ]; then \
-    printf "\n%s\n" xdebug.mode=coverage >> /etc/php/8.5/apache2/php.ini; \
+    printf "\n%s\n" xdebug.mode=coverage >> /etc/php/8.5/fpm/php.ini; \
     printf "\n%s\n" xdebug.mode=coverage >> /etc/php/8.5/cli/php.ini; \
     fi
 

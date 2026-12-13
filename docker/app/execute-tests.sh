@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-/usr/sbin/apache2ctl start
+php-fpm8.5 --daemonize
+nginx
 
 printf "\n START TESTS: \n"
 
