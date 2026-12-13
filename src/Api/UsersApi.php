@@ -406,8 +406,15 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
 
     // With search query: Elasticsearch only supports offset-based pagination
     if (null !== $query && '' !== trim($query)) {
+      $words = SearchQuery::words($query);
+      if (null === $words) {
+        $responseCode = Response::HTTP_BAD_REQUEST;
+
+        return SearchQuery::invalidQueryResponse();
+      }
+
       $offset = $this->decodeCursorToOffset($cursor);
-      $users = $this->facade->getLoader()->getAllUsers($query, $limit + 1, $offset);
+      $users = $this->facade->getLoader()->getAllUsers(implode(' ', $words), $limit + 1, $offset);
 
       $has_more = count($users) > $limit;
       if ($has_more) {

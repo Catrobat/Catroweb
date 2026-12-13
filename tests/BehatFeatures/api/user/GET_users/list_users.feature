@@ -23,3 +23,9 @@ Feature: List users
     And the client response should not contain "Disabled"
     And the client response should not contain "Pending"
     And the client response should not contain "Revoked"
+
+  Scenario: A search query with more than 20 words is rejected
+    Given I use a valid JWT Bearer token for "Viewer"
+    When I GET "/api/users?query=a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a"
+    Then the response status code should be "400"
+    And the client response should contain "invalid_query"
