@@ -118,6 +118,42 @@ Feature: My Reports page shows user's filed reports
     Then the element "#reports-pending" should be visible
     And I should see "Pending"
 
+  Scenario: A status tab can load its first match from a later page without scrolling
+    Given there are moderation reports:
+      | reporter | content_id | state    | created_at          |
+      | Catrobat | 1          | new      | 2024-06-02 12:01:00 |
+      | Catrobat | 2          | new      | 2024-06-02 12:02:00 |
+      | Catrobat | 3          | new      | 2024-06-02 12:03:00 |
+      | Catrobat | 4          | new      | 2024-06-02 12:04:00 |
+      | Catrobat | 5          | new      | 2024-06-02 12:05:00 |
+      | Catrobat | 6          | new      | 2024-06-02 12:06:00 |
+      | Catrobat | 7          | new      | 2024-06-02 12:07:00 |
+      | Catrobat | 8          | new      | 2024-06-02 12:08:00 |
+      | Catrobat | 9          | new      | 2024-06-02 12:09:00 |
+      | Catrobat | 10         | new      | 2024-06-02 12:10:00 |
+      | Catrobat | 11         | new      | 2024-06-02 12:11:00 |
+      | Catrobat | 12         | new      | 2024-06-02 12:12:00 |
+      | Catrobat | 13         | new      | 2024-06-02 12:13:00 |
+      | Catrobat | 14         | new      | 2024-06-02 12:14:00 |
+      | Catrobat | 15         | new      | 2024-06-02 12:15:00 |
+      | Catrobat | 16         | new      | 2024-06-02 12:16:00 |
+      | Catrobat | 17         | new      | 2024-06-02 12:17:00 |
+      | Catrobat | 18         | new      | 2024-06-02 12:18:00 |
+      | Catrobat | 19         | new      | 2024-06-02 12:19:00 |
+      | Catrobat | 20         | new      | 2024-06-02 12:20:00 |
+      | Catrobat | 21         | accepted | 2024-06-01 12:00:00 |
+    And I log in as "Catrobat"
+    And I am on "/app/reports"
+    And I wait for the element "#reports-show-more" to be visible
+    When I click "#accepted-reports"
+    Then I wait for the element "#reports-accepted" to be visible
+    And the element "#no-reports-accepted" should not be visible
+    When I click "#reports-show-more"
+    Then I wait for the element "#reports-accepted .report-badge-accepted" to be visible
+    And the element "#reports-show-more" should not be visible
+    When I click "#rejected-reports"
+    Then I wait for the element "#no-reports-rejected" to be visible
+
   # ---------------------------------------------------------------------------
   # Multiple content types
   # ---------------------------------------------------------------------------
