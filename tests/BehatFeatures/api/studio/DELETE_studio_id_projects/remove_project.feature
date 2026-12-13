@@ -60,3 +60,49 @@ Feature: Remove a project from a studio
     Given I use a valid JWT Bearer token for "Member2"
     When I DELETE "/api/studios/1/projects/1"
     Then the response status code should be "403"
+
+  Scenario: Project owner who is not a member removes their own project
+    Given there are projects:
+      | id | name     | owned by |
+      | 2  | Project2 | Guest    |
+    And there are studio projects:
+      | user   | studio_name | project_name |
+      | Member | Studio1     | Project2     |
+    And I use a valid JWT Bearer token for "Guest"
+    When I DELETE "/api/studios/1/projects/2"
+    Then the response status code should be "204"
+    When I DELETE "/api/studios/1/projects/2"
+    Then the response status code should be "404"
+
+  Scenario: Project owner who is not a member cannot remove another user's project
+    Given there are projects:
+      | id | name     | owned by |
+      | 2  | Project2 | Guest    |
+    And there are studio projects:
+      | user   | studio_name | project_name |
+      | Member | Studio1     | Project2     |
+    And I use a valid JWT Bearer token for "Guest"
+    When I DELETE "/api/studios/1/projects/1"
+    Then the response status code should be "403"
+
+  Scenario: Project owner who is not a member removes their project from a private studio
+    Given there are studios:
+      | id | name    | description    | is_public |
+      | 2  | Studio2 | Private studio | false     |
+    And there are studio users:
+      | id | user   | studio_name | role   |
+      | 3  | Member | Studio2     | admin  |
+    And there are projects:
+      | id | name     | owned by |
+      | 2  | Project2 | Guest    |
+    And there are studio projects:
+      | user   | studio_name | project_name |
+      | Member | Studio2     | Project1     |
+      | Member | Studio2     | Project2     |
+    And I use a valid JWT Bearer token for "Guest"
+    When I DELETE "/api/studios/2/projects/1"
+    Then the response status code should be "403"
+    When I DELETE "/api/studios/2/projects/nonexistent"
+    Then the response status code should be "403"
+    When I DELETE "/api/studios/2/projects/2"
+    Then the response status code should be "204"
