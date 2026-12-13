@@ -108,6 +108,35 @@ class UserRequestValidatorUpdateTest extends TestCase
     $this->assertSame(['current_password' => 'api.updateUser.currentPasswordMissing'], $errors);
   }
 
+  public function testAUsernameAtTheMaximumIsCountedInCharacters(): void
+  {
+    $errors = $this->validateUpdate(['username' => str_repeat('я', 180)], null);
+
+    $this->assertSame([], $errors);
+  }
+
+  public function testAUsernameOverTheMaximumIsTooLong(): void
+  {
+    $errors = $this->validateUpdate(['username' => str_repeat('я', 181)], null);
+
+    $this->assertSame(['username' => 'api.registerUser.usernameTooLong'], $errors);
+  }
+
+  public function testAUsernameWhoseLowercaseFormIsOverTheMaximumIsTooLong(): void
+  {
+    // Lowercase İ is i plus a combining dot: 180 characters become 360 in the canonical column.
+    $errors = $this->validateUpdate(['username' => str_repeat('İ', 180)], null);
+
+    $this->assertSame(['username' => 'api.registerUser.usernameTooLong'], $errors);
+  }
+
+  public function testAUsernameUnderTheMinimumIsTooShortEvenWithMultiByteCharacters(): void
+  {
+    $errors = $this->validateUpdate(['username' => '李明'], null);
+
+    $this->assertSame(['username' => 'api.registerUser.usernameTooShort'], $errors);
+  }
+
   private function validateUpdate(array $request_data, ?User $found_user, bool $password_correct = false): array
   {
     $symfony_validator = $this->createStub(ValidatorInterface::class);
