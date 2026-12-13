@@ -27,7 +27,7 @@ final class CleanRefreshTokensCommandTest extends KernelTestCase
       $token = new RefreshToken();
       $token->setRefreshToken(bin2hex(random_bytes(16)));
       $token->setUsername('someone');
-      $token->setValid(new \DateTime($valid));
+      $token->setValid(new \DateTimeImmutable($valid));
       $em->persist($token);
       $em->flush();
 
