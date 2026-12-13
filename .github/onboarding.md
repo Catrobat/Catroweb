@@ -31,7 +31,7 @@ Now that you know how to work with Git, it is time to set up your fork by execut
 - [Fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo#forking-a-repository) the [repository of Catroweb](https://github.com/Catrobat/Catroweb)
 - Clone and start it as described in the [Developer Quickstart](../docs/setup/Developer-Quickstart.md)
 
-The Docker image supplies Node 22 and Yarn 4.12.0; no separate Node installation is needed for this setup.
+The Docker image builds the frontend itself, so running the platform needs no local Node. The linters and frontend rebuilds (`yarn ...`) run on the host and need Node with Corepack (Yarn 4.12.0).
 
 ## c. Setup Verification
 

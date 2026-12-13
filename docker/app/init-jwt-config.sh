@@ -12,4 +12,5 @@ else
   openssl pkey -in .jwt/private.pem -out .jwt/public.pem -pubout -passin "pass:${JWT_PASS}"
   echo "JWT keys initialized"
 fi
-chmod -R 777 .jwt
+# Readable for the web server, writable only by the owner
+chmod -R a+rX,go-w .jwt

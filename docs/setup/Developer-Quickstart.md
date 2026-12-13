@@ -2,7 +2,7 @@
 
 Docker is the recommended setup and closest to CI. Native alternatives: [Ubuntu](Setup-guide-Ubuntu.md), [macOS](<./Setup-guide-macOS-(native,-no-Docker).md>).
 
-The Docker frontend build and runtime both use Node 22, with Corepack providing Yarn 4.12.0. Keep their Node major versions aligned when upgrading the image.
+The image builds the frontend with Node 26 and Yarn 4.12.0 (Corepack) in a build stage; the app container has only the `node` binary (code view export), no Yarn or `node_modules/`. Run `yarn` on the host.
 
 ## Docker setup
 
@@ -16,10 +16,11 @@ docker exec -it app.catroweb php bin/console catrobat:reset --hard
 
 - App: <http://localhost:8080/>, phpMyAdmin: <http://localhost:8081/>, Mailpit (all dev mail): <http://localhost:8025/>
 - Translate buttons: add `--profile translation` to `up -d` to start LibreTranslate (first start downloads the language models); project translations also need a `translation` worker. See [Machine Translation](../operations/Machine-Translation.md).
-- `src/`, `assets/`, `templates/`, `config/` and `tests/` are mounted live. `vendor/` and `node_modules/` are built in the image; for IDE indexing copy them out with `sh docker/app/import-container-libraries.sh`.
+- `src/`, `assets/`, `templates/`, `config/` and `tests/` are mounted live. `vendor/` is built in the image; for IDE indexing copy it out with `sh docker/app/import-container-libraries.sh` (or run `composer install` locally).
 - The app container runs nginx + PHP-FPM like production; the vhost is `docker/nginx/catroweb.conf`.
 - After dependency or Dockerfile changes: `docker compose -f docker-compose.dev.yaml build --no-cache app.catroweb`, then `up -d`.
 - Logs: `docker compose -f docker-compose.dev.yaml logs -f app.catroweb`.
+- `up -d` waits until MariaDB, Chrome and Elasticsearch report healthy before it starts the app. Only the app (8080) listens on all interfaces; phpMyAdmin, Mailpit, Elasticsearch and the other tools listen on `localhost`.
 - CI-like test-only stack: `docker compose -f docker-compose.test.yaml up -d --build`.
 - Apple Silicon: if the build fails the PHP version check, Sury's arm64 packages are behind amd64. Add `- PHP_MIN_VERSION=8.5.11` under `build.args` of `app.catroweb` in `docker-compose.dev.yaml` locally (don't commit it) until they catch up.
 
