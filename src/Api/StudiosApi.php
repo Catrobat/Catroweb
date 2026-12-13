@@ -14,6 +14,7 @@ use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\Studio\StudioManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use OpenAPI\Server\Api\StudiosApiInterface;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
 use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
@@ -260,7 +261,15 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
+    try {
+      $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the membership between the check above and the insert.
+      $responseCode = Response::HTTP_CONFLICT;
+
+      return;
+    }
+
     $responseCode = $joined ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY;
   }
 
@@ -795,7 +804,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $this->facade->getProcessor()->acceptJoinRequest($result['user'], $result['studio'], $result['join_request']);
+    try {
+      $this->facade->getProcessor()->acceptJoinRequest($result['user'], $result['studio'], $result['join_request']);
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the membership first: the user is in, which is what accepting asks for.
+    }
+
     $responseCode = Response::HTTP_OK;
   }
 
