@@ -128,8 +128,8 @@ COPY --from=node-build /app/public/favicon.ico public/favicon.ico
 ENV BEHAT_BASE_URL=http://app.catroweb/index_test.php/ \
     BEHAT_CHROME_API_URL=http://chrome.catroweb:9222
 
-# Overwrite project config:
-ARG APP_ENVIRONMENT
+# Overwrite project config (the compose files pass dev or test; the SBOM scan builds without build args):
+ARG APP_ENVIRONMENT=test
 RUN echo APP_ENV=$APP_ENVIRONMENT > .env.local && \
     printf "%s\n" DATABASE_URL=pdo-mysql://root:root@db.catroweb.dev:3306/catroweb_dev \
      ELASTICSEARCH_URL=http://elasticsearch:9200/ \
