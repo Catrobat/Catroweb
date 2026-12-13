@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Search\SearchApiFacade;
 use App\Api\Traits\CursorPaginationTrait;
 use OpenAPI\Server\Api\SearchApiInterface;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\SearchResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,6 +19,9 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
 {
   use CursorPaginationTrait;
   use RateLimitTrait;
+
+  private const int MAX_QUERY_LENGTH = 200;
+  private const int MAX_QUERY_WORDS = 20;
 
   public function __construct(
     private readonly SearchApiFacade $facade,
@@ -30,7 +35,7 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
    * @throws \JsonException
    */
   #[\Override]
-  public function searchGet(string $query, string $type, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|SearchResponse
+  public function searchGet(string $query, string $type, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|ErrorResponse|SearchResponse
   {
     // Elasticsearch only supports offset-based pagination (from/size), not keyset cursors
     $offset = $this->decodeCursorToOffset($cursor);
@@ -43,10 +48,18 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
       return [];
     }
 
-    if ('' === $query || ctype_space($query)) {
+    // Normalize once so backends splitting on spaces cannot count empty terms.
+    $words = mb_strlen($query) <= self::MAX_QUERY_LENGTH ? preg_split('/\s+/u', $query, -1, PREG_SPLIT_NO_EMPTY) : false;
+    if (false === $words || count($words) > self::MAX_QUERY_WORDS) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return ApiErrorResponse::createModel($responseCode, 'invalid_query', 'query must have at most '.self::MAX_QUERY_LENGTH.' characters and '.self::MAX_QUERY_WORDS.' words.');
+    }
+    if ([] === $words) {
       return [];
     }
 
+    $query = implode(' ', $words);
     switch ($type) {
       case 'projects':
         $result = $this->searchProjects($query, $limit, $offset);

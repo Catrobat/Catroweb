@@ -45,11 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
         userReports.resetChips()
         userReports.selectChip(tab.chipId, tab.paneId)
         userReports.activeTab = tab.status
-        if (tab.status === 'all') {
-          userReports.fetchMore()
-        } else {
-          userReports.renderFilteredTab(tab.status)
-        }
       }
     })
   }
@@ -79,7 +74,8 @@ class UserReports {
     this.cursor = null
     this.hasMore = true
     this.fetching = false
-    this.items = []
+    this.showMore = document.getElementById('reports-show-more')
+    this.showMore.addEventListener('click', () => this.fetchMore())
 
     this.containers = {}
     for (const tab of TAB_CONFIG) {
@@ -90,6 +86,7 @@ class UserReports {
   fetchMore() {
     if (!this.hasMore || this.fetching) return
     this.fetching = true
+    this.showMore.disabled = true
 
     const params = new URLSearchParams({ limit: 20 })
     if (this.cursor) params.set('cursor', this.cursor)
@@ -99,32 +96,30 @@ class UserReports {
       .then((data) => {
         this._removeSkeletons()
         data.data.forEach((report) => {
-          this.items.push(report)
           this._renderCard(report, this.containers.all)
+          const filtered = this.containers[report.status]
+          if (filtered) this._renderCard(report, filtered)
         })
         this.cursor = data.next_cursor
         this.hasMore = data.has_more
-        this._updatePlaceholder('all', this.items.length)
-        this.fetching = false
+        // All tabs share one cursor. A later page may contain a tab's first match.
+        if (!this.hasMore) {
+          for (const container of Object.values(this.containers)) {
+            if (!container.querySelector('.report-item')) {
+              container.querySelector('.no-reports').classList.remove('d-none')
+            }
+          }
+        }
       })
       .catch((error) => {
         this._removeSkeletons()
-        this.fetching = false
         this._handleError(error)
       })
-  }
-
-  renderFilteredTab(status) {
-    const container = this.containers[status]
-    container.querySelectorAll('.report-item').forEach((el) => {
-      el.remove()
-    })
-
-    const filtered = this.items.filter((r) => r.status === status)
-    filtered.forEach((report) => {
-      this._renderCard(report, container)
-    })
-    this._updatePlaceholder(status, filtered.length)
+      .finally(() => {
+        this.fetching = false
+        this.showMore.disabled = false
+        this.showMore.hidden = !this.hasMore
+      })
   }
 
   _renderCard(report, container) {
@@ -141,7 +136,7 @@ class UserReports {
 
     container.insertAdjacentHTML(
       'beforeend',
-      `<div id="report-${escapeAttr(String(report.id))}" class="report-item">
+      `<div id="${container.id}-${escapeAttr(String(report.id))}" class="report-item">
         <div class="report-card">
           <div class="report-icon">
             <span class="material-icons">${escapeHtml(contentTypeIcon)}</span>
@@ -178,19 +173,6 @@ class UserReports {
       this.containers[tab.status]?.querySelectorAll('.js-skeleton').forEach((el) => {
         el.remove()
       })
-    }
-  }
-
-  _updatePlaceholder(status, count) {
-    const el = document.getElementById(`no-reports-${status}`)
-    if (el) {
-      if (count > 0) {
-        el.parentElement.classList.remove('d-block')
-        el.parentElement.classList.add('d-none')
-      } else {
-        el.parentElement.classList.remove('d-none')
-        el.parentElement.classList.add('d-block')
-      }
     }
   }
 

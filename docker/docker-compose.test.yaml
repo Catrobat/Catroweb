@@ -1,5 +1,5 @@
 services:
-  # APACHE WITH PHP
+  # nginx with PHP-FPM
   app.catroweb:
     build:
       args:
@@ -9,15 +9,17 @@ services:
     shm_size: '1gb'
     container_name: app.catroweb
     image: app.catroweb
-    command: ['sh', '/var/www/catroweb/docker/app/startup-test.sh']
     volumes:
       # We share the test & var directory for easy access to test reports, error logs, ..
       - ./../tests/TestReports:/var/www/catroweb/tests/TestReports
       - ./../var:/var/www/catroweb/var:cached
     depends_on:
-      - db.catroweb.test
-      - chrome.catroweb
-      - elasticsearch
+      db.catroweb.test:
+        condition: service_healthy
+      chrome.catroweb:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
     ports:
       - '8080:80'
 
@@ -41,18 +43,29 @@ services:
         '--no-sandbox',
       ]
     ports:
-      - '9222'
+      - '127.0.0.1::9222'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:9222/json/version']
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   db.catroweb.test:
     image: mariadb:10.11
     container_name: db.catroweb.test
     shm_size: '512mb'
     ports:
-      - '3306'
+      - '127.0.0.1::3306'
     restart: always
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=catroweb_test
+    healthcheck:
+      # TCP, so the init server (no networking) does not count as up
+      test: ['CMD', 'mariadb-admin', 'ping', '-h', '127.0.0.1', '--silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.4.2
@@ -74,7 +87,19 @@ services:
     volumes:
       - esdata1:/usr/share/elasticsearch/data
     ports:
-      - '9200:9200'
+      - '127.0.0.1:9200:9200'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'curl',
+          '-fs',
+          'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=4s',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
 volumes:
   esdata1:

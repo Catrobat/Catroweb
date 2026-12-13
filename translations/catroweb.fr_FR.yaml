@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Vous ne vous êtes pas connecté(e) à votre compte Catrobat « %username% » depuis deux ans et il ne contient ni projets ni commentaires. Pour que notre communauté reste active, nous le supprimerons dans %days% jours. Pour le garder, il suffit de vous connecter une fois.'
   button: 'Me connecter pour garder mon compte'
 
+emailChanged:
+  subject: 'L''adresse e-mail de votre compte Catrobat a été modifiée'
+  content: 'L''adresse e-mail de votre compte Catrobat « %username% » vient d''être modifiée. Désormais, nous enverrons nos e-mails à la nouvelle adresse.'
+  notYou: 'Si vous n''êtes pas à l''origine de ce changement, écrivez-nous immédiatement à %supportEmail% afin que nous puissions vous aider.'
+
 docs:
   play_example: "Joue à un exemple"
   home_search: "Trouve un bloc ou un tutoriel"

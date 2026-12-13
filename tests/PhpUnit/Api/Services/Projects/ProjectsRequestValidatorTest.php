@@ -74,6 +74,28 @@ final class ProjectsRequestValidatorTest extends TestCase
   }
 
   #[Group('unit')]
+  #[DataProvider('projectTextLimits')]
+  public function testProjectTextLimitsMatchEditor(string $field, int $limit): void
+  {
+    // The emoji takes two UTF-16 code units in the editor.
+    $text = str_repeat('界', $limit - 2).'🎮';
+    $request = new UpdateProjectRequest([$field => $text]);
+    $this->assertFalse($this->validator->validateUpdateRequest($request, 'en')->hasError());
+
+    $request = new UpdateProjectRequest([$field => $text.'界']);
+    $this->assertArrayHasKey($field, $this->validator->validateUpdateRequest($request, 'en')->getErrors());
+  }
+
+  public static function projectTextLimits(): array
+  {
+    return [
+      'name' => ['name', 255],
+      'description' => ['description', 10_000],
+      'credits' => ['credits', 3_000],
+    ];
+  }
+
+  #[Group('unit')]
   public function testValidateUpdateRequestWithEmptyName(): void
   {
     $request = new UpdateProjectRequest([

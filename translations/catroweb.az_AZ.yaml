@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'İki ildir ki, "%username%" Catrobat hesabına daxil olmamısan və orada heç bir layihə və ya rəy yoxdur. Cəmiyyətimizi canlı saxlamaq üçün onu %days% gün sonra siləcəyik. Hesabını saxlamaq istəyirsənsə, sadəcə bir dəfə daxil ol.'
   button: 'Hesabımı saxlamaq üçün daxil ol'
 
+emailChanged:
+  subject: 'Catrobat hesabının e-poçt ünvanı dəyişdirildi'
+  content: '"%username%" Catrobat hesabının e-poçt ünvanı indicə dəyişdirildi. Bundan sonra e-poçtlarımızı yeni ünvana göndərəcəyik.'
+  notYou: 'Bu dəyişikliyi sən etməmisənsə, sənə kömək edə bilməyimiz üçün dərhal %supportEmail% ünvanına yaz.'
+
 docs:
   play_example: "Nümunəni oynat"
   home_search: "Blok və ya dərs tap"

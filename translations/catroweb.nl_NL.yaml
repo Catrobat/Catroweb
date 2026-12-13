@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Je bent al twee jaar niet ingelogd op je Catrobat-account "%username%" en het heeft geen projecten of reacties. Om onze community levendig te houden, verwijderen we het over %days% dagen. Wil je het houden? Log dan gewoon één keer in.'
   button: 'Inloggen om mijn account te houden'
 
+emailChanged:
+  subject: 'Het e-mailadres van je Catrobat-account is gewijzigd'
+  content: 'Het e-mailadres van je Catrobat-account "%username%" is zojuist gewijzigd. Vanaf nu sturen we onze e-mails naar het nieuwe adres.'
+  notYou: 'Heb je dit niet zelf gedaan? Mail ons dan meteen op %supportEmail%, zodat we je kunnen helpen.'
+
 docs:
   play_example: "Speel een voorbeeld"
   home_search: "Zoek een blok of les"

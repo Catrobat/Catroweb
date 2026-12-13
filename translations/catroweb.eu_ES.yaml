@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Bi urte daramatzazu zure "%username%" Catrobat kontuan saioa hasi gabe, eta ez du proiekturik ez iruzkinik. Gure komunitatea bizirik mantentzeko, %days% egun barru ezabatuko dugu. Gorde nahi baduzu, hasi saioa behin.'
   button: 'Hasi saioa nire kontua gordetzeko'
 
+emailChanged:
+  subject: 'Zure Catrobat kontuaren helbide elektronikoa aldatu da'
+  content: 'Zure "%username%" Catrobat kontuaren helbide elektronikoa aldatu berri da. Hemendik aurrera mezuak helbide berrira bidaliko ditugu.'
+  notYou: 'Aldaketa hau zuk egin ez baduzu, idatzi iezaguzu berehala %supportEmail% helbidera, lagundu ahal izan diezazugun.'
+
 docs:
   play_example: "Jokatu adibide batekin"
   home_search: "Bilatu bloke edo tutorial bat"

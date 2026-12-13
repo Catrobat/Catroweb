@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Du har inte loggat in på ditt Catrobat-konto ”%username%” på två år och det har inga projekt eller kommentarer. För att hålla vår community levande tar vi bort det om %days% dagar. Om du vill behålla det räcker det att du loggar in en gång.'
   button: 'Logga in för att behålla mitt konto'
 
+emailChanged:
+  subject: 'E-postadressen till ditt Catrobat-konto har ändrats'
+  content: 'E-postadressen till ditt Catrobat-konto ”%username%” har just ändrats. Från och med nu skickar vi våra mejl till den nya adressen.'
+  notYou: 'Om det inte var du som gjorde ändringen, skriv till oss på %supportEmail% direkt så att vi kan hjälpa dig.'
+
 docs:
   play_example: "Spela ett exempel"
   home_search: "Hitta ett block eller en guide"

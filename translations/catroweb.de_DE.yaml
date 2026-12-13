@@ -1064,6 +1064,11 @@ inactiveAccount:
   content: 'Du hast dich seit zwei Jahren nicht mehr bei deinem Catrobat-Konto „%username%“ angemeldet, und es hat keine Projekte oder Kommentare. Damit unsere Community lebendig bleibt, löschen wir es in %days% Tagen. Wenn du es behalten möchtest, melde dich einfach einmal an.'
   button: 'Anmelden und Konto behalten'
 
+emailChanged:
+  subject: 'Die E-Mail-Adresse deines Catrobat-Kontos wurde geändert'
+  content: 'Die E-Mail-Adresse deines Catrobat-Kontos „%username%“ wurde gerade geändert. Ab jetzt schicken wir unsere E-Mails an die neue Adresse.'
+  notYou: 'Wenn du diese Änderung nicht selbst vorgenommen hast, schreib uns sofort an %supportEmail%, damit wir dir helfen können.'
+
 docs:
   play_example: "Beispiel abspielen"
   home_search: "Finde einen Baustein oder eine Anleitung"

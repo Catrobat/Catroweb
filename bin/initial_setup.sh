@@ -33,10 +33,10 @@ sudo apt install mariadb-client
 sudo service mariadb start
 sudo mysql_secure_installation
 
-## Web server (Apache)
-sudo apt install apache2 libapache2-mod-php
-sudo a2enmod php8.5
-sudo service apache2 start
+## Web server (nginx + PHP-FPM)
+sudo apt install nginx
+sudo service php8.5-fpm start
+sudo service nginx start
 
 ## Install google chrome browser (needed for testing with selenium/behat)
 wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
@@ -65,33 +65,21 @@ CREATE DATABASE catroweb_test;
 CREATE DATABASE catroweb_dev;
 "
 
-## Setup the Apache configuration
+## Setup the nginx configuration (same vhost as the Docker image, serves /var/www/catroweb/public)
 ### Create a symbolic link in /var/www
-sudo ln -s $(pwd) /var/www/catroweb
-### Copy the Apache configuration file
-sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/catroweb.conf
-### Define the path to the configuration file
-CONF_FILE="/etc/apache2/sites-available/catroweb.conf"
-echo "
-<VirtualHost *:80>
-    Servername catroweb
-    ServerAdmin webmaster@localhost
-    DocumentRoot /var/www/catroweb
-    <Directory /var/www/catroweb>
-        DirectoryIndex /index.php
-        FallbackResource /index.php
-    </Directory>
-    SetEnvIf Authorization \"(.*)\" HTTP_AUTHORIZATION=\$1
-    ErrorLog \${APACHE_LOG_DIR}/error.log
-    CustomLog \${APACHE_LOG_DIR}/access.log combined
-</VirtualHost>
-" | sudo tee $CONF_FILE
+sudo ln -s "$(pwd)" /var/www/catroweb
+### Use the vhost of the Docker image
+sudo cp docker/nginx/catroweb.conf /etc/nginx/sites-available/catroweb.conf
+sudo ln -s /etc/nginx/sites-available/catroweb.conf /etc/nginx/sites-enabled/catroweb.conf
+sudo rm -f /etc/nginx/sites-enabled/default
+### Allow project uploads up to 100 MB (as in the Docker image)
+printf "\n%s\n%s\n" "upload_max_filesize = 100M" "post_max_size = 105M" | sudo tee -a /etc/php/8.5/fpm/php.ini
 ### Add entry to hosts file
 echo "127.0.0.1 catroweb" | sudo tee -a /etc/hosts
-### Set the correct Apache configuration
-sudo a2dissite 000-default.conf
-sudo a2ensite catroweb.conf
-sudo service apache2 restart
+### Apply the configuration
+sudo nginx -t
+sudo service php8.5-fpm restart
+sudo service nginx restart
 
 ## Setup some final permissions
 sh ./docker/app/init-jwt-config.sh

@@ -37,7 +37,6 @@ public/**
 !public/resources_test/**
 !public/index.php
 !public/index_test.php
-!public/webp-on-demand.php
 !public/robots.txt
 !public/docs-media
 
@@ -79,11 +78,6 @@ behat.yaml
 .phpunit.result.cache
 ###< phpunit/phpunit ###
 ### docker ###
-!/docker/app/startup.sh
-!/docker/app/wait-for-it.sh
-!/docker/app/set-permissions.sh
-!/docker/app/execute-tests.sh
-!/docker/app/prepare-for-deploy.sh
 !/tests/visual/*.sh
 
 ###> friendsofphp/php-cs-fixer ###

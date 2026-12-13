@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'Hujaingia kwenye akaunti yako ya Catrobat "%username%" kwa miaka miwili na haina miradi wala maoni. Ili jumuiya yetu ibaki hai, tutaifuta baada ya siku %days%. Ukitaka kuiweka, ingia mara moja tu.'
   button: 'Ingia ili kuweka akaunti yangu'
 
+emailChanged:
+  subject: 'Anwani ya barua pepe ya akaunti yako ya Catrobat imebadilishwa'
+  content: 'Anwani ya barua pepe ya akaunti yako ya Catrobat "%username%" imebadilishwa sasa hivi. Kuanzia sasa tutatuma barua pepe zetu kwa anwani mpya.'
+  notYou: 'Kama si wewe uliyefanya badiliko hili, tuandikie mara moja kwa %supportEmail% ili tuweze kukusaidia.'
+
 docs:
   play_example: "Cheza mfano"
   home_search: "Tafuta kizuizi au somo"

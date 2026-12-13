@@ -474,10 +474,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ],
         [
           'path' => '^/system/',
-          'role' => [
-            'ROLE_ADMIN',
-            'ROLE_SONATA_ADMIN',
-          ],
+          'role' => 'ROLE_ADMIN',
           'requires_channel' => '%env(SECURE_SCHEME)%',
         ],
         [
@@ -507,27 +504,25 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'ROLE_ADMIN',
           'ROLE_ALLOWED_TO_SWITCH',
         ],
+        // Scoped admin roles must not include ROLE_ADMIN. Sonata matches ROLE_<admin service id>_ALL.
         'ROLE_FEATURED' => [
-          'ROLE_ADMIN_BLOCK_FEATURED_PROGRAM_ADMIN',
-          'ROLE_ADMIN_BLOCK_PROGRAMS_CATEGORIES_ADMIN',
-          'ROLE_ADMIN',
+          'ROLE_ADMIN_BLOCK_FEATURED_BANNERS_ALL',
+          'ROLE_SONATA_ADMIN',
         ],
         'ROLE_APPROVE' => [
-          'ROLE_ADMIN_BLOCK_PROGRAMS_ALL_ADMIN',
-          'ROLE_ADMIN_BLOCK_PROGRAMS_APPROVE_ADMIN',
-          'ROLE_ADMIN_BLOCK_PROGRAMS_REPORTED_ADMIN',
-          'ROLE_ADMIN_BLOCK_PROGRAMS_COMMENTS_ADMIN',
-          'ROLE_ADMIN',
+          'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL',
+          'ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL',
+          'ROLE_ADMIN_BLOCK_COMMENTS_OVERVIEW_ALL',
+          'ROLE_SONATA_ADMIN',
         ],
         'ROLE_MEDIAPACKAGE' => [
-          'ROLE_ADMIN_BLOCK_MEDIAPACKAGE_FILE_ADMIN',
-          'ROLE_ADMIN_BLOCK_MEDIAPACKAGE_CATEGORY_ADMIN',
-          'ROLE_ADMIN_BLOCK_MEDIAPACKAGE_PACKAGE_ADMIN',
-          'ROLE_ADMIN',
+          'ROLE_ADMIN_MEDIA_LIBRARY_CATEGORY_ALL',
+          'ROLE_ADMIN_MEDIA_LIBRARY_ASSET_ALL',
+          'ROLE_SONATA_ADMIN',
         ],
         'ROLE_STATISTICS' => [
-          'ROLE_ADMIN_BLOCK_STATISTICS_PROJECT_CUSTOM_TRANSLATION_ADMIN',
-          'ROLE_ADMIN',
+          'ROLE_ADMIN_BLOCK_STATISTICS_PROJECT_CUSTOM_TRANSLATION_ALL',
+          'ROLE_SONATA_ADMIN',
         ],
       ],
     ]

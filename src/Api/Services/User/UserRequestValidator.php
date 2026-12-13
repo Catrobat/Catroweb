@@ -85,8 +85,15 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->validateUsername($request->getUsername(), $locale, self::MODE_UPDATE, $user);
     }
 
-    if (!is_null($request->getPassword())) {
+    // The email is where a password reset goes, so changing it needs the password too. A new spelling of the same
+    // address is no change, and an account with only an OAuth sign-in has no password it knows.
+    $new_email = $request->getEmail();
+    $email_change = !is_null($new_email) && mb_strtolower($new_email) !== mb_strtolower((string) $user->getEmail());
+    if (!is_null($request->getPassword()) || ($email_change && !$user->hasOnlyOAuthSignIn())) {
       $this->validateCurrentPassword($user, $request->getCurrentPassword(), $locale, self::MODE_UPDATE);
+    }
+
+    if (!is_null($request->getPassword())) {
       $this->validatePassword($request->getPassword(), $locale, self::MODE_UPDATE);
     }
 

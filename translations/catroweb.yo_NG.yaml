@@ -1042,6 +1042,11 @@ inactiveAccount:
   content: 'O kò tíì wọlé sí àkáǹtì Catrobat rẹ "%username%" fún ọdún méjì, kò sì ní iṣẹ́ tàbí àsọyé kankan. Kí àwùjọ wa lè máa wà láàyè, a óò pa á rẹ́ ní ọjọ́ %days%. Tí o bá fẹ́ pa á mọ́, kàn wọlé lẹ́ẹ̀kan ṣoṣo.'
   button: 'Wọlé láti pa àkáǹtì mi mọ́'
 
+emailChanged:
+  subject: 'A ti yí àdírẹ́sì ímeèlì àkáǹtì Catrobat rẹ padà'
+  content: 'A ṣẹ̀ṣẹ̀ yí àdírẹ́sì ímeèlì àkáǹtì Catrobat rẹ "%username%" padà. Láti ìsinsìnyí lọ, a ó máa fi ímeèlì wa ránṣẹ́ sí àdírẹ́sì tuntun náà.'
+  notYou: 'Tí kì í bá ṣe ìwọ ló ṣe ìyípadà yìí, kọ̀wé sí wa lẹ́sẹ̀kẹsẹ̀ ní %supportEmail% kí a lè ràn ọ́ lọ́wọ́.'
+
 docs:
   play_example: "Ṣeré àpẹẹrẹ kan"
   home_search: "Wá búlọọ̀kì tàbí ẹ̀kọ́ kan"

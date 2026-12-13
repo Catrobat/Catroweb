@@ -1,5 +1,6 @@
+# Dev stack. Only the app is published on all interfaces; the tools listen on localhost.
 services:
-  # Catroweb Project using APACHE with PHP
+  # Catroweb Project using nginx with PHP-FPM
   app.catroweb:
     build:
       args:
@@ -9,12 +10,15 @@ services:
     shm_size: '1gb'
     container_name: app.catroweb
     image: app.catroweb
-    command: ['sh', '/var/www/catroweb/docker/app/startup.sh']
     depends_on:
-      - db.catroweb.dev
-      - db.catroweb.test
-      - chrome.catroweb
-      - elasticsearch
+      db.catroweb.dev:
+        condition: service_healthy
+      db.catroweb.test:
+        condition: service_healthy
+      chrome.catroweb:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
     ports:
       - '8080:80'
     environment:
@@ -24,28 +28,22 @@ services:
       - DOCS_EMBEDDING_URL=http://embeddings
     volumes:
       #
-      # Changes to the following files are shared between host and container.
-      # Which means changes to those files are synced between the host and container. No rebuild needed!
-      #
-      # Make sure the content of the following dirs/files is not changed in the Dockerfile, else the changes will just
-      # be discarded. Otherwise, feel free to add every file that is modified regularly.
+      # Changes to the following files are shared between host and container. No rebuild needed!
+      # Make sure the Dockerfile does not generate content in these paths: the mount hides it.
       #
       - ./../assets:/var/www/catroweb/assets:cached
       #
-      # bin: We can't share the bin folder since most files(symlinks) are generated during the build process.
-      #      If needed, shared files have to be explicitly defined:
+      # bin: most files (vendor symlinks) are generated during the build, so only these are shared:
       - ./../bin/console:/var/www/catroweb/bin/console:cached
       - ./../bin/x_perm.sh:/var/www/catroweb/bin/x_perm.sh:cached
       - ./../bin/x_reset.sh:/var/www/catroweb/bin/x_reset.sh:cached
       - ./../bin/x_test.sh:/var/www/catroweb/bin/x_test.sh:cached
       #
-      #
       - ./../config:/var/www/catroweb/config:cached
       - ./../migrations:/var/www/catroweb/migrations:cached
       - ./../docker:/var/www/catroweb/docker:cached
       #
-      # public: contains mainly generated files - no need to pollute the host with such files
-      #         If needed, shared files should be explicitly defined:
+      # public: mostly generated files (public/build comes from the image, see `docker cp` in .claude/CLAUDE.md)
       - ./../public/index.php:/var/www/catroweb/public/index.php:cached
       - ./../public/index_test.php:/var/www/catroweb/public/index_test.php:cached
       #
@@ -58,58 +56,33 @@ services:
       # For quicker debugging in case of errors
       - ./../var:/var/www/catroweb/var:cached
       #
-      # 3rd party Libraries: vendor + node_modules:
+      # vendor/ is built in the image and can't be shared (the mount would hide it). For IDE indexing copy it out
+      # with `sh docker/app/import-container-libraries.sh`, or run composer install locally. node_modules/ is not in
+      # the image: yarn runs on the host.
       #
-      #  Since we need access to the vendor & node_modules in the Dockerfile, we can not share them.
-      #  Shared volumes are attached after the build process, which will result in else invalid overwritten
-      #  libraries in the container.
-      #
-      #  If you need access to them (for example for IntelliSense):
-      #
-      #    - Option 1: Copy those directories from the container to the host. E.g with
-      #                docker cp app.catroweb:/var/www/catroweb/vendor vendor`
-      #                docker cp app.catroweb:/var/www/catroweb/node_modules node_modules `
-      #
-      #        In case of errors (windows) you could tar the directory before copying it from the container to the host.
-      #        A script doing exactly this can be found in `docker/app/import-container-libraries.sh`
-      #
-      #   - Option 2: Install Php and node.js locally.
-      #               Then just run composer install and yarn install locally.
-      #
-      #        This option might be a bit redundant, but it also comes with benefits like locally installing
-      #        new libraries. Especially installing node_modules in the container can be problematic (on windows).
-      #        Sharing yarn.lock is not possible (on windows) due to file locks. There for the package files
-      #        must be copied out of the container manually after every yarn install.
-      #        The drawback - using a wrong node / php version may result in errors or missing functionality
-      #
-      #
-      # most root files that can be shared can be defined here:
       - ./../.env:/var/www/catroweb/.env
       - ./../.env.dev:/var/www/catroweb/.env.dev
       - ./../.env.test:/var/www/catroweb/.env.test
       - ./../.env.prod:/var/www/catroweb/.env.prod
-      # - ./../.env.local:/var/www/catroweb/.env.local # useful for deploying, but not working with github testing workflow
-      - ./../deploy.php:/var/www/catroweb/deploy.php
       - ./../composer.json:/var/www/catroweb/composer.json
       - ./../composer.lock:/var/www/catroweb/composer.lock
       - ./../symfony.lock:/var/www/catroweb/symfony.lock
-      - ./../vite.config.mjs:/var/www/catroweb/vite.config.mjs
-      - ./../vite:/var/www/catroweb/vite
-      # sharing package files on windows might not work as expected
-      - ./../package.json:/var/www/catroweb/package.json
-      - ./../yarn.lock:/var/www/catroweb/yarn.lock
-      - ./../.yarnrc.yml:/var/www/catroweb/.yarnrc.yml
 
   db.catroweb.dev:
     image: mariadb:10.11
     container_name: db.catroweb.dev
     shm_size: '512mb'
     ports:
-      - '3306'
+      - '127.0.0.1::3306'
     restart: always
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=catroweb_dev
+    healthcheck: &mariadb-healthcheck # TCP, so the init server (no networking) does not count as up
+      test: ['CMD', 'mariadb-admin', 'ping', '-h', '127.0.0.1', '--silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   # --- Tests:
 
@@ -132,26 +105,32 @@ services:
         '--no-sandbox',
       ]
     ports:
-      - '9222'
+      - '127.0.0.1::9222'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:9222/json/version']
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   db.catroweb.test:
     image: mariadb:10.11
     container_name: db.catroweb.test
     shm_size: '512mb'
     ports:
-      - '3306'
+      - '127.0.0.1::3306'
     restart: always
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=catroweb_test
+    healthcheck: *mariadb-healthcheck
 
   # --- CAPTCHA (Cap - self-hosted, proof-of-work):
 
   cap.catroweb:
-    image: tiago2/cap:latest
+    image: tiago2/cap:4.1.1
     container_name: cap.catroweb
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     environment:
       ADMIN_KEY: catroweb-dev-admin
     volumes:
@@ -161,10 +140,10 @@ services:
   # --- Malware scanning:
 
   clamav:
-    image: clamav/clamav:stable
+    image: clamav/clamav-debian:1.5.5 # multi-arch; clamav/clamav is amd64 only
     container_name: clamav.catroweb
     ports:
-      - '3310:3310'
+      - '127.0.0.1:3310:3310'
     volumes:
       - clamav-data:/var/lib/clamav
       - ./clamav/clamd.conf:/etc/clamav/clamd.conf:ro
@@ -178,7 +157,7 @@ services:
       context: ./nsfw-scanner
       dockerfile: Dockerfile
     ports:
-      - '5050:5000'
+      - '127.0.0.1:5050:5000'
     healthcheck:
       test:
         [
@@ -234,28 +213,25 @@ services:
   # --- Email testing:
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.35.1
     container_name: mailpit.catroweb
     ports:
-      - '8025:8025'
-      - '1025:1025'
+      - '127.0.0.1:8025:8025'
+      - '127.0.0.1:1025:1025'
     restart: unless-stopped
 
   # --- Tools:
 
   phpmyadmin.catroweb.dev:
-    image: phpmyadmin:latest
+    image: phpmyadmin:5.2.3
     container_name: phpmyadmin.catroweb.dev
     environment:
       - PMA_ARBITRARY=1
     restart: always
     ports:
-      - '8081:80'
+      - '127.0.0.1:8081:80'
     volumes:
       - /sessions
-    external_links:
-      - db.catroweb.dev:db
-      - db.catroweb.test:db
     depends_on:
       - db.catroweb.dev
       - db.catroweb.test
@@ -280,7 +256,19 @@ services:
     volumes:
       - esdata1:/usr/share/elasticsearch/data
     ports:
-      - '9200:9200'
+      - '127.0.0.1:9200:9200'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'curl',
+          '-fs',
+          'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=4s',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
 
 volumes:
   esdata1:

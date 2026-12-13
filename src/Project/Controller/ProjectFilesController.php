@@ -7,6 +7,7 @@ namespace App\Project\Controller;
 use App\Project\CatrobatFile\ExtractedFileRepository;
 use App\Project\ProjectManager;
 use App\Project\ProtectedProjectFiles;
+use App\Utils\RateLimitKey;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -36,7 +37,7 @@ final class ProjectFilesController
     // Extracted previews use the project-page policy, including its owner/admin exceptions.
     if (!is_dir($this->extracted_files->getBaseDir($id))) {
       // Reuse the archive download budget before guest-triggerable extraction work.
-      $limit = $this->downloadBurstLimiter->create($request->getClientIp() ?? 'unknown')->consume();
+      $limit = $this->downloadBurstLimiter->create(RateLimitKey::forIp($request->getClientIp() ?? 'unknown'))->consume();
       if (!$limit->isAccepted()) {
         return new Response('', Response::HTTP_TOO_MANY_REQUESTS, [
           'Cache-Control' => 'private, no-store',
