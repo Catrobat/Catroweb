@@ -86,3 +86,19 @@ Feature: As a project owner, I should be able to provide and edit name, descript
     And I should see "This is a new name"
     And I should see "This is a new description"
     And I should see "This is a new credit"
+
+  Scenario: An invalid project name shows its error without losing other edits
+    Given I log in as "Catrobat"
+    And I go to "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#edit-project-button"
+    And I wait for the element "#edit-default-button" to be visible
+    And I click "#edit-default-button"
+    And I wait for the element "#edit-name-text" to be visible
+    And I fill in "edit-name-text" with ""
+    And I fill in "edit-description-text" with "Unsaved description"
+    And I click "#edit-submit-button"
+    Then I wait for the element "#edit-name-text-error" to contain "Name cannot be empty"
+    And the element "#edit-name-text-error" should be visible
+    And the "edit-description-text" field should contain "Unsaved description"
