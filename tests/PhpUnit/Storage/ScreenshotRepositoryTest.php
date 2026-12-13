@@ -335,6 +335,21 @@ class ScreenshotRepositoryTest extends TestCase
     $this->assertFileDoesNotExist($this->tmp_dir.'screen_test_id.png');
   }
 
+  public function testTwoNewScreenshotsAtOnceDoNotDisturbEachOther(): void
+  {
+    $repository = $this->createRepository($this->locksHeldBy(function (): void {
+      $this->screenshot_repository->updateProjectAssets(self::screenshot(), $this->project_id);
+      $this->screenshot_repository->deleteScreenshot($this->project_id);
+      $this->screenshot_repository->deleteThumbnail($this->project_id);
+    }));
+
+    $repository->updateProjectAssets(self::screenshot(), $this->project_id);
+
+    $this->assertContains('screenshot_repository/screen_test_id.png', $this->publicImages());
+    $this->assertContains('screenshot_repository/screen_test_id-card@1x.webp', $this->publicImages());
+    $this->assertContains('thumbnail_repository/screen_test_id.png', $this->publicImages());
+  }
+
   public function testDeletingRemovesHiddenImages(): void
   {
     $this->screenshot_repository->saveProjectAssets(self::screenshot(), $this->project_id);

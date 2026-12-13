@@ -22,8 +22,10 @@ rm mysqldump_all_databases.sql &&
 cd "${PUBLIC_FOLDER}" &&
 /usr/local/bin/borg extract --strip-components=6 ${BORG_REPO}::${BACKUP_ARCHIVE} ${PUBLIC_FOLDER#/} &&
 
-mkdir -p "${HIDDEN_IMAGES_FOLDER}" &&
-cd "${HIDDEN_IMAGES_FOLDER}" && {
-  # Exit code 1 is a warning: older backups don't have this folder.
-  /usr/local/bin/borg extract --strip-components=6 ${BORG_REPO}::${BACKUP_ARCHIVE} ${HIDDEN_IMAGES_FOLDER#/} || [ $? -eq 1 ]
-}
+# Older backups don't have this folder.
+HIDDEN_IMAGES=$(/usr/local/bin/borg list --short ${BORG_REPO}::${BACKUP_ARCHIVE} ${HIDDEN_IMAGES_FOLDER#/}) &&
+if [ -n "${HIDDEN_IMAGES}" ]; then
+  mkdir -p "${HIDDEN_IMAGES_FOLDER}" &&
+  cd "${HIDDEN_IMAGES_FOLDER}" &&
+  /usr/local/bin/borg extract --strip-components=6 ${BORG_REPO}::${BACKUP_ARCHIVE} ${HIDDEN_IMAGES_FOLDER#/}
+fi

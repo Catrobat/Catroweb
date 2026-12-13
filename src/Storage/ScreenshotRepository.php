@@ -99,29 +99,22 @@ class ScreenshotRepository
     $this->saveThumbnail($screenshot_filepath, $id);
   }
 
-  public function storeImageInTmp(string $image, string $id): void
-  {
-    $filesystem = new Filesystem();
-    $tmp_file_path = $this->tmp_dir.$this->generateFileNameFromId($id);
-    if ($filesystem->exists($tmp_file_path)) {
-      unlink($tmp_file_path);
-    }
-
-    $filesystem->copy($image, $tmp_file_path);
-  }
-
   /**
+   * @param string $image the path or the data URL of the new screenshot
+   *
    * @throws \ImagickException
    */
   public function updateProjectAssets(string $image, string $id): void
   {
-    $this->storeImageInTmp($image, $id);
-    $tmp_file_path = $this->tmp_dir.$this->generateFileNameFromId($id);
+    $filesystem = new Filesystem();
+    // Every change has a copy of its own: with a shared one, two changes at once would delete each other's.
+    $copy = $filesystem->tempnam(sys_get_temp_dir(), 'screenshot_');
     try {
-      $this->saveScreenshot($tmp_file_path, $id);
-      $this->saveThumbnail($tmp_file_path, $id);
+      $filesystem->copy($image, $copy, true);
+      $this->saveScreenshot($copy, $id);
+      $this->saveThumbnail($copy, $id);
     } finally {
-      new Filesystem()->remove($tmp_file_path); // the folder is public
+      $filesystem->remove($copy);
     }
   }
 
