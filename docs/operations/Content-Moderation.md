@@ -37,7 +37,7 @@ Where it runs:
 
 ### Image scans
 
-`ScanContentImages` (queue `default`) sends the site screenshot, the project's own screenshots and then its largest look images to the scanner: at most 20 images between 2 KB and 10 MB. Studios: the cover's `card` WebP variant. All of them are scanned; every image at or above `CONTENT_SAFETY_CONTENT_THRESHOLD` (0.97) is flagged:
+`ScanContentImages` (queue `default`) sends the site screenshot, the project's own screenshots and then its largest look images to the scanner: at most 20 images between 2 KB and 10 MB. Studios: the cover's `card` WebP variant. All of them are scanned; every image at or above `CONTENT_SAFETY_CONTENT_THRESHOLD` (0.97) that the scanner's second model confirms (`exposed_score` at or above `CONTENT_SAFETY_CONFIRM_THRESHOLD`, 0.25; see [Second opinion](./NSFW-Content-Scanning.md#second-opinion-nudenet)) is flagged; one it does not confirm is only logged:
 
 - one flagged image queues the content for review and leaves it visible;
 - `CONTENT_SAFETY_HIDE_MIN_IMAGES` (2) flagged looks, or one image at or above `CONTENT_SAFETY_HIDE_THRESHOLD` (0.995), hide it until review.
