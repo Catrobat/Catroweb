@@ -54,7 +54,7 @@ final class SyncHiddenProjectImagesCommandTest extends KernelTestCase
     $restored = $this->insertProjectWithScreenshot();
     $this->entity_manager->getConnection()->update('program', ['visible' => 0], ['id' => $deleted]);
     $this->entity_manager->getConnection()->update('program', ['auto_hidden' => 1], ['id' => $moderated]);
-    $this->screenshot_repository->hide($restored);
+    $this->screenshot_repository->sync($restored, static fn (): bool => true);
 
     $this->runSync()->assertCommandIsSuccessful();
 

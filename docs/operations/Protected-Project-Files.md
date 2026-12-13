@@ -21,8 +21,9 @@ Screenshots and thumbnails are static files while the project is public. When it
 - `ScreenshotRepository` knows where the images of a project are. While the project's folder exists, new images are saved there too, and all links lead to `/project-files/{id}/images/{screenshots|thumbnails}/{file}`, which nginx already forwards to PHP.
 - That route serves the owner, admins (`ROLE_ADMIN`) and whoever may open the project page (a featured project stays open when it is not `visible`). Everyone else gets a 404.
 - When the project itself goes (its owner's account is deleted, or the moderation purge takes it), its images are deleted from both places.
+- Saving, moving and deleting the images of a project wait for each other (a lock in `ScreenshotRepository`), and a move asks the database when its turn comes. So the last change wins, also when two requests change a project at the same time.
 - `catrobat:sync:hidden-project-images` runs daily for what the listener can't see: projects hidden before it existed, changes by raw SQL, and moves that failed. Run it by hand to hide the images of such a project at once.
-- `bin/borg_restore_share.sh` only restores `public/resources`. Add `var/hidden-project-images` to the backup to keep these images through a restore.
+- `bin/borg_restore_share.sh` restores `var/hidden-project-images` if the backup has it. What goes into the backup is set on the server, so add the folder there.
 - **CDN:** the static files are cached for a year under their full link (`?t=<file time>`), and moving a file doesn't remove those copies. Purge the links of the project when a picture has to disappear at once. A restored project gets new links.
 
 ## Rollout order (still required)

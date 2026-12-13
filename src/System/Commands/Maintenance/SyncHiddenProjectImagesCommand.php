@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\System\Commands\Maintenance;
 
 use App\DB\Entity\Project\Project;
+use App\DB\EntityRepository\Project\ProjectRepository;
 use App\Storage\ScreenshotRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -28,6 +29,7 @@ class SyncHiddenProjectImagesCommand extends Command
 
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
+    private readonly ProjectRepository $project_repository,
     private readonly ScreenshotRepository $screenshot_repository,
     private readonly LoggerInterface $logger,
   ) {
@@ -53,11 +55,15 @@ class SyncHiddenProjectImagesCommand extends Command
         $id = (string) $id; // a numeric id (test fixtures) becomes an int array key
         $last_id = $id;
 
+        if (!$is_hidden && !$this->screenshot_repository->isHidden($id)) {
+          continue; // like most projects
+        }
+
         try {
-          if ($is_hidden) {
-            $taken_off += (int) $this->screenshot_repository->hide($id);
-          } elseif ($this->screenshot_repository->isHidden($id) && $this->isStillVisible($id, $table)) {
-            $this->screenshot_repository->show($id);
+          $moved = $this->screenshot_repository->sync($id, fn (): bool => $this->project_repository->isHidden($id));
+          if ($moved && $this->screenshot_repository->isHidden($id)) {
+            ++$taken_off;
+          } elseif ($moved) {
             ++$put_back;
           }
         } catch (\Throwable $e) {
@@ -72,14 +78,5 @@ class SyncHiddenProjectImagesCommand extends Command
 
     // Also after a failed move: cron would repeat a failed run, and so the walk over all projects, every five minutes.
     return Command::SUCCESS;
-  }
-
-  /** Asks again before anything becomes public: the project may have been hidden since its batch was read. */
-  private function isStillVisible(string $id, string $table): bool
-  {
-    return false !== $this->entity_manager->getConnection()->fetchOne(
-      sprintf('SELECT 1 FROM %s WHERE id = :id AND visible = 1 AND auto_hidden = 0', $table),
-      ['id' => $id],
-    );
   }
 }

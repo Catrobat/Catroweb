@@ -6,16 +6,19 @@ namespace Tests\PhpUnit\Project\EntityListener;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\Enum\ContentType;
 use App\Moderation\ContentVisibilityManager;
 use App\Project\EntityListener\HiddenProjectImagesListener;
 use App\Project\ProjectManager;
+use App\Storage\ScreenshotRepository;
 use App\System\Testing\DataFixtures\ProjectDataFixtures;
 use App\System\Testing\DataFixtures\UserDataFixtures;
 use App\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -94,6 +97,21 @@ final class HiddenProjectImagesListenerTest extends KernelTestCase
     $this->assertFileExists($this->hiddenScreenshot($project));
   }
 
+  public function testImagesStayHiddenIfAnotherRequestHidTheProjectMeanwhile(): void
+  {
+    $project = $this->insertProjectWithScreenshot();
+    $project->setAutoHidden(true);
+    $this->service(EntityManagerInterface::class)->flush();
+
+    // The entity loaded here doesn't know about this.
+    $this->service(EntityManagerInterface::class)->getConnection()->update('program', ['visible' => 0], ['id' => $project->getId()]);
+    $project->setAutoHidden(false);
+    $this->service(EntityManagerInterface::class)->flush();
+
+    $this->assertFileDoesNotExist($this->publicScreenshot($project));
+    $this->assertFileExists($this->hiddenScreenshot($project));
+  }
+
   public function testImagesAreDeletedWithTheAccountOfTheOwner(): void
   {
     $public = $this->insertProjectWithScreenshot();
@@ -115,6 +133,19 @@ final class HiddenProjectImagesListenerTest extends KernelTestCase
     $this->assertFileDoesNotExist($public_image);
     $this->assertFileDoesNotExist($hidden_image);
     $this->assertFileExists($this->publicScreenshot($other));
+  }
+
+  public function testTheThumbnailIsDeletedEvenIfTheScreenshotCannotBe(): void
+  {
+    $screenshot_repository = $this->createMock(ScreenshotRepository::class);
+    $screenshot_repository->method('deleteScreenshot')->willThrowException(new \RuntimeException('no access'));
+    $screenshot_repository->expects($this->once())->method('deleteThumbnail')->with('removed');
+    $listener = new HiddenProjectImagesListener($screenshot_repository, $this->createStub(ProjectRepository::class), new NullLogger());
+    $project = new Project();
+    $project->setId('removed');
+
+    $listener->preRemove($project);
+    $listener->postFlush();
   }
 
   public function testAFailedFlushMovesNothing(): void

@@ -4,6 +4,7 @@ export BORG_RSH="ssh -i /root/.ssh/borg/borg_backup -F /root/.ssh/borg/borg_conf
 
 BORG_REPO="backup@catrobat-backup:/mnt/md0/borg_backup/catrobat-share"
 PUBLIC_FOLDER="/var/www/share/shared/public/resources"
+HIDDEN_IMAGES_FOLDER="/var/www/share/shared/var/hidden-project-images"
 SQL_RESTORE_FOLDER="/tmp/sqlrestore"
 DEB_DEFAULT="/etc/mysql/debian.cnf"
 SQL_BORG_FOLDER="borg_backup/tmp/catrobat-share"
@@ -19,4 +20,10 @@ mysql --defaults-file=${DEB_DEFAULT} < mysqldump_all_databases.sql &&
 rm mysqldump_all_databases.sql &&
 
 cd "${PUBLIC_FOLDER}" &&
-/usr/local/bin/borg extract --strip-components=6 ${BORG_REPO}::${BACKUP_ARCHIVE} ${PUBLIC_FOLDER:1}
+/usr/local/bin/borg extract --strip-components=6 ${BORG_REPO}::${BACKUP_ARCHIVE} ${PUBLIC_FOLDER#/} &&
+
+mkdir -p "${HIDDEN_IMAGES_FOLDER}" &&
+cd "${HIDDEN_IMAGES_FOLDER}" && {
+  # Exit code 1 is a warning: older backups don't have this folder.
+  /usr/local/bin/borg extract --strip-components=6 ${BORG_REPO}::${BACKUP_ARCHIVE} ${HIDDEN_IMAGES_FOLDER#/} || [ $? -eq 1 ]
+}

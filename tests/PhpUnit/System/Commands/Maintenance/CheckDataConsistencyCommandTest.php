@@ -178,7 +178,7 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
   public function testImagesOfAHiddenProjectAreNotMissing(): void
   {
     $this->variant_generator->expects($this->never())->method('generate');
-    $this->service(ScreenshotRepository::class)->hide($this->broken_id);
+    $this->service(ScreenshotRepository::class)->sync($this->broken_id, static fn (): bool => true);
 
     $tester = $this->runCheckCommand([]);
     $this->assertStringNotContainsString('missing_screenshot: '.$this->broken_id, $tester->getDisplay());

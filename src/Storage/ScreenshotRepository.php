@@ -11,6 +11,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Lock\LockFactory;
 
 class ScreenshotRepository
 {
@@ -51,6 +52,7 @@ class ScreenshotRepository
   public function __construct(
     ParameterBagInterface $parameter_bag,
     private readonly ImageVariantGenerator $image_variant_generator,
+    private readonly LockFactory $locks,
     ?LoggerInterface $logger = null,
   ) {
     $this->logger = $logger ?? new NullLogger();
@@ -79,7 +81,7 @@ class ScreenshotRepository
 
     $this->screenshot_dir = $screenshot_dir;
     $this->thumbnail_dir = $thumbnail_dir;
-    $this->hidden_dir = $hidden_dir; // made by the first hide()
+    $this->hidden_dir = $hidden_dir; // made for the first hidden project
     $this->tmp_dir = $tmp_dir;
     $this->extracted_project_dir = $extracted_project_dir;
     $this->project_zip_dir = $project_zip_dir;
@@ -129,47 +131,28 @@ class ScreenshotRepository
   public function saveScreenshot(string $filepath, string $id): void
   {
     $screen = RasterImage::readFile($filepath);
-    $this->saveImagickScreenshot($screen, $id);
-    $this->overwriteOriginalScreenshot($screen, $id);
-    $screen->clear();
-    $screen->destroy();
-    $this->generateScreenshotVariants($filepath, $id);
+    $this->oneAtATime($id, function () use ($screen, $filepath, $id): void {
+      $this->saveImagickScreenshot($screen, $id);
+      $this->overwriteOriginalScreenshot($screen, $id);
+      $screen->clear();
+      $screen->destroy();
+      $this->generateScreenshotVariants($filepath, $id);
+    });
   }
 
   /**
-   * Takes the project's images off the web. Until show(), images saved for it go to the hidden folder too, and its links
-   * lead to ProjectImagesController, which only answers people who may see them.
+   * Takes the project's images off the web if it is hidden, and puts them back if it isn't. While it is hidden, images
+   * saved for it go to the hidden folder too, and its links lead to ProjectImagesController, which only answers people
+   * who may see them.
+   *
+   * @param callable(): bool $is_hidden only asked when it's this change's turn, because another one may have hidden or
+   *                                    restored the project while this one waited
    *
    * @return bool whether there was an image to move
    */
-  public function hide(string $id): bool
+  public function sync(string $id, callable $is_hidden): bool
   {
-    $filesystem = new Filesystem();
-    $filesystem->mkdir([$this->hiddenDir($id, self::SCREENSHOTS), $this->hiddenDir($id, self::THUMBNAILS)]);
-    $moved = [
-      ...$this->moveImages($id, $this->screenshot_dir, $this->hiddenDir($id, self::SCREENSHOTS)),
-      ...$this->moveImages($id, $this->thumbnail_dir, $this->hiddenDir($id, self::THUMBNAILS)),
-    ];
-    // Left behind by earlier screenshot changes and failed uploads, in a public folder.
-    $filesystem->remove([
-      $this->tmp_dir.$this->generateFileNameFromId($id),
-      $this->tmp_dir.'thumb/'.$this->generateFileNameFromId($id),
-    ]);
-
-    return [] !== $moved;
-  }
-
-  /**
-   * Puts the images back. They get a new file time and so new links: a "not found" cached for the old ones doesn't last.
-   */
-  public function show(string $id): void
-  {
-    $filesystem = new Filesystem();
-    $filesystem->touch([
-      ...$this->moveImages($id, $this->hiddenDir($id, self::SCREENSHOTS), $this->screenshot_dir),
-      ...$this->moveImages($id, $this->hiddenDir($id, self::THUMBNAILS), $this->thumbnail_dir),
-    ]);
-    $filesystem->remove($this->hidden_dir.$id);
+    return $this->oneAtATime($id, fn (): bool => $is_hidden() ? $this->hide($id) : $this->show($id));
   }
 
   public function isHidden(string $id): bool
@@ -289,18 +272,23 @@ class ScreenshotRepository
 
   public function makeScreenshotPerm(string $id): void
   {
-    $filesystem = new Filesystem();
-    $perm_path = $this->getScreenshotDir($id).$this->generateFileNameFromId($id);
-    $filesystem->copy($this->tmp_dir.$this->generateFileNameFromId($id), $perm_path);
-    unlink($this->tmp_dir.$this->generateFileNameFromId($id));
-    $this->generateScreenshotVariants($perm_path, $id);
+    $this->oneAtATime($id, function () use ($id): void {
+      $filesystem = new Filesystem();
+      $perm_path = $this->getScreenshotDir($id).$this->generateFileNameFromId($id);
+      // true: copy() would otherwise keep an image that looks newer because show() has just put it back
+      $filesystem->copy($this->tmp_dir.$this->generateFileNameFromId($id), $perm_path, true);
+      unlink($this->tmp_dir.$this->generateFileNameFromId($id));
+      $this->generateScreenshotVariants($perm_path, $id);
+    });
   }
 
   public function makeThumbnailPerm(string $id): void
   {
-    $filesystem = new Filesystem();
-    $filesystem->copy($this->tmp_dir.'thumb/'.$this->generateFileNameFromId($id), $this->getThumbnailDir($id).$this->generateFileNameFromId($id));
-    unlink($this->tmp_dir.'thumb/'.$this->generateFileNameFromId($id));
+    $this->oneAtATime($id, function () use ($id): void {
+      $filesystem = new Filesystem();
+      $filesystem->copy($this->tmp_dir.'thumb/'.$this->generateFileNameFromId($id), $this->getThumbnailDir($id).$this->generateFileNameFromId($id), true);
+      unlink($this->tmp_dir.'thumb/'.$this->generateFileNameFromId($id));
+    });
   }
 
   /**
@@ -343,15 +331,74 @@ class ScreenshotRepository
     $thumb = RasterImage::readFile($filepath);
     $thumb->cropThumbnailImage(80, 80);
 
-    $filename = $this->getThumbnailDir($id).$this->generateFileNameFromId($id);
-    if (file_exists($filename)) {
-      unlink($filename);
-    }
+    $this->oneAtATime($id, function () use ($thumb, $id): void {
+      $filename = $this->getThumbnailDir($id).$this->generateFileNameFromId($id);
+      if (file_exists($filename)) {
+        unlink($filename);
+      }
 
-    $thumb->writeImage($filename);
-    chmod($filename, 0777);
+      $thumb->writeImage($filename);
+      chmod($filename, 0777);
+    });
     $thumb->clear();
     $thumb->destroy();
+  }
+
+  /**
+   * Changes to the images of a project wait for each other. Otherwise an image could be saved to a folder that has just
+   * been emptied, and a hidden project would have a public image again.
+   *
+   * @template T
+   *
+   * @param callable(): T $change
+   *
+   * @return T
+   */
+  private function oneAtATime(string $id, callable $change): mixed
+  {
+    // Lock files are never deleted, so the projects share 256 of them.
+    $lock = $this->locks->createLock('project-images-'.substr(md5($id), 0, 2));
+    $lock->acquire(true);
+    try {
+      return $change();
+    } finally {
+      $lock->release();
+    }
+  }
+
+  private function hide(string $id): bool
+  {
+    $filesystem = new Filesystem();
+    $filesystem->mkdir([$this->hiddenDir($id, self::SCREENSHOTS), $this->hiddenDir($id, self::THUMBNAILS)]);
+    $moved = [
+      ...$this->moveImages($id, $this->screenshot_dir, $this->hiddenDir($id, self::SCREENSHOTS)),
+      ...$this->moveImages($id, $this->thumbnail_dir, $this->hiddenDir($id, self::THUMBNAILS)),
+    ];
+    // Left behind by earlier screenshot changes and failed uploads, in a public folder. A running upload needs its own.
+    foreach ([$this->tmp_dir, $this->tmp_dir.'thumb/'] as $dir) {
+      $copy = $dir.$this->generateFileNameFromId($id);
+      if (is_file($copy) && filemtime($copy) < time() - 3600) {
+        $filesystem->remove($copy);
+      }
+    }
+
+    return [] !== $moved;
+  }
+
+  /**
+   * The images get a new file time and so new links: a "not found" cached for the old ones doesn't last.
+   */
+  private function show(string $id): bool
+  {
+    $moved = [
+      ...$this->moveImages($id, $this->hiddenDir($id, self::SCREENSHOTS), $this->screenshot_dir),
+      ...$this->moveImages($id, $this->hiddenDir($id, self::THUMBNAILS), $this->thumbnail_dir),
+    ];
+    $filesystem = new Filesystem();
+    $filesystem->touch($moved);
+    $filesystem->remove($this->hidden_dir.$id);
+
+    return [] !== $moved;
   }
 
   private function generateFileNameFromId(string $id): string
@@ -400,14 +447,16 @@ class ScreenshotRepository
 
   private function deleteImages(string $id, string $public_dir, string $hidden_dir): void
   {
-    $filesystem = new Filesystem();
-    $filesystem->remove([
-      ...array_map(static fn (string $filename): string => $public_dir.$filename, $this->imageFilenames($id)),
-      $hidden_dir,
-    ]);
-    if ($this->isHidden($id) && FileHelper::isDirectoryEmpty($this->hidden_dir.$id)) {
-      $filesystem->remove($this->hidden_dir.$id);
-    }
+    $this->oneAtATime($id, function () use ($id, $public_dir, $hidden_dir): void {
+      $filesystem = new Filesystem();
+      $filesystem->remove([
+        ...array_map(static fn (string $filename): string => $public_dir.$filename, $this->imageFilenames($id)),
+        $hidden_dir,
+      ]);
+      if ($this->isHidden($id) && FileHelper::isDirectoryEmpty($this->hidden_dir.$id)) {
+        $filesystem->remove($this->hidden_dir.$id);
+      }
+    });
   }
 
   /**
