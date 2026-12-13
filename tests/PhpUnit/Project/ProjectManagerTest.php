@@ -179,8 +179,8 @@ class ProjectManagerTest extends TestCase
     );
   }
 
-  #[DataProvider('provideViewersOfProjectImages')]
-  public function testImagesOfAHiddenProjectAreOnlyForItsOwnerAndAdmins(string $viewer, bool $visible, bool $auto_hidden, bool $expected): void
+  #[DataProvider('provideViewersOfProjects')]
+  public function testWhatBelongsToAHiddenProjectIsOnlyForItsOwnerAndAdmins(string $viewer, bool $visible, bool $auto_hidden, bool $readable, bool $images_visible): void
   {
     $owner = new User();
     $project = new Project();
@@ -205,19 +205,31 @@ class ProjectManagerTest extends TestCase
     });
     $project_manager = $this->createProjectManagerWithMocks(program_repository: $repository, security: $security);
 
-    $this->assertSame($expected, $project_manager->areImagesVisibleToCurrentUser('1'));
+    $this->assertSame($readable ? $project : null, $project_manager->findProjectIfReadableByCurrentUser('1'));
+    $this->assertSame($images_visible, $project_manager->areImagesVisibleToCurrentUser('1'));
+    $this->assertNull($project_manager->findProjectIfReadableByCurrentUser('2'), 'no such project');
     $this->assertFalse($project_manager->areImagesVisibleToCurrentUser('2'), 'no such project');
   }
 
   /**
-   * @return iterable<string, array{string, bool, bool, bool}>
+   * @return iterable<string, array{string, bool, bool, bool, bool}>
    */
-  public static function provideViewersOfProjectImages(): iterable
+  public static function provideViewersOfProjects(): iterable
   {
-    foreach (['guest' => false, 'other user' => false, 'featured admin' => false, 'owner' => true, 'admin' => true, 'approval admin' => true, 'projects admin' => true] as $viewer => $expected) {
-      yield $viewer.', deleted project' => [$viewer, false, false, $expected];
-      yield $viewer.', hidden by moderation' => [$viewer, true, true, $expected];
-      yield $viewer.', visible project' => [$viewer, true, false, true];
+    // Viewer => may read what belongs to a hidden project, may see its images
+    $viewers = [
+      'guest' => [false, false],
+      'other user' => [false, false],
+      'featured admin' => [false, false],
+      'approval admin' => [false, true],
+      'projects admin' => [false, true],
+      'owner' => [true, true],
+      'admin' => [true, true],
+    ];
+    foreach ($viewers as $viewer => [$readable, $images_visible]) {
+      yield $viewer.', deleted project' => [$viewer, false, false, $readable, $images_visible];
+      yield $viewer.', hidden by moderation' => [$viewer, true, true, $readable, $images_visible];
+      yield $viewer.', visible project' => [$viewer, true, false, true, true];
     }
   }
 

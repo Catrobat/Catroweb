@@ -443,7 +443,7 @@ paths:
         - 'Users'
       summary: 'Get users'
       description: '
-        Get all users with their corresponding data. When query is provided, filters by keyword. Uses cursor-based pagination.
+        Get all users with their corresponding data. When query is provided, filters by keyword (up to 200 characters and 20 whitespace-separated words). Uses cursor-based pagination.
 
         With order_by=rank (all-time) or order_by=rank_recent (last 7 days) the endpoint returns the leaderboard:
         only users with a positive score, highest first, ties broken by user id. Suspended and disabled users and
@@ -535,7 +535,7 @@ paths:
       tags:
         - 'Users'
       summary: 'Search for users'
-      description: 'Search for users associated by keywords. Uses cursor-based pagination.'
+      description: 'Search for users associated by keywords. Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query
@@ -927,7 +927,7 @@ paths:
       tags:
         - 'Projects'
       summary: 'Search for projects associated with a keywords'
-      description: 'Uses cursor-based pagination.'
+      description: 'Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query

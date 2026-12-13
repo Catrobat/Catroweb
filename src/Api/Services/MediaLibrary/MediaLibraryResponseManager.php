@@ -344,9 +344,11 @@ class MediaLibraryResponseManager extends AbstractResponseManager
         $translated_name = $this->trans($category->getName());
         $description = $category->getDescription();
         $translated_description = null !== $description ? $this->trans($description) : '';
-        $search_lower = strtolower($search);
-        $name_match = str_contains(strtolower($translated_name), $search_lower);
-        $desc_match = '' !== $translated_description && str_contains(strtolower($translated_description), $search_lower);
+        // The names are translated, so case has to be ignored in every script, not only in ASCII. Case folding rather
+        // than lowercasing: mb_strtolower() turns a word-final Σ into ς, so "ΜΟΥΣ" would not match "Μουσική".
+        $search_folded = mb_convert_case($search, MB_CASE_FOLD, 'UTF-8');
+        $name_match = str_contains(mb_convert_case($translated_name, MB_CASE_FOLD, 'UTF-8'), $search_folded);
+        $desc_match = '' !== $translated_description && str_contains(mb_convert_case($translated_description, MB_CASE_FOLD, 'UTF-8'), $search_folded);
 
         $asset_search = ($name_match || $desc_match) ? null : $search;
 

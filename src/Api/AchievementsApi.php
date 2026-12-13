@@ -108,7 +108,8 @@ class AchievementsApi extends AbstractApiController implements AchievementsApiIn
   public function usersIdAchievementsGet(string $id, string $accept_language, int &$responseCode, array &$responseHeaders): ?AchievementsDataResponse
   {
     $user = $this->user_manager->find($id);
-    if (!$user instanceof \App\DB\Entity\User\User) {
+    $viewer = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof \App\DB\Entity\User\User || !$this->user_manager->canAccessProfile($user, $viewer)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;

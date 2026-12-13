@@ -48,11 +48,11 @@ class ProjectsRequestValidator extends AbstractRequestValidator
     parent::__construct($validator, $translator);
   }
 
-  public function validateUserExists(string $user_id): bool
+  public function validateProfileAccess(string $user_id, ?User $viewer): bool
   {
-    return '' !== trim($user_id)
-        && !ctype_space($user_id)
-        && $this->user_manager->findOneBy(['id' => $user_id]) instanceof User;
+    $user = $this->user_manager->find($user_id);
+
+    return $user instanceof User && $this->user_manager->canAccessProfile($user, $viewer);
   }
 
   public function validateUploadFile(string $checksum, UploadedFile $file, string $locale): ValidationWrapper
@@ -112,15 +112,6 @@ class ProjectsRequestValidator extends AbstractRequestValidator
     }
 
     return $this->getValidationWrapper();
-  }
-
-  // HTML maxlength counts UTF-16 code units, including two for supplementary characters.
-  public static function textLength(string $text): int
-  {
-    // A character outside the BMP is four UTF-8 bytes with a lead byte of F0-F4, and two UTF-16 code units.
-    $supplementary = strlen($text) - strlen(str_replace(["\xF0", "\xF1", "\xF2", "\xF3", "\xF4"], '', $text));
-
-    return mb_strlen($text, 'UTF-8') + $supplementary;
   }
 
   private function validateName(string $name, string $locale): void

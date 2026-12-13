@@ -114,3 +114,10 @@ Feature: Search users
         "has_more": false
       }
       """
+
+  Scenario: A query with more than 20 words is rejected
+
+    Given I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/users/search?query=a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a+a"
+    Then the response status code should be "400"
+    And the client response should contain "invalid_query"

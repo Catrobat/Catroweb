@@ -108,6 +108,51 @@ final class StudioRequestValidatorTest extends TestCase
     }
   }
 
+  #[Group('unit')]
+  #[DataProvider('provideNamesWithinTheLimits')]
+  public function testNameLengthIsCountedInCharacters(string $name): void
+  {
+    $wrapper = $this->buildValidator()->validateCreate($name, 'Description', null, 'en');
+
+    $this->assertFalse($wrapper->hasError(), implode(', ', $wrapper->getErrors()));
+  }
+
+  public static function provideNamesWithinTheLimits(): \Generator
+  {
+    yield 'ASCII at the maximum' => [str_repeat('a', 180)];
+    yield 'Cyrillic at the maximum' => [str_repeat('я', 180)];
+    yield 'Chinese at the maximum' => [str_repeat('猫', 180)];
+    yield 'Chinese at the minimum' => ['熊猫队'];
+  }
+
+  #[Group('unit')]
+  public function testNameOverTheMaximumIsTooLong(): void
+  {
+    $wrapper = $this->buildValidator()->validateCreate(str_repeat('я', 181), 'Description', null, 'en');
+
+    $this->assertSame('api.createStudio.nameTooLong', $wrapper->getError('name'));
+  }
+
+  #[Group('unit')]
+  public function testNameUnderTheMinimumIsTooShortEvenWithMultiByteCharacters(): void
+  {
+    $wrapper = $this->buildValidator()->validateCreate('熊猫', 'Description', null, 'en');
+
+    $this->assertSame('api.createStudio.nameTooShort', $wrapper->getError('name'));
+  }
+
+  #[Group('unit')]
+  public function testDescriptionLengthIsCountedInCharacters(): void
+  {
+    $validator = $this->buildValidator();
+
+    $this->assertFalse($validator->validateCreate('Valid Studio', str_repeat('ü', 3000), null, 'en')->hasError());
+    $this->assertSame(
+      'api.createStudio.descriptionTooLong',
+      $this->buildValidator()->validateCreate('Valid Studio', str_repeat('ü', 3001), null, 'en')->getError('description'),
+    );
+  }
+
   /**
    * Name lookups ignore case and accents (utf8mb4_unicode_ci), so a new spelling of the own name finds the own studio.
    */

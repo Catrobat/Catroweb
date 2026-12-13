@@ -8,12 +8,16 @@ use App\Api\Services\AuthenticationManager;
 use App\Api\Services\Studio\StudioApiFacade;
 use App\Api\Services\Studio\StudioApiLoader;
 use App\Api\Services\Studio\StudioApiProcessor;
+use App\Api\Services\Studio\StudioRequestValidator;
 use App\Api\Services\Studio\StudioResponseManager;
+use App\Api\Services\ValidationWrapper;
 use App\Api\StudiosApi;
 use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
 use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
 use OpenAPI\Server\Model\StudioCommentCreateRequest;
@@ -218,6 +222,44 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testJoinStudioLosingARaceReturnsConflict(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($this->createStub(Studio::class));
+    $this->loader->method('loadStudioUserAnyStatus')->willReturn(null);
+    $this->processor->method('joinStudio')->willThrowException($this->createStub(UniqueConstraintViolationException::class));
+
+    $this->api->studiosIdJoinPost('some-id', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_CONFLICT, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testAcceptJoinRequestLosingARaceReturnsOk(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getId')->willReturn('studio-1');
+    $join_request = $this->createStub(StudioJoinRequest::class);
+    $join_request->method('getStudio')->willReturn($studio);
+    $join_request->method('getStatus')->willReturn('pending');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+    $this->loader->method('loadStudioUser')->willReturn((new StudioUser())->setRole(StudioUser::ROLE_ADMIN)->setStatus(StudioUser::STATUS_ACTIVE));
+    $this->loader->method('loadJoinRequestById')->willReturn($join_request);
+    $this->processor->method('acceptJoinRequest')->willThrowException($this->createStub(UniqueConstraintViolationException::class));
+
+    $this->api->studiosIdJoinRequestsRequestIdAcceptPost('studio-1', 'request-1', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+  }
+
+  #[Group('unit')]
   public function testJoinStudioBannedReturnsForbidden(): void
   {
     $response_code = 200;
@@ -318,6 +360,53 @@ final class StudioApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(StudioCommentListResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  public function testCreateValidatesTheSanitizedNameAndDescription(): void
+  {
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->processor->method('sanitizeText')->willReturnCallback(static fn (?string $text, int $max_length): ?string => null === $text ? null : 'sanitized '.$text);
+
+    $request_validator = $this->createMock(StudioRequestValidator::class);
+    $request_validator->expects($this->once())
+      ->method('validateCreate')
+      ->with('sanitized Name', 'sanitized Description', null, 'en')
+      ->willReturn((new ValidationWrapper())->addError('too long', 'name'))
+    ;
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $response_code = 200;
+    $response_headers = [];
+    $this->api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testUpdateValidatesTheSanitizedNameAndDescription(): void
+  {
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $studio = $this->createStub(Studio::class);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+    $studio_user = $this->createStub(StudioUser::class);
+    $studio_user->method('isAdmin')->willReturn(true);
+    $this->loader->method('loadStudioUser')->willReturn($studio_user);
+    $this->processor->method('sanitizeText')->willReturnCallback(static fn (?string $text, int $max_length): ?string => null === $text ? null : 'sanitized '.$text);
+
+    $request_validator = $this->createMock(StudioRequestValidator::class);
+    $request_validator->expects($this->once())
+      ->method('validateUpdate')
+      ->with($studio, 'sanitized Name', null, null, 'en')
+      ->willReturn((new ValidationWrapper())->addError('too long', 'name'))
+    ;
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $response_code = 200;
+    $response_headers = [];
+    $this->api->studiosIdPatch('some-id', 'en', 'Name', null, null, null, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
   }
 
   #[Group('unit')]

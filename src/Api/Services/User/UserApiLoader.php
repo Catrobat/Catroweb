@@ -26,22 +26,7 @@ class UserApiLoader extends AbstractApiLoader
 
   public function canAccessProfile(User $user, ?User $viewer): bool
   {
-    if (!$user->getProfileHidden()) {
-      return true;
-    }
-
-    if (!$viewer instanceof User) {
-      return false;
-    }
-
-    if ($viewer->getId() === $user->getId()) {
-      return true;
-    }
-    if ($viewer->hasRole('ROLE_ADMIN')) {
-      return true;
-    }
-
-    return $viewer->hasRole('ROLE_SUPER_ADMIN');
+    return $this->user_manager->canAccessProfile($user, $viewer);
   }
 
   public function searchUsers(string $query, int $limit, int $offset): array
@@ -113,8 +98,8 @@ class UserApiLoader extends AbstractApiLoader
   }
 
   /**
-   * Suspended (profile hidden), disabled (incl. Scratch placeholder accounts) and consent-pending or
-   * revoked accounts 404 on their own profile, so user lists leave them out too.
+   * Suspended (profile hidden), disabled and consent-pending or revoked accounts 404 on their own profile
+   * (see UserManager::canAccessProfile()), so user lists leave them out too, and the placeholder accounts of Scratch authors.
    */
   private function onlyPubliclyVisible(QueryBuilder $qb): QueryBuilder
   {
@@ -122,7 +107,7 @@ class UserApiLoader extends AbstractApiLoader
       ->andWhere('u.enabled = true')
       ->andWhere('u.profile_hidden = false')
       ->andWhere('u.consent_status NOT IN (:blocked_consent)')
-      ->setParameter('blocked_consent', ['pending', 'revoked'])
+      ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
     ;
   }
 }

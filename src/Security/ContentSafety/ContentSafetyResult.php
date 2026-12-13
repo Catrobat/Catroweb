@@ -13,6 +13,8 @@ class ContentSafetyResult
     public readonly bool $skipped = false,
     public readonly bool $unavailable = false,
     public readonly bool $invalid = false,
+    /** NudeNet's highest "exposed" detection; null when the scanner did not run it (low score, older scanner, error). */
+    public readonly ?float $exposedScore = null,
   ) {
   }
 

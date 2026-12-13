@@ -30,12 +30,32 @@ class StudioApiProcessor extends AbstractApiProcessor
   ) {
   }
 
+  /**
+   * Runs before validation: redaction can make a text longer and stripping invisible characters can make it empty, so
+   * the limits are checked on what gets stored.
+   *
+   * A text over twice its limit is returned as it is and fails validation: sanitizing costs more than linear time, so
+   * it must not run on arbitrarily large input. Such a text could only fit once redacted if it is mostly links, which
+   * are rejected rather than shortened to "[link removed]".
+   */
+  public function sanitizeText(?string $text, int $max_length): ?string
+  {
+    if (null === $text || mb_strlen($text, 'UTF-8') > 2 * $max_length) {
+      return $text;
+    }
+
+    return $this->textSanitizer->sanitize($text);
+  }
+
+  /**
+   * Expects a name and description from sanitizeText().
+   */
   public function create(User $user, string $name, string $description, bool $is_public, bool $enable_comments, ?UploadedFile $image_file): Studio
   {
     $studio = $this->studio_manager->createStudio(
       $user,
-      $this->textSanitizer->sanitize($name) ?? '',
-      $this->textSanitizer->sanitize($description) ?? '',
+      $name,
+      $description,
       $is_public,
       true,
       $enable_comments,
@@ -46,12 +66,15 @@ class StudioApiProcessor extends AbstractApiProcessor
     return $studio;
   }
 
+  /**
+   * Expects a name and description from sanitizeText().
+   */
   public function update(Studio $studio, ?string $name, ?string $description, ?bool $is_public, ?bool $enable_comments, ?UploadedFile $image_file): Studio
   {
     $studio = $this->studio_manager->updateStudio(
       $studio,
-      $this->textSanitizer->sanitize($name),
-      $this->textSanitizer->sanitize($description),
+      $name,
+      $description,
       $is_public,
       $enable_comments,
       $image_file

@@ -20,9 +20,9 @@ class StudioRequestValidator extends AbstractRequestValidator
 
   protected const int MIN_NAME_LENGTH = 3;
 
-  protected const int MAX_NAME_LENGTH = 180;
+  public const int MAX_NAME_LENGTH = 180;
 
-  protected const int MAX_DESCRIPTION_LENGTH = 3000;
+  public const int MAX_DESCRIPTION_LENGTH = 3000;
 
   public function __construct(ValidatorInterface $validator, TranslatorInterface $translator, private readonly StudioManager $studio_manager)
   {
@@ -59,11 +59,12 @@ class StudioRequestValidator extends AbstractRequestValidator
       return;
     }
 
+    $length = self::textLength($name);
     if ('' === trim($name)) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameEmpty', [], $locale), $KEY);
-    } elseif (strlen($name) < self::MIN_NAME_LENGTH) {
+    } elseif ($length < self::MIN_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameTooShort', [], $locale), $KEY);
-    } elseif (strlen($name) > self::MAX_NAME_LENGTH) {
+    } elseif ($length > self::MAX_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameTooLong', [], $locale), $KEY);
     } elseif ($this->isUsedByAnotherStudio($this->studio_manager->findStudioByName($name), $current_studio)) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameAlreadyInUse', [], $locale), $KEY);
@@ -92,7 +93,7 @@ class StudioRequestValidator extends AbstractRequestValidator
 
     if ('' === trim($description)) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.descriptionEmpty', [], $locale), $KEY);
-    } elseif (strlen($description) > self::MAX_DESCRIPTION_LENGTH) {
+    } elseif (self::textLength($description) > self::MAX_DESCRIPTION_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.descriptionTooLong', [], $locale), $KEY);
     }
   }

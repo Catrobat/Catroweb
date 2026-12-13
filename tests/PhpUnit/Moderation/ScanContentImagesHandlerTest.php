@@ -20,6 +20,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -243,7 +244,89 @@ class ScanContentImagesHandlerTest extends TestCase
     $this->handler($scanner, $auto_moderation, 0.97)(new ScanContentImages('project', 'p1'));
   }
 
-  private function handler(ContentSafetyScanner $scanner, AutoModerationService $auto_moderation, float $threshold = 0.9, float $hide_threshold = 0.995, int $hide_min_images = 2): ScanContentImagesHandler
+  public function testAnImageTheSecondModelConfirmsIsFlagged(): void
+  {
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturnCallback(static fn (string $blob): ContentSafetyResult => 'b' === $blob[0]
+      ? new ContentSafetyResult(safe: false, nsfwScore: 0.99, exposedScore: 0.49)
+      : new ContentSafetyResult(safe: true, nsfwScore: 0.01));
+
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->once())->method('flagForReview')->with(
+      $this->anything(), $this->anything(), $this->anything(), $this->anything(), 0.99, [['type' => 'image', 'name' => 'big.png', 'score' => 0.99]], false,
+    );
+
+    $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1'));
+  }
+
+  public function testAnImageTheSecondModelDoesNotConfirmIsOnlyLogged(): void
+  {
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturnCallback(static fn (string $blob): ContentSafetyResult => 'b' === $blob[0]
+      ? new ContentSafetyResult(safe: false, nsfwScore: 0.999, exposedScore: 0.1)
+      : new ContentSafetyResult(safe: true, nsfwScore: 0.01));
+
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->never())->method('flagForReview');
+
+    $logger = $this->createMock(LoggerInterface::class);
+    $logger->expects($this->once())->method('info')->with($this->stringContains('not confirmed'), $this->callback(
+      static fn (array $context): bool => 'p1' === $context['id'] && 'big.png' === $context['image'] && 0.999 === $context['score'] && 0.1 === $context['exposed'],
+    ));
+
+    $this->handler($scanner, $auto_moderation, logger: $logger)(new ScanContentImages('project', 'p1'));
+  }
+
+  public function testWithoutASecondScoreTheFirstDecidesAlone(): void
+  {
+    // An older scanner (or a failed second model) sends no exposed score: flagged as before.
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturnCallback(static fn (string $blob): ContentSafetyResult => 'b' === $blob[0]
+      ? new ContentSafetyResult(safe: false, nsfwScore: 0.99)
+      : new ContentSafetyResult(safe: true, nsfwScore: 0.01));
+
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->once())->method('flagForReview')->with(
+      $this->anything(), $this->anything(), $this->anything(), $this->anything(), 0.99, $this->countOf(1), false,
+    );
+
+    $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1'));
+  }
+
+  public function testOnlyConfirmedImagesCountTowardsHiding(): void
+  {
+    // Two looks: one confirmed, one not, and a screenshot above the hide threshold that is not confirmed either.
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturnCallback(static fn (string $blob): ContentSafetyResult => match ($blob[0]) {
+      'b' => new ContentSafetyResult(safe: false, nsfwScore: 0.98, exposedScore: 0.3),
+      'm' => new ContentSafetyResult(safe: false, nsfwScore: 0.99, exposedScore: 0.2),
+      default => new ContentSafetyResult(safe: false, nsfwScore: 0.998, exposedScore: 0.0),
+    });
+
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->once())->method('flagForReview')->with(
+      $this->anything(), $this->anything(), $this->anything(), $this->anything(), 0.98, [['type' => 'image', 'name' => 'big.png', 'score' => 0.98]], false,
+    );
+
+    $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1'));
+  }
+
+  public function testTwoConfirmedLooksStillHide(): void
+  {
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturnCallback(static fn (string $blob): ContentSafetyResult => 's' === $blob[0]
+      ? new ContentSafetyResult(safe: true, nsfwScore: 0.01)
+      : new ContentSafetyResult(safe: false, nsfwScore: 0.98, exposedScore: 0.25));
+
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->once())->method('flagForReview')->with(
+      $this->anything(), $this->anything(), $this->anything(), $this->anything(), 0.98, $this->countOf(2), true,
+    );
+
+    $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1'));
+  }
+
+  private function handler(ContentSafetyScanner $scanner, AutoModerationService $auto_moderation, float $threshold = 0.9, float $hide_threshold = 0.995, int $hide_min_images = 2, ?LoggerInterface $logger = null): ScanContentImagesHandler
   {
     $entity_manager = $this->createStub(EntityManagerInterface::class);
     $entity_manager->method('find')->willReturn(new Project());
@@ -262,7 +345,7 @@ class ScanContentImagesHandlerTest extends TestCase
       $this->createStub(StudioManager::class),
       $scanner,
       $auto_moderation,
-      new NullLogger(),
+      $logger ?? new NullLogger(),
       $threshold,
       $hide_threshold,
       $hide_min_images,

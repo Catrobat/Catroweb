@@ -190,6 +190,17 @@ Feature: Updating an existing studio
       }
     """
 
+  Scenario: Renaming a studio to a new spelling of its own name should succeed
+    Given I use a valid JWT Bearer token for "StudioAdmin"
+    And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have the POST parameters:
+      | name | value       |
+      | name | COOL STUDIO |
+    And I request "PATCH" "/api/studios/1"
+    Then the response status code should be "200"
+    And the client response should contain "COOL STUDIO"
+
   Scenario: Updating a studio with all fields should succeed
     Given I use a valid JWT Bearer token for "StudioAdmin"
     And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
