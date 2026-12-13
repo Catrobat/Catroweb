@@ -71,7 +71,7 @@
     "material-icons": "^1.13.14",
     "sweetalert2": "^11.26.26",
     "textfilljs": "^1.0.3-a",
-    "vis-network": "^10.1.5"
+    "vis-network": "^10.1.7"
   },
   "browserslist": [
     "> 5%"

@@ -1165,7 +1165,7 @@ __metadata:
     purgecss: "npm:^9.1.0"
     sweetalert2: "npm:^11.26.26"
     textfilljs: "npm:^1.0.3-a"
-    vis-network: "npm:^10.1.5"
+    vis-network: "npm:^10.1.7"
     vite: "npm:^8"
     vite-plugin-symfony: "npm:^8"
     wawoff2: "npm:^2.0.1"
@@ -3035,9 +3035,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vis-network@npm:^10.1.5":
-  version: 10.1.5
-  resolution: "vis-network@npm:10.1.5"
+"vis-network@npm:^10.1.7":
+  version: 10.1.7
+  resolution: "vis-network@npm:10.1.7"
   peerDependencies:
     "@egjs/hammerjs": ^2.0.0
     component-emitter: ^1.3.0 || ^2.0.0
@@ -3045,7 +3045,7 @@ __metadata:
     uuid: ^3.4.0 || ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^13.0.0 || ^14.0.0
     vis-data: ">=8.0.0"
     vis-util: ">=6.0.0"
-  checksum: 10c0/67a9c2587fa5a3d276c4f09314da9fb27b7be555f75a868b277903c64ea6caec05fec3d227c0b141f2ac4577f93c905b51c6eaf684ce8935052680e17a76d5eb
+  checksum: 10c0/e579fe324e840787e416db4599a894bb4a7ceb33d55098092905cf122523116318b7d850325ce44105c511dbb8bbf8c5c3c51bde9a21523874a48e1a626f2840
   languageName: node
   linkType: hard
 
