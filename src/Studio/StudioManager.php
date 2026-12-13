@@ -400,7 +400,8 @@ class StudioManager
       return;
     }
 
-    if ($this->isUserAStudioAdmin($user, $studio) || ($this->isUserInStudio($user, $studio) && $project->getUser() === $user)) {
+    // The owner may take their project out even after leaving the studio.
+    if ($this->isUserAStudioAdmin($user, $studio) || $project->getUser()?->getId() === $user->getId()) {
       $this->entity_manager->remove($studio_project);
       $this->entity_manager->flush();
     }
