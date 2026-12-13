@@ -1,5 +1,5 @@
 services:
-  # Catroweb Project using APACHE with PHP
+  # Catroweb Project using nginx with PHP-FPM
   app.catroweb:
     build:
       args:

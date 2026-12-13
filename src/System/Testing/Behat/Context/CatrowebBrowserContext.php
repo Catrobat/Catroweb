@@ -68,7 +68,7 @@ class CatrowebBrowserContext extends BrowserContext
     $file_bytes = $allowed->getContent(false);
     Assert::assertNotEmpty($file_bytes);
 
-    // Deliberately omit the front controller: otherwise Symfony's empty 404 masks Apache routing.
+    // Deliberately omit the front controller: otherwise Symfony's empty 404 masks the web server routing.
     $raw_url = $origin.$legacy;
     $denied = $client->request('GET', $raw_url);
     Assert::assertSame(404, $denied->getStatusCode());
