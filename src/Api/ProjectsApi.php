@@ -29,6 +29,7 @@ use App\Project\Upload\ResumableUpload;
 use App\Project\Upload\ResumableUploadException;
 use App\Project\Upload\ResumableUploadStore;
 use App\Storage\ScreenshotRepository;
+use App\Utils\RateLimitKey;
 use OpenAPI\Server\Api\ProjectsApiInterface;
 use OpenAPI\Server\Model\CodeViewResponse;
 use OpenAPI\Server\Model\ErrorResponse;
@@ -419,8 +420,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       }
 
       $consume_conversion_quota = function () use ($ip, &$converted): void {
-        $burst = $this->scratchConvertBurstLimiter->create($ip)->consume();
-        $daily = $this->scratchConvertDailyLimiter->create($ip)->consume();
+        $burst = $this->scratchConvertBurstLimiter->create(RateLimitKey::forIp($ip))->consume();
+        $daily = $this->scratchConvertDailyLimiter->create(RateLimitKey::forIp($ip))->consume();
         if (!$burst->isAccepted() || !$daily->isAccepted()) {
           throw new ScratchConversionException('You converted many Scratch projects in a short time. Please try again later.', ScratchConversionException::RATE_LIMITED);
         }
