@@ -20,9 +20,9 @@ class StudioRequestValidator extends AbstractRequestValidator
 
   protected const int MIN_NAME_LENGTH = 3;
 
-  protected const int MAX_NAME_LENGTH = 180;
+  public const int MAX_NAME_LENGTH = 180;
 
-  protected const int MAX_DESCRIPTION_LENGTH = 3000;
+  public const int MAX_DESCRIPTION_LENGTH = 3000;
 
   public function __construct(ValidatorInterface $validator, TranslatorInterface $translator, private readonly StudioManager $studio_manager)
   {
