@@ -62,11 +62,20 @@ class UserApiProcessorTest extends TestCase
     $this->updateUser($mailer, ['email' => 'Old@Example.com']);
   }
 
-  private function updateUser(MailerAdapter $mailer, array $request_data): void
+  public function testAnAddressThatWasNeverVerifiedGetsNoNotice(): void
+  {
+    $mailer = $this->createMock(MailerAdapter::class);
+    $mailer->expects($this->never())->method('send');
+
+    $this->updateUser($mailer, ['email' => 'new@example.com'], false);
+  }
+
+  private function updateUser(MailerAdapter $mailer, array $request_data, bool $verified = true): void
   {
     $user = new User();
     $user->setUsername('Catrobat');
     $user->setEmail('old@example.com');
+    $user->setVerified($verified);
 
     $processor = new UserApiProcessor(
       $this->createStub(UserManager::class),

@@ -86,6 +86,7 @@ class UserApiProcessor extends AbstractApiProcessor
   public function updateUser(User $user, UpdateUserRequest $request): void
   {
     $previous_email = $user->getEmail();
+    $previous_email_verified = $user->isVerified();
     $previous_username = $user->getUsername();
     if (null !== $request->getEmail() && '' !== $request->getEmail() && '0' !== $request->getEmail()) {
       $user->setEmail($request->getEmail());
@@ -125,7 +126,8 @@ class UserApiProcessor extends AbstractApiProcessor
     }
 
     // Tells the previous address about the change, in case someone else made it. A new spelling of the same address is no change.
-    if (null !== $previous_email && mb_strtolower($previous_email) !== mb_strtolower((string) $user->getEmail())) {
+    // Only an address its owner verified: an unverified one may be a typo that belongs to someone else.
+    if (null !== $previous_email && $previous_email_verified && mb_strtolower($previous_email) !== mb_strtolower((string) $user->getEmail())) {
       $this->mailer->send(
         $previous_email,
         $this->translator->trans('emailChanged.subject', [], 'catroweb'),
