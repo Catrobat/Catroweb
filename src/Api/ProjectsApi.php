@@ -9,6 +9,7 @@ use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Projects\ProjectsApiFacade;
 use App\Api\Services\Reactions\ReactionsApiFacade;
 use App\Api\Services\Reactions\ReactionsApiProcessor;
+use App\Api\Services\Search\SearchQuery;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Flavor;
@@ -495,11 +496,18 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   }
 
   #[\Override]
-  public function projectsSearchGet(string $query, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders): ProjectsListResponse
+  public function projectsSearchGet(string $query, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders): ErrorResponse|ProjectsListResponse
   {
+    $words = SearchQuery::words($query);
+    if (null === $words) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return SearchQuery::invalidQueryResponse();
+    }
+
     // Elasticsearch only supports offset-based pagination (from/size), not keyset cursors
     $offset = $this->decodeCursorToOffset($cursor);
-    $projects = $this->facade->getLoader()->searchProjects($query, $limit + 1, $offset, $max_version, $flavor);
+    $projects = $this->facade->getLoader()->searchProjects(implode(' ', $words), $limit + 1, $offset, $max_version, $flavor);
 
     $responseCode = Response::HTTP_OK;
     $response = $this->facade->getResponseManager()->createProjectsListResponse($projects, $limit, $attributes, $offset);

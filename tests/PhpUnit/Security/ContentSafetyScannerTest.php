@@ -37,6 +37,7 @@ class ContentSafetyScannerTest extends TestCase
     $this->assertTrue($result->safe);
     $this->assertSame('safe', $result->label);
     $this->assertLessThan(0.7, $result->nsfwScore);
+    $this->assertNull($result->exposedScore, 'no second score from the scanner: null, not 0');
   }
 
   public function testScanReturnsUnsafeForNsfwImage(): void
@@ -46,6 +47,7 @@ class ContentSafetyScannerTest extends TestCase
       'nsfw_score' => 0.95,
       'safe_score' => 0.05,
       'label' => 'nsfw',
+      'exposed_score' => 0.486,
     ]));
 
     $scanner = new ContentSafetyScanner(
@@ -60,6 +62,7 @@ class ContentSafetyScannerTest extends TestCase
 
     $this->assertFalse($result->safe);
     $this->assertSame('nsfw', $result->label);
+    $this->assertSame(0.486, $result->exposedScore);
   }
 
   public function testScanSkippedWhenDisabled(): void

@@ -187,18 +187,17 @@ class StudioApiProcessor extends AbstractApiProcessor
   public function removeProject(User $user, Studio $studio, string $project_id): string
   {
     $project = $this->project_manager->find($project_id);
-    if (!$project instanceof Project) {
+    $isOwner = $project instanceof Project && $project->getUser()?->getId() === $user->getId();
+    // Only members and the project's owner may learn whether a project is in the studio.
+    if (!$isOwner && !$this->studio_manager->isUserInStudio($user, $studio)) {
+      return 'forbidden';
+    }
+
+    if (!$project instanceof Project || null === $this->studio_manager->findStudioProject($studio, $project)) {
       return 'not_found';
     }
 
-    $studioProject = $this->studio_manager->findStudioProject($studio, $project);
-    if (null === $studioProject) {
-      return 'not_found';
-    }
-
-    $isAdmin = $this->studio_manager->isUserAStudioAdmin($user, $studio);
-    $isOwner = $project->getUser()?->getId() === $user->getId();
-    if (!$isAdmin && !$isOwner) {
+    if (!$isOwner && !$this->studio_manager->isUserAStudioAdmin($user, $studio)) {
       return 'forbidden';
     }
 

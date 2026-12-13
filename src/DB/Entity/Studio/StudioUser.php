@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'studio_user')]
 #[ORM\Index(name: 'idx_studio_user_status', columns: ['studio', 'status'])]
+#[ORM\UniqueConstraint(name: 'unique_studio_user', columns: ['studio', 'user'])]
 #[ORM\Entity(repositoryClass: StudioUserRepository::class)]
 class StudioUser
 {

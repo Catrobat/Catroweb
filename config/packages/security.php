@@ -115,12 +115,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'requires_channel' => '%env(SECURE_SCHEME)%',
         ],
         [
-          'path' => '^/api/authentication/upgrade/?$',
-          'roles' => 'PUBLIC_ACCESS',
-          'methods' => ['POST'],
-          'requires_channel' => '%env(SECURE_SCHEME)%',
-        ],
-        [
           'path' => '^/api/authentication/oauth/?$',
           'roles' => 'PUBLIC_ACCESS',
           'methods' => ['POST'],
@@ -457,19 +451,10 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         [
           'path' => '^/api/moderation/',
           'roles' => 'ROLE_ADMIN',
-          'methods' => ['GET', 'PUT'],
           'requires_channel' => '%env(SECURE_SCHEME)%',
         ],
         [
           'path' => '^/api',
-          'roles' => 'IS_AUTHENTICATED_FULLY',
-        ],
-        [
-          'path' => '^.*?/api/checkToken/check.json',
-          'roles' => 'IS_AUTHENTICATED_FULLY',
-        ],
-        [
-          'path' => '^.*?/api/upload/upload.json',
           'roles' => 'IS_AUTHENTICATED_FULLY',
         ],
         [

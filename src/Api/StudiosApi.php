@@ -14,6 +14,7 @@ use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\Studio\StudioManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use OpenAPI\Server\Api\StudiosApiInterface;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
 use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
@@ -260,7 +261,15 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
+    try {
+      $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the membership between the check above and the insert.
+      $responseCode = Response::HTTP_CONFLICT;
+
+      return;
+    }
+
     $responseCode = $joined ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY;
   }
 
@@ -444,13 +453,6 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     $studio = $this->facade->getLoader()->loadVisibleStudio($id);
     if (!$studio instanceof Studio) {
       $responseCode = Response::HTTP_NOT_FOUND;
-
-      return;
-    }
-
-    $studioUser = $this->facade->getLoader()->loadStudioUser($user, $studio);
-    if (!$studioUser instanceof StudioUser) {
-      $responseCode = Response::HTTP_FORBIDDEN;
 
       return;
     }
@@ -802,7 +804,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $this->facade->getProcessor()->acceptJoinRequest($result['user'], $result['studio'], $result['join_request']);
+    try {
+      $this->facade->getProcessor()->acceptJoinRequest($result['user'], $result['studio'], $result['join_request']);
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the membership first: the user is in, which is what accepting asks for.
+    }
+
     $responseCode = Response::HTTP_OK;
   }
 
@@ -1055,19 +1062,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
    */
   private function loadMemberActionContext(string $studio_id, string $user_id, int &$responseCode): ?array
   {
-    $logged_in_user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
-    if (!$logged_in_user instanceof User) {
-      $responseCode = Response::HTTP_UNAUTHORIZED;
-
+    // The caller is checked first: a non-admin must not learn who the members are.
+    $context = $this->loadStudioAdminContext($studio_id, $responseCode);
+    if (null === $context) {
       return null;
     }
-
-    $studio = $this->facade->getLoader()->loadVisibleStudio($studio_id);
-    if (!$studio instanceof Studio) {
-      $responseCode = Response::HTTP_NOT_FOUND;
-
-      return null;
-    }
+    $studio = $context['studio'];
 
     $target_user = $this->facade->getLoader()->loadUserById($user_id);
     if (!$target_user instanceof User) {
@@ -1083,7 +1083,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    return ['logged_in_user' => $logged_in_user, 'studio' => $studio, 'target_user' => $target_user, 'studio_user' => $studio_user];
+    return ['logged_in_user' => $context['user'], 'studio' => $studio, 'target_user' => $target_user, 'studio_user' => $studio_user];
   }
 
   private function decodeIdCursor(?string $cursor): ?string
