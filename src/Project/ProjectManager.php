@@ -180,13 +180,22 @@ class ProjectManager
       return false;
     }
 
+    return $this->isProjectReadableByCurrentUser($project)
+      // Scoped admins whose project lists show hidden projects
+      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL')
+      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL');
+  }
+
+  /**
+   * For what belongs to a project: whoever may open the project page, and also the owner and admins while the project is
+   * hidden from everyone else.
+   */
+  private function isProjectReadableByCurrentUser(Project $project): bool
+  {
     $user = $this->security->getUser();
 
     return (null !== $user && $project->getUser() === $user)
       || $this->security->isGranted('ROLE_ADMIN')
-      // Scoped admins whose project lists show hidden projects
-      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL')
-      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL')
       || $this->isProjectVisibleForCurrentUser($project);
   }
 
@@ -520,6 +529,13 @@ class ProjectManager
   public function findProjectBySlug(string $slug): ?Project
   {
     return $this->project_repository->findOneBy(['slug' => strtolower($slug)]);
+  }
+
+  public function findProjectIfReadableByCurrentUser(string $id): ?Project
+  {
+    $project = $this->find($id);
+
+    return null !== $project && $this->isProjectReadableByCurrentUser($project) ? $project : null;
   }
 
   public function findProjectIfVisibleToCurrentUser(?string $id): ?Project

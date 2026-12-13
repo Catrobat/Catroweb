@@ -30,6 +30,8 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusExce
 
 class UserManager
 {
+  public const array BLOCKED_CONSENT = ['pending', 'revoked'];
+
   public function __construct(
     protected CanonicalFieldsUpdater $canonicalFieldsUpdater,
     protected UserPasswordHasherInterface $userPasswordHasher,
@@ -40,6 +42,23 @@ class UserManager
     protected UrlHelper $url_helper,
     protected UserRepository $user_repository,
   ) {
+  }
+
+  /**
+   * Whether the viewer may read the profile and what belongs to it: followers, studios, projects, achievements.
+   * Everybody may read the accounts that the public user lists show. The placeholder of a Scratch author isn't listed,
+   * because it is never enabled, but its profile is the page that links to the author on Scratch.
+   */
+  public function canAccessProfile(User $user, ?User $viewer): bool
+  {
+    if (!$user->getProfileHidden()
+      && ($user->isEnabled() || $user->isScratchUser())
+      && !\in_array($user->getConsentStatus(), self::BLOCKED_CONSENT, true)) {
+      return true;
+    }
+
+    return $viewer instanceof User
+      && ($viewer->getId() === $user->getId() || $viewer->hasRole('ROLE_ADMIN') || $viewer->hasRole('ROLE_SUPER_ADMIN'));
   }
 
   public function isPasswordValid(User $user, string $password): bool

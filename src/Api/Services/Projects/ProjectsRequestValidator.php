@@ -48,11 +48,11 @@ class ProjectsRequestValidator extends AbstractRequestValidator
     parent::__construct($validator, $translator);
   }
 
-  public function validateUserExists(string $user_id): bool
+  public function validateProfileAccess(string $user_id, ?User $viewer): bool
   {
-    return '' !== trim($user_id)
-        && !ctype_space($user_id)
-        && $this->user_manager->findOneBy(['id' => $user_id]) instanceof User;
+    $user = $this->user_manager->find($user_id);
+
+    return $user instanceof User && $this->user_manager->canAccessProfile($user, $viewer);
   }
 
   public function validateUploadFile(string $checksum, UploadedFile $file, string $locale): ValidationWrapper
