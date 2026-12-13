@@ -29,6 +29,7 @@ use App\Storage\Images\ImageVariantGenerator;
 use App\Storage\Images\ImageVariantUrlBuilder;
 use App\User\Notification\NotificationManager;
 use App\Utils\TimeUtils;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use OpenAPI\Server\Model\ImageVariants;
@@ -150,7 +151,10 @@ class StudioManager
     return $somethingChanged ? $this->saveStudio($studio) : $studio;
   }
 
-  protected function createActivity(User $user, Studio $studio, string $type): StudioActivity
+  /**
+   * @param bool $flush false leaves the insert to the caller's flush, so both rows are written or neither
+   */
+  protected function createActivity(User $user, Studio $studio, string $type, bool $flush = true): StudioActivity
   {
     $activity = new StudioActivity()
       ->setStudio($studio)
@@ -160,7 +164,9 @@ class StudioManager
     ;
 
     $this->entity_manager->persist($activity);
-    $this->entity_manager->flush();
+    if ($flush) {
+      $this->entity_manager->flush();
+    }
 
     return $activity;
   }
@@ -216,11 +222,14 @@ class StudioManager
     return $studioProject;
   }
 
+  /**
+   * @throws UniqueConstraintViolationException if a parallel request added the user first; the entity manager is closed then
+   */
   public function addUserToStudio(User $admin, Studio $studio, User $newUser, string $role = StudioUser::ROLE_MEMBER): ?StudioUser
   {
     if (($this->isUserInStudio($admin, $studio) && $this->isUserAStudioAdmin($admin, $studio))
       && (null === $this->findStudioUser($newUser, $studio) && StudioUser::ROLE_ADMIN !== $role)) {
-      $activity = $this->createActivity($admin, $studio, StudioActivity::TYPE_USER);
+      $activity = $this->createActivity($admin, $studio, StudioActivity::TYPE_USER, false);
 
       return $this->createStudioUser($newUser, $studio, $activity, $role);
     }
@@ -800,12 +809,26 @@ class StudioManager
       return $studio_user->isActive() ? self::INVITE_ALREADY_MEMBER : self::INVITE_BANNED;
     }
 
-    if (!$this->studio_invite_repository->consumeUse($invite)) {
-      return self::INVITE_INVALID;
+    try {
+      $joined = $this->entity_manager->wrapInTransaction(function () use ($user, $studio, $invite): bool {
+        if (!$this->studio_invite_repository->consumeUse($invite)) {
+          return false;
+        }
+
+        $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_USER);
+        $this->createStudioUser($user, $studio, $activity, StudioUser::ROLE_MEMBER);
+
+        return true;
+      });
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the user first. The rollback also gave the invite use back.
+      return self::INVITE_ALREADY_MEMBER;
     }
 
-    $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_USER);
-    $this->createStudioUser($user, $studio, $activity, StudioUser::ROLE_MEMBER);
+    if (!$joined) {
+      // The last use may have gone to a parallel request of this same user.
+      return $this->isUserInStudio($user, $studio) ? self::INVITE_ALREADY_MEMBER : self::INVITE_INVALID;
+    }
 
     $join_request = $this->findJoinRequestByUserAndStudio($user, $studio);
     if ($join_request instanceof StudioJoinRequest) {

@@ -26,11 +26,15 @@ use App\System\Testing\DataFixtures\ProjectDataFixtures;
 use App\System\Testing\DataFixtures\UserDataFixtures;
 use App\User\Notification\NotificationManager;
 use App\User\UserManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManager;
+use Doctrine\Persistence\ManagerRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @internal
@@ -58,19 +62,30 @@ class StudioManagerTest extends KernelTestCase
     self::bootKernel();
     $container = static::getContainer();
 
-    /** @var \Doctrine\Persistence\ManagerRegistry $doctrine */
+    /** @var ManagerRegistry $doctrine */
     $doctrine = $container->get('doctrine');
     $manager = $doctrine->getManager();
     \assert($manager instanceof EntityManager);
     $this->entity_manager = $manager;
+    /** @var StudioUserRepository $studio_user_repository */
+    $studio_user_repository = $this->entity_manager->getRepository(StudioUser::class);
+    $this->object = $this->createManager($studio_user_repository);
+    $this->user_manager = $this->service(UserManager::class);
+    $this->user_fixture = $this->service(UserDataFixtures::class);
+    $this->project_fixture = $this->service(ProjectDataFixtures::class);
+    $this->user = $this->user_manager->findUserByUsername('catroweb') ?? $this->user_fixture->insertUser(['name' => 'catroweb', 'password' => '123456']);
+    $studio_name = 'testname_'.uniqid();
+    $this->studio = $this->object->createStudio($this->user, $studio_name, 'test description');
+  }
+
+  private function createManager(StudioUserRepository $studio_user_repository): StudioManager
+  {
     /** @var StudioRepository $studio_repository */
     $studio_repository = $this->entity_manager->getRepository(Studio::class);
     /** @var StudioActivityRepository $studio_activity_repository */
     $studio_activity_repository = $this->entity_manager->getRepository(StudioActivity::class);
     /** @var StudioProjectRepository $studio_project_repository */
     $studio_project_repository = $this->entity_manager->getRepository(StudioProject::class);
-    /** @var StudioUserRepository $studio_user_repository */
-    $studio_user_repository = $this->entity_manager->getRepository(StudioUser::class);
     /** @var UserCommentRepository $user_comment_repository */
     $user_comment_repository = $this->entity_manager->getRepository(UserComment::class);
     /** @var StudioJoinRequestRepository $studio_join_request_repository */
@@ -83,7 +98,8 @@ class StudioManagerTest extends KernelTestCase
     $notification_manager = $this->createStub(NotificationManager::class);
     $image_variant_generator = $this->createStub(\App\Storage\Images\ImageVariantGenerator::class);
     $image_variant_url_builder = $this->createStub(\App\Storage\Images\ImageVariantUrlBuilder::class);
-    $this->object = new StudioManager(
+
+    return new StudioManager(
       $this->entity_manager,
       $studio_repository,
       $studio_activity_repository,
@@ -98,12 +114,6 @@ class StudioManagerTest extends KernelTestCase
       $image_variant_url_builder,
       $studio_invite_repository,
     );
-    $this->user_manager = $this->service(UserManager::class);
-    $this->user_fixture = $this->service(UserDataFixtures::class);
-    $this->project_fixture = $this->service(ProjectDataFixtures::class);
-    $this->user = $this->user_manager->findUserByUsername('catroweb') ?? $this->user_fixture->insertUser(['name' => 'catroweb', 'password' => '123456']);
-    $studio_name = 'testname_'.uniqid();
-    $this->studio = $this->object->createStudio($this->user, $studio_name, 'test description');
   }
 
   /**
@@ -171,6 +181,93 @@ class StudioManagerTest extends KernelTestCase
     $newUser_cloned = clone $newUser;
     $this->object->deleteUserFromStudio($this->user, $this->studio, $newUser);
     $this->assertNull($this->object->findStudioUser($newUser_cloned, $this->studio));
+  }
+
+  #[Group('integration')]
+  public function testDatabaseRejectsAMembershipAddedByAParallelRequest(): void
+  {
+    $this->assertInstanceOf(User::class, $this->user);
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $newUser = $this->service(UserDataFixtures::class)->insertUser(['name' => 'racer_'.uniqid(), 'password' => '123456']);
+    $this->assertInstanceOf(StudioUser::class, $this->object->addUserToStudio($this->user, $this->studio, $newUser));
+    $activities = $this->object->countStudioActivities($this->studio);
+
+    try {
+      $this->createManagerWithStaleLookup($newUser)->addUserToStudio($this->user, $this->studio, $newUser);
+      $this->fail('The second membership row must be rejected');
+    } catch (UniqueConstraintViolationException) {
+    }
+
+    $this->reopenEntityManager();
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertSame(2, $this->object->countStudioUsers($this->studio));
+    $this->assertSame($activities, $this->object->countStudioActivities($this->studio), 'The activity of the rejected join must not stay');
+  }
+
+  #[Group('integration')]
+  #[DataProvider('inviteUseLimits')]
+  public function testInviteJoinLosingARaceIsAlreadyMemberAndKeepsTheUse(int $max_uses): void
+  {
+    $this->assertInstanceOf(User::class, $this->user);
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $newUser = $this->service(UserDataFixtures::class)->insertUser(['name' => 'invitee_'.uniqid(), 'password' => '123456']);
+    $invite = $this->object->createStudioInvite($this->user, $this->studio, $max_uses, null);
+    $this->assertInstanceOf(StudioInvite::class, $invite);
+    $invite_id = $invite->getId();
+    $this->assertSame(StudioManager::INVITE_JOINED, $this->object->joinStudioWithInvite($newUser, $invite));
+    $activities = $this->object->countStudioActivities($this->studio);
+
+    $this->assertSame(StudioManager::INVITE_ALREADY_MEMBER, $this->createManagerWithStaleLookup($newUser)->joinStudioWithInvite($newUser, $invite));
+
+    $this->reopenEntityManager();
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertSame(2, $this->object->countStudioUsers($this->studio));
+    $this->assertSame($activities, $this->object->countStudioActivities($this->studio));
+    $this->assertSame(1, (int) $this->entity_manager->getConnection()->fetchOne('SELECT uses FROM studio_invites WHERE id = ?', [$invite_id]));
+  }
+
+  public static function inviteUseLimits(): iterable
+  {
+    yield 'uses left: the database rejects the row' => [5];
+    yield 'last use taken by the winner' => [1];
+  }
+
+  /**
+   * The first lookup of this user misses, as it does for a request that checked before a parallel one committed.
+   */
+  private function createManagerWithStaleLookup(User $user): StudioManager
+  {
+    /** @var StudioUserRepository $repository */
+    $repository = $this->entity_manager->getRepository(StudioUser::class);
+    $stale = true;
+    $stub = $this->createStub(StudioUserRepository::class);
+    $stub->method('findStudioUser')->willReturnCallback(
+      static function (?UserInterface $looked_up, Studio $studio) use ($repository, $user, &$stale): ?StudioUser {
+        if ($stale && $looked_up === $user) {
+          $stale = false;
+
+          return null;
+        }
+
+        return $repository->findStudioUser($looked_up, $studio);
+      },
+    );
+
+    return $this->createManager($stub);
+  }
+
+  /**
+   * A rejected insert closes the entity manager: reopen it and reload what tearDown deletes.
+   */
+  private function reopenEntityManager(): void
+  {
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $studio_id = (string) $this->studio->getId();
+    $doctrine = self::getContainer()->get('doctrine');
+    $this->assertInstanceOf(ManagerRegistry::class, $doctrine);
+    $doctrine->resetManager();
+    $this->studio = $this->object->findStudioById($studio_id);
+    $this->user = $this->user_manager?->findUserByUsername('catroweb');
   }
 
   #[Group('integration')]
