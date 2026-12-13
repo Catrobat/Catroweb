@@ -25,6 +25,7 @@ use OpenAPI\Server\Model\RegisterRequest;
 use OpenAPI\Server\Model\UpdateUserRequest;
 use OpenAPI\Server\Model\UsersListResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\Stub;
@@ -266,6 +267,43 @@ final class UserApiTest extends TestCase
     $this->object->usersSearchGet('query', 20, null, '', $response_code, $response_headers);
 
     $this->assertEquals(Response::HTTP_OK, $response_code);
+  }
+
+  #[Group('unit')]
+  #[DataProvider('provideOversizedSearchQueries')]
+  public function testUsersSearchGetRejectsOversizedQueriesBeforeSearching(string $query): void
+  {
+    $loader = $this->createMock(UserApiLoader::class);
+    $loader->expects($this->never())->method('searchUsers');
+    $this->facade->method('getLoader')->willReturn($loader);
+    $response_code = 200;
+    $response_headers = [];
+
+    $response = $this->object->usersSearchGet($query, 20, null, '', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+    $this->assertInstanceOf(ErrorResponse::class, $response);
+    $this->assertSame('invalid_query', $response->getError()?->getType());
+  }
+
+  public static function provideOversizedSearchQueries(): \Generator
+  {
+    yield '201 characters' => [str_repeat('界', 201)];
+    yield '21 words' => [str_repeat("cat\t", 20).'jump'];
+  }
+
+  #[Group('unit')]
+  public function testUsersSearchGetSearchesForTheNormalizedQuery(): void
+  {
+    $loader = $this->createMock(UserApiLoader::class);
+    $loader->expects($this->once())->method('searchUsers')->with('cat jump', 21, 0)->willReturn([]);
+    $this->facade->method('getLoader')->willReturn($loader);
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->object->usersSearchGet("  cat \t jump ", 20, null, '', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
   }
 
   /**
