@@ -203,6 +203,11 @@ task('deploy:player', function () {
   run("printf '%s' '<!doctype html><script>location.replace(\"{$version}/index.html\" + location.hash)</script><meta http-equiv=\"refresh\" content=\"0; url={$version}/index.html\">' > {{release_path}}/public/player/index.html");
 });
 
+task('deploy:check-secrets', function () {
+  cd('{{release_path}}');
+  run('{{bin/php}} bin/console catrobat:check:secrets --env=prod --no-debug');
+});
+
 task('deploy:jwt', function () {
   cd('{{release_path}}');
   run('sh docker/app/init-jwt-config.sh');
@@ -355,6 +360,7 @@ task('deploy', [
   'deploy:encore',
   'deploy:player',
   'dump:env',
+  'deploy:check-secrets',
   'deploy:jwt',
   'deploy:cache:clear',
   'database:migrate',
