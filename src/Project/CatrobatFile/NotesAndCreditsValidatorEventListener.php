@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Project\CatrobatFile;
 
+use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Project\Event\ProjectBeforeInsertEvent;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -18,7 +19,7 @@ class NotesAndCreditsValidatorEventListener
 
   public function validate(ExtractedCatrobatFile $file): void
   {
-    if (ProjectsRequestValidator::textLength($file->getNotesAndCredits()) > ProjectsRequestValidator::MAX_CREDITS_LENGTH) {
+    if (AbstractRequestValidator::textLength($file->getNotesAndCredits()) > ProjectsRequestValidator::MAX_CREDITS_LENGTH) {
       throw new InvalidCatrobatFileException('errors.notesAndCredits.toolong', 707);
     }
   }

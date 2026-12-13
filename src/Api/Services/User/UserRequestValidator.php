@@ -11,6 +11,7 @@ use App\DB\Entity\User\User;
 use App\Moderation\LinkDetector;
 use App\Security\ContentSafety\ContentSafetyScanner;
 use App\User\UserManager;
+use App\Utils\CanonicalFieldsUpdater;
 use OpenAPI\Server\Model\RegisterRequest;
 use OpenAPI\Server\Model\ResetPasswordRequest;
 use OpenAPI\Server\Model\UpdateUserRequest;
@@ -140,9 +141,9 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameMissing', [], $locale), $KEY);
     } elseif (self::MODE_UPDATE === $mode && '' === trim((string) $username)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameEmpty', [], $locale), $KEY);
-    } elseif (strlen((string) $username) < self::MIN_USERNAME_LENGTH) {
+    } elseif (self::textLength((string) $username) < self::MIN_USERNAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooShort', [], $locale), $KEY);
-    } elseif (strlen((string) $username) > self::MAX_USERNAME_LENGTH) {
+    } elseif (self::textLength((string) $username) > self::MAX_USERNAME_LENGTH || $this->canonicalUsernameLength((string) $username) > self::MAX_USERNAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooLong', [], $locale), $KEY);
     } elseif (filter_var(str_replace(' ', '', (string) $username), FILTER_VALIDATE_EMAIL)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameContainsEmail', [], $locale), $KEY);
@@ -153,6 +154,15 @@ class UserRequestValidator extends AbstractRequestValidator
     } elseif (0 === strncasecmp($username, User::$SCRATCH_PREFIX, strlen(User::$SCRATCH_PREFIX))) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameInvalid', [], $locale), $KEY);
     }
+  }
+
+  /**
+   * Lowercasing can make a username longer (İ becomes i plus a combining dot), and the canonical form has its own
+   * column with the same limit.
+   */
+  private function canonicalUsernameLength(string $username): int
+  {
+    return mb_strlen((string) new CanonicalFieldsUpdater()->canonicalizeUsername($username), 'UTF-8');
   }
 
   /**

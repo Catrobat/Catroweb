@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api;
 
 use App\Api\Services\Base\AbstractApiController;
+use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Api\Services\Translation\TranslationApiFacade;
 use App\DB\Entity\Project\Project;
@@ -207,7 +208,7 @@ class TranslationApi extends AbstractApiController implements TranslationApiInte
       'description' => ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH,
       default => ProjectsRequestValidator::MAX_CREDITS_LENGTH,
     };
-    if (ProjectsRequestValidator::textLength($text) > $max_length) {
+    if (AbstractRequestValidator::textLength($text) > $max_length) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
       return;

@@ -13,9 +13,11 @@ use App\Api\Services\Studio\StudioResponseManager;
 use App\Api\Services\ValidationWrapper;
 use App\Api\StudiosApi;
 use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
 use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
 use OpenAPI\Server\Model\StudioCommentCreateRequest;
@@ -217,6 +219,44 @@ final class StudioApiTest extends TestCase
     $this->api->studiosIdJoinPost('some-id', 'en', $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_CONFLICT, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testJoinStudioLosingARaceReturnsConflict(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($this->createStub(Studio::class));
+    $this->loader->method('loadStudioUserAnyStatus')->willReturn(null);
+    $this->processor->method('joinStudio')->willThrowException($this->createStub(UniqueConstraintViolationException::class));
+
+    $this->api->studiosIdJoinPost('some-id', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_CONFLICT, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testAcceptJoinRequestLosingARaceReturnsOk(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getId')->willReturn('studio-1');
+    $join_request = $this->createStub(StudioJoinRequest::class);
+    $join_request->method('getStudio')->willReturn($studio);
+    $join_request->method('getStatus')->willReturn('pending');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+    $this->loader->method('loadStudioUser')->willReturn((new StudioUser())->setRole(StudioUser::ROLE_ADMIN)->setStatus(StudioUser::STATUS_ACTIVE));
+    $this->loader->method('loadJoinRequestById')->willReturn($join_request);
+    $this->processor->method('acceptJoinRequest')->willThrowException($this->createStub(UniqueConstraintViolationException::class));
+
+    $this->api->studiosIdJoinRequestsRequestIdAcceptPost('studio-1', 'request-1', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
   }
 
   #[Group('unit')]
