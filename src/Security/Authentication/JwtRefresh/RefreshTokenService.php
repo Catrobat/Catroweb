@@ -53,7 +53,7 @@ class RefreshTokenService
 
   public function refreshRequestAuthentication(Request $request): void
   {
-    // Apache's "SetEnvIf Authorization" passes an empty header on every request; that carries no credentials.
+    // An empty Authorization header carries no credentials.
     if ('' !== (string) $request->headers->get('Authorization') || !$request->cookies->has('REFRESH_TOKEN')) {
       return;
     }
