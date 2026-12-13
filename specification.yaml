@@ -380,6 +380,8 @@ paths:
         Or you can update multiple attributes at once. E.g. username + email.
         A password change revokes all refresh tokens; only a caller with a valid REFRESH_TOKEN cookie
         gets new auth cookies, everyone else must sign in again. A username change revokes the tokens of the old name.
+        An email change needs current_password (except for an account that signs in only with OAuth) and sends a
+        notice to the previous address if it was verified.
         '
       requestBody:
         required: true
@@ -4947,7 +4949,7 @@ components:
               type: string
               format: password
               example: current password
-              description: 'The current password of the user. Required for changing the password.'
+              description: 'The current password of the user. Required for changing the password, and for changing the email unless the account signs in only with OAuth.'
 
     DryRun:
       type: object
