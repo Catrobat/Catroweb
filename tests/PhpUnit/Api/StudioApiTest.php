@@ -8,7 +8,9 @@ use App\Api\Services\AuthenticationManager;
 use App\Api\Services\Studio\StudioApiFacade;
 use App\Api\Services\Studio\StudioApiLoader;
 use App\Api\Services\Studio\StudioApiProcessor;
+use App\Api\Services\Studio\StudioRequestValidator;
 use App\Api\Services\Studio\StudioResponseManager;
+use App\Api\Services\ValidationWrapper;
 use App\Api\StudiosApi;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioJoinRequest;
@@ -358,6 +360,53 @@ final class StudioApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(StudioCommentListResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  public function testCreateValidatesTheSanitizedNameAndDescription(): void
+  {
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->processor->method('sanitizeText')->willReturnCallback(static fn (?string $text, int $max_length): ?string => null === $text ? null : 'sanitized '.$text);
+
+    $request_validator = $this->createMock(StudioRequestValidator::class);
+    $request_validator->expects($this->once())
+      ->method('validateCreate')
+      ->with('sanitized Name', 'sanitized Description', null, 'en')
+      ->willReturn((new ValidationWrapper())->addError('too long', 'name'))
+    ;
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $response_code = 200;
+    $response_headers = [];
+    $this->api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testUpdateValidatesTheSanitizedNameAndDescription(): void
+  {
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $studio = $this->createStub(Studio::class);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+    $studio_user = $this->createStub(StudioUser::class);
+    $studio_user->method('isAdmin')->willReturn(true);
+    $this->loader->method('loadStudioUser')->willReturn($studio_user);
+    $this->processor->method('sanitizeText')->willReturnCallback(static fn (?string $text, int $max_length): ?string => null === $text ? null : 'sanitized '.$text);
+
+    $request_validator = $this->createMock(StudioRequestValidator::class);
+    $request_validator->expects($this->once())
+      ->method('validateUpdate')
+      ->with($studio, 'sanitized Name', null, null, 'en')
+      ->willReturn((new ValidationWrapper())->addError('too long', 'name'))
+    ;
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $response_code = 200;
+    $response_headers = [];
+    $this->api->studiosIdPatch('some-id', 'en', 'Name', null, null, null, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
   }
 
   #[Group('unit')]

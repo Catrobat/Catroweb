@@ -7,6 +7,7 @@ namespace App\Api;
 use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Studio\StudioApiFacade;
+use App\Api\Services\Studio\StudioRequestValidator;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioInvite;
 use App\DB\Entity\Studio\StudioJoinRequest;
@@ -99,6 +100,8 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
+    $name = $this->facade->getProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH);
+    $description = $this->facade->getProcessor()->sanitizeText($description, StudioRequestValidator::MAX_DESCRIPTION_LENGTH);
     $validation_wrapper = $this->facade->getRequestValidator()->validateCreate(
       $name,
       $description,
@@ -157,6 +160,8 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
+    $name = $this->facade->getProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH);
+    $description = $this->facade->getProcessor()->sanitizeText($description, StudioRequestValidator::MAX_DESCRIPTION_LENGTH);
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdate(
       $studio,
       $name,
