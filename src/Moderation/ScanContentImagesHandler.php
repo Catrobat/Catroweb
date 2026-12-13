@@ -21,7 +21,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
  * Sends a project's screenshots and its largest look images (or a studio's cover) to the NSFW scanner and flags
- * the content when images score at or above the threshold: one such image only queues it for review (it stays
+ * the content when images score at or above the threshold and the scanner's second model (NudeNet) confirms them,
+ * or did not run (older scanner, error): one such image only queues it for review (it stays
  * visible), two or more looks, or one image at or above the hide threshold, hide it until a moderator has looked.
  * Screenshots never count towards the two: they show the looks. An image the scanner refuses (4xx) is skipped;
  * scanner down (timeout, 5xx): logged, the scan stops and acts on what it found so far.
@@ -55,6 +56,9 @@ final readonly class ScanContentImagesHandler
     private float $hide_threshold = 0.995,
     #[Autowire('%env(int:CONTENT_SAFETY_HIDE_MIN_IMAGES)%')]
     private int $hide_min_images = 2,
+    // NudeNet's "exposed" score an image above the threshold needs: the classifier alone flags drawn game art too.
+    #[Autowire('%env(float:CONTENT_SAFETY_CONFIRM_THRESHOLD)%')]
+    private float $confirm_threshold = 0.25,
   ) {
   }
 
@@ -90,11 +94,19 @@ final readonly class ScanContentImagesHandler
         break;
       }
 
-      if ($result->nsfwScore >= $this->threshold) {
-        $flagged[] = ['type' => 'image', 'name' => basename($path), 'score' => $result->nsfwScore];
-        if ($is_look) {
-          $flagged_looks[md5($blob)] = true; // the same look in two scenes counts once
-        }
+      if ($result->nsfwScore < $this->threshold) {
+        continue;
+      }
+
+      if (null !== $result->exposedScore && $result->exposedScore < $this->confirm_threshold) {
+        $this->logger->info('Image scan of {type} {id}: {image} has NSFW score {score}, not confirmed (exposed score {exposed}), not flagged', ['type' => $message->content_type, 'id' => $message->content_id, 'image' => basename($path), 'score' => $result->nsfwScore, 'exposed' => $result->exposedScore]);
+
+        continue;
+      }
+
+      $flagged[] = ['type' => 'image', 'name' => basename($path), 'score' => $result->nsfwScore];
+      if ($is_look) {
+        $flagged_looks[md5($blob)] = true; // the same look in two scenes counts once
       }
     }
 

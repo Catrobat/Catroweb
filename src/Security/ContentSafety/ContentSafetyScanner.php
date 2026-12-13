@@ -50,6 +50,7 @@ class ContentSafetyScanner
         safe: $isSafe,
         nsfwScore: $nsfwScore,
         label: $data['label'] ?? 'unknown',
+        exposedScore: isset($data['exposed_score']) ? (float) $data['exposed_score'] : null,
       );
     } catch (ClientExceptionInterface $e) {
       $this->logger->info('Content safety scanner refused the image: '.$e->getMessage());
