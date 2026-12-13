@@ -350,6 +350,24 @@ class ScreenshotRepositoryTest extends TestCase
     $this->assertContains('thumbnail_repository/screen_test_id.png', $this->publicImages());
   }
 
+  public function testADeletedScreenshotDoesNotComeBackAsAThumbnail(): void
+  {
+    $this->screenshot_repository->saveScreenshot(self::screenshot(), $this->project_id);
+    $this->hide();
+    $hidden_screenshot = $this->screenshot_repository->getScreenshotDir($this->project_id).'screen_test_id.png';
+    $repository = $this->createRepository($this->locksHeldBy(function (): void {
+      $this->screenshot_repository->deleteScreenshot($this->project_id);
+      $this->screenshot_repository->deleteThumbnail($this->project_id);
+    }));
+
+    try {
+      $repository->saveThumbnail($hidden_screenshot, $this->project_id);
+      $this->fail('There is no screenshot left to make a thumbnail from.');
+    } catch (\ImagickException) {
+      $this->assertSame([], $this->publicImages());
+    }
+  }
+
   public function testDeletingRemovesHiddenImages(): void
   {
     $this->screenshot_repository->saveProjectAssets(self::screenshot(), $this->project_id);

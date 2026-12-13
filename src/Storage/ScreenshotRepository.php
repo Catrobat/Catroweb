@@ -321,10 +321,11 @@ class ScreenshotRepository
    */
   public function saveThumbnail(string $filepath, string $id): void
   {
-    $thumb = RasterImage::readFile($filepath);
-    $thumb->cropThumbnailImage(80, 80);
+    $this->oneAtATime($id, function () use ($filepath, $id): void {
+      // Not read earlier: it can be the project's own screenshot, and that may have been deleted in the meantime.
+      $thumb = RasterImage::readFile($filepath);
+      $thumb->cropThumbnailImage(80, 80);
 
-    $this->oneAtATime($id, function () use ($thumb, $id): void {
       $filename = $this->getThumbnailDir($id).$this->generateFileNameFromId($id);
       if (file_exists($filename)) {
         unlink($filename);
@@ -332,9 +333,9 @@ class ScreenshotRepository
 
       $thumb->writeImage($filename);
       chmod($filename, 0777);
+      $thumb->clear();
+      $thumb->destroy();
     });
-    $thumb->clear();
-    $thumb->destroy();
   }
 
   /**
