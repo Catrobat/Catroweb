@@ -59,3 +59,45 @@ for (const method of ['PUT', 'DELETE']) {
     assert.equal(close.mock.callCount(), 1)
   })
 }
+
+test('a partial write is not mistaken for saved text in another language or after a delete', async (t) => {
+  globalThis.document = {
+    readyState: 'loading',
+    addEventListener() {},
+    getElementById: () => ({ dataset: { transError: 'Please retry' } }),
+  }
+  t.after(() => {
+    delete globalThis.document
+  })
+  const fields = ['name', 'description'].map((key) => {
+    const field = new ProjectEditorTextFieldModel(1, key, true, 'Original')
+    field.setOnError(() => {})
+    field.setText('Draft')
+    return field
+  })
+  const editor = new ProjectEditorModel(1, fields)
+  editor.setLanguage('fr')
+  editor.setOnClose(() => {})
+  const requests = t.mock.method(globalThis, 'fetch', async (url) =>
+    url.endsWith('/description/fr') ? new Response(null, { status: 422 }) : new Response(null),
+  )
+  const sent = () =>
+    requests.mock.calls.map((call) => `${call.arguments[1].method} ${call.arguments[0]}`)
+
+  await editor.save()
+  editor.setLanguage('de')
+  await editor.save()
+  assert.deepEqual(sent().slice(2), [
+    'PUT /api/projects/1/translation/name/de',
+    'PUT /api/projects/1/translation/description/de',
+  ])
+
+  editor.setLanguage('fr')
+  await editor.save()
+  await editor.deleteTranslationResult({ isDenied: true })
+  await editor.save()
+  assert.deepEqual(sent().slice(8), [
+    'PUT /api/projects/1/translation/name/fr',
+    'PUT /api/projects/1/translation/description/fr',
+  ])
+})

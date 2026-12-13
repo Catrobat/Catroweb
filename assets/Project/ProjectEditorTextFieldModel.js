@@ -57,8 +57,14 @@ export function ProjectEditorTextFieldModel(
     return response
   }
 
-  this.delete = (language) => {
-    return this.customTranslationApi.deleteCustomTranslation(this.programId, language)
+  // The draft stays, so a later Save can restore a field whose delete went through.
+  this.delete = async (language) => {
+    const response = await this.customTranslationApi.deleteCustomTranslation(
+      this.programId,
+      language,
+    )
+    if (response.ok) this.lastSavedText = ''
+    return response
   }
 
   this.setText = (text) => {

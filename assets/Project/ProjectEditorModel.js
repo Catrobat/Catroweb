@@ -77,6 +77,12 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   }
 
   this.setLanguage = (language) => {
+    if (language !== this.selectedLanguage) {
+      // Nothing is saved in a newly picked language, even if a partial save reached the previous one.
+      for (const textField of this.textFieldModels) {
+        if (textField.enabled) textField.lastSavedText = ''
+      }
+    }
     this.selectedLanguage = language
   }
 
@@ -114,17 +120,35 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   const writeTranslation = async (writeField) => {
     const results = await Promise.allSettled(this.textFieldModels.map(writeField))
     let failed = false
-    results.forEach((result, index) => {
+    for (const [index, result] of results.entries()) {
       const field = this.textFieldModels[index]
       // An unchanged or disabled field has no request.
       if (result.status === 'rejected' || result.value?.ok === false) {
-        field.setError(document.getElementById('edit-text-ui').dataset.transError)
+        field.setError(await writeErrorMessage(result.value))
         failed = true
       } else {
         field.clearError()
       }
-    })
-    if (!failed) this.onClose()
+    }
+    if (failed) {
+      this.onButtonEnabled?.(!this.areChangesSaved())
+    } else {
+      this.onClose()
+    }
+  }
+
+  const writeErrorMessage = async (response) => {
+    const fallback = document.getElementById('edit-text-ui').dataset.transError
+    if (response?.status !== 403) return fallback
+    const body = await response.json().catch(() => null)
+    const page = document.querySelector('.js-project')?.dataset ?? {}
+    if (body?.error?.message === 'Email verification required.') {
+      return page.transAccountNotVerified || fallback
+    }
+    if (body?.error?.message === 'Your account has been suspended.') {
+      return page.transAccountSuspended || fallback
+    }
+    return fallback
   }
 
   this.deleteTranslationResult = (result) => {
