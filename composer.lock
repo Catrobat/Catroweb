@@ -1931,16 +1931,16 @@
         },
         {
             "name": "endroid/qr-code",
-            "version": "6.2.0",
+            "version": "6.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/endroid/qr-code.git",
-                "reference": "b2be4d6111c3da2ca37aa8583f7b3f5ce1f0b7c0"
+                "reference": "26aeeef26054992930ff7e92f573f8cc15a735ab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/endroid/qr-code/zipball/b2be4d6111c3da2ca37aa8583f7b3f5ce1f0b7c0",
-                "reference": "b2be4d6111c3da2ca37aa8583f7b3f5ce1f0b7c0",
+                "url": "https://api.github.com/repos/endroid/qr-code/zipball/26aeeef26054992930ff7e92f573f8cc15a735ab",
+                "reference": "26aeeef26054992930ff7e92f573f8cc15a735ab",
                 "shasum": ""
             },
             "require": {
@@ -1991,7 +1991,7 @@
             ],
             "support": {
                 "issues": "https://github.com/endroid/qr-code/issues",
-                "source": "https://github.com/endroid/qr-code/tree/6.2.0"
+                "source": "https://github.com/endroid/qr-code/tree/6.3.0"
             },
             "funding": [
                 {
@@ -1999,7 +1999,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-03T10:30:23+00:00"
+            "time": "2026-12-06T22:14:44+00:00"
         },
         {
             "name": "firebase/php-jwt",
