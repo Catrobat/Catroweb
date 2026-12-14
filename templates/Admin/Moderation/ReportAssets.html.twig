@@ -9,7 +9,7 @@
           <li class="moderation-flagged-{{ asset.type }}" style="margin-bottom: 8px;">
             {% if asset.type == 'image' %}
               {% if asset.url %}
-                <a href="{{ asset.url }}" target="_blank"><img src="{{ asset.url }}" width="200" alt="Flagged image {{ asset.name }}"></a><br>
+                <a href="{{ asset.url }}" target="_blank"><img src="{{ asset.url }}" width="200" loading="lazy" alt="Flagged image {{ asset.name }}"></a><br>
               {% endif %}
               <span class="label label-danger">flagged image</span> {{ asset.name }}
             {% else %}
@@ -31,7 +31,7 @@
     <p><strong>{{ value.flagged|filter(asset => asset.type == 'image') is empty ? 'Images' : 'Other images' }} ({{ value.images|length }})</strong></p>
     <div>
       {% for image in value.images %}
-        <a href="{{ image }}" target="_blank"><img src="{{ image }}" width="100" alt="Project image {{ loop.index }}"></a>
+        <a href="{{ image }}" target="_blank"><img src="{{ image }}" width="100" loading="lazy" alt="Project image {{ loop.index }}"></a>
       {% endfor %}
     </div>
   {% endif %}
