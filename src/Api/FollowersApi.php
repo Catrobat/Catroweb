@@ -110,8 +110,9 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
       return;
     }
 
+    // Like the profile and the follower lists: an account that is hidden from the user can't be followed either.
     $user_to_follow = $this->user_manager->find($id);
-    if (!$user_to_follow instanceof User) {
+    if (!$user_to_follow instanceof User || !$this->user_api_loader->canAccessProfile($user_to_follow, $user)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return;

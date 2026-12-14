@@ -29,6 +29,8 @@ Feature: Read what belongs to an account that is not public
     Then the response status code should be "404"
     When I request "GET" "/api/projects/user/<id>"
     Then the response status code should be "404"
+    When I request "POST" "/api/users/<id>/follow"
+    Then the response status code should be "404"
 
     Examples:
       | id |
