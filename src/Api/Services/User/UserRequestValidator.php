@@ -151,6 +151,8 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooShort', [], $locale), $KEY);
     } elseif (self::textLength((string) $username) > self::MAX_USERNAME_LENGTH || $this->canonicalUsernameLength((string) $username) > self::MAX_USERNAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooLong', [], $locale), $KEY);
+    } elseif (!self::isDisplayableUsername((string) $username)) {
+      $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameInvalid', [], $locale), $KEY);
     } elseif (filter_var(str_replace(' ', '', (string) $username), FILTER_VALIDATE_EMAIL)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameContainsEmail', [], $locale), $KEY);
     } elseif ($this->link_detector->containsLink($username)) {
@@ -160,6 +162,41 @@ class UserRequestValidator extends AbstractRequestValidator
     } elseif (0 === strncasecmp($username, User::$SCRATCH_PREFIX, strlen(User::$SCRATCH_PREFIX))) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameInvalid', [], $locale), $KEY);
     }
+  }
+
+  /**
+   * A username is shown as it is stored. Leading whitespace, control characters and invisible format characters
+   * (zero-width spaces, direction overrides) would let a new account look exactly like an existing one, while the
+   * lookup by username_canonical sees two different names.
+   *
+   * The zero-width non-joiner and joiner are part of how some scripts and emoji sequences are written, so they are
+   * allowed only where they have a visible effect: between two letters of a script that uses them (Arabic, including
+   * Persian, Syriac, N'Ko, Mongolian and the Indic scripts), and the joiner also between two emoji. Anywhere else,
+   * for example between Latin or Han characters, they change nothing on screen.
+   */
+  private static function isDisplayableUsername(string $username): bool
+  {
+    if (!mb_check_encoding($username, 'UTF-8')) {
+      return false;
+    }
+
+    if (1 === preg_match('/^\s|\s$|\p{Cc}|[^\P{Cf}\x{200C}\x{200D}]/u', $username)) {
+      return false;
+    }
+
+    $joining_script = '[\p{Arabic}\p{Syriac}\p{Nko}\p{Mongolian}\p{Devanagari}\p{Bengali}\p{Gurmukhi}\p{Gujarati}'
+      .'\p{Oriya}\p{Tamil}\p{Telugu}\p{Kannada}\p{Malayalam}\p{Sinhala}]';
+    $emoji = '\p{Extended_Pictographic}';
+    $without_allowed_joiners = preg_replace(
+      [
+        '/('.$joining_script.'\p{M}*)[\x{200C}\x{200D}](?='.$joining_script.')/u',
+        '/('.$emoji.'[\x{FE0F}\x{1F3FB}-\x{1F3FF}]?)\x{200D}(?='.$emoji.')/u',
+      ],
+      '$1',
+      $username
+    );
+
+    return null !== $without_allowed_joiners && 1 !== preg_match('/[\x{200C}\x{200D}]/u', $without_allowed_joiners);
   }
 
   /**
