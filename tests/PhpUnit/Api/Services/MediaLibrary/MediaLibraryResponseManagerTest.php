@@ -6,7 +6,9 @@ namespace Tests\PhpUnit\Api\Services\MediaLibrary;
 
 use App\Api\Services\MediaLibrary\MediaLibraryApiLoader;
 use App\Api\Services\MediaLibrary\MediaLibraryResponseManager;
+use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaCategory;
+use App\DB\Entity\MediaLibrary\MediaFileType;
 use App\DB\EntityRepository\MediaLibrary\MediaAssetRepository;
 use App\Storage\Images\ImageVariantUrlBuilder;
 use OpenAPI\Server\Service\SerializerInterface;
@@ -61,6 +63,59 @@ final class MediaLibraryResponseManagerTest extends TestCase
     $this->assertSame([], $response->getData());
   }
 
+  #[Group('unit')]
+  public function testCreateAssetResponseHandlesNullAndAssignedCategory(): void
+  {
+    $manager = $this->createResponseManager('Animals');
+
+    $asset_without_category = new MediaAsset();
+    $asset_without_category->setId('asset-1');
+    $asset_without_category->setName('Sprite');
+    $asset_without_category->setExtension('png');
+    $asset_without_category->setFileType(MediaFileType::IMAGE);
+
+    $without_category_response = $manager->createAssetResponse($asset_without_category);
+    $this->assertNull($without_category_response->getCategoryId());
+    $this->assertNull($without_category_response->getCategoryName());
+
+    $asset_with_category = new MediaAsset();
+    $asset_with_category->setId('asset-2');
+    $asset_with_category->setName('Lion');
+    $asset_with_category->setExtension('png');
+    $asset_with_category->setFileType(MediaFileType::IMAGE);
+    $asset_with_category->setCategory($this->createCategory());
+
+    $with_category_response = $manager->createAssetResponse($asset_with_category);
+    $this->assertSame('category-1', $with_category_response->getCategoryId());
+    $this->assertSame('Animals', $with_category_response->getCategoryName());
+  }
+
+  #[Group('unit')]
+  #[DataProvider('provideCategoryDescriptions')]
+  public function testCategoryDescriptionHandlesNullEmptyAndStringValues(?string $description, ?string $expected): void
+  {
+    $manager = $this->createResponseManager('Animals');
+    $category = $this->createCategory();
+    $category->setDescription($description);
+
+    $this->assertSame($expected, $manager->createCategoryResponse($category)->getDescription());
+    $this->assertSame($expected, $manager->createCategoryDetailResponse($category, [], 10)->getDescription());
+    $this->assertSame($expected, $manager->createCategoryDetailKeysetResponse($category, [], 10)->getDescription());
+
+    $overview = $manager->createLibraryOverviewResponse([$category], 10, null, 4, null, null);
+    $data = $overview->getData();
+    $this->assertNotNull($data);
+    $this->assertSame($expected, $data[0]->getDescription());
+  }
+
+  public static function provideCategoryDescriptions(): \Generator
+  {
+    yield 'null' => [null, null];
+    yield 'empty string' => ['', null];
+    yield 'zero string' => ['0', '0'];
+    yield 'translation key' => ['media_library.category.animals', 'Animals'];
+  }
+
   private function createResponseManager(string $translated_name): MediaLibraryResponseManager
   {
     $translator = $this->createStub(TranslatorInterface::class);
@@ -71,12 +126,15 @@ final class MediaLibraryResponseManagerTest extends TestCase
     $loader->method('getAssets')->willReturn([]);
     $loader->method('countAssets')->willReturn(0);
 
+    $asset_repository = $this->createStub(MediaAssetRepository::class);
+    $asset_repository->method('getFilePath')->willReturn('/nonexistent/media/asset');
+
     return new MediaLibraryResponseManager(
       $translator,
       $this->createStub(SerializerInterface::class),
       $this->createStub(CacheItemPoolInterface::class),
       $loader,
-      $this->createStub(MediaAssetRepository::class),
+      $asset_repository,
       $this->createStub(ImageVariantUrlBuilder::class),
       $this->createStub(UrlGeneratorInterface::class),
     );
