@@ -580,6 +580,13 @@ class ApiContext implements Context
     $this->request_content = $content->__toString();
   }
 
+  /** For length limits, where the text itself would be unreadable in a feature file. */
+  #[\Behat\Step\Given('I have a JSON request body with a :field of :length characters')]
+  public function iHaveAJsonRequestBodyWithAFieldOfLength(string $field, int $length): void
+  {
+    $this->request_content = json_encode([$field => str_repeat('a', $length)], JSON_THROW_ON_ERROR);
+  }
+
   /**
    * Dot path into the JSON response, e.g. "projects_count" or "data.0.projects_count".
    *
