@@ -170,6 +170,10 @@ class UserRequestValidatorUpdateTest extends TestCase
     yield 'zero-width non-joiner in a Latin name' => ["Catro\u{200C}bat"];
     yield 'zero-width joiner at the start' => ["\u{200D}كاتروبات"];
     yield 'two zero-width joiners' => ["👨\u{200D}\u{200D}👩"];
+    yield 'zero-width non-joiner between Han characters' => ["猫\u{200C}猫猫"];
+    yield 'zero-width joiner between Han characters' => ["猫\u{200D}猫猫"];
+    yield 'zero-width non-joiner between Hiragana' => ["ねこ\u{200C}ねこ"];
+    yield 'zero-width joiner between emoji and a letter' => ["🐱\u{200D}Catrobat"];
     yield 'tab' => ["Catro\tbat"];
     yield 'line break' => ["Catro\nbat"];
   }
@@ -200,8 +204,10 @@ class UserRequestValidatorUpdateTest extends TestCase
     yield 'Persian with a zero-width non-joiner' => ["می\u{200C}خواهم"];
     yield 'emoji joined with a zero-width joiner' => ["Family 👨\u{200D}👩\u{200D}👧"];
     yield 'Devanagari with a zero-width joiner' => ["क्\u{200D}ष"];
+    yield 'Bengali with a zero-width non-joiner' => ["ক্\u{200C}ষ"];
+    yield 'Arabic with a zero-width joiner' => ["كا\u{200D}تروبات"];
+    yield 'emoji with a skin tone joined with a zero-width joiner' => ["Fan 👩🏽\u{200D}💻"];
   }
-
 
   /** A valid address: a 64 character local part and labels of at most 63 characters. */
   private static function emailOfLength(int $length): string
