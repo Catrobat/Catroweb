@@ -24,8 +24,12 @@ class TranslationApiProcessor extends AbstractApiProcessor
    * Censored like the project's own texts (PATCH /api/projects/{id}). Runs before validation: redaction can make a
    * text longer, so the length limits are checked on what gets stored.
    */
-  public function sanitizeText(string $text): string
+  public function sanitizeText(string $text, int $max_length): string
   {
+    if (TextSanitizer::isTooLongToSanitize($text, $max_length)) {
+      return $text;
+    }
+
     return (string) $this->text_sanitizer->sanitize($text);
   }
 

@@ -507,7 +507,7 @@ final class TranslationApiTest extends TestCase
     $auth_manager = $this->createStub(AuthenticationManager::class);
     $auth_manager->method('getAuthenticatedUser')->willReturn($user);
     $processor = $this->createMock(TranslationApiProcessor::class);
-    $processor->expects($this->once())->method('sanitizeText')->with($text)->willReturn($sanitized);
+    $processor->expects($this->once())->method('sanitizeText')->with($text, ProjectsRequestValidator::MAX_NAME_LENGTH)->willReturn($sanitized);
     $processor->expects($this->never())->method('saveCustomTranslation');
     $facade = $this->createStub(TranslationApiFacade::class);
     $facade->method('getAuthenticationManager')->willReturn($auth_manager);

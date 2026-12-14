@@ -614,4 +614,11 @@ class TextSanitizerTest extends TestCase
       $sanitizer->sanitizeWithLocale('Visit (evil.com)')
     );
   }
+
+  #[Group('unit')]
+  public function testOnlyATextOverTwiceTheLimitIsTooLongToSanitize(): void
+  {
+    $this->assertFalse(TextSanitizer::isTooLongToSanitize(str_repeat('ж', 200), 100));
+    $this->assertTrue(TextSanitizer::isTooLongToSanitize(str_repeat('ж', 201), 100));
+  }
 }

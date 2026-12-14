@@ -270,6 +270,38 @@ final class CommentsApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testProjectIdCommentsPostDoesNotSanitizeAMessageOverTwiceTheLimit(): void
+  {
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($this->createStub(Project::class));
+
+    $text_sanitizer = $this->createMock(TextSanitizer::class);
+    $text_sanitizer->expects($this->never())->method('sanitize');
+
+    $translator = $this->createStub(TranslatorInterface::class);
+    $translator->method('trans')->willReturnArgument(0);
+
+    $api = $this->buildApi(
+      authentication_manager: $authentication_manager,
+      project_manager: $project_manager,
+      text_sanitizer: $text_sanitizer,
+      translator: $translator,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+    $message = str_repeat('a', 2 * UserComment::MAX_TEXT_LENGTH + 1);
+
+    $result = $api->projectsIdCommentsPost('1', new CommentCreateRequest(['message' => $message]), 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+    $this->assertInstanceOf(ErrorResponse::class, $result);
+  }
+
+  #[Group('unit')]
   public function testProjectIdCommentsPostAcceptsMessageOfMaximumLength(): void
   {
     $authentication_manager = $this->createStub(AuthenticationManager::class);

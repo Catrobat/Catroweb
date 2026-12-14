@@ -61,9 +61,18 @@ class ProjectsApiProcessor extends AbstractApiProcessor
    */
   public function sanitizeUpdateRequest(UpdateProjectRequest $request): void
   {
-    $request->setName($this->textSanitizer->sanitize($request->getName()));
-    $request->setDescription($this->textSanitizer->sanitize($request->getDescription()));
-    $request->setCredits($this->textSanitizer->sanitize($request->getCredits()));
+    $request->setName($this->sanitizeText($request->getName(), ProjectsRequestValidator::MAX_NAME_LENGTH));
+    $request->setDescription($this->sanitizeText($request->getDescription(), ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH));
+    $request->setCredits($this->sanitizeText($request->getCredits(), ProjectsRequestValidator::MAX_CREDITS_LENGTH));
+  }
+
+  private function sanitizeText(?string $text, int $max_length): ?string
+  {
+    if (null === $text || TextSanitizer::isTooLongToSanitize($text, $max_length)) {
+      return $text;
+    }
+
+    return $this->textSanitizer->sanitize($text);
   }
 
   public function updateProject(Project $project, UpdateProjectRequest $request): bool|int
