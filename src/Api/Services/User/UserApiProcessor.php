@@ -17,6 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class UserApiProcessor extends AbstractApiProcessor
 {
+  private const int MAX_SANITIZE_ROUNDS = 4;
+
   public function __construct(
     private readonly UserManager $user_manager,
     private readonly TextSanitizer $textSanitizer,
@@ -50,8 +52,9 @@ class UserApiProcessor extends AbstractApiProcessor
       $user->setAbout($this->textSanitizer->sanitize($request->getAbout()));
     }
 
-    if (null !== $request->getCurrentlyWorkingOn() && '' !== $request->getCurrentlyWorkingOn() && '0' !== $request->getCurrentlyWorkingOn()) {
-      $user->setCurrentlyWorkingOn($this->textSanitizer->sanitize($request->getCurrentlyWorkingOn()));
+    $currently_working_on = $request->getCurrentlyWorkingOn();
+    if (null !== $currently_working_on && '' !== $currently_working_on && '0' !== $currently_working_on) {
+      $user->setCurrentlyWorkingOn($this->sanitizeCurrentlyWorkingOn($currently_working_on));
     }
 
     $dobString = $request->getDateOfBirth();
@@ -116,8 +119,9 @@ class UserApiProcessor extends AbstractApiProcessor
       $user->setAbout($this->textSanitizer->sanitize($request->getAbout()));
     }
 
-    if (!is_null($request->getCurrentlyWorkingOn())) {
-      $user->setCurrentlyWorkingOn($this->textSanitizer->sanitize($request->getCurrentlyWorkingOn()));
+    $currently_working_on = $request->getCurrentlyWorkingOn();
+    if (null !== $currently_working_on) {
+      $user->setCurrentlyWorkingOn($this->sanitizeCurrentlyWorkingOn($currently_working_on));
     }
 
     $this->user_manager->updateUser($user);
@@ -136,5 +140,32 @@ class UserApiProcessor extends AbstractApiProcessor
         'verification' // sent together with the verification mail to the new address
       );
     }
+  }
+
+  /**
+   * The column holds 255 characters, and the profile form stops there. A longer text from another client is cut
+   * instead of failing the update with a database error. It is cut to twice the length before sanitizing, so the
+   * sanitizer doesn't run on input of any size.
+   *
+   * Redaction can make the text longer, and cutting it can complete something the sanitizer had left alone, like a
+   * phone number that was followed by a letter. So whatever is cut is sanitized again. When a redaction at the new
+   * end makes it too long once more, the next cut ends inside the replacement text, which the sanitizer leaves as it
+   * is, so this settles after a round or two. If it ever doesn't, nothing unchecked is stored.
+   */
+  private function sanitizeCurrentlyWorkingOn(string $text): string
+  {
+    $max_length = User::MAX_CURRENTLY_WORKING_ON_LENGTH;
+    $text = mb_substr($text, 0, 2 * $max_length, 'UTF-8');
+
+    for ($round = 0; $round < self::MAX_SANITIZE_ROUNDS; ++$round) {
+      $text = (string) $this->textSanitizer->sanitize($text);
+      if (mb_strlen($text, 'UTF-8') <= $max_length) {
+        return $text;
+      }
+
+      $text = mb_substr($text, 0, $max_length, 'UTF-8');
+    }
+
+    return '';
   }
 }

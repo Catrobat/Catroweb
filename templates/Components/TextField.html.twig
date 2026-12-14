@@ -7,6 +7,7 @@
                       tabindex="{{ text_field.tabindex|default(text_field.tab_index|default('0')) }}"
                       {% if text_field.autocomplete is defined %}autocomplete="{{ text_field.autocomplete }}"{% elseif text_field.type|default('') and text_field.type != 'password' %}autocomplete="{{ text_field.type }}"{% endif %}
                       {% if text_field.required ?? true %}required{% endif %}
+                      {% if text_field.max_length|default() %}maxlength="{{ text_field.max_length }}"{% endif %}
                       value="{{ text_field.value|default() }}">
   {% if text_field.leading_icon|default() %}
     <span slot="leading-icon" class="material-icons" aria-hidden="true">{{ text_field.leading_icon }}</span>

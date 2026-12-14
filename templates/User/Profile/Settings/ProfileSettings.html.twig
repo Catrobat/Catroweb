@@ -70,6 +70,7 @@
         label: '' ~ 'profile.currentlyWorkingOn'|trans({}, 'catroweb'),
         value: app.user.currentlyWorkingOn,
         name: 'currently_working_on',
+        max_length: constant('App\\DB\\Entity\\User\\User::MAX_CURRENTLY_WORKING_ON_LENGTH'),
         leading_icon: 'schedule',
         required: false,
         tabindex: 4,
