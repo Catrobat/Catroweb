@@ -112,6 +112,7 @@ Feature: As studio admin I must be able to configure a studio
     And I click "#top-app-bar__btn-edit-studio"
     And I wait for the element "#studio-admin-settings-modal" to be visible
     And the element "#studio-settings__submit-button" should be visible
+    And the element "#studio-settings__studio-description" should have a attribute "maxlength" with value "3000"
     When I fill in "studio_description" with "hasANewDescription"
     And I click "#studio-settings__submit-button"
     And I wait for the page to be loaded
