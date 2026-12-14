@@ -11,9 +11,11 @@ use App\Api\Services\MediaLibrary\MediaLibraryApiLoader;
 use App\Api\Services\MediaLibrary\MediaLibraryApiProcessor;
 use App\Api\Services\MediaLibrary\MediaLibraryRequestValidator;
 use App\Api\Services\MediaLibrary\MediaLibraryResponseManager;
+use App\Api\Services\Search\SearchQuery;
 use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaCategory;
 use App\DB\Entity\User\User;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\MediaAssetResponse;
 use OpenAPI\Server\Model\MediaAssetsListResponse;
 use OpenAPI\Server\Model\MediaAssetUpdateRequest;
@@ -103,6 +105,39 @@ final class MediaLibraryApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(MediaLibraryResponse::class, $response);
+  }
+
+  #[Group('unit')]
+  public function testMediaLibraryGetRejectsASearchOverTheLimits(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $loader = $this->createMock(MediaLibraryApiLoader::class);
+    $loader->expects($this->never())->method('getAllCategories');
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $response = $this->api->mediaLibraryGet('en', 10, null, null, null, str_repeat('a', SearchQuery::MAX_LENGTH + 1), 5, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+    $this->assertInstanceOf(ErrorResponse::class, $response);
+  }
+
+  #[Group('unit')]
+  public function testMediaAssetsGetRejectsASearchOverTheLimits(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $loader = $this->createMock(MediaLibraryApiLoader::class);
+    $loader->expects($this->never())->method('getAssetsPaginatedKeyset');
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $search = rtrim(str_repeat('dog ', SearchQuery::MAX_WORDS + 1));
+    $response = $this->api->mediaAssetsGet('en', 20, null, null, null, null, $search, 'name', 'asc', null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+    $this->assertInstanceOf(ErrorResponse::class, $response);
   }
 
   // ==================== mediaCategoriesGet Tests ====================

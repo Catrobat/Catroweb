@@ -2391,7 +2391,7 @@ paths:
           required: false
           schema:
             type: string
-          description: 'Search query for assets and categories'
+          description: 'Search query for assets and categories (up to 200 characters and 20 whitespace-separated words)'
         - name: assets_per_category
           in: query
           required: false
@@ -2608,7 +2608,7 @@ paths:
           required: false
           schema:
             type: string
-          description: 'Search in name and description'
+          description: 'Search in name and description (up to 200 characters and 20 whitespace-separated words)'
         - name: sort_by
           in: query
           required: false

@@ -57,6 +57,12 @@ Feature: Get media library overview
     And the client response should contain "data"
     And the client response should not contain "media_library.category.animals"
 
+  Scenario: A search over 200 characters is rejected
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/media/library?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    Then the response status code should be "400"
+    And the client response should contain "invalid_query"
+
   Scenario: Request media library with invalid assets per category
     And I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/media/library?assets_per_category=0"

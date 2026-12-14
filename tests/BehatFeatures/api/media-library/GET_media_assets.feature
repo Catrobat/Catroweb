@@ -75,6 +75,12 @@ Feature: Get media assets from the API
     And the client response should not contain "Dog Image"
     And the client response should not contain "Cat Image"
 
+  Scenario: A search over 200 characters is rejected
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/media/assets?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    Then the response status code should be "400"
+    And the client response should contain "invalid_query"
+
   Scenario: Get media assets with invalid file type
     And I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/media/assets?file_type=VIDEO"
