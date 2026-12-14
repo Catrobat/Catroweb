@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api\Services\Projects;
 
 use App\Api\Services\Projects\ProjectsApiLoader;
+use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ExtensionRepository;
 use App\DB\EntityRepository\Project\Special\FeaturedRepository;
 use App\DB\EntityRepository\Project\TagRepository;
@@ -24,6 +26,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
@@ -102,15 +105,125 @@ class ProjectsApiLoaderTest extends TestCase
     $this->assertNull($this->loader($logger)->getProjectCatrobatZipFile('broken'));
   }
 
-  private function loader(LoggerInterface $logger): ProjectsApiLoader
+  #[Group('unit')]
+  public function testGetRecommendedProjectsReturnsEmptyWhenProjectIsMissing(): void
+  {
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->expects($this->once())->method('getProjectByID')->with('missing', true)->willReturn([]);
+    $project_manager->expects($this->never())->method('getMoreProjectsFromUser');
+    $project_manager->expects($this->never())->method('getMoreProjectsFromUserKeyset');
+
+    $loader = $this->loader($this->createStub(LoggerInterface::class), $project_manager);
+
+    $this->assertSame([], $loader->getRecommendedProjects('missing', 'more_from_user', '1.0', 10, 0, 'pocketcode', null));
+    $this->assertSame([], $loader->getRecommendedProjects('missing', 'similar', '1.0', 10, 0, 'pocketcode', null));
+    $this->assertSame([], $loader->getRecommendedProjectsKeyset('missing', 'also_downloaded', '1.0', 10, 'pocketcode'));
+  }
+
+  #[Group('unit')]
+  public function testGetRecommendedProjectsReturnsEmptyWhenExampleHasNullBaseProject(): void
+  {
+    $example = $this->createStub(Project::class);
+    $example->method('isExample')->willReturn(true);
+    $example->method('getProject')->willReturn(null);
+
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->expects($this->exactly(2))->method('getProjectByID')->with('ex1', true)->willReturn([$example]);
+    $project_manager->expects($this->never())->method('getMoreProjectsFromUser');
+    $project_manager->expects($this->never())->method('getMoreProjectsFromUserKeyset');
+
+    $loader = $this->loader($this->createStub(LoggerInterface::class), $project_manager);
+
+    $this->assertSame([], $loader->getRecommendedProjects('ex1', 'more_from_user', '1.0', 10, 0, 'pocketcode', null));
+    $this->assertSame([], $loader->getRecommendedProjectsKeyset('ex1', 'more_from_user', '1.0', 10, 'pocketcode'));
+  }
+
+  #[Group('unit')]
+  public function testGetRecommendedProjectsReturnsEmptyWhenOwnerOrIdIsNull(): void
+  {
+    $no_user = $this->createStub(Project::class);
+    $no_user->method('isExample')->willReturn(false);
+    $no_user->method('getUser')->willReturn(null);
+
+    $user_without_id = $this->createStub(User::class);
+    $user_without_id->method('getId')->willReturn(null);
+    $project_no_id = $this->createStub(Project::class);
+    $project_no_id->method('isExample')->willReturn(false);
+    $project_no_id->method('getUser')->willReturn($user_without_id);
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('getProjectByID')->willReturnMap([
+      ['p-no-user', true, [$no_user]],
+      ['p-no-id', true, [$project_no_id]],
+    ]);
+
+    $loader = $this->loader($this->createStub(LoggerInterface::class), $project_manager);
+
+    $this->assertSame([], $loader->getRecommendedProjects('p-no-user', 'more_from_user', '1.0', 10, 0, 'pocketcode', null));
+    $this->assertSame([], $loader->getRecommendedProjects('p-no-id', 'more_from_user', '1.0', 10, 0, 'pocketcode', null));
+    $this->assertSame([], $loader->getRecommendedProjectsKeyset('p-no-user', 'more_from_user', '1.0', 10, 'pocketcode'));
+  }
+
+  #[Group('unit')]
+  public function testGetRecommendedProjectsResolvesOwnerForRegularAndExampleProjects(): void
+  {
+    $owner = $this->createStub(User::class);
+    $owner->method('getId')->willReturn('u1');
+
+    $base_project = $this->createStub(Project::class);
+    $base_project->method('isExample')->willReturn(false);
+    $base_project->method('getUser')->willReturn($owner);
+
+    $example_project = $this->createStub(Project::class);
+    $example_project->method('isExample')->willReturn(true);
+    $example_project->method('getProject')->willReturn($base_project);
+
+    $recommended = $this->createStub(Project::class);
+
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->method('getProjectByID')->willReturnMap([
+      ['ex-ok', true, [$example_project]],
+      ['p-ok', true, [$base_project]],
+    ]);
+    $project_manager->expects($this->once())
+      ->method('getMoreProjectsFromUser')
+      ->with('u1', 'ex-ok', 10, 0, 'pocketcode', '1.0')
+      ->willReturn([$recommended])
+    ;
+    $project_manager->expects($this->once())
+      ->method('getMoreProjectsFromUserKeyset')
+      ->with('u1', 'p-ok', 'pocketcode', '1.0', 10, null, null)
+      ->willReturn([$recommended])
+    ;
+    $project_manager->method('filterNotSafeForMinors')->willReturnArgument(0);
+
+    $loader = $this->loader($this->createStub(LoggerInterface::class), $project_manager);
+
+    $this->assertSame([$recommended], $loader->getRecommendedProjects('ex-ok', 'more_from_user', '1.0', 10, 0, 'pocketcode', null));
+    $this->assertSame([$recommended], $loader->getRecommendedProjectsKeyset('p-ok', 'more_from_user', '1.0', 10, 'pocketcode'));
+  }
+
+  #[Group('unit')]
+  public function testGetClientIpHandlesMissingAndPresentRequest(): void
+  {
+    $loader_without_request = $this->loader($this->createStub(LoggerInterface::class));
+    $this->assertNull($loader_without_request->getClientIp());
+
+    $stack = new RequestStack();
+    $stack->push(Request::create('/', 'GET', server: ['REMOTE_ADDR' => '192.0.2.10']));
+    $loader_with_request = $this->loader($this->createStub(LoggerInterface::class), request_stack: $stack);
+    $this->assertSame('192.0.2.10', $loader_with_request->getClientIp());
+  }
+
+  private function loader(LoggerInterface $logger, ?ProjectManager $project_manager = null, ?RequestStack $request_stack = null): ProjectsApiLoader
   {
     return new ProjectsApiLoader(
-      $this->createStub(ProjectManager::class),
+      $project_manager ?? $this->createStub(ProjectManager::class),
       $this->createStub(ProjectSearchService::class),
       $this->createStub(FeaturedRepository::class),
       $this->createStub(TagRepository::class),
       $this->createStub(ExtensionRepository::class),
-      new RequestStack(),
+      $request_stack ?? new RequestStack(),
       $this->createStub(CodeStatisticsService::class),
       $this->file_repository,
       $this->extracted_file_repository,

@@ -58,16 +58,6 @@
       <code><![CDATA[$responseHeaders]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/Services/Projects/ProjectsApiLoader.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$project_user_id]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getClientIp]]></code>
-      <code><![CDATA[getId]]></code>
-      <code><![CDATA[isExample]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/Api/Services/Projects/ProjectsApiProcessor.php">
     <PossiblyNullArgument>
       <code><![CDATA[$project->getId()]]></code>
