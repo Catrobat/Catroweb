@@ -5,4 +5,4 @@ torch==2.15.0
 Pillow==13.0.0
 nudenet==3.4.2
 onnxruntime==1.32.0
-opencv-python-headless==4.11.0.86
+opencv-python-headless==5.1.0.95
