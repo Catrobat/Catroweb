@@ -533,6 +533,8 @@ user:
     this_week: 'Осы аптаның үздік авторлары'
     points: 'ұпай'
 api:
+  comment:
+    messageTooLong: 'Пікір тым ұзақ'
   registerUser:
     emailMissing: 'Электрондық пошта жоқ'
     emailEmpty: 'Электрондық пошта бос болмауы керек'

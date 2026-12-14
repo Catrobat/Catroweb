@@ -512,6 +512,8 @@ user:
     this_week: '이번 주 최고의 크리에이터'
     points: '점'
 api:
+  comment:
+    messageTooLong: '댓글이 너무 길어요'
   registerUser:
     emailMissing: '이메일 주소 없음'
     emailEmpty: '이메일은 필수 정보입니다.'

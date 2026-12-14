@@ -512,6 +512,8 @@ user:
     this_week: 'இந்த வாரத்தின் சிறந்த படைப்பாளிகள்'
     points: 'புள்ளிகள்'
 api:
+  comment:
+    messageTooLong: 'கருத்து மிக நீளம்'
   registerUser:
     emailMissing: 'மின்னஞ்சல் காணவில்லை'
     emailEmpty: 'மின்னஞ்சல் காலியாக இருக்க முடியாது'

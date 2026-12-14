@@ -510,6 +510,8 @@ user:
     this_week: 'Manyan masu ƙirƙira na wannan makon'
     points: 'maki'
 api:
+  comment:
+    messageTooLong: 'Sharhi ya yi tsayi da yawa'
   registerUser:
     emailMissing: "Babu imel"
     emailEmpty: "Imel ba zai zama fanko ba"

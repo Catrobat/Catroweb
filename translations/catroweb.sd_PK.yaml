@@ -532,6 +532,8 @@ user:
     this_week: 'هن هفتي جا بهترين تخليقڪار'
     points: 'پوائنٽ'
 api:
+  comment:
+    messageTooLong: 'تبصرو تمام ڊگهو آهي'
   registerUser:
     emailMissing: 'اي ميل موجود ناهي'
     emailEmpty: 'اي ميل خالي نٿي ٿي سگهي'

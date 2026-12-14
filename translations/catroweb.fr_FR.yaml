@@ -532,6 +532,8 @@ user:
     this_week: 'Meilleurs créateurs de la semaine'
     points: 'points'
 api:
+  comment:
+    messageTooLong: 'Commentaire trop long'
   registerUser:
     emailMissing: 'Courriel manquant'
     emailEmpty: 'L''e-mail ne peut pas être vide'

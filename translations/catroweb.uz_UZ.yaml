@@ -510,6 +510,8 @@ user:
     this_week: 'Bu haftaning eng yaxshi ijodkorlari'
     points: 'ball'
 api:
+  comment:
+    messageTooLong: 'Izoh juda uzun'
   registerUser:
     emailMissing: "E-pochta koʻrsatilmagan"
     emailEmpty: "E-pochta boʻsh boʻlishi mumkin emas"

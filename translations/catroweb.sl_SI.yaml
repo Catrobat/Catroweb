@@ -532,6 +532,8 @@ user:
     this_week: 'Najboljši ustvarjalci tega tedna'
     points: 'točke'
 api:
+  comment:
+    messageTooLong: 'Komentar je predolg'
   registerUser:
     emailMissing: 'E-pošta manjka'
     emailEmpty: 'E-poštni naslov ne more biti prazen'

@@ -510,6 +510,8 @@ user:
     this_week: 'ამ კვირის საუკეთესო შემქმნელები'
     points: 'ქულა'
 api:
+  comment:
+    messageTooLong: 'კომენტარი ძალიან გრძელია'
   registerUser:
     emailMissing: "ელფოსტა აკლია"
     emailEmpty: "ელფოსტა არ შეიძლება იყოს ცარიელი"

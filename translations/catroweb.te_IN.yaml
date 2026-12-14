@@ -534,6 +534,8 @@ user:
     this_week: 'ఈ వారం అగ్ర సృష్టికర్తలు'
     points: 'పాయింట్లు'
 api:
+  comment:
+    messageTooLong: 'వ్యాఖ్య చాలా పొడవుగా ఉంది'
   registerUser:
     emailMissing: 'ఇమెయిల్ లేదు'
     emailEmpty: 'ఇమెయిల్ ఖాళీగా ఉండకూడదు'

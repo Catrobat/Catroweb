@@ -533,6 +533,8 @@ user:
     this_week: 'Nhà sáng tạo hàng đầu tuần này'
     points: 'điểm'
 api:
+  comment:
+    messageTooLong: 'Bình luận quá dài'
   registerUser:
     emailMissing: 'Thiếu email'
     emailEmpty: 'Email không được để trống'

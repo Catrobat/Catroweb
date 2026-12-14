@@ -510,6 +510,8 @@ user:
     this_week: 'Ndị okike kacha mma n''izu a'
     points: 'akara'
 api:
+  comment:
+    messageTooLong: 'Nkwupụta dị ogologo nke ukwuu'
   registerUser:
     emailMissing: 'Ozi-e adịghị'
     emailEmpty: 'Ozi-e enweghị ike ịbụ ihe efu'

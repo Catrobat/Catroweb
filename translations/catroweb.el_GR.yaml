@@ -532,6 +532,8 @@ user:
     this_week: 'Κορυφαίοι δημιουργοί της εβδομάδας'
     points: 'πόντοι'
 api:
+  comment:
+    messageTooLong: 'Το σχόλιο είναι πολύ μεγάλο'
   registerUser:
     emailMissing: 'Λείπει το email'
     emailEmpty: 'Το email δεν μπορεί να είναι κενό'

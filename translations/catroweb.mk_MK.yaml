@@ -510,6 +510,8 @@ user:
     this_week: 'Најдобри креатори оваа недела'
     points: 'поени'
 api:
+  comment:
+    messageTooLong: 'Коментарот е предолг'
   registerUser:
     emailMissing: 'Недостасува е-пошта'
     emailEmpty: 'Е-поштата не смее да биде празна'

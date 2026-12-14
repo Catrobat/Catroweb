@@ -510,6 +510,8 @@ user:
     this_week: 'Imeskar ifazen n yimalas-a'
     points: 'tinqiḍin'
 api:
+  comment:
+    messageTooLong: 'Awennit ɣezzif aṭas'
   registerUser:
     emailMissing: "Imayl ulac-it"
     emailEmpty: "Imayl ur yezmir ara ad yili d ilem"

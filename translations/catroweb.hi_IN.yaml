@@ -520,6 +520,8 @@ user:
     this_week: "इस सप्ताह के शीर्ष निर्माता"
     points: "अंक"
 api:
+  comment:
+    messageTooLong: 'टिप्पणी बहुत लंबी है'
   registerUser:
     emailMissing: 'ईमेल गायब है'
     emailEmpty: 'ईमेल खाली नहीं हो सकता'

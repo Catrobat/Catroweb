@@ -532,6 +532,8 @@ user:
     this_week: 'היוצרים המובילים השבוע'
     points: 'נקודות'
 api:
+  comment:
+    messageTooLong: 'התגובה ארוכה מדי'
   registerUser:
     emailMissing: "חסר דוא\"ל"
     emailEmpty: "הדוא\"ל לא יכול להיות ריק"

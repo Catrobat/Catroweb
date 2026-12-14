@@ -532,6 +532,8 @@ user:
     this_week: 'Najbolji autori ovog tjedna'
     points: 'bodova'
 api:
+  comment:
+    messageTooLong: 'Komentar je predug'
   registerUser:
     emailMissing: 'Nedostaje e-adresa'
     emailEmpty: 'E-adresa ne smije biti prazna'

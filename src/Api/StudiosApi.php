@@ -6,6 +6,7 @@ namespace App\Api;
 
 use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
+use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\Studio\StudioApiFacade;
 use App\Api\Services\Studio\StudioRequestValidator;
 use App\DB\Entity\Studio\Studio;
@@ -581,11 +582,20 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    $message = trim((string) $studio_comment_create_request->getMessage());
+    // Sanitized before the checks, as redaction can make a text longer or leave it empty.
+    $message = $this->facade->getProcessor()->sanitizeText(trim((string) $studio_comment_create_request->getMessage()), UserComment::MAX_TEXT_LENGTH) ?? '';
     if ('' === $message) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
+    }
+
+    if (AbstractRequestValidator::textLength($message) > UserComment::MAX_TEXT_LENGTH) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return ApiErrorResponse::createValidationModel([
+        'message' => $this->facade->getRequestValidator()->__('api.comment.messageTooLong', [], $accept_language),
+      ]);
     }
 
     // A reply goes under a visible top-level comment of this studio (replies are looked up by parent_id alone).

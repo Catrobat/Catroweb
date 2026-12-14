@@ -532,6 +532,8 @@ user:
     this_week: 'Millors creadors d''aquesta setmana'
     points: 'punts'
 api:
+  comment:
+    messageTooLong: 'El comentari és massa llarg'
   registerUser:
     emailMissing: 'Falta el correu electrònic'
     emailEmpty: 'El correu electrònic no pot estar buit'

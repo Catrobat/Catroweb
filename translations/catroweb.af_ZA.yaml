@@ -533,6 +533,8 @@ user:
     this_week: 'Topskeppers hierdie week'
     points: 'punte'
 api:
+  comment:
+    messageTooLong: 'Kommentaar te lank'
   registerUser:
     emailMissing: 'E-pos ontbreek'
     emailEmpty: 'E-pos mag nie leeg wees nie'

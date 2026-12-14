@@ -532,6 +532,8 @@ user:
     this_week: 'A hét legjobb alkotói'
     points: 'pont'
 api:
+  comment:
+    messageTooLong: 'A hozzászólás túl hosszú'
   registerUser:
     emailMissing: 'Hiányzik az e-mail-cím'
     emailEmpty: 'Az e-mail-cím nem lehet üres'

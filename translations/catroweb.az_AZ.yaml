@@ -532,6 +532,8 @@ user:
     this_week: 'Bu həftənin ən yaxşı yaradıcıları'
     points: 'xal'
 api:
+  comment:
+    messageTooLong: 'Şərh çox uzundur'
   registerUser:
     emailMissing: 'E-poçt yoxdur'
     emailEmpty: 'E-poçt boş ola bilməz'

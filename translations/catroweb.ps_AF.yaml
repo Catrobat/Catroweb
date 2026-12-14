@@ -534,6 +534,8 @@ user:
     this_week: 'د دې اونۍ غوره جوړونکي'
     points: 'نمرې'
 api:
+  comment:
+    messageTooLong: 'تبصره ډېره اوږده ده'
   registerUser:
     emailMissing: 'بریښنالیک ورک دی'
     emailEmpty: 'بریښنالیک خالي نه وي'

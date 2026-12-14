@@ -515,6 +515,8 @@ user:
     this_week: '本周顶尖创作者'
     points: '分'
 api:
+  comment:
+    messageTooLong: '评论太长'
   registerUser:
     emailMissing: '电子邮件丢失'
     emailEmpty: '电子邮件不能为空'

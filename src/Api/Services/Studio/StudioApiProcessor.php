@@ -267,9 +267,12 @@ class StudioApiProcessor extends AbstractApiProcessor
     return $this->studio_manager->unbanStudioUser($admin, $studio, $target);
   }
 
+  /**
+   * Expects a text from sanitizeText().
+   */
   public function addComment(User $user, Studio $studio, string $text, string $parent_id): ?UserComment
   {
-    return $this->studio_manager->addCommentToStudio($user, $studio, $this->textSanitizer->sanitize($text) ?? '', $parent_id);
+    return $this->studio_manager->addCommentToStudio($user, $studio, $text, $parent_id);
   }
 
   public function deleteComment(User $user, string $comment_id): void

@@ -532,6 +532,8 @@ user:
     this_week: 'Krijuesit më të mirë të kësaj jave'
     points: 'pikë'
 api:
+  comment:
+    messageTooLong: 'Komenti është shumë i gjatë'
   registerUser:
     emailMissing: 'Emaili mungon'
     emailEmpty: 'Emaili nuk mund të jetë bosh'

@@ -511,6 +511,8 @@ user:
     this_week: 'ਇਸ ਹਫ਼ਤੇ ਦੇ ਸਭ ਤੋਂ ਵਧੀਆ ਰਚਨਾਕਾਰ'
     points: 'ਅੰਕ'
 api:
+  comment:
+    messageTooLong: 'ਟਿੱਪਣੀ ਬਹੁਤ ਲੰਮੀ ਹੈ'
   registerUser:
     emailMissing: 'ਈਮੇਲ ਗੁੰਮ'
     emailEmpty: 'ਈ-ਮੇਲ ਖਾਲੀ ਨਹੀਂ ਹੋ ਸਕਦੀ'

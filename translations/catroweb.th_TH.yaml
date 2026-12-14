@@ -532,6 +532,8 @@ user:
     this_week: 'ผู้สร้างยอดนิยมประจำสัปดาห์'
     points: 'คะแนน'
 api:
+  comment:
+    messageTooLong: 'ความคิดเห็นยาวเกินไป'
   registerUser:
     emailMissing: 'ไม่พบอีเมล'
     emailEmpty: 'จำเป็นต้องใส่อีเมล์'
