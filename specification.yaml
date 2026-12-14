@@ -6193,6 +6193,7 @@ components:
       properties:
         message:
           type: string
+          maxLength: 5000
           description: The comment text
         parent_id:
           type: string
@@ -6604,6 +6605,7 @@ components:
       properties:
         message:
           type: string
+          maxLength: 5000
           description: 'Comment text'
           example: 'Nice project!'
         parent_id:
