@@ -7,6 +7,7 @@ namespace App\Api;
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\MediaLibrary\MediaLibraryApiFacade;
 use App\Api\Services\MediaLibrary\MediaLibraryRequestValidator;
+use App\Api\Services\Search\SearchQuery;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Flavor;
@@ -14,6 +15,7 @@ use App\DB\Entity\MediaLibrary\MediaFileType as DbMediaFileType;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\FlavorRepository;
 use OpenAPI\Server\Api\MediaLibraryApiInterface;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\MediaAssetResponse;
 use OpenAPI\Server\Model\MediaAssetsListResponse;
 use OpenAPI\Server\Model\MediaAssetUpdateRequest;
@@ -68,6 +70,13 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     $search = null !== $search ? trim($search) : null;
     if ('' === $search) {
       $search = null;
+    }
+
+    // Every category is filtered by the search in PHP and queried with it for its preview assets.
+    if (null !== $search && null === SearchQuery::words($search)) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return SearchQuery::invalidQueryResponse('search');
     }
 
     if (null !== $search) {
@@ -286,7 +295,7 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     ?string $flavors,
     int &$responseCode,
     array &$responseHeaders,
-  ): ?MediaAssetsListResponse {
+  ): ErrorResponse|MediaAssetsListResponse|null {
     $ip = $this->request_stack->getCurrentRequest()?->getClientIp() ?? 'unknown';
     $rate_limit = $this->checkIpRateLimit($ip, $this->mediaLibraryBurstLimiter);
     if (null === $rate_limit) {
@@ -298,6 +307,12 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     $this->addRateLimitHeaders($responseHeaders, $rate_limit);
 
     $db_file_type = $file_type ? $this->convertToDbFileType($file_type) : null;
+
+    if (null !== $search && null === SearchQuery::words($search)) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return SearchQuery::invalidQueryResponse('search');
+    }
 
     $flavor_list = null !== $flavors && '' !== trim($flavors)
       ? array_values(array_filter(array_map('trim', explode(',', $flavors))))

@@ -36,12 +36,15 @@ final class SearchQuery
     return $words;
   }
 
-  public static function invalidQueryResponse(): ErrorResponse
+  /**
+   * @param string $parameter the name of the query parameter, for the message
+   */
+  public static function invalidQueryResponse(string $parameter = 'query'): ErrorResponse
   {
     return ApiErrorResponse::createModel(
       Response::HTTP_BAD_REQUEST,
       'invalid_query',
-      'query must have at most '.self::MAX_LENGTH.' characters and '.self::MAX_WORDS.' words.'
+      $parameter.' must have at most '.self::MAX_LENGTH.' characters and '.self::MAX_WORDS.' words.'
     );
   }
 }

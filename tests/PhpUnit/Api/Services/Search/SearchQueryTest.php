@@ -53,4 +53,13 @@ final class SearchQueryTest extends TestCase
     $this->assertSame('invalid_query', $error->getType());
     $this->assertSame(400, $error->getCode());
   }
+
+  #[Group('unit')]
+  public function testInvalidQueryResponseNamesTheParameter(): void
+  {
+    $error = SearchQuery::invalidQueryResponse('search')->getError();
+
+    $this->assertNotNull($error);
+    $this->assertStringStartsWith('search must have at most', (string) $error->getMessage());
+  }
 }
