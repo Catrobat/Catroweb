@@ -31,6 +31,7 @@ use App\Project\Upload\ResumableUploadException;
 use App\Project\Upload\ResumableUploadStore;
 use App\Storage\ScreenshotRepository;
 use App\Utils\RateLimitKey;
+use App\Utils\RequestHelper;
 use OpenAPI\Server\Api\ProjectsApiInterface;
 use OpenAPI\Server\Model\CodeViewResponse;
 use OpenAPI\Server\Model\ErrorResponse;
@@ -1045,7 +1046,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   }
 
   /**
-   * Cached project lists are shared by every viewer, but a minor's lists drop not-for-kids projects
+   * Cached project lists are separated by build type, and a minor's lists drop not-for-kids projects
    * (except their own), so those lists are never read from or written to the shared cache. Neither are lists for
    * an unknown flavor or a malformed max_version: they are answered as before, but must not fill the cache.
    */
@@ -1058,7 +1059,14 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $known_flavor = '' === $flavor || \in_array($flavor, Flavor::ALL, true);
     $known_version = '' === $max_version || 1 === preg_match('/^\d{1,3}\.\d{1,6}$/', $max_version);
 
-    return $known_flavor && $known_version ? $cache_id : null;
+    if (!$known_flavor || !$known_version) {
+      return null;
+    }
+
+    $is_debug_build = (new RequestHelper($this->request_stack))->isDebugBuildRequest();
+
+    // Both build types get new keys so neither can reuse a previously mixed cache entry.
+    return $cache_id.($is_debug_build ? '_debug' : '_release');
   }
 
   #[\Override]

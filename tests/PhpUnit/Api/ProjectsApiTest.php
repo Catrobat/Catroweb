@@ -47,6 +47,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
@@ -59,6 +61,8 @@ use Tests\PhpUnit\System\BackgroundJob\RecordingMessageBus;
 final class ProjectsApiTest extends KernelTestCase
 {
   protected ProjectsApi $object;
+
+  private RequestStack $request_stack;
 
   protected Stub&ProjectsApiFacade $facade;
 
@@ -89,6 +93,7 @@ final class ProjectsApiTest extends KernelTestCase
   {
     $this->facade = $this->createStub(ProjectsApiFacade::class);
     $this->reactions_facade = $this->createStub(ReactionsApiFacade::class);
+    $this->request_stack = new RequestStack();
     $this->object = new ProjectsApi(
       $this->facade,
       $this->reactions_facade,
@@ -98,7 +103,7 @@ final class ProjectsApiTest extends KernelTestCase
       $this->createNoLimitRateLimiterFactory('phpunit_projects_upload_daily'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_reaction_burst'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_download_burst'),
-      new \Symfony\Component\HttpFoundation\RequestStack(),
+      $this->request_stack,
       new \Psr\Log\NullLogger(),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_open_burst'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_burst'),
@@ -147,7 +152,7 @@ final class ProjectsApiTest extends KernelTestCase
       $this->createNoLimitRateLimiterFactory('phpunit_projects_upload_daily_resumable'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_reaction_burst_resumable'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_download_burst_resumable'),
-      new \Symfony\Component\HttpFoundation\RequestStack(),
+      new RequestStack(),
       new \Psr\Log\NullLogger(),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_open_burst_resumable'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_burst_resumable'),
@@ -591,6 +596,67 @@ final class ProjectsApiTest extends KernelTestCase
    * @throws Exception
    */
   #[Group('unit')]
+  public function testSharedListCacheSeparatesDebugBuilds(): void
+  {
+    $this->useViewer(isMinor: false);
+    $read_keys = [];
+    $write_keys = [];
+    $response_manager = $this->createMock(ProjectsResponseManager::class);
+    $response_manager->expects($this->exactly(16))->method('getCachedResponse')
+      ->willReturnCallback(static function (string $key) use (&$read_keys): null {
+        $read_keys[] = $key;
+
+        return null;
+      })
+    ;
+    $response_manager->expects($this->exactly(16))->method('cacheResponse')
+      ->willReturnCallback(static function (string $key) use (&$write_keys): void {
+        $write_keys[] = $key;
+      })
+    ;
+    $response_manager->method('createProjectsListResponse')->willReturn(new ProjectsListResponse());
+    $response_manager->method('createProjectsKeysetResponse')->willReturn(new ProjectsListResponse());
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+    $this->facade->method('getLoader')->willReturn($this->createStub(ProjectsApiLoader::class));
+
+    foreach (['popular', 'most_viewed', 'categories', 'brick_projects'] as $category) {
+      $first_index = count($read_keys);
+      foreach (['BuildType/release', 'BuildType/debug', 'BuildType/release', 'BuildType/debug'] as $user_agent) {
+        $request = Request::create('/api/projects', 'GET');
+        $request->headers->set('User-Agent', $user_agent);
+        $this->request_stack->push($request);
+
+        try {
+          $response_code = 0;
+          $response_headers = [];
+          if ('categories' === $category) {
+            $this->object->projectsCategoriesGet('', 'pocketcode', 'en', $response_code, $response_headers);
+          } elseif ('brick_projects' === $category) {
+            $this->object->docsReferenceBricksTypeProjectsGet('SetXBrick', 20, null, 'id', $response_code, $response_headers);
+          } else {
+            $this->object->projectsGet('en', $category, '', 20, null, 'id', 'pocketcode', $response_code, $response_headers);
+          }
+
+          $this->assertSame(Response::HTTP_OK, $response_code);
+        } finally {
+          $this->request_stack->pop();
+        }
+      }
+
+      $this->assertCount($first_index + 4, $read_keys);
+      $this->assertNotSame($read_keys[$first_index], $read_keys[$first_index + 1], $category);
+      $this->assertSame($read_keys[$first_index], $read_keys[$first_index + 2], $category);
+      $this->assertSame($read_keys[$first_index + 1], $read_keys[$first_index + 3], $category);
+    }
+
+    $this->assertCount(8, array_unique($read_keys));
+    $this->assertSame($read_keys, $write_keys);
+  }
+
+  /**
+   * @throws Exception
+   */
+  #[Group('unit')]
   public function testGuestsUseTheSharedListCache(): void
   {
     $authentication_manager = $this->createStub(AuthenticationManager::class);
@@ -894,7 +960,7 @@ final class ProjectsApiTest extends KernelTestCase
       $this->createNoLimitRateLimiterFactory('phpunit_projects_upload_daily_log'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_reaction_burst_log'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_download_burst_log'),
-      new \Symfony\Component\HttpFoundation\RequestStack(),
+      new RequestStack(),
       new \Psr\Log\NullLogger(),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_open_burst_log'),
       $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_burst_log'),
