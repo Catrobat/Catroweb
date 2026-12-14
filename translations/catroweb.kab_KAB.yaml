@@ -537,6 +537,7 @@ api:
     parentEmailMissing: "Imayl n umawal yettwasra i yiseqdacen ddaw 14 n yiseggasen"
     parentEmailInvalid: "Imayl n umawal d arameɣtu"
     parentEmailSameAsUser: "Imayl n umawal ilaq ad yemgarad ɣef tansa-ik imayl"
+    currentlyWorkingOnTooLong: '"Akka tura xeddmeɣ ɣef" ɣezzif aṭas'
   updateUser:
     currentPasswordMissing: "Awal uffir amiran ulac-it"
     currentPasswordWrong: "Awal uffir amiran d armeɣtu"

@@ -537,6 +537,7 @@ api:
     parentEmailMissing: 'Е-пошта на родител е задолжителна за корисници под 14 години'
     parentEmailInvalid: 'Е-поштата на родителот е неважечка'
     parentEmailSameAsUser: 'Е-поштата на родителот мора да се разликува од твојата адреса на е-пошта'
+    currentlyWorkingOnTooLong: 'Текстот „Моментално работам на“ е предолг'
   updateUser:
     currentPasswordMissing: 'Недостасува тековната лозинка'
     currentPasswordWrong: 'Тековната лозинка е погрешна'

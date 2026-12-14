@@ -71,58 +71,46 @@ class UserApiProcessorTest extends TestCase
     $this->updateUser($mailer, ['email' => 'new@example.com'], false);
   }
 
-  public function testATooLongCurrentlyWorkingOnIsCutToTheColumnSize(): void
+  public function testACurrentlyWorkingOnIsSanitized(): void
   {
-    $user = $this->updateCurrentlyWorkingOn(str_repeat('a', 300));
+    $sanitized = $this->createProcessor()->sanitizeCurrentlyWorkingOn('Mail me at x@y.io');
 
-    $this->assertSame(str_repeat('a', User::MAX_CURRENTLY_WORKING_ON_LENGTH), $user->getCurrentlyWorkingOn());
+    $this->assertStringNotContainsString('x@y.io', (string) $sanitized);
   }
 
-  public function testACurrentlyWorkingOnThatGrowsThroughRedactionStillFits(): void
+  public function testACurrentlyWorkingOnIsSanitizedBeforeItsLengthIsChecked(): void
   {
-    $user = $this->updateCurrentlyWorkingOn(str_repeat('a', 248).' x@y.io');
+    // Redaction makes it longer than the column, so validation rejects it instead of the database.
+    $sanitized = (string) $this->createProcessor()->sanitizeCurrentlyWorkingOn(str_repeat('a', 248).' x@y.io');
 
-    $stored = (string) $user->getCurrentlyWorkingOn();
-    $this->assertSame(User::MAX_CURRENTLY_WORKING_ON_LENGTH, mb_strlen($stored));
-    $this->assertStringNotContainsString('x@y.io', $stored);
+    $this->assertStringNotContainsString('x@y.io', $sanitized);
+    $this->assertGreaterThan(User::MAX_CURRENTLY_WORKING_ON_LENGTH, mb_strlen($sanitized));
   }
 
-  public function testAPhoneNumberCompletedByTheCutIsRedacted(): void
+  public function testACurrentlyWorkingOnOverTwiceTheLimitIsNotSanitized(): void
   {
-    // "+43660123456789x" is no phone number, the cut leaves "+4366012345678" at the end
-    $user = $this->updateCurrentlyWorkingOn(str_repeat('a', 240).' +43660123456789x');
+    $text_sanitizer = $this->createMock(TextSanitizer::class);
+    $text_sanitizer->expects($this->never())->method('sanitize');
+    $text = str_repeat('a', 2 * User::MAX_CURRENTLY_WORKING_ON_LENGTH + 1);
 
-    $stored = (string) $user->getCurrentlyWorkingOn();
-    $this->assertLessThanOrEqual(User::MAX_CURRENTLY_WORKING_ON_LENGTH, mb_strlen($stored));
-    $this->assertStringNotContainsString('+436601234', $stored);
-    $this->assertStringStartsWith(str_repeat('a', 240).' [contact', $stored);
+    $this->assertSame($text, $this->createProcessor($text_sanitizer)->sanitizeCurrentlyWorkingOn($text));
   }
 
-  public function testAShortCurrentlyWorkingOnIsKept(): void
+  public function testNoCurrentlyWorkingOnStaysNull(): void
   {
-    $user = $this->updateCurrentlyWorkingOn('A game about penguins 🐧');
-
-    $this->assertSame('A game about penguins 🐧', $user->getCurrentlyWorkingOn());
+    $this->assertNull($this->createProcessor()->sanitizeCurrentlyWorkingOn(null));
   }
 
-  private function updateCurrentlyWorkingOn(string $text): User
+  private function createProcessor(?TextSanitizer $text_sanitizer = null): UserApiProcessor
   {
-    $user = new User();
-    $user->setUsername('Catrobat');
-    $user->setEmail('catrobat@example.com');
-
-    $processor = new UserApiProcessor(
+    return new UserApiProcessor(
       $this->createStub(UserManager::class),
-      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $text_sanitizer ?? new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
       $this->createStub(UserAvatarService::class),
       $this->createStub(AutoModerationService::class),
       $this->createStub(MailerAdapter::class),
       $this->createStub(TranslatorInterface::class),
     );
-
-    $processor->updateUser($user, new UpdateUserRequest(['currently_working_on' => $text]));
-
-    return $user;
   }
 
   private function updateUser(MailerAdapter $mailer, array $request_data, bool $verified = true): void

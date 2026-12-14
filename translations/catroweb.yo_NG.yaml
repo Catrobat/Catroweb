@@ -537,6 +537,7 @@ api:
     parentEmailMissing: "A nílò ímeèlì òbí fún àwọn olùmúlò tí kò tíì pé ọmọ ọdún 14"
     parentEmailInvalid: "Ímeèlì òbí kò wúlò"
     parentEmailSameAsUser: "Ímeèlì òbí gbọ́dọ̀ yàtọ̀ sí àdírẹ́sì ímeèlì tìrẹ"
+    currentlyWorkingOnTooLong: '"Ohun tí mò ń ṣiṣẹ́ lé lórí lọ́wọ́lọ́wọ́" gùn jù'
   updateUser:
     currentPasswordMissing: "Ọ̀rọ̀ aṣínà lọ́wọ́lọ́wọ́ kò sí"
     currentPasswordWrong: "Ọ̀rọ̀ aṣínà lọ́wọ́lọ́wọ́ kò tọ́"

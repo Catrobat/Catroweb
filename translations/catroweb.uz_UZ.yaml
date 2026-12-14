@@ -537,6 +537,7 @@ api:
     parentEmailMissing: "14 yoshgacha boʻlgan foydalanuvchilar uchun ota-ona e-pochtasi majburiy"
     parentEmailInvalid: "Ota-ona e-pochtasi yaroqsiz"
     parentEmailSameAsUser: "Ota-ona e-pochtasi oʻz e-pochta manzilingdan farq qilishi kerak"
+    currentlyWorkingOnTooLong: '"Hozir ustida ishlayotganim" matni juda uzun'
   updateUser:
     currentPasswordMissing: "Joriy parol kiritilmagan"
     currentPasswordWrong: "Joriy parol notoʻgʻri"

@@ -538,6 +538,7 @@ api:
     parentEmailMissing: '14 ਸਾਲ ਤੋਂ ਘੱਟ ਉਮਰ ਦੇ ਵਰਤੋਂਕਾਰਾਂ ਲਈ ਮਾਪਿਆਂ ਦੀ ਈ-ਮੇਲ ਲਾਜ਼ਮੀ ਹੈ'
     parentEmailInvalid: 'ਮਾਪਿਆਂ ਦੀ ਈ-ਮੇਲ ਅਯੋਗ ਹੈ'
     parentEmailSameAsUser: 'ਮਾਪਿਆਂ ਦੀ ਈ-ਮੇਲ ਤੇਰੇ ਆਪਣੇ ਈ-ਮੇਲ ਪਤੇ ਤੋਂ ਵੱਖਰੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ'
+    currentlyWorkingOnTooLong: '"ਇਸ ਵੇਲੇ ਇਸ ''ਤੇ ਕੰਮ ਕਰ ਰਿਹਾ ਹਾਂ" ਬਹੁਤ ਲੰਮਾ ਹੈ'
   updateUser:
     currentPasswordMissing: 'ਮੌਜੂਦਾ ਪਾਸਵਰਡ ਨਹੀਂ ਦਿੱਤਾ ਗਿਆ'
     currentPasswordWrong: 'ਮੌਜੂਦਾ ਪਾਸਵਰਡ ਗਲਤ ਹੈ'

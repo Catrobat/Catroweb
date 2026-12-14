@@ -17,8 +17,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class UserApiProcessor extends AbstractApiProcessor
 {
-  private const int MAX_SANITIZE_ROUNDS = 4;
-
   public function __construct(
     private readonly UserManager $user_manager,
     private readonly TextSanitizer $textSanitizer,
@@ -52,9 +50,9 @@ class UserApiProcessor extends AbstractApiProcessor
       $user->setAbout($this->textSanitizer->sanitize($request->getAbout()));
     }
 
-    $currently_working_on = $request->getCurrentlyWorkingOn();
-    if (null !== $currently_working_on && '' !== $currently_working_on && '0' !== $currently_working_on) {
-      $user->setCurrentlyWorkingOn($this->sanitizeCurrentlyWorkingOn($currently_working_on));
+    // Sanitized by sanitizeCurrentlyWorkingOn() before validation.
+    if (null !== $request->getCurrentlyWorkingOn() && '' !== $request->getCurrentlyWorkingOn() && '0' !== $request->getCurrentlyWorkingOn()) {
+      $user->setCurrentlyWorkingOn($request->getCurrentlyWorkingOn());
     }
 
     $dobString = $request->getDateOfBirth();
@@ -119,9 +117,9 @@ class UserApiProcessor extends AbstractApiProcessor
       $user->setAbout($this->textSanitizer->sanitize($request->getAbout()));
     }
 
-    $currently_working_on = $request->getCurrentlyWorkingOn();
-    if (null !== $currently_working_on) {
-      $user->setCurrentlyWorkingOn($this->sanitizeCurrentlyWorkingOn($currently_working_on));
+    // Sanitized by sanitizeCurrentlyWorkingOn() before validation.
+    if (!is_null($request->getCurrentlyWorkingOn())) {
+      $user->setCurrentlyWorkingOn($request->getCurrentlyWorkingOn());
     }
 
     $this->user_manager->updateUser($user);
@@ -143,29 +141,17 @@ class UserApiProcessor extends AbstractApiProcessor
   }
 
   /**
-   * The column holds 255 characters, and the profile form stops there. A longer text from another client is cut
-   * instead of failing the update with a database error. It is cut to twice the length before sanitizing, so the
-   * sanitizer doesn't run on input of any size.
+   * Runs before validation: redaction can make the text longer, so its limit is checked on what gets stored.
    *
-   * Redaction can make the text longer, and cutting it can complete something the sanitizer had left alone, like a
-   * phone number that was followed by a letter. So whatever is cut is sanitized again. When a redaction at the new
-   * end makes it too long once more, the next cut ends inside the replacement text, which the sanitizer leaves as it
-   * is, so this settles after a round or two. If it ever doesn't, nothing unchecked is stored.
+   * A text over twice the limit is returned as it is and fails validation: sanitizing costs more than linear time, so
+   * it must not run on arbitrarily large input.
    */
-  private function sanitizeCurrentlyWorkingOn(string $text): string
+  public function sanitizeCurrentlyWorkingOn(?string $text): ?string
   {
-    $max_length = User::MAX_CURRENTLY_WORKING_ON_LENGTH;
-    $text = mb_substr($text, 0, 2 * $max_length, 'UTF-8');
-
-    for ($round = 0; $round < self::MAX_SANITIZE_ROUNDS; ++$round) {
-      $text = (string) $this->textSanitizer->sanitize($text);
-      if (mb_strlen($text, 'UTF-8') <= $max_length) {
-        return $text;
-      }
-
-      $text = mb_substr($text, 0, $max_length, 'UTF-8');
+    if (null === $text || TextSanitizer::isTooLongToSanitize($text, User::MAX_CURRENTLY_WORKING_ON_LENGTH)) {
+      return $text;
     }
 
-    return '';
+    return $this->textSanitizer->sanitize($text);
   }
 }

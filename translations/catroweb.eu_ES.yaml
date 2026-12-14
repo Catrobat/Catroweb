@@ -559,6 +559,7 @@ api:
     parentEmailMissing: 'Gurasoaren helbide elektronikoa beharrezkoa da 14 urtetik beherako erabiltzaileentzat'
     parentEmailInvalid: 'Gurasoaren helbide elektronikoa baliogabea da'
     parentEmailSameAsUser: 'Gurasoaren helbide elektronikoak zure helbidearen desberdina izan behar du'
+    currentlyWorkingOnTooLong: '"Une honetan lantzen" testua luzeegia da'
   updateUser:
     currentPasswordMissing: 'Uneko pasahitza falta da'
     currentPasswordWrong: 'Uneko pasahitza okerra da'

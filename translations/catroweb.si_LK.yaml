@@ -560,6 +560,7 @@ api:
     parentEmailMissing: අවුරුදු 14ට අඩු පරිශීලකයන්ට දෙමාපිය විද්‍යුත් තැපෑල අවශ්‍යයි
     parentEmailInvalid: දෙමාපිය විද්‍යුත් තැපෑල වලංගු නැහැ
     parentEmailSameAsUser: දෙමාපිය විද්‍යුත් තැපෑල ඔයාගේම විද්‍යුත් තැපැල් ලිපිනයට වඩා වෙනස් වෙන්න ඕන
+    currentlyWorkingOnTooLong: '"දැනට කරන දේ" දිග වැඩියි'
   updateUser:
     currentPasswordMissing: වත්මන් මුරපදය නැහැ
     currentPasswordWrong: වත්මන් මුරපදය වැරදියි

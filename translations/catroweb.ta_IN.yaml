@@ -539,6 +539,7 @@ api:
     parentEmailMissing: '14 வயதுக்குட்பட்ட பயனர்களுக்குப் பெற்றோர் மின்னஞ்சல் தேவை'
     parentEmailInvalid: 'பெற்றோர் மின்னஞ்சல் தவறானது'
     parentEmailSameAsUser: 'பெற்றோர் மின்னஞ்சல் உன் சொந்த மின்னஞ்சல் முகவரியிலிருந்து வேறுபட்டதாக இருக்க வேண்டும்'
+    currentlyWorkingOnTooLong: '"தற்போது செய்துகொண்டிருப்பது" மிக நீளமானது'
   updateUser:
     currentPasswordMissing: 'தற்போதைய கடவுச்சொல் இல்லை'
     currentPasswordWrong: 'தற்போதைய கடவுச்சொல் தவறு'

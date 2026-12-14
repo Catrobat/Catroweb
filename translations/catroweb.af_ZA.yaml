@@ -560,6 +560,7 @@ api:
     parentEmailMissing: "Ouer se e-pos word vereis vir gebruikers onder 14"
     parentEmailInvalid: "Ouer se e-pos is ongeldig"
     parentEmailSameAsUser: "Ouer se e-pos moet van jou eie e-posadres verskil"
+    currentlyWorkingOnTooLong: '"Werk tans aan" is te lank'
   updateUser:
     currentPasswordMissing: "Huidige wagwoord ontbreek"
     currentPasswordWrong: "Huidige wagwoord is verkeerd"

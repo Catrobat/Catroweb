@@ -561,6 +561,7 @@ api:
     parentEmailMissing: "14 ఏళ్ల లోపు వినియోగదారులకు తల్లిదండ్రుల ఇమెయిల్ అవసరం"
     parentEmailInvalid: "తల్లిదండ్రుల ఇమెయిల్ చెల్లదు"
     parentEmailSameAsUser: "తల్లిదండ్రుల ఇమెయిల్ నీ సొంత ఇమెయిల్ చిరునామా కంటే భిన్నంగా ఉండాలి"
+    currentlyWorkingOnTooLong: '"ప్రస్తుతం చేస్తున్న పని" చాలా పొడవుగా ఉంది'
   updateUser:
     currentPasswordMissing: "ప్రస్తుత పాస్‌వర్డ్ లేదు"
     currentPasswordWrong: "ప్రస్తుత పాస్‌వర్డ్ తప్పు"

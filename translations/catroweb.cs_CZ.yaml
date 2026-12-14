@@ -559,6 +559,7 @@ api:
     parentEmailMissing: "Pro uživatele mladší 14 let je e-mail rodiče povinný"
     parentEmailInvalid: "E-mail rodiče je neplatný"
     parentEmailSameAsUser: "E-mail rodiče se musí lišit od tvé vlastní e-mailové adresy"
+    currentlyWorkingOnTooLong: 'Text „Momentálně pracuji na“ je příliš dlouhý'
   updateUser:
     currentPasswordMissing: "Chybí aktuální heslo"
     currentPasswordWrong: "Aktuální heslo je špatně"

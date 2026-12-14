@@ -559,6 +559,7 @@ api:
     parentEmailMissing: '14 év alatti felhasználóknak kötelező megadni a szülő e-mail-címét'
     parentEmailInvalid: 'A szülő e-mail-címe érvénytelen'
     parentEmailSameAsUser: 'A szülő e-mail-címe nem egyezhet meg a saját e-mail-címeddel'
+    currentlyWorkingOnTooLong: 'A „Jelenleg ezen dolgozom” szöveg túl hosszú'
   updateUser:
     currentPasswordMissing: 'Hiányzik a jelenlegi jelszó'
     currentPasswordWrong: 'A jelenlegi jelszó helytelen'

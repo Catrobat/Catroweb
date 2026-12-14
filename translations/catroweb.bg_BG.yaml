@@ -560,6 +560,7 @@ api:
     parentEmailMissing: "Имейлът на родител е задължителен за потребители под 14 години"
     parentEmailInvalid: "Имейлът на родител е невалиден"
     parentEmailSameAsUser: "Имейлът на родител трябва да е различен от твоя имейл адрес"
+    currentlyWorkingOnTooLong: 'Текстът „В момента работя по“ е твърде дълъг'
   updateUser:
     currentPasswordMissing: "Липсва текущата парола"
     currentPasswordWrong: "Текущата парола е грешна"

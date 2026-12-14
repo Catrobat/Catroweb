@@ -537,6 +537,7 @@ api:
     parentEmailMissing: 'A chọrọ ozi-e nne/nna maka ndị ọrụ na-erubeghị afọ 14'
     parentEmailInvalid: 'Ozi-e nne/nna adịghị irè'
     parentEmailSameAsUser: 'Ozi-e nne/nna ga-adị iche na adreesị ozi-e nke gị'
+    currentlyWorkingOnTooLong: '"Ihe m na-arụ ugbu a" dị ogologo nke ukwuu'
   updateUser:
     currentPasswordMissing: 'Okwuntụghe ugbu a adịghị'
     currentPasswordWrong: 'Okwuntụghe ugbu a ezighi ezi'

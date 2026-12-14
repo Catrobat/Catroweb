@@ -72,6 +72,7 @@ class UserRequestValidator extends AbstractRequestValidator
     $this->validatePassword($request->getPassword(), $locale, self::MODE_REGISTER);
     $age = $this->validateDateOfBirth($request->getDateOfBirth(), $locale);
     $this->validateParentEmail($age, $request->getParentEmail(), $request->getEmail(), $locale);
+    $this->validateCurrentlyWorkingOn($request->getCurrentlyWorkingOn(), $locale);
 
     if (!is_null($request->getPicture())) {
       $picture_out = null;
@@ -103,6 +104,8 @@ class UserRequestValidator extends AbstractRequestValidator
     if (!is_null($request->getPassword())) {
       $this->validatePassword($request->getPassword(), $locale, self::MODE_UPDATE);
     }
+
+    $this->validateCurrentlyWorkingOn($request->getCurrentlyWorkingOn(), $locale);
 
     if (!is_null($request->getPicture())) {
       $picture_out = null;
@@ -211,6 +214,16 @@ class UserRequestValidator extends AbstractRequestValidator
   /**
    * The lookups ignore case, so a new spelling of your own username or email finds your own account.
    */
+  /**
+   * Expects the text from UserApiProcessor::sanitizeCurrentlyWorkingOn(), so the limit holds for what gets stored.
+   */
+  private function validateCurrentlyWorkingOn(?string $currently_working_on, string $locale): void
+  {
+    if (null !== $currently_working_on && self::textLength($currently_working_on) > User::MAX_CURRENTLY_WORKING_ON_LENGTH) {
+      $this->getValidationWrapper()->addError($this->__('api.registerUser.currentlyWorkingOnTooLong', [], $locale), 'currently_working_on');
+    }
+  }
+
   private function isUsedByAnotherUser(?User $found_user, ?User $current_user): bool
   {
     return null !== $found_user && $found_user->getId() !== $current_user?->getId();
