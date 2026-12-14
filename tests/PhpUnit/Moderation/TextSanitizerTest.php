@@ -412,25 +412,41 @@ class TextSanitizerTest extends TestCase
 
   public function testCommonSeedSubdomainsAreAllowed(): void
   {
-    // de.wikipedia.org and m.youtube.com are explicitly in the seed list
+    // Selected subdomains explicitly included in the curated allowlist
     $sanitizer = $this->createSanitizerWithAllowlist();
     $this->assertSame(
       'https://de.wikipedia.org/wiki/Katze',
       $sanitizer->sanitizeWithLocale('https://de.wikipedia.org/wiki/Katze')
     );
     $this->assertSame(
+      'https://fr.wikipedia.org/wiki/PHP',
+      $sanitizer->sanitizeWithLocale('https://fr.wikipedia.org/wiki/PHP')
+    );
+    $this->assertSame(
+      'https://commons.wikimedia.org/wiki/File:Example.svg',
+      $sanitizer->sanitizeWithLocale('https://commons.wikimedia.org/wiki/File:Example.svg')
+    );
+    $this->assertSame(
       'https://m.youtube.com/watch?v=123',
       $sanitizer->sanitizeWithLocale('https://m.youtube.com/watch?v=123')
+    );
+    $this->assertSame(
+      'https://developer.catrobat.org/credits',
+      $sanitizer->sanitizeWithLocale('https://developer.catrobat.org/credits')
     );
   }
 
   public function testUnlistedSubdomainIsRedacted(): void
   {
-    // Exact host matching: unlisted language subdomain is not matched
+    // Exact host matching: unlisted subdomain is not matched even when parent/other subdomains are listed
     $sanitizer = $this->createSanitizerWithAllowlist();
     $this->assertSame(
       'Read [link removed] for details',
-      $sanitizer->sanitizeWithLocale('Read https://fr.wikipedia.org/wiki/PHP for details')
+      $sanitizer->sanitizeWithLocale('Read https://xx.wikipedia.org/wiki/PHP for details')
+    );
+    $this->assertSame(
+      'Code [link removed]',
+      $sanitizer->sanitizeWithLocale('Code https://gist.github.com/example')
     );
   }
 
@@ -613,5 +629,72 @@ class TextSanitizerTest extends TestCase
       'Visit ([link removed])',
       $sanitizer->sanitizeWithLocale('Visit (evil.com)')
     );
+  }
+
+  public function testCuratedEducationalAndCreditDomainsAreKept(): void
+  {
+    $sanitizer = $this->createSanitizerWithAllowlist();
+    $this->assertSame(
+      'University: https://www.tugraz.at/en/home and license https://creativecommons.org/licenses/by-sa/4.0/',
+      $sanitizer->sanitizeWithLocale('University: https://www.tugraz.at/en/home and license https://creativecommons.org/licenses/by-sa/4.0/')
+    );
+    $this->assertSame(
+      'Image from https://pixabay.com/photos/cat/ and https://openlibrary.org/works/OL1W',
+      $sanitizer->sanitizeWithLocale('Image from https://pixabay.com/photos/cat/ and https://openlibrary.org/works/OL1W')
+    );
+  }
+
+  public function testExcludedCatroidAndContactDomainsAreRedacted(): void
+  {
+    // Dead herokuapp APIs, hijacked domains, blanket TLDs, and contact/social sites must not pass
+    $sanitizer = $this->createSanitizerWithAllowlist();
+    $this->assertSame(
+      'Dead API [link removed] and dead host [link removed]',
+      $sanitizer->sanitizeWithLocale('Dead API https://cat-fact.herokuapp.com/facts and dead host https://github.net/x')
+    );
+    $this->assertSame(
+      'Hijacked [link removed] and [link removed]',
+      $sanitizer->sanitizeWithLocale('Hijacked https://linguarobot.io/x and https://recipepuppy.com/y')
+    );
+    $this->assertSame(
+      'Unlisted edu [link removed] and contact [link removed]',
+      $sanitizer->sanitizeWithLocale('Unlisted edu https://random-school.edu/page and contact https://discord.com/channels/1')
+    );
+  }
+
+  public function testAllowlistFileContainsOnlyValidUniqueExactHosts(): void
+  {
+    $hosts = require $this->allowlistPath;
+    $this->assertIsArray($hosts);
+    $this->assertNotEmpty($hosts);
+
+    $seen = [];
+    foreach ($hosts as $host) {
+      $this->assertIsString($host);
+      $this->assertArrayNotHasKey($host, $seen, sprintf('Duplicate allowlist host "%s"', $host));
+      $seen[$host] = true;
+      $this->assertSame(strtolower($host), $host, 'Allowlist entries must be lowercase');
+      $this->assertStringStartsNotWith('www.', $host, 'Allowlist must omit leading www.');
+      $this->assertMatchesRegularExpression('/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/', $host, 'Allowlist entry must be a plain hostname');
+    }
+
+    $blockedEntries = [
+      'catrob.at',
+      'edu',
+      'gov',
+      'ac.at',
+      'ac.uk',
+      'ac.jp',
+      'discord.com',
+      'twitter.com',
+      'instagram.com',
+      'vk.com',
+      'reddit.com',
+      'linguarobot.io',
+      'recipepuppy.com',
+    ];
+    foreach ($blockedEntries as $blocked) {
+      $this->assertNotContains($blocked, $hosts);
+    }
   }
 }
