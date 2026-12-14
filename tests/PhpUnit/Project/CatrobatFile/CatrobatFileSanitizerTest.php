@@ -249,6 +249,90 @@ XML;
     Assert::assertFileDoesNotExist($scene_images_dir.'rogue_look.png');
   }
 
+  public function testKeepsEverythingInAValidExampleArchive(): void
+  {
+    $looks = ['look.png', 'photo.JPG', 'paint.jpeg', 'anim.gif', 'sprite.webp', 'old.bmp', 'vector.svg', 'no extension'];
+    $sounds = ['tone.wav', 'song.mp3', 'wind.mpga', 'voice.m4a', 'MUS-drum.midi', 'clip.OGG', 'recording', 'Aufnahme', 'Crow.bin', 'voice.webm',
+      // imported names with a dot but no extension
+      'X2Download.com - Jumpscare Sound Effect (128 kbps)', 'Sonic 4 Remix Vs. Dr_#0. Eggman Boss',
+      'flute-trill (online-audio-converter.com)', 'ssstik.io_obra',
+    ];
+    $entries = [
+      'permissions.txt',
+      'screenshot.png',
+      'manual_screenshot.png',
+      'automatic_screenshot.png',
+      'Scene 1/screenshot.png',
+      'Scene 1/manual_screenshot.png',
+      'Scene 1/automatic_screenshot.png',
+      ...array_map(static fn (string $name): string => 'Scene 1/images/'.$name, $looks),
+      ...array_map(static fn (string $name): string => 'Scene 1/sounds/'.$name, $sounds),
+    ];
+
+    $project_dir = $this->sanitizeExampleArchive(['Scene 1'], [...$looks, ...$sounds], $entries);
+
+    foreach (['code.xml', ...$entries] as $entry) {
+      Assert::assertFileExists($project_dir.$entry);
+    }
+  }
+
+  public function testRemovesScreenshotNamesOutsideTheRootAndSceneDirectories(): void
+  {
+    $entries = [
+      'screenshot.png.php',
+      'evil_screenshot.png',
+      'manual_screenshot.png.html',
+      'automatic_screenshot.png.exe',
+      'images/screenshot.png',
+      'extra/screenshot.png',
+      'Scene 1/my_screenshot.png',
+      'Scene 1/images/manual_screenshot.png',
+      'Scene 1/extra/automatic_screenshot.png',
+      'screenshot.png.d/payload.php',
+      // a directory that carries an exact screenshot name
+      'Scene 1/screenshot.png/payload.php',
+    ];
+
+    $project_dir = $this->sanitizeExampleArchive(['Scene 1'], [], $entries);
+
+    foreach ($entries as $entry) {
+      Assert::assertFileDoesNotExist($project_dir.$entry);
+    }
+
+    Assert::assertDirectoryDoesNotExist($project_dir.'extra');
+    Assert::assertDirectoryDoesNotExist($project_dir.'screenshot.png.d');
+    Assert::assertDirectoryDoesNotExist($project_dir.'Scene 1/screenshot.png');
+    Assert::assertDirectoryExists($project_dir.'Scene 1');
+  }
+
+  public function testRemovesReferencedFilesWithADisallowedExtension(): void
+  {
+    $looks = ['look.php', 'page.html', 'script.js', 'app.apk', '.htaccess', 'tone.wav', 'look.png.php'];
+    $sounds = ['run.exe', 'shell.sh', 'markup.xml', 'vector.svg', 'song.mp3.phtml'];
+    $entries = [
+      ...array_map(static fn (string $name): string => 'Scene 1/images/'.$name, $looks),
+      ...array_map(static fn (string $name): string => 'Scene 1/sounds/'.$name, $sounds),
+    ];
+
+    $project_dir = $this->sanitizeExampleArchive(['Scene 1'], [...$looks, ...$sounds], $entries);
+
+    foreach ($entries as $entry) {
+      Assert::assertFileDoesNotExist($project_dir.$entry);
+    }
+  }
+
+  public function testKeepsNoFileOnlyBecauseItIsNamedLikeADirectory(): void
+  {
+    $entries = ['images', 'sounds', 'payload.php', 'Scene 1/payload.php'];
+
+    // Scene names come from code.xml, so a file must never pass as a scene directory
+    $project_dir = $this->sanitizeExampleArchive(['Scene 1', 'payload.php', 'Scene 1/payload.php'], [], $entries);
+
+    foreach ($entries as $entry) {
+      Assert::assertFileDoesNotExist($project_dir.$entry);
+    }
+  }
+
   public function testGetRelativePathResolvesSeparatorsAndEdgeCases(): void
   {
     $text_sanitizer = $this->createStub(TextSanitizer::class);
@@ -275,5 +359,42 @@ XML;
     // Already relative
     Assert::assertSame('/images/apple.png', $method->invoke($sanitizer, '/images/apple.png'));
     Assert::assertSame('/images/apple.png', $method->invoke($sanitizer, 'images/apple.png'));
+  }
+
+  /**
+   * Packs a .catrobat archive, extracts it and runs the sanitizer on the result.
+   *
+   * @param list<string> $scenes     scene names listed in code.xml
+   * @param list<string> $referenced file names listed in code.xml
+   * @param list<string> $entries    archive entries besides code.xml
+   *
+   * @return string the extracted project directory
+   */
+  private function sanitizeExampleArchive(array $scenes, array $referenced, array $entries): string
+  {
+    $scene_xml = implode('', array_map(static fn (string $name): string => '<scene><name>'.$name.'</name></scene>', $scenes));
+    $file_xml = implode('', array_map(static fn (string $name): string => '<fileName>'.$name.'</fileName>', $referenced));
+    $code_xml = '<program><header><programName>Example</programName></header>'
+      .'<scenes>'.$scene_xml.'</scenes><objectList><object>'.$file_xml.'</object></objectList></program>';
+
+    $archive = $this->temp_dir.'example.catrobat';
+    $zip = new \ZipArchive();
+    Assert::assertTrue($zip->open($archive, \ZipArchive::CREATE));
+    $zip->addFromString('code.xml', $code_xml);
+    foreach ($entries as $entry) {
+      $zip->addFromString($entry, 'data');
+    }
+
+    Assert::assertTrue($zip->close());
+
+    $project_dir = $this->temp_dir.'example'.DIRECTORY_SEPARATOR;
+    Assert::assertTrue($zip->open($archive));
+    Assert::assertTrue($zip->extractTo($project_dir));
+    $zip->close();
+
+    $sanitizer = new CatrobatFileSanitizer($this->createStub(TextSanitizer::class));
+    $sanitizer->sanitize(new ExtractedCatrobatFile($project_dir, 'resources/extract/example/', 'example'));
+
+    return $project_dir;
   }
 }

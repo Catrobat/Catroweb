@@ -10,6 +10,13 @@ use Symfony\Component\HttpFoundation\File\File;
 
 class CatrobatFileSanitizer
 {
+  private const array SCREENSHOT_FILE_NAMES = ['screenshot.png', 'manual_screenshot.png', 'automatic_screenshot.png'];
+
+  // Catroid keeps the name of an imported file, so both lists must allow no extension: recordings never have one.
+  private const array IMAGE_EXTENSIONS = ['', 'png', 'jpg', 'jpeg', 'jfif', 'gif', 'webp', 'bmp', 'avif', 'heic', 'heif', 'svg'];
+
+  private const array SOUND_EXTENSIONS = ['', 'wav', 'mp3', 'mpga', 'm4a', 'mp4', 'aac', 'ogg', 'oga', 'opus', 'flac', 'mid', 'midi', 'amr', '3gp', 'webm', 'bin'];
+
   private ?array $scenes = null;
 
   private ?array $image_paths = null;
@@ -47,6 +54,14 @@ class CatrobatFileSanitizer
         continue;
       }
       $relative_filepath = $this->getRelativePath($filepath);
+      if (is_dir($filepath)) {
+        if (!$this->isAValidDirectory($relative_filepath)) {
+          $this->deleteDirectory($filepath);
+        }
+
+        continue;
+      }
+
       if ($this->isTheOnlyCodeXmlFile($relative_filepath)) {
         continue;
       }
@@ -59,14 +74,11 @@ class CatrobatFileSanitizer
       if ($this->isAValidSoundFile($filename, $relative_filepath, $extracted_file)) {
         continue;
       }
-      if ($this->isAValidScreenshot($relative_filepath)) {
-        continue;
-      }
-      if ($this->isAValidSceneDirectory($relative_filepath)) {
+      if ($this->isAValidScreenshot($filename, $relative_filepath)) {
         continue;
       }
 
-      is_file($filepath) ? unlink($filepath) : $this->deleteDirectory($filepath);
+      unlink($filepath);
     }
   }
 
@@ -82,20 +94,37 @@ class CatrobatFileSanitizer
     return '/permissions.txt' === $relative_filepath;
   }
 
-  private function isAValidScreenshot(string $relative_filepath): bool
+  private function isAValidScreenshot(string $filename, string $relative_filepath): bool
   {
     // the app uploads multiple screenshots.
     // We only need one, however, we must leave them untouched for the apps to use
-    return str_contains($relative_filepath, 'screenshot.png')
-      || str_contains($relative_filepath, 'manual_screenshot.png')
-      || str_contains($relative_filepath, 'automatic_screenshot.png');
+    if (!in_array($filename, self::SCREENSHOT_FILE_NAMES, true)) {
+      return false;
+    }
+
+    if ($relative_filepath === '/'.$filename) {
+      return true;
+    }
+
+    foreach ($this->scenes ?? [] as $scene) {
+      if ($relative_filepath === '/'.$scene.'/'.$filename) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
-  private function isAValidSceneDirectory(string $relative_filepath): bool
+  private function isAValidDirectory(string $relative_filepath): bool
   {
-    // Besides image and sound directories the root directory can contain a directory for every scene.
+    // The root directory can contain image and sound directories and a directory for every scene,
+    // which again has its own image and sound directories.
+    if (in_array($relative_filepath, ['/images', '/sounds'], true)) {
+      return true;
+    }
+
     foreach ($this->scenes ?? [] as $scene) {
-      if ($relative_filepath === '/'.$scene) {
+      if (in_array($relative_filepath, ['/'.$scene, '/'.$scene.'/images', '/'.$scene.'/sounds'], true)) {
         return true;
       }
     }
@@ -105,33 +134,24 @@ class CatrobatFileSanitizer
 
   private function isAValidSoundFile(string $filename, string $relative_filepath, ExtractedCatrobatFile $extracted_file): bool
   {
-    return $this->isAValidFile('/sounds', $this->sound_paths ?? [], $filename, $relative_filepath, $extracted_file);
+    return $this->isAValidFile(self::SOUND_EXTENSIONS, $this->sound_paths ?? [], $filename, $relative_filepath, $extracted_file);
   }
 
   private function isAValidImageFile(string $filename, string $relative_filepath, ExtractedCatrobatFile $extracted_file): bool
   {
-    return $this->isAValidFile('/images', $this->image_paths ?? [], $filename, $relative_filepath, $extracted_file);
+    return $this->isAValidFile(self::IMAGE_EXTENSIONS, $this->image_paths ?? [], $filename, $relative_filepath, $extracted_file);
   }
 
   /**
+   * @param list<string>             $allowed_extensions
    * @param array<array-key, string> $paths_array
    */
-  private function isAValidFile(string $dir_name, array $paths_array, string $filename,
+  private function isAValidFile(array $allowed_extensions, array $paths_array, string $filename,
     string $relative_filepath, ExtractedCatrobatFile $extracted_file): bool
   {
-    // Here we must accept:
-    //   - image and sound directories in the root directory.
-    //   - image and sound directories in Scene directories
-    //   - image and sound files when they are mentioned in the code.xml
-
-    if ($relative_filepath === $dir_name) {
-      return true;
-    }
-
-    foreach ($this->scenes ?? [] as $scene) {
-      if ($relative_filepath === '/'.$scene.$dir_name) {
-        return true;
-      }
+    // Image and sound files must be mentioned in the code.xml and have an allowed extension.
+    if (!in_array($this->getExtension($filename), $allowed_extensions, true)) {
+      return false;
     }
 
     if (!$extracted_file->isFileMentionedInXml($filename)) {
@@ -148,6 +168,19 @@ class CatrobatFileSanitizer
     }
 
     return false;
+  }
+
+  private function getExtension(string $filename): string
+  {
+    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+    // Imported names can contain a dot without having an extension, e.g. "flute (converter.com)".
+    // Hidden files such as ".htaccess" are not excused by this.
+    if (!str_starts_with($filename, '.') && 1 !== preg_match('/^[a-z0-9]{1,5}$/', $extension)) {
+      return '';
+    }
+
+    return $extension;
   }
 
   /**
