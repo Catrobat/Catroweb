@@ -38,6 +38,12 @@ class UserRequestValidator extends AbstractRequestValidator
 
   public const int MAX_USERNAME_LENGTH = 180;
 
+  // The size of the email and email_canonical columns.
+  public const int MAX_EMAIL_LENGTH = 180;
+
+  // The longest address SMTP can deliver to (RFC 5321); the parent_email column holds 255.
+  public const int MAX_PARENT_EMAIL_LENGTH = 254;
+
   public const string MODE_REGISTER = 'register_mode';
 
   public const string MODE_RESET_PASSWORD = 'reset_password_mode';
@@ -124,7 +130,7 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailMissing', [], $locale), $KEY);
     } elseif (self::MODE_UPDATE === $mode && '' === trim((string) $email)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailEmpty', [], $locale), $KEY);
-    } elseif (0 !== count($this->validate($email, new Email()))) {
+    } elseif (0 !== count($this->validate($email, new Email())) || mb_strlen((string) $email, 'UTF-8') > self::MAX_EMAIL_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailInvalid', [], $locale), $KEY);
     } elseif (!$this->isValidTLD($tld)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailInvalid', [], $locale), $KEY);
@@ -339,7 +345,7 @@ class UserRequestValidator extends AbstractRequestValidator
     }
 
     $violations = $this->validate($parent_email, new Email());
-    if ($violations->count() > 0) {
+    if ($violations->count() > 0 || mb_strlen($parent_email, 'UTF-8') > self::MAX_PARENT_EMAIL_LENGTH) {
       $this->getValidationWrapper()->addError(
         $this->__('api.registerUser.parentEmailInvalid', [], $locale),
         'parent_email'
