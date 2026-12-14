@@ -69,7 +69,7 @@ class MediaLibraryResponseManager extends AbstractResponseManager
     return new MediaCategoryResponse([
       'id' => $category->getId(),
       'name' => $this->trans($category->getName()),
-      'description' => $category->getDescription() ? $this->trans($category->getDescription()) : null,
+      'description' => $this->translateCategoryDescription($category),
       'priority' => $category->getPriority(),
     ]);
   }
@@ -164,7 +164,7 @@ class MediaLibraryResponseManager extends AbstractResponseManager
     return new MediaCategoryDetailResponse([
       'id' => $category->getId(),
       'name' => $this->trans($category->getName()),
-      'description' => $category->getDescription() ? $this->trans($category->getDescription()) : null,
+      'description' => $this->translateCategoryDescription($category),
       'priority' => $category->getPriority(),
       'created_at' => $category->getCreatedAt(),
       'updated_at' => $category->getUpdatedAt(),
@@ -191,7 +191,7 @@ class MediaLibraryResponseManager extends AbstractResponseManager
     return new MediaCategoryDetailResponse([
       'id' => $category->getId(),
       'name' => $this->trans($category->getName()),
-      'description' => $category->getDescription() ? $this->trans($category->getDescription()) : null,
+      'description' => $this->translateCategoryDescription($category),
       'priority' => $category->getPriority(),
       'created_at' => $category->getCreatedAt(),
       'updated_at' => $category->getUpdatedAt(),
@@ -250,12 +250,14 @@ class MediaLibraryResponseManager extends AbstractResponseManager
       // If file doesn't exist or can't be accessed, size remains null
     }
 
+    $category = $asset->getCategory();
+
     return new MediaAssetResponse([
       'id' => $asset->getId(),
       'name' => $asset->getName(),
       'description' => $asset->getDescription(),
-      'category_id' => $asset->getCategory()->getId(),
-      'category_name' => $this->trans($asset->getCategory()->getName()),
+      'category_id' => $category?->getId(),
+      'category_name' => null !== $category ? $this->trans($category->getName()) : null,
       'file_type' => $this->convertFileType($asset->getFileType()),
       'extension' => $asset->getExtension(),
       'size' => $size,
@@ -328,7 +330,7 @@ class MediaLibraryResponseManager extends AbstractResponseManager
           return new \OpenAPI\Server\Model\MediaLibraryCategoryPreview([
             'id' => $category->getId(),
             'name' => $this->trans($category->getName()),
-            'description' => $category->getDescription() ? $this->trans($category->getDescription()) : null,
+            'description' => $this->translateCategoryDescription($category),
             'priority' => $category->getPriority(),
             'assets_count' => $total_assets,
             'preview_assets' => $preview_responses,
@@ -342,8 +344,7 @@ class MediaLibraryResponseManager extends AbstractResponseManager
       $category_previews = [];
       foreach ($categories as $category) {
         $translated_name = $this->trans($category->getName());
-        $description = $category->getDescription();
-        $translated_description = null !== $description ? $this->trans($description) : '';
+        $translated_description = $this->translateCategoryDescription($category) ?? '';
         // The names are translated, so case has to be ignored in every script, not only in ASCII. Case folding rather
         // than lowercasing: mb_strtolower() turns a word-final Σ into ς, so "ΜΟΥΣ" would not match "Μουσική".
         $search_folded = mb_convert_case($search, MB_CASE_FOLD, 'UTF-8');
@@ -412,5 +413,12 @@ class MediaLibraryResponseManager extends AbstractResponseManager
   private function convertFileType(\App\DB\Entity\MediaLibrary\MediaFileType $file_type): string
   {
     return $file_type->value;
+  }
+
+  private function translateCategoryDescription(MediaCategory $category): ?string
+  {
+    $description = $category->getDescription();
+
+    return null !== $description && '' !== $description ? $this->trans($description) : null;
   }
 }

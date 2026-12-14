@@ -48,18 +48,6 @@
       <code><![CDATA[$action]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/Services/MediaLibrary/MediaLibraryResponseManager.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$category->getDescription()]]></code>
-      <code><![CDATA[$category->getDescription()]]></code>
-      <code><![CDATA[$category->getDescription()]]></code>
-      <code><![CDATA[$category->getDescription()]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getId]]></code>
-      <code><![CDATA[getName]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/Api/Services/Moderation/ModerationApiLoader.php">
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$id_raw]]></code>
