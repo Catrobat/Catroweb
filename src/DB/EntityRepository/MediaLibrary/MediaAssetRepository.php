@@ -316,10 +316,18 @@ class MediaAssetRepository extends ServiceEntityRepository
 
     if (null !== $search && '' !== trim($search)) {
       $qb->andWhere('a.name LIKE :search OR a.description LIKE :search')
-        ->setParameter('search', '%'.$search.'%')
+        ->setParameter('search', self::containsPattern($search))
       ;
     }
 
     return $qb;
+  }
+
+  /**
+   * A LIKE pattern that finds the search as it is typed: "%" and "_" in it are no wildcards.
+   */
+  public static function containsPattern(string $search): string
+  {
+    return '%'.addcslashes($search, '%_\\').'%';
   }
 }

@@ -65,6 +65,16 @@ Feature: Get media assets from the API
     And the client response should contain "Dog Image"
     And the client response should not contain "Cat Image"
 
+  Scenario: Percent signs and underscores in the search are no wildcards
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/media/assets?search=D_g"
+    Then the response status code should be "200"
+    And the client response should not contain "Dog Image"
+    When I request "GET" "/api/media/assets?search=%25"
+    Then the response status code should be "200"
+    And the client response should not contain "Dog Image"
+    And the client response should not contain "Cat Image"
+
   Scenario: Get media assets with invalid file type
     And I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/media/assets?file_type=VIDEO"
