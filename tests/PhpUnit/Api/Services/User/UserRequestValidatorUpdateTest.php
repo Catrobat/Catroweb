@@ -137,6 +137,33 @@ class UserRequestValidatorUpdateTest extends TestCase
     $this->assertSame(['username' => 'api.registerUser.usernameTooShort'], $errors);
   }
 
+  public function testAnEmailAsLongAsTheColumnIsAllowed(): void
+  {
+    $errors = $this->validateUpdate(['email' => self::emailOfLength(180), 'current_password' => '123456'], null, true);
+
+    $this->assertSame([], $errors);
+  }
+
+  public function testAnEmailLongerThanTheColumnIsInvalid(): void
+  {
+    $errors = $this->validateUpdate(['email' => self::emailOfLength(181), 'current_password' => '123456'], null, true);
+
+    $this->assertSame(['email' => 'api.registerUser.emailInvalid'], $errors);
+  }
+
+  /** A valid address: a 64 character local part and labels of at most 63 characters. */
+  private static function emailOfLength(int $length): string
+  {
+    $domain = '';
+    $remaining = $length - strlen(str_repeat('a', 64).'@.com');
+    while ($remaining > 61) {
+      $domain .= str_repeat('b', 60).'.';
+      $remaining -= 61;
+    }
+
+    return str_repeat('a', 64).'@'.$domain.str_repeat('c', $remaining).'.com';
+  }
+
   private function validateUpdate(array $request_data, ?User $found_user, bool $password_correct = false): array
   {
     $symfony_validator = $this->createStub(ValidatorInterface::class);
