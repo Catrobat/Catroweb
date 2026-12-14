@@ -11,6 +11,7 @@ use App\Security\ContentSafety\ContentSafetyScanner;
 use App\User\UserManager;
 use OpenAPI\Server\Model\UpdateUserRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
@@ -150,6 +151,57 @@ class UserRequestValidatorUpdateTest extends TestCase
 
     $this->assertSame(['email' => 'api.registerUser.emailInvalid'], $errors);
   }
+
+  #[DataProvider('provideUsernamesThatLookLikeAnotherName')]
+  public function testAUsernameThatLooksLikeAnotherNameIsInvalid(string $username): void
+  {
+    $errors = $this->validateUpdate(['username' => $username], null);
+
+    $this->assertSame(['username' => 'api.registerUser.usernameInvalid'], $errors);
+  }
+
+  public static function provideUsernamesThatLookLikeAnotherName(): \Generator
+  {
+    yield 'leading space' => [' Catrobat'];
+    yield 'trailing space' => ['Catrobat '];
+    yield 'leading no-break space' => ["\u{00A0}Catrobat"];
+    yield 'zero-width space' => ["Catro\u{200B}bat"];
+    yield 'right-to-left override' => ["\u{202E}Catrobat"];
+    yield 'zero-width non-joiner in a Latin name' => ["Catro\u{200C}bat"];
+    yield 'zero-width joiner at the start' => ["\u{200D}كاتروبات"];
+    yield 'two zero-width joiners' => ["👨\u{200D}\u{200D}👩"];
+    yield 'tab' => ["Catro\tbat"];
+    yield 'line break' => ["Catro\nbat"];
+  }
+
+  public function testAnExistingUsernameSentAgainUnchangedIsNotChecked(): void
+  {
+    $this->user->setUsername(' Catrobat');
+
+    $errors = $this->validateUpdate(['username' => ' Catrobat'], $this->user);
+
+    $this->assertSame([], $errors);
+  }
+
+  #[DataProvider('provideUsernamesWithVisibleCharacters')]
+  public function testUsernamesWithSpacesInsideAndOtherScriptsAreStillAllowed(string $username): void
+  {
+    $errors = $this->validateUpdate(['username' => $username], null);
+
+    $this->assertSame([], $errors);
+  }
+
+  public static function provideUsernamesWithVisibleCharacters(): \Generator
+  {
+    yield 'space inside' => ['Catrobat Fan'];
+    yield 'Cyrillic' => ['Катробат'];
+    yield 'Arabic' => ['كاتروبات'];
+    yield 'emoji' => ['Catrobat 🐱'];
+    yield 'Persian with a zero-width non-joiner' => ["می\u{200C}خواهم"];
+    yield 'emoji joined with a zero-width joiner' => ["Family 👨\u{200D}👩\u{200D}👧"];
+    yield 'Devanagari with a zero-width joiner' => ["क्\u{200D}ष"];
+  }
+
 
   /** A valid address: a 64 character local part and labels of at most 63 characters. */
   private static function emailOfLength(int $length): string

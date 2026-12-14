@@ -14,6 +14,7 @@ import { PasswordVisibilityToggle } from '../Components/PasswordVisibilityToggle
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { ProjectList } from '../Project/ProjectList'
 import { achievementBadgeHtml } from './AchievementBadge'
+import { usernameToSave } from './ProfileUsername'
 import VerifyAccountHandler from './VerifyAccountHandler'
 
 import './Profile.css'
@@ -191,6 +192,7 @@ class OwnProfile {
   }
 
   initSaveProfileSettings() {
+    const initialUsername = document.getElementById('profile-username')?.getAttribute('value') ?? ''
     const emailField = document.getElementById('profile-email')
     const initialEmail = emailField.getAttribute('value') ?? ''
     // Same rule as the API: a new spelling of the same address is no change
@@ -217,6 +219,12 @@ class OwnProfile {
         formData.forEach((value, key) => {
           data[key] = value
         })
+        const username = usernameToSave(data.username, initialUsername)
+        if (username === undefined) {
+          delete data.username
+        } else {
+          data.username = username
+        }
         if (!emailChanged()) {
           delete data.current_password
         }

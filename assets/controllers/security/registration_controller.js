@@ -55,7 +55,7 @@ export default class extends AjaxController {
     this.spinRegistrationButton()
 
     const data = {
-      username: document.getElementById('username').value,
+      username: document.getElementById('username').value.trim(),
       email: document.getElementById('email').value,
       password: document.getElementById('password').value,
       captcha_token: this.captchaWidget?.getToken() ?? '',

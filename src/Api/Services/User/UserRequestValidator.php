@@ -151,6 +151,8 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooShort', [], $locale), $KEY);
     } elseif (self::textLength((string) $username) > self::MAX_USERNAME_LENGTH || $this->canonicalUsernameLength((string) $username) > self::MAX_USERNAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooLong', [], $locale), $KEY);
+    } elseif (!self::isDisplayableUsername((string) $username)) {
+      $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameInvalid', [], $locale), $KEY);
     } elseif (filter_var(str_replace(' ', '', (string) $username), FILTER_VALIDATE_EMAIL)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameContainsEmail', [], $locale), $KEY);
     } elseif ($this->link_detector->containsLink($username)) {
@@ -160,6 +162,27 @@ class UserRequestValidator extends AbstractRequestValidator
     } elseif (0 === strncasecmp($username, User::$SCRATCH_PREFIX, strlen(User::$SCRATCH_PREFIX))) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameInvalid', [], $locale), $KEY);
     }
+  }
+
+  /**
+   * A username is shown as it is stored. Leading whitespace, control characters and invisible format characters
+   * (zero-width spaces, direction overrides) would let a new account look exactly like an existing one, while the
+   * lookup by username_canonical sees two different names.
+   *
+   * The zero-width non-joiner and joiner are part of how Persian, Indic scripts and emoji sequences are written. They
+   * are fine between two such characters, but not at either end, next to whitespace or another invisible character,
+   * or next to ASCII, Latin, Greek or Cyrillic, which never need them.
+   */
+  private static function isDisplayableUsername(string $username): bool
+  {
+    if (!mb_check_encoding($username, 'UTF-8')) {
+      return false;
+    }
+
+    $no_joiner_here = '[\s\p{Cf}\x00-\x7F\p{Latin}\p{Greek}\p{Cyrillic}]';
+
+    return 1 !== preg_match('/^\s|\s$|\p{Cc}|[^\P{Cf}\x{200C}\x{200D}]/u', $username)
+      && 1 !== preg_match('/(?:^|'.$no_joiner_here.')[\x{200C}\x{200D}]|[\x{200C}\x{200D}](?:$|'.$no_joiner_here.')/u', $username);
   }
 
   /**
