@@ -73,22 +73,16 @@ class ProjectsApiLoader extends AbstractApiLoader
 
   public function getRecommendedProjects(string $project_id, string $category, string $max_version, int $limit, int $offset, string $flavor, ?User $user): array
   {
-    $project = $this->findProjectByID($project_id, true);
-
-    switch ($category) {
-      case 'similar':
-      case 'also_downloaded':
-        return []; // Features removed
-
-      case 'more_from_user':
-        /** @var Project $project */
-        $project = $project->isExample() ? $project->getProject() : $project;
-        $project_user_id = $project->getUser()->getId();
-
-        return $this->project_manager->filterNotSafeForMinors($this->project_manager->getMoreProjectsFromUser($project_user_id, $project_id, $limit, $offset, $flavor, $max_version));
+    if ('more_from_user' !== $category) {
+      return [];
     }
 
-    return [];
+    $project_user_id = $this->resolveProjectOwnerId($project_id);
+    if (null === $project_user_id) {
+      return [];
+    }
+
+    return $this->project_manager->filterNotSafeForMinors($this->project_manager->getMoreProjectsFromUser($project_user_id, $project_id, $limit, $offset, $flavor, $max_version));
   }
 
   public function getUserProjects(string $user_id, int $limit, int $offset, string $flavor, string $max_version): array
@@ -166,14 +160,7 @@ class ProjectsApiLoader extends AbstractApiLoader
       return [];
     }
 
-    $project = $this->findProjectByID($project_id, true);
-    if (null === $project) {
-      return [];
-    }
-
-    /** @var Project $base_project */
-    $base_project = $project->isExample() ? $project->getProject() : $project;
-    $user_id = $base_project->getUser()?->getId();
+    $user_id = $this->resolveProjectOwnerId($project_id);
     if (null === $user_id) {
       return [];
     }
@@ -187,7 +174,7 @@ class ProjectsApiLoader extends AbstractApiLoader
 
   public function getClientIp(): ?string
   {
-    return $this->request_stack->getCurrentRequest()->getClientIp();
+    return $this->request_stack->getCurrentRequest()?->getClientIp();
   }
 
   public function getProjectExtensions(): array
@@ -238,5 +225,17 @@ class ProjectsApiLoader extends AbstractApiLoader
   public function getCodeStatistics(Project $project): ?ProjectCodeStatistics
   {
     return $this->code_statistics_service->getStatistics($project);
+  }
+
+  private function resolveProjectOwnerId(string $project_id): ?string
+  {
+    $project = $this->findProjectByID($project_id, true);
+    if (null === $project) {
+      return null;
+    }
+
+    $base_project = $project->isExample() ? $project->getProject() : $project;
+
+    return $base_project?->getUser()?->getId();
   }
 }
