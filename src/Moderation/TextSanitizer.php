@@ -87,6 +87,16 @@ class TextSanitizer
     }
   }
 
+  /**
+   * For a text whose length is checked after sanitizing, because redaction changes the length: one over twice its
+   * limit is left as it is and fails the length check anyway. Sanitizing costs more than linear time, so it must not
+   * run on arbitrarily large input.
+   */
+  public static function isTooLongToSanitize(string $text, int $max_length): bool
+  {
+    return mb_strlen($text, 'UTF-8') > 2 * $max_length;
+  }
+
   public function sanitize(?string $text): ?string
   {
     $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en';

@@ -195,19 +195,20 @@ class TranslationApi extends AbstractApiController implements TranslationApiInte
       return;
     }
 
-    $text = $this->facade->getProcessor()->sanitizeText($project_custom_translation_save_request->getText() ?? '');
-    if ('' === trim($text)) {
-      $responseCode = Response::HTTP_BAD_REQUEST;
-
-      return;
-    }
-
     // The limits of PATCH /api/projects/{id}
     $max_length = match ($field) {
       'name' => ProjectsRequestValidator::MAX_NAME_LENGTH,
       'description' => ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH,
       default => ProjectsRequestValidator::MAX_CREDITS_LENGTH,
     };
+
+    $text = $this->facade->getProcessor()->sanitizeText($project_custom_translation_save_request->getText() ?? '', $max_length);
+    if ('' === trim($text)) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return;
+    }
+
     if (AbstractRequestValidator::textLength($text) > $max_length) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 

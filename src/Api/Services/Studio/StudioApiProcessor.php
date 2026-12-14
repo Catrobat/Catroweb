@@ -40,7 +40,7 @@ class StudioApiProcessor extends AbstractApiProcessor
    */
   public function sanitizeText(?string $text, int $max_length): ?string
   {
-    if (null === $text || mb_strlen($text, 'UTF-8') > 2 * $max_length) {
+    if (null === $text || TextSanitizer::isTooLongToSanitize($text, $max_length)) {
       return $text;
     }
 

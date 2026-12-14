@@ -58,6 +58,29 @@ final class ProjectsApiProcessorTest extends TestCase
     yield 'credits' => ['credits', str_repeat('a', ProjectsRequestValidator::MAX_CREDITS_LENGTH - 7).$email, 'api.project.creditsTooLong'];
   }
 
+  /**
+   * Sanitizing costs more than linear time. A text over twice its limit is left alone and rejected as too long.
+   */
+  #[Group('unit')]
+  public function testTextOverTwiceTheLimitIsNotSanitizedAndFailsValidation(): void
+  {
+    $name = str_repeat('a', 2 * ProjectsRequestValidator::MAX_NAME_LENGTH - 6).' x@y.io';
+    $request = new UpdateProjectRequest(['name' => $name]);
+    $this->createProcessor()->sanitizeUpdateRequest($request);
+
+    $this->assertSame($name, $request->getName());
+    $this->assertSame('api.project.nameTooLong', $this->createValidator()->validateUpdateRequest($request, 'en')->getError('name'));
+  }
+
+  #[Group('unit')]
+  public function testTextOfTwiceTheLimitIsStillSanitized(): void
+  {
+    $request = new UpdateProjectRequest(['credits' => str_repeat('a', 2 * ProjectsRequestValidator::MAX_CREDITS_LENGTH - 7).' x@y.io']);
+    $this->createProcessor()->sanitizeUpdateRequest($request);
+
+    $this->assertStringContainsString('[contact removed]', (string) $request->getCredits());
+  }
+
   #[Group('unit')]
   public function testSanitizeUpdateRequestKeepsUnsetFieldsUnset(): void
   {

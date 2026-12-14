@@ -28,7 +28,30 @@ final class TranslationApiProcessorTest extends TestCase
 
     $processor = new TranslationApiProcessor($this->createStub(TranslationDelegate::class), $sanitizer, $this->createStub(AutoModerationService::class));
 
-    $this->assertSame('censored', $processor->sanitizeText('raw text'));
+    $this->assertSame('censored', $processor->sanitizeText('raw text', 100));
+  }
+
+  #[Group('unit')]
+  public function testATextOverTwiceTheLimitIsNotSanitized(): void
+  {
+    $sanitizer = $this->createMock(TextSanitizer::class);
+    $sanitizer->expects($this->never())->method('sanitize');
+
+    $processor = new TranslationApiProcessor($this->createStub(TranslationDelegate::class), $sanitizer, $this->createStub(AutoModerationService::class));
+    $text = str_repeat('a', 201);
+
+    $this->assertSame($text, $processor->sanitizeText($text, 100));
+  }
+
+  #[Group('unit')]
+  public function testATextOfTwiceTheLimitIsStillSanitized(): void
+  {
+    $sanitizer = $this->createStub(TextSanitizer::class);
+    $sanitizer->method('sanitize')->willReturn('censored');
+
+    $processor = new TranslationApiProcessor($this->createStub(TranslationDelegate::class), $sanitizer, $this->createStub(AutoModerationService::class));
+
+    $this->assertSame('censored', $processor->sanitizeText(str_repeat('a', 200), 100));
   }
 
   #[Group('unit')]

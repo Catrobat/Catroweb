@@ -489,7 +489,10 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
    */
   private function createComment(User $user, CommentCreateRequest $request, string $locale, callable $same_target, callable $set_target, int &$responseCode): UserComment|ErrorResponse|null
   {
-    $message = $this->textSanitizer->sanitize(trim((string) $request->getMessage())) ?? '';
+    $message = trim((string) $request->getMessage());
+    if (!TextSanitizer::isTooLongToSanitize($message, UserComment::MAX_TEXT_LENGTH)) {
+      $message = $this->textSanitizer->sanitize($message) ?? '';
+    }
     if ('' === $message) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
