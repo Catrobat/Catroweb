@@ -56,6 +56,9 @@ class UserDataFixtures
     if (isset($config['parent_email'])) {
       $user->setParentEmail($config['parent_email']);
     }
+    if (isset($config['scratch_user_id']) && '' !== $config['scratch_user_id']) {
+      $user->setScratchUserId((int) $config['scratch_user_id']);
+    }
 
     $this->user_manager->updateUser($user, $andFlush);
 

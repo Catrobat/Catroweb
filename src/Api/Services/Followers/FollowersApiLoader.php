@@ -6,7 +6,9 @@ namespace App\Api\Services\Followers;
 
 use App\Api\Services\Base\AbstractApiLoader;
 use App\DB\Entity\User\User;
+use App\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 
 class FollowersApiLoader extends AbstractApiLoader
 {
@@ -50,30 +52,38 @@ class FollowersApiLoader extends AbstractApiLoader
    */
   private function queryRelatedUsers(User $user, string $joinRelation): array
   {
-    $qb = $this->entity_manager->createQueryBuilder();
-    $qb->select('f')
-      ->from(User::class, 'f')
-      ->join($joinRelation, 'u')
-      ->where('u.id = :userId')
-      ->andWhere('f.profile_hidden = false')
-      ->setParameter('userId', $user->getId())
+    return $this->createRelatedUsersQueryBuilder($user, $joinRelation)
+      ->select('f')
       ->orderBy('f.username', \SortDirection::Ascending)
+      ->getQuery()
+      ->getResult()
     ;
-
-    return $qb->getQuery()->getResult();
   }
 
   private function countRelatedUsers(User $user, string $joinRelation): int
   {
-    return (int) $this->entity_manager->createQueryBuilder()
+    return (int) $this->createRelatedUsersQueryBuilder($user, $joinRelation)
       ->select('COUNT(f.id)')
+      ->getQuery()
+      ->getSingleScalarResult()
+    ;
+  }
+
+  /**
+   * Leaves out the accounts whose profile is not found for the public, see UserManager::canAccessProfile().
+   */
+  private function createRelatedUsersQueryBuilder(User $user, string $joinRelation): QueryBuilder
+  {
+    return $this->entity_manager->createQueryBuilder()
       ->from(User::class, 'f')
       ->join($joinRelation, 'u')
       ->where('u.id = :userId')
+      // Scratch authors are never enabled, but their profiles are public.
+      ->andWhere('f.enabled = true OR f.scratch_user_id IS NOT NULL')
       ->andWhere('f.profile_hidden = false')
+      ->andWhere('f.consent_status NOT IN (:blocked_consent)')
       ->setParameter('userId', $user->getId())
-      ->getQuery()
-      ->getSingleScalarResult()
+      ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
     ;
   }
 
