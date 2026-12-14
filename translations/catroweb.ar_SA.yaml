@@ -532,6 +532,8 @@ user:
     this_week: 'أفضل المبدعين هذا الأسبوع'
     points: 'نقاط'
 api:
+  comment:
+    messageTooLong: 'التعليق طويل جدًا'
   registerUser:
     emailMissing: 'البريد الإلكتروني مفقود'
     emailEmpty: 'البريد الإلكتروني لا يمكن أن يكون فارغاً'

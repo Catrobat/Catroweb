@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\AuthenticationManager;
 use App\Api\Services\Base\AbstractApiController;
+use App\Api\Services\Base\AbstractRequestValidator;
+use App\Api\Services\Base\TranslatorAwareTrait;
 use App\DB\Entity\Docs\DocPage;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
@@ -32,14 +35,17 @@ use OpenAPI\Server\Model\CommentListResponse;
 use OpenAPI\Server\Model\CommentResponse;
 use OpenAPI\Server\Model\CommentTranslationResponse;
 use OpenAPI\Server\Model\CommentUserInfo;
+use OpenAPI\Server\Model\ErrorResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CommentsApi extends AbstractApiController implements CommentsApiInterface
 {
   use RateLimitTrait;
+  use TranslatorAwareTrait;
 
   private const int DEFAULT_LIMIT = 20;
   private const int MAX_LIMIT = 50;
@@ -61,7 +67,9 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     private readonly DocsLibrary $docs_library,
     private readonly DocsCatalog $docs_catalog,
     private readonly StudioManager $studio_manager,
+    TranslatorInterface $translator,
   ) {
+    $this->initTranslator($translator);
   }
 
   #[\Override]
@@ -119,12 +127,13 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $comment = $this->createComment(
       $user,
       $comment_create_request,
+      $accept_language,
       static fn (UserComment $parent): bool => $parent->getProject()?->getId() === $project_id,
       static fn (UserComment $comment): UserComment => $comment->setProject($project),
       $responseCode,
     );
     if (!$comment instanceof UserComment) {
-      return null;
+      return $comment;
     }
 
     $project_owner = $project->getUser();
@@ -179,12 +188,13 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $comment = $this->createComment(
       $user,
       $comment_create_request,
+      $accept_language,
       static fn (UserComment $parent): bool => $parent->getDocPath() === $path,
       static fn (UserComment $comment): UserComment => $comment->setDocPath($path),
       $responseCode,
     );
     if (!$comment instanceof UserComment) {
-      return null;
+      return $comment;
     }
 
     // ponytail: every admin is a docs maintainer; a configurable list when admins want fewer notifications.
@@ -477,13 +487,20 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
    * @param callable(UserComment): bool        $same_target whether a parent comment is on this target
    * @param callable(UserComment): UserComment $set_target  puts the new comment on the target
    */
-  private function createComment(User $user, CommentCreateRequest $request, callable $same_target, callable $set_target, int &$responseCode): ?UserComment
+  private function createComment(User $user, CommentCreateRequest $request, string $locale, callable $same_target, callable $set_target, int &$responseCode): UserComment|ErrorResponse|null
   {
     $message = $this->textSanitizer->sanitize(trim((string) $request->getMessage())) ?? '';
     if ('' === $message) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
+    }
+
+    // Checked on what gets stored: redaction can make a text longer than the request allows.
+    if (AbstractRequestValidator::textLength($message) > UserComment::MAX_TEXT_LENGTH) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return ApiErrorResponse::createValidationModel(['message' => $this->__('api.comment.messageTooLong', [], $locale)]);
     }
 
     $parent_id = $request->getParentId();

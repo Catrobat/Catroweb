@@ -532,6 +532,8 @@ user:
     this_week: 'ഈ ആഴ്ചയിലെ മികച്ച സ്രഷ്ടാക്കൾ'
     points: 'പോയിന്റുകൾ'
 api:
+  comment:
+    messageTooLong: 'അഭിപ്രായം വളരെ നീളമുള്ളതാണ്'
   registerUser:
     emailMissing: 'ഇമെയിൽ നൽകിയിട്ടില്ല'
     emailEmpty: 'ഇമെയിൽ ശൂന്യമാകരുത്'

@@ -510,6 +510,8 @@ user:
     this_week: 'Waundaji bora wiki hii'
     points: 'pointi'
 api:
+  comment:
+    messageTooLong: 'Maoni ni marefu mno'
   registerUser:
     emailMissing: "Barua pepe haipo"
     emailEmpty: "Barua pepe haiwezi kuwa tupu"

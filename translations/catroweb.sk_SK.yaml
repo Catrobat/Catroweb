@@ -533,6 +533,8 @@ user:
     this_week: 'Najlepší tvorcovia tohto týždňa'
     points: 'body'
 api:
+  comment:
+    messageTooLong: 'Komentár je príliš dlhý'
   registerUser:
     emailMissing: 'Chýba e-mail'
     emailEmpty: 'E-mail nesmie byť prázdny'

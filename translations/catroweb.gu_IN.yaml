@@ -532,6 +532,8 @@ user:
     this_week: 'આ અઠવાડિયાના ટોચના સર્જકો'
     points: 'પોઇન્ટ્સ'
 api:
+  comment:
+    messageTooLong: 'ટિપ્પણી ખૂબ લાંબી છે'
   registerUser:
     emailMissing: 'ઇમેઇલ ખૂટે છે'
     emailEmpty: 'ઇમેઇલ ખાલી ન હોઈ શકે'

@@ -531,6 +531,8 @@ user:
     this_week: 'Bu haftanın en iyi yaratıcıları'
     points: 'puan'
 api:
+  comment:
+    messageTooLong: 'Yorum çok uzun'
   registerUser:
     emailMissing: 'E-posta eksik'
     emailEmpty: 'E-posta boş olamaz'

@@ -26,6 +26,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: UserCommentRepository::class)]
 class UserComment implements \Stringable
 {
+  /** Longest message of a new comment (mirrors maxLength of the comment requests in the API spec). */
+  public const int MAX_TEXT_LENGTH = 5000;
+
   #[ORM\Id]
   #[ORM\GeneratedValue(strategy: 'CUSTOM')]
   #[ORM\CustomIdGenerator(class: MyUuidGenerator::class)]

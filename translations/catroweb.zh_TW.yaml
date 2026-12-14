@@ -512,6 +512,8 @@ user:
     this_week: '本週頂尖創作者'
     points: '分'
 api:
+  comment:
+    messageTooLong: '留言太長'
   registerUser:
     emailMissing: '電子郵件丟失'
     emailEmpty: '電子郵件不能為空'

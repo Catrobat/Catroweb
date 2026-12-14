@@ -510,6 +510,8 @@ user:
     this_week: 'Cei mai buni creatori ai săptămânii'
     points: 'puncte'
 api:
+  comment:
+    messageTooLong: 'Comentariul este prea lung'
   registerUser:
     emailMissing: "Lipsește e-mailul"
     emailEmpty: "E-mailul nu poate fi gol"

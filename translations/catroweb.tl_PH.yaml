@@ -532,6 +532,8 @@ user:
     this_week: 'Mga nangungunang creator ngayong linggo'
     points: 'puntos'
 api:
+  comment:
+    messageTooLong: 'Masyadong mahaba ang komento'
   registerUser:
     emailMissing: 'Walang email'
     emailEmpty: 'Hindi maaaring walang laman ang email'

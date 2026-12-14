@@ -532,6 +532,8 @@ user:
     this_week: 'Viikon parhaat tekijät'
     points: 'pistettä'
 api:
+  comment:
+    messageTooLong: 'Kommentti on liian pitkä'
   registerUser:
     emailMissing: 'Sähköposti puuttuu'
     emailEmpty: 'Sähköposti ei voi olla tyhjä'

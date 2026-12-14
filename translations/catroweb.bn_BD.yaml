@@ -532,6 +532,8 @@ user:
     this_week: 'এই সপ্তাহের সেরা নির্মাতারা'
     points: 'পয়েন্ট'
 api:
+  comment:
+    messageTooLong: 'মন্তব্যটি খুব লম্বা'
   registerUser:
     emailMissing: 'ইমেল অনুপস্থিত'
     emailEmpty: 'ইমেল খালি থাকতে পারে না'

@@ -510,6 +510,8 @@ user:
     this_week: 'ᎯᎠ ᏒᎾᏙᏓᏆᏍᏗ ᎤᏟ ᎣᏍᏓ ᎠᏂᏲᏢᏍᎩ'
     points: 'ᏗᏎᏍᏗ'
 api:
+  comment:
+    messageTooLong: 'ᎧᏃᎮᏛ ᎤᏣᏘ ᎦᏅᎯᏛ'
   registerUser:
     emailMissing: 'Email ᎥᏝ ᏰᎭ'
     emailEmpty: 'Email ᎥᏝ ᎠᏒᎭ ᏱᎨᏎᏍᏗ'

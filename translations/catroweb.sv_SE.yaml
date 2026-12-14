@@ -532,6 +532,8 @@ user:
     this_week: 'Veckans toppskapare'
     points: 'poäng'
 api:
+  comment:
+    messageTooLong: 'Kommentaren är för lång'
   registerUser:
     emailMissing: 'E-postadress saknas'
     emailEmpty: 'E-postadress kan inte vara tom'

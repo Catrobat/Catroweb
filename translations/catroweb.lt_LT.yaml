@@ -532,6 +532,8 @@ user:
     this_week: 'Geriausi šios savaitės kūrėjai'
     points: 'taškai'
 api:
+  comment:
+    messageTooLong: 'Komentaras per ilgas'
   registerUser:
     emailMissing: 'Trūksta el. pašto'
     emailEmpty: 'El. paštas negali būti tuščias'

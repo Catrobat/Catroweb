@@ -532,6 +532,8 @@ user:
     this_week: 'Mellores creadores da semana'
     points: 'puntos'
 api:
+  comment:
+    messageTooLong: 'O comentario é demasiado longo'
   registerUser:
     emailMissing: 'Falta o correo electrónico'
     emailEmpty: 'O correo electrónico non pode estar baleiro'

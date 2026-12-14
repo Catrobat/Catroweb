@@ -533,6 +533,8 @@ user:
     this_week: 'මේ සතියේ හොඳම නිර්මාණකරුවන්'
     points: 'ලකුණු'
 api:
+  comment:
+    messageTooLong: 'අදහස දිග වැඩියි'
   registerUser:
     emailMissing: විද්‍යුත් තැපෑල නැහැ
     emailEmpty: විද්‍යුත් තැපෑල හිස් වෙන්න බැහැ

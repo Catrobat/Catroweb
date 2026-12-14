@@ -48,7 +48,7 @@
         </div>
         <div class="comment-payload-wrapper">
           <div class="comment-message">
-            <textarea data-studio--comment-target="messageInput"
+            <textarea data-studio--comment-target="messageInput" maxlength="{{ constant('App\\DB\\Entity\\User\\Comment\\UserComment::MAX_TEXT_LENGTH') }}"
                       data-action="focus->studio--comment#onMessageFocus"
                       class="msg"
                       placeholder="{{ 'studio.details.comments.type_something'|trans({}, 'catroweb') }}"

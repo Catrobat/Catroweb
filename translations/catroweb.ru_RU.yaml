@@ -532,6 +532,8 @@ user:
     this_week: 'Лучшие авторы недели'
     points: 'очки'
 api:
+  comment:
+    messageTooLong: 'Комментарий слишком длинный'
   registerUser:
     emailMissing: 'E-mail не введен'
     emailEmpty: 'Эл. адрес не может быть пустым'

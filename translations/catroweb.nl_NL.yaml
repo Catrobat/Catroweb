@@ -532,6 +532,8 @@ user:
     this_week: 'Topmakers van deze week'
     points: 'punten'
 api:
+  comment:
+    messageTooLong: 'Reactie te lang'
   registerUser:
     emailMissing: 'E-mailadres ontbreekt'
     emailEmpty: 'E-mailadres mag niet leeg zijn'

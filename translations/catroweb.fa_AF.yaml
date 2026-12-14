@@ -535,6 +535,8 @@ user:
     this_week: 'برترین سازندگان این هفته'
     points: 'امتیاز'
 api:
+  comment:
+    messageTooLong: 'نظر خیلی طولانی است'
   registerUser:
     emailMissing: 'ایمیل گم شده'
     emailEmpty: 'ایمیل نمی تواند خالی باشد'

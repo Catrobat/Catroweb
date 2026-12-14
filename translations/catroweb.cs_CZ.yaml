@@ -532,6 +532,8 @@ user:
     this_week: 'Nejlepší tvůrci tohoto týdne'
     points: 'bodů'
 api:
+  comment:
+    messageTooLong: 'Komentář je příliš dlouhý'
   registerUser:
     emailMissing: 'Chybí e-mail'
     emailEmpty: 'E-mail nesmí být prázdný'

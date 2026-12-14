@@ -532,6 +532,8 @@ user:
     this_week: 'Pencipta terbaik minggu ini'
     points: 'mata'
 api:
+  comment:
+    messageTooLong: 'Komen terlalu panjang'
   registerUser:
     emailMissing: "E-mel tiada"
     emailEmpty: "E-mel tidak boleh kosong"

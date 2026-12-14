@@ -532,6 +532,8 @@ user:
     this_week: 'Top-Creators dieser Woche'
     points: 'Punkte'
 api:
+  comment:
+    messageTooLong: 'Der Kommentar ist zu lang'
   registerUser:
     emailMissing: 'E-Mail fehlt'
     emailEmpty: 'Feld für Email darf nicht leer sein'

@@ -532,6 +532,8 @@ user:
     this_week: 'Ukens toppskapere'
     points: 'poeng'
 api:
+  comment:
+    messageTooLong: 'Kommentaren er for lang'
   registerUser:
     emailMissing: 'E-post mangler'
     emailEmpty: 'E-post kan ikke være tom'

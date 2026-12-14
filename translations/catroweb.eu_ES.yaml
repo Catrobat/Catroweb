@@ -532,6 +532,8 @@ user:
     this_week: 'Asteko sortzaile onenak'
     points: 'puntu'
 api:
+  comment:
+    messageTooLong: 'Iruzkina luzeegia da'
   registerUser:
     emailMissing: 'Helbide elektronikoa falta da'
     emailEmpty: 'Helbide elektronikoa ezin da hutsik egon'

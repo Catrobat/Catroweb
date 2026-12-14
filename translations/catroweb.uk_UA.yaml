@@ -533,6 +533,8 @@ user:
     this_week: 'Найкращі автори тижня'
     points: 'балів'
 api:
+  comment:
+    messageTooLong: 'Коментар задовгий'
   registerUser:
     emailMissing: 'Електронна пошта відсутня'
     emailEmpty: 'Електронна пошта не може бути порожньою'

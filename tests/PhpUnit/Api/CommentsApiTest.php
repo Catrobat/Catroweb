@@ -22,7 +22,11 @@ use App\User\Notification\NotificationManager;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenAPI\Server\Model\CommentCreateRequest;
 use OpenAPI\Server\Model\CommentTranslationResponse;
+use OpenAPI\Server\Model\ErrorResponse;
+use OpenAPI\Server\Model\ErrorResponseErrorDetailsInner;
+use OpenAPI\Server\Model\StudioCommentCreateRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +36,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Validator\Validation;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @internal
@@ -57,6 +63,7 @@ final class CommentsApiTest extends TestCase
     ?\App\User\UserAvatarService $user_avatar_service = null,
     ?RateLimiterFactory $translation_burst_limiter = null,
     ?StudioManager $studio_manager = null,
+    ?TranslatorInterface $translator = null,
   ): CommentsApi {
     return new CommentsApi(
       $authentication_manager ?? $this->createStub(AuthenticationManager::class),
@@ -75,6 +82,7 @@ final class CommentsApiTest extends TestCase
       $this->createStub(\App\Docs\DocsLibrary::class),
       $this->createStub(\App\Docs\DocsCatalog::class),
       $studio_manager ?? $this->createStub(StudioManager::class),
+      $translator ?? $this->createStub(TranslatorInterface::class),
     );
   }
 
@@ -203,6 +211,97 @@ final class CommentsApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
     $this->assertNull($result);
+  }
+
+  #[Group('unit')]
+  #[DataProvider('tooLongStoredMessages')]
+  public function testProjectIdCommentsPostRejectsTooLongMessage(string $sent, string $sanitized): void
+  {
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($this->createStub(Project::class));
+
+    $text_sanitizer = $this->createStub(TextSanitizer::class);
+    $text_sanitizer->method('sanitize')->willReturnMap([[$sent, $sanitized]]);
+
+    $translator = $this->createStub(TranslatorInterface::class);
+    $translator->method('trans')->willReturnArgument(0);
+
+    $entity_manager = $this->createMock(EntityManagerInterface::class);
+    $entity_manager->expects($this->never())->method('persist');
+
+    $api = $this->buildApi(
+      authentication_manager: $authentication_manager,
+      project_manager: $project_manager,
+      entity_manager: $entity_manager,
+      text_sanitizer: $text_sanitizer,
+      translator: $translator,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $api->projectsIdCommentsPost('1', new CommentCreateRequest(['message' => $sent]), 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+    $this->assertInstanceOf(ErrorResponse::class, $result);
+    $detail = $result->getError()?->getDetails()[0] ?? null;
+    $this->assertInstanceOf(ErrorResponseErrorDetailsInner::class, $detail);
+    $this->assertSame('message', $detail->getField());
+    $this->assertSame('api.comment.messageTooLong', $detail->getMessage());
+  }
+
+  /**
+   * @return iterable<string, array{string, string}>
+   */
+  public static function tooLongStoredMessages(): iterable
+  {
+    $too_long = str_repeat('a', UserComment::MAX_TEXT_LENGTH + 1);
+    // An emoji counts twice, as in the maxlength of the web form
+    $emoji = str_repeat('🐼', UserComment::MAX_TEXT_LENGTH / 2 + 1);
+    $short = str_repeat('a', UserComment::MAX_TEXT_LENGTH - 7).' x@y.io';
+    $redacted = str_repeat('a', UserComment::MAX_TEXT_LENGTH - 7).' [contact removed]';
+
+    yield 'one character too long' => [$too_long, $too_long];
+    yield 'too many emoji' => [$emoji, $emoji];
+    yield 'too long once redacted' => [$short, $redacted];
+  }
+
+  #[Group('unit')]
+  public function testProjectIdCommentsPostAcceptsMessageOfMaximumLength(): void
+  {
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($this->createStub(Project::class));
+
+    $api = $this->buildApi(authentication_manager: $authentication_manager, project_manager: $project_manager);
+
+    $response_code = 200;
+    $response_headers = [];
+    $request = new CommentCreateRequest(['message' => str_repeat('a', UserComment::MAX_TEXT_LENGTH)]);
+
+    $api->projectsIdCommentsPost('1', $request, 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_CREATED, $response_code);
+  }
+
+  /** The generated controller answers 422 for a request that breaks these constraints. */
+  #[Group('unit')]
+  public function testCommentRequestModelsLimitTheMessageLength(): void
+  {
+    $validator = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
+
+    foreach ([CommentCreateRequest::class, StudioCommentCreateRequest::class] as $model) {
+      $longest = new $model(['message' => str_repeat('a', UserComment::MAX_TEXT_LENGTH)]);
+      $too_long = new $model(['message' => str_repeat('a', UserComment::MAX_TEXT_LENGTH + 1)]);
+
+      $this->assertCount(0, $validator->validate($longest), $model);
+      $this->assertCount(1, $validator->validate($too_long), $model);
+    }
   }
 
   #[Group('unit')]

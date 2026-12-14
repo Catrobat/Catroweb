@@ -532,6 +532,8 @@ user:
     this_week: 'اس ہفتے کے بہترین تخلیق کار'
     points: 'پوائنٹس'
 api:
+  comment:
+    messageTooLong: 'تبصرہ بہت لمبا ہے'
   registerUser:
     emailMissing: 'ای میل موجود نہیں'
     emailEmpty: ای میل خالی نہیں ہو سکتی

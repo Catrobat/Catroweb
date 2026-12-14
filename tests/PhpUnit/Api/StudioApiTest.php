@@ -18,6 +18,7 @@ use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
 use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
 use OpenAPI\Server\Model\StudioCommentCreateRequest;
@@ -437,6 +438,7 @@ final class StudioApiTest extends TestCase
   #[Group('unit')]
   public function testPostCommentSuccessReturnsCreated(): void
   {
+    $this->processor->method('sanitizeText')->willReturnArgument(0);
     $response_code = 200;
     $response_headers = [];
 
@@ -466,9 +468,32 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testPostCommentTooLongReturnsUnprocessableEntity(): void
+  {
+    $this->processor->method('sanitizeText')->willReturnArgument(0);
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn(new User());
+    $this->loader->method('loadVisibleStudio')->willReturn(new Studio()->setId('studio-1')->setAllowComments(true));
+    $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $request_validator = $this->createStub(StudioRequestValidator::class);
+    $request_validator->method('__')->willReturnArgument(0);
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+    $request = new StudioCommentCreateRequest(['message' => str_repeat('a', UserComment::MAX_TEXT_LENGTH + 1)]);
+    $code = 200;
+    $headers = [];
+
+    $result = $this->api->studiosIdCommentsPost('studio-1', $request, 'en', $code, $headers);
+
+    self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $code);
+    self::assertInstanceOf(ErrorResponse::class, $result);
+    $detail = $result->getError()?->getDetails()[0] ?? null;
+    self::assertSame('api.comment.messageTooLong', $detail?->getMessage());
+  }
+
+  #[Group('unit')]
   #[DataProvider('invalidParents')]
   public function testPostCommentRejectsInvalidParent(?UserComment $parent, int $expected_code): void
   {
+    $this->processor->method('sanitizeText')->willReturnArgument(0);
     $this->auth_manager->method('getAuthenticatedUser')->willReturn(new User());
     $this->loader->method('loadVisibleStudio')->willReturn(new Studio()->setId('studio-1')->setAllowComments(true));
     $this->loader->method('loadStudioUser')->willReturn(new StudioUser());

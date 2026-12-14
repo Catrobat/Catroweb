@@ -519,6 +519,8 @@ user:
     this_week: '今週のトップクリエイター'
     points: 'ポイント'
 api:
+  comment:
+    messageTooLong: 'コメントが長すぎます'
   registerUser:
     emailMissing: 'メールアドレスがありません'
     emailEmpty: 'メールアドレスを空にすることはできません'

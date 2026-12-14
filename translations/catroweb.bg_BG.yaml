@@ -533,6 +533,8 @@ user:
     this_week: 'Топ създатели тази седмица'
     points: 'точки'
 api:
+  comment:
+    messageTooLong: 'Коментарът е твърде дълъг'
   registerUser:
     emailMissing: 'Липсва имейл'
     emailEmpty: 'Имейлът не може да е празен'

@@ -510,6 +510,8 @@ user:
     this_week: 'Abɔdeyɛfoɔ a wɔdi kan nnawɔtwe yi'
     points: 'nkyerɛnneɛ'
 api:
+  comment:
+    messageTooLong: 'Nsɛm a wɔaka no ware dodo'
   registerUser:
     emailMissing: 'E-mail nni hɔ'
     emailEmpty: 'Ɛnsɛ sɛ e-mail yɛ hunu'

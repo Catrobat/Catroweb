@@ -510,6 +510,8 @@ user:
     this_week: 'Àwọn olùṣẹ̀dá tó ga jù ní ọ̀sẹ̀ yìí'
     points: 'àmì'
 api:
+  comment:
+    messageTooLong: 'Ọ̀rọ̀ ìwòye gùn jù'
   registerUser:
     emailMissing: "Ímeèlì kò sí"
     emailEmpty: "Ímeèlì kò lè ṣófo"

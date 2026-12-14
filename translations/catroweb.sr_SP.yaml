@@ -532,6 +532,8 @@ user:
     this_week: 'Најбољи ствараоци ове недеље'
     points: 'поени'
 api:
+  comment:
+    messageTooLong: 'Коментар је предугачак'
   registerUser:
     emailMissing: Недостаје имејл
     emailEmpty: Имејл не сме бити празан

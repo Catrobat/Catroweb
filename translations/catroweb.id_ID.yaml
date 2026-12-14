@@ -512,6 +512,8 @@ user:
     this_week: 'Kreator teratas minggu ini'
     points: 'poin'
 api:
+  comment:
+    messageTooLong: 'Komentar terlalu panjang'
   registerUser:
     emailMissing: 'Email hilang'
     emailEmpty: 'Email tidak boleh kosong'
