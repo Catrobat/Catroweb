@@ -929,6 +929,39 @@ final class ReportProcessorTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testOnlyTheReportersOfResolvedReportsAreNotified(): void
+  {
+    [$report, $related] = $this->createPendingReports('project', 'project-123');
+    $report->setReporter($this->createUserStub('reporter-1'));
+    $related->setReporter($this->createUserStub('reporter-2'));
+    // Accepted long ago, its reporter was told so then.
+    [$earlier] = $this->createPendingReports('project', 'project-123');
+    $earlier->setId('report-0');
+    $earlier->setReporter($this->createUserStub('reporter-0'));
+    $earlier->setState(ReportState::Accepted->value);
+
+    $report_repo = $this->createStub(ContentReportRepository::class);
+    $report_repo->method('findReportsForContent')->willReturn([$earlier, $report, $related]);
+
+    $persisted = [];
+    $processor = $this->buildProcessor(
+      report_repository: $report_repo,
+      entity_manager: $this->createRecordingEntityManager($persisted, null),
+    );
+
+    $processor->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT);
+
+    $notified = [];
+    foreach ($persisted as $entity) {
+      if ($entity instanceof ModerationNotification) {
+        $notified[(string) $entity->getUser()->getId()] = $entity->getModerationAction();
+      }
+    }
+    $this->assertSame(['reporter-1' => 'report_rejected', 'reporter-2' => 'report_rejected'], $notified);
+    $this->assertSame(ReportState::Accepted->value, $earlier->getState());
+  }
+
+  #[Group('unit')]
   public function testUnknownResolveActionThrows(): void
   {
     [$report] = $this->createPendingReports('project', 'project-123');

@@ -182,7 +182,7 @@ class ReportProcessor
         }
     }
 
-    $all_reports = $this->resolveRelatedReports($report, $state, $admin, $now);
+    $resolved_reports = $this->resolveRelatedReports($report, $state, $admin, $now);
 
     $audit = new ContentModerationAction();
     $audit->setContentType($report->getContentType());
@@ -196,7 +196,7 @@ class ReportProcessor
       $this->trust_calculator->invalidate($report->getReporter());
     }
 
-    $this->notifyReporters($report, $all_reports, $state, $content_type);
+    $this->notifyReporters($report, $resolved_reports, $state, $content_type);
 
     $this->entity_manager->flush();
   }
@@ -251,7 +251,9 @@ class ReportProcessor
   }
 
   /**
-   * @return ContentReport[]
+   * Resolves every other pending report on the content the same way.
+   *
+   * @return ContentReport[] the reports this decision resolved, including the primary one, but none resolved earlier
    */
   private function resolveRelatedReports(ContentReport $primary, ReportState $state, User $admin, \DateTime $now): array
   {
@@ -260,6 +262,7 @@ class ReportProcessor
       $primary->getContentId()
     );
 
+    $resolved_reports = [$primary];
     foreach ($related_reports as $related) {
       if ($related->getId() === $primary->getId()) {
         continue;
@@ -270,18 +273,19 @@ class ReportProcessor
       $related->setState($state->value);
       $related->setResolvedAt($now);
       $related->setResolvedBy($admin);
+      $resolved_reports[] = $related;
       if (null !== $related->getReporter()) {
         $this->trust_calculator->invalidate($related->getReporter());
       }
     }
 
-    return $related_reports;
+    return $resolved_reports;
   }
 
   /**
-   * @param ContentReport[] $all_reports
+   * @param ContentReport[] $resolved_reports
    */
-  private function notifyReporters(ContentReport $primary_report, array $all_reports, ReportState $state, ContentType $content_type): void
+  private function notifyReporters(ContentReport $primary_report, array $resolved_reports, ReportState $state, ContentType $content_type): void
   {
     $notified_users = [];
     $action = ReportState::Accepted === $state ? 'report_accepted' : 'report_rejected';
@@ -289,7 +293,7 @@ class ReportProcessor
       ? 'Your report regarding a '.$content_type->value.' has been reviewed and accepted.'
       : 'Your report regarding a '.$content_type->value.' has been reviewed and rejected.';
 
-    foreach ($all_reports as $report) {
+    foreach ($resolved_reports as $report) {
       $reporter = $report->getReporter();
       if (!$reporter instanceof User) {
         continue;
