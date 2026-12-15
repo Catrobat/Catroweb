@@ -7,6 +7,7 @@ namespace Tests\PhpUnit\Storage;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Notifications\ProjectFilesLostNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
 use App\Storage\ScreenshotRepository;
 use App\Storage\StorageLifecycleService;
@@ -356,6 +357,7 @@ class StorageLifecycleServiceTest extends TestCase
       $this->createStub(ProjectFileRepository::class),
       $this->createStub(ScreenshotRepository::class),
       new NullLogger(),
+      $this->createStub(ContentModerationActionRepository::class),
     );
   }
 
@@ -415,6 +417,7 @@ class StorageLifecycleServiceTest extends TestCase
       $this->createStub(ProjectFileRepository::class),
       $this->createStub(ScreenshotRepository::class),
       new NullLogger(),
+      $this->createStub(ContentModerationActionRepository::class),
     );
   }
 }

@@ -148,6 +148,40 @@ final class PurgeHiddenContentCommandTest extends KernelTestCase
     $this->assertNotNull($this->em->find(Project::class, $with_held_commenter), 'deleting it would delete a held user\'s comment');
   }
 
+  /** The daily storage job deletes by age, so a hold has to protect from that too. */
+  public function testHoldsSurviveTheStorageLifecycle(): void
+  {
+    // Fixture projects are from 2013 and their owner never logged in: all are overdue.
+    $expired = $this->project();
+    $held = $this->project();
+    $this->hold('project', $held);
+    $deleted_by_owner = $this->project();
+    $this->em->getConnection()->executeStatement('UPDATE program SET visible = 0 WHERE id = ?', [$deleted_by_owner]);
+    $this->hold('project', $deleted_by_owner);
+    $released = $this->project();
+    $this->hold('project', $released);
+    $this->hold('project', $released, true);
+    $with_held_comment = $this->project();
+    $this->hold('comment', $this->comment($with_held_comment));
+    $suspect = $this->user();
+    $of_held_user = $this->project($suspect);
+    $with_comment_of_held_user = $this->project();
+    $this->comment($with_comment_of_held_user, $suspect);
+    $this->hold('user', (string) $suspect->getId());
+    $this->em->clear();
+
+    $storage = self::getContainer()->get(StorageLifecycleService::class);
+    $this->assertInstanceOf(StorageLifecycleService::class, $storage);
+    $storage->deleteExpiredProjects();
+    $this->em->clear();
+
+    $this->assertNull($this->em->find(Project::class, $expired));
+    $this->assertNull($this->em->find(Project::class, $released), 'a released hold no longer protects');
+    foreach (['held' => $held, 'held, deleted by its owner' => $deleted_by_owner, 'held comment' => $with_held_comment, 'by a held user' => $of_held_user, 'comment by a held user' => $with_comment_of_held_user] as $case => $id) {
+      $this->assertNotNull($this->em->find(Project::class, $id), $case.': kept');
+    }
+  }
+
   public function testHoldRejectsUnknownContent(): void
   {
     $tester = new CommandTester($this->holdCommand());

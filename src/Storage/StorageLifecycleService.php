@@ -11,6 +11,7 @@ use App\DB\Entity\User\Notifications\ProjectDeletedNotification;
 use App\DB\Entity\User\Notifications\ProjectExpiringNotification;
 use App\DB\Entity\User\Notifications\ProjectFilesLostNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,6 +48,7 @@ class StorageLifecycleService
     private readonly ProjectFileRepository $file_repository,
     private readonly ScreenshotRepository $screenshot_repository,
     private readonly LoggerInterface $logger,
+    private readonly ContentModerationActionRepository $moderation_actions,
   ) {
   }
 
@@ -246,7 +248,7 @@ class StorageLifecycleService
   }
 
   /**
-   * Finds and deletes expired projects in batches.
+   * Finds and deletes expired projects in batches, except those kept as evidence.
    *
    * @return array{checked: int, deleted: int, errors: int}
    */
@@ -284,10 +286,17 @@ class StorageLifecycleService
       }
 
       $deleted_in_batch = 0;
+      // Asked for every batch: a hold that is set while a long run is going on must count.
+      $held_ids = array_flip($this->moderation_actions->findHeldProjectIds());
 
       /** @var Project $project */
       foreach ($projects as $project) {
         ++$checked;
+
+        // Kept as evidence, also when the owner deleted it. The tier doesn't say so: the owner can see it.
+        if (isset($held_ids[$project->getId() ?? ''])) {
+          continue;
+        }
 
         $tier = $this->getRetentionTier($project);
         $retention_days = $this->applyDiskPressure($tier, $disk_ratio);

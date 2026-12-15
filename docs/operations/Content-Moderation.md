@@ -90,7 +90,7 @@ bin/console catro:moderation:hold <project|studio|comment|user> <id> --note="cas
 bin/console catro:moderation:hold <type> <id> --release
 ```
 
-A hold is an `evidence_hold` row in `content_moderation_action` (a later `evidence_released` row lifts it). A hold on a user keeps all their content.
+A hold is an `evidence_hold` row in `content_moderation_action` (a later `evidence_released` row lifts it). A hold on a user keeps all their content. Besides this command, `catrobat:storage:lifecycle` skips held projects too, even when their owner deleted them. Nothing else checks holds: held content still goes when its owner deletes the account, when an admin deletes it for good, or, for a studio without projects, with `catrobat:clean:empty-studios`.
 
 The owner warning of `hide_warn` (`moderation_action = 'admin_hide_warning'`) says the content will be deleted 14 days after it was hidden unless fixed or appealed: the notifications API appends `catro-notifications.moderation-warning.deletion` while the content is still hidden. A plain `warn` (`admin_warning`) never does.
 
