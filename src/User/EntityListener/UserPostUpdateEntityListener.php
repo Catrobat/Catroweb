@@ -37,6 +37,7 @@ class UserPostUpdateEntityListener
 
     if (isset($changes['email'])) {
       $user->setVerified(false);
+      $user->setUnverifiedSince(new \DateTime());
       $entity_manager->persist($user);
       $entity_manager->flush();
       $this->verify_email->init($user)->send();

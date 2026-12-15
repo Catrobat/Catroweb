@@ -275,6 +275,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   #[ORM\Column(name: 'inactivity_warned_at', type: 'datetime', nullable: true)]
   protected ?\DateTimeInterface $inactivity_warned_at = null;
 
+  /** Set when a new email address made the account unverified again (catrobat:clean:unverified-users). */
+  #[ORM\Column(name: 'unverified_since', type: 'datetime', nullable: true)]
+  protected ?\DateTimeInterface $unverified_since = null;
+
   #[ORM\Column(name: 'updated_at', type: 'datetime')]
   protected \DateTimeInterface $updatedAt;
 
@@ -891,6 +895,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   public function setInactivityWarnedAt(?\DateTimeInterface $inactivity_warned_at): void
   {
     $this->inactivity_warned_at = $inactivity_warned_at;
+  }
+
+  public function getUnverifiedSince(): ?\DateTimeInterface
+  {
+    return $this->unverified_since;
+  }
+
+  public function setUnverifiedSince(?\DateTimeInterface $unverified_since): void
+  {
+    $this->unverified_since = $unverified_since;
   }
 
   public function setLastLogin(?\DateTimeInterface $time = null): void

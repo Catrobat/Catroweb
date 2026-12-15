@@ -60,10 +60,19 @@ final class CleanUnverifiedUsersCommandTest extends KernelTestCase
     $user->setEmail('new-'.uniqid().'@example.org');
     $em->flush();
     $this->assertFalse($user->isVerified(), 'the new address is not verified yet');
+    $user->setVerificationRequestedAt(null); // as if the mail could not be sent
+    $em->flush();
 
     $this->clean();
 
-    $this->assertNotNull($em->find(User::class, $user->getId()));
+    $user = $em->find(User::class, $user->getId());
+    $this->assertInstanceOf(User::class, $user);
+
+    $user->setUnverifiedSince(new \DateTime('-31 days'));
+    $em->flush();
+    $this->clean();
+
+    $this->assertNull($em->find(User::class, $user->getId()), 'nothing in it, and the new address was never verified');
   }
 
   public function testDeletesOnlyAbandonedRegistrations(): void
