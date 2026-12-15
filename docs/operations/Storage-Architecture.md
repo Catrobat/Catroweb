@@ -18,7 +18,7 @@ To move storage to another disk, move the data and update the last symlink. Path
 2. Debug build: 7 days after the upload.
 3. Featured, example or storage-protected: never deleted.
 4. At least 10 downloads: 365 days after the upload or the owner's last login, whichever is later.
-5. The owner logged in within the last 365 days: 365 days after that login.
+5. The owner logged in within the last 365 days: 365 days after that login, or the days of rule 6 or 7 if those end later.
 6. Verified owner, and not hidden by moderation: 90 days after the upload.
 7. Everything else: 30 days after the upload.
 

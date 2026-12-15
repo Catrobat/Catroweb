@@ -62,31 +62,32 @@ class StorageLifecycleService
       return ['remaining' => $tier, 'tier' => $tier];
     }
 
-    $expiry = (clone $this->getAnchorDate($project, $tier))->modify('+'.$tier.' days');
+    $expiry = $this->getExpiryDate($project, $tier);
     $remaining = (int) (new \DateTime())->diff($expiry)->format('%r%a');
 
     return ['remaining' => max(0, $remaining), 'tier' => $tier];
   }
 
   /**
-   * Returns the date from which retention is measured.
-   * ACTIVE projects use the latest of uploaded_at or owner's last login. If only the login makes them active, they stop
-   * being active that long after the login, even if they were uploaded later.
+   * Returns when a project of an expiring tier runs out, at the given disk usage.
+   * Retention counts from the upload. ACTIVE projects also get theirs from the owner's last login. If only the login
+   * makes them active, an upload after it gives them the days of the tier they drop to once the login is too old.
    */
-  public function getAnchorDate(Project $project, int $tier): \DateTime
+  public function getExpiryDate(Project $project, int $tier, float $disk_ratio = 0.0): \DateTime
   {
-    $uploaded = $project->getUploadedAt();
+    $last_login = self::ACTIVE_DAYS === $tier ? $project->getUser()?->getLastLogin() : null;
+    $upload_tier = self::ACTIVE_DAYS === $tier && $project->getDownloads() < self::ACTIVE_DOWNLOAD_MINIMUM
+      ? $this->getInactiveTier($project)
+      : $tier;
 
-    if (self::ACTIVE_DAYS === $tier) {
-      $user = $project->getUser();
-      $lastLogin = $user?->getLastLogin();
-      if ($lastLogin instanceof \DateTime
-          && ($lastLogin > $uploaded || $project->getDownloads() < self::ACTIVE_DOWNLOAD_MINIMUM)) {
-        return $lastLogin;
-      }
-    }
+    $expiry = $this->addRetention($project->getUploadedAt(), $upload_tier, $disk_ratio);
 
-    return $uploaded;
+    return $last_login instanceof \DateTime ? max($expiry, $this->addRetention($last_login, $tier, $disk_ratio)) : $expiry;
+  }
+
+  private function addRetention(\DateTime $from, int $tier, float $disk_ratio): \DateTime
+  {
+    return (clone $from)->modify('+'.$this->applyDiskPressure($tier, $disk_ratio).' days');
   }
 
   /**
@@ -112,11 +113,12 @@ class StorageLifecycleService
       return self::ACTIVE_DAYS;
     }
 
-    if ($this->isStandard($project)) {
-      return self::STANDARD_DAYS;
-    }
+    return $this->getInactiveTier($project);
+  }
 
-    return self::SHORT_DAYS;
+  private function getInactiveTier(Project $project): int
+  {
+    return $this->isStandard($project) ? self::STANDARD_DAYS : self::SHORT_DAYS;
   }
 
   /**
@@ -307,10 +309,7 @@ class StorageLifecycleService
         $lost_files_due = $project->hasMissingFiles()
           && (null !== $project->getScratchId() || (null !== $noticed_at && $noticed_at >= $project->getUploadedAt()));
         if (!$lost_files_due) {
-          $anchor = $this->getAnchorDate($project, $tier);
-          $expiry = (clone $anchor)->modify('+'.$retention_days.' days');
-
-          if ($expiry >= $now) {
+          if ($this->getExpiryDate($project, $tier, $disk_ratio) >= $now) {
             continue;
           }
         }
@@ -454,8 +453,7 @@ class StorageLifecycleService
           continue;
         }
 
-        $anchor = $this->getAnchorDate($project, $tier);
-        $expiry = (clone $anchor)->modify('+'.$retention_days.' days');
+        $expiry = $this->getExpiryDate($project, $tier, $disk_ratio);
         $days_left = (int) $now->diff($expiry)->format('%r%a');
 
         if ($days_left <= 0 || $days_left > $warning_days) {

@@ -131,6 +131,34 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame([357 => 8, 358 => 7, 364 => 1, 366 => 0], $remaining);
   }
 
+  /** The expiry warning tells the owner to upload a new version; the session can be much older than that upload. */
+  #[DataProvider('provideDiskRatiosForReUpload')]
+  public function testReUploadExtendsAProjectThatOnlyTheLoginKeepsActive(float $disk_ratio, int $days_since_login, int $days_left): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getLastLogin')->willReturn(new \DateTime('-'.$days_since_login.' days'));
+    $user->method('isVerified')->willReturn(true);
+
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('re-uploaded');
+    $project->method('getVisible')->willReturn(true);
+    $project->method('getUser')->willReturn($user);
+    $project->method('getUploadedAt')->willReturn(new \DateTime('today'));
+
+    $expiry = $this->service->getExpiryDate($project, $this->service->getRetentionTier($project), $disk_ratio);
+
+    self::assertSame(new \DateTime('+'.$days_left.' days')->format('Y-m-d'), $expiry->format('Y-m-d'));
+  }
+
+  /** @return \Generator<string, array{float, int, int}> */
+  public static function provideDiskRatiosForReUpload(): \Generator
+  {
+    yield 'normal' => [0.5, 360, 90];
+    yield 'disk pressure' => [0.87, 180, 45];
+    yield 'critical' => [0.96, 90, 23];
+    yield 'the login still gives more' => [0.5, 100, 265];
+  }
+
   public function testStandardTierVisibleVerifiedUser(): void
   {
     $user = $this->createStub(User::class);
