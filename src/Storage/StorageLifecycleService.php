@@ -474,7 +474,7 @@ class StorageLifecycleService
           ->andWhere('n.created_at >= :window_start')
           ->setParameter('user', $user)
           ->setParameter('project', $project)
-          ->setParameter('window_start', (clone $now)->modify('-'.($warning_days + 1).' days'))
+          ->setParameter('window_start', max((clone $now)->modify('-'.($warning_days + 1).' days'), $project->getUploadedAt()))
           ->getQuery()
           ->getSingleScalarResult()
         ;

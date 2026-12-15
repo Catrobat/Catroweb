@@ -20,7 +20,27 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 #[CoversClass(StorageLifecycleService::class)]
 final class ProjectExpiryWarningTest extends KernelTestCase
 {
+  /** They were warned last year, logged in once and never opened the notification. */
   public function testWarnsOncePerDeadline(): void
+  {
+    $this->assertWarnsOnceMore(static function (Project $project): void {
+      $project->setUploadedAt(new \DateTime('-400 days'));
+      $project->getUser()?->setLastLogin(new \DateTime('-360 days'));
+    }, '-362 days');
+  }
+
+  public function testWarnsAgainAfterAReUploadWithinTheSameWeek(): void
+  {
+    $this->assertWarnsOnceMore(static function (Project $project): void {
+      $project->setUploadedAt(new \DateTime('-1 day'));
+      $project->setDebugBuild(true);
+    }, '-2 days');
+  }
+
+  /**
+   * @param \Closure(Project): void $prepare
+   */
+  private function assertWarnsOnceMore(\Closure $prepare, string $earlier_warning): void
   {
     self::bootKernel();
     $em = self::getContainer()->get(EntityManagerInterface::class);
@@ -33,13 +53,12 @@ final class ProjectExpiryWarningTest extends KernelTestCase
     $this->assertInstanceOf(StorageLifecycleService::class, $storage);
 
     $owner = $users->insertUser(['name' => 'expiring'.bin2hex(random_bytes(6))]);
-    $owner->setLastLogin(new \DateTime('-360 days'));
     $project = $projects->insertProject(['name' => 'expiring', 'owned by' => $owner->getUsername()]);
-    // They were warned last year, logged in once and never opened the notification.
-    $last_year = new ProjectExpiringNotification($owner, $project, 7);
-    $em->persist($last_year);
+    $prepare($project);
+    $earlier = new ProjectExpiringNotification($owner, $project, 7);
+    $em->persist($earlier);
     $em->flush();
-    $em->getConnection()->executeStatement('UPDATE CatroNotification SET created_at = ? WHERE id = ?', [new \DateTime('-362 days')->format('Y-m-d H:i:s'), $last_year->getId()]);
+    $em->getConnection()->executeStatement('UPDATE CatroNotification SET created_at = ? WHERE id = ?', [new \DateTime($earlier_warning)->format('Y-m-d H:i:s'), $earlier->getId()]);
 
     $storage->sendExpiryWarnings();
     $this->assertSame(2, $this->countWarnings($em, $owner, $project), 'a new deadline, a new warning');
