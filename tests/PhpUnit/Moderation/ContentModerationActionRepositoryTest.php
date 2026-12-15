@@ -22,7 +22,7 @@ final class ContentModerationActionRepositoryTest extends KernelTestCase
    * @param list<string> $actions
    */
   #[DataProvider('provideActions')]
-  public function testIsHiddenByAdmin(bool $expected, array $actions): void
+  public function testIsHiddenByAdmin(bool $expected, ContentType $content_type, array $actions): void
   {
     self::bootKernel();
     $em = self::getContainer()->get(EntityManagerInterface::class);
@@ -30,7 +30,7 @@ final class ContentModerationActionRepositoryTest extends KernelTestCase
     $content_id = 'audit '.uniqid();
     foreach ($actions as $action) {
       $audit = new ContentModerationAction();
-      $audit->setContentType(ContentType::User->value);
+      $audit->setContentType($content_type->value);
       $audit->setContentId($content_id);
       $audit->setAction($action);
       $em->persist($audit);
@@ -40,24 +40,35 @@ final class ContentModerationActionRepositoryTest extends KernelTestCase
     $repository = $em->getRepository(ContentModerationAction::class);
     $this->assertInstanceOf(ContentModerationActionRepository::class, $repository);
 
-    $this->assertSame($expected, $repository->isHiddenByAdmin(ContentType::User->value, $content_id));
-    $this->assertFalse($repository->isHiddenByAdmin(ContentType::Project->value, $content_id), 'another type with the same id');
+    $this->assertSame($expected, $repository->isHiddenByAdmin($content_type->value, $content_id));
   }
 
   /**
-   * @return \Generator<string, array{bool, list<string>}>
+   * @return \Generator<string, array{bool, ContentType, list<string>}>
    */
   public static function provideActions(): \Generator
   {
-    yield 'never moderated' => [false, []];
-    yield 'hidden by the community only' => [false, [ContentModerationAction::ACTION_AUTO_HIDDEN]];
-    yield 'warned, then hidden by the community' => [false, [ContentModerationAction::ACTION_ADMIN_WARNED, ContentModerationAction::ACTION_AUTO_HIDDEN]];
-    yield 'report accepted' => [true, [ContentModerationAction::ACTION_AUTO_HIDDEN, ContentModerationAction::ACTION_ADMIN_CONFIRMED]];
-    yield 'hidden with a warning' => [true, [ContentModerationAction::ACTION_ADMIN_HIDE_WARNED]];
-    yield 'banned' => [true, [ContentModerationAction::ACTION_ADMIN_BANNED]];
-    yield 'banned, later report rejected' => [true, [ContentModerationAction::ACTION_ADMIN_BANNED, ContentModerationAction::ACTION_REPORT_REJECTED]];
-    yield 'ban reversed' => [false, [ContentModerationAction::ACTION_ADMIN_BANNED, ContentModerationAction::ACTION_ADMIN_REVERSED]];
-    yield 'appeal approved' => [false, [ContentModerationAction::ACTION_ADMIN_CONFIRMED, ContentModerationAction::ACTION_APPEAL_APPROVED]];
-    yield 'appeal approved, then banned again' => [true, [ContentModerationAction::ACTION_ADMIN_BANNED, ContentModerationAction::ACTION_APPEAL_APPROVED, ContentModerationAction::ACTION_ADMIN_BANNED]];
+    $auto_hidden = ContentModerationAction::ACTION_AUTO_HIDDEN;
+    $warned = ContentModerationAction::ACTION_ADMIN_WARNED;
+    $accepted = ContentModerationAction::ACTION_ADMIN_CONFIRMED;
+    $hide_warned = ContentModerationAction::ACTION_ADMIN_HIDE_WARNED;
+    $banned = ContentModerationAction::ACTION_ADMIN_BANNED;
+    $reversed = ContentModerationAction::ACTION_ADMIN_REVERSED;
+    $appeal_approved = ContentModerationAction::ACTION_APPEAL_APPROVED;
+    $report_rejected = ContentModerationAction::ACTION_REPORT_REJECTED;
+
+    yield 'project without a row' => [false, ContentType::Project, []];
+    yield 'project hidden by the community' => [false, ContentType::Project, [$auto_hidden]];
+    yield 'project warned, then hidden by the community' => [false, ContentType::Project, [$warned, $auto_hidden]];
+    yield 'project report accepted' => [true, ContentType::Project, [$auto_hidden, $accepted]];
+    yield 'project hidden with a warning' => [true, ContentType::Project, [$hide_warned]];
+    yield 'project restored, then hidden by the community' => [false, ContentType::Project, [$accepted, $appeal_approved, $auto_hidden]];
+
+    yield 'account hidden by the community' => [false, ContentType::User, [$auto_hidden]];
+    yield 'account banned' => [true, ContentType::User, [$banned]];
+    yield 'account hidden by the community, then banned' => [true, ContentType::User, [$auto_hidden, $banned]];
+    yield 'account banned, later report rejected' => [true, ContentType::User, [$banned, $report_rejected]];
+    yield 'account banned with raw SQL' => [true, ContentType::User, []];
+    yield 'account banned again with raw SQL' => [true, ContentType::User, [$banned, $reversed]];
   }
 }

@@ -7,6 +7,7 @@ namespace App\DB\EntityRepository\Moderation;
 use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Enum\ContentType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -21,8 +22,9 @@ class ContentModerationActionRepository extends ServiceEntityRepository
   }
 
   /**
-   * Whether an admin decided to hide the content (or to ban the account) and nobody reversed that since. A community
-   * hide and a plain warning are no such decision. Same rule as catro:moderation:purge-hidden.
+   * Whether content that is hidden now was hidden by an admin (or the account banned), and not by the community. A plain
+   * warning hides nothing. Same rule as catro:moderation:purge-hidden, except for bans made with raw SQL that left no
+   * row: an account that the community did not hide counts as banned.
    */
   public function isHiddenByAdmin(string $content_type, string $content_id): bool
   {
@@ -31,17 +33,22 @@ class ContentModerationActionRepository extends ServiceEntityRepository
       ContentModerationAction::ACTION_ADMIN_HIDE_WARNED,
       ContentModerationAction::ACTION_ADMIN_BANNED,
     ];
-    $restore_actions = [
+    $other_actions = [
+      ContentModerationAction::ACTION_AUTO_HIDDEN,
       ContentModerationAction::ACTION_ADMIN_REVERSED,
       ContentModerationAction::ACTION_APPEAL_APPROVED,
     ];
 
-    $latest_decision = $this->findOneBy(
-      ['content_type' => $content_type, 'content_id' => $content_id, 'action' => [...$hide_actions, ...$restore_actions]],
+    $latest = $this->findOneBy(
+      ['content_type' => $content_type, 'content_id' => $content_id, 'action' => [...$hide_actions, ...$other_actions]],
       ['id' => 'DESC']
-    );
+    )?->getAction();
 
-    return in_array($latest_decision?->getAction(), $hide_actions, true);
+    if (ContentType::User->value === $content_type) {
+      return ContentModerationAction::ACTION_AUTO_HIDDEN !== $latest;
+    }
+
+    return in_array($latest, $hide_actions, true);
   }
 
   /**
