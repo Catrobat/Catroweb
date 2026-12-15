@@ -467,14 +467,16 @@ class StorageLifecycleService
           continue;
         }
 
-        // Check if we already sent a warning for this project recently
+        // One warning per deadline. An older one is about a deadline that a login or re-upload has moved since.
         $existing = $this->entity_manager->createQueryBuilder()
           ->select('COUNT(n.id)')
           ->from(ProjectExpiringNotification::class, 'n')
           ->where('n.user = :user')
           ->andWhere('n.project = :project')
+          ->andWhere('n.created_at >= :window_start')
           ->setParameter('user', $user)
           ->setParameter('project', $project)
+          ->setParameter('window_start', (clone $now)->modify('-'.($warning_days + 1).' days'))
           ->getQuery()
           ->getSingleScalarResult()
         ;
