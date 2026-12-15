@@ -21,6 +21,30 @@ class ContentModerationActionRepository extends ServiceEntityRepository
   }
 
   /**
+   * Whether an admin decided to hide the content (or to ban the account) and nobody reversed that since. A community
+   * hide and a plain warning are no such decision. Same rule as catro:moderation:purge-hidden.
+   */
+  public function isHiddenByAdmin(string $content_type, string $content_id): bool
+  {
+    $hide_actions = [
+      ContentModerationAction::ACTION_ADMIN_CONFIRMED,
+      ContentModerationAction::ACTION_ADMIN_HIDE_WARNED,
+      ContentModerationAction::ACTION_ADMIN_BANNED,
+    ];
+    $restore_actions = [
+      ContentModerationAction::ACTION_ADMIN_REVERSED,
+      ContentModerationAction::ACTION_APPEAL_APPROVED,
+    ];
+
+    $latest_decision = $this->findOneBy(
+      ['content_type' => $content_type, 'content_id' => $content_id, 'action' => [...$hide_actions, ...$restore_actions]],
+      ['id' => 'DESC']
+    );
+
+    return in_array($latest_decision?->getAction(), $hide_actions, true);
+  }
+
+  /**
    * Counts auto-hide actions targeting a user's content within the last N days.
    * Used to apply a probation penalty to repeat offenders.
    */

@@ -8,6 +8,7 @@ use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\DB\EntityRepository\Moderation\ContentReportRepository;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportState;
@@ -18,6 +19,7 @@ use App\Moderation\ReportProcessor;
 use App\Moderation\TrustScoreCalculator;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\RateLimiter\LimiterInterface;
@@ -38,9 +40,11 @@ final class ReportProcessorTest extends TestCase
     ?EntityManagerInterface $entity_manager = null,
     ?RateLimiterFactoryInterface $burst_limiter = null,
     ?RateLimiterFactoryInterface $daily_limiter = null,
+    ?ContentModerationActionRepository $action_repository = null,
   ): ReportProcessor {
     return new ReportProcessor(
       $report_repository ?? $this->createStub(ContentReportRepository::class),
+      $action_repository ?? $this->createStub(ContentModerationActionRepository::class),
       $trust_calculator ?? $this->createStub(TrustScoreCalculator::class),
       $auto_moderation ?? $this->createStub(AutoModerationService::class),
       $visibility_manager ?? $this->createStub(ContentVisibilityManager::class),
@@ -926,6 +930,55 @@ final class ReportProcessorTest extends TestCase
     $this->assertFalse($reported_user->getProfileHidden());
     $this->assertSame(ReportState::Accepted->value, $related->getState());
     $this->assertOwnerWarned($persisted, $reported_user, 'user', 'Warned');
+  }
+
+  /**
+   * @param ContentType $content_type    type of the hidden content
+   * @param bool        $hidden_by_admin whether an admin's hide or ban stands
+   * @param string      $audit_action    the expected audit row
+   */
+  #[Group('unit')]
+  #[DataProvider('provideRejectedReportsOnHiddenContent')]
+  public function testRejectLiftsACommunityHideButNotAnAdminsDecision(ContentType $content_type, bool $hidden_by_admin, string $audit_action): void
+  {
+    // The community needs several reports to hide something, so another one is still pending.
+    [$report, $related] = $this->createPendingReports($content_type->value, 'content-id');
+
+    $visibility = $this->createMock(ContentVisibilityManager::class);
+    $visibility->method('isContentHidden')->willReturn(true);
+    $visibility->expects($hidden_by_admin ? $this->never() : $this->once())->method('showContent')->with($content_type, 'content-id');
+
+    $report_repo = $this->createStub(ContentReportRepository::class);
+    $report_repo->method('findReportsForContent')->willReturn([$report, $related]);
+    $action_repo = $this->createStub(ContentModerationActionRepository::class);
+    $action_repo->method('isHiddenByAdmin')->willReturn($hidden_by_admin);
+
+    $persisted = [];
+    $processor = $this->buildProcessor(
+      report_repository: $report_repo,
+      visibility_manager: $visibility,
+      entity_manager: $this->createRecordingEntityManager($persisted, new User()),
+      action_repository: $action_repo,
+    );
+
+    $processor->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT);
+
+    $this->assertSame(ReportState::Rejected->value, $report->getState());
+    $this->assertSame(ReportState::Rejected->value, $related->getState());
+    $audits = array_values(array_filter($persisted, static fn (object $e): bool => $e instanceof ContentModerationAction));
+    $this->assertCount(1, $audits);
+    $this->assertSame($audit_action, $audits[0]->getAction());
+  }
+
+  /**
+   * @return \Generator<string, array{ContentType, bool, string}>
+   */
+  public static function provideRejectedReportsOnHiddenContent(): \Generator
+  {
+    yield 'project hidden by the community' => [ContentType::Project, false, ContentModerationAction::ACTION_ADMIN_REVERSED];
+    yield 'project hidden by an admin' => [ContentType::Project, true, ContentModerationAction::ACTION_REPORT_REJECTED];
+    yield 'account hidden by the community' => [ContentType::User, false, ContentModerationAction::ACTION_ADMIN_REVERSED];
+    yield 'account banned by an admin' => [ContentType::User, true, ContentModerationAction::ACTION_REPORT_REJECTED];
   }
 
   #[Group('unit')]
