@@ -62,11 +62,13 @@ final class ContentModerationActionRepositoryTest extends KernelTestCase
     yield 'project warned, then hidden by the community' => [false, ContentType::Project, [$warned, $auto_hidden]];
     yield 'project report accepted' => [true, ContentType::Project, [$auto_hidden, $accepted]];
     yield 'project hidden with a warning' => [true, ContentType::Project, [$hide_warned]];
+    yield 'project hidden by an admin, flagged by a late image scan' => [true, ContentType::Project, [$hide_warned, $auto_hidden]];
     yield 'project restored, then hidden by the community' => [false, ContentType::Project, [$accepted, $appeal_approved, $auto_hidden]];
 
     yield 'account hidden by the community' => [false, ContentType::User, [$auto_hidden]];
     yield 'account banned' => [true, ContentType::User, [$banned]];
     yield 'account hidden by the community, then banned' => [true, ContentType::User, [$auto_hidden, $banned]];
+    yield 'account hidden by the community again after a lifted ban' => [false, ContentType::User, [$banned, $reversed, $auto_hidden]];
     yield 'account banned, later report rejected' => [true, ContentType::User, [$banned, $report_rejected]];
     yield 'account banned with raw SQL' => [true, ContentType::User, []];
     yield 'account banned again with raw SQL' => [true, ContentType::User, [$banned, $reversed]];

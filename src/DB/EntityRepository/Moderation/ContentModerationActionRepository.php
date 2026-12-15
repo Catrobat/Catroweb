@@ -33,22 +33,26 @@ class ContentModerationActionRepository extends ServiceEntityRepository
       ContentModerationAction::ACTION_ADMIN_HIDE_WARNED,
       ContentModerationAction::ACTION_ADMIN_BANNED,
     ];
-    $other_actions = [
-      ContentModerationAction::ACTION_AUTO_HIDDEN,
+    $restore_actions = [
       ContentModerationAction::ACTION_ADMIN_REVERSED,
       ContentModerationAction::ACTION_APPEAL_APPROVED,
     ];
 
-    $latest = $this->findOneBy(
-      ['content_type' => $content_type, 'content_id' => $content_id, 'action' => [...$hide_actions, ...$other_actions]],
-      ['id' => 'DESC']
-    )?->getAction();
-
-    if (ContentType::User->value === $content_type) {
-      return ContentModerationAction::ACTION_AUTO_HIDDEN !== $latest;
+    // An automatic flag can be written after an admin's hide (image scans run later); it doesn't replace it.
+    if (in_array($this->findLatestAction($content_type, $content_id, [...$hide_actions, ...$restore_actions]), $hide_actions, true)) {
+      return true;
     }
 
-    return in_array($latest, $hide_actions, true);
+    return ContentType::User->value === $content_type
+      && ContentModerationAction::ACTION_AUTO_HIDDEN !== $this->findLatestAction($content_type, $content_id, [ContentModerationAction::ACTION_AUTO_HIDDEN, ...$restore_actions]);
+  }
+
+  /**
+   * @param list<string> $actions
+   */
+  private function findLatestAction(string $content_type, string $content_id, array $actions): ?string
+  {
+    return $this->findOneBy(['content_type' => $content_type, 'content_id' => $content_id, 'action' => $actions], ['id' => 'DESC'])?->getAction();
   }
 
   /**
