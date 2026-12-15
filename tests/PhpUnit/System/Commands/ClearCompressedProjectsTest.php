@@ -7,6 +7,7 @@ namespace Tests\PhpUnit\System\Commands;
 use App\Storage\FileHelper;
 use App\System\Commands\Maintenance\CleanCompressedProjectsCommand;
 use App\System\Testing\DataFixtures\DataBaseUtils;
+use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -81,7 +82,7 @@ class ClearCompressedProjectsTest extends KernelTestCase
 
     $this->expectException(\Exception::class);
     $this->expectExceptionMessage('Invalid compressed project storage path given');
-    new CleanCompressedProjectsCommand($parameterBag);
+    new CleanCompressedProjectsCommand($parameterBag, $this->createStub(Connection::class));
   }
 
   public function testNormalizesDirectoryWithoutTrailingSlashAndPreservesSiblingFiles(): void
@@ -98,7 +99,7 @@ class ClearCompressedProjectsTest extends KernelTestCase
       $parameterBag = $this->createStub(ParameterBagInterface::class);
       $parameterBag->method('get')->willReturnCallback(static fn (string $name): string => 'catrobat.file.storage.dir' === $name ? $storageDir : '');
 
-      $tester = new CommandTester(new CleanCompressedProjectsCommand($parameterBag));
+      $tester = new CommandTester(new CleanCompressedProjectsCommand($parameterBag, $this->createStub(Connection::class)));
       $exitCode = $tester->execute([]);
 
       $this->assertSame(Command::SUCCESS, $exitCode);
@@ -109,13 +110,43 @@ class ClearCompressedProjectsTest extends KernelTestCase
     }
   }
 
+  public function testKeepsTheZipOfAProjectWithoutExtractedFiles(): void
+  {
+    $base_dir = sys_get_temp_dir().'/clean-compressed-test-'.bin2hex(random_bytes(4));
+    $filesystem = new Filesystem();
+    foreach (['extracted', 'zip-only', 'incomplete', 'orphan'] as $id) {
+      $filesystem->dumpFile($base_dir.'/zip/'.$id.'.catrobat', 'zip-data');
+    }
+    $filesystem->dumpFile($base_dir.'/zip/zip-only.catrobat.bak', 'zip-data');
+    $filesystem->dumpFile($base_dir.'/extract/extracted/code.xml', '<program/>');
+    $filesystem->dumpFile($base_dir.'/extract/incomplete/images/look.png', 'png');
+
+    try {
+      $parameter_bag = $this->createStub(ParameterBagInterface::class);
+      $parameter_bag->method('get')->willReturnCallback(static fn (string $name): string => $base_dir.('catrobat.file.storage.dir' === $name ? '/zip/' : '/extract/'));
+      $connection = $this->createStub(Connection::class);
+      $connection->method('fetchFirstColumn')->willReturn(['extracted', 'zip-only', 'incomplete']);
+
+      $tester = new CommandTester(new CleanCompressedProjectsCommand($parameter_bag, $connection));
+      $this->assertSame(Command::SUCCESS, $tester->execute([]));
+
+      $this->assertSame(
+        ['incomplete.catrobat', 'zip-only.catrobat', 'zip-only.catrobat.bak'],
+        array_values(array_diff(scandir($base_dir.'/zip') ?: [], ['.', '..'])),
+      );
+      $this->assertStringContainsString('Kept 3 files', $tester->getDisplay());
+    } finally {
+      $filesystem->remove($base_dir);
+    }
+  }
+
   public function testNonExistentStorageDirectoryReturnsSuccess(): void
   {
     $missingDir = sys_get_temp_dir().'/missing-compressed-'.bin2hex(random_bytes(4));
     $parameterBag = $this->createStub(ParameterBagInterface::class);
     $parameterBag->method('get')->willReturnCallback(static fn (string $name): string => 'catrobat.file.storage.dir' === $name ? $missingDir : '');
 
-    $tester = new CommandTester(new CleanCompressedProjectsCommand($parameterBag));
+    $tester = new CommandTester(new CleanCompressedProjectsCommand($parameterBag, $this->createStub(Connection::class)));
     $this->assertSame(Command::SUCCESS, $tester->execute([]));
   }
 
