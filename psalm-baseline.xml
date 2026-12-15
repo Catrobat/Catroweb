@@ -35,24 +35,6 @@
       <code><![CDATA[$object->getValue()]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/MediaLibraryApi.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$media_asset_update_request->getCategoryId()]]></code>
-      <code><![CDATA[$media_asset_update_request->getFlavors()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Api/ModerationApi.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$action]]></code>
-      <code><![CDATA[$action]]></code>
-      <code><![CDATA[$action]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Api/Services/Moderation/ModerationApiLoader.php">
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$id_raw]]></code>
-    </PossiblyUndefinedArrayOffset>
-  </file>
   <file src="src/Api/Services/OverwriteController.php">
     <PossiblyNullArgument>
       <code><![CDATA[$responseHeaders]]></code>

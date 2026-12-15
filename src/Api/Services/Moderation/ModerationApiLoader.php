@@ -160,7 +160,9 @@ class ModerationApiLoader extends AbstractApiLoader
       ];
     }
 
-    [$created_at_raw, $id_raw] = explode('|', $decoded, 2);
+    $parts = explode('|', $decoded, 2);
+    $created_at_raw = $parts[0];
+    $id_raw = $parts[1] ?? '';
     if ('' === $id_raw) {
       return null;
     }
