@@ -70,7 +70,8 @@ class StorageLifecycleService
 
   /**
    * Returns the date from which retention is measured.
-   * ACTIVE projects use the latest of uploaded_at or owner's last login.
+   * ACTIVE projects use the latest of uploaded_at or owner's last login. If only the login makes them active, they stop
+   * being active that long after the login, even if they were uploaded later.
    */
   public function getAnchorDate(Project $project, int $tier): \DateTime
   {
@@ -79,7 +80,8 @@ class StorageLifecycleService
     if (self::ACTIVE_DAYS === $tier) {
       $user = $project->getUser();
       $lastLogin = $user?->getLastLogin();
-      if ($lastLogin instanceof \DateTime && $lastLogin > $uploaded) {
+      if ($lastLogin instanceof \DateTime
+          && ($lastLogin > $uploaded || $project->getDownloads() < self::ACTIVE_DOWNLOAD_MINIMUM)) {
         return $lastLogin;
       }
     }

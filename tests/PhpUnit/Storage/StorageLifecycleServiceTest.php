@@ -110,6 +110,27 @@ class StorageLifecycleServiceTest extends TestCase
     yield 'over' => [366, 0];
   }
 
+  /** Possible with a session that outlives the login. */
+  public function testRetentionOfAProjectUploadedAfterTheLastLoginRunsOutDayByDay(): void
+  {
+    $remaining = [];
+    foreach ([357, 358, 364, 366] as $days_since_login) {
+      $user = $this->createStub(User::class);
+      $user->method('getLastLogin')->willReturn(new \DateTime('-'.$days_since_login.' days +1 hour'));
+      $user->method('isVerified')->willReturn(true);
+
+      $project = $this->createStub(Project::class);
+      $project->method('getId')->willReturn('uploaded later');
+      $project->method('getVisible')->willReturn(true);
+      $project->method('getUser')->willReturn($user);
+      $project->method('getUploadedAt')->willReturn(new \DateTime('-'.($days_since_login - 10).' days +1 hour'));
+
+      $remaining[$days_since_login] = $this->service->getRetentionInfo($project)['remaining'];
+    }
+
+    self::assertSame([357 => 8, 358 => 7, 364 => 1, 366 => 0], $remaining);
+  }
+
   public function testStandardTierVisibleVerifiedUser(): void
   {
     $user = $this->createStub(User::class);

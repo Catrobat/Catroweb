@@ -12,7 +12,17 @@ To move storage to another disk, move the data and update the last symlink. Path
 
 ## Retention
 
-`StorageLifecycleService::getRetentionTier()` decides how long a project is kept. A project with at least 10 downloads, or whose owner logged in within the last 365 days, is kept for 365 days after the last login or the upload, whichever is later. Otherwise the days count from the upload: 90 for a visible project of a verified user, else 30. The owner is warned a week before. Featured, example and storage-protected projects never expire.
+`StorageLifecycleService::getRetentionTier()` decides how long a project is kept. The first rule that fits counts:
+
+1. Invisible (deleted by its owner or an admin): deleted in the next run.
+2. Debug build: 7 days after the upload.
+3. Featured, example or storage-protected: never deleted.
+4. At least 10 downloads: 365 days after the upload or the owner's last login, whichever is later.
+5. The owner logged in within the last 365 days: 365 days after that login.
+6. Verified owner, and not hidden by moderation: 90 days after the upload.
+7. Everything else: 30 days after the upload.
+
+The owner is warned a week before.
 
 ## Disk pressure
 
