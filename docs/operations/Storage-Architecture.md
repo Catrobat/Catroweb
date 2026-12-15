@@ -10,6 +10,10 @@ User-generated content lives under `public/resources/`, a symlink chain so the a
 
 To move storage to another disk, move the data and update the last symlink. Paths are configured in `config/services.php`; images and sounds of uploaded projects are deduplicated into a SHA-256 content-addressed store (`assets/`), garbage-collected by the `catrobat:gc-assets` cron job. Raw project, extract and CAS paths must be denied by the web server; files are delivered through [authorized routes](Protected-Project-Files.md).
 
+## Retention
+
+`StorageLifecycleService::getRetentionTier()` decides how long a project is kept. A project with at least 10 downloads, or whose owner logged in within the last 365 days, is kept for 365 days after the last login or the upload, whichever is later. Otherwise the days count from the upload: 90 for a visible project of a verified user, else 30. The owner is warned a week before. Featured, example and storage-protected projects never expire.
+
 ## Disk pressure
 
 `StorageLifecycleService` shortens project retention as the disk holding the projects fills: halved at 70%, quartered at 85%, uploads paused above 95%. `catrobat:storage:lifecycle` deletes expired projects daily. `/admin/system/maintenance/list` shows disk usage and the pressure level (it follows the symlinks to the real disk).

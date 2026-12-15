@@ -31,7 +31,6 @@ class StorageLifecycleService
   public const float DISK_CRITICAL_THRESHOLD = 0.95;
 
   private const int ACTIVE_DOWNLOAD_MINIMUM = 10;
-  private const int USER_ACTIVE_DAYS = 180;
 
   /** Days an owner has to re-upload a project whose files were lost, counted from the lost-files notice. */
   public const int LOST_FILES_GRACE_DAYS = 14;
@@ -158,7 +157,10 @@ class StorageLifecycleService
   }
 
   /**
-   * Active: >= 10 downloads OR owner logged in within 180 days.
+   * Active: >= 10 downloads OR owner logged in within ACTIVE_DAYS.
+   *
+   * The login window must not be shorter than the retention it grants: a project would drop to a shorter tier, which
+   * counts from the upload, and be deleted at once instead of after the days its owner was shown, without a warning.
    */
   public function isActive(Project $project): bool
   {
@@ -176,7 +178,7 @@ class StorageLifecycleService
       return false;
     }
 
-    $cutoff = new \DateTime('-'.self::USER_ACTIVE_DAYS.' days');
+    $cutoff = new \DateTime('-'.self::ACTIVE_DAYS.' days');
 
     return $lastLogin >= $cutoff;
   }

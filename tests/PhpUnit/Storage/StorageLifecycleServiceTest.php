@@ -15,6 +15,7 @@ use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -78,10 +79,41 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame(StorageLifecycleService::ACTIVE_DAYS, $this->service->getRetentionTier($project));
   }
 
+  /**
+   * The project is years old, so any tier that counts from the upload would be over at once.
+   */
+  #[DataProvider('provideDaysSinceLogin')]
+  public function testRetentionOfAnOldProjectRunsOutDayByDay(int $days_since_login, int $remaining): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getLastLogin')->willReturn(new \DateTime('-'.$days_since_login.' days +1 hour'));
+    $user->method('isVerified')->willReturn(true);
+
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('old');
+    $project->method('getVisible')->willReturn(true);
+    $project->method('getUser')->willReturn($user);
+    $project->method('getUploadedAt')->willReturn(new \DateTime('-3 years'));
+
+    self::assertSame($remaining, $this->service->getRetentionInfo($project)['remaining']);
+  }
+
+  /**
+   * @return \Generator<string, array{int, int}>
+   */
+  public static function provideDaysSinceLogin(): \Generator
+  {
+    yield 'half a year' => [180, 185];
+    yield 'a day later' => [181, 184];
+    yield 'when the owner is warned' => [358, 7];
+    yield 'the last day' => [364, 1];
+    yield 'over' => [366, 0];
+  }
+
   public function testStandardTierVisibleVerifiedUser(): void
   {
     $user = $this->createStub(User::class);
-    $user->method('getLastLogin')->willReturn(new \DateTime('-200 days'));
+    $user->method('getLastLogin')->willReturn(new \DateTime('-400 days'));
     $user->method('isVerified')->willReturn(true);
 
     $project = $this->createProjectStub(downloads: 5, visible: true, autoHidden: false, user: $user);
@@ -117,7 +149,7 @@ class StorageLifecycleServiceTest extends TestCase
   public function testHiddenProjectReturnsZeroDays(): void
   {
     $user = $this->createStub(User::class);
-    $user->method('getLastLogin')->willReturn(new \DateTime('-200 days'));
+    $user->method('getLastLogin')->willReturn(new \DateTime('-400 days'));
     $user->method('isVerified')->willReturn(true);
 
     $project = $this->createProjectStub(downloads: 5, visible: false, user: $user);
@@ -128,7 +160,7 @@ class StorageLifecycleServiceTest extends TestCase
   public function testShortTierForAutoHiddenProject(): void
   {
     $user = $this->createStub(User::class);
-    $user->method('getLastLogin')->willReturn(new \DateTime('-200 days'));
+    $user->method('getLastLogin')->willReturn(new \DateTime('-400 days'));
     $user->method('isVerified')->willReturn(true);
 
     $project = $this->createProjectStub(downloads: 5, visible: true, autoHidden: true, user: $user);
@@ -140,7 +172,7 @@ class StorageLifecycleServiceTest extends TestCase
   public function testShortTierForUnverifiedUser(): void
   {
     $user = $this->createStub(User::class);
-    $user->method('getLastLogin')->willReturn(new \DateTime('-200 days'));
+    $user->method('getLastLogin')->willReturn(new \DateTime('-400 days'));
     $user->method('isVerified')->willReturn(false);
 
     $project = $this->createProjectStub(downloads: 5, visible: true, autoHidden: false, user: $user);
