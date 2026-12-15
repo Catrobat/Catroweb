@@ -212,9 +212,6 @@ class UserRequestValidator extends AbstractRequestValidator
   }
 
   /**
-   * The lookups ignore case, so a new spelling of your own username or email finds your own account.
-   */
-  /**
    * Expects the text from UserApiProcessor::sanitizeCurrentlyWorkingOn(), so the limit holds for what gets stored.
    */
   private function validateCurrentlyWorkingOn(?string $currently_working_on, string $locale): void
@@ -224,6 +221,9 @@ class UserRequestValidator extends AbstractRequestValidator
     }
   }
 
+  /**
+   * The lookups ignore case, so a new spelling of your own username or email finds your own account.
+   */
   private function isUsedByAnotherUser(?User $found_user, ?User $current_user): bool
   {
     return null !== $found_user && $found_user->getId() !== $current_user?->getId();
