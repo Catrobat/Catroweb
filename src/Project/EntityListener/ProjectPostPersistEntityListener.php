@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Project\EntityListener;
 
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\User;
 use App\DB\EntityRepository\System\StatisticRepository;
 use App\User\Achievements\AchievementManager;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
@@ -26,8 +27,10 @@ class ProjectPostPersistEntityListener
   public function postPersist(Project $project, PostPersistEventArgs $args): void
   {
     $user = $project->getUser();
-    $user->addProject($project);
-    $this->achievement_manager->unlockAchievementBronzeUser($user);
+    if ($user instanceof User) {
+      $user->addProject($project);
+      $this->achievement_manager->unlockAchievementBronzeUser($user);
+    }
     $this->statistic_repository->incrementProjects();
   }
 }
