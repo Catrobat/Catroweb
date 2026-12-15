@@ -51,6 +51,7 @@ use App\Api\AchievementsApi;
 use App\Api\AuthenticationApi;
 use App\Api\CommentsApi;
 use App\Api\FollowersApi;
+use App\Api\FollowersController;
 use App\Api\JobsApi;
 use App\Api\MediaLibraryApi;
 use App\Api\ModerationApi;
@@ -163,6 +164,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
   // Import OpenAPI service definitions from YAML
   $containerConfigurator->import(__DIR__.'/../src/Api/OpenAPI/Server/Resources/config/services.yaml');
+  $services->get('open_api_server.controller.followers')->class(FollowersController::class);
 
   // Register additional vendor classes as services
   $services->set(UuidGenerator::class);

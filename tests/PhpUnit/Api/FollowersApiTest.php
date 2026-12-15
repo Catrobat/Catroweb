@@ -56,7 +56,7 @@ final class FollowersApiTest extends TestCase
 
     $this->user_manager->method('find')->willReturn(null);
 
-    $result = $this->object->usersIdFollowersGet('nonexistent', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowersGet('nonexistent', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
     $this->assertNull($result);
@@ -85,7 +85,7 @@ final class FollowersApiTest extends TestCase
       new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
     );
 
-    $result = $this->object->usersIdFollowersGet('hidden-user', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowersGet('hidden-user', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
     $this->assertNull($result);
@@ -121,7 +121,7 @@ final class FollowersApiTest extends TestCase
     $response_manager->method('createFollowersListResponse')->willReturn($expected_response);
     $this->facade->method('getResponseManager')->willReturn($response_manager);
 
-    $result = $this->object->usersIdFollowersGet('user-1', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowersGet('user-1', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(FollowersListResponse::class, $result);
@@ -135,7 +135,7 @@ final class FollowersApiTest extends TestCase
 
     $this->user_manager->method('find')->willReturn(null);
 
-    $result = $this->object->usersIdFollowingGet('nonexistent', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowingGet('nonexistent', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
     $this->assertNull($result);
@@ -171,7 +171,7 @@ final class FollowersApiTest extends TestCase
     $response_manager->method('createFollowersListResponse')->willReturn($expected_response);
     $this->facade->method('getResponseManager')->willReturn($response_manager);
 
-    $result = $this->object->usersIdFollowingGet('user-1', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowingGet('user-1', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(FollowersListResponse::class, $result);

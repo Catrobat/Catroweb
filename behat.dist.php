@@ -359,6 +359,7 @@ return (new Config())
       )
       ->withPaths(
         'tests/BehatFeatures/web/profile/follow.feature',
+        'tests/BehatFeatures/web/profile/follower_pagination.feature',
         'tests/BehatFeatures/web/profile/profile_user_projects.feature',
         'tests/BehatFeatures/web/profile/profile_verification.feature',
         'tests/BehatFeatures/web/profile/profile_suspended.feature',

@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Followers\FollowersApiFacade;
 use App\Api\Services\User\UserApiLoader;
+use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\User\User;
 use App\User\UserManager;
 use OpenAPI\Server\Api\FollowersApiInterface;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\FollowersListResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
 
 class FollowersApi extends AbstractApiController implements FollowersApiInterface
 {
+  use KeysetCursorTrait;
   use RateLimitTrait;
 
   public function __construct(
@@ -27,21 +31,21 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
   }
 
   #[\Override]
-  public function usersIdFollowersGet(string $id, int &$responseCode, array &$responseHeaders): ?FollowersListResponse
+  public function usersIdFollowersGet(string $id, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): ErrorResponse|FollowersListResponse|null
   {
-    return $this->handleGetList($id, $responseCode, fn (User $user): array => $this->facade->getLoader()->getFollowers($user));
+    return $this->handleGetList($id, $limit, $cursor, $responseCode, $this->facade->getLoader()->getFollowers(...));
   }
 
   #[\Override]
-  public function usersIdFollowingGet(string $id, int &$responseCode, array &$responseHeaders): ?FollowersListResponse
+  public function usersIdFollowingGet(string $id, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): ErrorResponse|FollowersListResponse|null
   {
-    return $this->handleGetList($id, $responseCode, fn (User $user): array => $this->facade->getLoader()->getFollowing($user));
+    return $this->handleGetList($id, $limit, $cursor, $responseCode, $this->facade->getLoader()->getFollowing(...));
   }
 
   /**
-   * @param callable(User): array{users: User[], total_followers: int, total_following: int} $load_data
+   * @param callable(User, int, ?array{value: string, id: string}): array{users: list<User>, total_followers: int, total_following: int} $load_data
    */
-  private function handleGetList(string $id, int &$responseCode, callable $load_data): ?FollowersListResponse
+  private function handleGetList(string $id, int $limit, ?string $cursor, int &$responseCode, callable $load_data): ErrorResponse|FollowersListResponse|null
   {
     $user = $this->user_manager->find($id);
     if (!$user instanceof User) {
@@ -57,8 +61,29 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
 
       return null;
     }
-    $page_data = $load_data($user);
+
+    $cursor_data = $this->decodeKeysetCursor($cursor);
+    if (null !== $cursor && '' !== $cursor) {
+      // Escape usernames for the cursor delimiter and allow an empty sort value.
+      $username = rawurldecode(substr($cursor_data['value'] ?? '', 1));
+      if (null === $cursor_data || $this->encodeFollowerCursor($username, $cursor_data['id']) !== $cursor
+        || 1 !== preg_match('/\A[a-zA-Z0-9-]{1,36}\z/', $cursor_data['id'])
+        || !mb_check_encoding($username, 'UTF-8') || mb_strlen($username, 'UTF-8') > 180) {
+        $responseCode = Response::HTTP_BAD_REQUEST;
+
+        return ApiErrorResponse::createModel($responseCode, 'bad_request', 'Invalid cursor.');
+      }
+      $cursor_data['value'] = $username;
+    }
+
+    $page_data = $load_data($user, $limit + 1, $cursor_data);
     $users = $page_data['users'];
+    $next_cursor = null;
+    if (count($users) > $limit) {
+      array_pop($users);
+      $last_user = $users[$limit - 1];
+      $next_cursor = $this->encodeFollowerCursor((string) $last_user->getUsername(), (string) $last_user->getId());
+    }
 
     $user_ids = array_values(array_filter(
       array_map(static fn (User $u): ?string => $u->getId(), $users),
@@ -81,11 +106,17 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
       $users,
       $page_data['total_followers'],
       $page_data['total_following'],
+      $next_cursor,
       $following_ids,
       $follows_you_ids,
       $follower_counts,
       $project_counts,
     );
+  }
+
+  private function encodeFollowerCursor(string $username, string $id): string
+  {
+    return $this->encodeKeysetCursor(':'.rawurlencode($username), $id);
   }
 
   #[\Override]

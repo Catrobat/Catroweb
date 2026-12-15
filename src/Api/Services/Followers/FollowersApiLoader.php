@@ -18,46 +18,60 @@ class FollowersApiLoader extends AbstractApiLoader
   }
 
   /**
-   * @return array{users: User[], total_followers: int, total_following: int}
+   * @param array{value: string, id: string}|null $cursor
+   *
+   * @return array{users: list<User>, total_followers: int, total_following: int}
    */
-  public function getFollowers(User $user): array
+  public function getFollowers(User $user, int $limit, ?array $cursor): array
   {
-    $followers = $this->queryRelatedUsers($user, 'f.following');
-    $total_following = $this->countRelatedUsers($user, 'f.followers');
-
     return [
-      'users' => $followers,
-      'total_followers' => count($followers),
-      'total_following' => $total_following,
+      'users' => $this->queryRelatedUsers($user, 'f.following', $limit, $cursor),
+      'total_followers' => $this->countRelatedUsers($user, 'f.following'),
+      'total_following' => $this->countRelatedUsers($user, 'f.followers'),
     ];
   }
 
   /**
-   * @return array{users: User[], total_followers: int, total_following: int}
+   * @param array{value: string, id: string}|null $cursor
+   *
+   * @return array{users: list<User>, total_followers: int, total_following: int}
    */
-  public function getFollowing(User $user): array
+  public function getFollowing(User $user, int $limit, ?array $cursor): array
   {
-    $following = $this->queryRelatedUsers($user, 'f.followers');
-    $total_followers = $this->countRelatedUsers($user, 'f.following');
-
     return [
-      'users' => $following,
-      'total_followers' => $total_followers,
-      'total_following' => count($following),
+      'users' => $this->queryRelatedUsers($user, 'f.followers', $limit, $cursor),
+      'total_followers' => $this->countRelatedUsers($user, 'f.following'),
+      'total_following' => $this->countRelatedUsers($user, 'f.followers'),
     ];
   }
 
   /**
-   * @return User[]
+   * @param array{value: string, id: string}|null $cursor
+   *
+   * @return list<User>
    */
-  private function queryRelatedUsers(User $user, string $joinRelation): array
+  private function queryRelatedUsers(User $user, string $joinRelation, int $limit, ?array $cursor): array
   {
-    return $this->createRelatedUsersQueryBuilder($user, $joinRelation)
+    $query = $this->createRelatedUsersQueryBuilder($user, $joinRelation)
       ->select('f')
       ->orderBy('f.username', \SortDirection::Ascending)
-      ->getQuery()
-      ->getResult()
+      ->addOrderBy('f.id', \SortDirection::Ascending)
+      ->setMaxResults($limit)
     ;
+
+    if (null !== $cursor) {
+      $query->andWhere('f.username > :username OR (f.username = :username AND f.id > :id)')
+        ->setParameter('username', $cursor['value'])
+        ->setParameter('id', $cursor['id'])
+      ;
+    }
+
+    $users = $query->getQuery()->getResult();
+
+    \Webmozart\Assert\Assert::allIsInstanceOf($users, User::class);
+    \Webmozart\Assert\Assert::isList($users);
+
+    return $users;
   }
 
   private function countRelatedUsers(User $user, string $joinRelation): int

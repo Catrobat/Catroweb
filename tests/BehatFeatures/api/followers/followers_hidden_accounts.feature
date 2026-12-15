@@ -43,3 +43,16 @@ Feature: Follower and following lists leave out accounts whose profile is not fo
     And the client response should not contain "Disabled"
     And the client response should not contain "Pending"
     And the client response should not contain "Revoked"
+
+  Scenario: Hidden accounts are excluded from subsequent pages
+    When I request "GET" "/api/users/1/following?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.username" should be '"Scratcher"'
+    And the JSON response field "has_more" should be "true"
+    And I save the next_cursor from the response
+    When I request page 2 with the saved cursor at "/api/users/1/following?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.username" should be '"Visible"'
+    And the JSON response field "total_following" should be "2"
+    And the JSON response field "has_more" should be "false"
+    And the JSON response field "next_cursor" should be "null"
