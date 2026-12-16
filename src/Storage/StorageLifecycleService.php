@@ -32,7 +32,6 @@ class StorageLifecycleService
   public const float DISK_CRITICAL_THRESHOLD = 0.95;
 
   private const int ACTIVE_DOWNLOAD_MINIMUM = 10;
-  private const int USER_ACTIVE_DAYS = 180;
 
   /** Days an owner has to re-upload a project whose files were lost, counted from the lost-files notice. */
   public const int LOST_FILES_GRACE_DAYS = 14;
@@ -65,29 +64,32 @@ class StorageLifecycleService
       return ['remaining' => $tier, 'tier' => $tier];
     }
 
-    $expiry = (clone $this->getAnchorDate($project, $tier))->modify('+'.$tier.' days');
+    $expiry = $this->getExpiryDate($project, $tier);
     $remaining = (int) (new \DateTime())->diff($expiry)->format('%r%a');
 
     return ['remaining' => max(0, $remaining), 'tier' => $tier];
   }
 
   /**
-   * Returns the date from which retention is measured.
-   * ACTIVE projects use the latest of uploaded_at or owner's last login.
+   * Returns when a project of an expiring tier runs out, at the given disk usage.
+   * Retention counts from the upload. ACTIVE projects also get theirs from the owner's last login. If only the login
+   * makes them active, an upload after it gives them the days of the tier they drop to once the login is too old.
    */
-  public function getAnchorDate(Project $project, int $tier): \DateTime
+  public function getExpiryDate(Project $project, int $tier, float $disk_ratio = 0.0): \DateTime
   {
-    $uploaded = $project->getUploadedAt();
+    $last_login = self::ACTIVE_DAYS === $tier ? $project->getUser()?->getLastLogin() : null;
+    $upload_tier = self::ACTIVE_DAYS === $tier && $project->getDownloads() < self::ACTIVE_DOWNLOAD_MINIMUM
+      ? $this->getInactiveTier($project)
+      : $tier;
 
-    if (self::ACTIVE_DAYS === $tier) {
-      $user = $project->getUser();
-      $lastLogin = $user?->getLastLogin();
-      if ($lastLogin instanceof \DateTime && $lastLogin > $uploaded) {
-        return $lastLogin;
-      }
-    }
+    $expiry = $this->addRetention($project->getUploadedAt(), $upload_tier, $disk_ratio);
 
-    return $uploaded;
+    return $last_login instanceof \DateTime ? max($expiry, $this->addRetention($last_login, $tier, $disk_ratio)) : $expiry;
+  }
+
+  private function addRetention(\DateTime $from, int $tier, float $disk_ratio): \DateTime
+  {
+    return (clone $from)->modify('+'.$this->applyDiskPressure($tier, $disk_ratio).' days');
   }
 
   /**
@@ -113,11 +115,12 @@ class StorageLifecycleService
       return self::ACTIVE_DAYS;
     }
 
-    if ($this->isStandard($project)) {
-      return self::STANDARD_DAYS;
-    }
+    return $this->getInactiveTier($project);
+  }
 
-    return self::SHORT_DAYS;
+  private function getInactiveTier(Project $project): int
+  {
+    return $this->isStandard($project) ? self::STANDARD_DAYS : self::SHORT_DAYS;
   }
 
   /**
@@ -160,7 +163,10 @@ class StorageLifecycleService
   }
 
   /**
-   * Active: >= 10 downloads OR owner logged in within 180 days.
+   * Active: >= 10 downloads OR owner logged in within ACTIVE_DAYS.
+   *
+   * The login window must not be shorter than the retention it grants: a project would drop to a shorter tier, which
+   * counts from the upload, and be deleted at once instead of after the days its owner was shown, without a warning.
    */
   public function isActive(Project $project): bool
   {
@@ -178,7 +184,7 @@ class StorageLifecycleService
       return false;
     }
 
-    $cutoff = new \DateTime('-'.self::USER_ACTIVE_DAYS.' days');
+    $cutoff = new \DateTime('-'.self::ACTIVE_DAYS.' days');
 
     return $lastLogin >= $cutoff;
   }
@@ -312,10 +318,7 @@ class StorageLifecycleService
         $lost_files_due = $project->hasMissingFiles()
           && (null !== $project->getScratchId() || (null !== $noticed_at && $noticed_at >= $project->getUploadedAt()));
         if (!$lost_files_due) {
-          $anchor = $this->getAnchorDate($project, $tier);
-          $expiry = (clone $anchor)->modify('+'.$retention_days.' days');
-
-          if ($expiry >= $now) {
+          if ($this->getExpiryDate($project, $tier, $disk_ratio) >= $now) {
             continue;
           }
         }
@@ -459,8 +462,7 @@ class StorageLifecycleService
           continue;
         }
 
-        $anchor = $this->getAnchorDate($project, $tier);
-        $expiry = (clone $anchor)->modify('+'.$retention_days.' days');
+        $expiry = $this->getExpiryDate($project, $tier, $disk_ratio);
         $days_left = (int) $now->diff($expiry)->format('%r%a');
 
         if ($days_left <= 0 || $days_left > $warning_days) {
@@ -472,14 +474,16 @@ class StorageLifecycleService
           continue;
         }
 
-        // Check if we already sent a warning for this project recently
+        // One warning per deadline. An older one is about a deadline that a login or re-upload has moved since.
         $existing = $this->entity_manager->createQueryBuilder()
           ->select('COUNT(n.id)')
           ->from(ProjectExpiringNotification::class, 'n')
           ->where('n.user = :user')
           ->andWhere('n.project = :project')
+          ->andWhere('n.created_at >= :window_start')
           ->setParameter('user', $user)
           ->setParameter('project', $project)
+          ->setParameter('window_start', max((clone $now)->modify('-'.($warning_days + 1).' days'), $project->getUploadedAt()))
           ->getQuery()
           ->getSingleScalarResult()
         ;
