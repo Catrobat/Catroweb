@@ -199,6 +199,7 @@ class UserCommentRepository extends ServiceEntityRepository
     $replyCounts = $this->createQueryBuilder('r')
       ->select('r.parent_id AS parent_id, COUNT(r.id) AS cnt')
       ->where('r.parent_id IN (:ids)')
+      ->andWhere('r.auto_hidden = false')
       ->setParameter('ids', $commentIds)
       ->groupBy('r.parent_id')
       ->getQuery()

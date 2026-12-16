@@ -29,6 +29,24 @@ Feature: Comments API
     And the client response should contain "third comment"
     And the client response should contain "second comment"
 
+  Scenario: The reply count leaves out auto-hidden replies
+    Given the comments are auto-hidden:
+      | id                                   |
+      | 00000000-0000-0000-0000-000000000021 |
+    When I request "GET" "/api/projects/1/comments"
+    Then the response status code should be "200"
+    And the JSON response field "data.2.message" should be '"first comment"'
+    And the JSON response field "data.2.reply_count" should be '1'
+
+  Scenario: The reply count includes deleted replies, which are still listed
+    Given I use a valid JWT Bearer token for "Catrobat"
+    When I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000021"
+    Then the response status code should be "204"
+    When I request "GET" "/api/projects/1/comments"
+    Then the response status code should be "200"
+    And the JSON response field "data.2.message" should be '"first comment"'
+    And the JSON response field "data.2.reply_count" should be '2'
+
   Scenario: Get project comments returns 404 for non-existent project
     Given I request "GET" "/api/projects/9999/comments"
     Then the response status code should be "404"
