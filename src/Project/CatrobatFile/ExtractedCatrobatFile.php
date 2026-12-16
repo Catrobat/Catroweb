@@ -9,6 +9,7 @@ use App\Project\Remix\RemixData;
 use App\Project\Remix\RemixUrlIndicator;
 use App\Project\Remix\RemixUrlParsingState;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Finder\SplFileInfo;
 
 class ExtractedCatrobatFile
 {
@@ -187,26 +188,25 @@ class ExtractedCatrobatFile
    */
   public function getScreenshotPath(): ?string
   {
-    $finder = new Finder();
-    $screenshots = iterator_to_array($finder->in($this->path)
-      ->files()
-      ->name(['manual_screenshot.png', 'automatic_screenshot.png'])
-      ->sortByName()
-      ->reverseSorting() // Priority: manual - automatic - screenshot
+    $screenshots = iterator_to_array(
+      new Finder()->files()->in($this->path)
+        ->depth('< 2') // the project or one of its scenes, but no look that happens to have such a name
+        ->notPath('~^images/~')
+        ->name(['manual_screenshot.png', 'automatic_screenshot.png', 'screenshot.png'])
+        ->sortByName(true),
+      false
     );
 
-    if (!$finder->hasResults()) {
-      // Legacy screenshot.png support
-      $screenshots = iterator_to_array($finder->in($this->path)->files()->name('screenshot.png'));
-    }
+    // The same choice as in the app: the project's own screenshot, then a scene's, and of these one taken by hand first.
+    // screenshot.png is only used by old projects.
+    $rank = static fn (SplFileInfo $file): array => [
+      'screenshot.png' === $file->getFilename(),
+      '' !== $file->getRelativePath(),
+      'manual_screenshot.png' !== $file->getFilename(),
+    ];
+    usort($screenshots, static fn (SplFileInfo $a, SplFileInfo $b): int => $rank($a) <=> $rank($b));
 
-    if (!$finder->hasResults()) {
-      return null;
-    }
-
-    $first = reset($screenshots);
-
-    return false !== $first ? $first->getPathname() : null;
+    return ($screenshots[0] ?? null)?->getPathname();
   }
 
   public function getApplicationVersion(): string
