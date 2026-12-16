@@ -48,6 +48,26 @@ class ContentModerationActionRepository extends ServiceEntityRepository
   }
 
   /**
+   * Whether an accepted report doesn't keep its content hidden: an approved appeal or a later decision lifted the hide,
+   * or the admin only sent a warning. Without any row (older reports) the hide counts as standing.
+   */
+  public function isReportedHideLifted(string $content_type, string $content_id): bool
+  {
+    $latest = $this->findLatestAction($content_type, $content_id, [
+      ContentModerationAction::ACTION_AUTO_HIDDEN,
+      ContentModerationAction::ACTION_ADMIN_CONFIRMED,
+      ContentModerationAction::ACTION_ADMIN_HIDE_WARNED,
+      ContentModerationAction::ACTION_ADMIN_REVERSED,
+      ContentModerationAction::ACTION_APPEAL_APPROVED,
+    ]);
+    if (null === $latest) {
+      return null !== $this->findLatestAction($content_type, $content_id, [ContentModerationAction::ACTION_ADMIN_WARNED]);
+    }
+
+    return in_array($latest, [ContentModerationAction::ACTION_ADMIN_REVERSED, ContentModerationAction::ACTION_APPEAL_APPROVED], true);
+  }
+
+  /**
    * @param list<string> $actions
    */
   private function findLatestAction(string $content_type, string $content_id, array $actions): ?string

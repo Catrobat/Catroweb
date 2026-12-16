@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Moderation\ContentAppeal;
 use App\DB\Entity\Moderation\ContentReport;
+use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentAppealRepository;
 use App\DB\EntityRepository\Moderation\ContentReportRepository;
@@ -19,6 +20,7 @@ use App\Moderation\TrustScoreCalculator;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -236,6 +238,31 @@ final class AppealProcessorTest extends TestCase
   }
 
   #[Group('unit')]
+  #[TestWith([false, 'Your content is now visible again.'])]
+  #[TestWith([true, 'Your content will be visible again when your account is no longer suspended.'])]
+  public function testTheNotificationSaysWhetherTheContentIsVisible(bool $still_hidden, string $expected): void
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('isContentHidden')->willReturn($still_hidden);
+    $notifications = [];
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('persist')->willReturnCallback(static function (object $entity) use (&$notifications): void {
+      if ($entity instanceof ModerationNotification) {
+        $notifications[] = $entity;
+      }
+    });
+
+    $appeal = new ContentAppeal();
+    $appeal->setContentType('project');
+    $appeal->setContentId('project-id');
+    $appeal->setAppellant($this->createUserStub());
+    $this->buildProcessor(visibility_manager: $visibility, entity_manager: $em)->approveAppeal($appeal, $this->createUserStub('admin-id'));
+
+    $this->assertCount(1, $notifications);
+    $this->assertStringContainsString($expected, $notifications[0]->getMessage());
+  }
+
+  #[Group('unit')]
   public function testRejectAppealKeepsContentHidden(): void
   {
     $visibility = $this->createMock(ContentVisibilityManager::class);
@@ -323,7 +350,7 @@ final class AppealProcessorTest extends TestCase
 
     self::assertNotEmpty($persisted);
     foreach ($persisted as $entity) {
-      self::assertNotInstanceOf(\App\DB\Entity\User\Notifications\ModerationNotification::class, $entity);
+      self::assertNotInstanceOf(ModerationNotification::class, $entity);
     }
   }
 }
