@@ -560,6 +560,7 @@ api:
     parentEmailMissing: "Для користувачів, молодших за 14 років, потрібна пошта батьків"
     parentEmailInvalid: "Неправильна пошта батьків"
     parentEmailSameAsUser: "Пошта батьків має відрізнятися від твоєї власної адреси"
+    currentlyWorkingOnTooLong: 'Текст «Наразі працює над» занадто довгий'
   updateUser:
     currentPasswordMissing: "Поточний пароль відсутній"
     currentPasswordWrong: "Поточний пароль неправильний"

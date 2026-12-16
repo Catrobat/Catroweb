@@ -559,6 +559,7 @@ api:
     parentEmailMissing: 'O correo electrónico do pai ou nai é obrigatorio para menores de 14 anos'
     parentEmailInvalid: 'O correo electrónico do pai ou nai non é válido'
     parentEmailSameAsUser: 'O correo electrónico do pai ou nai debe ser diferente do teu'
+    currentlyWorkingOnTooLong: 'O texto «Traballando agora en» é demasiado longo'
   updateUser:
     currentPasswordMissing: 'Falta o contrasinal actual'
     currentPasswordWrong: 'O contrasinal actual é incorrecto'

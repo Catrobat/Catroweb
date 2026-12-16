@@ -42,6 +42,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
 
   public static string $SCRATCH_PREFIX = 'Scratch:';
 
+  public const int MAX_CURRENTLY_WORKING_ON_LENGTH = 255;
+
   #[ORM\Id]
   #[ORM\Column(name: 'id', type: Types::GUID)]
   #[ORM\GeneratedValue(strategy: 'CUSTOM')]
@@ -211,7 +213,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   #[ORM\Column(type: Types::TEXT, length: 65535, nullable: true)]
   protected ?string $about = null;
 
-  #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
+  #[ORM\Column(type: Types::STRING, length: self::MAX_CURRENTLY_WORKING_ON_LENGTH, nullable: true)]
   protected ?string $currently_working_on = null;
 
   #[ORM\Column(type: Types::INTEGER, nullable: true)]

@@ -560,6 +560,7 @@ api:
     parentEmailMissing: "14 ವರ್ಷದೊಳಗಿನ ಬಳಕೆದಾರರಿಗೆ ಪೋಷಕರ ಇಮೇಲ್ ಅಗತ್ಯವಿದೆ"
     parentEmailInvalid: "ಪೋಷಕರ ಇಮೇಲ್ ಅಮಾನ್ಯವಾಗಿದೆ"
     parentEmailSameAsUser: "ಪೋಷಕರ ಇಮೇಲ್ ನಿನ್ನ ಸ್ವಂತ ಇಮೇಲ್ ವಿಳಾಸಕ್ಕಿಂತ ಭಿನ್ನವಾಗಿರಬೇಕು"
+    currentlyWorkingOnTooLong: '"ಸದ್ಯ ಕೆಲಸ ಮಾಡುತ್ತಿರುವುದು" ಪಠ್ಯ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ'
   updateUser:
     currentPasswordMissing: "ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್ ಕಾಣೆಯಾಗಿದೆ"
     currentPasswordWrong: "ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ"

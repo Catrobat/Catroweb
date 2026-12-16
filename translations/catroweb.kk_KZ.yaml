@@ -560,6 +560,7 @@ api:
     parentEmailMissing: "14 жасқа толмаған пайдаланушылар үшін ата-ананың эл. поштасы міндетті"
     parentEmailInvalid: "Ата-ананың эл. поштасы жарамсыз"
     parentEmailSameAsUser: "Ата-ананың эл. поштасы сенің эл. пошта мекенжайыңнан өзгеше болуы керек"
+    currentlyWorkingOnTooLong: '"Жұмыс жасауда" мәтіні тым ұзын'
   updateUser:
     currentPasswordMissing: "Қазіргі құпия сөз жоқ."
     currentPasswordWrong: "Қазіргі құпиясөз қате"

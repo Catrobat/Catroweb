@@ -559,6 +559,7 @@ api:
     parentEmailMissing: "البريد الإلكتروني لولي الأمر مطلوب للمستخدمين الذين تقل أعمارهم عن 14 عامًا"
     parentEmailInvalid: "البريد الإلكتروني لولي الأمر غير صالح"
     parentEmailSameAsUser: "يجب أن يكون البريد الإلكتروني لولي الأمر مختلفًا عن بريدك الإلكتروني"
+    currentlyWorkingOnTooLong: 'نص "أعمل حاليًا على" طويل جدًا'
   updateUser:
     currentPasswordMissing: "كلمة المرور الحالية مفقودة"
     currentPasswordWrong: "كلمة المرور الحالية خاطئة"

@@ -537,6 +537,7 @@ api:
     parentEmailMissing: 'Ɔwofoɔ e-mail ho hia ma wɔn a wɔnnii mfeɛ 14'
     parentEmailInvalid: 'Ɔwofoɔ e-mail no nteɛ'
     parentEmailSameAsUser: 'Ɛsɛ sɛ ɔwofoɔ e-mail no nyɛ wo ankasa wo e-mail address'
+    currentlyWorkingOnTooLong: '"Deɛ meyɛ seesei" ware dodo'
   updateUser:
     currentPasswordMissing: 'Ahintasɛm a ɛwɔ hɔ seesei no nni hɔ'
     currentPasswordWrong: 'Ahintasɛm a ɛwɔ hɔ seesei no nteɛ'

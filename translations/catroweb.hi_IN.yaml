@@ -547,6 +547,7 @@ api:
     parentEmailMissing: "14 साल से कम उम्र के उपयोगकर्ताओं के लिए माता-पिता का ईमेल ज़रूरी है"
     parentEmailInvalid: "माता-पिता का ईमेल अमान्य है"
     parentEmailSameAsUser: "माता-पिता का ईमेल तुम्हारे अपने ईमेल पते से अलग होना चाहिए"
+    currentlyWorkingOnTooLong: '"अभी इस पर काम कर रहा/रही हूँ" का पाठ बहुत लंबा है'
   updateUser:
     currentPasswordMissing: "मौजूदा पासवर्ड नहीं दिया गया"
     currentPasswordWrong: "मौजूदा पासवर्ड गलत है"

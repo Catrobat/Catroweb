@@ -539,6 +539,7 @@ api:
     parentEmailMissing: "14세 미만 사용자는 보호자 이메일을 입력해야 해요"
     parentEmailInvalid: "보호자 이메일이 올바르지 않아요"
     parentEmailSameAsUser: "보호자 이메일은 내 이메일 주소와 달라야 해요"
+    currentlyWorkingOnTooLong: '"지금 만들고 있는 것"이 너무 깁니다'
   updateUser:
     currentPasswordMissing: "현재 비밀번호를 입력하지 않았어요"
     currentPasswordWrong: "현재 비밀번호가 틀렸어요"

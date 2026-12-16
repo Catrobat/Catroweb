@@ -537,6 +537,7 @@ api:
     parentEmailMissing: "E-mailul părintelui este obligatoriu pentru utilizatorii sub 14 ani"
     parentEmailInvalid: "E-mailul părintelui nu este valid"
     parentEmailSameAsUser: "E-mailul părintelui trebuie să fie diferit de propria ta adresă de e-mail"
+    currentlyWorkingOnTooLong: 'Textul „Lucrez acum la” este prea lung'
   updateUser:
     currentPasswordMissing: "Lipsește parola actuală"
     currentPasswordWrong: "Parola actuală este greșită"

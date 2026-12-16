@@ -14,6 +14,7 @@ use App\User\UserManager;
 use OpenAPI\Server\Model\UpdateUserRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -68,6 +69,48 @@ class UserApiProcessorTest extends TestCase
     $mailer->expects($this->never())->method('send');
 
     $this->updateUser($mailer, ['email' => 'new@example.com'], false);
+  }
+
+  public function testACurrentlyWorkingOnIsSanitized(): void
+  {
+    $sanitized = $this->createProcessor()->sanitizeCurrentlyWorkingOn('Mail me at x@y.io');
+
+    $this->assertStringNotContainsString('x@y.io', (string) $sanitized);
+  }
+
+  public function testACurrentlyWorkingOnIsSanitizedBeforeItsLengthIsChecked(): void
+  {
+    // Redaction makes it longer than the column, so validation rejects it instead of the database.
+    $sanitized = (string) $this->createProcessor()->sanitizeCurrentlyWorkingOn(str_repeat('a', 248).' x@y.io');
+
+    $this->assertStringNotContainsString('x@y.io', $sanitized);
+    $this->assertGreaterThan(User::MAX_CURRENTLY_WORKING_ON_LENGTH, mb_strlen($sanitized));
+  }
+
+  public function testACurrentlyWorkingOnOverTwiceTheLimitIsNotSanitized(): void
+  {
+    $text_sanitizer = $this->createMock(TextSanitizer::class);
+    $text_sanitizer->expects($this->never())->method('sanitize');
+    $text = str_repeat('a', 2 * User::MAX_CURRENTLY_WORKING_ON_LENGTH + 1);
+
+    $this->assertSame($text, $this->createProcessor($text_sanitizer)->sanitizeCurrentlyWorkingOn($text));
+  }
+
+  public function testNoCurrentlyWorkingOnStaysNull(): void
+  {
+    $this->assertNull($this->createProcessor()->sanitizeCurrentlyWorkingOn(null));
+  }
+
+  private function createProcessor(?TextSanitizer $text_sanitizer = null): UserApiProcessor
+  {
+    return new UserApiProcessor(
+      $this->createStub(UserManager::class),
+      $text_sanitizer ?? new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(UserAvatarService::class),
+      $this->createStub(AutoModerationService::class),
+      $this->createStub(MailerAdapter::class),
+      $this->createStub(TranslatorInterface::class),
+    );
   }
 
   private function updateUser(MailerAdapter $mailer, array $request_data, bool $verified = true): void

@@ -537,6 +537,7 @@ api:
     parentEmailMissing: '14 ᎢᏴ ᎢᏯᏂᏛᎾ ᏴᏫ ᎤᏂᏙᏓ email ᎤᏚᎵ'
     parentEmailInvalid: 'ᎤᏂᏙᏓ email ᎥᏝ ᎣᏏᏳ'
     parentEmailSameAsUser: 'ᏣᏙᏓ email ᏣᏤᎵ email ᎤᏓᎴᏗ ᎨᏎᏍᏗ'
+    currentlyWorkingOnTooLong: 'ᎪᎯ ᏓᎩᎸᏫᏍᏓᏁᎭ ᎤᏣᏘ ᎦᏅᎯᏛ'
   updateUser:
     currentPasswordMissing: 'ᎪᎯ ᎤᏕᎵᏛ ᎧᏁᎢᏍᏗ ᎥᏝ ᏰᎭ'
     currentPasswordWrong: 'ᎪᎯ ᎤᏕᎵᏛ ᎧᏁᎢᏍᏗ ᎤᏲ'

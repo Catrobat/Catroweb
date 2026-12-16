@@ -539,6 +539,7 @@ api:
     parentEmailMissing: "未滿 14 歲的使用者必須填寫家長電子郵件"
     parentEmailInvalid: "家長電子郵件無效"
     parentEmailSameAsUser: "家長電子郵件必須和你自己的電子郵件地址不同"
+    currentlyWorkingOnTooLong: '「目前正在製作」內容太長'
   updateUser:
     currentPasswordMissing: "缺少目前的密碼"
     currentPasswordWrong: "目前的密碼錯誤"

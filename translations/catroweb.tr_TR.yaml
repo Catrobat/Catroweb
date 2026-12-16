@@ -558,6 +558,7 @@ api:
     parentEmailMissing: "14 yaşından küçük kullanıcılar için ebeveyn e-postası gereklidir"
     parentEmailInvalid: "Ebeveyn e-postası geçersiz"
     parentEmailSameAsUser: "Ebeveyn e-postası kendi e-posta adresinden farklı olmalı"
+    currentlyWorkingOnTooLong: '"Şu anda üzerinde çalıştığım" metni çok uzun'
   updateUser:
     currentPasswordMissing: "Mevcut şifre eksik"
     currentPasswordWrong: "Mevcut şifre yanlış"

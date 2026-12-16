@@ -539,6 +539,7 @@ api:
     parentEmailMissing: 'Email orang tua wajib diisi untuk pengguna di bawah 14 tahun'
     parentEmailInvalid: 'Email orang tua tidak valid'
     parentEmailSameAsUser: 'Email orang tua harus berbeda dari alamat emailmu sendiri'
+    currentlyWorkingOnTooLong: 'Teks "Sedang mengerjakan" terlalu panjang'
   updateUser:
     currentPasswordMissing: 'Kata sandi saat ini belum diisi'
     currentPasswordWrong: 'Kata sandi saat ini salah'

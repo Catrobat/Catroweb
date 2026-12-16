@@ -546,6 +546,7 @@ api:
     parentEmailMissing: "14 歳未満のユーザーは保護者のメールアドレスが必須です"
     parentEmailInvalid: "保護者のメールアドレスが無効です"
     parentEmailSameAsUser: "保護者のメールアドレスは、あなた自身のメールアドレスとは別のものにしてください"
+    currentlyWorkingOnTooLong: '「現在取り組んでいること」が長すぎます'
   updateUser:
     currentPasswordMissing: "現在のパスワードが入力されていません"
     currentPasswordWrong: "現在のパスワードが正しくありません"

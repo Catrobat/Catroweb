@@ -560,6 +560,7 @@ api:
     parentEmailMissing: 'Người dùng dưới 14 tuổi bắt buộc phải có email của phụ huynh'
     parentEmailInvalid: 'Email của phụ huynh không hợp lệ'
     parentEmailSameAsUser: 'Email của phụ huynh phải khác địa chỉ email của bạn'
+    currentlyWorkingOnTooLong: 'Nội dung "Đang thực hiện" quá dài'
   updateUser:
     currentPasswordMissing: 'Thiếu mật khẩu hiện tại'
     currentPasswordWrong: 'Mật khẩu hiện tại không đúng'

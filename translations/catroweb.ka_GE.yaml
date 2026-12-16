@@ -537,6 +537,7 @@ api:
     parentEmailMissing: "14 წლამდე მომხმარებლებისთვის მშობლის ელფოსტა სავალდებულოა"
     parentEmailInvalid: "მშობლის ელფოსტა არასწორია"
     parentEmailSameAsUser: "მშობლის ელფოსტა უნდა განსხვავდებოდეს შენი ელფოსტის მისამართისგან"
+    currentlyWorkingOnTooLong: 'ტექსტი „ამჟამად ვმუშაობ“ ძალიან გრძელია'
   updateUser:
     currentPasswordMissing: "მიმდინარე პაროლი აკლია"
     currentPasswordWrong: "მიმდინარე პაროლი არასწორია"

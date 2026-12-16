@@ -138,6 +138,28 @@ class UserRequestValidatorUpdateTest extends TestCase
     $this->assertSame(['username' => 'api.registerUser.usernameTooShort'], $errors);
   }
 
+  public function testACurrentlyWorkingOnAsLongAsTheColumnIsAllowed(): void
+  {
+    $errors = $this->validateUpdate(['currently_working_on' => str_repeat('a', User::MAX_CURRENTLY_WORKING_ON_LENGTH)], null);
+
+    $this->assertSame([], $errors);
+  }
+
+  public function testACurrentlyWorkingOnLongerThanTheColumnIsTooLong(): void
+  {
+    $errors = $this->validateUpdate(['currently_working_on' => str_repeat('a', User::MAX_CURRENTLY_WORKING_ON_LENGTH + 1)], null);
+
+    $this->assertSame(['currently_working_on' => 'api.registerUser.currentlyWorkingOnTooLong'], $errors);
+  }
+
+  public function testACurrentlyWorkingOnIsCountedLikeTheFormCountsIt(): void
+  {
+    // The profile form counts an emoji as two, like the browser does for maxlength.
+    $errors = $this->validateUpdate(['currently_working_on' => str_repeat('🐧', 128)], null);
+
+    $this->assertSame(['currently_working_on' => 'api.registerUser.currentlyWorkingOnTooLong'], $errors);
+  }
+
   public function testAnEmailAsLongAsTheColumnIsAllowed(): void
   {
     $errors = $this->validateUpdate(['email' => self::emailOfLength(180), 'current_password' => '123456'], null, true);

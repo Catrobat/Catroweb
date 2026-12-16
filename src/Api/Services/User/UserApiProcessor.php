@@ -50,8 +50,9 @@ class UserApiProcessor extends AbstractApiProcessor
       $user->setAbout($this->textSanitizer->sanitize($request->getAbout()));
     }
 
+    // Sanitized by sanitizeCurrentlyWorkingOn() before validation.
     if (null !== $request->getCurrentlyWorkingOn() && '' !== $request->getCurrentlyWorkingOn() && '0' !== $request->getCurrentlyWorkingOn()) {
-      $user->setCurrentlyWorkingOn($this->textSanitizer->sanitize($request->getCurrentlyWorkingOn()));
+      $user->setCurrentlyWorkingOn($request->getCurrentlyWorkingOn());
     }
 
     $dobString = $request->getDateOfBirth();
@@ -116,8 +117,9 @@ class UserApiProcessor extends AbstractApiProcessor
       $user->setAbout($this->textSanitizer->sanitize($request->getAbout()));
     }
 
+    // Sanitized by sanitizeCurrentlyWorkingOn() before validation.
     if (!is_null($request->getCurrentlyWorkingOn())) {
-      $user->setCurrentlyWorkingOn($this->textSanitizer->sanitize($request->getCurrentlyWorkingOn()));
+      $user->setCurrentlyWorkingOn($request->getCurrentlyWorkingOn());
     }
 
     $this->user_manager->updateUser($user);
@@ -136,5 +138,20 @@ class UserApiProcessor extends AbstractApiProcessor
         'verification' // sent together with the verification mail to the new address
       );
     }
+  }
+
+  /**
+   * Runs before validation: redaction can make the text longer, so its limit is checked on what gets stored.
+   *
+   * A text over twice the limit is returned as it is and fails validation: sanitizing costs more than linear time, so
+   * it must not run on arbitrarily large input.
+   */
+  public function sanitizeCurrentlyWorkingOn(?string $text): ?string
+  {
+    if (null === $text || TextSanitizer::isTooLongToSanitize($text, User::MAX_CURRENTLY_WORKING_ON_LENGTH)) {
+      return $text;
+    }
+
+    return $this->textSanitizer->sanitize($text);
   }
 }

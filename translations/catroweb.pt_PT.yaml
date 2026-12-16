@@ -559,6 +559,7 @@ api:
     parentEmailMissing: 'O email do pai ou mãe é obrigatório para utilizadores com menos de 14 anos'
     parentEmailInvalid: 'O email do pai ou mãe é inválido'
     parentEmailSameAsUser: 'O email do pai ou mãe tem de ser diferente do teu próprio endereço de email'
+    currentlyWorkingOnTooLong: 'O texto «Atualmente a trabalhar em» é demasiado longo'
   updateUser:
     currentPasswordMissing: 'A palavra-passe atual está em falta'
     currentPasswordWrong: 'A palavra-passe atual está errada'
