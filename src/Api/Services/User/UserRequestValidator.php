@@ -52,6 +52,9 @@ class UserRequestValidator extends AbstractRequestValidator
 
   private const int PSL_CACHE_TTL = 86400;
 
+  // How long a list that could not be loaded is remembered before the next request tries again.
+  private const int PSL_RETRY_TTL = 300;
+
   public function __construct(
     ValidatorInterface $validator,
     TranslatorInterface $translator,
@@ -285,13 +288,13 @@ class UserRequestValidator extends AbstractRequestValidator
   private function getValidTLDs(): array
   {
     return $this->cache->get('public_suffix_list_tlds', function (ItemInterface $item): array {
-      $item->expiresAfter(self::PSL_CACHE_TTL);
+      // Only a loaded list is kept for a day: an empty one must not outlive the outage that caused it.
+      $item->expiresAfter(self::PSL_RETRY_TTL);
 
       $validTLDs = [];
 
       try {
-        $context = stream_context_create(['http' => ['timeout' => 5, 'max_redirects' => 2]]);
-        $pslFile = @file_get_contents('https://publicsuffix.org/list/public_suffix_list.dat', false, $context);
+        $pslFile = $this->fetchPublicSuffixList();
       } catch (\Exception $e) {
         $this->logger->warning('Failed to fetch Public Suffix List: '.$e->getMessage());
 
@@ -315,13 +318,28 @@ class UserRequestValidator extends AbstractRequestValidator
         $validTLDs[ltrim($line, '*.')] = true;
       }
 
+      if ([] !== $validTLDs) {
+        $item->expiresAfter(self::PSL_CACHE_TTL);
+      }
+
       return $validTLDs;
     });
   }
 
+  protected function fetchPublicSuffixList(): string|false
+  {
+    $context = stream_context_create(['http' => ['timeout' => 5, 'max_redirects' => 2]]);
+
+    return @file_get_contents('https://publicsuffix.org/list/public_suffix_list.dat', false, $context);
+  }
+
   private function isValidTLD(string $tld): bool
   {
-    return isset($this->getValidTLDs()[$tld]);
+    $valid_tlds = $this->getValidTLDs();
+
+    // Without the list this check is only a typo guard that cannot tell: the address was already checked as an
+    // email, and rejecting every address would stop all registrations until the list is back.
+    return [] === $valid_tlds || isset($valid_tlds[$tld]);
   }
 
   private function validateDateOfBirth(?string $dob, string $locale): ?int
