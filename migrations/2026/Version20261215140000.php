@@ -20,7 +20,7 @@ final class Version20261215140000 extends AbstractMigration
   {
     $this->addSql('ALTER TABLE fos_user ADD COLUMN IF NOT EXISTS unverified_since DATETIME DEFAULT NULL');
     // Nobody knows which of these just changed their address: all get the full time from now on.
-    $this->addSql('UPDATE fos_user SET unverified_since = NOW() WHERE verified = 0');
+    $this->addSql('UPDATE fos_user SET unverified_since = UTC_TIMESTAMP() WHERE verified = 0');
   }
 
   #[\Override]
