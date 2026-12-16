@@ -127,4 +127,25 @@ class ContentModerationActionRepository extends ServiceEntityRepository
 
     return $project_count + $comment_count + $user_count;
   }
+
+  /**
+   * Projects that are kept as evidence (catro:moderation:hold): held themselves, by a held user, or with a comment that
+   * is held or by a held user, because deleting the project deletes its comments.
+   *
+   * @return list<string>
+   */
+  public function findHeldProjectIds(): array
+  {
+    $held = "SELECT h.content_id FROM content_moderation_action h WHERE h.content_type = '%s' AND h.action = :hold
+      AND NOT EXISTS (SELECT 1 FROM content_moderation_action r WHERE r.content_type = h.content_type AND r.content_id = h.content_id AND r.action = :release AND r.id > h.id)";
+    $held_projects = sprintf($held, ContentType::Project->value);
+    $held_comments = sprintf($held, ContentType::Comment->value);
+    $held_users = sprintf($held, ContentType::User->value);
+
+    return array_map(strval(...), $this->getEntityManager()->getConnection()->fetchFirstColumn(
+      "SELECT p.id FROM program p WHERE p.id IN ({$held_projects}) OR p.user_id IN ({$held_users})
+        UNION SELECT c.programId FROM user_comment c WHERE c.programId IS NOT NULL AND (c.id IN ({$held_comments}) OR c.user_id IN ({$held_users}))",
+      ['hold' => ContentModerationAction::ACTION_EVIDENCE_HOLD, 'release' => ContentModerationAction::ACTION_EVIDENCE_RELEASED],
+    ));
+  }
 }
