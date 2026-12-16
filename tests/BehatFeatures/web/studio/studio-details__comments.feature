@@ -38,6 +38,20 @@ Feature: A studio has a comment section
     And I wait for AJAX to finish
     Then I wait for the element "[data-studio--comment-target='container']" to contain "Hello studio!"
 
+  Scenario: A new comment appears above the older ones
+    Given there are studio comments:
+      | comment       | user        | studio_id |
+      | Older comment | StudioAdmin | 1         |
+    And I log in as "StudioUser"
+    And I am on "/app/studio/1"
+    And I wait for the page to be loaded
+    When I click "#comments-tab"
+    And I wait for the element "[data-studio--comment-target='container']" to contain "Older comment"
+    And I fill in the element "[data-studio--comment-target='messageInput']" with "Newer comment"
+    And I click "[data-action='click->studio--comment#postComment']"
+    And I wait for the element "[data-studio--comment-target='container']" to contain "Newer comment"
+    Then the element "[data-studio--comment-target='container'] .single-comment:first-child" should contain "Newer comment"
+
   Scenario: Admin deletes a comment
     Given I log in as "StudioAdmin"
     And I am on "/app/studio/1"
