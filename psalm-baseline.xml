@@ -158,17 +158,6 @@
       <code><![CDATA[$project_xml_properties->header]]></code>
     </PossiblyNullPropertyAssignment>
   </file>
-  <file src="src/Project/EntityListener/ProjectPostPersistEntityListener.php">
-    <PossiblyNullReference>
-      <code><![CDATA[addProject]]></code>
-    </PossiblyNullReference>
-  </file>
-  <file src="src/Project/EntityListener/ProjectPostUpdateEntityListener.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$coding_jam_09_2021_tag]]></code>
-      <code><![CDATA[$user]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Project/ProjectManager.php">
     <PossiblyNullArgument>
       <code><![CDATA[$extracted_file->getScreenshotPath()]]></code>
