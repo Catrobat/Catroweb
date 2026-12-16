@@ -5,10 +5,12 @@ Feature: Admin Moderation API
       | id | name     |
       | 1  | Catrobat |
       | 2  | User2    |
+      | 3  | User3    |
     And the users are created at:
       | name     | created_at          |
       | Catrobat | 2024-01-01 12:00:00 |
       | User2    | 2024-01-01 12:00:00 |
+      | User3    | 2024-01-01 12:00:00 |
     And there are admins:
       | name  |
       | Admin |
@@ -117,6 +119,49 @@ Feature: Admin Moderation API
       """
     When I request "PUT" "/api/moderation/reports/00000000-0000-0000-0000-000000000001/resolve"
     Then the response status code should be "200"
+
+  Scenario: Rejecting one of several reports restores content that the community had hidden
+    Given the project "project1" is auto-hidden
+    And there are moderation reports:
+      | id                                   | reporter | content_type | content_id | category | state | created_at          |
+      | 00000000-0000-0000-0000-000000000011 | User2    | project      | 1          | spam     | new   | 2024-01-01 10:00:00 |
+      | 00000000-0000-0000-0000-000000000012 | User3    | project      | 1          | spam     | new   | 2024-01-01 11:00:00 |
+    When I GET "/api/projects/1"
+    Then the response status code should be "404"
+    Given I use a valid JWT Bearer token for "Admin"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"action": "reject"}
+      """
+    When I request "PUT" "/api/moderation/reports/00000000-0000-0000-0000-000000000011/resolve"
+    Then the response status code should be "200"
+    When I use a valid JWT Bearer token for "User2"
+    And I request "GET" "/api/projects/1"
+    Then the response status code should be "200"
+
+  Scenario: Rejecting a report on a banned user's profile does not lift the ban
+    Given there are moderation reports:
+      | id                                   | reporter | content_type | content_id | category              | state | created_at          |
+      | 00000000-0000-0000-0000-000000000021 | User2    | project      | 1          | spam                  | new   | 2024-01-01 10:00:00 |
+      | 00000000-0000-0000-0000-000000000022 | User3    | user         | 1          | inappropriate_profile | new   | 2024-01-01 11:00:00 |
+    And I use a valid JWT Bearer token for "Admin"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"action": "accept"}
+      """
+    When I request "PUT" "/api/moderation/reports/00000000-0000-0000-0000-000000000021/resolve"
+    Then the response status code should be "200"
+    Given I have the following JSON request body:
+      """
+      {"action": "reject"}
+      """
+    When I request "PUT" "/api/moderation/reports/00000000-0000-0000-0000-000000000022/resolve"
+    Then the response status code should be "200"
+    When I use a valid JWT Bearer token for "User2"
+    And I request "GET" "/api/users/1"
+    Then the response status code should be "404"
 
   Scenario: Resolve non-existent report returns 404
     Given I use a valid JWT Bearer token for "Admin"

@@ -7,6 +7,7 @@ namespace App\DB\EntityRepository\Moderation;
 use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Enum\ContentType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -18,6 +19,40 @@ class ContentModerationActionRepository extends ServiceEntityRepository
   public function __construct(ManagerRegistry $managerRegistry)
   {
     parent::__construct($managerRegistry, ContentModerationAction::class);
+  }
+
+  /**
+   * Whether content that is hidden now was hidden by an admin (or the account banned), and not by the community. A plain
+   * warning hides nothing. Same rule as catro:moderation:purge-hidden, except for bans made with raw SQL that left no
+   * row: an account that the community did not hide counts as banned.
+   */
+  public function isHiddenByAdmin(string $content_type, string $content_id): bool
+  {
+    $hide_actions = [
+      ContentModerationAction::ACTION_ADMIN_CONFIRMED,
+      ContentModerationAction::ACTION_ADMIN_HIDE_WARNED,
+      ContentModerationAction::ACTION_ADMIN_BANNED,
+    ];
+    $restore_actions = [
+      ContentModerationAction::ACTION_ADMIN_REVERSED,
+      ContentModerationAction::ACTION_APPEAL_APPROVED,
+    ];
+
+    // An automatic flag can be written after an admin's hide (image scans run later); it doesn't replace it.
+    if (in_array($this->findLatestAction($content_type, $content_id, [...$hide_actions, ...$restore_actions]), $hide_actions, true)) {
+      return true;
+    }
+
+    return ContentType::User->value === $content_type
+      && ContentModerationAction::ACTION_AUTO_HIDDEN !== $this->findLatestAction($content_type, $content_id, [ContentModerationAction::ACTION_AUTO_HIDDEN, ...$restore_actions]);
+  }
+
+  /**
+   * @param list<string> $actions
+   */
+  private function findLatestAction(string $content_type, string $content_id, array $actions): ?string
+  {
+    return $this->findOneBy(['content_type' => $content_type, 'content_id' => $content_id, 'action' => $actions], ['id' => 'DESC'])?->getAction();
   }
 
   /**

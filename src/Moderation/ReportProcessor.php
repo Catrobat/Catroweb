@@ -8,6 +8,7 @@ use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\DB\EntityRepository\Moderation\ContentReportRepository;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportCategory;
@@ -43,6 +44,7 @@ class ReportProcessor
 
   public function __construct(
     private readonly ContentReportRepository $report_repository,
+    private readonly ContentModerationActionRepository $action_repository,
     private readonly TrustScoreCalculator $trust_calculator,
     private readonly AutoModerationService $auto_moderation,
     private readonly ContentVisibilityManager $visibility_manager,
@@ -169,15 +171,12 @@ class ReportProcessor
         $this->warnContentOwner($report, $message);
         break;
       default:
-        // Only restore content visibility if no other active (new/accepted) reports exist.
-        // This prevents un-hiding content that was legitimately reported by others.
-        $report_id = $report->getId();
-        $has_other_reports = null !== $report_id && $this->report_repository->hasOtherActiveReports(
-          $report->getContentType(),
-          $content_id,
-          $report_id,
-        );
-        if (!$has_other_reports) {
+        // Other pending reports don't keep the content hidden: they are rejected below, together with this one.
+        // An admin's hide or ban does, and the audit row must not read as if it had been lifted.
+        if ($this->visibility_manager->isContentHidden($content_type, $content_id)
+            && $this->action_repository->isHiddenByAdmin($content_type->value, $content_id)) {
+          $audit_action = ContentModerationAction::ACTION_REPORT_REJECTED;
+        } else {
           $this->visibility_manager->showContent($content_type, $content_id);
         }
     }
