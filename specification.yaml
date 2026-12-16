@@ -3646,8 +3646,11 @@ paths:
       tags:
         - 'Followers'
       summary: 'Get users following a user'
+      description: 'Returns visible users ordered by username, then by user ID.'
       parameters:
         - $ref: '#/components/parameters/Uuid'
+        - $ref: '#/components/parameters/FollowersLimit'
+        - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
           description: 'OK'
@@ -3655,16 +3658,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FollowersListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: 'Not found'
 
   '/users/{id}/following':
     get:
       tags:
         - 'Followers'
       summary: 'Get users a user is following'
+      description: 'Returns visible users ordered by username, then by user ID.'
       parameters:
         - $ref: '#/components/parameters/Uuid'
+        - $ref: '#/components/parameters/FollowersLimit'
+        - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
           description: 'OK'
@@ -3672,8 +3680,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FollowersListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: 'Not found'
 
   '/users/{id}/follow':
     post:
@@ -4312,6 +4322,16 @@ components:
       description: 'Cursor for pagination (opaque string from the previous response)'
       schema:
         type: string
+
+    FollowersLimit:
+      name: limit
+      in: query
+      description: 'Maximum number of users to return per page'
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
 
     Attributes:
       name: attributes
@@ -6722,12 +6742,25 @@ components:
 
     FollowersListResponse:
       type: object
+      required:
+        - data
+        - next_cursor
+        - has_more
+        - total_followers
+        - total_following
       properties:
         data:
           type: array
-          description: 'Array of follower items'
+          description: 'Users on the current page'
           items:
             $ref: '#/components/schemas/FollowerResponse'
+        next_cursor:
+          type: string
+          nullable: true
+          description: 'Cursor for the next page, or null on the final page'
+        has_more:
+          type: boolean
+          description: 'Whether another page of users is available'
         total_followers:
           type: integer
           description: 'Total number of followers'
