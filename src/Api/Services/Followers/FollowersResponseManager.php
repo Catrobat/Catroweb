@@ -28,6 +28,7 @@ class FollowersResponseManager extends AbstractResponseManager
     array $users,
     int $total_followers,
     int $total_following,
+    ?string $next_cursor,
     array $following_ids = [],
     array $follows_you_ids = [],
     array $follower_counts = [],
@@ -42,6 +43,8 @@ class FollowersResponseManager extends AbstractResponseManager
 
     return new FollowersListResponse([
       'data' => array_values($data),
+      'next_cursor' => $next_cursor,
+      'has_more' => null !== $next_cursor,
       'total_followers' => $total_followers,
       'total_following' => $total_following,
     ]);

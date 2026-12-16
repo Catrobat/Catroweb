@@ -107,55 +107,82 @@ document.addEventListener('DOMContentLoaded', () => {
     })
   }
 
-  function renderList(cardsContainer, emptyContainer, users, showFollowsMe, itemClassPrefix) {
-    removeSkeletons(cardsContainer)
-    if (users.length === 0) {
-      emptyContainer.classList.remove('d-none')
-      emptyContainer.classList.add('d-block')
-    } else {
-      emptyContainer.classList.remove('d-block')
-      emptyContainer.classList.add('d-none')
-      users.forEach((user) => {
-        cardsContainer.insertAdjacentHTML(
-          'beforeend',
-          renderFollowerCard(user, showFollowsMe, itemClassPrefix),
-        )
-      })
+  function createFollowList(endpoint, prefix) {
+    const cards = document.getElementById(`${prefix}-cards`)
+    const empty = document.getElementById(`no-${endpoint}`)
+    if (!cards || !empty) return
+
+    const loadMore = document.createElement('button')
+    loadMore.id = `${endpoint}-load-more`
+    loadMore.type = 'button'
+    loadMore.className = 'btn btn-outline-primary mb-5'
+    loadMore.hidden = true
+    loadMore.textContent = container.dataset.loadMore
+    loadMore.setAttribute('aria-controls', cards.id)
+    const actions = document.createElement('div')
+    actions.className = 'text-center'
+    actions.append(loadMore)
+    cards.after(actions)
+
+    let request
+    let nextCursor = null
+    const displayedIds = new Set()
+
+    async function load(append = false) {
+      if (append && (request || !nextCursor)) return
+
+      request?.abort()
+      const current = new AbortController()
+      request = current
+      loadMore.disabled = true
+      const params = append ? `?${new URLSearchParams({ cursor: nextCursor })}` : ''
+
+      try {
+        const response = await fetch(`${baseUrl}/api/users/${userId}/${endpoint}${params}`, {
+          credentials: 'same-origin',
+          signal: current.signal,
+        })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        const page = await response.json()
+        if (current.signal.aborted) return
+
+        if (!append) {
+          cards.replaceChildren()
+          displayedIds.clear()
+          empty.classList.toggle('d-none', page.data.length > 0)
+        }
+        for (const user of page.data) {
+          if (displayedIds.has(user.id)) continue
+          cards.insertAdjacentHTML('beforeend', renderFollowerCard(user, false, `${prefix}-item`))
+          displayedIds.add(user.id)
+        }
+
+        updateTabCounts(page.total_followers, page.total_following)
+        nextCursor = page.has_more ? page.next_cursor : null
+        loadMore.hidden = !nextCursor
+      } catch (error) {
+        if (current.signal.aborted) return
+        console.error('Failed to load follower data:', error)
+        removeSkeletons(cards)
+        showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
+      } finally {
+        if (request === current) {
+          request = null
+          loadMore.disabled = false
+        }
+      }
     }
+
+    loadMore.addEventListener('click', () => load(true))
+    return load
   }
 
+  const loadFollowers = createFollowList('followers', 'follower')
+  const loadFollowing = createFollowList('following', 'following')
+
   function loadFollowData() {
-    const followerCards = document.getElementById('follower-cards')
-    const followingCards = document.getElementById('following-cards')
-    const noFollowers = document.getElementById('no-followers')
-    const noFollowing = document.getElementById('no-following')
-
-    if (!followerCards || !followingCards) return
-
-    const followersUrl = `${baseUrl}/api/users/${userId}/followers`
-    const followingUrl = `${baseUrl}/api/users/${userId}/following`
-
-    Promise.all([
-      fetch(followersUrl, { credentials: 'same-origin' }).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      }),
-      fetch(followingUrl, { credentials: 'same-origin' }).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      }),
-    ])
-      .then(([followersData, followingData]) => {
-        updateTabCounts(followersData.total_followers, followersData.total_following)
-        renderList(followerCards, noFollowers, followersData.data || [], false, 'follower-item')
-        renderList(followingCards, noFollowing, followingData.data || [], false, 'following-item')
-      })
-      .catch((error) => {
-        console.error('Failed to load follower data:', error)
-        removeSkeletons(followerCards)
-        removeSkeletons(followingCards)
-        showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
-      })
+    loadFollowers?.()
+    loadFollowing?.()
   }
 
   function updateProfileHeaderButtons(isFollowing) {

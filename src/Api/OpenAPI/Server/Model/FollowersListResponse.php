@@ -42,11 +42,15 @@ use Symfony\Component\Validator\Constraints as Assert;
 class FollowersListResponse
 {
   /**
-   * Array of follower items.
+   * Users on the current page.
    *
    * @var FollowerResponse[]|null
    *
    * @SerializedName("data")
+   *
+   * @Assert\NotNull()
+   *
+   * @Assert\Valid()
    *
    * @Assert\All({
    *
@@ -58,9 +62,37 @@ class FollowersListResponse
   protected ?array $data = null;
 
   /**
+   * Cursor for the next page, or null on the final page.
+   *
+   * @SerializedName("next_cursor")
+   *
+   * @Assert\NotNull()
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $next_cursor = null;
+
+  /**
+   * Whether another page of users is available.
+   *
+   * @SerializedName("has_more")
+   *
+   * @Assert\NotNull()
+   *
+   * @Assert\Type("bool")
+   *
+   * @Type("bool")
+   */
+  protected ?bool $has_more = null;
+
+  /**
    * Total number of followers.
    *
    * @SerializedName("total_followers")
+   *
+   * @Assert\NotNull()
    *
    * @Assert\Type("int")
    *
@@ -72,6 +104,8 @@ class FollowersListResponse
    * Total number of users being followed.
    *
    * @SerializedName("total_following")
+   *
+   * @Assert\NotNull()
    *
    * @Assert\Type("int")
    *
@@ -88,6 +122,8 @@ class FollowersListResponse
   {
     if (is_array($data)) {
       $this->data = array_key_exists('data', $data) ? $data['data'] : $this->data;
+      $this->next_cursor = array_key_exists('next_cursor', $data) ? $data['next_cursor'] : $this->next_cursor;
+      $this->has_more = array_key_exists('has_more', $data) ? $data['has_more'] : $this->has_more;
       $this->total_followers = array_key_exists('total_followers', $data) ? $data['total_followers'] : $this->total_followers;
       $this->total_following = array_key_exists('total_following', $data) ? $data['total_following'] : $this->total_following;
     }
@@ -106,13 +142,57 @@ class FollowersListResponse
   /**
    * Sets data.
    *
-   * @param FollowerResponse[]|null $data Array of follower items
+   * @param FollowerResponse[]|null $data Users on the current page
    *
    * @return $this
    */
-  public function setData(?array $data = null): self
+  public function setData(?array $data): self
   {
     $this->data = $data;
+
+    return $this;
+  }
+
+  /**
+   * Gets next_cursor.
+   */
+  public function getNextCursor(): ?string
+  {
+    return $this->next_cursor;
+  }
+
+  /**
+   * Sets next_cursor.
+   *
+   * @param string|null $next_cursor Cursor for the next page, or null on the final page
+   *
+   * @return $this
+   */
+  public function setNextCursor(?string $next_cursor): self
+  {
+    $this->next_cursor = $next_cursor;
+
+    return $this;
+  }
+
+  /**
+   * Gets has_more.
+   */
+  public function isHasMore(): ?bool
+  {
+    return $this->has_more;
+  }
+
+  /**
+   * Sets has_more.
+   *
+   * @param bool|null $has_more Whether another page of users is available
+   *
+   * @return $this
+   */
+  public function setHasMore(?bool $has_more): self
+  {
+    $this->has_more = $has_more;
 
     return $this;
   }
@@ -132,7 +212,7 @@ class FollowersListResponse
    *
    * @return $this
    */
-  public function setTotalFollowers(?int $total_followers = null): self
+  public function setTotalFollowers(?int $total_followers): self
   {
     $this->total_followers = $total_followers;
 
@@ -154,7 +234,7 @@ class FollowersListResponse
    *
    * @return $this
    */
-  public function setTotalFollowing(?int $total_following = null): self
+  public function setTotalFollowing(?int $total_following): self
   {
     $this->total_following = $total_following;
 

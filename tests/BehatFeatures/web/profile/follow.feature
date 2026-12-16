@@ -15,6 +15,7 @@ Feature: Follow feature on profiles
 
   Scenario: Follow button and counter should show up on Profile
     Given I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/user/2"
     And I wait for the page to be loaded
     And the element ".button-container" should be visible
@@ -31,6 +32,7 @@ Feature: Follow feature on profiles
 
   Scenario: Follow user should follow and increase counter
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -45,6 +47,7 @@ Feature: Follow feature on profiles
 
   Scenario: Unfollow user should unfollow and decrease counter
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -72,6 +75,7 @@ Feature: Follow feature on profiles
       | Catrobat3 | Catrobat |
       | Catrobat  | Catrobat4 |
     And I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/follower"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -82,6 +86,7 @@ Feature: Follow feature on profiles
 
   Scenario: Follower page tabs should show 0 when user has no followers
     Given I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/follower"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -92,6 +97,7 @@ Feature: Follow feature on profiles
 
   Scenario: Following section should show appropriate information:
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -113,6 +119,7 @@ Feature: Follow feature on profiles
 
   Scenario: Follower section should show appropriate information:
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -129,6 +136,7 @@ Feature: Follow feature on profiles
     And I wait for AJAX to finish
     And I should see text matching "Catrobat"
     And I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/follower"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -144,6 +152,7 @@ Feature: Follow feature on profiles
 
   Scenario: Following other users should be possible directly from the Follower page:
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -163,6 +172,7 @@ Feature: Follow feature on profiles
     And the element ".following-item-1 .unfollow-btn" should be visible
     And I should see text matching "Catrobat"
     And I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/follower"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -186,6 +196,7 @@ Feature: Follow feature on profiles
 
   Scenario: Following sends a notification:
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/3"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -195,6 +206,7 @@ Feature: Follow feature on profiles
     Then I should be on "/app/user/3"
     Then I should see "Following"
     Then I log in as "Catrobat3"
+    And I should be logged in
     And I am on "/app/notifications"
     And I wait for the page to be loaded
     And I wait for AJAX to finish

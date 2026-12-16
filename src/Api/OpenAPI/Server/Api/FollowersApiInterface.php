@@ -68,12 +68,16 @@ interface FollowersApiInterface
    *
    * Get users following a user
    *
-   * @param string $id              (required)
-   * @param int    &$responseCode   The HTTP Response Code
-   * @param array  $responseHeaders Additional HTTP headers to return with the response ()
+   * @param string      $id              (required)
+   * @param int         $limit           Maximum number of users to return per page (optional, default to 20)
+   * @param string|null $cursor          Cursor for pagination (opaque string from the previous response) (optional)
+   * @param int         &$responseCode   The HTTP Response Code
+   * @param array       $responseHeaders Additional HTTP headers to return with the response ()
    */
   public function usersIdFollowersGet(
     string $id,
+    int $limit,
+    ?string $cursor,
     int &$responseCode,
     array &$responseHeaders,
   ): array|object|null;
@@ -83,12 +87,16 @@ interface FollowersApiInterface
    *
    * Get users a user is following
    *
-   * @param string $id              (required)
-   * @param int    &$responseCode   The HTTP Response Code
-   * @param array  $responseHeaders Additional HTTP headers to return with the response ()
+   * @param string      $id              (required)
+   * @param int         $limit           Maximum number of users to return per page (optional, default to 20)
+   * @param string|null $cursor          Cursor for pagination (opaque string from the previous response) (optional)
+   * @param int         &$responseCode   The HTTP Response Code
+   * @param array       $responseHeaders Additional HTTP headers to return with the response ()
    */
   public function usersIdFollowingGet(
     string $id,
+    int $limit,
+    ?string $cursor,
     int &$responseCode,
     array &$responseHeaders,
   ): array|object|null;

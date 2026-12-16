@@ -2,11 +2,16 @@
 
 namespace OpenAPI\Server\Service;
 
+use JMS\Serializer\EventDispatcher\EventDispatcher;
+use JMS\Serializer\EventDispatcher\Events;
+use JMS\Serializer\EventDispatcher\ObjectEvent;
+use JMS\Serializer\JsonSerializationVisitor;
 use JMS\Serializer\Naming\CamelCaseNamingStrategy;
 use JMS\Serializer\Naming\SerializedNameAnnotationStrategy;
 use JMS\Serializer\Serializer;
 use JMS\Serializer\SerializerBuilder;
 use JMS\Serializer\Visitor\Factory\XmlDeserializationVisitorFactory;
+use OpenAPI\Server\Model\FollowersListResponse;
 
 class JmsSerializer implements SerializerInterface
 {
@@ -19,6 +24,15 @@ class JmsSerializer implements SerializerInterface
       ->setDeserializationVisitor('json', new StrictJsonDeserializationVisitorFactory())
       ->setDeserializationVisitor('xml', new XmlDeserializationVisitorFactory())
       ->setPropertyNamingStrategy($namingStrategy)
+      ->configureListeners(static function (EventDispatcher $dispatcher): void {
+        $dispatcher->addListener(Events::POST_SERIALIZE, static function (ObjectEvent $event): void {
+          $response = $event->getObject();
+          $visitor = $event->getVisitor();
+          if ($response instanceof FollowersListResponse && null === $response->getNextCursor() && $visitor instanceof JsonSerializationVisitor) {
+            $visitor->setData('next_cursor', null);
+          }
+        }, FollowersListResponse::class, 'json');
+      })
       ->build()
     ;
   }

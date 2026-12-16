@@ -143,12 +143,16 @@ class FollowersController extends Controller
     // Handle authentication
 
     // Read out all input parameter values into variables
+    $limit = $request->query->get('limit', 20);
+    $cursor = $request->query->get('cursor');
 
     // Use the default value if no value was provided
 
     // Deserialize the input values that needs it
     try {
       $id = $this->deserialize($id, 'string', 'string');
+      $limit = $this->deserialize($limit, 'int', 'string');
+      $cursor = $this->deserialize($cursor, 'string', 'string');
     } catch (SerializerRuntimeException $exception) {
       return $this->createBadRequestResponse($exception->getMessage());
     }
@@ -162,6 +166,20 @@ class FollowersController extends Controller
     if ($response instanceof Response) {
       return $response;
     }
+    $asserts = [];
+    $asserts[] = new Assert\Type('int');
+    $asserts[] = new Assert\GreaterThanOrEqual(1);
+    $asserts[] = new Assert\LessThanOrEqual(50);
+    $response = $this->validate($limit, $asserts);
+    if ($response instanceof Response) {
+      return $response;
+    }
+    $asserts = [];
+    $asserts[] = new Assert\Type('string');
+    $response = $this->validate($cursor, $asserts);
+    if ($response instanceof Response) {
+      return $response;
+    }
 
     try {
       $handler = $this->getApiHandler();
@@ -170,10 +188,11 @@ class FollowersController extends Controller
       $responseCode = 200;
       $responseHeaders = [];
 
-      $result = $handler->usersIdFollowersGet($id, $responseCode, $responseHeaders);
+      $result = $handler->usersIdFollowersGet($id, $limit, $cursor, $responseCode, $responseHeaders);
 
       $message = match ($responseCode) {
         200 => 'OK',
+        400 => 'Bad request (Invalid, or missing parameters)',
         404 => 'Not found',
         default => '',
       };
@@ -217,12 +236,16 @@ class FollowersController extends Controller
     // Handle authentication
 
     // Read out all input parameter values into variables
+    $limit = $request->query->get('limit', 20);
+    $cursor = $request->query->get('cursor');
 
     // Use the default value if no value was provided
 
     // Deserialize the input values that needs it
     try {
       $id = $this->deserialize($id, 'string', 'string');
+      $limit = $this->deserialize($limit, 'int', 'string');
+      $cursor = $this->deserialize($cursor, 'string', 'string');
     } catch (SerializerRuntimeException $exception) {
       return $this->createBadRequestResponse($exception->getMessage());
     }
@@ -236,6 +259,20 @@ class FollowersController extends Controller
     if ($response instanceof Response) {
       return $response;
     }
+    $asserts = [];
+    $asserts[] = new Assert\Type('int');
+    $asserts[] = new Assert\GreaterThanOrEqual(1);
+    $asserts[] = new Assert\LessThanOrEqual(50);
+    $response = $this->validate($limit, $asserts);
+    if ($response instanceof Response) {
+      return $response;
+    }
+    $asserts = [];
+    $asserts[] = new Assert\Type('string');
+    $response = $this->validate($cursor, $asserts);
+    if ($response instanceof Response) {
+      return $response;
+    }
 
     try {
       $handler = $this->getApiHandler();
@@ -244,10 +281,11 @@ class FollowersController extends Controller
       $responseCode = 200;
       $responseHeaders = [];
 
-      $result = $handler->usersIdFollowingGet($id, $responseCode, $responseHeaders);
+      $result = $handler->usersIdFollowingGet($id, $limit, $cursor, $responseCode, $responseHeaders);
 
       $message = match ($responseCode) {
         200 => 'OK',
+        400 => 'Bad request (Invalid, or missing parameters)',
         404 => 'Not found',
         default => '',
       };
