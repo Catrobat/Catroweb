@@ -27,7 +27,7 @@ final readonly class NotifyFollowersOfNewProjectHandler
   {
     /** @var list<string> $follower_ids */
     $follower_ids = $this->entity_manager->createQuery(
-      'SELECT f.id FROM '.Project::class.' p JOIN p.user u JOIN u.followers f WHERE p.id = :project'
+      'SELECT f.id FROM '.Project::class.' p JOIN p.user u JOIN u.followers f WHERE p.id = :project AND p.private = false'
     )->setParameter('project', $message->project_id)->getSingleColumnResult();
 
     foreach (array_chunk($follower_ids, self::BATCH) as $batch) {
