@@ -176,7 +176,7 @@ class ModerationApi extends AbstractApiController implements ModerationApiInterf
     $validator = $this->facade->getRequestValidator();
     $action = $resolve_report_request->getAction();
 
-    if (!$validator->isReportPending($report) || !$validator->isValidReportResolveAction($action)) {
+    if (!$validator->isReportPending($report) || null === $action || !$validator->isValidReportResolveAction($action)) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return;
@@ -266,7 +266,7 @@ class ModerationApi extends AbstractApiController implements ModerationApiInterf
       return;
     }
 
-    if (!$validator->isValidAppealResolveAction($action)) {
+    if (null === $action || !$validator->isValidAppealResolveAction($action)) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return;

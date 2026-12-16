@@ -493,8 +493,9 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     }
 
     $category = null;
-    if ($media_asset_update_request->getCategoryId()) {
-      $category = $this->facade->getLoader()->getCategoryById($media_asset_update_request->getCategoryId());
+    $category_id = $media_asset_update_request->getCategoryId();
+    if (null !== $category_id && '' !== $category_id) {
+      $category = $this->facade->getLoader()->getCategoryById($category_id);
       if (!$category instanceof \App\DB\Entity\MediaLibrary\MediaCategory) {
         $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
@@ -503,8 +504,9 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     }
 
     $flavors = null;
-    if ($media_asset_update_request->getFlavors()) {
-      $flavors = $this->loadFlavors($media_asset_update_request->getFlavors());
+    $flavor_names = $media_asset_update_request->getFlavors();
+    if (null !== $flavor_names && [] !== $flavor_names) {
+      $flavors = $this->loadFlavors($flavor_names);
     }
 
     $this->facade->getProcessor()->updateAsset(

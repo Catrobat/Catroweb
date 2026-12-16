@@ -662,4 +662,40 @@ final class MediaLibraryApiTest extends TestCase
     $this->assertSame(Response::HTTP_CREATED, $response_code);
     $this->assertInstanceOf(MediaAssetResponse::class, $response);
   }
+
+  #[Group('unit')]
+  public function testMediaAssetsIdPatchAllowsNullCategoryIdAndFlavors(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $user = $this->createStub(User::class);
+    $user->method('hasRole')->willReturn(true);
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($authentication_manager);
+
+    $asset = $this->createStub(MediaAsset::class);
+    $loader = $this->createMock(MediaLibraryApiLoader::class);
+    $loader->expects($this->once())->method('getAssetById')->with('asset-1')->willReturn($asset);
+    $loader->expects($this->never())->method('getCategoryById');
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $processor = $this->createMock(MediaLibraryApiProcessor::class);
+    $processor->expects($this->once())
+      ->method('updateAsset')
+      ->with($asset, 'Updated', null, null, null, null, null)
+    ;
+    $this->facade->method('getProcessor')->willReturn($processor);
+
+    $response_manager = $this->createStub(MediaLibraryResponseManager::class);
+    $asset_response = $this->createStub(MediaAssetResponse::class);
+    $response_manager->method('createAssetResponse')->willReturn($asset_response);
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    $response = $this->api->mediaAssetsIdPatch('asset-1', new MediaAssetUpdateRequest(['name' => 'Updated']), 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame($asset_response, $response);
+  }
 }

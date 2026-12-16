@@ -945,4 +945,50 @@ final class ModerationApiTest extends TestCase
     $this->assertIsArray($result);
     $this->assertSame([], $result['data']);
   }
+
+  #[Group('unit')]
+  public function testResolveReportBadRequestWhenActionIsNull(): void
+  {
+    $user = $this->createUserStub();
+    $report = $this->createStub(ContentReport::class);
+
+    $loader = $this->createStub(ModerationApiLoader::class);
+    $loader->method('findReport')->willReturn($report);
+
+    $validator = $this->createMock(ModerationRequestValidator::class);
+    $validator->method('isReportPending')->willReturn(true);
+    $validator->expects($this->never())->method('isValidReportResolveAction');
+
+    $facade = $this->buildFacade(user: $user, loader: $loader, validator: $validator);
+    $api = $this->buildApi(facade: $facade, is_admin: true);
+
+    $code = 200;
+    $headers = [];
+    $api->moderationReportsIdResolvePut('report-1', new ResolveReportRequest([]), $code, $headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $code);
+  }
+
+  #[Group('unit')]
+  public function testResolveAppealBadRequestWhenActionIsNull(): void
+  {
+    $user = $this->createUserStub();
+    $appeal = $this->createStub(ContentAppeal::class);
+
+    $loader = $this->createStub(ModerationApiLoader::class);
+    $loader->method('findAppeal')->willReturn($appeal);
+
+    $validator = $this->createMock(ModerationRequestValidator::class);
+    $validator->method('isAppealPending')->willReturn(true);
+    $validator->expects($this->never())->method('isValidAppealResolveAction');
+
+    $facade = $this->buildFacade(user: $user, loader: $loader, validator: $validator);
+    $api = $this->buildApi(facade: $facade, is_admin: true);
+
+    $code = 200;
+    $headers = [];
+    $api->moderationAppealsIdResolvePut('appeal-1', new ResolveAppealRequest([]), $code, $headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $code);
+  }
 }
