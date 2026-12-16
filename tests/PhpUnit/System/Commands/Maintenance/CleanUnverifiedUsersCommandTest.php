@@ -68,7 +68,14 @@ final class CleanUnverifiedUsersCommandTest extends KernelTestCase
     $user = $em->find(User::class, $user->getId());
     $this->assertInstanceOf(User::class, $user);
 
-    $user->setUnverifiedSince(new \DateTime('-31 days'));
+    $user->setUnverifiedSince(new \DateTime('-30 days +10 minutes'));
+    $em->flush();
+    $this->clean();
+
+    $user = $em->find(User::class, $user->getId());
+    $this->assertInstanceOf(User::class, $user, 'to the minute, whatever the time zone');
+
+    $user->setUnverifiedSince(new \DateTime('-30 days -10 minutes'));
     $em->flush();
     $this->clean();
 
