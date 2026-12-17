@@ -306,10 +306,11 @@ class ProjectRepository extends ServiceEntityRepository
   /**
    * @return Project[]
    */
-  public function getProjectsKeyset(?string $flavor, string $max_version, int $limit, string $order_by, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null): array
+  public function getProjectsKeyset(?string $flavor, string $max_version, int $limit, string $order_by, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?string $minor_id = null): array
   {
     $qb = $this->createQueryAllBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
 
     $sort_field = match ($order_by) {
       'views' => 'e.views',
@@ -330,7 +331,7 @@ class ProjectRepository extends ServiceEntityRepository
    *
    * @return Project[]
    */
-  public function getProjectsUsingBrickKeyset(string $brick_type, int $limit, ?int $cursor_downloads = null, ?string $cursor_id = null): array
+  public function getProjectsUsingBrickKeyset(string $brick_type, int $limit, ?int $cursor_downloads = null, ?string $cursor_id = null, ?string $minor_id = null): array
   {
     $qb = $this->createQueryAllBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb);
@@ -342,6 +343,7 @@ class ProjectRepository extends ServiceEntityRepository
       ->setParameter('brick_type', $brick_type)
       ->setParameter('player_min_language_version', Project::PLAYER_MIN_LANGUAGE_VERSION)
     ;
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
     $qb->orderBy('e.downloads', \SortDirection::Descending)->addOrderBy('e.id', \SortDirection::Descending);
     $this->applyKeysetCursor($qb, 'e.downloads', $cursor_downloads, $cursor_id);
     $qb->setMaxResults($limit);
@@ -389,10 +391,11 @@ class ProjectRepository extends ServiceEntityRepository
   /**
    * @return Project[]
    */
-  public function getMoreProjectsFromUserKeyset(string $user_id, string $exclude_project_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null): array
+  public function getMoreProjectsFromUserKeyset(string $user_id, string $exclude_project_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null, ?string $minor_id = null): array
   {
     $qb = $this->createQueryAllBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
     $qb->orderBy('e.uploaded_at', \SortDirection::Descending)->addOrderBy('e.id', \SortDirection::Descending);
     $qb->andWhere($qb->expr()->eq('e.user', ':user_id'))->setParameter('user_id', $user_id);
     $qb->andWhere($qb->expr()->neq('e.id', ':project_id'))->setParameter('project_id', $exclude_project_id);
@@ -400,6 +403,21 @@ class ProjectRepository extends ServiceEntityRepository
     $qb->setMaxResults($limit);
 
     return $qb->getQuery()->getResult();
+  }
+
+  /**
+   * For a minor, leaves out other users' not-for-kids projects. In the query, so limit + 1 still sees
+   * whether more rows exist.
+   */
+  private function excludeNotForKidsOfOthers(QueryBuilder $qb, ?string $minor_id): void
+  {
+    if (null === $minor_id) {
+      return;
+    }
+
+    $qb->andWhere('e.not_for_kids = 0 OR e.user = :minor_id')
+      ->setParameter('minor_id', $minor_id)
+    ;
   }
 
   /**

@@ -47,7 +47,7 @@ class FeaturedRepository extends ServiceEntityRepository
   /**
    * Keyset cursor query for featured projects ordered by priority DESC, id DESC.
    */
-  public function getFeaturedProgramsKeyset(?string $flavor, int $limit, ?string $platform = null, ?string $max_version = null, ?int $cursor_priority = null, ?int $cursor_id = null): array
+  public function getFeaturedProgramsKeyset(?string $flavor, int $limit, ?string $platform = null, ?string $max_version = null, ?int $cursor_priority = null, ?int $cursor_id = null, ?string $minor_id = null): array
   {
     $qb = $this->createQueryBuilder('e');
     $qb->select('e')->addSelect('project')
@@ -55,6 +55,12 @@ class FeaturedRepository extends ServiceEntityRepository
     ;
     $qb->leftJoin('e.project', 'project');
     $qb->andWhere('project.id IS NULL OR project.has_missing_files = false');
+    if (null !== $minor_id) {
+      // In the query, so limit + 1 still sees whether more rows exist
+      $qb->andWhere('project.id IS NULL OR project.not_for_kids = 0 OR project.user = :minor_id')
+        ->setParameter('minor_id', $minor_id)
+      ;
+    }
     $qb->orderBy('e.priority', \SortDirection::Descending)->addOrderBy('e.id', \SortDirection::Descending);
     $qb = $this->addMaxVersionCondition($qb, $max_version);
     $qb = $this->addFeaturedExampleFlavorCondition($qb, $flavor);
