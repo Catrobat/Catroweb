@@ -8,6 +8,7 @@ use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\System\BackgroundJob;
 use App\DB\EntityRepository\System\BackgroundJobRepository;
+use App\Moderation\TextSanitizer;
 use App\Project\AddProjectRequest;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
 use App\Project\ProjectManager;
@@ -44,6 +45,7 @@ class ScratchManager implements ResetInterface
     private readonly EntityManagerInterface $entity_manager,
     private readonly BackgroundJobRepository $job_repository,
     private readonly MessageBusInterface $message_bus,
+    private readonly TextSanitizer $text_sanitizer,
   ) {
   }
 
@@ -137,8 +139,8 @@ class ScratchManager implements ResetInterface
       }
 
       // Uploads update the author's project of the same name; keep two Scratch projects with one title apart.
-      // The converter stores the title as it is, so look it up untrimmed.
-      $title = (string) ($metadata['title'] ?? '');
+      // The upload stores the sanitized title, with its spaces, so that is the one to look up.
+      $title = $this->text_sanitizer->sanitize((string) ($metadata['title'] ?? '')) ?? '';
       $namesake = '' === trim($title) ? null : $this->project_manager->findOneByNameAndUser($title, $user);
       if (null !== $namesake && $namesake->getScratchId() !== $scratch_id) {
         $metadata['title'] = trim($title).' ('.$scratch_id.')';

@@ -70,7 +70,7 @@ class RestoreProjectFilesCommand extends Command
       }
 
       $name = self::projectName($file->getPathname()) ?? '';
-      $project = '' === $name ? null : $this->project_manager->findOneByNameAndUser($name, $user);
+      $project = '' === trim($name) ? null : $this->project_manager->findOneByNameAndUser($name, $user);
       if (null === $project) {
         ++$skipped;
         $io->writeln(sprintf('%s: skipped, no project named "%s"', $file->getFilename(), $name));
@@ -120,6 +120,6 @@ class RestoreProjectFilesCommand extends Command
 
     $code = @simplexml_load_string($xml);
 
-    return false === $code ? null : trim((string) $code->header?->programName);
+    return false === $code ? null : (string) $code->header?->programName;
   }
 }
