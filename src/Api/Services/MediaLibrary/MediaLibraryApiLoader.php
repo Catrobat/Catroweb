@@ -133,6 +133,14 @@ class MediaLibraryApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Whether the category has any files, active or not; countAssets() only counts the active ones.
+   */
+  public function hasAssets(MediaCategory $category): bool
+  {
+    return $this->asset_repository->count(['category' => $category]) > 0;
+  }
+
+  /**
    * @param array<string> $flavors
    *
    * @return array<MediaAsset>
