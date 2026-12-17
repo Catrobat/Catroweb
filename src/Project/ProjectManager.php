@@ -432,10 +432,14 @@ class ProjectManager
       return $this->findOneByNameAndUser($name, $request->getUser());
     }
 
-    $namesake = ['name' => $name, 'user' => $request->getUser()];
+    // The database also matches similar names (other case, accents or emoji); only the same name is the same project.
+    $namesakes = array_filter(
+      $this->project_repository->findBy(['name' => $name, 'user' => $request->getUser()]),
+      static fn (Project $project): bool => $project->getName() === $name
+    );
 
-    return $this->project_repository->findOneBy([...$namesake, 'visible' => true])
-      ?? $this->project_repository->findOneBy([...$namesake, 'auto_hidden' => true]);
+    return array_find($namesakes, static fn (Project $project): bool => $project->getVisible())
+      ?? array_find($namesakes, static fn (Project $project): bool => $project->getAutoHidden());
   }
 
   public function addTags(Project $project, ExtractedCatrobatFile $extracted_file): void
