@@ -361,7 +361,8 @@ class ProjectManagerTest extends TestCase
   {
     $existing = $update ? (new Project())->setUploadIp('192.0.2.1') : null;
     $repository = $this->createStub(ProjectRepository::class);
-    $repository->method('findOneBy')->willReturn($existing);
+    $existing?->setName('TestProject');
+    $repository->method('findBy')->willReturn(null === $existing ? [] : [$existing]);
     $entity_manager = $this->createStub(EntityManager::class);
     $entity_manager->method('persist')->willReturnCallback(static function (Project $project): void {
       $project->setId('1');
@@ -516,8 +517,9 @@ class ProjectManagerTest extends TestCase
 
     $old_project = new Project();
     $old_project->setId('1');
+    $old_project->setName('TestProject');
     $program_repository = $this->createStub(ProjectRepository::class);
-    $program_repository->method('findOneBy')->willReturn($is_update ? $old_project : null);
+    $program_repository->method('findBy')->willReturn($is_update ? [$old_project] : []);
 
     $entity_manager = $this->createMock(EntityManager::class);
     $entity_manager->method('persist')->willReturnCallback(static fn (Project $project) => $project->setId('1'));
