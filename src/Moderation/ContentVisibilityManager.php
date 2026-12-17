@@ -10,6 +10,7 @@ use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportState;
 use App\Security\Authentication\PasswordSessionService;
@@ -21,6 +22,7 @@ class ContentVisibilityManager
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
     private readonly PasswordSessionService $password_sessions,
+    private readonly ContentModerationActionRepository $action_repository,
   ) {
   }
 
@@ -222,9 +224,8 @@ class ContentVisibilityManager
   }
 
   /**
-   * Restores auto_hidden content for a user, but skips content that has active
-   * (new or accepted) community reports — those were independently hidden and
-   * should not be restored when unbanning a user.
+   * Restores auto_hidden content for a user, but skips content that was hidden for
+   * its own sake (see findIndependentlyHiddenIds()) and not only by the ban.
    */
   private function restoreUserContentNotIndependentlyReported(User $user): void
   {
@@ -254,24 +255,9 @@ class ContentVisibilityManager
       }
 
       // Entities and ContentReport both store UUIDs as strings.
-      $string_ids = array_map(strval(...), $user_content_ids);
+      $string_ids = array_values(array_map(strval(...), $user_content_ids));
 
-      // Find which of this user's content has active reports (should stay hidden)
-      $reported_ids = array_map(
-        strval(...),
-        $this->entity_manager->createQueryBuilder()
-          ->select('r.content_id')
-          ->from(ContentReport::class, 'r')
-          ->where('r.content_type = :content_type')
-          ->andWhere('r.content_id IN (:user_content_ids)')
-          ->andWhere('r.state IN (:active_states)')
-          ->setParameter('content_type', $config['content_type'])
-          ->setParameter('user_content_ids', $string_ids)
-          ->setParameter('active_states', [ReportState::New->value, ReportState::Accepted->value])
-          ->groupBy('r.content_id')
-          ->getQuery()
-          ->getSingleColumnResult(),
-      );
+      $reported_ids = $this->findIndependentlyHiddenIds($config['content_type'], $string_ids);
 
       if (Project::class === $entity_class) {
         // Through the entities so the search index follows (see hideAllUserContent()).
@@ -307,6 +293,40 @@ class ContentVisibilityManager
   }
 
   /**
+   * Which of the hidden content stays hidden when its owner is unbanned: what has a pending report, or an accepted one
+   * whose decision still stands. An approved appeal lifts it, also if the owner was banned at that time.
+   *
+   * @param list<string> $content_ids
+   *
+   * @return list<string>
+   */
+  private function findIndependentlyHiddenIds(string $content_type, array $content_ids): array
+  {
+    $find_reported = fn (ReportState $state): array => array_map(
+      strval(...),
+      $this->entity_manager->createQueryBuilder()
+        ->select('r.content_id')
+        ->from(ContentReport::class, 'r')
+        ->where('r.content_type = :content_type')
+        ->andWhere('r.content_id IN (:content_ids)')
+        ->andWhere('r.state = :state')
+        ->setParameter('content_type', $content_type)
+        ->setParameter('content_ids', $content_ids)
+        ->setParameter('state', $state->value)
+        ->groupBy('r.content_id')
+        ->getQuery()
+        ->getSingleColumnResult(),
+    );
+
+    $accepted_ids = array_filter(
+      $find_reported(ReportState::Accepted),
+      fn (string $id): bool => !$this->action_repository->isReportedHideLifted($content_type, $id),
+    );
+
+    return array_values(array_unique([...$find_reported(ReportState::New), ...$accepted_ids]));
+  }
+
+  /**
    * Studios whose owner is the user — the same earliest-active-admin rule getContentOwnerId() applies, so a
    * studio the user only co-administers stays visible.
    *
@@ -332,7 +352,7 @@ class ContentVisibilityManager
   }
 
   /**
-   * Unhides the user's studios hidden by the ban, except those with an active report of their own.
+   * Unhides the user's studios hidden by the ban, except those hidden for their own sake.
    */
   private function restoreStudiosNotIndependentlyReported(User $user): void
   {
@@ -341,18 +361,10 @@ class ContentVisibilityManager
       return;
     }
 
-    $reported_ids = $this->entity_manager->createQueryBuilder()
-      ->select('r.content_id')
-      ->from(ContentReport::class, 'r')
-      ->where('r.content_type = :content_type')
-      ->andWhere('r.content_id IN (:ids)')
-      ->andWhere('r.state IN (:active_states)')
-      ->setParameter('content_type', ContentType::Studio->value)
-      ->setParameter('ids', array_map(static fn (Studio $studio): string => (string) $studio->getId(), $hidden))
-      ->setParameter('active_states', [ReportState::New->value, ReportState::Accepted->value])
-      ->getQuery()
-      ->getSingleColumnResult()
-    ;
+    $reported_ids = $this->findIndependentlyHiddenIds(
+      ContentType::Studio->value,
+      array_values(array_map(static fn (Studio $studio): string => (string) $studio->getId(), $hidden)),
+    );
 
     foreach ($hidden as $studio) {
       if (!in_array($studio->getId(), $reported_ids, true)) {

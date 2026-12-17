@@ -24,21 +24,8 @@ final class ContentModerationActionRepositoryTest extends KernelTestCase
   #[DataProvider('provideActions')]
   public function testIsHiddenByAdmin(bool $expected, ContentType $content_type, array $actions): void
   {
-    self::bootKernel();
-    $em = self::getContainer()->get(EntityManagerInterface::class);
-    $this->assertInstanceOf(EntityManagerInterface::class, $em);
     $content_id = 'audit '.uniqid();
-    foreach ($actions as $action) {
-      $audit = new ContentModerationAction();
-      $audit->setContentType($content_type->value);
-      $audit->setContentId($content_id);
-      $audit->setAction($action);
-      $em->persist($audit);
-      $em->flush();
-    }
-
-    $repository = $em->getRepository(ContentModerationAction::class);
-    $this->assertInstanceOf(ContentModerationActionRepository::class, $repository);
+    $repository = $this->createRepositoryWithActions($content_type, $content_id, $actions);
 
     $this->assertSame($expected, $repository->isHiddenByAdmin($content_type->value, $content_id));
   }
@@ -72,5 +59,59 @@ final class ContentModerationActionRepositoryTest extends KernelTestCase
     yield 'account banned, later report rejected' => [true, ContentType::User, [$banned, $report_rejected]];
     yield 'account banned with raw SQL' => [true, ContentType::User, []];
     yield 'account banned again with raw SQL' => [true, ContentType::User, [$banned, $reversed]];
+  }
+
+  /**
+   * @param list<string> $actions
+   */
+  private function createRepositoryWithActions(ContentType $content_type, string $content_id, array $actions): ContentModerationActionRepository
+  {
+    self::bootKernel();
+    $em = self::getContainer()->get(EntityManagerInterface::class);
+    $this->assertInstanceOf(EntityManagerInterface::class, $em);
+    foreach ($actions as $action) {
+      $audit = new ContentModerationAction();
+      $audit->setContentType($content_type->value);
+      $audit->setContentId($content_id);
+      $audit->setAction($action);
+      $em->persist($audit);
+      $em->flush();
+    }
+
+    $repository = $em->getRepository(ContentModerationAction::class);
+    $this->assertInstanceOf(ContentModerationActionRepository::class, $repository);
+
+    return $repository;
+  }
+
+  /**
+   * @param list<string> $actions
+   */
+  #[DataProvider('provideActionsOfAcceptedReports')]
+  public function testIsReportedHideLifted(bool $expected, array $actions): void
+  {
+    $content_id = 'audit '.uniqid();
+    $repository = $this->createRepositoryWithActions(ContentType::Project, $content_id, $actions);
+
+    $this->assertSame($expected, $repository->isReportedHideLifted(ContentType::Project->value, $content_id));
+  }
+
+  /**
+   * @return \Generator<string, array{bool, list<string>}>
+   */
+  public static function provideActionsOfAcceptedReports(): \Generator
+  {
+    $auto_hidden = ContentModerationAction::ACTION_AUTO_HIDDEN;
+    $warned = ContentModerationAction::ACTION_ADMIN_WARNED;
+    $accepted = ContentModerationAction::ACTION_ADMIN_CONFIRMED;
+    $appeal_approved = ContentModerationAction::ACTION_APPEAL_APPROVED;
+
+    yield 'no row' => [false, []];
+    yield 'hidden by an admin' => [false, [$accepted]];
+    yield 'appeal rejected' => [false, [$accepted, ContentModerationAction::ACTION_APPEALED, ContentModerationAction::ACTION_APPEAL_REJECTED]];
+    yield 'appeal approved' => [true, [$accepted, ContentModerationAction::ACTION_APPEALED, $appeal_approved]];
+    yield 'hidden again after the appeal' => [false, [$accepted, $appeal_approved, $accepted]];
+    yield 'only a warning' => [true, [$warned]];
+    yield 'a warning for content the community had hidden' => [false, [$auto_hidden, $warned]];
   }
 }
