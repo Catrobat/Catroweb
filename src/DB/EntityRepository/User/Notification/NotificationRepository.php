@@ -284,7 +284,7 @@ class NotificationRepository extends ServiceEntityRepository
         COUNT(*) AS total,
         SUM(CASE WHEN notification_type = 'like' THEN 1 ELSE 0 END) AS `like`,
         SUM(CASE WHEN notification_type IN ('follow', 'follow_project') THEN 1 ELSE 0 END) AS follower,
-        SUM(CASE WHEN notification_type = 'comment' THEN 1 ELSE 0 END) AS comment,
+        SUM(CASE WHEN notification_type IN ('comment', 'doc_comment') THEN 1 ELSE 0 END) AS comment,
         SUM(CASE WHEN notification_type = 'remix_notification' THEN 1 ELSE 0 END) AS remix,
         SUM(CASE WHEN notification_type = 'moderation' THEN 1 ELSE 0 END) AS moderation,
         SUM(CASE WHEN notification_type IN ('studio_comment', 'studio_project', 'studio_join_request', 'studio_deletion_warning') THEN 1 ELSE 0 END) AS studio,
