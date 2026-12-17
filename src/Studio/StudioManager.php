@@ -677,23 +677,30 @@ class StudioManager
   }
 
   /**
+   * For a user who is not a member. A pending or declined request is kept as it is; an approved one is left over from an
+   * earlier membership (a lifted ban ends it), so it is pending again.
+   *
    * @throws ORMException
    */
   public function setJoinRequest(User $user, Studio $studio, string $status): ?StudioJoinRequest
   {
-    if (is_null($this->findJoinRequestByUserAndStudio($user, $studio))) {
+    $joinRequest = $this->findJoinRequestByUserAndStudio($user, $studio);
+    if (in_array($joinRequest?->getStatus(), [StudioJoinRequest::STATUS_PENDING, StudioJoinRequest::STATUS_DECLINED], true)) {
+      return null;
+    }
+
+    if (null === $joinRequest) {
       $joinRequest = new StudioJoinRequest();
       $joinRequest->setUser($user);
       $joinRequest->setStudio($studio);
-      $joinRequest->setStatus($status);
-      $this->entity_manager->persist($joinRequest);
-      $this->entity_manager->flush();
-      $this->entity_manager->refresh($joinRequest);
-
-      return $joinRequest;
     }
 
-    return null;
+    $joinRequest->setStatus($status);
+    $this->entity_manager->persist($joinRequest);
+    $this->entity_manager->flush();
+    $this->entity_manager->refresh($joinRequest);
+
+    return $joinRequest;
   }
 
   public function findPendingJoinRequests(Studio $studio): array
