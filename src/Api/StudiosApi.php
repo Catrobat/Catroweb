@@ -836,7 +836,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $this->facade->getProcessor()->declineJoinRequest($result['join_request']);
+    $this->facade->getProcessor()->declineJoinRequest($result['user'], $result['join_request']);
     $responseCode = Response::HTTP_OK;
   }
 
