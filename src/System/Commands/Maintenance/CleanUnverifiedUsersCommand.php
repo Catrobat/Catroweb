@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\System\Commands\Maintenance;
 
+use App\DB\Entity\Project\Project;
+use App\DB\Entity\Studio\StudioUser;
+use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -62,13 +65,21 @@ class CleanUnverifiedUsersCommand extends Command
 
     $cutoff = new \DateTimeImmutable("-{$days} days");
 
+    // Only registrations nobody completed. A new email address makes an old account unverified too: it gets the days
+    // from that change or its last verification mail, and it stays if there is anything in it, which only a verified user can add.
     $qb = $this->entity_manager->createQueryBuilder()
       ->select('u')
       ->from(User::class, 'u')
       ->where('u.verified = :verified')
       ->andWhere('u.createdAt < :cutoff')
+      ->andWhere('u.unverified_since IS NULL OR u.unverified_since < :cutoff_utc')
+      ->andWhere('u.verification_requested_at IS NULL OR u.verification_requested_at < :cutoff')
+      ->andWhere('NOT EXISTS (SELECT 1 FROM '.Project::class.' p WHERE p.user = u)')
+      ->andWhere('NOT EXISTS (SELECT 1 FROM '.UserComment::class.' c WHERE c.user = u)')
+      ->andWhere('NOT EXISTS (SELECT 1 FROM '.StudioUser::class.' s WHERE s.user = u)')
       ->setParameter('verified', false)
       ->setParameter('cutoff', $cutoff)
+      ->setParameter('cutoff_utc', \DateTime::createFromImmutable($cutoff), 'utc_datetime') // unverified_since is stored in UTC
     ;
 
     $count = (int) (clone $qb)->select('COUNT(u.id)')->getQuery()->getSingleScalarResult();
