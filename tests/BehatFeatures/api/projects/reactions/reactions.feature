@@ -342,6 +342,42 @@ Feature: Project reactions API
     And the client response should contain "data"
     And the client response should contain "next_cursor"
 
+  Scenario: The limit counts users, not their reactions
+    Given there are project reactions:
+      | project | user     | type  |
+      | 2       | Catrobat | smile |
+      | 2       | Catrobat | love  |
+      | 2       | Catrobat | wow   |
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/projects/2/reactions/users?limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.user.username" should be '"Catrobat"'
+    And the JSON response field "data.0.types" should be '["thumbs_up","smile","love","wow"]'
+    And the JSON response field "data.1.user.username" should be '"ThirdUser"'
+    And the JSON response field "data.1.types" should be '["love"]'
+    And the JSON response field "has_more" should be "false"
+
+  Scenario: A user with several reactions is not split across two pages
+    Given there are project reactions:
+      | project | user     | type  |
+      | 2       | Catrobat | smile |
+      | 2       | Catrobat | love  |
+      | 2       | Catrobat | wow   |
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/projects/2/reactions/users?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.user.username" should be '"Catrobat"'
+    And the JSON response field "data.0.types" should be '["thumbs_up","smile","love","wow"]'
+    And the JSON response should not have field "data.1"
+    And the JSON response field "has_more" should be "true"
+    And the JSON response field "next_cursor" should be '"1"'
+    When I request "GET" "/api/projects/2/reactions/users?limit=1&cursor=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.user.username" should be '"ThirdUser"'
+    And the JSON response field "data.0.types" should be '["love"]'
+    And the JSON response should not have field "data.1"
+    And the JSON response field "has_more" should be "false"
+
   Scenario: Get users filtered by reaction type
     Given I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/projects/2/reactions/users?type=love"
