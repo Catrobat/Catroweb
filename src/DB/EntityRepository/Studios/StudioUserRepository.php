@@ -6,6 +6,7 @@ namespace App\DB\EntityRepository\Studios;
 
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioUser;
+use App\DB\Entity\User\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -38,6 +39,37 @@ class StudioUserRepository extends ServiceEntityRepository
   public function countStudioUsers(?Studio $studio): int
   {
     return $this->count(['studio' => $studio, 'status' => 'active']);
+  }
+
+  /**
+   * The active member who has been in the studio the longest and can use their account; not an admin.
+   */
+  public function findLongestMember(Studio $studio): ?StudioUser
+  {
+    return $this->createQueryBuilder('su')
+      ->join('su.user', 'u')
+      ->where('su.studio = :studio')
+      ->andWhere('su.role = :role')
+      ->andWhere('su.status = :status')
+      ->andWhere('u.enabled = true')
+      ->andWhere('u.profile_hidden = false')
+      ->setParameter('studio', $studio)
+      ->setParameter('role', StudioUser::ROLE_MEMBER)
+      ->setParameter('status', StudioUser::STATUS_ACTIVE)
+      ->orderBy('su.created_on', \SortDirection::Ascending)
+      ->addOrderBy('su.id', \SortDirection::Ascending)
+      ->setMaxResults(1)
+      ->getQuery()
+      ->getOneOrNullResult()
+    ;
+  }
+
+  /**
+   * @return StudioUser[]
+   */
+  public function findAdminMemberships(User $user): array
+  {
+    return $this->findBy(['user' => $user, 'role' => StudioUser::ROLE_ADMIN, 'status' => StudioUser::STATUS_ACTIVE]);
   }
 
   public function countStudioAdmins(Studio $studio): int

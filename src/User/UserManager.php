@@ -6,7 +6,9 @@ namespace App\User;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\RefreshToken;
+use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Studios\StudioUserRepository;
 use App\DB\EntityRepository\User\UserRepository;
 use App\Project\ProjectManager;
 use App\Security\PasswordGenerator;
@@ -41,6 +43,7 @@ class UserManager
     protected ProjectManager $project_manager,
     protected UrlHelper $url_helper,
     protected UserRepository $user_repository,
+    protected StudioUserRepository $studio_user_repository,
   ) {
   }
 
@@ -317,9 +320,28 @@ class UserManager
   {
     // Refresh tokens are keyed by username: left behind, they would sign in a later account with the same name.
     $this->revokeRefreshTokens($entity->getUserIdentifier());
+    $this->handOverStudios($entity);
     $this->entity_manager->remove($entity);
     if ($andFlush) {
       $this->entity_manager->flush();
+    }
+  }
+
+  /**
+   * Nobody can join, moderate or delete a studio without an admin, so its longest-standing member takes over.
+   */
+  private function handOverStudios(User $user): void
+  {
+    foreach ($this->studio_user_repository->findAdminMemberships($user) as $membership) {
+      $studio = $membership->getStudio();
+      if ($this->studio_user_repository->countStudioAdmins($studio) > 1) {
+        continue;
+      }
+
+      $this->studio_user_repository->findLongestMember($studio)
+        ?->setRole(StudioUser::ROLE_ADMIN)
+        ->setUpdatedOn(new \DateTime())
+      ;
     }
   }
 
