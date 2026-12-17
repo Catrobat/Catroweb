@@ -54,6 +54,35 @@ final class ScratchManagerTest extends TestCase
     }
   }
 
+  public function testAnotherProjectWithTheSameUntrimmedTitleGetsTheScratchIdInItsName(): void
+  {
+    $author = new User();
+    $namesake = new Project();
+    $namesake->setName('Foo ');
+    $namesake->setScratchId(6);
+    $project_manager = $this->createStub(ProjectManager::class);
+    // Names match exactly, as in the real lookup.
+    $project_manager->method('findOneByNameAndUser')->willReturnCallback(
+      static fn (string $name): ?Project => $namesake->getName() === $name ? $namesake : null
+    );
+    $user_manager = $this->createStub(UserManager::class);
+    $user_manager->method('createUserFromScratch')->willReturn($author);
+
+    $fetcher = $this->createMock(ScratchFetcher::class);
+    $fetcher->method('fetchMetadata')->willReturn(['title' => 'Foo ', 'author' => []]);
+    $fetcher->expects($this->once())->method('fetchProject')
+      ->with(7, $this->callback(static fn (array $metadata): bool => 'Foo (7)' === $metadata['title']))
+      ->willThrowException(new ScratchConversionException('stop'))
+    ;
+
+    $manager = new ScratchManager($project_manager, $user_manager, $fetcher,
+      $this->createStub(ScratchToCatrobatConverter::class), new NullLogger(), $this->createStub(Connection::class),
+      $this->createStub(EntityManagerInterface::class), $this->createStub(BackgroundJobRepository::class), $this->createStub(MessageBusInterface::class));
+
+    $this->expectExceptionMessage('stop');
+    $manager->importProject(7, static function (): void {}, null);
+  }
+
   /** @return iterable<string, array{?int, bool}> */
   public static function converterVersions(): iterable
   {

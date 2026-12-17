@@ -137,10 +137,11 @@ class ScratchManager implements ResetInterface
       }
 
       // Uploads update the author's project of the same name; keep two Scratch projects with one title apart.
-      $title = trim((string) ($metadata['title'] ?? ''));
-      $namesake = '' === $title ? null : $this->project_manager->findOneByNameAndUser($title, $user);
+      // The converter stores the title as it is, so look it up untrimmed.
+      $title = (string) ($metadata['title'] ?? '');
+      $namesake = '' === trim($title) ? null : $this->project_manager->findOneByNameAndUser($title, $user);
       if (null !== $namesake && $namesake->getScratchId() !== $scratch_id) {
-        $metadata['title'] = $title.' ('.$scratch_id.')';
+        $metadata['title'] = trim($title).' ('.$scratch_id.')';
       }
 
       $project_json = $this->fetcher->fetchProject($scratch_id, $metadata);
