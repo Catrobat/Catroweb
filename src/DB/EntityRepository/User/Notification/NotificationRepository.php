@@ -19,6 +19,7 @@ use App\DB\Entity\User\Notifications\ProjectExpiringNotification;
 use App\DB\Entity\User\Notifications\ProjectFilesLostNotification;
 use App\DB\Entity\User\Notifications\RemixNotification;
 use App\DB\Entity\User\Notifications\StudioCommentNotification;
+use App\DB\Entity\User\Notifications\StudioDeletionWarningNotification;
 use App\DB\Entity\User\Notifications\StudioJoinRequestNotification;
 use App\DB\Entity\User\Notifications\StudioProjectNotification;
 use App\DB\Entity\User\User;
@@ -283,10 +284,10 @@ class NotificationRepository extends ServiceEntityRepository
         COUNT(*) AS total,
         SUM(CASE WHEN notification_type = 'like' THEN 1 ELSE 0 END) AS `like`,
         SUM(CASE WHEN notification_type IN ('follow', 'follow_project') THEN 1 ELSE 0 END) AS follower,
-        SUM(CASE WHEN notification_type = 'comment' THEN 1 ELSE 0 END) AS comment,
+        SUM(CASE WHEN notification_type IN ('comment', 'studio_comment', 'doc_comment') THEN 1 ELSE 0 END) AS comment,
         SUM(CASE WHEN notification_type = 'remix_notification' THEN 1 ELSE 0 END) AS remix,
         SUM(CASE WHEN notification_type = 'moderation' THEN 1 ELSE 0 END) AS moderation,
-        SUM(CASE WHEN notification_type IN ('studio_comment', 'studio_project', 'studio_join_request') THEN 1 ELSE 0 END) AS studio,
+        SUM(CASE WHEN notification_type IN ('studio_comment', 'studio_project', 'studio_join_request', 'studio_deletion_warning') THEN 1 ELSE 0 END) AS studio,
         SUM(CASE WHEN notification_type IN ('comment', 'project_expiring', 'project_deleted', 'project_files_lost') THEN 1 ELSE 0 END) AS project
       FROM %s
       WHERE user = :user_id AND seen = 0
@@ -318,7 +319,7 @@ class NotificationRepository extends ServiceEntityRepository
       'comment' => $qb->andWhere('(n INSTANCE OF '.CommentNotification::class.' OR n INSTANCE OF '.StudioCommentNotification::class.' OR n INSTANCE OF '.DocCommentNotification::class.')'),
       'remix' => $qb->andWhere('n INSTANCE OF '.RemixNotification::class),
       'moderation' => $qb->andWhere('n INSTANCE OF '.ModerationNotification::class),
-      'studio' => $qb->andWhere('(n INSTANCE OF '.StudioCommentNotification::class.' OR n INSTANCE OF '.StudioProjectNotification::class.' OR n INSTANCE OF '.StudioJoinRequestNotification::class.')'),
+      'studio' => $qb->andWhere('(n INSTANCE OF '.StudioCommentNotification::class.' OR n INSTANCE OF '.StudioProjectNotification::class.' OR n INSTANCE OF '.StudioJoinRequestNotification::class.' OR n INSTANCE OF '.StudioDeletionWarningNotification::class.')'),
       'project' => $qb->andWhere('(n INSTANCE OF '.CommentNotification::class.' OR n INSTANCE OF '.ProjectExpiringNotification::class.' OR n INSTANCE OF '.ProjectDeletedNotification::class.' OR n INSTANCE OF '.ProjectFilesLostNotification::class.')'),
       default => null,
     };

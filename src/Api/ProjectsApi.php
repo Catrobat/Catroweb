@@ -1290,6 +1290,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
           $accept_language,
           $flavor,
           $project_id,
+          private: $private,
         )
       );
     } catch (InvalidCatrobatFileException $e) {
@@ -1322,8 +1323,6 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    // Setting the project's attributes
-    $project->setPrivate($private);
     $this->facade->getProcessor()->saveProject($project);
 
     // Since we have come this far, the project upload is completed

@@ -188,8 +188,7 @@ class ProjectLikeRepository extends ServiceEntityRepository
     $qb = $this->createQueryBuilder('l');
 
     $qb
-      ->select('l, u')
-      ->join('l.user', 'u')
+      ->select('DISTINCT l.user_id')
       ->where($qb->expr()->eq('l.program_id', ':project_id'))
       ->setParameter('project_id', $project_id)
       ->orderBy('l.user_id', \SortDirection::Ascending)
@@ -209,15 +208,40 @@ class ProjectLikeRepository extends ServiceEntityRepository
       ;
     }
 
-    // Fetch one extra to check if more exist
+    // Page over users, not rows: a user has one row per reaction type. Fetch one extra to check if more exist.
     $qb->setMaxResults($limit + 1);
 
-    /** @var ProjectLike[] $results */
-    $results = $qb->getQuery()->getResult();
+    /** @var list<string> $user_ids */
+    $user_ids = $qb->getQuery()->getSingleColumnResult();
 
-    $has_more = count($results) > $limit;
+    $has_more = count($user_ids) > $limit;
     if ($has_more) {
-      array_pop($results);
+      array_pop($user_ids);
+    }
+
+    $results = [];
+    if ([] !== $user_ids) {
+      $likes_qb = $this->createQueryBuilder('l');
+      $likes_qb
+        ->select('l, u')
+        ->join('l.user', 'u')
+        ->where($likes_qb->expr()->eq('l.program_id', ':project_id'))
+        ->andWhere($likes_qb->expr()->in('l.user_id', ':user_ids'))
+        ->setParameter('project_id', $project_id)
+        ->setParameter('user_ids', $user_ids)
+        ->orderBy('l.user_id', \SortDirection::Ascending)
+        ->addOrderBy('l.type', \SortDirection::Ascending)
+      ;
+
+      if (null !== $type) {
+        $likes_qb
+          ->andWhere($likes_qb->expr()->eq('l.type', ':type'))
+          ->setParameter('type', $type)
+        ;
+      }
+
+      /** @var ProjectLike[] $results */
+      $results = $likes_qb->getQuery()->getResult();
     }
 
     // Group reactions by user

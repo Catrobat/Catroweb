@@ -82,10 +82,9 @@ class AppealProcessor
 
   public function approveAppeal(ContentAppeal $appeal, User $admin, ?string $note = null): void
   {
+    // First, so that the notification can tell whether the content is visible.
+    $this->visibility_manager->showContent(ContentType::from($appeal->getContentType()), $appeal->getContentId());
     $this->resolveAppeal($appeal, $admin, AppealState::Approved, $note);
-
-    $content_type = ContentType::from($appeal->getContentType());
-    $this->visibility_manager->showContent($content_type, $appeal->getContentId());
 
     // Only reject pending (New) reports — leave already-accepted reports as-is to avoid
     // retroactively penalizing reporters who made valid reports before the appeal.
@@ -137,8 +136,12 @@ class AppealProcessor
     $content_name = $this->visibility_manager->getContentName($content_type, $appeal->getContentId());
     $content_label = $content_name ? $content_type->value.' "'.$content_name.'"' : $content_type->value;
 
+    // showContent() leaves the content of a suspended owner hidden until the suspension ends.
+    $approved_message = $this->visibility_manager->isContentHidden($content_type, $appeal->getContentId())
+      ? ' Your content will be visible again when your account is no longer suspended.'
+      : ' Your content is now visible again.';
     $message = AppealState::Approved === $state
-      ? 'Your appeal for '.$content_label.' has been approved. Your content is now visible again.'
+      ? 'Your appeal for '.$content_label.' has been approved.'.$approved_message
       : 'Your appeal for '.$content_label.' has been rejected.'.($note ? ' Reason: '.$note : '');
 
     $this->entity_manager->persist($action);

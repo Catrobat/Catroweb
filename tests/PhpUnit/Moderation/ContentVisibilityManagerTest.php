@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\DB\Enum\ContentType;
 use App\Moderation\ContentVisibilityManager;
 use App\Security\Authentication\PasswordSessionService;
@@ -49,7 +50,7 @@ final class ContentVisibilityManagerTest extends TestCase
       })
     ;
 
-    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class));
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class), $this->createStub(ContentModerationActionRepository::class));
 
     // showContent should return early without clearing auto_hidden
     // because the owner is suspended. We verify by checking isContentHidden after.
@@ -88,7 +89,7 @@ final class ContentVisibilityManagerTest extends TestCase
       })
     ;
 
-    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class));
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class), $this->createStub(ContentModerationActionRepository::class));
     $manager->showContent(ContentType::Project, 'project-id');
   }
 
@@ -118,7 +119,7 @@ final class ContentVisibilityManagerTest extends TestCase
       ->with('suspended-user')
     ;
 
-    $manager = new ContentVisibilityManager($em, $password_sessions);
+    $manager = new ContentVisibilityManager($em, $password_sessions, $this->createStub(ContentModerationActionRepository::class));
     $manager->hideContent(ContentType::User, 'user-id');
   }
 
@@ -134,7 +135,7 @@ final class ContentVisibilityManagerTest extends TestCase
     $em = $this->createStub(EntityManagerInterface::class);
     $em->method('find')->willReturn($user);
 
-    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class));
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class), $this->createStub(ContentModerationActionRepository::class));
     $manager->showContent(ContentType::User, 'user-id');
   }
 
@@ -189,10 +190,11 @@ final class ContentVisibilityManagerTest extends TestCase
       $makeSelectQb([]),
       $makeSelectQb([$reportedCommentId, $innocentCommentId]),
       $makeSelectQb([$reportedCommentId]),
+      $makeSelectQb([]),
       $updateQb,
     );
 
-    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class));
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class), $this->createStub(ContentModerationActionRepository::class));
     $manager->showContent(ContentType::User, 'user-id');
 
     $this->assertTrue($setParameters->offsetExists('reported_ids'));

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\File\File;
 
 class AddProjectRequest
 {
-  public function __construct(private User $user, private File $project_file, private readonly ?string $ip = '127.0.0.1', private ?string $language = null, private readonly ?string $flavor = Flavor::POCKETCODE, private readonly ?string $project_id = null, private readonly ?int $scratch_id = null, private readonly bool $restore = false)
+  public function __construct(private User $user, private File $project_file, private readonly ?string $ip = '127.0.0.1', private ?string $language = null, private readonly ?string $flavor = Flavor::POCKETCODE, private readonly ?string $project_id = null, private readonly ?int $scratch_id = null, private readonly bool $restore = false, private readonly bool $private = false)
   {
   }
 
@@ -63,6 +63,12 @@ class AddProjectRequest
   public function isRestore(): bool
   {
     return $this->restore;
+  }
+
+  /** Uploads the project as private. Without it, an update keeps the visibility its owner chose. */
+  public function isPrivate(): bool
+  {
+    return $this->private;
   }
 
   /** Set on projects converted from Scratch, so the first persisted row already says where it came from. */
