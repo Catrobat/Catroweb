@@ -200,7 +200,7 @@ class ProjectManager
   }
 
   /*
-   * Adds a new project and notifies all followers of the uploader about it.
+   * Adds a new project and notifies all followers of the uploader about it, or updates an existing one.
    *
    * @throws Exception
    */
@@ -390,7 +390,7 @@ class ProjectManager
     ;
 
     $this->event_dispatcher->dispatch(new ProjectAfterInsertEvent($extracted_file, $project, $request->isRestore()));
-    if (!$request->isRestore()) {
+    if (null === $old_project && !$request->isRestore()) {
       $this->notification_service->queueNewProjectNotifications($project);
     }
     // Deduplicate from this request's own extraction, before it moves into the shared extract dir: there, a
