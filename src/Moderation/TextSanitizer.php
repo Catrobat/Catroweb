@@ -97,6 +97,11 @@ class TextSanitizer
     return mb_strlen($text, 'UTF-8') > 2 * $max_length;
   }
 
+  /**
+   * Called with unrelated texts all over the app: Psalm has to follow each call on its own.
+   *
+   * @psalm-taint-specialize
+   */
   public function sanitize(?string $text): ?string
   {
     $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en';
@@ -104,6 +109,11 @@ class TextSanitizer
     return $this->sanitizeWithLocale($text, $locale);
   }
 
+  /**
+   * Called with unrelated texts all over the app: Psalm has to follow each call on its own.
+   *
+   * @psalm-taint-specialize
+   */
   public function sanitizeWithLocale(?string $text, string $locale = 'en'): ?string
   {
     if (!$this->enabled || null === $text || '' === $text) {
