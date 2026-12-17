@@ -109,6 +109,7 @@ class UserNotifications {
       reaction: null,
       remix: null,
       studio: null,
+      project: null,
     }
     this.hasMore = {
       all: true,
@@ -117,6 +118,7 @@ class UserNotifications {
       reaction: true,
       remix: true,
       studio: true,
+      project: true,
     }
     this.fetchActive = {
       all: false,
@@ -125,6 +127,7 @@ class UserNotifications {
       reaction: false,
       remix: false,
       studio: false,
+      project: false,
     }
 
     this.containers = {}
