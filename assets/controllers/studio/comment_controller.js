@@ -82,7 +82,7 @@ export default class extends Controller {
     }
   }
 
-  renderComment(comment) {
+  renderComment(comment, { prepend = false } = {}) {
     const canDelete =
       this.userRoleValue === 'admin' ||
       (this.isLoggedInValue && comment.username === this.userNameValue)
@@ -156,7 +156,11 @@ export default class extends Controller {
       </div>
     `
 
-    this.containerTarget.appendChild(el)
+    if (prepend) {
+      this.containerTarget.prepend(el)
+    } else {
+      this.containerTarget.appendChild(el)
+    }
   }
 
   loadMore() {
@@ -206,7 +210,8 @@ export default class extends Controller {
 
       if (response.status === 201) {
         const comment = await response.json()
-        this.renderComment(comment)
+        // The list is newest first
+        this.renderComment(comment, { prepend: true })
         this.messageInputTarget.value = ''
         this.cancelComment()
         if (this.hasNoCommentsTarget) {
