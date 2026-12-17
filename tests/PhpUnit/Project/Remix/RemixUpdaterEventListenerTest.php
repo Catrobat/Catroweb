@@ -570,6 +570,42 @@ class RemixUpdaterEventListenerTest extends TestCase
 
   /**
    * @throws \Exception
+   */
+  #[AllowMockObjectsWithoutExpectations]
+  public function testUpdateHandlesNullProjectIdAndNullUser(): void
+  {
+    $router_stub = $this->createStub(RouterInterface::class);
+    $router_stub->method('generate')->willReturn('http://share.catrob.at/details/3571');
+    $remix_updater = new RemixUpdaterEventListener(
+      $this->createStub(RemixManager::class),
+      $this->createStub(AsyncHttpClient::class),
+      $router_stub,
+      $this->createStub(LoggerInterface::class),
+      './CatrobatRemixMigration.lock',
+    );
+
+    $this->getBaseXmlWithUrl('http://share.catrob.at/details/3570');
+    $file = new ExtractedCatrobatFile(BootstrapExtension::$CACHE_DIR.'base/', '/webpath', 'hash');
+
+    $project_without_id = $this->createStub(Project::class);
+    $project_without_id->method('getId')->willReturn(null);
+    $remix_updater->update($file, $project_without_id);
+
+    $project_without_user = $this->createStub(Project::class);
+    $project_without_user->method('getId')->willReturn('3571');
+    $project_without_user->method('isInitialVersion')->willReturn(true);
+    $project_without_user->method('getUser')->willReturn(null);
+    $remix_updater->update($file, $project_without_user);
+
+    $xml = simplexml_load_file(BootstrapExtension::$CACHE_DIR.'base/code.xml');
+    Assert::assertInstanceOf(\SimpleXMLElement::class, $xml);
+    $header = $xml->header;
+    Assert::assertInstanceOf(\SimpleXMLElement::class, $header);
+    Assert::assertEquals('', (string) $header->userHandle);
+  }
+
+  /**
+   * @throws \Exception
    *
    * @psalm-suppress UndefinedPropertyAssignment
    */

@@ -45,6 +45,10 @@ class RemixSubgraphManipulator
     // case backward relation:
     foreach ($backward_parent_ids as $backward_parent_id) {
       $parent_project = $this->project_repository->find($backward_parent_id);
+      if (!$parent_project instanceof Project) {
+        continue;
+      }
+
       $project_remix_backward_relation = new ProjectRemixBackwardRelation($parent_project, $project);
       $unique_key = $project_remix_backward_relation->getUniqueKey();
 

@@ -85,17 +85,27 @@ class RemixGraphManipulator
 
   public function unlinkFromCatrobatBackwardParents(Project $project, array $catrobat_backward_parent_ids_to_be_removed): void
   {
+    $project_id = $project->getId();
+    if (null === $project_id) {
+      return;
+    }
+
     $this
       ->project_remix_backward_repository
-      ->removeParentRelations($project->getId(), $catrobat_backward_parent_ids_to_be_removed)
+      ->removeParentRelations($project_id, $catrobat_backward_parent_ids_to_be_removed)
     ;
   }
 
   public function unlinkFromScratchParents(Project $project, array $scratch_parent_ids_to_be_removed): void
   {
+    $project_id = $project->getId();
+    if (null === $project_id) {
+      return;
+    }
+
     $this
       ->scratch_project_remix_repository
-      ->removeParentRelations($project->getId(), $scratch_parent_ids_to_be_removed)
+      ->removeParentRelations($project_id, $scratch_parent_ids_to_be_removed)
     ;
   }
 

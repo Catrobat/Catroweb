@@ -46,8 +46,13 @@ class RemixUpdaterEventListener
    */
   public function update(ExtractedCatrobatFile $file, Project $project): void
   {
+    $project_id = $project->getId();
+    if (null === $project_id) {
+      return;
+    }
+
     $remixes_data = $file->getRemixesData(
-      $project->getId(),
+      $project_id,
       $project->isInitialVersion(),
       $this->remix_manager->getProjectRepository()
     );
@@ -81,9 +86,12 @@ class RemixUpdaterEventListener
       });
     }
 
-    $project_xml_properties->header->remixOf = $remix_url_string;
-    $project_xml_properties->header->url = $this->router->generate('project', ['id' => $project->getId(), 'theme' => Flavor::POCKETCODE]);
-    $project_xml_properties->header->userHandle = $project->getUser()->getUsername();
+    $header = $project_xml_properties->header;
+    if (null !== $header) {
+      $header->remixOf = $remix_url_string;
+      $header->url = $this->router->generate('project', ['id' => $project_id, 'theme' => Flavor::POCKETCODE]);
+      $header->userHandle = $project->getUser()?->getUsername() ?? '';
+    }
     $file->saveProjectXmlProperties();
   }
 

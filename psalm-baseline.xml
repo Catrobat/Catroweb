@@ -169,35 +169,6 @@
       <code><![CDATA[$_ENV['APP_ENV']]]></code>
     </PossiblyUndefinedArrayOffset>
   </file>
-  <file src="src/Project/Remix/RemixGraphManipulator.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$project->getId()]]></code>
-      <code><![CDATA[$project->getId()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Project/Remix/RemixManager.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$parent_project->getUser()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Project/Remix/RemixSubgraphManipulator.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$parent_project]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Project/Remix/RemixUpdaterEventListener.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$project->getId()]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullPropertyAssignment>
-      <code><![CDATA[$project_xml_properties->header]]></code>
-      <code><![CDATA[$project_xml_properties->header]]></code>
-      <code><![CDATA[$project_xml_properties->header]]></code>
-    </PossiblyNullPropertyAssignment>
-    <PossiblyNullReference>
-      <code><![CDATA[getUsername]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/Security/Authentication/FormLoginSuccessHandler.php">
     <PossiblyNullArgument>
       <code><![CDATA[$refresh_token->getRefreshToken()]]></code>

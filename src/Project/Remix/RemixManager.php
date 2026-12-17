@@ -275,13 +275,16 @@ class RemixManager
         continue;
       }
 
-      $remix_notification = new RemixNotification(
-        $parent_project->getUser(),
-        $project->getUser(),
-        $parent_project,
-        $project
-      );
-      $this->catro_notification_service->addNotification($remix_notification);
+      $parent_user = $parent_project->getUser();
+      if (null !== $parent_user) {
+        $remix_notification = new RemixNotification(
+          $parent_user,
+          $project->getUser(),
+          $parent_project,
+          $project
+        );
+        $this->catro_notification_service->addNotification($remix_notification);
+      }
 
       $this->createNewCatrobatRemixRelations($project, $parent_project, $all_project_remix_relations);
     }
