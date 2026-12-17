@@ -54,6 +54,14 @@ final class ScratchManagerTest extends TestCase
     }
   }
 
+  /** @return iterable<string, array{?int, bool}> */
+  public static function converterVersions(): iterable
+  {
+    yield 'made by the first converter, before versions were stored' => [null, true];
+    yield 'made by an older converter' => [ScratchToCatrobatConverter::VERSION - 1, true];
+    yield 'made by the current converter' => [ScratchToCatrobatConverter::VERSION, false];
+  }
+
   public function testAnotherProjectWithTheSameUntrimmedTitleGetsTheScratchIdInItsName(): void
   {
     $author = new User();
@@ -81,13 +89,5 @@ final class ScratchManagerTest extends TestCase
 
     $this->expectExceptionMessage('stop');
     $manager->importProject(7, static function (): void {}, null);
-  }
-
-  /** @return iterable<string, array{?int, bool}> */
-  public static function converterVersions(): iterable
-  {
-    yield 'made by the first converter, before versions were stored' => [null, true];
-    yield 'made by an older converter' => [ScratchToCatrobatConverter::VERSION - 1, true];
-    yield 'made by the current converter' => [ScratchToCatrobatConverter::VERSION, false];
   }
 }
