@@ -154,6 +154,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof User) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return null;
+    }
+
     $studioUser = $this->facade->getLoader()->loadStudioUser($user, $studio);
     if (!$studioUser instanceof StudioUser || !$studioUser->isAdmin()) {
       $responseCode = Response::HTTP_FORBIDDEN;
@@ -208,6 +214,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof User) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return;
+    }
+
     $studioUser = $this->facade->getLoader()->loadStudioUser($user, $studio);
     if (!$studioUser instanceof StudioUser || !$studioUser->isAdmin()) {
       $responseCode = Response::HTTP_FORBIDDEN;

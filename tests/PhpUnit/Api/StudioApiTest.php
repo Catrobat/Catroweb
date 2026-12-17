@@ -670,4 +670,32 @@ final class StudioApiTest extends TestCase
     self::assertSame(Response::HTTP_CREATED, $code);
     self::assertSame('private, no-store', $headers['Cache-Control']);
   }
+
+  #[Group('unit')]
+  public function testStudiosIdDeleteReturnsUnauthorizedWhenUnauthenticated(): void
+  {
+    $studio = new Studio();
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn(null);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+
+    $code = 200;
+    $headers = [];
+    $this->api->studiosIdDelete('studio', 'en', $code, $headers);
+    self::assertSame(Response::HTTP_UNAUTHORIZED, $code);
+  }
+
+  #[Group('unit')]
+  public function testStudiosIdDeleteDeletesWhenAuthenticatedAdmin(): void
+  {
+    $user = new User();
+    $studio = new Studio();
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+    $this->loader->method('loadStudioUser')->willReturn((new StudioUser())->setRole(StudioUser::ROLE_ADMIN)->setStatus(StudioUser::STATUS_ACTIVE));
+
+    $code = 200;
+    $headers = [];
+    $this->api->studiosIdDelete('studio', 'en', $code, $headers);
+    self::assertSame(Response::HTTP_NO_CONTENT, $code);
+  }
 }

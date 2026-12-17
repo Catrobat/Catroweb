@@ -75,18 +75,6 @@
       <code><![CDATA[$username]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/StudiosApi.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$user]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Api/UsersApi.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$reset_password_request->getEmail()]]></code>
-      <code><![CDATA[$this->facade->getAuthenticationManager()->getAuthenticatedUser()]]></code>
-      <code><![CDATA[$this->facade->getAuthenticationManager()->getAuthenticatedUser()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Application/Controller/User/ProfileController.php">
     <PossiblyNullArgument>
       <code><![CDATA[$user->getId()]]></code>
