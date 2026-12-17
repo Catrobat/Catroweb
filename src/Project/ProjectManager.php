@@ -297,6 +297,10 @@ class ProjectManager
     $project->setRemixMigratedAt(null);
     $project->setFlavor($request->getFlavor());
     $project->setDebugBuild($extracted_file->isDebugBuild());
+    // Not set to false: the apps never send it, and an update must not publish a private project.
+    if ($request->isPrivate()) {
+      $project->setPrivate(true);
+    }
     if (null !== $request->getScratchId()) {
       $project->setScratchId($request->getScratchId());
     }
