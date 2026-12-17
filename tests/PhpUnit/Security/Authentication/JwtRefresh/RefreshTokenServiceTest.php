@@ -252,4 +252,24 @@ final class RefreshTokenServiceTest extends TestCase
     $this->assertArrayNotHasKey('BEARER', $_COOKIE);
     $this->assertArrayNotHasKey('REFRESH_TOKEN', $_COOKIE);
   }
+
+  #[Group('unit')]
+  public function testRefreshRequestAuthenticationClearsCookiesWhenUsernameIsNull(): void
+  {
+    $request = Request::create('/api/projects', 'GET');
+    $request->cookies->set('REFRESH_TOKEN', 'refresh-cookie');
+
+    $refresh_token = $this->createStub(RefreshTokenInterface::class);
+    $refresh_token->method('isValid')->willReturn(true);
+    $refresh_token->method('getUsername')->willReturn(null);
+
+    $this->refresh_manager->expects($this->once())->method('get')->with('refresh-cookie')->willReturn($refresh_token);
+    $this->user_manager->expects($this->never())->method('findUserByUsername');
+    $this->refresh_manager->expects($this->never())->method('delete');
+    $this->jwt_manager->expects($this->never())->method('create');
+
+    $this->service->refreshRequestAuthentication($request);
+
+    $this->assertTrue($request->attributes->get(RefreshTokenService::CLEAR_AUTHENTICATION_COOKIES_ATTRIBUTE));
+  }
 }

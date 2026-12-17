@@ -64,8 +64,9 @@ class RefreshTokenService
 
     $refresh_token = $this->getRefreshTokenFromRequest($request);
     if ($refresh_token instanceof RefreshTokenInterface && $this->isValidRefreshToken($refresh_token)) {
+      $username = $refresh_token->getUsername();
       /** @var User|null $user */
-      $user = $this->user_manager->findUserByUsername($refresh_token->getUsername());
+      $user = null !== $username ? $this->user_manager->findUserByUsername($username) : null;
       if (null !== $user) {
         if ($user->getProfileHidden()) {
           $this->refresh_manager->delete($refresh_token);

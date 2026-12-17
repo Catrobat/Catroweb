@@ -198,19 +198,6 @@
       <code><![CDATA[getUsername]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/Security/Authentication/FormLoginSuccessHandler.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$refresh_token->getRefreshToken()]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
-  </file>
-  <file src="src/Security/Authentication/JwtRefresh/RefreshTokenService.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$refresh_token->getUsername()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Security/Authentication/ResetPasswordEmail.php">
     <PossiblyNullArgument>
       <code><![CDATA[$this->user->getEmail()]]></code>
@@ -227,14 +214,6 @@
     <PossiblyNullArgument>
       <code><![CDATA[$response->getEmail()]]></code>
     </PossiblyNullArgument>
-  </file>
-  <file src="src/Security/OAuth/OAuthSuccessHandler.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$refreshToken->getRefreshToken()]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="src/Storage/FileHelper.php">
     <PossiblyFalseIterator>

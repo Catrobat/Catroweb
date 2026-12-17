@@ -9,6 +9,7 @@ use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Http\Authentication\DefaultAuthenticationSuccessHandler;
 use Symfony\Component\Security\Http\HttpUtils;
 
@@ -38,8 +39,15 @@ class FormLoginSuccessHandler extends DefaultAuthenticationSuccessHandler
     }
 
     $user = $token->getUser();
+    if (!$user instanceof UserInterface) {
+      return $response;
+    }
+
     $refresh_token = $this->refresh_token_service->createRefreshTokenForUsername($user->getUserIdentifier());
-    $response->headers->setCookie($this->cookie_service->createRefreshTokenCookie($refresh_token->getRefreshToken()));
+    $refresh_token_value = $refresh_token->getRefreshToken();
+    if (null !== $refresh_token_value) {
+      $response->headers->setCookie($this->cookie_service->createRefreshTokenCookie($refresh_token_value));
+    }
     $response->headers->setCookie($this->cookie_service->createBearerTokenCookie($this->jwt_manager->create($user)));
 
     return $response;
