@@ -1351,6 +1351,24 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
+  /**
+   * Creates users Member1 … MemberN, who joined the studio one minute apart in that order.
+   */
+  #[\Behat\Step\Given('/^there are (\d+) members in the studio "([^"]*)"$/')]
+  public function thereAreMembersInTheStudio(string $count, string $studio_name): void
+  {
+    $users = [['name']];
+    $members = [['studio_name', 'user', 'created_on']];
+    $joined_after = new \DateTimeImmutable('2014-01-01 12:00');
+    for ($i = 1; $i <= (int) $count; ++$i) {
+      $users[] = ['Member'.$i];
+      $members[] = [$studio_name, 'Member'.$i, $joined_after->modify(sprintf('+%d minutes', $i))->format('Y-m-d H:i:s')];
+    }
+
+    $this->thereAreUsers(new TableNode($users));
+    $this->thereAreStudioUsers(new TableNode(array_map(array_values(...), $members)));
+  }
+
   #[\Behat\Step\Given('/^there are studio projects:$/')]
   public function thereAreStudioProjects(TableNode $table): void
   {
