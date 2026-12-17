@@ -43,9 +43,12 @@ class StudioUser
   #[ORM\ManyToOne(targetEntity: Studio::class, cascade: ['persist'])]
   protected Studio $studio;
 
-  #[ORM\JoinColumn(name: 'activity', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+  /**
+   * Belongs to the admin who let the member in, and is deleted with their account. The member stays.
+   */
+  #[ORM\JoinColumn(name: 'activity', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
   #[ORM\OneToOne(targetEntity: StudioActivity::class, cascade: ['persist'])]
-  protected StudioActivity $activity;
+  protected ?StudioActivity $activity = null;
 
   #[ORM\JoinColumn(name: 'user', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
   #[ORM\ManyToOne(targetEntity: User::class, cascade: ['persist'])]
@@ -87,12 +90,12 @@ class StudioUser
     return $this;
   }
 
-  public function getActivity(): StudioActivity
+  public function getActivity(): ?StudioActivity
   {
     return $this->activity;
   }
 
-  public function setActivity(StudioActivity $activity): StudioUser
+  public function setActivity(?StudioActivity $activity): StudioUser
   {
     $this->activity = $activity;
 
