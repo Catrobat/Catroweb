@@ -270,8 +270,8 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       return;
     }
 
-    $assets_count = $this->facade->getLoader()->countAssets($category->getId(), null, null, null);
-    if ($assets_count > 0) {
+    // Deactivated files count too: they would be deleted with their category.
+    if (!$category->getAssets()->isEmpty()) {
       $responseCode = Response::HTTP_CONFLICT;
 
       return;
