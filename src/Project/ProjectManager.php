@@ -476,13 +476,14 @@ class ProjectManager
   /**
    * @internal
    * ATTENTION! Internal use only! (no visible/private/debug check)
+   *
+   * Only the exact name: to the database, "Game" and "game", "Résumé" and "Resume", and any two emoji are the same
    */
   public function findOneByNameAndUser(string $project_name, UserInterface $user): ?Project
   {
-    return $this->project_repository->findOneBy([
-      'name' => $project_name,
-      'user' => $user,
-    ]);
+    $namesakes = $this->project_repository->findBy(['name' => $project_name, 'user' => $user]);
+
+    return array_find($namesakes, static fn (Project $project): bool => $project->getName() === $project_name);
   }
 
   /**
