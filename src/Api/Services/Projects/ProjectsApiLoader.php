@@ -119,7 +119,7 @@ class ProjectsApiLoader extends AbstractApiLoader
    */
   public function getFeaturedProjectsKeyset(?string $flavor, int $limit, string $platform, string $max_version, ?int $cursor_priority = null, ?int $cursor_id = null): array
   {
-    $featured = $this->featured_repository->getFeaturedProgramsKeyset($flavor, $limit, $platform, $max_version, $cursor_priority, $cursor_id);
+    $featured = $this->featured_repository->getFeaturedProgramsKeyset($flavor, $limit, $platform, $max_version, $cursor_priority, $cursor_id, $this->project_manager->getCurrentMinorId());
 
     return array_values(array_filter(
       $featured,

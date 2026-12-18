@@ -125,6 +125,17 @@ class ProjectManager
   }
 
   /**
+   * The current user's id if they are a minor, for list queries that must leave out other users'
+   * not-for-kids projects.
+   */
+  public function getCurrentMinorId(): ?string
+  {
+    $user = $this->security->getUser();
+
+    return $user instanceof User && $user->isMinor() ? $user->getId() : null;
+  }
+
+  /**
    * @param array<Project> $projects
    *
    * @return array<Project>
@@ -596,7 +607,7 @@ class ProjectManager
    */
   public function getProjectsKeyset(string $order_by, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null): array
   {
-    return $this->project_repository->getProjectsKeyset($flavor, $max_version, $limit, $order_by, $cursor_date, $cursor_value, $cursor_id);
+    return $this->project_repository->getProjectsKeyset($flavor, $max_version, $limit, $order_by, $cursor_date, $cursor_value, $cursor_id, $this->getCurrentMinorId());
   }
 
   /**
@@ -605,7 +616,7 @@ class ProjectManager
   public function getProjectsUsingBrickKeyset(string $brick_type, int $limit, ?int $cursor_downloads = null, ?string $cursor_id = null): array
   {
     return $this->filterNotSafeForMinors(
-      $this->project_repository->getProjectsUsingBrickKeyset($brick_type, $limit, $cursor_downloads, $cursor_id)
+      $this->project_repository->getProjectsUsingBrickKeyset($brick_type, $limit, $cursor_downloads, $cursor_id, $this->getCurrentMinorId())
     );
   }
 
@@ -630,7 +641,7 @@ class ProjectManager
    */
   public function getMoreProjectsFromUserKeyset(string $user_id, string $exclude_project_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null): array
   {
-    return $this->project_repository->getMoreProjectsFromUserKeyset($user_id, $exclude_project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id);
+    return $this->project_repository->getMoreProjectsFromUserKeyset($user_id, $exclude_project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id, $this->getCurrentMinorId());
   }
 
   public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = ''): int
