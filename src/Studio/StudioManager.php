@@ -271,7 +271,10 @@ class StudioManager
     $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_PROJECT);
     $studioProgram = $this->createStudioProgram($user, $studio, $activity, $project);
 
-    $this->notifyStudioMembers($studio, $user, fn (User $member) => new StudioProjectNotification($member, $studio, $user, $project));
+    // The notification shows the project's name: the members must not hear about one they can't open.
+    if ($project->isVisible() && !$project->getAutoHidden() && !$project->getPrivate()) {
+      $this->notifyStudioMembers($studio, $user, fn (User $member) => new StudioProjectNotification($member, $studio, $user, $project));
+    }
 
     return $studioProgram;
   }
