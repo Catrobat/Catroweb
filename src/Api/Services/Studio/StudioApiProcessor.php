@@ -290,7 +290,7 @@ class StudioApiProcessor extends AbstractApiProcessor
     $this->studio_manager->updateJoinRequests($joinRequest, '1', $requestUser, $admin, $studio);
   }
 
-  public function declineJoinRequest(StudioJoinRequest $joinRequest): void
+  public function declineJoinRequest(User $admin, StudioJoinRequest $joinRequest): void
   {
     $requestUser = $joinRequest->getUser();
     $requestStudio = $joinRequest->getStudio();
@@ -298,6 +298,6 @@ class StudioApiProcessor extends AbstractApiProcessor
       return;
     }
 
-    $this->studio_manager->updateJoinRequests($joinRequest, '0', $requestUser, $requestUser, $requestStudio);
+    $this->studio_manager->updateJoinRequests($joinRequest, '0', $requestUser, $admin, $requestStudio);
   }
 }

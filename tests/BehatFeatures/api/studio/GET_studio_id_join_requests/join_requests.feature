@@ -118,6 +118,7 @@ Feature: Studio join request management
     And I request "GET" "/api/notifications?type=studio"
     Then the response status code should be "200"
     And the client response should contain "declined"
+    And the JSON response field "data.0.from_name" should be '"Admin"'
 
   Scenario: A member who was banned and unbanned can ask to join again
     Given I use a valid JWT Bearer token for "Admin"
