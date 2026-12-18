@@ -8,7 +8,7 @@ import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
-  static targets = ['bannedSection', 'bannedList', 'bannedLoadMore']
+  static targets = ['loadMore', 'bannedSection', 'bannedList', 'bannedLoadMore']
 
   static values = {
     membersUrl: String,
@@ -26,22 +26,15 @@ export default class extends Controller {
   async loadMembers() {
     const listElement = document.getElementById(this.listElementIdValue)
     listElement.innerHTML = ''
+    this.memberCursor = null
+    this.membersGeneration = (this.membersGeneration ?? 0) + 1
+    this.loadMoreTarget.hidden = true
 
     try {
-      const response = await fetch(`${this.membersUrlValue}?limit=50`, {
-        credentials: 'same-origin',
-      })
-      if (!response.ok) {
+      if (!(await this._fetchMembers())) {
         return
       }
 
-      const data = await response.json()
-      if (data.data && data.data.length > 0) {
-        const isStudioAdmin = this.element.dataset.isStudioAdmin === 'true'
-        data.data.forEach((member) => {
-          listElement.appendChild(this._renderMember(member, isStudioAdmin))
-        })
-      }
       if (this.hasBannedListTarget) {
         this.bannedListTarget.innerHTML = ''
         this.bannedCursor = null
@@ -50,6 +43,42 @@ export default class extends Controller {
     } catch (e) {
       console.error('Failed to load members:', e)
     }
+  }
+
+  async loadMoreMembers() {
+    const button = this.loadMoreTarget
+    if (button.disabled) return
+    button.disabled = true
+    try {
+      await this._fetchMembers()
+    } catch (e) {
+      console.error('Failed to load more members:', e)
+    } finally {
+      button.disabled = false
+    }
+  }
+
+  async _fetchMembers() {
+    const generation = this.membersGeneration
+    const url = new URL(this.membersUrlValue, window.location.origin)
+    url.searchParams.set('limit', '50')
+    if (this.memberCursor) url.searchParams.set('cursor', this.memberCursor)
+
+    const response = await fetch(url, { credentials: 'same-origin' })
+    if (!response.ok) return false
+
+    const data = await response.json()
+    // The dialog was reopened meanwhile: this page belongs to the old list.
+    if (generation !== this.membersGeneration) return false
+
+    const listElement = document.getElementById(this.listElementIdValue)
+    const isStudioAdmin = this.element.dataset.isStudioAdmin === 'true'
+    data.data?.forEach((member) => {
+      listElement.appendChild(this._renderMember(member, isStudioAdmin))
+    })
+    this.memberCursor = data.has_more ? data.next_cursor : null
+    this.loadMoreTarget.hidden = !this.memberCursor
+    return true
   }
 
   async loadBannedMembers() {

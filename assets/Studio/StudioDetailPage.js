@@ -437,8 +437,14 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
           modalId,
           header.dataset.transMembersTitle,
           listId,
-          isAdmin
-            ? `
+          `
+          <button type="button" id="${listId}LoadMore" class="btn btn-outline-primary"
+                  data-studio--member-list-target="loadMore"
+                  data-action="studio--member-list#loadMoreMembers" hidden>
+            ${escapeHtml(header.dataset.transLoadMore)}
+          </button>` +
+            (isAdmin
+              ? `
           <section data-studio--member-list-target="bannedSection" hidden>
             <h2>${escapeHtml(header.dataset.transBannedMembers)}</h2>
             <p>${escapeHtml(header.dataset.transUnbanHint)}</p>
@@ -449,7 +455,7 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
               ${escapeHtml(header.dataset.transLoadMore)}
             </button>
           </section>`
-            : '',
+              : ''),
         )}
       </div>
     `
