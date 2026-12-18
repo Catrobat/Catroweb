@@ -38,3 +38,15 @@ Feature: Delete media category
     Given I use a valid JWT Bearer token for "Admin"
     And I request "DELETE" "/api/media/categories/550e8400-e29b-41d4-a716-446655440001"
     Then the response status code should be "409"
+
+  Scenario: A media category whose assets are all deactivated is not deleted with them
+    Given there are media assets:
+      | id                                   | name      | extension | file_type | category                             | active |
+      | 650e8400-e29b-41d4-a716-446655440002 | Old Sound | mp3       | SOUND     | 550e8400-e29b-41d4-a716-446655440002 | 0      |
+    And I use a valid JWT Bearer token for "Admin"
+    When I request "DELETE" "/api/media/categories/550e8400-e29b-41d4-a716-446655440002"
+    Then the response status code should be "409"
+    Given I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/media/assets/650e8400-e29b-41d4-a716-446655440002"
+    Then the response status code should be "200"
+    And the client response should contain "Old Sound"
