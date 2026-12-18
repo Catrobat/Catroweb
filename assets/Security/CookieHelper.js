@@ -8,17 +8,24 @@ export function deleteCookie(cname, path) {
     ';'
 }
 
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    // Not valid percent-encoding (e.g. a literal "%" set by another script): keep the raw value.
+    return value
+  }
+}
+
 export function getCookie(cname) {
   const name = `${cname}=`
-  const decodedCookie = decodeURIComponent(document.cookie)
-  const ca = decodedCookie.split(';')
+  // Split first, decode each value on its own: decoding the whole header would turn an
+  // encoded ";" into a separator, and one malformed cookie would make every lookup throw.
+  const ca = document.cookie.split(';')
   for (let i = 0; i < ca.length; i++) {
-    let c = ca[i]
-    while (c.charAt(0) === ' ') {
-      c = c.substring(1)
-    }
-    if (c.indexOf(name) === 0) {
-      return c.substring(name.length, c.length)
+    const c = ca[i].trimStart()
+    if (c.startsWith(name)) {
+      return safeDecode(c.substring(name.length))
     }
   }
   return null
