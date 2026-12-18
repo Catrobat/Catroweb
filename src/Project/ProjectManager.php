@@ -266,23 +266,12 @@ class ProjectManager
       return null;
     }
 
-    /** @var Project|null $old_project */
-    $old_project = null;
-    $request_project_id = $request->getProjectId();
-    if (null !== $request_project_id) {
-      $old_project = $this->find($request_project_id);
-      if (null !== $old_project && $old_project->getUser()?->getId() !== $request->getUser()->getId()) {
-        $old_project = null;
-      }
-    }
-
-    $old_project ??= $this->findOneByNameAndUser($extracted_file->getName(), $request->getUser());
+    $old_project = $this->findProjectToUpdate($request, $extracted_file->getName());
     if (null !== $old_project) {
       $project = $old_project;
       $this->removeAllTags($project);
       // it's an update
       $project->incrementVersion();
-      $project->setVisible($old_project->getVisible()); // necessary to keep reported projects invisible after re-upload!
     } else {
       $project = new Project();
       $project->setRemixRoot(true);
@@ -430,6 +419,38 @@ class ProjectManager
     }
 
     return $project;
+  }
+
+  /**
+   * The uploader's project that this upload replaces, if any. Not a deleted one (visible = false): the upload would
+   * stay hidden, and the nightly cleanup would remove it for good. A project hidden by moderation (auto_hidden) is
+   * still updated and stays hidden, even if its owner deleted it.
+   */
+  private function findProjectToUpdate(AddProjectRequest $request, string $name): ?Project
+  {
+    // Restores and Scratch imports are no uploads by the owner and keep the row they ask for (scratch_id is unique).
+    $include_deleted = $request->isRestore() || null !== $request->getScratchId();
+
+    $project_id = $request->getProjectId();
+    $project = null === $project_id ? null : $this->find($project_id);
+    if (null !== $project
+      && $project->getUser()?->getId() === $request->getUser()->getId()
+      && ($include_deleted || $project->getVisible() || $project->getAutoHidden())) {
+      return $project;
+    }
+
+    if ($include_deleted) {
+      return $this->findOneByNameAndUser($name, $request->getUser());
+    }
+
+    // The database also matches similar names (other case, accents or emoji); only the same name is the same project.
+    $namesakes = array_filter(
+      $this->project_repository->findBy(['name' => $name, 'user' => $request->getUser()]),
+      static fn (Project $project): bool => $project->getName() === $name
+    );
+
+    return array_find($namesakes, static fn (Project $project): bool => $project->getVisible())
+      ?? array_find($namesakes, static fn (Project $project): bool => $project->getAutoHidden());
   }
 
   public function addTags(Project $project, ExtractedCatrobatFile $extracted_file): void
