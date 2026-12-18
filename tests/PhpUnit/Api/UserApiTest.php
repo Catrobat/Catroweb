@@ -22,6 +22,7 @@ use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\ExtendedUserDataResponse;
 use OpenAPI\Server\Model\JWTResponse;
 use OpenAPI\Server\Model\RegisterRequest;
+use OpenAPI\Server\Model\ResetPasswordRequest;
 use OpenAPI\Server\Model\UpdateUserRequest;
 use OpenAPI\Server\Model\UsersListResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -472,6 +473,87 @@ final class UserApiTest extends TestCase
 
     $this->assertEquals(Response::HTTP_FORBIDDEN, $response_code);
     $this->assertSame('verification-failed', $response_headers['X-Captcha-Result']);
+    $this->assertNull($response);
+  }
+
+  #[Group('unit')]
+  public function testUsersMeDeleteAndGetReturnUnauthorizedWhenUnauthenticated(): void
+  {
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn(null);
+
+    $processor = $this->createMock(UserApiProcessor::class);
+    $processor->expects($this->never())->method('deleteUser');
+
+    $response_manager = $this->createMock(UserResponseManager::class);
+    $response_manager->expects($this->never())->method('createExtendedUserDataResponse');
+
+    $facade = $this->createStub(UserApiFacade::class);
+    $facade->method('getAuthenticationManager')->willReturn($authentication_manager);
+    $facade->method('getProcessor')->willReturn($processor);
+    $facade->method('getResponseManager')->willReturn($response_manager);
+
+    $object = new UsersApi(
+      $facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_unauth'),
+      $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset_unauth'),
+      $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily_unauth'),
+      $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily_unauth'),
+      new RequestStack(),
+      $this->createStub(CaptchaVerifier::class),
+      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(StudioApiLoader::class),
+      $this->createStub(StudioResponseManager::class),
+      $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
+    );
+
+    $delete_code = 200;
+    $delete_headers = [];
+    $object->usersMeDelete($delete_code, $delete_headers);
+    $this->assertSame(Response::HTTP_UNAUTHORIZED, $delete_code);
+
+    $get_code = 200;
+    $get_headers = [];
+    $get_response = $object->usersMeGet($get_code, $get_headers);
+    $this->assertSame(Response::HTTP_UNAUTHORIZED, $get_code);
+    $this->assertNull($get_response);
+  }
+
+  #[Group('unit')]
+  public function testUsersResetPasswordPostSkipsDispatchWhenEmailIsNull(): void
+  {
+    $request_validator = $this->createStub(UserRequestValidator::class);
+    $validator_wrapper = $this->createStub(ValidationWrapper::class);
+    $validator_wrapper->method('hasError')->willReturn(false);
+    $request_validator->method('validateResetPasswordRequest')->willReturn($validator_wrapper);
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $captchaVerifier = $this->createStub(CaptchaVerifier::class);
+    $captchaVerifier->method('verify')->willReturn(['success' => true, 'result' => 'ok']);
+
+    $dispatcher = $this->createMock(\Symfony\Contracts\EventDispatcher\EventDispatcherInterface::class);
+    $dispatcher->expects($this->never())->method('dispatch');
+    $this->facade->method('getEventDispatcher')->willReturn($dispatcher);
+
+    $object = new UsersApi(
+      $this->facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_reset'),
+      $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset_null'),
+      $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily_reset'),
+      $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily_reset'),
+      new RequestStack(),
+      $captchaVerifier,
+      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(StudioApiLoader::class),
+      $this->createStub(StudioResponseManager::class),
+      $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+    $response = $object->usersResetPasswordPost(new ResetPasswordRequest([]), 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_NO_CONTENT, $response_code);
     $this->assertNull($response);
   }
 }

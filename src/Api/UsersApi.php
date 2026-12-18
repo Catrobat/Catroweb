@@ -134,9 +134,16 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   #[\Override]
   public function usersMeDelete(int &$responseCode, array &$responseHeaders): void
   {
+    $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof User) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return;
+    }
+
     $responseCode = Response::HTTP_NO_CONTENT;
 
-    $this->facade->getProcessor()->deleteUser($this->facade->getAuthenticationManager()->getAuthenticatedUser());
+    $this->facade->getProcessor()->deleteUser($user);
     $this->facade->getResponseManager()->addClearedAuthenticationCookiesToHeader($responseHeaders);
   }
 
@@ -146,10 +153,15 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   #[\Override]
   public function usersMeGet(int &$responseCode, array &$responseHeaders): array|object|null
   {
+    $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof User) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return null;
+    }
+
     $responseCode = Response::HTTP_OK;
-    $response = $this->facade->getResponseManager()->createExtendedUserDataResponse(
-      $this->facade->getAuthenticationManager()->getAuthenticatedUser()
-    );
+    $response = $this->facade->getResponseManager()->createExtendedUserDataResponse($user);
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
 
@@ -363,7 +375,10 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     }
 
     // Do not reveal whether a user account was found or not.
-    $this->facade->getEventDispatcher()->dispatch(new PasswordResetRequestedEvent($reset_password_request->getEmail(), $accept_language));
+    $email = $reset_password_request->getEmail();
+    if (null !== $email && '' !== $email) {
+      $this->facade->getEventDispatcher()->dispatch(new PasswordResetRequestedEvent($email, $accept_language));
+    }
     $responseCode = Response::HTTP_NO_CONTENT;
 
     return null;
