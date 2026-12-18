@@ -11,6 +11,7 @@ use App\Api\Services\Search\SearchQuery;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Flavor;
+use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaFileType as DbMediaFileType;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\FlavorRepository;
@@ -424,14 +425,14 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     int &$responseCode,
     array &$responseHeaders,
   ): ?MediaAssetResponse {
-    $asset = $this->facade->getLoader()->getAssetById($id);
-    if (!$asset instanceof \App\DB\Entity\MediaLibrary\MediaAsset) {
+    $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    $asset = $this->loadAssetFor($user, $id);
+    if (!$asset instanceof MediaAsset) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
     }
 
-    $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     $responseCode = Response::HTTP_OK;
     $response = $this->facade->getResponseManager()->createAssetResponse($asset, $user);
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
@@ -446,8 +447,8 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     int &$responseCode,
     array &$responseHeaders,
   ): array|object|null {
-    $asset = $this->facade->getLoader()->getAssetById($id);
-    if (!$asset instanceof \App\DB\Entity\MediaLibrary\MediaAsset) {
+    $asset = $this->loadAssetFor($this->facade->getAuthenticationManager()->getAuthenticatedUser(), $id);
+    if (!$asset instanceof MediaAsset) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -486,7 +487,7 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     }
 
     $asset = $this->facade->getLoader()->getAssetById($id);
-    if (!$asset instanceof \App\DB\Entity\MediaLibrary\MediaAsset) {
+    if (!$asset instanceof MediaAsset) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -541,7 +542,7 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     }
 
     $asset = $this->facade->getLoader()->getAssetById($id);
-    if (!$asset instanceof \App\DB\Entity\MediaLibrary\MediaAsset) {
+    if (!$asset instanceof MediaAsset) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return;
@@ -549,6 +550,16 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
 
     $this->facade->getProcessor()->deleteAsset($asset);
     $responseCode = Response::HTTP_NO_CONTENT;
+  }
+
+  /**
+   * A deactivated file is gone for everyone but the media admins, who can activate it again.
+   */
+  private function loadAssetFor(?User $user, string $id): ?MediaAsset
+  {
+    $asset = $this->facade->getLoader()->getAssetById($id);
+
+    return true === $asset?->getActive() || true === $user?->hasRole(User::ROLE_MEDIA_ADMIN) ? $asset : null;
   }
 
   private function convertToDbFileType(string $apiType): ?DbMediaFileType

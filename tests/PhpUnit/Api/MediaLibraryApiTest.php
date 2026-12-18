@@ -424,6 +424,7 @@ final class MediaLibraryApiTest extends TestCase
 
     $loader = $this->createStub(MediaLibraryApiLoader::class);
     $asset = $this->createStub(MediaAsset::class);
+    $asset->method('getActive')->willReturn(true);
     $loader->method('getAssetById')->willReturn($asset);
     $this->facade->method('getLoader')->willReturn($loader);
 
@@ -436,6 +437,28 @@ final class MediaLibraryApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(MediaAssetResponse::class, $response);
+  }
+
+  // ==================== mediaAssetsIdDownloadGet Tests ====================
+
+  #[Group('unit')]
+  public function testADeactivatedFileCannotBeDownloaded(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $loader = $this->createStub(MediaLibraryApiLoader::class);
+    $asset = $this->createStub(MediaAsset::class);
+    $asset->method('getActive')->willReturn(false);
+    $loader->method('getAssetById')->willReturn($asset);
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $response_manager = $this->createMock(MediaLibraryResponseManager::class);
+    $response_manager->expects($this->never())->method('getAssetFile');
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    $this->assertNull($this->api->mediaAssetsIdDownloadGet('uuid', $response_code, $response_headers));
+    $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
   }
 
   // ==================== mediaAssetsIdPatch Tests ====================
