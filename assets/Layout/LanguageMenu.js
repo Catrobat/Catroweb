@@ -1,3 +1,4 @@
+import { getCookie, setCookie } from '../Security/CookieHelper'
 import './LanguageMenu.css'
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -69,20 +70,6 @@ function updateLanguageSelection() {
 }
 
 function changeLanguage(lang) {
-  document.cookie = `hl=${lang}; path=/`
+  setCookie('hl', lang)
   window.location.reload()
-}
-
-function getCookie(name) {
-  const cookieArr = document.cookie.split(';')
-
-  for (let i = 0; i < cookieArr.length; i++) {
-    const cookiePair = cookieArr[i].split('=')
-
-    if (name === cookiePair[0].trim()) {
-      return decodeURIComponent(cookiePair[1])
-    }
-  }
-
-  return null
 }
