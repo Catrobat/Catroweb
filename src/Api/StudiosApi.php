@@ -9,6 +9,7 @@ use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\Studio\StudioApiFacade;
 use App\Api\Services\Studio\StudioRequestValidator;
+use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioInvite;
 use App\DB\Entity\Studio\StudioJoinRequest;
@@ -31,6 +32,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFact
 
 class StudiosApi extends AbstractApiController implements StudiosApiInterface
 {
+  use KeysetCursorTrait;
   use RateLimitTrait;
 
   private const int DEFAULT_LIMIT = 20;
@@ -234,12 +236,19 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   #[\Override]
   public function studiosIdMembersGet(string $id, string $accept_language, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|object|null
   {
-    $result = $this->loadStudioForListing($id, $cursor, $responseCode);
+    $result = $this->loadStudioForListing($id, null, $responseCode);
     if (null === $result) {
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadMembersPage($result['studio'], $this->normalizeLimit($limit), $result['cursor_id']);
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor && '' !== $cursor) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return null;
+    }
+
+    $page = $this->facade->getLoader()->loadMembersPage($result['studio'], $this->normalizeLimit($limit), null, StudioUser::STATUS_ACTIVE, $cursor_data);
 
     $responseCode = Response::HTTP_OK;
 
@@ -710,7 +719,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     $page = $this->facade->getLoader()->loadMembersPage($context['studio'], $this->normalizeLimit($limit), $cursor_id, StudioUser::STATUS_BANNED);
     $responseCode = Response::HTTP_OK;
 
-    return $this->facade->getResponseManager()->createMemberListResponse($page['members'], $page['has_more']);
+    return $this->facade->getResponseManager()->createMemberListResponse($page['members'], $page['has_more'], false);
   }
 
   #[\Override]
