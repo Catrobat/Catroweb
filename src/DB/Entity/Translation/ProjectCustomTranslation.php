@@ -10,6 +10,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'project_custom_translation')]
+#[ORM\UniqueConstraint(name: 'uniq_project_custom_translation_language', columns: ['project_id', 'language'])]
 #[ORM\Entity(repositoryClass: ProjectCustomTranslationRepository::class)]
 class ProjectCustomTranslation
 {
