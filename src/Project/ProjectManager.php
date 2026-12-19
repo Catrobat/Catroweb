@@ -119,9 +119,9 @@ class ProjectManager
    */
   public function hidesNotForKidsOf(string $owner_id): bool
   {
-    $user = $this->security->getUser();
+    $minor_id = $this->getCurrentMinorId();
 
-    return $user instanceof User && $user->isMinor() && $user->getId() !== $owner_id;
+    return null !== $minor_id && $minor_id !== $owner_id;
   }
 
   /**
