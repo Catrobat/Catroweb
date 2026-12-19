@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PhpUnit\Api\Services\Projects;
+
+use App\Api\Services\Projects\ProjectsResponseManager;
+use App\DB\Entity\Project\Project;
+use App\DB\Entity\Project\Special\ExampleProject;
+use App\DB\Entity\Project\Special\FeaturedProject;
+use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Project\ProjectLikeRepository;
+use App\DB\EntityRepository\Project\ProjectRepository;
+use App\Project\ProjectManager;
+use App\Storage\ImageRepository;
+use App\Storage\StorageLifecycleService;
+use App\Utils\ElapsedTimeStringFormatter;
+use OpenAPI\Server\Service\SerializerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+/**
+ * @internal
+ */
+#[CoversClass(ProjectsResponseManager::class)]
+#[Group('unit')]
+class ProjectsResponseManagerTest extends TestCase
+{
+  private ProjectsResponseManager $response_manager;
+
+  #[\Override]
+  protected function setUp(): void
+  {
+    $url_generator = $this->createStub(UrlGeneratorInterface::class);
+    $url_generator->method('generate')->willReturnCallback(
+      static fn (string $name, array $parameters): string => 'https://share.test/'.$parameters['theme'].'/project/'.$parameters['id']
+    );
+
+    $parameter_bag = $this->createStub(ParameterBagInterface::class);
+    $parameter_bag->method('get')->willReturn('pocketcode');
+
+    $this->response_manager = new ProjectsResponseManager(
+      $this->createStub(ElapsedTimeStringFormatter::class),
+      $url_generator,
+      $parameter_bag,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(SerializerInterface::class),
+      $this->createStub(ProjectManager::class),
+      $this->createStub(CacheItemPoolInterface::class),
+      $this->createStub(ImageRepository::class),
+      $this->createStub(StorageLifecycleService::class),
+      $this->createStub(ProjectLikeRepository::class),
+      $this->createStub(ProjectRepository::class),
+    );
+  }
+
+  public function testFeaturedProjectWithoutProjectAndUrlDoesNotThrow(): void
+  {
+    $featured = new FeaturedProject();
+
+    $response = $this->response_manager->createFeaturedProjectResponse($featured, 'project_id,name,author,project_url,url');
+
+    $this->assertSame('', $response->getProjectId());
+    $this->assertSame('', $response->getName());
+    $this->assertSame('', $response->getAuthor());
+    $this->assertNull($response->getProjectUrl());
+    $this->assertSame('', $response->getUrl());
+  }
+
+  public function testFeaturedProjectWithoutUrlFallsBackToProjectLocation(): void
+  {
+    $featured = new FeaturedProject();
+    $featured->setProject($this->createProject('project-1'));
+
+    $response = $this->response_manager->createFeaturedProjectResponse($featured, 'project_url,url');
+
+    $this->assertSame('https://share.test/pocketcode/project/project-1', $response->getUrl());
+    $this->assertSame('https://share.test/pocketcode/project/project-1', $response->getProjectUrl());
+  }
+
+  public function testFeaturedProjectWithUrlKeepsUrlAndStillExposesProjectUrl(): void
+  {
+    $featured = new FeaturedProject();
+    $featured->setProject($this->createProject('project-1'));
+    $featured->setUrl('https://example.com/banner');
+
+    $response = $this->response_manager->createFeaturedProjectResponse($featured, 'project_url,url');
+
+    $this->assertSame('https://example.com/banner', $response->getUrl());
+    $this->assertSame('https://share.test/pocketcode/project/project-1', $response->getProjectUrl());
+  }
+
+  public function testFeaturedProjectWithUrlAndWithoutProjectHasNoProjectUrl(): void
+  {
+    $featured = new FeaturedProject();
+    $featured->setUrl('https://example.com/banner');
+
+    $response = $this->response_manager->createFeaturedProjectResponse($featured, 'project_url,url');
+
+    $this->assertSame('https://example.com/banner', $response->getUrl());
+    $this->assertNull($response->getProjectUrl());
+  }
+
+  public function testExampleProjectWithoutProjectYieldsEmptyResponse(): void
+  {
+    $response = $this->response_manager->createProjectDataResponse(new ExampleProject(), 'id,name,author,project_url');
+
+    $this->assertNull($response->getId());
+    $this->assertNull($response->getName());
+    $this->assertNull($response->getAuthor());
+    $this->assertNull($response->getProjectUrl());
+  }
+
+  public function testProjectWithoutUserHasEmptyAuthor(): void
+  {
+    $response = $this->response_manager->createProjectDataResponse($this->createProject('project-1'), 'id,author,author_id');
+
+    $this->assertSame('project-1', $response->getId());
+    $this->assertSame('', $response->getAuthor());
+    $this->assertNull($response->getAuthorId());
+  }
+
+  public function testProjectWithUserExposesAuthor(): void
+  {
+    $user = new User();
+    $user->setUsername('catrobat');
+    $project = $this->createProject('project-1')->setUser($user);
+
+    $response = $this->response_manager->createProjectDataResponse($project, 'author,project_url');
+
+    $this->assertSame('catrobat', $response->getAuthor());
+    $this->assertSame('https://share.test/pocketcode/project/project-1', $response->getProjectUrl());
+  }
+
+  private function createProject(string $id): Project
+  {
+    $project = new Project();
+    $project->setId($id);
+    $project->setName('Project '.$id);
+
+    return $project;
+  }
+}

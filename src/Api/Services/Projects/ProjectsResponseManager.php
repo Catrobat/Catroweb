@@ -109,8 +109,12 @@ class ProjectsResponseManager extends AbstractResponseManager
       $attributes_list = explode(',', $attributes);
     }
 
-    /** @var Project $extraced_project */
+    /** @var Project|null $extraced_project */
     $extraced_project = $project->isExample() ? $project->getProject() : $project;
+    if (null === $extraced_project) {
+      // An example project whose underlying project was deleted has nothing to expose.
+      return new ProjectResponse([]);
+    }
 
     $data = [];
 
@@ -123,7 +127,7 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('author', $attributes_list, true)) {
-      $data['author'] = $extraced_project->getUser()->getUserIdentifier();
+      $data['author'] = $extraced_project->getUser()?->getUserIdentifier() ?? '';
     }
 
     if (in_array('author_id', $attributes_list, true)) {
@@ -218,7 +222,7 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('project_url', $attributes_list, true)) {
-      $data['project_url'] = ltrim($this->createProjectLocation($project->getProject()), '/');
+      $data['project_url'] = ltrim($this->createProjectLocation($extraced_project), '/');
     }
 
     if (in_array('download_url', $attributes_list, true)) {
@@ -401,10 +405,9 @@ class ProjectsResponseManager extends AbstractResponseManager
 
     if (in_array('url', $attributes_list, true) || in_array('project_url', $attributes_list, true)) {
       $url = $featured_project->getUrl();
-      $project_url = null;
+      $project_url = null !== $project ? ltrim($this->createProjectLocation($project), '/') : null;
       if (null === $url || '' === $url || '0' === $url) {
-        $url = ltrim($this->createProjectLocation($featured_project->getProject()), '/');
-        $project_url = $url;
+        $url = $project_url ?? '';
       }
 
       if (in_array('project_url', $attributes_list, true)) {
