@@ -21,12 +21,25 @@ serve() { # <wait seconds> [fixtures dir]: starts smoke_server, sets PORT
 trap 'kill $SERVER' EXIT
 
 # WebGL runs on SwiftShader without a GPU; smoke_server holds the load event back so the stage gets 15 s to run.
+# Chrome's log keeps the page's console, which says why when nothing was drawn: often an uncaught Java exception (logged
+# by smoke_server) "Not available on the web: <method>" from a method build.sh stubbed (stub-report.tsv).
 serve 15
-"$CHROME" --headless=new --disable-gpu-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader \
-  --window-size=480,800 --hide-scrollbars --timeout=60000 --screenshot="$PWD/$SHOT" "http://127.0.0.1:$PORT/" > /dev/null 2>&1
+"$CHROME" --headless=new --disable-gpu-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --enable-logging=stderr \
+  --window-size=480,800 --hide-scrollbars --timeout=60000 --screenshot="$PWD/$SHOT" "http://127.0.0.1:$PORT/" \
+  > /dev/null 2> build/web/smoke-chrome.log
 PIXELS=$(python3 scripts/pen_pixels.py "$SHOT")
 echo "Pen pixels on the stage: $PIXELS"
-[ "$PIXELS" -gt 300 ]
+if [ "$PIXELS" -le 300 ]; then
+  # Chrome logs every console message at INFO, errors and exceptions too, as [<prefix>:CONSOLE:<line>] "<message>",
+  # source: <url> (<line>); a message of several lines continues without a prefix.
+  echo "The page's console:"
+  awk '/^\[[0-9][^ ]*\] / {show = /^\[[^ ]*:CONSOLE[:(]/; $0 = substr($0, index($0, "] ") + 2)}
+    show && ++n <= 100
+    /", source: [^ ]* \([0-9]+\)$/ {show = 0}
+    END {if (n > 100) print "(" n - 100 " more lines in build/web/smoke-chrome.log)"; else if (!n) print "(empty)"}' \
+    build/web/smoke-chrome.log
+  exit 1
+fi
 kill $SERVER
 
 # Catroid test projects with looks, played on the stage: each reports its result like on Android (7777 = success).
