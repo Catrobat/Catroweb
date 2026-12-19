@@ -190,13 +190,18 @@ class StudioManager
 
   protected function createStudioComment(User $user, Studio $studio, StudioActivity $activity, string $text, string $parent_id): UserComment
   {
+    $username = $user->getUsername();
+    if (null === $username) {
+      throw new \LogicException('Studio comment author must have a username.');
+    }
+
     $comment = new UserComment()
       ->setStudio($studio)
       ->setActivity($activity)
       ->setText($text)
       ->setUser($user)
       ->setUploadDate(new \DateTime())
-      ->setUsername($user->getUsername())
+      ->setUsername($username)
       ->setParentId('' !== $parent_id ? $parent_id : null)
     ;
 
@@ -530,6 +535,10 @@ class StudioManager
 
   public function countStudioActivities(?Studio $studio): int
   {
+    if (!$studio instanceof Studio) {
+      return 0;
+    }
+
     return $this->studio_activity_repository->countStudioActivities($studio);
   }
 
@@ -851,7 +860,12 @@ class StudioManager
 
   public function getUserProjects(User $user): array
   {
-    return $this->program_repository->getProjectByUserID($user->getId());
+    $user_id = $user->getId();
+    if (null === $user_id) {
+      throw new \LogicException('Cannot load projects for a user without an ID.');
+    }
+
+    return $this->program_repository->getProjectByUserID($user_id);
   }
 
   public function getProjectByID(string $projectID): ?Project
