@@ -342,4 +342,22 @@ final class TrustScoreCalculatorTest extends TestCase
     $score = $calculator->calculate($user);
     $this->assertEqualsWithDelta(0.0, $score, 0.001);
   }
+
+  #[Group('unit')]
+  public function testCalculateThrowsLogicExceptionWhenUserHasNoId(): void
+  {
+    $calculator = $this->buildCalculator();
+
+    $this->expectException(\LogicException::class);
+    $calculator->calculate(new User());
+  }
+
+  #[Group('unit')]
+  public function testInvalidateThrowsLogicExceptionWhenUserHasNoId(): void
+  {
+    $calculator = $this->buildCalculator();
+
+    $this->expectException(\LogicException::class);
+    $calculator->invalidate(new User());
+  }
 }
