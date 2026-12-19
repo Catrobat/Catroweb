@@ -353,14 +353,15 @@ export const Project = (config) => {
 
     fetchInitialReactions()
 
-    // Check for pending reaction after login
+    // A guest's reaction survives the login, for the next project page only: it is removed on the first read, so a
+    // reaction left behind on another project is never sent later without the user clicking again.
     const pendingReaction = sessionStorage.getItem('pendingReaction')
     if (pendingReaction && userRole !== 'guest') {
+      sessionStorage.removeItem('pendingReaction')
       try {
         const reaction = JSON.parse(pendingReaction)
         // Only execute if it's for the current project
-        if (reaction.projectId === projectId) {
-          sessionStorage.removeItem('pendingReaction')
+        if (reaction?.projectId === projectId) {
           // Execute the pending reaction immediately (synchronously)
           // This ensures it happens as part of page initialization
           const typeMap = { thumbs_up: 1, smile: 2, love: 3, wow: 4 }
@@ -377,7 +378,6 @@ export const Project = (config) => {
         }
       } catch (e) {
         console.error('Failed to process pending reaction', e)
-        sessionStorage.removeItem('pendingReaction')
       }
     }
   }

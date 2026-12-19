@@ -208,6 +208,30 @@ Feature: Reactions to projects "likes"
     And the "#project-like-counter-small" element should contain "1"
     And the element "#project-like-buttons-small .smile" should be visible
 
+  Scenario: A reaction a guest left behind is not sent when they come back to the project later
+    Given I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#name" to contain "Minions"
+    And I click "#project-like-buttons-small"
+    And I wait for AJAX to finish
+    # click on Smile button
+    And I click "#project-like-detail-small .btn:nth-child(2)"
+    And I wait for AJAX to finish
+    Then I should be on "/app/login"
+    # The guest logs in later, not from the project, and first opens another project
+    Given I log in as "OtherUser"
+    And I am on "/app/project/3"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#name" to contain "otherPro"
+    When I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#name" to contain "Minions"
+    Then the element "#project-like-counter-small" should not be visible
+    And the element "#project-like-buttons-small .smile" should not exist
+
   Scenario: Many user reactions with correct reaction count
     Given there are 100 additional users
     And there are project reactions:
