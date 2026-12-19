@@ -479,6 +479,7 @@ registration:
     wrongEmail: '¿Escribiste mal el correo de tu padre o madre?'
     newEmailPlaceholder: Nuevo correo del padre o la madre
     changeButton: Cambiar correo
+    afterConsent: "¿Tu madre o tu padre ya ha dado su consentimiento? No se envía ningún correo adicional. Solo recarga esta página para continuar."
   consentRevoked:
     title: 'Se ha revocado el consentimiento parental'
     message: 'Tu padre, madre o tutor ha revocado el consentimiento para tu cuenta. Tu cuenta tendrá funciones limitadas hasta que se vuelva a dar el consentimiento.'

@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Mali ang nailagay na email ng magulang?'
     newEmailPlaceholder: Bagong email ng magulang
     changeButton: Palitan ang email
+    afterConsent: "Pumayag na ba ang magulang mo? Walang ipapadalang dagdag na email. I-reload lang ang pahinang ito para magpatuloy."
   consentRevoked:
     title: 'Binawi ang pahintulot ng magulang'
     message: 'Binawi ng iyong magulang o tagapag-alaga ang pahintulot para sa iyong account. Limitado ang magagawa ng iyong account hanggang maibigay ulit ang pahintulot.'

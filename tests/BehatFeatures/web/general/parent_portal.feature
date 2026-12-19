@@ -52,6 +52,7 @@ Feature: Parent Portal
     And I am on "/app/"
     And I wait for the page to be loaded
     Then I should be on "/app/consent-pending"
+    And I should see "No extra email is sent. Just reload this page to continue."
 
   Scenario: Opening the parental consent link does not give consent
     When I open the parental consent link for "ChildTwo"

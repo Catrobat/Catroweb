@@ -480,6 +480,7 @@ registration:
     wrongEmail: 'Nhập sai email của phụ huynh?'
     newEmailPlaceholder: Email mới của phụ huynh
     changeButton: Đổi email
+    afterConsent: "Bố mẹ bạn đã đồng ý rồi à? Sẽ không có email nào được gửi thêm. Chỉ cần tải lại trang này để tiếp tục."
   consentRevoked:
     title: 'Phụ huynh đã rút lại sự đồng ý'
     message: 'Phụ huynh hoặc người giám hộ của bạn đã rút lại sự đồng ý cho tài khoản của bạn. Tài khoản sẽ bị giới hạn chức năng cho đến khi được đồng ý lại.'

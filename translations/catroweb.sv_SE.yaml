@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Angav du fel e-postadress till din förälder?'
     newEmailPlaceholder: Förälderns nya e-post
     changeButton: Ändra e-post
+    afterConsent: "Har din förälder redan gett sitt samtycke? Inget extra mejl skickas. Ladda bara om den här sidan för att fortsätta."
   consentRevoked:
     title: 'Föräldrasamtycket har återkallats'
     message: 'Din förälder eller vårdnadshavare har återkallat samtycket för ditt konto. Ditt konto har begränsade funktioner tills samtycke ges igen.'

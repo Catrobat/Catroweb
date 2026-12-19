@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Annoitko väärän vanhemman sähköpostin?"
     newEmailPlaceholder: Vanhemman uusi sähköposti
     changeButton: Vaihda sähköposti
+    afterConsent: "Onko vanhempasi jo antanut suostumuksen? Erillistä sähköpostia ei lähetetä. Lataa tämä sivu uudelleen jatkaaksesi."
   consentRevoked:
     title: "Huoltajan suostumus peruttiin"
     message: "Vanhempasi tai huoltajasi on peruuttanut suostumuksen tilillesi. Tilisi toiminnot ovat rajoitettuja, kunnes suostumus annetaan uudelleen."

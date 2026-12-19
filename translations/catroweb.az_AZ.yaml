@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Valideynin e-poçtunu səhv yazmısan?'
     newEmailPlaceholder: Valideynin yeni e-poçtu
     changeButton: E-poçtu dəyiş
+    afterConsent: "Valideynin artıq razılıq verib? Əlavə e-poçt göndərilmir. Davam etmək üçün sadəcə bu səhifəni yenilə."
   consentRevoked:
     title: 'Valideyn razılığı geri götürüldü'
     message: 'Valideynin və ya qəyyumun hesabın üçün razılığı geri götürüb. Razılıq yenidən verilənədək hesabının funksiyaları məhdud olacaq.'

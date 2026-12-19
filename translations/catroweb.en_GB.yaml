@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Entered the wrong parent email?"
     newEmailPlaceholder: New parent email
     changeButton: Change email
+    afterConsent: "Has your parent already agreed? No extra email is sent. Just reload this page to continue."
   consentRevoked:
     title: "Parental consent was revoked"
     message: "Your parent or guardian has revoked consent for your account. Your account has limited functionality until consent is granted again."

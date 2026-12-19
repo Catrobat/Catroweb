@@ -459,6 +459,7 @@ registration:
     wrongEmail: "Umeweka barua pepe ya mzazi isiyo sahihi?"
     newEmailPlaceholder: Barua pepe mpya ya mzazi
     changeButton: Badilisha barua pepe
+    afterConsent: "Je, mzazi wako tayari amekubali? Hakuna barua pepe ya ziada inayotumwa. Pakia upya ukurasa huu ili kuendelea."
   consentRevoked:
     title: "Idhini ya mzazi imebatilishwa"
     message: "Mzazi au mlezi wako amebatilisha idhini ya akaunti yako. Akaunti yako ina vipengele vichache hadi idhini itolewe tena."

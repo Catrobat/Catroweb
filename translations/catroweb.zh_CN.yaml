@@ -462,6 +462,7 @@ registration:
     wrongEmail: "家长电子邮箱填错了？"
     newEmailPlaceholder: 家长的新邮箱
     changeButton: 更改邮箱
+    afterConsent: "你的家长已经同意了吗？我们不会再发送额外的邮件。只需刷新此页面即可继续。"
   consentRevoked:
     title: "家长已撤回同意"
     message: "你的家长或监护人已撤回对你帐户的同意。在重新获得同意之前，你的帐户功能将受到限制。"

@@ -459,6 +459,7 @@ registration:
     wrongEmail: "Ṣé o tẹ ímeèlì òbí tí kò tọ́?"
     newEmailPlaceholder: Ímeèlì tuntun ti òbí
     changeButton: Yí ímeèlì padà
+    afterConsent: "Ṣé òbí rẹ ti fọwọ́ sí i tẹ́lẹ̀? A kò ní fi ímeèlì míì ránṣẹ́. Kàn tún ojú-ìwé yìí gbé láti máa bá a lọ."
   consentRevoked:
     title: "A ti fagilé ìfọwọ́sí òbí"
     message: "Òbí tàbí alágbàtọ́ rẹ ti fagilé ìfọwọ́sí fún àkáǹtì rẹ. Àkáǹtì rẹ yóò ní iṣẹ́ tó lópin títí wọn yóò fi tún fún ní ìfọwọ́sí."

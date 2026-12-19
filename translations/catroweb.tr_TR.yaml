@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Yanlış ebeveyn e-postası mı girdin?"
     newEmailPlaceholder: Ebeveynin yeni e-postası
     changeButton: E-postayı değiştir
+    afterConsent: "Ebeveynin zaten onay verdi mi? Ek bir e-posta gönderilmez. Devam etmek için bu sayfayı yenilemen yeterli."
   consentRevoked:
     title: "Ebeveyn onayı geri çekildi"
     message: "Ebeveynin veya velin hesabın için verdiği onayı geri çekti. Onay yeniden verilene kadar hesabının işlevleri sınırlıdır."

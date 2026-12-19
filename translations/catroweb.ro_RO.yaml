@@ -459,6 +459,7 @@ registration:
     wrongEmail: "Ai introdus greșit e-mailul părintelui?"
     newEmailPlaceholder: E-mailul nou al părintelui
     changeButton: Schimbă e-mailul
+    afterConsent: "Părintele tău și-a dat deja acordul? Nu se trimite niciun e-mail suplimentar. Reîncarcă pur și simplu această pagină pentru a continua."
   consentRevoked:
     title: "Acordul părintelui a fost retras"
     message: "Părintele sau tutorele tău și-a retras acordul pentru contul tău. Contul tău are funcții limitate până când acordul este dat din nou."

@@ -459,6 +459,7 @@ registration:
     wrongEmail: 'Wokyerɛw ɔwofoɔ e-mail a ɛnteɛ?'
     newEmailPlaceholder: New parent email
     changeButton: Change email
+    afterConsent: "Wo awofoɔ apene so dada? Yɛmmfa e-mail foforɔ biara mmrɛ wo. San bue krataafa yi bio na kɔ so."
   consentRevoked:
     title: 'Wɔayi awofoɔ kwan'
     message: "W'awofoɔ anaa wo ɔhwɛfoɔ ayi kwan a ɔde maa wo akawnt. Wo akawnt rentumi nyɛ biribiara kɔsi sɛ wɔbɛsan ama kwan."

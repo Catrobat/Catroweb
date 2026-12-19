@@ -459,6 +459,7 @@ registration:
     wrongEmail: "보호자 이메일을 잘못 입력했나요?"
     newEmailPlaceholder: 보호자의 새 이메일
     changeButton: 이메일 변경
+    afterConsent: "보호자가 이미 동의했나요? 추가 이메일은 보내지 않아요. 이 페이지를 새로고침하면 계속할 수 있어요."
   consentRevoked:
     title: "보호자 동의가 철회되었어요"
     message: "부모님이나 보호자가 계정에 대한 동의를 철회했어요. 다시 동의할 때까지 계정 기능이 제한돼요."

@@ -466,6 +466,7 @@ registration:
     wrongEmail: "保護者のメールアドレスを間違えて入力しましたか？"
     newEmailPlaceholder: 保護者の新しいメールアドレス
     changeButton: メールアドレスを変更
+    afterConsent: "保護者はもう同意しましたか？追加のメールは送信されません。このページを再読み込みするだけで続けられます。"
   consentRevoked:
     title: "保護者の同意が取り消されました"
     message: "保護者があなたのアカウントへの同意を取り消しました。再び同意されるまで、アカウントの機能は制限されます。"

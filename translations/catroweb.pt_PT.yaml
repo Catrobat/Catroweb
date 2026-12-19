@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Introduziste o email errado do teu pai ou mãe?'
     newEmailPlaceholder: Novo e-mail do encarregado de educação
     changeButton: Alterar e-mail
+    afterConsent: "O teu encarregado de educação já deu o consentimento? Não é enviado nenhum e-mail adicional. Basta recarregares esta página para continuar."
   consentRevoked:
     title: 'O consentimento parental foi revogado'
     message: 'O teu pai, mãe ou encarregado de educação revogou o consentimento para a tua conta. A tua conta tem funcionalidades limitadas até o consentimento voltar a ser dado.'

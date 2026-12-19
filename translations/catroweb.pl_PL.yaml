@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Wpisałeś zły e-mail rodzica?"
     newEmailPlaceholder: Nowy adres e-mail rodzica
     changeButton: Zmień adres e-mail
+    afterConsent: "Twój rodzic już wyraził zgodę? Nie wysyłamy dodatkowego e-maila. Po prostu odśwież tę stronę, aby kontynuować."
   consentRevoked:
     title: "Zgoda rodzica została wycofana"
     message: "Twój rodzic lub opiekun wycofał zgodę na Twoje konto. Do czasu ponownego udzielenia zgody Twoje konto ma ograniczone funkcje."
