@@ -59,12 +59,7 @@
   <file src="src/Api/Services/Projects/ProjectsResponseManager.php">
     <PossiblyNullArgument>
       <code><![CDATA[$featured_project->getId()]]></code>
-      <code><![CDATA[$featured_project->getProject()]]></code>
-      <code><![CDATA[$project->getProject()]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="src/Api/Services/User/UserRequestValidator.php">
     <PossiblyNullArgument>
