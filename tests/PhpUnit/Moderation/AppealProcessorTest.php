@@ -353,4 +353,13 @@ final class AppealProcessorTest extends TestCase
       self::assertNotInstanceOf(ModerationNotification::class, $entity);
     }
   }
+
+  #[Group('unit')]
+  public function testProcessAppealThrowsLogicExceptionWhenAppellantHasNoId(): void
+  {
+    $processor = $this->buildProcessor();
+
+    $this->expectException(\LogicException::class);
+    $processor->processAppeal(new User(), ContentType::Project, 'project-id', 'My appeal reason');
+  }
 }

@@ -119,25 +119,11 @@
       <code><![CDATA[$_ENV['APP_ENV']]]></code>
     </PossiblyUndefinedArrayOffset>
   </file>
-  <file src="src/Moderation/AppealProcessor.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$appeal->getAppellant()]]></code>
-      <code><![CDATA[$appellant->getId()]]></code>
-      <code><![CDATA[$appellant->getId()]]></code>
-      <code><![CDATA[$report->getReporter()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Moderation/ReportProcessor.php">
     <PossiblyNullArgument>
       <code><![CDATA[$related->getReporter()]]></code>
       <code><![CDATA[$report->getReporter()]]></code>
       <code><![CDATA[$reporter->getId()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Moderation/TrustScoreCalculator.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$user->getId()]]></code>
-      <code><![CDATA[$user->getId()]]></code>
     </PossiblyNullArgument>
   </file>
   <file src="src/Project/CatrobatFile/LicenseUpdaterEventListener.php">
