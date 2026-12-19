@@ -21,6 +21,11 @@ Feature:
     And I wait 2000 milliseconds
     Then I should be on "/app/verify-pending"
 
+  Scenario: The date of birth field should use a native date input
+    Given I am on "/app/register"
+    And I wait for the page to be loaded
+    Then the element "#date-of-birth" should have type "date"
+
   Scenario: Trying to register with a too short password should fail
     Given I am on "/app/register"
     And I wait for the page to be loaded
