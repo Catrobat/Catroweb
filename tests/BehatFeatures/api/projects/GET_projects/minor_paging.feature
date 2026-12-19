@@ -7,12 +7,12 @@ Feature: Minors page through public project lists without losing pages to hidden
       | 1  | Creator   | false    | not_required   |                |
       | 2  | MinorUser | true     | granted        | parent@test.at |
     And there are projects:
-      | id | name     | owned by  | not_for_kids | upload time      | views | downloads | private | language version |
-      | 1  | OldSafe  | Creator   | 0            | 01.01.2026 10:00 | 10    | 10        | false   | 0.999            |
-      | 2  | MidAdult | Creator   | 1            | 02.01.2026 10:00 | 20    | 20        | false   | 0.999            |
-      | 3  | NewSafe  | Creator   | 0            | 03.01.2026 10:00 | 30    | 30        | false   | 0.999            |
-      | 4  | Opened   | Creator   | 0            | 04.01.2026 10:00 | 40    | 40        | true    | 0.999            |
-      | 5  | OwnAdult | MinorUser | 1            | 31.12.2025 10:00 | 5     | 5         | true    | 0.999            |
+      | id | name     | owned by  | not_for_kids | upload time      | views | downloads | private | language version | popularity |
+      | 1  | OldSafe  | Creator   | 0            | 01.01.2026 10:00 | 10    | 10        | false   | 0.999            | 10        |
+      | 2  | MidAdult | Creator   | 1            | 02.01.2026 10:00 | 20    | 20        | false   | 0.999            | 20        |
+      | 3  | NewSafe  | Creator   | 0            | 03.01.2026 10:00 | 30    | 30        | false   | 0.999            | 30        |
+      | 4  | Opened   | Creator   | 0            | 04.01.2026 10:00 | 40    | 40        | true    | 0.999            | 40        |
+      | 5  | OwnAdult | MinorUser | 1            | 31.12.2025 10:00 | 5     | 5         | true    | 0.999            | 5         |
     And I use a valid JWT Bearer token for "MinorUser"
     And I have a request header "HTTP_ACCEPT" with value "application/json"
 
@@ -33,6 +33,18 @@ Feature: Minors page through public project lists without losing pages to hidden
       | recent          |
       | most_viewed     |
       | most_downloaded |
+
+  Scenario: A hidden project inside the first page does not end the popular category early
+    When I request "GET" "/api/projects?category=popular&limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"NewSafe"'
+    And the JSON response field "has_more" should be "true"
+    And I save the next_cursor from the response
+    When I request page 2 with the saved cursor at "/api/projects?category=popular&limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"OldSafe"'
+    And the JSON response field "has_more" should be "false"
+    And the client response should not contain "MidAdult"
 
   Scenario: A hidden project inside the first page does not end the featured list early
     Given there are flavors:

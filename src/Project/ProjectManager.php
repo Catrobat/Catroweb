@@ -697,7 +697,7 @@ class ProjectManager
 
   public function getScratchRemixesProjects(?string $flavor = null, int $limit = 20, int $offset = 0, string $max_version = ''): array
   {
-    return $this->project_repository->getScratchRemixProjects($flavor, $max_version, $limit, $offset);
+    return $this->project_repository->getScratchRemixProjects($flavor, $max_version, $limit, $offset, $this->getCurrentMinorId());
   }
 
   public function getScratchRemixesProjectsCount(?string $flavor = null, string $max_version = ''): int
@@ -712,12 +712,12 @@ class ProjectManager
 
   private function getTrendingProjects(?string $flavor = null, int $limit = 20, int $offset = 0, string $max_version = ''): array
   {
-    return $this->project_repository->getTrendingProjects($flavor, $max_version, $limit, $offset, 'downloads');
+    return $this->project_repository->getTrendingProjects($flavor, $max_version, $limit, $offset, 'downloads', 'DESC', $this->getCurrentMinorId());
   }
 
   public function getRandomProjects(?string $flavor = null, int $limit = 20, int $offset = 0, string $max_version = ''): array
   {
-    return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'rand');
+    return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'rand', 'DESC', $this->getCurrentMinorId());
   }
 
   public function countProjects(?string $flavor = null, string $max_version = ''): int
@@ -815,6 +815,6 @@ class ProjectManager
 
   private function getPopularProjects(?string $flavor, int $limit, int $offset, string $max_version): array
   {
-    return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'popularity');
+    return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'popularity', 'DESC', $this->getCurrentMinorId());
   }
 }
