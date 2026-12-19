@@ -25,6 +25,8 @@ export function ProjectComments(config) {
   const parentCommentContainer = document.querySelector('.js-project-parentComment')
   const repliesParentId = parentCommentContainer?.dataset.parentCommentId
   const isRepliesPage = Boolean(parentCommentContainer && repliesParentId)
+  // One draft per project and per replied-to comment, so it is never restored into another thread.
+  const draftKey = `temp_project_comment:${projectComments?.dataset.projectId ?? ''}:${isRepliesPage ? repliesParentId : ''}`
   const isLoggedIn = projectComments?.dataset.isLoggedIn === 'true'
   const isAdmin = projectComments?.dataset.isAdmin === 'true'
   const currentUserId = projectComments?.dataset.currentUserId || ''
@@ -146,7 +148,7 @@ export function ProjectComments(config) {
     })
 
     commentMessage.addEventListener('input', () => {
-      sessionStorage.setItem('temp_project_comment', commentMessage.value)
+      sessionStorage.setItem(draftKey, commentMessage.value)
     })
 
     // Hide buttons if focused out and empty
@@ -175,7 +177,7 @@ export function ProjectComments(config) {
   if (commentCancelButton) {
     commentCancelButton.addEventListener('click', () => {
       commentMessage.value = ''
-      sessionStorage.setItem('temp_project_comment', '')
+      sessionStorage.removeItem(draftKey)
       commentButtonsContainer.style.display = 'none'
       commentMessage.style.height = '40px'
       if (document.querySelector('#add-comment-button')) {
@@ -216,13 +218,9 @@ export function ProjectComments(config) {
     })
   })
 
-  if (
-    sessionStorage.getItem('temp_project_comment') != null &&
-    sessionStorage.getItem('temp_project_comment') !== ''
-  ) {
-    document.querySelector('#comment-message').value =
-      sessionStorage.getItem('temp_project_comment')
-    const commentButtonsContainer = document.querySelector('#comment-buttons-container')
+  const draft = sessionStorage.getItem(draftKey)
+  if (commentMessage && draft) {
+    commentMessage.value = draft
     const userCommentWrapper = document.querySelector('#user-comment-wrapper')
     if (userCommentWrapper) {
       userCommentWrapper.style.display = 'flex'
@@ -321,7 +319,7 @@ export function ProjectComments(config) {
         }
 
         document.querySelector('#comment-message').value = ''
-        sessionStorage.setItem('temp_project_comment', '')
+        sessionStorage.removeItem(draftKey)
         document.querySelector('#comment-cancel-button').click()
       })
       .catch(() => {
