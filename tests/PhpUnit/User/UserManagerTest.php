@@ -6,7 +6,6 @@ namespace Tests\PhpUnit\User;
 
 use App\DB\Entity\RefreshToken;
 use App\DB\Entity\User\User;
-use App\DB\EntityRepository\Studios\StudioUserRepository;
 use App\DB\EntityRepository\User\UserRepository;
 use App\Project\ProjectManager;
 use App\User\UserManager;
@@ -112,7 +111,6 @@ final class UserManagerTest extends TestCase
       $this->createStub(ProjectManager::class),
       new UrlHelper(new RequestStack()),
       $this->createStub(UserRepository::class),
-      $this->createStub(StudioUserRepository::class),
     );
   }
 }
