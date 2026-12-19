@@ -174,6 +174,36 @@ class UserRequestValidatorDateOfBirthTest extends TestCase
     ];
   }
 
+  #[DataProvider('unparsableDateOfBirthProvider')]
+  public function testParseDateOfBirthRejectsWhatIsNoPastDate(string $dob): void
+  {
+    $this->assertNull(UserRequestValidator::parseDateOfBirth($dob));
+  }
+
+  public static function unparsableDateOfBirthProvider(): array
+  {
+    $today = new \DateTimeImmutable('today');
+
+    return [
+      'tomorrow' => [$today->modify('+1 day')->format('Y-m-d')],
+      'twenty years ahead, which diff() would call 20 years old' => [$today->modify('+20 years')->format('Y-m-d')],
+      'day that does not exist' => ['2005-02-31'],
+      'month that does not exist' => ['2000-13-01'],
+      'not a date' => ['not-a-date'],
+      'day first' => ['26-01-2005'],
+      'empty' => [''],
+    ];
+  }
+
+  public function testParseDateOfBirthAcceptsTodayAndThePast(): void
+  {
+    $today = new \DateTimeImmutable('today');
+
+    $this->assertEquals($today, UserRequestValidator::parseDateOfBirth($today->format('Y-m-d')));
+    $this->assertSame('2005-01-26', UserRequestValidator::parseDateOfBirth('2005-01-26')?->format('Y-m-d'));
+    $this->assertSame('2004-02-29', UserRequestValidator::parseDateOfBirth('2004-02-29')?->format('Y-m-d'));
+  }
+
   public function testMissingDateOfBirth(): void
   {
     $request = $this->createRegistrationRequest(null);

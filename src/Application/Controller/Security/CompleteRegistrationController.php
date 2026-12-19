@@ -50,9 +50,8 @@ class CompleteRegistrationController extends AbstractController
       return $this->redirectToRoute('complete_registration');
     }
 
-    $dobString = $request->request->getString('date_of_birth');
-    $dobImmutable = \DateTimeImmutable::createFromFormat('Y-m-d|', $dobString);
-    if (false === $dobImmutable) {
+    $dobImmutable = UserRequestValidator::parseDateOfBirth($request->request->getString('date_of_birth'));
+    if (!$dobImmutable instanceof \DateTimeImmutable) {
       $this->addFlash('error', 'Please enter a valid date of birth.');
 
       return $this->redirectToRoute('complete_registration');
