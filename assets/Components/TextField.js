@@ -3,8 +3,22 @@ import '@material/web/textfield/filled-text-field.js'
 
 export function showValidationMessage(msg, textFieldId) {
   const element = document.getElementById(textFieldId)
-  if (!element?.matches('md-filled-text-field')) return
+  if (!element) return
 
-  element.error = Boolean(msg)
-  element.errorText = msg || ''
+  if (element.matches('md-filled-text-field')) {
+    element.error = Boolean(msg)
+    element.errorText = msg || ''
+    return
+  }
+
+  if (element instanceof HTMLInputElement) {
+    const errorElement = document.getElementById(`${textFieldId}-error`)
+
+    element.setAttribute('aria-invalid', String(Boolean(msg)))
+
+    if (errorElement) {
+      errorElement.textContent = msg || ''
+      errorElement.hidden = !msg
+    }
+  }
 }
