@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Kitöltés gépi fordítással'
   machineTranslationFailed: 'A gépi fordítás most nem érhető el. Próbáld újra később.'
   machineTranslationUnsupported: 'Ehhez a nyelvhez nem érhető el gépi fordítás.'
+  signApp:
+    generate_key: Kulcs létrehozása
+    help: Súgó
 remixGraph:
   showRemixGraph: 'Remixgráf'
   by: 'készítette:'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'Médiatár'
   studio: 'Stúdiók'
   language: Nyelv
+  noLanguageOptionsAvailable: Nincs elérhető nyelv
 login:
   login: Bejelentkezés
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Kérd meg a szülődet, hogy nézze meg a spam mappáját. A link 24 óráig érvényes.'
     resendButton: 'Beleegyezési e-mail újraküldése'
     wrongEmail: 'Rossz szülői e-mail-címet adtál meg?'
+    newEmailPlaceholder: A szülő új e-mail-címe
+    changeButton: E-mail-cím módosítása
   consentRevoked:
     title: 'A szülői beleegyezést visszavonták'
     message: 'A szülőd vagy gondviselőd visszavonta a fiókodra vonatkozó beleegyezést. A fiókod csak korlátozottan használható, amíg a beleegyezést újra meg nem adják.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Leírás'
       toggle_allow_comments: 'Hozzászólások'
       toggle_privacy: 'Nyilvános'
+      save_success: Beállítások mentve.
+      save_error: A beállítások mentése sikertelen.
     banned: 'Nem csatlakozhatsz ehhez a stúdióhoz.'
     invites:
       title: 'Meghívókódok'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Ez a kód nem érvényes. Lehet, hogy lejárt vagy visszavonták.'
     banned: 'Ki vagy tiltva ebből a stúdióból.'
     rate_limited: 'Túl sok próbálkozás. Várj néhány percet, és próbáld újra.'
+  checkout_this_studio: Nézd meg ezt a Catrobat stúdiót
 media_library:
   file:
     size: 'Méret: %size%'

@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Popuni mašinskim prevodom'
   machineTranslationFailed: 'Mašinski prevod trenutno nije dostupan. Pokušaj ponovo kasnije.'
   machineTranslationUnsupported: 'Mašinski prevod nije dostupan za ovaj jezik.'
+  signApp:
+    generate_key: Generiši ključ
+    help: Pomoć
 remixGraph:
   showRemixGraph: 'Prikaži graf remiksa'
   by: 'od'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Medijska biblioteka
   studio: 'Studiji'
   language: Jezik
+  noLanguageOptionsAvailable: Nema dostupnih jezika
 login:
   login: Prijava
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Zamoli roditelja da proveri folder za neželjenu poštu. Link važi 24 sata.'
     resendButton: 'Ponovo pošalji e-mail za saglasnost'
     wrongEmail: 'Uneta je pogrešna e-mail adresa roditelja?'
+    newEmailPlaceholder: Nova e-pošta roditelja
+    changeButton: Promeni e-poštu
   consentRevoked:
     title: 'Saglasnost roditelja je povučena'
     message: 'Tvoj roditelj ili staratelj je povukao saglasnost za tvoj nalog. Tvoj nalog ima ograničene funkcije dok saglasnost ponovo ne bude data.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Opis'
       toggle_allow_comments: 'Komentari'
       toggle_privacy: 'Javno'
+      save_success: Podešavanja su sačuvana.
+      save_error: Čuvanje podešavanja nije uspelo.
     banned: 'Ne možeš da se pridružiš ovom studiju.'
     invites:
       title: 'Kodovi pozivnica'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Ovaj kod nije važeći. Možda je istekao ili je opozvan.'
     banned: 'Zabranjen ti je pristup ovom studiju.'
     rate_limited: 'Previše pokušaja. Sačekaj nekoliko minuta i pokušaj ponovo.'
+  checkout_this_studio: Pogledaj ovaj Catrobat studio
 media_library:
   file:
     size: 'Veličina: %size%'

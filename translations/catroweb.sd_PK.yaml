@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'مشيني ترجمو ڀر'
   machineTranslationFailed: 'مشيني ترجمو هن وقت موجود ناهي. مهرباني ڪري پوءِ ٻيهر ڪوشش ڪر.'
   machineTranslationUnsupported: 'هن ٻولي لاءِ مشيني ترجمو موجود ناهي.'
+  signApp:
+    generate_key: ڪيئي ٺاهيو
+    help: مدد
 remixGraph:
   showRemixGraph: 'ريمڪس گراف ڏيکار'
   by: 'طرفان'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'ميڊيا لائبريري'
   studio: 'اسٽوڊيوز'
   language: 'ٻولي'
+  noLanguageOptionsAvailable: ڪي ٻوليون دستياب ناهن
 login:
   login: لاگ ان
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'پنهنجي والدين کي چؤ ته اهي پنهنجو اسپام فولڊر ڏسن. لنڪ 24 ڪلاڪن لاءِ صحيح آهي.'
     resendButton: 'رضامندي جي اي ميل ٻيهر موڪل'
     wrongEmail: 'والدين جي غلط اي ميل لکي ڇڏي؟'
+    newEmailPlaceholder: والدين جي نئين اي ميل
+    changeButton: اي ميل تبديل ڪريو
   consentRevoked:
     title: 'والدين جي رضامندي واپس ورتي وئي'
     message: 'تنهنجي والدين يا سرپرست تنهنجي کاتي لاءِ رضامندي واپس ورتي آهي. جيستائين رضامندي ٻيهر نه ملي، تنهنجي کاتي جي ڪارڪردگي محدود رهندي.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'تشريح'
       toggle_allow_comments: 'رايا'
       toggle_privacy: 'پبلڪ'
+      save_success: سيٽنگون محفوظ ٿي ويون.
+      save_error: سيٽنگون محفوظ ڪرڻ ۾ ناڪامي.
     banned: 'تون هن اسٽوڊيو ۾ شامل نٿو ٿي سگهين.'
     invites:
       title: 'دعوت جا ڪوڊ'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'هي ڪوڊ صحيح ناهي. ٿي سگهي ٿو ان جي مدت ختم ٿي وئي هجي يا اهو منسوخ ڪيو ويو هجي.'
     banned: 'توتي هن اسٽوڊيو ۾ پابندي لڳايل آهي.'
     rate_limited: 'تمام گهڻيون ڪوششون. مهرباني ڪري ڪجهه منٽ انتظار ڪر ۽ ٻيهر ڪوشش ڪر.'
+  checkout_this_studio: هي ڪيٽروبيٽ اسٽوڊيو ڏسو
 media_library:
   file:
     size: 'سائيز: %size%'

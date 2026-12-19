@@ -231,6 +231,9 @@ project:
   createTranslation: Create translation
   deletedComment: '**Deleted**'
   notForKids: Not safe for kids
+  signApp:
+    generate_key: Generate key
+    help: Help
 
 remixGraph:
   showRemixGraph: 'Remix graph'
@@ -460,6 +463,7 @@ menu:
   mediaLibrary: Media library
   studio: Studios
   language: Language
+  noLanguageOptionsAvailable: No languages available
 
 login:
   login: Login
@@ -508,6 +512,8 @@ registration:
     hint: "Ask your parent to check their spam folder. The link is valid for 24 hours."
     resendButton: "Resend consent email"
     wrongEmail: "Entered the wrong parent email?"
+    newEmailPlaceholder: New parent email
+    changeButton: Change email
   consentRevoked:
     title: "Parental consent was revoked"
     message: "Your parent or guardian has revoked consent for your account. Your account has limited functionality until consent is granted again."
@@ -1076,6 +1082,9 @@ studio:
       studio_description: 'Description'
       toggle_allow_comments: 'Comments'
       toggle_privacy: 'Public'
+      save_success: Settings saved.
+      save_error: Failed to save settings.
+  checkout_this_studio: Checkout this Catrobat studio
 
 media_library:
   file:

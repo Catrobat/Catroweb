@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'پر کردن با ترجمهٔ ماشینی'
   machineTranslationFailed: 'ترجمهٔ ماشینی الان در دسترس نیست. لطفاً بعداً دوباره امتحان کن.'
   machineTranslationUnsupported: 'ترجمهٔ ماشینی برای این زبان در دسترس نیست.'
+  signApp:
+    generate_key: ساخت کلید
+    help: راهنما
 remixGraph:
   showRemixGraph: 'گراف ریمیکس'
   by: 'به وسیله'
@@ -432,6 +435,7 @@ menu:
   mediaLibrary: کتابخانه ی رسانه
   studio: 'استودیوها'
   language: زبان
+  noLanguageOptionsAvailable: هیچ زبانی در دسترس نیست
 login:
   login: ورود به سیستم
   button:
@@ -476,6 +480,8 @@ registration:
     hint: 'از پدر یا مادرت بخواه پوشه هرزنامه‌اش را بررسی کند. لینک ۲۴ ساعت معتبر است.'
     resendButton: 'ارسال دوباره ایمیل رضایت'
     wrongEmail: 'ایمیل والدت را اشتباه وارد کردی؟'
+    newEmailPlaceholder: ایمیل جدید والدین
+    changeButton: تغییر ایمیل
   consentRevoked:
     title: 'رضایت والدین پس گرفته شد'
     message: 'والد یا سرپرستت رضایتش را برای حسابت پس گرفته است. تا وقتی دوباره رضایت داده نشود، حسابت امکانات محدودی دارد.'
@@ -972,6 +978,8 @@ studio:
       studio_description: 'توضیح'
       toggle_allow_comments: 'نظرات'
       toggle_privacy: 'عمومی'
+      save_success: تنظیمات ذخیره شد.
+      save_error: ذخیره تنظیمات ناموفق بود.
     banned: 'نمی‌توانی به این استودیو بپیوندی.'
     invites:
       title: 'کدهای دعوت'
@@ -995,6 +1003,7 @@ studio:
     invalid: 'این کد معتبر نیست. شاید منقضی یا لغو شده باشد.'
     banned: 'عضویتت در این استودیو ممنوع شده است.'
     rate_limited: 'تلاش‌ها خیلی زیاد بود. لطفاً چند دقیقه صبر کن و دوباره امتحان کن.'
+  checkout_this_studio: این استودیوی کاتروبات را ببینید
 media_library:
   file:
     size: 'اندازه: %size%'

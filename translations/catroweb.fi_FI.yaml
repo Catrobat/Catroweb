@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Täytä konekäännöksellä'
   machineTranslationFailed: 'Konekäännös ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen.'
   machineTranslationUnsupported: 'Konekäännös ei ole käytettävissä tälle kielelle.'
+  signApp:
+    generate_key: Luo avain
+    help: Ohje
 remixGraph:
   showRemixGraph: 'Remiksikaavio'
   by: 'tekijältä'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Mediakirjasto
   studio: Studiot
   language: Kieli
+  noLanguageOptionsAvailable: Kieliä ei ole saatavilla
 login:
   login: Kirjaudu sisään
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Pyydä vanhempaasi tarkistamaan roskapostikansionsa. Linkki on voimassa 24 tuntia."
     resendButton: "Lähetä suostumussähköposti uudelleen"
     wrongEmail: "Annoitko väärän vanhemman sähköpostin?"
+    newEmailPlaceholder: Vanhemman uusi sähköposti
+    changeButton: Vaihda sähköposti
   consentRevoked:
     title: "Huoltajan suostumus peruttiin"
     message: "Vanhempasi tai huoltajasi on peruuttanut suostumuksen tilillesi. Tilisi toiminnot ovat rajoitettuja, kunnes suostumus annetaan uudelleen."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Kuvaus'
       toggle_allow_comments: 'Kommentit'
       toggle_privacy: 'Julkinen'
+      save_success: Asetukset tallennettu.
+      save_error: Asetusten tallentaminen epäonnistui.
     banned: 'Et voi liittyä tähän studioon.'
     invites:
       title: 'Kutsukoodit'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Tämä koodi ei ole kelvollinen. Se on voinut vanhentua tai se on peruttu.'
     banned: 'Sinut on estetty tästä studiosta.'
     rate_limited: 'Liian monta yritystä. Odota muutama minuutti ja yritä uudelleen.'
+  checkout_this_studio: Katso tämä Catrobat-studio
 media_library:
   file:
     size: 'Koko: %size%'

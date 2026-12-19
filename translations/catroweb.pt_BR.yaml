@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Preencher com tradução automática'
   machineTranslationFailed: 'A tradução automática não está disponível agora. Tente de novo mais tarde.'
   machineTranslationUnsupported: 'A tradução automática não está disponível para este idioma.'
+  signApp:
+    generate_key: Gerar chave
+    help: Ajuda
 remixGraph:
   showRemixGraph: 'Mostrar gráfico de remistura'
   by: 'por'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Biblioteca de mídia
   studio: Estúdios
   language: Idioma
+  noLanguageOptionsAvailable: Nenhum idioma disponível
 login:
   login: 'Entrar'
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Peça ao seu pai, mãe ou responsável para conferir a pasta de spam. O link é válido por 24 horas.'
     resendButton: 'Reenviar e-mail de consentimento'
     wrongEmail: 'Digitou o e-mail do responsável errado?'
+    newEmailPlaceholder: Novo e-mail do responsável
+    changeButton: Alterar e-mail
   consentRevoked:
     title: 'O consentimento dos pais foi revogado'
     message: 'Seu pai, mãe ou responsável revogou o consentimento para sua conta. Sua conta terá funções limitadas até que o consentimento seja concedido novamente.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Descrição'
       toggle_allow_comments: 'Comentários'
       toggle_privacy: 'Público'
+      save_success: Configurações salvas.
+      save_error: Falha ao salvar as configurações.
     banned: 'Você não pode entrar neste estúdio.'
     invites:
       title: 'Códigos de convite'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Este código não é válido. Ele pode ter expirado ou sido revogado.'
     banned: 'Você foi banido deste estúdio.'
     rate_limited: 'Tentativas demais. Espere alguns minutos e tente de novo.'
+  checkout_this_studio: Confira este estúdio do Catrobat
 media_library:
   file:
     size: 'Tamanho: %size%'

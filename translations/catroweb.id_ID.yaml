@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Isi dengan terjemahan mesin'
   machineTranslationFailed: 'Terjemahan mesin sedang tidak tersedia. Silakan coba lagi nanti.'
   machineTranslationUnsupported: 'Terjemahan mesin tidak tersedia untuk bahasa ini.'
+  signApp:
+    generate_key: Buat kunci
+    help: Bantuan
 remixGraph:
   showRemixGraph: 'Tampilkan Grafik Remix'
   by: 'oleh'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: Perpustakaan media
   studio: 'Studio'
   language: Bahasa
+  noLanguageOptionsAvailable: Tidak ada bahasa yang tersedia
 login:
   login: Gabung
   button:
@@ -453,6 +457,8 @@ registration:
     hint: 'Minta orang tuamu mengecek folder spam mereka. Tautan berlaku selama 24 jam.'
     resendButton: 'Kirim ulang email izin'
     wrongEmail: 'Salah memasukkan email orang tua?'
+    newEmailPlaceholder: Email baru orang tua
+    changeButton: Ubah email
   consentRevoked:
     title: 'Izin orang tua telah dicabut'
     message: 'Orang tua atau walimu telah mencabut izin untuk akunmu. Fungsi akunmu dibatasi sampai izin diberikan lagi.'
@@ -949,6 +955,8 @@ studio:
       studio_description: 'Keterangan'
       toggle_allow_comments: 'Komentar'
       toggle_privacy: 'Publik'
+      save_success: Pengaturan disimpan.
+      save_error: Gagal menyimpan pengaturan.
     banned: 'Kamu tidak bisa bergabung dengan studio ini.'
     invites:
       title: 'Kode undangan'
@@ -972,6 +980,7 @@ studio:
     invalid: 'Kode ini tidak valid. Mungkin sudah kedaluwarsa atau dicabut.'
     banned: 'Kamu telah diblokir dari studio ini.'
     rate_limited: 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.'
+  checkout_this_studio: Lihat studio Catrobat ini
 media_library:
   file:
     size: 'Ukuran: %size%'

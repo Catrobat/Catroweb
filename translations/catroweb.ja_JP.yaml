@@ -215,6 +215,9 @@ project:
   prefillMachineTranslation: '機械翻訳で入力'
   machineTranslationFailed: '機械翻訳は現在利用できません。しばらくしてからもう一度お試しください。'
   machineTranslationUnsupported: 'この言語では機械翻訳を利用できません。'
+  signApp:
+    generate_key: キーを生成
+    help: ヘルプ
 remixGraph:
   showRemixGraph: 'リミックスのグラフを表示'
   by: 'によって'
@@ -416,6 +419,7 @@ menu:
   mediaLibrary: メディア ライブラリー
   studio: "スタジオ"
   language: 言語
+  noLanguageOptionsAvailable: 利用できる言語がありません
 login:
   login: ログイン
   button:
@@ -460,6 +464,8 @@ registration:
     hint: "保護者の方に迷惑メールフォルダを確認してもらってください。リンクの有効期限は 24 時間です。"
     resendButton: "同意メールを再送信"
     wrongEmail: "保護者のメールアドレスを間違えて入力しましたか？"
+    newEmailPlaceholder: 保護者の新しいメールアドレス
+    changeButton: メールアドレスを変更
   consentRevoked:
     title: "保護者の同意が取り消されました"
     message: "保護者があなたのアカウントへの同意を取り消しました。再び同意されるまで、アカウントの機能は制限されます。"
@@ -956,6 +962,8 @@ studio:
       studio_description: '説明'
       toggle_allow_comments: 'コメント'
       toggle_privacy: "公開"
+      save_success: 設定を保存しました。
+      save_error: 設定を保存できませんでした。
     banned: 'このスタジオには参加できません。'
     invites:
       title: '招待コード'
@@ -979,6 +987,7 @@ studio:
     invalid: 'このコードは無効です。期限切れか、取り消された可能性があります。'
     banned: 'あなたはこのスタジオから追放されています。'
     rate_limited: '試行回数が多すぎます。数分待ってからもう一度お試しください。'
+  checkout_this_studio: このCatrobatスタジオをチェックしよう
 media_library:
   file:
     size: 'サイズ：%size%。'

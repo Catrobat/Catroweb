@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Mashina tarjimasi bilan toʻldirish'
   machineTranslationFailed: 'Mashina tarjimasi hozir mavjud emas. Iltimos, keyinroq qayta urinib koʻr.'
   machineTranslationUnsupported: 'Bu til uchun mashina tarjimasi mavjud emas.'
+  signApp:
+    generate_key: Kalit yaratish
+    help: Yordam
 remixGraph:
   showRemixGraph: "Remiks grafigi"
   by: 'by'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: "Media kutubxonasi"
   studio: "Studiyalar"
   language: "Til"
+  noLanguageOptionsAvailable: Mavjud tillar yo'q
 login:
   login: "Kirish"
   button:
@@ -453,6 +457,8 @@ registration:
     hint: "Ota-onangdan spam jildini tekshirishni soʻra. Havola 24 soat amal qiladi."
     resendButton: "Rozilik xatini qayta yuborish"
     wrongEmail: "Ota-ona e-pochtasini notoʻgʻri kiritdingmi?"
+    newEmailPlaceholder: Ota-onaning yangi e-pochtasi
+    changeButton: E-pochtani o'zgartirish
   consentRevoked:
     title: "Ota-ona roziligi qaytarib olindi"
     message: "Ota-onang yoki vasiying hisobing uchun rozilikni qaytarib oldi. Rozilik qayta berilmaguncha hisobing cheklangan imkoniyatlarga ega."
@@ -947,6 +953,8 @@ studio:
       studio_description: "Tavsif"
       toggle_allow_comments: "Izohlar"
       toggle_privacy: "Ommaviy"
+      save_success: Sozlamalar saqlandi.
+      save_error: Sozlamalarni saqlab bo'lmadi.
     banned: 'Sen bu studiyaga qoʻshila olmaysan.'
     invites:
       title: 'Taklif kodlari'
@@ -970,6 +978,7 @@ studio:
     invalid: 'Bu kod yaroqsiz. Uning muddati tugagan yoki u bekor qilingan boʻlishi mumkin.'
     banned: 'Sen bu studiyadan bloklangansan.'
     rate_limited: 'Juda koʻp urinish. Iltimos, bir necha daqiqa kutib, qayta urinib koʻr.'
+  checkout_this_studio: Ushbu Catrobat studiyasini ko'ring
 media_library:
   file:
     size: "Hajmi: %size%"

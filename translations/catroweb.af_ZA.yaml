@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Vul masjienvertaling in'
   machineTranslationFailed: 'Masjienvertaling is nou nie beskikbaar nie. Probeer asseblief later weer.'
   machineTranslationUnsupported: 'Masjienvertaling is nie vir hierdie taal beskikbaar nie.'
+  signApp:
+    generate_key: Genereer sleutel
+    help: Hulp
 remixGraph:
   showRemixGraph: 'Remix-grafiek'
   by: 'deur'
@@ -430,6 +433,7 @@ menu:
   mediaLibrary: Mediabiblioteek
   studio: Studio's
   language: Taal
+  noLanguageOptionsAvailable: Geen tale beskikbaar
 login:
   login: Teken aan
   button:
@@ -474,6 +478,8 @@ registration:
     hint: "Vra jou ouer om in hul gemorspos-lêer te kyk. Die skakel is 24 uur lank geldig."
     resendButton: "Stuur toestemmings-e-pos weer"
     wrongEmail: "Die verkeerde ouer-e-pos ingevoer?"
+    newEmailPlaceholder: Nuwe ouer-e-pos
+    changeButton: Verander e-pos
   consentRevoked:
     title: "Ouertoestemming is teruggetrek"
     message: "Jou ouer of voog het die toestemming vir jou rekening teruggetrek. Jou rekening het beperkte funksies totdat toestemming weer gegee word."
@@ -970,6 +976,8 @@ studio:
       studio_description: 'Beskrywing'
       toggle_allow_comments: 'Kommentaar'
       toggle_privacy: 'Publiek'
+      save_success: Instellings gestoor.
+      save_error: Kon nie instellings stoor nie.
     banned: 'Jy kan nie by hierdie studio aansluit nie.'
     invites:
       title: 'Uitnodigingskodes'
@@ -993,6 +1001,7 @@ studio:
     invalid: 'Hierdie kode is nie geldig nie. Dit het dalk verval of is herroep.'
     banned: 'Jy is uit hierdie studio verban.'
     rate_limited: 'Te veel pogings. Wag asseblief ''n paar minute en probeer weer.'
+  checkout_this_studio: Kyk na hierdie Catrobat-studio
 media_library:
   file:
     size: 'Grootte: %size%'

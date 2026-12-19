@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'মেশিন অনুবাদ দিয়ে পূরণ করো'
   machineTranslationFailed: 'মেশিন অনুবাদ এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো।'
   machineTranslationUnsupported: 'এই ভাষার জন্য মেশিন অনুবাদ পাওয়া যায় না।'
+  signApp:
+    generate_key: কী তৈরি করুন
+    help: সাহায্য
 remixGraph:
   showRemixGraph: 'রিমিক্স গ্রাফ'
   by: 'নির্মাতা'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: মিডিয়া লাইব্রেরি
   studio: স্টুডিও
   language: ভাষা
+  noLanguageOptionsAvailable: কোনো ভাষা উপলব্ধ নেই
 login:
   login: লগইন
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "তোমার বাবা-মাকে তাদের স্প্যাম ফোল্ডার দেখতে বলো। লিংকটি ২৪ ঘণ্টা বৈধ থাকবে।"
     resendButton: "সম্মতির ইমেইল আবার পাঠাও"
     wrongEmail: "বাবা-মায়ের ভুল ইমেইল দিয়েছ?"
+    newEmailPlaceholder: অভিভাবকের নতুন ইমেইল
+    changeButton: ইমেইল পরিবর্তন করুন
   consentRevoked:
     title: "বাবা-মায়ের সম্মতি প্রত্যাহার করা হয়েছে"
     message: "তোমার বাবা-মা বা অভিভাবক তোমার অ্যাকাউন্টের সম্মতি প্রত্যাহার করেছেন। আবার সম্মতি না দেওয়া পর্যন্ত তোমার অ্যাকাউন্টের সুবিধা সীমিত থাকবে।"
@@ -969,6 +975,8 @@ studio:
       studio_description: 'বর্ণনা'
       toggle_allow_comments: 'মন্তব্যসমূহ'
       toggle_privacy: 'সর্বজনীন'
+      save_success: সেটিংস সংরক্ষিত হয়েছে।
+      save_error: সেটিংস সংরক্ষণ করা যায়নি।
     banned: 'তুমি এই স্টুডিওতে যোগ দিতে পারবে না।'
     invites:
       title: 'আমন্ত্রণ কোড'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'এই কোডটি বৈধ নয়। এর মেয়াদ শেষ হয়ে থাকতে পারে বা এটি বাতিল করা হয়েছে।'
     banned: 'তোমাকে এই স্টুডিও থেকে নিষিদ্ধ করা হয়েছে।'
     rate_limited: 'অনেক বেশি চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করো।'
+  checkout_this_studio: এই ক্যাট্রোব্যাট স্টুডিওটি দেখুন
 media_library:
   file:
     size: 'আকার: %size%'

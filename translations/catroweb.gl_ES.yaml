@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Encher coa tradución automática'
   machineTranslationFailed: 'A tradución automática non está dispoñible agora mesmo. Téntao de novo máis tarde.'
   machineTranslationUnsupported: 'A tradución automática non está dispoñible para este idioma.'
+  signApp:
+    generate_key: Xerar clave
+    help: Axuda
 remixGraph:
   showRemixGraph: 'Gráfico de remesturas'
   by: 'de'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'Mediateca'
   studio: 'Estudios'
   language: 'Idioma'
+  noLanguageOptionsAvailable: Non hai idiomas dispoñibles
 login:
   login: Iniciar sesión
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Pídelle ao teu pai ou nai que revise o cartafol de spam. A ligazón é válida durante 24 horas.'
     resendButton: 'Reenviar o correo de consentimento'
     wrongEmail: 'Escribiches mal o correo do teu pai ou nai?'
+    newEmailPlaceholder: Novo correo do pai ou da nai
+    changeButton: Cambiar o correo
   consentRevoked:
     title: 'Retirouse o consentimento parental'
     message: 'O teu pai, nai ou titor retirou o consentimento para a túa conta. A túa conta terá funcións limitadas ata que se volva outorgar o consentimento.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Descrición'
       toggle_allow_comments: 'Comentarios'
       toggle_privacy: 'Público'
+      save_success: Configuración gardada.
+      save_error: Non se puido gardar a configuración.
     banned: 'Non podes unirte a este estudio.'
     invites:
       title: 'Códigos de invitación'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Este código non é válido. Pode que caducase ou que se revogase.'
     banned: 'Expulsáronte deste estudio.'
     rate_limited: 'Demasiados intentos. Agarda uns minutos e téntao de novo.'
+  checkout_this_studio: Mira este estudo de Catrobat
 media_library:
   file:
     size: 'Tamaño: %size%'

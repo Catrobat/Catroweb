@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Fi ìtumọ̀ ẹ̀rọ kún un'
   machineTranslationFailed: 'Ìtumọ̀ ẹ̀rọ kò sí lọ́wọ́lọ́wọ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i nígbà míì.'
   machineTranslationUnsupported: 'Ìtumọ̀ ẹ̀rọ kò sí fún èdè yìí.'
+  signApp:
+    generate_key: Ṣẹ̀dá kọ́kọ́rọ́
+    help: Ìrànlọ́wọ́
 remixGraph:
   showRemixGraph: "Àwòrán àtúnṣe"
   by: 'by'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: "Ibi ìkówèésí mídíà"
   studio: "Àwọn ilé-iṣẹ́ ọnà"
   language: "Èdè"
+  noLanguageOptionsAvailable: Kò sí èdè kankan
 login:
   login: "Wọlé"
   button:
@@ -453,6 +457,8 @@ registration:
     hint: "Ní kí òbí rẹ ṣàyẹ̀wò fódà spam wọn. Ìjápọ̀ náà wúlò fún wákàtí 24."
     resendButton: "Tún ímeèlì ìfọwọ́sí ránṣẹ́"
     wrongEmail: "Ṣé o tẹ ímeèlì òbí tí kò tọ́?"
+    newEmailPlaceholder: Ímeèlì tuntun ti òbí
+    changeButton: Yí ímeèlì padà
   consentRevoked:
     title: "A ti fagilé ìfọwọ́sí òbí"
     message: "Òbí tàbí alágbàtọ́ rẹ ti fagilé ìfọwọ́sí fún àkáǹtì rẹ. Àkáǹtì rẹ yóò ní iṣẹ́ tó lópin títí wọn yóò fi tún fún ní ìfọwọ́sí."
@@ -947,6 +953,8 @@ studio:
       studio_description: "Àpèjúwe"
       toggle_allow_comments: "Àwọn àsọyé"
       toggle_privacy: "Gbangba"
+      save_success: A ti fi àwọn ètò pamọ́.
+      save_error: Kò ṣeé fi àwọn ètò pamọ́.
     banned: 'O kò lè darapọ̀ mọ́ ilé-iṣẹ́ ọnà yìí.'
     invites:
       title: 'Àwọn kóòdù ìpè'
@@ -970,6 +978,7 @@ studio:
     invalid: 'Kóòdù yìí kò wúlò. Ó lè ti parí tàbí kí a ti fagilé e.'
     banned: 'A ti lé ọ kúrò nínú ilé-iṣẹ́ ọnà yìí.'
     rate_limited: 'Ìgbìyànjú ti pọ̀ jù. Jọ̀wọ́ dúró fún ìṣẹ́jú díẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.'
+  checkout_this_studio: Wo ilé-iṣẹ́ ọnà Catrobat yìí
 media_library:
   file:
     size: "Ìwọ̀n: %size%"

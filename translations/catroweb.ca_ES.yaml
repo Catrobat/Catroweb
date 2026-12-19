@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Omple amb traducció automàtica'
   machineTranslationFailed: 'Ara mateix la traducció automàtica no està disponible. Torna-ho a provar més tard.'
   machineTranslationUnsupported: 'La traducció automàtica no està disponible per a aquest idioma.'
+  signApp:
+    generate_key: Genera una clau
+    help: Ajuda
 remixGraph:
   showRemixGraph: 'Mostra el gràfic de remixos'
   by: 'de'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Mediateca
   studio: Estudis
   language: Idioma
+  noLanguageOptionsAvailable: No hi ha cap idioma disponible
 login:
   login: Inicia sessió
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Demana al teu pare o mare que revisi la carpeta de correu brossa. L'enllaç és vàlid durant 24 hores."
     resendButton: "Torna a enviar el correu de consentiment"
     wrongEmail: "Has escrit malament el correu del pare o la mare?"
+    newEmailPlaceholder: Nou correu del pare o la mare
+    changeButton: Canvia el correu
   consentRevoked:
     title: "S'ha retirat el consentiment parental"
     message: "El teu pare, mare o tutor ha retirat el consentiment per al teu compte. El teu compte tindrà funcions limitades fins que es torni a donar el consentiment."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Descripció'
       toggle_allow_comments: 'Comentaris'
       toggle_privacy: 'Públic'
+      save_success: S'ha desat la configuració.
+      save_error: No s'ha pogut desar la configuració.
     banned: 'No et pots unir a aquest estudi.'
     invites:
       title: 'Codis d''invitació'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Aquest codi no és vàlid. Pot ser que hagi caducat o que s''hagi revocat.'
     banned: 'T''han expulsat d''aquest estudi.'
     rate_limited: 'Massa intents. Espera uns minuts i torna-ho a provar.'
+  checkout_this_studio: Mira aquest estudi de Catrobat
 media_library:
   file:
     size: 'Mida: %size%'

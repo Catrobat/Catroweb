@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎯᎧᎲᏓ'
   machineTranslationFailed: 'ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎪᎯ ᎥᏝ ᏰᎭ. ᎣᏂ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
   machineTranslationUnsupported: 'ᎯᎠ ᎦᏬᏂᎯᏍᏗ ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎥᏝ ᏰᎭ.'
+  signApp:
+    generate_key: Generate key
+    help: Help
 remixGraph:
   showRemixGraph: 'ᎢᏤ ᏂᏛᏁᎸ ᏗᏟᎶᏍᏔᏅ'
   by: 'by'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: 'ᏗᏟᎶᏍᏔᏅ ᎠᎴ ᏗᎧᏁᎬ ᏗᏍᏆᏂᎪᏗᏱ'
   studio: 'ᏗᎦᎸᏫᏍᏓᏁᏗᏱ'
   language: 'ᎦᏬᏂᎯᏍᏗ'
+  noLanguageOptionsAvailable: No languages available
 login:
   login: 'ᏫᏴᎭ'
   button:
@@ -453,6 +457,8 @@ registration:
     hint: 'ᏣᏙᏓ ᎯᏯᏛᏛᏂ spam ᎾᎿᎢ ᎤᎦᏙᏗ. ᎤᏯᏅᏗ 24 ᏧᏒᎯᏛ ᎢᏳᏟᎶᏛ ᎣᏏᏳ.'
     resendButton: 'ᏔᎵᏁ ᎤᎵᏍᎨᏓ email ᎯᏅᏍᏓ'
     wrongEmail: 'ᎤᏲ ᏣᏙᏓ email ᏣᏬᏪᎳᏅᏍᎪ?'
+    newEmailPlaceholder: New parent email
+    changeButton: Change email
   consentRevoked:
     title: 'ᎤᏂᏙᏓ ᎤᏂᎵᏍᎨᏓ ᎦᏲᏍᏔᏅ'
     message: 'ᏣᏙᏓ ᎠᎴᏱᎩ ᏣᎦᏘᏯ ᎤᎵᏍᎨᏓ ᎤᏲᏍᏔᏅ. ᏕᏣᏙᎥ ᎤᏍᏗ ᏂᏓᏛᏁᎰ ᎬᏂ ᏔᎵᏁ ᎤᎵᏍᎨᏓ ᎦᏁᎸ.'
@@ -947,6 +953,8 @@ studio:
       studio_description: 'ᎧᏃᎮᏛ'
       toggle_allow_comments: 'ᎧᏃᎮᏛ'
       toggle_privacy: 'ᏂᎦᏛ ᎤᏂᎪᏩᏛᏗ'
+      save_success: Settings saved.
+      save_error: Failed to save settings.
     banned: 'ᎯᎠ ᏗᎦᎸᏫᏍᏓᏁᏗᏱ ᎥᏝ ᏰᎵ ᏫᏴᎯᏍᏗ ᏱᎩ.'
     invites:
       title: 'ᎦᏯᏂᏍᎬ ᏗᏎᏍᏗ'
@@ -970,6 +978,7 @@ studio:
     invalid: 'ᎯᎠ ᏗᏎᏍᏗ ᎥᏝ ᎣᏏᏳ. ᎤᎵᏍᏆᏛ ᎠᎴᏱᎩ ᎦᏲᏍᏔᏅ ᏱᎩ.'
     banned: 'ᎯᎠ ᏗᎦᎸᏫᏍᏓᏁᏗᏱ ᏕᏣᏄᎪᏫᏒ.'
     rate_limited: 'ᎤᏣᏘ ᏂᎪᎯᎸ ᏣᏯᏛᏁᎸ. ᎢᏳᎾᎩᏛ ᎢᏯᏔᏬᏍᏔᏅ ᎯᎦᏘᏓ ᎠᎴ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
+  checkout_this_studio: Checkout this Catrobat studio
 media_library:
   file:
     size: 'ᎢᎦᎢ: %size%'

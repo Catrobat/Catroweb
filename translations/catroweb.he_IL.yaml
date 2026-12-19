@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'מלא בתרגום מכונה'
   machineTranslationFailed: 'תרגום מכונה לא זמין כרגע. נסה שוב מאוחר יותר.'
   machineTranslationUnsupported: 'תרגום מכונה לא זמין עבור השפה הזו.'
+  signApp:
+    generate_key: יצירת מפתח
+    help: עזרה
 remixGraph:
   showRemixGraph: "גרף רמיקסים"
   by: 'by'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: "ספריית מדיה"
   studio: "סטודיו"
   language: שפה
+  noLanguageOptionsAvailable: אין שפות זמינות
 login:
   login: התחברות
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "בקש מההורה שלך לבדוק את תיקיית הספאם. הקישור תקף ל-24 שעות."
     resendButton: "שלח שוב דוא\"ל הסכמה"
     wrongEmail: "הזנת דוא\"ל שגוי של הורה?"
+    newEmailPlaceholder: אימייל חדש של ההורה
+    changeButton: שינוי אימייל
   consentRevoked:
     title: "הסכמת ההורים בוטלה"
     message: "ההורה או האפוטרופוס שלך ביטל את ההסכמה לחשבון שלך. לחשבון שלך תהיה פונקציונליות מוגבלת עד שההסכמה תינתן שוב."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'תאור'
       toggle_allow_comments: 'תגובות'
       toggle_privacy: "ציבורי"
+      save_success: ההגדרות נשמרו.
+      save_error: שמירת ההגדרות נכשלה.
     banned: 'אינך יכול להצטרף לסטודיו הזה.'
     invites:
       title: 'קודי הזמנה'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'הקוד הזה לא תקף. ייתכן שפג תוקפו או שבוטל.'
     banned: 'נחסמת מהסטודיו הזה.'
     rate_limited: 'יותר מדי ניסיונות. חכה כמה דקות ונסה שוב.'
+  checkout_this_studio: כדאי לראות את הסטודיו הזה ב-Catrobat
 media_library:
   file:
     size: "גודל: %size%"

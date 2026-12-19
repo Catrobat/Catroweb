@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Cika da fassarar na''ura'
   machineTranslationFailed: 'Fassarar na''ura ba ta samuwa a yanzu. Don Allah sake gwadawa daga baya.'
   machineTranslationUnsupported: 'Fassarar na''ura ba ta samuwa don wannan harshe.'
+  signApp:
+    generate_key: Samar da maɓalli
+    help: Taimako
 remixGraph:
   showRemixGraph: "Jadawalin remix"
   by: 'by'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: "Ɗakin kafofin watsa labarai"
   studio: "Situdiyo"
   language: "Harshe"
+  noLanguageOptionsAvailable: Babu harsunan da ake da su
 login:
   login: "Shiga"
   button:
@@ -453,6 +457,8 @@ registration:
     hint: "Ka tambayi iyayenka su duba babban fayil na spam. Hanyar haɗin tana aiki na awanni 24."
     resendButton: "Sake aika imel na izini"
     wrongEmail: "Ka shigar da imel na iyaye ba daidai ba?"
+    newEmailPlaceholder: Sabon imel na iyaye
+    changeButton: Canja imel
   consentRevoked:
     title: "An janye izinin iyaye"
     message: "Iyayenka ko mai kula da kai ya janye izini don asusunka. Asusunka yana da iyakantaccen aiki har sai an sake ba da izini."
@@ -947,6 +953,8 @@ studio:
       studio_description: "Bayani"
       toggle_allow_comments: "Sharhi"
       toggle_privacy: "Na jama'a"
+      save_success: An adana saitunan.
+      save_error: An kasa adana saitunan.
     banned: 'Ba za ka iya shiga wannan situdiyo ba.'
     invites:
       title: 'Lambobin gayyata'
@@ -970,6 +978,7 @@ studio:
     invalid: 'Wannan lambar ba ta da inganci. Wataƙila wa''adinta ya ƙare ko an soke ta.'
     banned: 'An hana ka shiga wannan situdiyo.'
     rate_limited: 'Ƙoƙari da yawa. Don Allah jira ''yan mintuna ka sake gwadawa.'
+  checkout_this_studio: Duba wannan situdiyon Catrobat
 media_library:
   file:
     size: "Girma: %size%"

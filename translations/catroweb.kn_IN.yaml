@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'ಯಂತ್ರ ಅನುವಾದದಿಂದ ತುಂಬು'
   machineTranslationFailed: 'ಯಂತ್ರ ಅನುವಾದ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು.'
   machineTranslationUnsupported: 'ಈ ಭಾಷೆಗೆ ಯಂತ್ರ ಅನುವಾದ ಲಭ್ಯವಿಲ್ಲ.'
+  signApp:
+    generate_key: ಕೀ ರಚಿಸಿ
+    help: ಸಹಾಯ
 remixGraph:
   showRemixGraph: 'ರಿಮಿಕ್ಸ್ ಗ್ರಾಫ್ ತೋರಿಸು'
   by: 'ರಚಿಸಿದವರು'
@@ -430,6 +433,7 @@ menu:
   mediaLibrary: ಮೀಡಿಯಾ ಲೈಬ್ರರಿ
   studio: ಸ್ಟುಡಿಯೋಗಳು
   language: ಭಾಷೆ
+  noLanguageOptionsAvailable: ಯಾವುದೇ ಭಾಷೆಗಳು ಲಭ್ಯವಿಲ್ಲ
 login:
   login: ಲಾಗಿನ್
   button:
@@ -474,6 +478,8 @@ registration:
     hint: "ನಿನ್ನ ಪೋಷಕರಿಗೆ ಅವರ ಸ್ಪ್ಯಾಮ್ ಫೋಲ್ಡರ್ ಪರಿಶೀಲಿಸಲು ಹೇಳು. ಲಿಂಕ್ 24 ಗಂಟೆಗಳವರೆಗೆ ಮಾನ್ಯವಾಗಿರುತ್ತದೆ."
     resendButton: "ಒಪ್ಪಿಗೆ ಇಮೇಲ್ ಮತ್ತೆ ಕಳುಹಿಸು"
     wrongEmail: "ತಪ್ಪು ಪೋಷಕರ ಇಮೇಲ್ ನಮೂದಿಸಿದೆಯಾ?"
+    newEmailPlaceholder: ಪೋಷಕರ ಹೊಸ ಇಮೇಲ್
+    changeButton: ಇಮೇಲ್ ಬದಲಾಯಿಸಿ
   consentRevoked:
     title: "ಪೋಷಕರ ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ"
     message: "ನಿನ್ನ ಪೋಷಕರು ಅಥವಾ ಪಾಲಕರು ನಿನ್ನ ಖಾತೆಗೆ ನೀಡಿದ ಒಪ್ಪಿಗೆಯನ್ನು ಹಿಂಪಡೆದಿದ್ದಾರೆ. ಮತ್ತೆ ಒಪ್ಪಿಗೆ ನೀಡುವವರೆಗೆ ನಿನ್ನ ಖಾತೆಯ ಕಾರ್ಯಗಳು ಸೀಮಿತವಾಗಿರುತ್ತವೆ."
@@ -970,6 +976,8 @@ studio:
       studio_description: 'ವಿವರಣೆ'
       toggle_allow_comments: 'ಕಾಮೆಂಟ್‌ಗಳು'
       toggle_privacy: 'ಸಾರ್ವಜನಿಕ'
+      save_success: ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.
+      save_error: ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ.
     banned: 'ನೀನು ಈ ಸ್ಟುಡಿಯೋಗೆ ಸೇರಲು ಸಾಧ್ಯವಿಲ್ಲ.'
     invites:
       title: 'ಆಹ್ವಾನ ಕೋಡ್‌ಗಳು'
@@ -993,6 +1001,7 @@ studio:
     invalid: 'ಈ ಕೋಡ್ ಮಾನ್ಯವಾಗಿಲ್ಲ. ಇದರ ಅವಧಿ ಮುಗಿದಿರಬಹುದು ಅಥವಾ ಇದನ್ನು ರದ್ದುಗೊಳಿಸಿರಬಹುದು.'
     banned: 'ನಿನ್ನನ್ನು ಈ ಸ್ಟುಡಿಯೋದಿಂದ ನಿಷೇಧಿಸಲಾಗಿದೆ.'
     rate_limited: 'ತುಂಬಾ ಪ್ರಯತ್ನಗಳು. ದಯವಿಟ್ಟು ಕೆಲವು ನಿಮಿಷ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು.'
+  checkout_this_studio: ಈ ಕ್ಯಾಟ್ರೋಬ್ಯಾಟ್ ಸ್ಟುಡಿಯೋ ನೋಡಿ
 media_library:
   file:
     size: 'ಗಾತ್ರ: %size%'

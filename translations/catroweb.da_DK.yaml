@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Udfyld med maskinoversættelse'
   machineTranslationFailed: 'Maskinoversættelse er ikke tilgængelig lige nu. Prøv igen senere.'
   machineTranslationUnsupported: 'Maskinoversættelse er ikke tilgængelig for dette sprog.'
+  signApp:
+    generate_key: Generér nøgle
+    help: Hjælp
 remixGraph:
   showRemixGraph: 'Remix-graf'
   by: 'af'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Mediebibliotek
   studio: Studier
   language: Sprog
+  noLanguageOptionsAvailable: Ingen sprog tilgængelige
 login:
   login: Log på
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Bed din forælder om at tjekke sin spam-mappe. Linket er gyldigt i 24 timer."
     resendButton: "Send samtykkemail igen"
     wrongEmail: "Har du indtastet den forkerte forældre-e-mail?"
+    newEmailPlaceholder: Forældrenes nye e-mail
+    changeButton: Skift e-mail
   consentRevoked:
     title: "Forældresamtykket blev trukket tilbage"
     message: "Din forælder eller værge har trukket samtykket til din konto tilbage. Din konto har begrænset funktionalitet, indtil der gives samtykke igen."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Beskrivelse'
       toggle_allow_comments: 'Kommentarer'
       toggle_privacy: 'Offentligt'
+      save_success: Indstillinger gemt.
+      save_error: Indstillingerne kunne ikke gemmes.
     banned: 'Du kan ikke blive medlem af dette studie.'
     invites:
       title: 'Invitationskoder'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Denne kode er ikke gyldig. Den kan være udløbet eller tilbagekaldt.'
     banned: 'Du er blevet udelukket fra dette studie.'
     rate_limited: 'For mange forsøg. Vent et par minutter, og prøv igen.'
+  checkout_this_studio: Se dette Catrobat-studio
 media_library:
   file:
     size: 'Størrelse: %size%'
