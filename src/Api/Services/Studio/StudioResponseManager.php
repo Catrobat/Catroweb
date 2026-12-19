@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api\Services\Studio;
 
 use App\Api\Services\Base\AbstractResponseManager;
+use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioActivity;
 use App\DB\Entity\Studio\StudioInvite;
@@ -41,6 +42,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class StudioResponseManager extends AbstractResponseManager
 {
+  use KeysetCursorTrait;
+
   public function __construct(
     TranslatorInterface $translator,
     SerializerInterface $serializer,
@@ -130,8 +133,9 @@ class StudioResponseManager extends AbstractResponseManager
 
   /**
    * @param StudioUser[] $members
+   * @param bool         $keyset_cursor false for the banned list, which is ordered by id alone
    */
-  public function createMemberListResponse(array $members, bool $has_more): StudioMemberListResponse
+  public function createMemberListResponse(array $members, bool $has_more, bool $keyset_cursor = true): StudioMemberListResponse
   {
     $data = [];
     foreach ($members as $member) {
@@ -141,7 +145,9 @@ class StudioResponseManager extends AbstractResponseManager
     $next_cursor = null;
     if ($has_more && [] !== $members) {
       $last = end($members);
-      $next_cursor = base64_encode((string) $last->getId());
+      $next_cursor = $keyset_cursor
+        ? $this->encodeDateKeysetCursor($last->getCreatedOn(), (string) $last->getId())
+        : base64_encode((string) $last->getId());
     }
 
     return (new StudioMemberListResponse())
