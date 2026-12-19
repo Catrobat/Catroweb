@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Automatische vertaling invullen'
   machineTranslationFailed: 'Automatische vertaling is nu niet beschikbaar. Probeer het later opnieuw.'
   machineTranslationUnsupported: 'Automatische vertaling is niet beschikbaar voor deze taal.'
+  signApp:
+    generate_key: Sleutel genereren
+    help: Help
 remixGraph:
   showRemixGraph: 'Remixdiagram'
   by: 'met'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'Mediabibliotheek'
   studio: 'Studio''s'
   language: 'Taal'
+  noLanguageOptionsAvailable: Geen talen beschikbaar
 login:
   login: Inloggen
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Vraag je ouder om in de spammap te kijken. De link is 24 uur geldig.'
     resendButton: 'Toestemmingsmail opnieuw versturen'
     wrongEmail: 'Verkeerd e-mailadres van je ouder ingevuld?'
+    newEmailPlaceholder: Nieuw e-mailadres van de ouder
+    changeButton: E-mailadres wijzigen
   consentRevoked:
     title: 'Toestemming van ouders is ingetrokken'
     message: 'Je ouder of voogd heeft de toestemming voor je account ingetrokken. Je account heeft beperkte functies totdat er opnieuw toestemming wordt gegeven.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Beschrijving'
       toggle_allow_comments: 'Reacties'
       toggle_privacy: 'Openbaar'
+      save_success: Instellingen opgeslagen.
+      save_error: Instellingen opslaan mislukt.
     banned: 'Je kunt geen lid worden van deze studio.'
     invites:
       title: 'Uitnodigingscodes'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Deze code is niet geldig. Hij is misschien verlopen of ingetrokken.'
     banned: 'Je bent verbannen uit deze studio.'
     rate_limited: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.'
+  checkout_this_studio: Bekijk deze Catrobat-studio
 media_library:
   file:
     size: 'Grootte: %size%'

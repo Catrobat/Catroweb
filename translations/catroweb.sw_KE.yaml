@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Jaza tafsiri ya mashine'
   machineTranslationFailed: 'Tafsiri ya mashine haipatikani kwa sasa. Tafadhali jaribu tena baadaye.'
   machineTranslationUnsupported: 'Tafsiri ya mashine haipatikani kwa lugha hii.'
+  signApp:
+    generate_key: Tengeneza ufunguo
+    help: Msaada
 remixGraph:
   showRemixGraph: "Grafu ya remix"
   by: 'na'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: Maktaba ya midia
   studio: "Studio"
   language: Lugha
+  noLanguageOptionsAvailable: Hakuna lugha zinazopatikana
 login:
   login: Ingia
   button:
@@ -453,6 +457,8 @@ registration:
     hint: "Mwombe mzazi wako aangalie folda ya barua taka. Kiungo ni halali kwa saa 24."
     resendButton: "Tuma tena barua pepe ya idhini"
     wrongEmail: "Umeweka barua pepe ya mzazi isiyo sahihi?"
+    newEmailPlaceholder: Barua pepe mpya ya mzazi
+    changeButton: Badilisha barua pepe
   consentRevoked:
     title: "Idhini ya mzazi imebatilishwa"
     message: "Mzazi au mlezi wako amebatilisha idhini ya akaunti yako. Akaunti yako ina vipengele vichache hadi idhini itolewe tena."
@@ -947,6 +953,8 @@ studio:
       studio_description: 'Maelezo'
       toggle_allow_comments: 'Maoni'
       toggle_privacy: "Ya umma"
+      save_success: Mipangilio imehifadhiwa.
+      save_error: Imeshindwa kuhifadhi mipangilio.
     banned: 'Huwezi kujiunga na studio hii.'
     invites:
       title: 'Misimbo ya mwaliko'
@@ -970,6 +978,7 @@ studio:
     invalid: 'Msimbo huu si sahihi. Huenda muda wake umeisha au umebatilishwa.'
     banned: 'Umepigwa marufuku kwenye studio hii.'
     rate_limited: 'Majaribio mengi mno. Tafadhali subiri dakika chache kisha ujaribu tena.'
+  checkout_this_studio: Angalia studio hii ya Catrobat
 media_library:
   file:
     size: "Ukubwa: %size%"

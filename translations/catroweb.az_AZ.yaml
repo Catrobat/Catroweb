@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Maşın tərcüməsi ilə doldur'
   machineTranslationFailed: 'Maşın tərcüməsi hazırda əlçatan deyil. Bir az sonra yenidən cəhd et.'
   machineTranslationUnsupported: 'Bu dil üçün maşın tərcüməsi əlçatan deyil.'
+  signApp:
+    generate_key: Açar yarat
+    help: Kömək
 remixGraph:
   showRemixGraph: 'Remiks qrafiki'
   by: 'müəllif:'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'Media kitabxanası'
   studio: 'Studiyalar'
   language: 'Dil'
+  noLanguageOptionsAvailable: Mövcud dil yoxdur
 login:
   login: Giriş
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Valideynindən spam qovluğunu yoxlamasını xahiş et. Link 24 saat etibarlıdır.'
     resendButton: 'Razılıq e-poçtunu yenidən göndər'
     wrongEmail: 'Valideynin e-poçtunu səhv yazmısan?'
+    newEmailPlaceholder: Valideynin yeni e-poçtu
+    changeButton: E-poçtu dəyiş
   consentRevoked:
     title: 'Valideyn razılığı geri götürüldü'
     message: 'Valideynin və ya qəyyumun hesabın üçün razılığı geri götürüb. Razılıq yenidən verilənədək hesabının funksiyaları məhdud olacaq.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Açıqlama'
       toggle_allow_comments: 'Rəylər'
       toggle_privacy: 'Açıq'
+      save_success: Parametrlər saxlanıldı.
+      save_error: Parametrləri saxlamaq alınmadı.
     banned: 'Bu studiyaya qoşula bilməzsən.'
     invites:
       title: 'Dəvət kodları'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Bu kod etibarlı deyil. Onun müddəti bitmiş və ya ləğv edilmiş ola bilər.'
     banned: 'Bu studiyadan qadağan edilmisən.'
     rate_limited: 'Çox sayda cəhd. Bir neçə dəqiqə gözlə və yenidən cəhd et.'
+  checkout_this_studio: Bu Catrobat studiyasına baxın
 media_library:
   file:
     size: 'Ölçü: %size%'

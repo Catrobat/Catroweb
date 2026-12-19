@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Điền bản dịch máy'
   machineTranslationFailed: 'Dịch máy hiện không khả dụng. Hãy thử lại sau.'
   machineTranslationUnsupported: 'Dịch máy không khả dụng cho ngôn ngữ này.'
+  signApp:
+    generate_key: Tạo khóa
+    help: Trợ giúp
 remixGraph:
   showRemixGraph: 'Sơ đồ remix'
   by: 'bởi'
@@ -430,6 +433,7 @@ menu:
   mediaLibrary: 'Thư viện đa phương tiện'
   studio: 'Studio'
   language: 'Ngôn ngữ'
+  noLanguageOptionsAvailable: Không có ngôn ngữ nào
 login:
   login: Đăng nhập
   button:
@@ -474,6 +478,8 @@ registration:
     hint: 'Hãy nhờ phụ huynh kiểm tra thư mục thư rác. Liên kết có hiệu lực trong 24 giờ.'
     resendButton: 'Gửi lại email xin đồng ý'
     wrongEmail: 'Nhập sai email của phụ huynh?'
+    newEmailPlaceholder: Email mới của phụ huynh
+    changeButton: Đổi email
   consentRevoked:
     title: 'Phụ huynh đã rút lại sự đồng ý'
     message: 'Phụ huynh hoặc người giám hộ của bạn đã rút lại sự đồng ý cho tài khoản của bạn. Tài khoản sẽ bị giới hạn chức năng cho đến khi được đồng ý lại.'
@@ -970,6 +976,8 @@ studio:
       studio_description: 'Mô tả'
       toggle_allow_comments: 'Bình luận'
       toggle_privacy: 'Công khai'
+      save_success: Đã lưu cài đặt.
+      save_error: Không thể lưu cài đặt.
     banned: 'Bạn không thể tham gia studio này.'
     invites:
       title: 'Mã mời'
@@ -993,6 +1001,7 @@ studio:
     invalid: 'Mã này không hợp lệ. Có thể nó đã hết hạn hoặc bị thu hồi.'
     banned: 'Bạn đã bị cấm khỏi studio này.'
     rate_limited: 'Quá nhiều lần thử. Hãy đợi vài phút rồi thử lại.'
+  checkout_this_studio: Xem studio Catrobat này
 media_library:
   file:
     size: 'Kích thước: %size%'

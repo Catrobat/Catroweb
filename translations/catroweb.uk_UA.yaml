@@ -226,6 +226,9 @@ project:
   prefillMachineTranslation: 'Заповнити машинним перекладом'
   machineTranslationFailed: 'Машинний переклад зараз недоступний. Спробуй пізніше.'
   machineTranslationUnsupported: 'Машинний переклад для цієї мови недоступний.'
+  signApp:
+    generate_key: Створити ключ
+    help: Довідка
 remixGraph:
   showRemixGraph: 'Графік реміксів'
   by: 'від'
@@ -430,6 +433,7 @@ menu:
   mediaLibrary: Медіатека
   studio: Студії
   language: Мова
+  noLanguageOptionsAvailable: Немає доступних мов
 login:
   login: Увійти в обліковий запис
   button:
@@ -474,6 +478,8 @@ registration:
     hint: "Попроси батьків перевірити папку «Спам». Посилання дійсне 24 години."
     resendButton: "Надіслати лист зі згодою ще раз"
     wrongEmail: "Ввів(-ла) неправильну пошту батьків?"
+    newEmailPlaceholder: Нова адреса e-mail батьків
+    changeButton: Змінити e-mail
   consentRevoked:
     title: "Батьківську згоду відкликано"
     message: "Твої батьки або опікун відкликали згоду для твого облікового запису. Доки згоду не буде надано знову, функції облікового запису обмежені."
@@ -970,6 +976,8 @@ studio:
       studio_description: 'Опис'
       toggle_allow_comments: 'Коментарі'
       toggle_privacy: 'Публічна'
+      save_success: Налаштування збережено.
+      save_error: Не вдалося зберегти налаштування.
     banned: 'Ти не можеш приєднатися до цієї студії.'
     invites:
       title: 'Коди запрошення'
@@ -993,6 +1001,7 @@ studio:
     invalid: 'Цей код недійсний. Можливо, термін його дії минув або його відкликано.'
     banned: 'Тебе заблоковано в цій студії.'
     rate_limited: 'Забагато спроб. Зачекай кілька хвилин і спробуй ще раз.'
+  checkout_this_studio: Подивись на цю студію Catrobat
 media_library:
   file:
     size: 'Розмір: %size%'

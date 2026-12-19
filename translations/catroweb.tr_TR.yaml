@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Makine çevirisini doldur'
   machineTranslationFailed: 'Makine çevirisi şu anda kullanılamıyor. Lütfen daha sonra tekrar dene.'
   machineTranslationUnsupported: 'Bu dil için makine çevirisi kullanılamıyor.'
+  signApp:
+    generate_key: Anahtar oluştur
+    help: Yardım
 remixGraph:
   showRemixGraph: 'Remixleri'
   by: 'değiştir'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Medya kütüphanesi
   studio: Stüdyolar
   language: Dil
+  noLanguageOptionsAvailable: Kullanılabilir dil yok
 login:
   login: Oturum aç
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Ebeveyninden spam klasörünü kontrol etmesini iste. Bağlantı 24 saat geçerlidir."
     resendButton: "Onay e-postasını tekrar gönder"
     wrongEmail: "Yanlış ebeveyn e-postası mı girdin?"
+    newEmailPlaceholder: Ebeveynin yeni e-postası
+    changeButton: E-postayı değiştir
   consentRevoked:
     title: "Ebeveyn onayı geri çekildi"
     message: "Ebeveynin veya velin hesabın için verdiği onayı geri çekti. Onay yeniden verilene kadar hesabının işlevleri sınırlıdır."
@@ -968,6 +974,8 @@ studio:
       studio_description: 'Açıklama'
       toggle_allow_comments: 'Yorumlar'
       toggle_privacy: 'Herkese açık'
+      save_success: Ayarlar kaydedildi.
+      save_error: Ayarlar kaydedilemedi.
     banned: 'Bu stüdyoya katılamazsın.'
     invites:
       title: 'Davet kodları'
@@ -991,6 +999,7 @@ studio:
     invalid: 'Bu kod geçerli değil. Süresi dolmuş veya iptal edilmiş olabilir.'
     banned: 'Bu stüdyodan yasaklandın.'
     rate_limited: 'Çok fazla deneme. Lütfen birkaç dakika bekle ve tekrar dene.'
+  checkout_this_studio: Bu Catrobat stüdyosuna göz at
 media_library:
   file:
     size: 'Boyutu: %size%'

@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Jupụta ya na ntụgharị igwe'
   machineTranslationFailed: 'Ntụgharị igwe adịghị ugbu a. Biko nwaa ọzọ ma emechaa.'
   machineTranslationUnsupported: 'Ntụgharị igwe adịghị maka asụsụ a.'
+  signApp:
+    generate_key: Mepụta igodo
+    help: Enyemaka
 remixGraph:
   showRemixGraph: 'Eserese remix'
   by: 'by'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: 'Ọbá mgbasa ozi'
   studio: 'Studio'
   language: 'Asụsụ'
+  noLanguageOptionsAvailable: Enweghị asụsụ dị
 login:
   login: 'Banye'
   button:
@@ -453,6 +457,8 @@ registration:
     hint: 'Gwa nne ma ọ bụ nna gị ka ha lelee folda spam ha. Njikọ ahụ dị irè ruo awa 24.'
     resendButton: 'Zigharịa ozi-e nkwenye'
     wrongEmail: 'I tinyere ozi-e nne/nna ezighi ezi?'
+    newEmailPlaceholder: Email ọhụrụ nke nne ma ọ bụ nna
+    changeButton: Gbanwee email
   consentRevoked:
     title: 'A kagburu nkwenye nne na nna'
     message: 'Nne, nna ma ọ bụ onye nlekọta gị akagbuola nkwenye maka akaụntụ gị. Akaụntụ gị ga-enwe ọrụ ole na ole ruo mgbe e nyere nkwenye ọzọ.'
@@ -947,6 +953,8 @@ studio:
       studio_description: 'Nkọwa'
       toggle_allow_comments: 'Nkọwa'
       toggle_privacy: 'Ọha'
+      save_success: Echekwala ntọala.
+      save_error: Enweghị ike ichekwa ntọala.
     banned: 'Ị nweghị ike isonye na studio a.'
     invites:
       title: 'Koodu òkù'
@@ -970,6 +978,7 @@ studio:
     invalid: 'Koodu a adịghị mma. O nwere ike ịbụ na oge ya agafeela ma ọ bụ na e wepụrụ ya.'
     banned: 'A machibidola gị na studio a.'
     rate_limited: 'Ọtụtụ mgbalị karịrị akarị. Biko chere nkeji ole na ole ma nwaa ọzọ.'
+  checkout_this_studio: Lelee studio Catrobat a
 media_library:
   file:
     size: 'Nha: %size%'

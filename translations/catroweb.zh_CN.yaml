@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: '填入机器翻译'
   machineTranslationFailed: '机器翻译暂时不可用，请稍后再试。'
   machineTranslationUnsupported: '这种语言不支持机器翻译。'
+  signApp:
+    generate_key: 生成密钥
+    help: 帮助
 remixGraph:
   showRemixGraph: '显示调制关系图'
   by: 'bởi'
@@ -412,6 +415,7 @@ menu:
   mediaLibrary: 媒体库
   studio: 工作室
   language: 语言
+  noLanguageOptionsAvailable: 没有可用的语言
 login:
   login: 登录
   button:
@@ -456,6 +460,8 @@ registration:
     hint: "请让你的家长检查垃圾邮件文件夹。该链接 24 小时内有效。"
     resendButton: "重新发送同意邮件"
     wrongEmail: "家长电子邮箱填错了？"
+    newEmailPlaceholder: 家长的新邮箱
+    changeButton: 更改邮箱
   consentRevoked:
     title: "家长已撤回同意"
     message: "你的家长或监护人已撤回对你帐户的同意。在重新获得同意之前，你的帐户功能将受到限制。"
@@ -952,6 +958,8 @@ studio:
       studio_description: '描述'
       toggle_allow_comments: '评论'
       toggle_privacy: '公开'
+      save_success: 设置已保存。
+      save_error: 保存设置失败。
     banned: '你不能加入这个工作室。'
     invites:
       title: '邀请码'
@@ -975,6 +983,7 @@ studio:
     invalid: '这个邀请码无效，可能已过期或被撤销。'
     banned: '你已被这个工作室封禁。'
     rate_limited: '尝试次数太多。请等几分钟后再试。'
+  checkout_this_studio: 快来看看这个 Catrobat 工作室
 media_library:
   file:
     size: '大小: %size%'

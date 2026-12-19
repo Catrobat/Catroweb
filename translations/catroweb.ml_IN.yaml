@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'യന്ത്രവിവർത്തനം പൂരിപ്പിക്കുക'
   machineTranslationFailed: 'യന്ത്രവിവർത്തനം ഇപ്പോൾ ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.'
   machineTranslationUnsupported: 'ഈ ഭാഷയ്ക്ക് യന്ത്രവിവർത്തനം ലഭ്യമല്ല.'
+  signApp:
+    generate_key: കീ സൃഷ്ടിക്കുക
+    help: സഹായം
 remixGraph:
   showRemixGraph: 'റീമിക്സ് ഗ്രാഫ്'
   by: 'സൃഷ്ടിച്ചത്'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: മീഡിയ ലൈബ്രറി
   studio: സ്റ്റുഡിയോകൾ
   language: ഭാഷ
+  noLanguageOptionsAvailable: ഭാഷകളൊന്നും ലഭ്യമല്ല
 login:
   login: ലോഗിൻ
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "സ്പാം ഫോൾഡർ പരിശോധിക്കാൻ നിന്റെ രക്ഷിതാവിനോട് പറയുക. ലിങ്ക് 24 മണിക്കൂർ സാധുവാണ്."
     resendButton: "സമ്മത ഇമെയിൽ വീണ്ടും അയയ്ക്കുക"
     wrongEmail: "രക്ഷിതാവിന്റെ ഇമെയിൽ തെറ്റായി നൽകിയോ?"
+    newEmailPlaceholder: രക്ഷിതാവിന്റെ പുതിയ ഇമെയിൽ
+    changeButton: ഇമെയിൽ മാറ്റുക
   consentRevoked:
     title: "രക്ഷിതാവിന്റെ സമ്മതം പിൻവലിച്ചു"
     message: "നിന്റെ രക്ഷിതാവോ സംരക്ഷകനോ നിന്റെ അക്കൗണ്ടിനുള്ള സമ്മതം പിൻവലിച്ചു. വീണ്ടും സമ്മതം ലഭിക്കുന്നതുവരെ നിന്റെ അക്കൗണ്ടിന് പരിമിതമായ പ്രവർത്തനങ്ങൾ മാത്രമേ ഉണ്ടാകൂ."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'വിവരണം'
       toggle_allow_comments: 'കമന്റുകൾ'
       toggle_privacy: 'പൊതു'
+      save_success: ക്രമീകരണങ്ങൾ സംരക്ഷിച്ചു.
+      save_error: ക്രമീകരണങ്ങൾ സംരക്ഷിക്കാൻ കഴിഞ്ഞില്ല.
     banned: 'നിനക്ക് ഈ സ്റ്റുഡിയോയിൽ ചേരാൻ കഴിയില്ല.'
     invites:
       title: 'ക്ഷണ കോഡുകൾ'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'ഈ കോഡ് സാധുവല്ല. ഇതിന്റെ കാലാവധി കഴിഞ്ഞിരിക്കാം അല്ലെങ്കിൽ പിൻവലിച്ചിരിക്കാം.'
     banned: 'ഈ സ്റ്റുഡിയോയിൽ നിന്ന് നിന്നെ വിലക്കിയിരിക്കുന്നു.'
     rate_limited: 'വളരെയധികം ശ്രമങ്ങൾ. കുറച്ച് മിനിറ്റ് കാത്തിരുന്ന് വീണ്ടും ശ്രമിക്കുക.'
+  checkout_this_studio: ഈ ക്യാട്രോബാറ്റ് സ്റ്റുഡിയോ കാണൂ
 media_library:
   file:
     size: 'വലുപ്പം: %size%'

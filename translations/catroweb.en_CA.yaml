@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Fill in machine translation'
   machineTranslationFailed: 'Machine translation is not available right now. Please try again later.'
   machineTranslationUnsupported: 'Machine translation is not available for this language.'
+  signApp:
+    generate_key: Generate key
+    help: Help
 remixGraph:
   showRemixGraph: 'Remix graph'
   by: 'by'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Media library
   studio: Studios
   language: Language
+  noLanguageOptionsAvailable: No languages available
 login:
   login: Login
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Ask your parent to check their spam folder. The link is valid for 24 hours."
     resendButton: "Resend consent email"
     wrongEmail: "Entered the wrong parent email?"
+    newEmailPlaceholder: New parent email
+    changeButton: Change email
   consentRevoked:
     title: "Parental consent was revoked"
     message: "Your parent or guardian has revoked consent for your account. Your account has limited functionality until consent is granted again."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Description'
       toggle_allow_comments: 'Comments'
       toggle_privacy: 'Public'
+      save_success: Settings saved.
+      save_error: Failed to save settings.
     banned: 'You can''t join this studio.'
     invites:
       title: 'Invite codes'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'This code is not valid. It may have expired or been revoked.'
     banned: 'You have been banned from this studio.'
     rate_limited: 'Too many attempts. Please wait a few minutes and try again.'
+  checkout_this_studio: Checkout this Catrobat studio
 media_library:
   file:
     size: 'Size: %size%'

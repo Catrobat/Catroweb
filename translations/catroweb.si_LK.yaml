@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'යන්ත්‍ර පරිවර්තනයෙන් පුරවන්න'
   machineTranslationFailed: 'යන්ත්‍ර පරිවර්තනය දැනට ලබාගන්න බැහැ. කරුණාකර පස්සේ ආයෙත් උත්සාහ කරන්න.'
   machineTranslationUnsupported: 'මේ භාෂාවට යන්ත්‍ර පරිවර්තනය ලබාගන්න බැහැ.'
+  signApp:
+    generate_key: යතුර සාදන්න
+    help: උදව්
 remixGraph:
   showRemixGraph: රීමික්ස් ප්‍රස්තාරය
   by: 'by'
@@ -430,6 +433,7 @@ menu:
   mediaLibrary: මාධ්‍ය පුස්තකාලය
   studio: ස්ටූඩියෝ
   language: භාෂාව
+  noLanguageOptionsAvailable: භාෂා කිසිවක් නොමැත
 login:
   login: පුරනය වෙන්න
   button:
@@ -474,6 +478,8 @@ registration:
     hint: ඔයාගේ දෙමාපියන්ට ඔවුන්ගේ ස්පෑම් ෆෝල්ඩරය බලන්න කියන්න. සබැඳිය පැය 24ක් වලංගුයි.
     resendButton: කැමැත්ත ඉල්ලීමේ විද්‍යුත් තැපෑල ආයෙත් එවන්න
     wrongEmail: වැරදි දෙමාපිය විද්‍යුත් තැපෑලක් දැම්මද?
+    newEmailPlaceholder: දෙමාපියන්ගේ නව ඊමේල්
+    changeButton: ඊමේල් වෙනස් කරන්න
   consentRevoked:
     title: දෙමාපිය කැමැත්ත අවලංගු කළා
     message: ඔයාගේ දෙමාපියෙක් හෝ භාරකරුවෙක් ඔයාගේ ගිණුමට දුන්න කැමැත්ත අවලංගු කළා. ආයෙත් කැමැත්ත දෙනකම් ඔයාගේ ගිණුමට සීමිත ක්‍රියාකාරිත්වයක් තියෙන්නේ.
@@ -970,6 +976,8 @@ studio:
       studio_description: විස්තරය
       toggle_allow_comments: අදහස්
       toggle_privacy: පොදු
+      save_success: සැකසුම් සුරකින ලදී.
+      save_error: සැකසුම් සුරැකීම අසාර්ථක විය.
     banned: 'ඔයාට මේ ස්ටූඩියෝවට එකතු වෙන්න බැහැ.'
     invites:
       title: 'ආරාධනා කේත'
@@ -993,6 +1001,7 @@ studio:
     invalid: 'මේ කේතය වලංගු නැහැ. ඒක කල් ඉකුත් වෙලා හෝ අවලංගු කරලා වෙන්න පුළුවන්.'
     banned: 'ඔයාව මේ ස්ටූඩියෝවෙන් තහනම් කරලා.'
     rate_limited: 'උත්සාහයන් ගොඩක් වැඩියි. කරුණාකර විනාඩි කිහිපයක් ඉඳලා ආයෙත් උත්සාහ කරන්න.'
+  checkout_this_studio: මෙම Catrobat ස්ටූඩියෝව බලන්න
 media_library:
   file:
     size: 'ප්‍රමාණය: %size%'

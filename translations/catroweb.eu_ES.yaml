@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Bete itzulpen automatikoarekin'
   machineTranslationFailed: 'Itzulpen automatikoa ez dago erabilgarri une honetan. Saiatu berriro geroago.'
   machineTranslationUnsupported: 'Itzulpen automatikoa ez dago erabilgarri hizkuntza honetarako.'
+  signApp:
+    generate_key: Sortu gakoa
+    help: Laguntza
 remixGraph:
   showRemixGraph: 'Remix grafikoa'
   by: 'by'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'Multimedia-liburutegia'
   studio: 'Estudioak'
   language: 'Hizkuntza'
+  noLanguageOptionsAvailable: Ez dago hizkuntzarik eskuragarri
 login:
   login: 'Hasi saioa'
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Eskatu zure gurasoari bere spam karpeta begiratzeko. Esteka 24 orduz da baliozkoa.'
     resendButton: 'Bidali berriro baimen-mezua'
     wrongEmail: 'Gurasoaren helbide okerra idatzi duzu?'
+    newEmailPlaceholder: Gurasoaren posta elektroniko berria
+    changeButton: Aldatu posta elektronikoa
   consentRevoked:
     title: 'Gurasoen baimena ezeztatu da'
     message: 'Zure guraso edo tutoreak zure konturako baimena ezeztatu du. Zure kontuak funtzionalitate mugatua izango du baimena berriro eman arte.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Deskribapena'
       toggle_allow_comments: 'Iruzkinak'
       toggle_privacy: 'Publikoa'
+      save_success: Ezarpenak gorde dira.
+      save_error: Ezin izan dira ezarpenak gorde.
     banned: 'Ezin zara estudio honetara batu.'
     invites:
       title: 'Gonbidapen-kodeak'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Kode hau ez da baliozkoa. Iraungita edo baliogabetuta egon daiteke.'
     banned: 'Estudio honetatik debekatu zaituzte.'
     rate_limited: 'Saiakera gehiegi. Itxaron minutu batzuk eta saiatu berriro.'
+  checkout_this_studio: Begiratu Catrobat estudio hau
 media_library:
   file:
     size: 'Tamaina: %size%'

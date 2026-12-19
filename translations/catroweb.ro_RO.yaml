@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Completează cu traducerea automată'
   machineTranslationFailed: 'Traducerea automată nu este disponibilă acum. Încearcă din nou mai târziu.'
   machineTranslationUnsupported: 'Traducerea automată nu este disponibilă pentru această limbă.'
+  signApp:
+    generate_key: Generează cheie
+    help: Ajutor
 remixGraph:
   showRemixGraph: 'Arată graficul remixului'
   by: 'cu'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: "Biblioteca media"
   studio: "Studiouri"
   language: "Limbă"
+  noLanguageOptionsAvailable: Nicio limbă disponibilă
 login:
   login: Intrare
   button:
@@ -453,6 +457,8 @@ registration:
     hint: "Roagă-ți părintele să verifice dosarul de spam. Linkul este valabil 24 de ore."
     resendButton: "Retrimite e-mailul de acord"
     wrongEmail: "Ai introdus greșit e-mailul părintelui?"
+    newEmailPlaceholder: E-mailul nou al părintelui
+    changeButton: Schimbă e-mailul
   consentRevoked:
     title: "Acordul părintelui a fost retras"
     message: "Părintele sau tutorele tău și-a retras acordul pentru contul tău. Contul tău are funcții limitate până când acordul este dat din nou."
@@ -947,6 +953,8 @@ studio:
       studio_description: 'Descrierea'
       toggle_allow_comments: 'Comentarii'
       toggle_privacy: "Public"
+      save_success: Setările au fost salvate.
+      save_error: Salvarea setărilor a eșuat.
     banned: 'Nu te poți alătura acestui studio.'
     invites:
       title: 'Coduri de invitație'
@@ -970,6 +978,7 @@ studio:
     invalid: 'Acest cod nu este valid. Poate a expirat sau a fost revocat.'
     banned: 'Ai fost interzis în acest studio.'
     rate_limited: 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.'
+  checkout_this_studio: Descoperă acest studio Catrobat
 media_library:
   file:
     size: "Mărime: %size%"

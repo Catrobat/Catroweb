@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Συμπλήρωση με αυτόματη μετάφραση'
   machineTranslationFailed: 'Η αυτόματη μετάφραση δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκίμασε ξανά αργότερα.'
   machineTranslationUnsupported: 'Η αυτόματη μετάφραση δεν είναι διαθέσιμη για αυτή τη γλώσσα.'
+  signApp:
+    generate_key: Δημιουργία κλειδιού
+    help: Βοήθεια
 remixGraph:
   showRemixGraph: 'Γράφημα ανακατασκευών'
   by: 'από'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Βιβλιοθήκη πολυμέσων
   studio: 'Στούντιο'
   language: Γλώσσα
+  noLanguageOptionsAvailable: Δεν υπάρχουν διαθέσιμες γλώσσες
 login:
   login: Σύνδεση
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Ζήτα από τον γονέα σου να ελέγξει τον φάκελο ανεπιθύμητων. Ο σύνδεσμος ισχύει για 24 ώρες.'
     resendButton: 'Επαναποστολή email συγκατάθεσης'
     wrongEmail: 'Έγραψες λάθος email γονέα;'
+    newEmailPlaceholder: Νέο email γονέα
+    changeButton: Αλλαγή email
   consentRevoked:
     title: 'Η γονική συγκατάθεση ανακλήθηκε'
     message: 'Ο γονέας ή κηδεμόνας σου ανακάλεσε τη συγκατάθεση για τον λογαριασμό σου. Ο λογαριασμός σου έχει περιορισμένες λειτουργίες μέχρι να δοθεί ξανά συγκατάθεση.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Περιγραφή'
       toggle_allow_comments: 'Σχόλια'
       toggle_privacy: 'Δημόσιο'
+      save_success: Οι ρυθμίσεις αποθηκεύτηκαν.
+      save_error: Η αποθήκευση των ρυθμίσεων απέτυχε.
     banned: 'Δεν μπορείς να γίνεις μέλος αυτού του στούντιο.'
     invites:
       title: 'Κωδικοί πρόσκλησης'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Αυτός ο κωδικός δεν είναι έγκυρος. Μπορεί να έχει λήξει ή να έχει ανακληθεί.'
     banned: 'Έχεις αποκλειστεί από αυτό το στούντιο.'
     rate_limited: 'Πάρα πολλές προσπάθειες. Περίμενε λίγα λεπτά και δοκίμασε ξανά.'
+  checkout_this_studio: Δες αυτό το στούντιο του Catrobat
 media_library:
   file:
     size: 'Μέγεθος: %size%'

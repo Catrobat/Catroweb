@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Fyll i maskinöversättning'
   machineTranslationFailed: 'Maskinöversättning är inte tillgänglig just nu. Försök igen senare.'
   machineTranslationUnsupported: 'Maskinöversättning är inte tillgänglig för det här språket.'
+  signApp:
+    generate_key: Generera nyckel
+    help: Hjälp
 remixGraph:
   showRemixGraph: 'Remixgraf'
   by: 'med'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Mediabibliotek
   studio: 'Studior'
   language: Språk
+  noLanguageOptionsAvailable: Inga språk tillgängliga
 login:
   login: Logga in
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Be din förälder kolla sin skräppostmapp. Länken är giltig i 24 timmar.'
     resendButton: 'Skicka samtyckesmejlet igen'
     wrongEmail: 'Angav du fel e-postadress till din förälder?'
+    newEmailPlaceholder: Förälderns nya e-post
+    changeButton: Ändra e-post
   consentRevoked:
     title: 'Föräldrasamtycket har återkallats'
     message: 'Din förälder eller vårdnadshavare har återkallat samtycket för ditt konto. Ditt konto har begränsade funktioner tills samtycke ges igen.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Beskrivning'
       toggle_allow_comments: 'Kommentarer'
       toggle_privacy: 'Offentlig'
+      save_success: Inställningarna har sparats.
+      save_error: Det gick inte att spara inställningarna.
     banned: 'Du kan inte gå med i den här studion.'
     invites:
       title: 'Inbjudningskoder'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Den här koden är inte giltig. Den kan ha gått ut eller återkallats.'
     banned: 'Du har stängts av från den här studion.'
     rate_limited: 'För många försök. Vänta några minuter och försök igen.'
+  checkout_this_studio: Kolla in den här Catrobat-studion
 media_library:
   file:
     size: 'Storlek: %size%'

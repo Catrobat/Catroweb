@@ -226,6 +226,9 @@ project:
   prefillMachineTranslation: 'ใส่คำแปลด้วยเครื่อง'
   machineTranslationFailed: 'การแปลด้วยเครื่องยังใช้ไม่ได้ในตอนนี้ ลองใหม่อีกครั้งภายหลังนะ'
   machineTranslationUnsupported: 'ภาษานี้ไม่รองรับการแปลด้วยเครื่อง'
+  signApp:
+    generate_key: สร้างคีย์
+    help: ช่วยเหลือ
 remixGraph:
   showRemixGraph: 'แสดงกราฟรีมิกซ์'
   by: 'โดย'
@@ -430,6 +433,7 @@ menu:
   mediaLibrary: ไลบรารีสื่อ
   studio: สตูดิโอ
   language: ภาษา
+  noLanguageOptionsAvailable: ไม่มีภาษาที่ใช้ได้
 login:
   login: เข้าสู่ระบบ
   button:
@@ -474,6 +478,8 @@ registration:
     hint: "ขอให้ผู้ปกครองลองดูในโฟลเดอร์สแปม ลิงก์ใช้ได้ 24 ชั่วโมง"
     resendButton: "ส่งอีเมลขอความยินยอมอีกครั้ง"
     wrongEmail: "ใส่อีเมลผู้ปกครองผิดใช่ไหม?"
+    newEmailPlaceholder: อีเมลใหม่ของผู้ปกครอง
+    changeButton: เปลี่ยนอีเมล
   consentRevoked:
     title: "ผู้ปกครองเพิกถอนความยินยอมแล้ว"
     message: "ผู้ปกครองของคุณได้เพิกถอนความยินยอมสำหรับบัญชีของคุณ บัญชีจะใช้งานได้แบบจำกัดจนกว่าจะได้รับความยินยอมอีกครั้ง"
@@ -969,6 +975,8 @@ studio:
       studio_description: 'คำอธิบาย'
       toggle_allow_comments: 'ความคิดเห็น'
       toggle_privacy: 'สาธารณะ'
+      save_success: บันทึกการตั้งค่าแล้ว
+      save_error: บันทึกการตั้งค่าไม่สำเร็จ
     banned: 'คุณเข้าร่วมสตูดิโอนี้ไม่ได้'
     invites:
       title: 'รหัสเชิญ'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'รหัสนี้ใช้ไม่ได้ อาจหมดอายุหรือถูกยกเลิกแล้ว'
     banned: 'คุณถูกแบนจากสตูดิโอนี้'
     rate_limited: 'ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่นะ'
+  checkout_this_studio: ดูสตูดิโอ Catrobat นี้
 media_library:
   file:
     size: 'ขนาด: %size%'

@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Заполнить машинным переводом'
   machineTranslationFailed: 'Машинный перевод сейчас недоступен. Попробуйте позже.'
   machineTranslationUnsupported: 'Машинный перевод для этого языка недоступен.'
+  signApp:
+    generate_key: Создать ключ
+    help: Справка
 remixGraph:
   showRemixGraph: 'Графа ремиксов'
   by: 'на'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Медиатека
   studio: Студии
   language: Язык
+  noLanguageOptionsAvailable: Нет доступных языков
 login:
   login: Войти
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Попросите родителя проверить папку «Спам». Ссылка действительна 24 часа.'
     resendButton: 'Отправить запрос ещё раз'
     wrongEmail: 'Указали неверный адрес родителя?'
+    newEmailPlaceholder: Новый e-mail родителя
+    changeButton: Изменить e-mail
   consentRevoked:
     title: 'Согласие родителей отозвано'
     message: 'Ваш родитель или опекун отозвал согласие для вашего аккаунта. Функции аккаунта ограничены, пока согласие не будет дано снова.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Описание'
       toggle_allow_comments: 'Комментарии'
       toggle_privacy: 'Публичный'
+      save_success: Настройки сохранены.
+      save_error: Не удалось сохранить настройки.
     banned: 'Вы не можете присоединиться к этой студии.'
     invites:
       title: 'Коды приглашения'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Этот код недействителен. Возможно, срок его действия истёк или он был отозван.'
     banned: 'Вы заблокированы в этой студии.'
     rate_limited: 'Слишком много попыток. Подождите несколько минут и попробуйте снова.'
+  checkout_this_studio: Посмотри эту студию Catrobat
 media_library:
   file:
     size: 'Размер: %size%'

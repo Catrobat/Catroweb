@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Remplir avec la traduction automatique'
   machineTranslationFailed: 'La traduction automatique n''est pas disponible pour le moment. Veuillez réessayer plus tard.'
   machineTranslationUnsupported: 'La traduction automatique n''est pas disponible pour cette langue.'
+  signApp:
+    generate_key: Générer une clé
+    help: Aide
 remixGraph:
   showRemixGraph: 'Graphique de remix'
   by: 'par'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Bibliothèque multimédia
   studio: Studios
   language: Langue
+  noLanguageOptionsAvailable: Aucune langue disponible
 login:
   login: Se connecter
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Demandez à votre parent de vérifier son dossier de spam. Le lien est valable 24 heures."
     resendButton: "Renvoyer l'e-mail de consentement"
     wrongEmail: "Vous avez saisi une mauvaise adresse e-mail parentale ?"
+    newEmailPlaceholder: Nouvel e-mail du parent
+    changeButton: Changer l'e-mail
   consentRevoked:
     title: "Le consentement parental a été retiré"
     message: "Votre parent ou tuteur a retiré son consentement pour votre compte. Votre compte a des fonctionnalités limitées jusqu'à ce que le consentement soit à nouveau accordé."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Description'
       toggle_allow_comments: 'Commentaires'
       toggle_privacy: 'Public'
+      save_success: Paramètres enregistrés.
+      save_error: Échec de l'enregistrement des paramètres.
     banned: 'Vous ne pouvez pas rejoindre ce studio.'
     invites:
       title: 'Codes d''invitation'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Ce code n''est pas valide. Il a peut-être expiré ou été révoqué.'
     banned: 'Vous avez été banni(e) de ce studio.'
     rate_limited: 'Trop de tentatives. Veuillez patienter quelques minutes et réessayer.'
+  checkout_this_studio: Découvre ce studio Catrobat
 media_library:
   file:
     size: 'Taille : %size%'

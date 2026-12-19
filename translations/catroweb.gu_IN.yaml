@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'મશીન અનુવાદથી ભર'
   machineTranslationFailed: 'મશીન અનુવાદ અત્યારે ઉપલબ્ધ નથી. કૃપા કરીને પછીથી ફરી પ્રયત્ન કર.'
   machineTranslationUnsupported: 'આ ભાષા માટે મશીન અનુવાદ ઉપલબ્ધ નથી.'
+  signApp:
+    generate_key: કી બનાવો
+    help: મદદ
 remixGraph:
   showRemixGraph: 'રીમિક્સ ગ્રાફ'
   by: 'by'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'મીડિયા લાઇબ્રેરી'
   studio: 'સ્ટુડિયો'
   language: 'ભાષા'
+  noLanguageOptionsAvailable: કોઈ ભાષા ઉપલબ્ધ નથી
 login:
   login: લોગીન
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'તારાં માતા-પિતાને તેમનું સ્પામ ફોલ્ડર તપાસવા કહે. લિંક 24 કલાક માટે માન્ય છે.'
     resendButton: 'સંમતિ ઇમેઇલ ફરી મોકલ'
     wrongEmail: 'માતા-પિતાનો ખોટો ઇમેઇલ દાખલ થયો?'
+    newEmailPlaceholder: માતા-પિતાનું નવું ઇમેઇલ
+    changeButton: ઇમેઇલ બદલો
   consentRevoked:
     title: 'માતા-પિતાની સંમતિ પાછી ખેંચવામાં આવી'
     message: 'તારાં માતા-પિતા અથવા વાલીએ તારા એકાઉન્ટ માટેની સંમતિ પાછી ખેંચી છે. ફરી સંમતિ મળે ત્યાં સુધી તારા એકાઉન્ટની સુવિધાઓ મર્યાદિત રહેશે.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'વર્ણન'
       toggle_allow_comments: 'ટિપ્પણીઓ'
       toggle_privacy: 'જાહેર'
+      save_success: સેટિંગ્સ સાચવાઈ.
+      save_error: સેટિંગ્સ સાચવવામાં નિષ્ફળ.
     banned: 'તું આ સ્ટુડિયોમાં જોડાઈ શકતો નથી.'
     invites:
       title: 'આમંત્રણ કોડ'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'આ કોડ માન્ય નથી. કદાચ તેની સમયમર્યાદા પૂરી થઈ ગઈ છે અથવા તેને રદ કરવામાં આવ્યો છે.'
     banned: 'તારા પર આ સ્ટુડિયોમાં પ્રતિબંધ મુકાયો છે.'
     rate_limited: 'ઘણા બધા પ્રયત્નો થયા. કૃપા કરીને થોડી મિનિટ રાહ જો અને ફરી પ્રયત્ન કર.'
+  checkout_this_studio: આ કેટ્રોબેટ સ્ટુડિયો જુઓ
 media_library:
   file:
     size: 'કદ: %size%'

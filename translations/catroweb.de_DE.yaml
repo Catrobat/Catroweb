@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Maschinelle Übersetzung einfügen'
   machineTranslationFailed: 'Die maschinelle Übersetzung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.'
   machineTranslationUnsupported: 'Für diese Sprache ist keine maschinelle Übersetzung verfügbar.'
+  signApp:
+    generate_key: Schlüssel erzeugen
+    help: Hilfe
 remixGraph:
   showRemixGraph: 'Remix Graph'
   by: 'um'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Medienbibliothek
   studio: Studios
   language: Sprache
+  noLanguageOptionsAvailable: Keine Sprachen verfügbar
 login:
   login: Einloggen
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Bitte deine Eltern, in ihrem Spam-Ordner nachzuschauen. Der Link ist 24 Stunden gültig."
     resendButton: "Zustimmungs-E-Mail erneut senden"
     wrongEmail: "Falsche E-Mail-Adresse der Eltern eingegeben?"
+    newEmailPlaceholder: Neue E-Mail der Eltern
+    changeButton: E-Mail ändern
   consentRevoked:
     title: "Die Zustimmung der Eltern wurde widerrufen"
     message: "Dein Elternteil oder Erziehungsberechtigter hat die Zustimmung für dein Konto widerrufen. Dein Konto ist eingeschränkt, bis die Zustimmung wieder erteilt wird."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Beschreibung'
       toggle_allow_comments: 'Kommentare'
       toggle_privacy: 'Öffentlich'
+      save_success: Einstellungen gespeichert.
+      save_error: Die Einstellungen konnten nicht gespeichert werden.
     banned: 'Du kannst diesem Studio nicht beitreten.'
     invites:
       title: 'Einladungscodes'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Dieser Code ist ungültig. Er ist vielleicht abgelaufen oder wurde widerrufen.'
     banned: 'Du wurdest aus diesem Studio verbannt.'
     rate_limited: 'Zu viele Versuche. Bitte warte ein paar Minuten und versuche es dann noch einmal.'
+  checkout_this_studio: Sieh dir dieses Catrobat-Studio an
 media_library:
   file:
     size: 'Größe: %size%'

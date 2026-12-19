@@ -208,6 +208,9 @@ project:
   createTranslation: "\nअनुवाद करो"
   deletedComment: "**हटाया गया**"
   notForKids: "बच्चों के लिए सुरक्षित नहीं"
+  signApp:
+    generate_key: कुंजी बनाएँ
+    help: सहायता
 remixGraph:
   showRemixGraph: 'रीमिक्स ग्राफ'
   by: 'द्वारा द्वारा'
@@ -419,6 +422,7 @@ menu:
   mediaLibrary: मीडिया लाइब्रेरी
   studio: "स्टूडियो"
   language: भाषा
+  noLanguageOptionsAvailable: कोई भाषा उपलब्ध नहीं है
 login:
   login: प्रवेश करे
   button:
@@ -463,6 +467,8 @@ registration:
     hint: "अपने माता-पिता से उनका स्पैम फ़ोल्डर देखने को कहो। लिंक 24 घंटे तक मान्य है।"
     resendButton: "सहमति ईमेल फिर से भेजो"
     wrongEmail: "माता-पिता का गलत ईमेल डाल दिया?"
+    newEmailPlaceholder: अभिभावक का नया ईमेल
+    changeButton: ईमेल बदलें
   consentRevoked:
     title: "माता-पिता की सहमति वापस ले ली गई"
     message: "तुम्हारे माता-पिता या अभिभावक ने तुम्हारे खाते के लिए सहमति वापस ले ली है। जब तक फिर से सहमति नहीं दी जाती, तुम्हारे खाते की सुविधाएँ सीमित रहेंगी।"
@@ -984,6 +990,9 @@ studio:
       studio_description: 'वर्णन'
       toggle_allow_comments: 'टिप्पणियाँ'
       toggle_privacy: 'सार्वजनिक'
+      save_success: सेटिंग्स सहेजी गईं।
+      save_error: सेटिंग्स सहेजने में विफल।
+  checkout_this_studio: यह Catrobat स्टूडियो देखें
 media_library:
   file:
     size: 'आकार: %size%'

@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Fa mfidie nkyerɛaseɛ hyɛ mu'
   machineTranslationFailed: 'Mfidie nkyerɛaseɛ nni hɔ seesei. Mesrɛ wo, akyiri yi san bɔ mmɔden.'
   machineTranslationUnsupported: 'Mfidie nkyerɛaseɛ nni hɔ mma saa kasa yi.'
+  signApp:
+    generate_key: Generate key
+    help: Help
 remixGraph:
   showRemixGraph: 'Remix mfonini'
   by: 'by'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: 'Media korabea'
   studio: 'Studios'
   language: 'Kasa'
+  noLanguageOptionsAvailable: No languages available
 login:
   login: 'Wura mu'
   button:
@@ -453,6 +457,8 @@ registration:
     hint: "Ka kyerɛ w'awofoɔ sɛ wɔnhwɛ wɔn spam folda. Link no bɛyɛ adwuma nnɔnhwerew 24."
     resendButton: 'San soma kwan e-mail'
     wrongEmail: 'Wokyerɛw ɔwofoɔ e-mail a ɛnteɛ?'
+    newEmailPlaceholder: New parent email
+    changeButton: Change email
   consentRevoked:
     title: 'Wɔayi awofoɔ kwan'
     message: "W'awofoɔ anaa wo ɔhwɛfoɔ ayi kwan a ɔde maa wo akawnt. Wo akawnt rentumi nyɛ biribiara kɔsi sɛ wɔbɛsan ama kwan."
@@ -947,6 +953,8 @@ studio:
       studio_description: 'Nkyerɛmu'
       toggle_allow_comments: 'Adwenkyerɛ'
       toggle_privacy: 'Badwam'
+      save_success: Settings saved.
+      save_error: Failed to save settings.
     banned: 'Wontumi nka saa studio yi ho.'
     invites:
       title: 'Nsɛfrɛ kood'
@@ -970,6 +978,7 @@ studio:
     invalid: 'Saa kood yi nyɛ papa. Ebia ne berɛ atwam anaa wɔagye asan.'
     banned: 'Wɔapam wo afi saa studio yi mu.'
     rate_limited: 'Woabɔ mmɔden mpɛn pii dodo. Mesrɛ wo, twɛn simma kakra na san bɔ mmɔden.'
+  checkout_this_studio: Checkout this Catrobat studio
 media_library:
   file:
     size: 'Kɛseɛ: %size%'

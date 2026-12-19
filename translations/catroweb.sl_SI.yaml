@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Izpolni s strojnim prevodom'
   machineTranslationFailed: 'Strojni prevod trenutno ni na voljo. Poskusi znova pozneje.'
   machineTranslationUnsupported: 'Strojni prevod za ta jezik ni na voljo.'
+  signApp:
+    generate_key: Ustvari ključ
+    help: Pomoč
 remixGraph:
   showRemixGraph: 'Graf predelav'
   by: 'by'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Medijska knjižnica
   studio: 'Studii'
   language: Jezik
+  noLanguageOptionsAvailable: Ni razpoložljivih jezikov
 login:
   login: Prijava
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Prosi starša, naj preveri mapo z neželeno pošto. Povezava velja 24 ur.'
     resendButton: 'Ponovno pošlji e-pošto za soglasje'
     wrongEmail: 'Si vpisal/a napačen e-poštni naslov starša?'
+    newEmailPlaceholder: Nov e-poštni naslov starša
+    changeButton: Spremeni e-pošto
   consentRevoked:
     title: 'Soglasje staršev je bilo preklicano'
     message: 'Tvoj starš ali skrbnik je preklical soglasje za tvoj račun. Dokler soglasje ne bo ponovno dano, ima tvoj račun omejeno delovanje.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Opis'
       toggle_allow_comments: 'Komentarji'
       toggle_privacy: 'Javno'
+      save_success: Nastavitve so shranjene.
+      save_error: Shranjevanje nastavitev ni uspelo.
     banned: 'Temu studiu se ne moreš pridružiti.'
     invites:
       title: 'Kode povabil'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Ta koda ni veljavna. Morda je potekla ali je bila preklicana.'
     banned: 'Iz tega studia si izključen(a).'
     rate_limited: 'Preveč poskusov. Počakaj nekaj minut in poskusi znova.'
+  checkout_this_studio: Oglej si ta studio Catrobat
 media_library:
   file:
     size: 'Velikost: %size%'
