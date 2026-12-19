@@ -104,6 +104,26 @@ Feature: As a visitor I want to write, see and report comments.
     Then I should see "comment to remember"
     And the element ".single-comment" should be visible
 
+  Scenario: A comment draft is only restored on the project it was written for
+    Given I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#name" to contain "project 1"
+    And I click "#add-comment-button"
+    And I wait for the element "#comment-message" to be visible
+    And I write "draft for project 1" in textbox
+    When I am on "/app/project/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#name" to contain "project 2"
+    Then the element "#user-comment-wrapper" should not be visible
+    And the element "#add-comment-button" should be visible
+    When I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#name" to contain "project 1"
+    Then the element "#user-comment-wrapper" should be visible
+
   Scenario: I should be able to write a comment when I am logged in
     Given I log in as "Catrobat"
     And I am on "/app/project/3"
