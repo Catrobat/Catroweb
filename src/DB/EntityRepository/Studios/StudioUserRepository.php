@@ -6,6 +6,7 @@ namespace App\DB\EntityRepository\Studios;
 
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioUser;
+use App\User\UserManager;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -54,10 +55,12 @@ class StudioUserRepository extends ServiceEntityRepository
       ->andWhere('su.status = :status')
       ->andWhere('u.enabled = true')
       ->andWhere('u.profile_hidden = false')
+      ->andWhere('u.consent_status NOT IN (:blocked_consent)')
       ->andWhere('u.id NOT IN (:leaving)')
       ->setParameter('studio', $studio)
       ->setParameter('role', StudioUser::ROLE_MEMBER)
       ->setParameter('status', StudioUser::STATUS_ACTIVE)
+      ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
       ->setParameter('leaving', $leaving_user_ids)
       ->orderBy('su.created_on', \SortDirection::Ascending)
       ->addOrderBy('su.id', \SortDirection::Ascending)

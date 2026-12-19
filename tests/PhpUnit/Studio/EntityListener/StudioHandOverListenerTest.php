@@ -31,17 +31,17 @@ final class StudioHandOverListenerTest extends KernelTestCase
   /**
    * The Sonata admin removes users like this, several of them before one flush.
    *
-   * @param array<string, array{string, string, string}> $members role, status and date of joining, by name
-   * @param list<string>                                 $leaving
-   * @param list<string>                                 $admins
+   * @param array<string, array{0: string, 1: string, 2: string, 3?: array<string, string>}> $members role, status, date of joining and account, by name
+   * @param list<string>                                                                     $leaving
+   * @param list<string>                                                                     $admins
    */
   #[DataProvider('provideDeletedAccounts')]
   public function testTheLongestStandingMemberTakesOver(array $members, array $leaving, array $admins): void
   {
     $studio = $this->insertStudio();
     $user_ids = [];
-    foreach ($members as $name => [$role, $status, $created_on]) {
-      $user_ids[$name] = $this->insertMember($studio, $role, $status, $created_on);
+    foreach ($members as $name => $member) {
+      $user_ids[$name] = $this->insertMember($studio, ...$member);
     }
     $this->entity_manager->flush();
     $this->entity_manager->clear();
@@ -64,7 +64,7 @@ final class StudioHandOverListenerTest extends KernelTestCase
   }
 
   /**
-   * @return iterable<string, array{array<string, array{string, string, string}>, list<string>, list<string>}>
+   * @return iterable<string, array{array<string, array{0: string, 1: string, 2: string, 3?: array<string, string>}>, list<string>, list<string>}>
    */
   public static function provideDeletedAccounts(): iterable
   {
@@ -88,6 +88,13 @@ final class StudioHandOverListenerTest extends KernelTestCase
 
     yield 'the member who would take over, then the last admin' => [$members, ['oldest', 'admin'], ['newer']];
 
+    yield 'the last admin, with members who cannot use their account' => [$members + [
+      'disabled' => [StudioUser::ROLE_MEMBER, StudioUser::STATUS_ACTIVE, '2026-01-03', ['enabled' => 'false']],
+      'suspended' => [StudioUser::ROLE_MEMBER, StudioUser::STATUS_ACTIVE, '2026-01-04', ['profile_hidden' => 'true']],
+      'waiting for consent' => [StudioUser::ROLE_MEMBER, StudioUser::STATUS_ACTIVE, '2026-01-05', ['consent_status' => 'pending']],
+      'without consent' => [StudioUser::ROLE_MEMBER, StudioUser::STATUS_ACTIVE, '2026-01-06', ['consent_status' => 'revoked']],
+    ], ['admin'], ['oldest']];
+
     yield 'everyone who could take over' => [$members, ['admin', 'oldest', 'newer'], []];
   }
 
@@ -103,9 +110,12 @@ final class StudioHandOverListenerTest extends KernelTestCase
     return $studio;
   }
 
-  private function insertMember(Studio $studio, string $role, string $status, string $created_on): string
+  /**
+   * @param array<string, string> $account
+   */
+  private function insertMember(Studio $studio, string $role, string $status, string $created_on, array $account = []): string
   {
-    $user = $this->service(UserDataFixtures::class)->insertUser(['name' => 'user'.bin2hex(random_bytes(6))]);
+    $user = $this->service(UserDataFixtures::class)->insertUser(['name' => 'user'.bin2hex(random_bytes(6))] + $account);
     $this->entity_manager->persist(new StudioUser()
       ->setStudio($studio)
       ->setUser($user)
