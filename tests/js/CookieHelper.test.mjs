@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getCookie } from '../../assets/Security/CookieHelper.js'
+import { getCookie, setCookie } from '../../assets/Security/CookieHelper.js'
 
 function withCookies(header, fn) {
   globalThis.document = { cookie: header }
@@ -47,5 +47,13 @@ test('a malformed cookie elsewhere does not break the lookup', () => {
   withCookies('foo=100%; BEARER=abc.def', () => {
     assert.equal(getCookie('BEARER'), 'abc.def')
     assert.equal(getCookie('foo'), '100%')
+  })
+})
+
+test('setCookie writes a cookie readable by getCookie', () => {
+  withCookies('', () => {
+    setCookie('hl', 'de')
+    assert.equal(document.cookie, 'hl=de;path=/')
+    assert.equal(getCookie('hl'), 'de')
   })
 })
