@@ -89,7 +89,7 @@ class ProjectRepository extends ServiceEntityRepository
     return $query_builder->getQuery()->getResult();
   }
 
-  public function getProjects(?string $flavor = null, string $max_version = '', int $limit = 20, int $offset = 0, string $order_by = '', string $order = 'DESC'): array
+  public function getProjects(?string $flavor = null, string $max_version = '', int $limit = 20, int $offset = 0, string $order_by = '', string $order = 'DESC', ?string $minor_id = null): array
   {
     if ($this->feature_flag_manager->isEnabled('GET_projects_elastica')) {
       $bool_query = new BoolQuery();
@@ -101,6 +101,7 @@ class ProjectRepository extends ServiceEntityRepository
 
     $query_builder = $this->createQueryAllBuilder();
     $query_builder = $this->excludeUnavailableAndPrivateProjects($query_builder, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($query_builder, $minor_id);
     $query_builder = $this->setPagination($query_builder, $limit, $offset);
     $query_builder = $this->setOrderBy($query_builder, $order_by, $order);
 
@@ -118,7 +119,7 @@ class ProjectRepository extends ServiceEntityRepository
   /**
    * @throws \DateMalformedStringException
    */
-  public function getTrendingProjects(?string $flavor = null, string $max_version = '', int $limit = 20, int $offset = 0, string $order_by = '', string $order = 'DESC'): array
+  public function getTrendingProjects(?string $flavor = null, string $max_version = '', int $limit = 20, int $offset = 0, string $order_by = '', string $order = 'DESC', ?string $minor_id = null): array
   {
     $now = new \DateTime('now', new \DateTimeZone('UTC'));
     $time_for_check = $now->sub(new \DateInterval('P7D'))->format('Y-m-d H:i:s');
@@ -136,6 +137,7 @@ class ProjectRepository extends ServiceEntityRepository
 
     $query_builder = $this->createQueryAllBuilder();
     $query_builder = $this->excludeUnavailableAndPrivateProjects($query_builder, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($query_builder, $minor_id);
     $query_builder = $this->setPagination($query_builder, $limit, $offset);
     $query_builder = $this->setOrderBy($query_builder, $order_by, $order);
 
@@ -147,10 +149,11 @@ class ProjectRepository extends ServiceEntityRepository
     return $query_builder->getQuery()->getResult();
   }
 
-  public function getScratchRemixProjects(?string $flavor = null, string $max_version = '', int $limit = 20, int $offset = 0): array
+  public function getScratchRemixProjects(?string $flavor = null, string $max_version = '', int $limit = 20, int $offset = 0, ?string $minor_id = null): array
   {
     $qb = $this->createQueryAllBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
     $qb = $this->setPagination($qb, $limit, $offset);
     $qb = $this->setOrderBy($qb, 'views');
     $qb
