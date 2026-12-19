@@ -93,15 +93,18 @@ jobs:
 
       - name: Write the newly stubbed methods to the summary
         run: |
-          last=$(gh run list --workflow player.yaml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          gh run download "$last" -n player -D last > /dev/null || true
+          # build.sh rewrites the stub report in every round, so it is complete only once the player is built (app.js).
+          if [ -f build/dist/js/webapp/app.js ]; then # a failed lookup leaves no report from main, which the summary says
+            last=$(gh run list --workflow player.yaml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId') \
+              && gh run download "$last" -n player -D last > /dev/null || true
+          fi
           {
             echo "### Newly stubbed at Catroid ${NEW:0:10} (not available on the web)"
             echo
-            if [ ! -f build/web/stub-report.tsv ]; then
-              echo "Unknown: the player failed before build.sh wrote its stub report."
-            elif [ ! -f last/web/stub-report.tsv ]; then
-              echo "No stub report from main to compare with (run $last)."
+            if [ ! -f build/dist/js/webapp/app.js ]; then
+              echo "Unknown: the player was not built, so its stub report is incomplete. The player job's log says why."
+            elif [ ! -s last/web/stub-report.tsv ]; then
+              echo "No stub report from main to compare with (run ${last:-not found})."
             else
               echo "Compared with main's [last successful Player run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$last)."
               echo
