@@ -828,20 +828,58 @@ public final class WebCompat {
 		do {
 			polygons = new java.util.ArrayList<>();
 			for (var outline : outlines) {
-				var points = CollisionInformation.getPointsFromPolygonVertices(outline);
-				var simplified = CollisionInformation.simplifyPolygon(points, 0, points.size() - 1, epsilon);
+				var points = new java.util.ArrayList<android.graphics.PointF>();
+				for (var vertex : outline) {
+					points.add(vertex.getStartPoint());
+				}
+				var simplified = simplify(points, 0, points.size() - 1, epsilon);
 				float dx = simplified.get(simplified.size() - 1).x - simplified.get(0).x;
 				float dy = simplified.get(simplified.size() - 1).y - simplified.get(0).y;
 				if (Math.hypot(dx, dy) < epsilon) {
 					simplified.remove(simplified.size() - 1);
 				}
 				if (simplified.size() >= 3) {
-					polygons.add(CollisionInformation.createPolygonFromPoints(simplified));
+					float[] nodes = new float[simplified.size() * 2];
+					for (int i = 0; i < simplified.size(); i++) {
+						nodes[i * 2] = simplified.get(i).x;
+						nodes[i * 2 + 1] = simplified.get(i).y;
+					}
+					polygons.add(new Polygon(nodes));
 				}
 			}
 			epsilon *= 1.2f;
 		} while (vertices(polygons) > org.catrobat.catroid.common.Constants.COLLISION_VERTEX_LIMIT);
 		return polygons.toArray(new Polygon[0]);
+	}
+
+	/**
+	 * CollisionInformation.simplifyPolygon (Ramer-Douglas-Peucker), private since Catroid's CollisionInformation is
+	 * Kotlin (Catroid c3120e29).
+	 */
+	private static java.util.ArrayList<android.graphics.PointF> simplify(java.util.List<android.graphics.PointF> points,
+			int start, int end, float epsilon) {
+		var first = points.get(start);
+		var last = points.get(end);
+		float dx = last.x - first.x;
+		float dy = last.y - first.y;
+		float length = (float) Math.sqrt(dx * dx + dy * dy);
+		float maxDistance = 0;
+		int index = start;
+		for (int i = start + 1; i < end; i++) {
+			var point = points.get(i);
+			float distance = Math.abs((point.x - first.x) * dy - (point.y - first.y) * dx) / length;
+			if (distance > maxDistance) {
+				index = i;
+				maxDistance = distance;
+			}
+		}
+		if (maxDistance > epsilon) {
+			var result = simplify(points, start, index, epsilon);
+			result.remove(result.size() - 1);
+			result.addAll(simplify(points, index, end, epsilon));
+			return result;
+		}
+		return new java.util.ArrayList<>(java.util.List.of(first, last));
 	}
 
 	private static int vertices(java.util.List<Polygon> polygons) {
