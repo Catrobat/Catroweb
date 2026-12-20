@@ -2163,6 +2163,15 @@ class DataFixturesContext implements Context
     Assert::assertSame('hidden' === $visibility, $project->getAutoHidden());
   }
 
+  #[\Behat\Step\Then('the project :id should have not_for_kids :value')]
+  public function theProjectShouldHaveNotForKids(string $id, string $value): void
+  {
+    $this->getManager()->clear(); // the browser request changed the row in another process
+    $project = $this->getProjectManager()->find($id);
+    Assert::assertNotNull($project, sprintf('Project "%s" not found', $id));
+    Assert::assertSame((int) $value, $project->getNotForKids());
+  }
+
   #[\Behat\Step\Then('/^the comment "([^"]*)" should be (hidden|visible)$/')]
   public function theCommentShouldBeHiddenOrVisible(string $comment_id, string $visibility): void
   {

@@ -1,13 +1,14 @@
 # Moderation actions
 
-A moderator resolves a content report with one of four actions. All of them go through `App\Moderation\ReportProcessor::resolveReport()`, which also resolves every other pending report on the same content, notifies the reporters, invalidates their trust scores and writes a `content_moderation_action` audit row.
+A moderator resolves a content report with one of five actions. All of them go through `App\Moderation\ReportProcessor::resolveReport()`, which also resolves every other pending report on the same content, notifies the reporters, invalidates their trust scores and writes a `content_moderation_action` audit row.
 
-| Action      | Admin queue button | Content                                                                                               | Owner                                                                    | Reports  | Audit action                                        |
-| ----------- | ------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------- | --------------------------------------------------- |
-| `accept`    | Hide + ban owner   | hidden                                                                                                | banned (profile hidden, all content hidden), `admin_hidden` notification | accepted | `admin_confirmed`, plus `admin_banned` on the owner |
-| `hide_warn` | Hide + warn        | hidden; a reported **user** is not banned, their `about` and `currently_working_on` texts are cleared | warning notification, not banned                                         | accepted | `admin_hide_warned` (user: `admin_warned`)          |
-| `warn`      | Warn               | unchanged (a hidden item or banned user stays hidden)                                                 | warning notification, not banned                                         | accepted | `admin_warned`                                      |
-| `reject`    | Reject             | restored, unless an admin had hidden it (`accept`, `hide_warn`) or banned the user                    | untouched; a ban stays                                                   | rejected | `admin_reversed`, or `report_rejected` if it stays  |
+| Action                | Admin queue button                    | Content                                                                                               | Owner                                                                    | Reports  | Audit action                                        |
+| --------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | -------- | --------------------------------------------------- |
+| `accept`              | Hide + ban owner                      | hidden                                                                                                | banned (profile hidden, all content hidden), `admin_hidden` notification | accepted | `admin_confirmed`, plus `admin_banned` on the owner |
+| `hide_warn`           | Hide + warn                           | hidden; a reported **user** is not banned, their `about` and `currently_working_on` texts are cleared | warning notification, not banned                                         | accepted | `admin_hide_warned` (user: `admin_warned`)          |
+| `warn`                | Warn                                  | unchanged (a hidden item or banned user stays hidden)                                                 | warning notification, not banned                                         | accepted | `admin_warned`                                      |
+| `reject`              | Reject                                | restored, unless an admin had hidden it (`accept`, `hide_warn`) or banned the user                    | untouched; a ban stays                                                   | rejected | `admin_reversed`, or `report_rejected` if it stays  |
+| `reject_not_for_kids` | Reject + not for kids (projects only) | as `reject`, and the project's `not_for_kids` is set to 2 (moderator: the owner can't lift it)        | untouched, no notification (as when an admin edits `not_for_kids`)       | rejected | as `reject`, plus `admin_not_for_kids`              |
 
 Use `hide_warn` for a first offense (for example suggestive content by a child) and `accept` for clear abuse.
 
@@ -23,6 +24,7 @@ The warning is a `ModerationNotification` with `moderation_action = 'admin_warni
 
 - Admin moderation queue (`/admin/moderation/report/list`): the warn buttons share an optional message field.
 - The report's **Show** page (`/admin/moderation/report/{id}/show`) has the same buttons, then the reported content: what an automatic flag found comes first, outlined in red (flagged images with their NSFW score, the texts containing a flagged signal), then a project's other images, sounds and texts, as on Approve Projects (other content types: only the flags and a link to the content). The flags come from `content_report.flagged_assets`; reports from before it are read from their note (`image "<file>" has NSFW score …`, `adults-only signal "…"`).
+- `reject_not_for_kids` is only offered in the admin queue and on the Show page, not by the API or the console.
 - API: `PUT /api/moderation/reports/{id}/resolve` with `{"action": "hide_warn", "message": "..."}` (admin only).
 - Console, for scripted moderation (never close reports with raw SQL, it skips notifications, audit and trust caches):
 
