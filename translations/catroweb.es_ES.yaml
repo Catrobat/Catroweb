@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Rellenar con traducción automática'
   machineTranslationFailed: 'La traducción automática no está disponible ahora mismo. Inténtalo de nuevo más tarde.'
   machineTranslationUnsupported: 'La traducción automática no está disponible para este idioma.'
+  signApp:
+    generate_key: Generar clave
+    help: Ayuda
 remixGraph:
   showRemixGraph: 'Mostrar gráfico de remixes'
   by: 'por'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Libreria de medios
   studio: 'Estudios'
   language: Idioma
+  noLanguageOptionsAvailable: No hay idiomas disponibles
 login:
   login: 'Iniciar sesión'
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Pide a tu padre o madre que revise su carpeta de spam. El enlace es válido durante 24 horas.'
     resendButton: 'Reenviar correo de consentimiento'
     wrongEmail: '¿Escribiste mal el correo de tu padre o madre?'
+    newEmailPlaceholder: Nuevo correo del padre o la madre
+    changeButton: Cambiar correo
   consentRevoked:
     title: 'Se ha revocado el consentimiento parental'
     message: 'Tu padre, madre o tutor ha revocado el consentimiento para tu cuenta. Tu cuenta tendrá funciones limitadas hasta que se vuelva a dar el consentimiento.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Descripción'
       toggle_allow_comments: 'Comentarios'
       toggle_privacy: 'Público'
+      save_success: Configuración guardada.
+      save_error: No se pudo guardar la configuración.
     banned: 'No puedes unirte a este estudio.'
     invites:
       title: 'Códigos de invitación'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Este código no es válido. Puede que haya caducado o se haya revocado.'
     banned: 'Te han expulsado de este estudio.'
     rate_limited: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.'
+  checkout_this_studio: Echa un vistazo a este estudio de Catrobat
 media_library:
   file:
     size: 'Tamaño: %size%'

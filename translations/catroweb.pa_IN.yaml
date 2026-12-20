@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'ਮਸ਼ੀਨੀ ਅਨੁਵਾਦ ਭਰ'
   machineTranslationFailed: 'ਮਸ਼ੀਨੀ ਅਨੁਵਾਦ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰ।'
   machineTranslationUnsupported: 'ਇਸ ਭਾਸ਼ਾ ਲਈ ਮਸ਼ੀਨੀ ਅਨੁਵਾਦ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।'
+  signApp:
+    generate_key: ਕੁੰਜੀ ਬਣਾਓ
+    help: ਮਦਦ
 remixGraph:
   showRemixGraph: 'ਰੀਮਿਕਸ ਗ੍ਰਾਫ'
   by: 'ਨਾਲ'
@@ -410,6 +413,7 @@ menu:
   mediaLibrary: ਮੀਡੀਆ ਲਾਇਬ੍ਰੇਰੀ
   studio: 'ਸਟੂਡੀਓ'
   language: ਭਾਸ਼ਾ
+  noLanguageOptionsAvailable: ਕੋਈ ਭਾਸ਼ਾ ਉਪਲਬਧ ਨਹੀਂ
 login:
   login: ਲਾਗਿਨ
   button:
@@ -454,6 +458,8 @@ registration:
     hint: 'ਆਪਣੇ ਮਾਪਿਆਂ ਨੂੰ ਉਹਨਾਂ ਦਾ ਸਪੈਮ ਫੋਲਡਰ ਦੇਖਣ ਲਈ ਕਹਿ। ਲਿੰਕ 24 ਘੰਟਿਆਂ ਲਈ ਯੋਗ ਹੈ।'
     resendButton: 'ਸਹਿਮਤੀ ਈ-ਮੇਲ ਦੁਬਾਰਾ ਭੇਜ'
     wrongEmail: 'ਮਾਪਿਆਂ ਦੀ ਗਲਤ ਈ-ਮੇਲ ਲਿਖ ਦਿੱਤੀ?'
+    newEmailPlaceholder: ਮਾਪਿਆਂ ਦੀ ਨਵੀਂ ਈਮੇਲ
+    changeButton: ਈਮੇਲ ਬਦਲੋ
   consentRevoked:
     title: 'ਮਾਪਿਆਂ ਦੀ ਸਹਿਮਤੀ ਵਾਪਸ ਲੈ ਲਈ ਗਈ'
     message: 'ਤੇਰੇ ਮਾਪੇ ਜਾਂ ਸਰਪ੍ਰਸਤ ਨੇ ਤੇਰੇ ਖਾਤੇ ਲਈ ਸਹਿਮਤੀ ਵਾਪਸ ਲੈ ਲਈ ਹੈ। ਜਦੋਂ ਤੱਕ ਸਹਿਮਤੀ ਦੁਬਾਰਾ ਨਹੀਂ ਮਿਲਦੀ, ਤੇਰੇ ਖਾਤੇ ਦੀਆਂ ਸਹੂਲਤਾਂ ਸੀਮਿਤ ਹਨ।'
@@ -948,6 +954,8 @@ studio:
       studio_description: 'ਵੇਰਵਾ'
       toggle_allow_comments: 'ਟਿਪਣੀਆਂ'
       toggle_privacy: 'ਜਨਤਕ'
+      save_success: ਸੈਟਿੰਗਾਂ ਸੰਭਾਲੀਆਂ ਗਈਆਂ।
+      save_error: ਸੈਟਿੰਗਾਂ ਸੰਭਾਲਣ ਵਿੱਚ ਅਸਫਲ।
     banned: 'ਤੂੰ ਇਸ ਸਟੂਡੀਓ ਨਾਲ ਨਹੀਂ ਜੁੜ ਸਕਦਾ।'
     invites:
       title: 'ਸੱਦਾ ਕੋਡ'
@@ -971,6 +979,7 @@ studio:
     invalid: 'ਇਹ ਕੋਡ ਵੈਧ ਨਹੀਂ ਹੈ। ਸ਼ਾਇਦ ਇਸਦੀ ਮਿਆਦ ਖਤਮ ਹੋ ਗਈ ਹੈ ਜਾਂ ਇਸਨੂੰ ਰੱਦ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।'
     banned: 'ਤੇਰੇ ''ਤੇ ਇਸ ਸਟੂਡੀਓ ਤੋਂ ਪਾਬੰਦੀ ਲਗਾਈ ਗਈ ਹੈ।'
     rate_limited: 'ਬਹੁਤ ਜ਼ਿਆਦਾ ਕੋਸ਼ਿਸ਼ਾਂ। ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟ ਉਡੀਕ ਕਰ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰ।'
+  checkout_this_studio: ਇਹ ਕੈਟਰੋਬੈਟ ਸਟੂਡੀਓ ਵੇਖੋ
 media_library:
   file:
     size: 'ਆਕਾਰ: %size%'

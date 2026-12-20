@@ -226,6 +226,9 @@ project:
   prefillMachineTranslation: 'Машиналық аудармамен толтыру'
   machineTranslationFailed: 'Машиналық аударма қазір қолжетімсіз. Кейінірек қайталап көр.'
   machineTranslationUnsupported: 'Бұл тіл үшін машиналық аударма қолжетімсіз.'
+  signApp:
+    generate_key: Кілт жасау
+    help: Анықтама
 remixGraph:
   showRemixGraph: 'Ремикс графигі'
   by: 'арқылы'
@@ -430,6 +433,7 @@ menu:
   mediaLibrary: Медиатека
   studio: "Студиялар"
   language: Тіл
+  noLanguageOptionsAvailable: Қолжетімді тілдер жоқ
 login:
   login: Кіру
   button:
@@ -474,6 +478,8 @@ registration:
     hint: "Ата-анаңнан спам қалтасын тексеруді сұра. Сілтеме 24 сағат бойы жарамды."
     resendButton: "Келісім хатын қайта жіберу"
     wrongEmail: "Ата-ананың эл. поштасын қате енгіздің бе?"
+    newEmailPlaceholder: Ата-ананың жаңа электрондық поштасы
+    changeButton: Электрондық поштаны өзгерту
   consentRevoked:
     title: "Ата-ананың келісімі қайтарып алынды"
     message: "Ата-анаң немесе қамқоршың аккаунтыңа берген келісімін қайтарып алды. Келісім қайта берілгенше аккаунтыңның мүмкіндіктері шектеулі болады."
@@ -970,6 +976,8 @@ studio:
       studio_description: 'Сипаттама'
       toggle_allow_comments: 'Пікірлер'
       toggle_privacy: 'Қоғамдық'
+      save_success: Параметрлер сақталды.
+      save_error: Параметрлерді сақтау мүмкін болмады.
     banned: 'Сен бұл студияға қосыла алмайсың.'
     invites:
       title: 'Шақыру кодтары'
@@ -993,6 +1001,7 @@ studio:
     invalid: 'Бұл код жарамсыз. Оның мерзімі өтіп кеткен немесе ол қайтарып алынған болуы мүмкін.'
     banned: 'Саған бұл студияға тыйым салынған.'
     rate_limited: 'Тым көп әрекет. Бірнеше минут күтіп, қайталап көр.'
+  checkout_this_studio: Мына Catrobat студиясын қараңыз
 media_library:
   file:
     size: 'Өлшем:%size%'

@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Plotëso me përkthim automatik'
   machineTranslationFailed: 'Përkthimi automatik nuk është i disponueshëm tani. Provo përsëri më vonë.'
   machineTranslationUnsupported: 'Përkthimi automatik nuk është i disponueshëm për këtë gjuhë.'
+  signApp:
+    generate_key: Gjenero çelës
+    help: Ndihmë
 remixGraph:
   showRemixGraph: 'Ripërziej grafikun'
   by: 'nga'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Biblioteka e mediave
   studio: Studiot
   language: Gjuha
+  noLanguageOptionsAvailable: Nuk ka gjuhë të disponueshme
 login:
   login: Hyr
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Kërkoji prindit tënd të kontrollojë dosjen e spam-it. Linku është i vlefshëm për 24 orë."
     resendButton: "Ridërgo emailin e pëlqimit"
     wrongEmail: "Ke shkruar emailin e gabuar të prindit?"
+    newEmailPlaceholder: Emaili i ri i prindit
+    changeButton: Ndrysho emailin
   consentRevoked:
     title: "Pëlqimi prindëror u tërhoq"
     message: "Prindi ose kujdestari yt e ka tërhequr pëlqimin për llogarinë tënde. Llogaria jote ka funksionalitet të kufizuar derisa pëlqimi të jepet përsëri."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Përshkrimi'
       toggle_allow_comments: 'Komentet'
       toggle_privacy: 'Publik'
+      save_success: Cilësimet u ruajtën.
+      save_error: Ruajtja e cilësimeve dështoi.
     banned: 'Nuk mund të bashkohesh me këtë studio.'
     invites:
       title: 'Kodet e ftesës'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Ky kod nuk është i vlefshëm. Mund të ketë skaduar ose të jetë revokuar.'
     banned: 'Je ndaluar nga kjo studio.'
     rate_limited: 'Shumë përpjekje. Prit disa minuta dhe provo përsëri.'
+  checkout_this_studio: Shiko këtë studio të Catrobat
 media_library:
   file:
     size: 'Madhësia: %size% '

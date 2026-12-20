@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Užpildyti mašininiu vertimu'
   machineTranslationFailed: 'Mašininis vertimas šiuo metu nepasiekiamas. Bandyk dar kartą vėliau.'
   machineTranslationUnsupported: 'Mašininis vertimas šiai kalbai nepasiekiamas.'
+  signApp:
+    generate_key: Generuoti raktą
+    help: Pagalba
 remixGraph:
   showRemixGraph: 'Remiksų grafas'
   by: 'autorius'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'Medijų biblioteka'
   studio: 'Studijos'
   language: 'Kalba'
+  noLanguageOptionsAvailable: Kalbų nėra
 login:
   login: 'Prisijungti'
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Paprašyk tėvų patikrinti šlamšto aplanką. Nuoroda galioja 24 valandas.'
     resendButton: 'Siųsti sutikimo laišką dar kartą'
     wrongEmail: 'Įvedei neteisingą tėvų el. paštą?'
+    newEmailPlaceholder: Naujas tėvų el. paštas
+    changeButton: Keisti el. paštą
   consentRevoked:
     title: 'Tėvų sutikimas atšauktas'
     message: 'Tavo tėvai arba globėjas atšaukė sutikimą tavo paskyrai. Kol sutikimas nebus duotas iš naujo, tavo paskyros funkcijos ribotos.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Aprašymas'
       toggle_allow_comments: 'Komentarai'
       toggle_privacy: 'Vieša'
+      save_success: Nustatymai išsaugoti.
+      save_error: Nepavyko išsaugoti nustatymų.
     banned: 'Negali prisijungti prie šios studijos.'
     invites:
       title: 'Pakvietimo kodai'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Šis kodas negalioja. Galbūt jo galiojimas baigėsi arba jis atšauktas.'
     banned: 'Tau uždrausta dalyvauti šioje studijoje.'
     rate_limited: 'Per daug bandymų. Palauk kelias minutes ir bandyk dar kartą.'
+  checkout_this_studio: Peržiūrėk šią Catrobat studiją
 media_library:
   file:
     size: 'Dydis: %size%'

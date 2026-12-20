@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'مشینی ترجمہ بھرو'
   machineTranslationFailed: 'مشینی ترجمہ ابھی دستیاب نہیں ہے۔ براہ کرم بعد میں دوبارہ کوشش کرو۔'
   machineTranslationUnsupported: 'اس زبان کے لیے مشینی ترجمہ دستیاب نہیں ہے۔'
+  signApp:
+    generate_key: کلید بنائیں
+    help: مدد
 remixGraph:
   showRemixGraph: 'ریمکس گراف'
   by: از
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: میڈیا لائبریری
   studio: اسٹوڈیوز
   language: زبان
+  noLanguageOptionsAvailable: کوئی زبان دستیاب نہیں
 login:
   login: لاگ اِن
   button:
@@ -473,6 +477,8 @@ registration:
     hint: اپنے والدین سے کہو کہ وہ اپنا اسپام فولڈر دیکھیں۔ لنک 24 گھنٹوں کے لیے کارآمد ہے۔
     resendButton: رضامندی کی ای میل دوبارہ بھیجو
     wrongEmail: والدین کی غلط ای میل درج کر دی؟
+    newEmailPlaceholder: والدین کی نئی ای میل
+    changeButton: ای میل تبدیل کریں
   consentRevoked:
     title: والدین کی رضامندی واپس لے لی گئی
     message: تمہارے والدین یا سرپرست نے تمہارے اکاؤنٹ کے لیے رضامندی واپس لے لی ہے۔ جب تک دوبارہ رضامندی نہیں دی جاتی، تمہارے اکاؤنٹ کی سہولیات محدود رہیں گی۔
@@ -969,6 +975,8 @@ studio:
       studio_description: تفصیل
       toggle_allow_comments: 'تبصرے'
       toggle_privacy: 'عوامی'
+      save_success: ترتیبات محفوظ ہو گئیں۔
+      save_error: ترتیبات محفوظ کرنے میں ناکامی۔
     banned: 'تم اس اسٹوڈیو میں شامل نہیں ہو سکتے۔'
     invites:
       title: 'دعوتی کوڈز'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'یہ کوڈ درست نہیں ہے۔ شاید اس کی میعاد ختم ہو گئی ہے یا اسے منسوخ کر دیا گیا ہے۔'
     banned: 'تم پر اس اسٹوڈیو میں پابندی لگا دی گئی ہے۔'
     rate_limited: 'بہت زیادہ کوششیں۔ براہ کرم چند منٹ انتظار کرو اور دوبارہ کوشش کرو۔'
+  checkout_this_studio: یہ کیٹروبیٹ اسٹوڈیو دیکھیں
 media_library:
   file:
     size: 'سائز: %size%'

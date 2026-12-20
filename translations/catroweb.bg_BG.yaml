@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Попълни машинен превод'
   machineTranslationFailed: 'Машинният превод в момента не е достъпен. Опитай отново по-късно.'
   machineTranslationUnsupported: 'Машинният превод не е достъпен за този език.'
+  signApp:
+    generate_key: Генерирай ключ
+    help: Помощ
 remixGraph:
   showRemixGraph: 'Графика на ремиксите'
   by: 'от'
@@ -430,6 +433,7 @@ menu:
   mediaLibrary: Медийна библиотека
   studio: Студиа
   language: Език
+  noLanguageOptionsAvailable: Няма налични езици
 login:
   login: Вход
   button:
@@ -474,6 +478,8 @@ registration:
     hint: "Помоли родителя си да провери папката за спам. Линкът е валиден 24 часа."
     resendButton: "Изпрати отново имейла за съгласие"
     wrongEmail: "Въведе грешен имейл на родител?"
+    newEmailPlaceholder: Нов имейл на родител
+    changeButton: Промени имейла
   consentRevoked:
     title: "Родителското съгласие беше оттеглено"
     message: "Твоят родител или настойник оттегли съгласието за акаунта ти. Акаунтът ти има ограничени функции, докато съгласието не бъде дадено отново."
@@ -970,6 +976,8 @@ studio:
       studio_description: 'Описание'
       toggle_allow_comments: 'Коментари'
       toggle_privacy: 'Публично'
+      save_success: Настройките са запазени.
+      save_error: Настройките не можаха да бъдат запазени.
     banned: 'Не можеш да се присъединиш към това студио.'
     invites:
       title: 'Кодове за покана'
@@ -993,6 +1001,7 @@ studio:
     invalid: 'Този код не е валиден. Може да е изтекъл или да е отменен.'
     banned: 'Блокиран си в това студио.'
     rate_limited: 'Твърде много опити. Изчакай няколко минути и опитай отново.'
+  checkout_this_studio: Разгледайте това студио в Catrobat
 media_library:
   file:
     size: 'Размер: %size%'

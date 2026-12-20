@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Vyplnit strojovým překladem'
   machineTranslationFailed: 'Strojový překlad teď není k dispozici. Zkus to prosím později.'
   machineTranslationUnsupported: 'Strojový překlad není pro tento jazyk k dispozici.'
+  signApp:
+    generate_key: Vygenerovat klíč
+    help: Nápověda
 remixGraph:
   showRemixGraph: 'Zobrazit graf Remixů'
   by: 'o'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Knihovna médií
   studio: Studia
   language: Jazyk
+  noLanguageOptionsAvailable: Žádné jazyky nejsou k dispozici
 login:
   login: Přihlásit se
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Požádej rodiče, ať zkontroluje složku se spamem. Odkaz platí 24 hodin."
     resendButton: "Znovu poslat e-mail se souhlasem"
     wrongEmail: "Zadal jsi špatný e-mail rodiče?"
+    newEmailPlaceholder: Nový e-mail rodiče
+    changeButton: Změnit e-mail
   consentRevoked:
     title: "Souhlas rodiče byl odvolán"
     message: "Tvůj rodič nebo opatrovník odvolal souhlas pro tvůj účet. Dokud nebude souhlas znovu udělen, má tvůj účet omezené funkce."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Popis'
       toggle_allow_comments: 'Komentáře'
       toggle_privacy: 'Veřejné'
+      save_success: Nastavení bylo uloženo.
+      save_error: Nastavení se nepodařilo uložit.
     banned: 'K tomuto studiu se nemůžeš přidat.'
     invites:
       title: 'Pozvánkové kódy'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Tento kód není platný. Možná vypršel nebo byl zrušen.'
     banned: 'Byl jsi z tohoto studia vykázán.'
     rate_limited: 'Příliš mnoho pokusů. Počkej pár minut a zkus to znovu.'
+  checkout_this_studio: Podívej se na toto studio Catrobat
 media_library:
   file:
     size: 'Velikost: %size%'

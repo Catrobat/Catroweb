@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Punan ng salin ng makina'
   machineTranslationFailed: 'Hindi available ang salin ng makina ngayon. Pakisubukan ulit mamaya.'
   machineTranslationUnsupported: 'Hindi available ang salin ng makina para sa wikang ito.'
+  signApp:
+    generate_key: Gumawa ng key
+    help: Tulong
 remixGraph:
   showRemixGraph: 'Graph ng remix'
   by: 'ni'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: 'Aklatan ng media'
   studio: 'Mga studio'
   language: Lengguahe
+  noLanguageOptionsAvailable: Walang magagamit na wika
 login:
   login: Mag-Login
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Sabihan ang iyong magulang na tingnan ang kanilang spam folder. Valid ang link sa loob ng 24 oras.'
     resendButton: 'Ipadala ulit ang email para sa pahintulot'
     wrongEmail: 'Mali ang nailagay na email ng magulang?'
+    newEmailPlaceholder: Bagong email ng magulang
+    changeButton: Palitan ang email
   consentRevoked:
     title: 'Binawi ang pahintulot ng magulang'
     message: 'Binawi ng iyong magulang o tagapag-alaga ang pahintulot para sa iyong account. Limitado ang magagawa ng iyong account hanggang maibigay ulit ang pahintulot.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Paglalarawan'
       toggle_allow_comments: 'Mga komento'
       toggle_privacy: 'Pampubliko'
+      save_success: Na-save ang mga setting.
+      save_error: Hindi na-save ang mga setting.
     banned: 'Hindi ka maaaring sumali sa studio na ito.'
     invites:
       title: 'Mga invite code'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Hindi valid ang code na ito. Maaaring nag-expire na ito o binawi.'
     banned: 'Na-ban ka sa studio na ito.'
     rate_limited: 'Masyadong maraming pagsubok. Maghintay ng ilang minuto at subukan ulit.'
+  checkout_this_studio: Tingnan ang Catrobat studio na ito
 media_library:
   file:
     size: 'Laki: %size%'

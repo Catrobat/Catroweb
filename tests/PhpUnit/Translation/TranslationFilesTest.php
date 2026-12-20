@@ -7,6 +7,7 @@ namespace Tests\PhpUnit\Translation;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -59,6 +60,25 @@ class TranslationFilesTest extends TestCase
     }
 
     return $locales;
+  }
+
+  /**
+   * A key that English lacks is shown to the user as the raw key, in every locale.
+   */
+  public function testTemplatesOnlyUseKeysEnglishDefines(): void
+  {
+    $english = self::messages('en');
+    $missing = [];
+    foreach (new Finder()->files()->in(__DIR__.'/../../../templates')->name('*.twig') as $template) {
+      preg_match_all('/([\'"])([A-Za-z0-9_]+(?:\.[A-Za-z0-9_-]+)+)\1\s*\|\s*trans\b/', $template->getContents(), $matches);
+      foreach ($matches[2] as $key) {
+        if (!isset($english[$key])) {
+          $missing[$key] = $template->getRelativePathname();
+        }
+      }
+    }
+
+    $this->assertSame([], $missing, 'Translation keys used in templates but missing from catroweb.en.yaml (key => template)');
   }
 
   /**

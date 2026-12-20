@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Isi dengan terjemahan mesin'
   machineTranslationFailed: 'Terjemahan mesin tidak tersedia sekarang. Sila cuba lagi nanti.'
   machineTranslationUnsupported: 'Terjemahan mesin tidak tersedia untuk bahasa ini.'
+  signApp:
+    generate_key: Jana kunci
+    help: Bantuan
 remixGraph:
   showRemixGraph: "Graf remix"
   by: "oleh"
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: "Pustaka media"
   studio: "Studio"
   language: "Bahasa"
+  noLanguageOptionsAvailable: Tiada bahasa tersedia
 login:
   login: "Log masuk"
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Minta ibu bapa kamu menyemak folder spam mereka. Pautan ini sah selama 24 jam."
     resendButton: "Hantar semula e-mel kebenaran"
     wrongEmail: "Tersalah masukkan e-mel ibu bapa?"
+    newEmailPlaceholder: E-mel baharu ibu bapa
+    changeButton: Tukar e-mel
   consentRevoked:
     title: "Kebenaran ibu bapa telah ditarik balik"
     message: "Ibu bapa atau penjaga kamu telah menarik balik kebenaran untuk akaun kamu. Akaun kamu mempunyai fungsi yang terhad sehingga kebenaran diberikan semula."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Huraian'
       toggle_allow_comments: "Komen"
       toggle_privacy: "Awam"
+      save_success: Tetapan disimpan.
+      save_error: Gagal menyimpan tetapan.
     banned: 'Kamu tidak boleh menyertai studio ini.'
     invites:
       title: 'Kod jemputan'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Kod ini tidak sah. Ia mungkin telah tamat tempoh atau dibatalkan.'
     banned: 'Kamu telah disekat daripada studio ini.'
     rate_limited: 'Terlalu banyak cubaan. Sila tunggu beberapa minit dan cuba lagi.'
+  checkout_this_studio: Lihat studio Catrobat ini
 media_library:
   file:
     size: "Saiz: %size%"

@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'მანქანური თარგმანით შევსება'
   machineTranslationFailed: 'მანქანური თარგმანი ახლა მიუწვდომელია. გთხოვ, სცადე მოგვიანებით.'
   machineTranslationUnsupported: 'ამ ენისთვის მანქანური თარგმანი მიუწვდომელია.'
+  signApp:
+    generate_key: გასაღების გენერირება
+    help: დახმარება
 remixGraph:
   showRemixGraph: "რემიქსების გრაფი"
   by: 'by'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: "მედიაბიბლიოთეკა"
   studio: "სტუდიები"
   language: "ენა"
+  noLanguageOptionsAvailable: ხელმისაწვდომი ენები არ არის
 login:
   login: "შესვლა"
   button:
@@ -453,6 +457,8 @@ registration:
     hint: "სთხოვე მშობელს, შეამოწმოს სპამის საქაღალდე. ბმული 24 საათის განმავლობაში მოქმედებს."
     resendButton: "თანხმობის წერილის ხელახლა გაგზავნა"
     wrongEmail: "მშობლის არასწორი ელფოსტა შეიყვანე?"
+    newEmailPlaceholder: მშობლის ახალი ელფოსტა
+    changeButton: ელფოსტის შეცვლა
   consentRevoked:
     title: "მშობლის თანხმობა გაუქმდა"
     message: "შენმა მშობელმა ან მეურვემ შენი ანგარიშის თანხმობა გააუქმა. სანამ თანხმობა ხელახლა არ გაიცემა, შენი ანგარიშის ფუნქციები შეზღუდულია."
@@ -947,6 +953,8 @@ studio:
       studio_description: "აღწერა"
       toggle_allow_comments: "კომენტარები"
       toggle_privacy: "საჯარო"
+      save_success: პარამეტრები შენახულია.
+      save_error: პარამეტრების შენახვა ვერ მოხერხდა.
     banned: 'ამ სტუდიას ვერ შეუერთდები.'
     invites:
       title: 'მოსაწვევი კოდები'
@@ -970,6 +978,7 @@ studio:
     invalid: 'ეს კოდი არასწორია. შესაძლოა, ვადა გაუვიდა ან გაუქმდა.'
     banned: 'ამ სტუდიაში დაბლოკილი ხარ.'
     rate_limited: 'ძალიან ბევრი მცდელობა. მოიცადე რამდენიმე წუთი და სცადე თავიდან.'
+  checkout_this_studio: ნახეთ ეს Catrobat-ის სტუდია
 media_library:
   file:
     size: "ზომა: %size%"

@@ -208,6 +208,9 @@ project:
   prefillMachineTranslation: 'Ččar s tsuqilt tawurmant'
   machineTranslationFailed: 'Tasuqilt tawurmant ulac-itt akka tura. Ttxil-k ɛreḍ ticki.'
   machineTranslationUnsupported: 'Tasuqilt tawurmant ulac-itt i tutlayt-a.'
+  signApp:
+    generate_key: Generate key
+    help: Help
 remixGraph:
   showRemixGraph: "Udlif n yiremixen"
   by: 'by'
@@ -409,6 +412,7 @@ menu:
   mediaLibrary: "Tamkarḍit n yimidyaten"
   studio: "Isudyuten"
   language: "Tutlayt"
+  noLanguageOptionsAvailable: No languages available
 login:
   login: "Qqen"
   button:
@@ -453,6 +457,8 @@ registration:
     hint: "Steqsi amawal-ik ad yesenqed akaram-is n uspam. Aseɣwen ameɣtu i 24 n yisragen."
     resendButton: "Ales tuzna n yimayl n tesrigt"
     wrongEmail: "Tesekcmeḍ imayl n umawal armeɣtu?"
+    newEmailPlaceholder: New parent email
+    changeButton: Change email
   consentRevoked:
     title: "Tasiregt n yimawlan tettwakkes"
     message: "Amawal-ik neɣ ameḥraz-ik yekkes tasiregt i umiḍan-ik. Amiḍan-ik ad yesɛu timahilin yettwaḥeddan alamma tettunefk tasiregt tikkelt-nniḍen."
@@ -947,6 +953,8 @@ studio:
       studio_description: "Aglam"
       toggle_allow_comments: 'Iwenniten'
       toggle_privacy: "Azayez"
+      save_success: Settings saved.
+      save_error: Failed to save settings.
     banned: 'Ur tezmireḍ ara ad ternuḍ ɣer usudyu-a.'
     invites:
       title: 'Tingalin n tinubga'
@@ -970,6 +978,7 @@ studio:
     invalid: 'Tangalt-a ur temɣer ara. Yezmer d akken tfat neɣ tettwakkes.'
     banned: 'Tettwagedleḍ seg usudyu-a.'
     rate_limited: 'Aṭas n yineɛruḍen. Ttxil-k rǧu kra n tesdatin syen ɛreḍ tikkelt-nniḍen.'
+  checkout_this_studio: Checkout this Catrobat studio
 media_library:
   file:
     size: "Teɣzi: %size%"

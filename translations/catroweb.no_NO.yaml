@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Fyll inn maskinoversettelse'
   machineTranslationFailed: 'Maskinoversettelse er ikke tilgjengelig akkurat nå. Prøv igjen senere.'
   machineTranslationUnsupported: 'Maskinoversettelse er ikke tilgjengelig for dette språket.'
+  signApp:
+    generate_key: Generer nøkkel
+    help: Hjelp
 remixGraph:
   showRemixGraph: 'Vis Remiks graf'
   by: 'av'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Mediebibliotek
   studio: Studioer
   language: Språk
+  noLanguageOptionsAvailable: Ingen språk tilgjengelig
 login:
   login: Logg på
   button:
@@ -473,6 +477,8 @@ registration:
     hint: 'Be forelderen din sjekke søppelpostmappen. Lenken er gyldig i 24 timer.'
     resendButton: 'Send samtykke-e-posten på nytt'
     wrongEmail: 'Skrev du inn feil e-post til forelderen?'
+    newEmailPlaceholder: Foresattes nye e-post
+    changeButton: Endre e-post
   consentRevoked:
     title: 'Foreldresamtykket ble trukket tilbake'
     message: 'Forelderen eller den foresatte din har trukket tilbake samtykket for kontoen din. Kontoen din har begrenset funksjonalitet til samtykke blir gitt igjen.'
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Beskrivelse'
       toggle_allow_comments: 'Kommentarer'
       toggle_privacy: 'Offentlig'
+      save_success: Innstillinger lagret.
+      save_error: Kunne ikke lagre innstillingene.
     banned: 'Du kan ikke bli med i dette studioet.'
     invites:
       title: 'Invitasjonskoder'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Denne koden er ikke gyldig. Den kan ha utløpt eller blitt trukket tilbake.'
     banned: 'Du er utestengt fra dette studioet.'
     rate_limited: 'For mange forsøk. Vent noen minutter og prøv igjen.'
+  checkout_this_studio: Sjekk ut dette Catrobat-studioet
 media_library:
   file:
     size: 'Størrelse: %size%'

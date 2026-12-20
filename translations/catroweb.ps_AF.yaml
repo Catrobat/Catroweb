@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'ماشیني ژباړه ډکه کړه'
   machineTranslationFailed: 'ماشیني ژباړه اوس شتون نه لري. مهرباني وکړه وروسته بیا هڅه وکړه.'
   machineTranslationUnsupported: 'د دې ژبې لپاره ماشیني ژباړه شتون نه لري.'
+  signApp:
+    generate_key: کیلي جوړه کړئ
+    help: مرسته
 remixGraph:
   showRemixGraph: 'د ریمکس ګراف'
   by: 'لخوا'
@@ -431,6 +434,7 @@ menu:
   mediaLibrary: د رسنیو کتابتون
   studio: 'سټوډیوګانې'
   language: ژبه
+  noLanguageOptionsAvailable: هیڅ ژبه شتون نلري
 login:
   login: د ننه کیدل
   button:
@@ -475,6 +479,8 @@ registration:
     hint: 'له خپل والد څخه وغواړه چې خپل سپام فولډر وګوري. لینک د 24 ساعتونو لپاره اعتبار لري.'
     resendButton: 'د رضایت ایمیل بیا ولېږه'
     wrongEmail: 'د والد غلط ایمیل دې ولیکه؟'
+    newEmailPlaceholder: د مور یا پلار نوی ایمیل
+    changeButton: ایمیل بدل کړئ
   consentRevoked:
     title: 'د والدینو رضایت بېرته واخیستل شو'
     message: 'ستا والد یا سرپرست ستا د حساب لپاره رضایت بېرته اخیستی. ستا حساب به تر هغه محدود فعالیت ولري چې بیا رضایت ورکړل شي.'
@@ -971,6 +977,8 @@ studio:
       studio_description: 'تفصیل'
       toggle_allow_comments: 'تبصرې'
       toggle_privacy: 'عامه'
+      save_success: تنظیمات خوندي شول.
+      save_error: تنظیمات خوندي کول ناکام شول.
     banned: 'ته له دې سټوډیو سره نه شې یوځای کېدای.'
     invites:
       title: 'د بلنې کوډونه'
@@ -994,6 +1002,7 @@ studio:
     invalid: 'دا کوډ سم نه دی. کېدای شي موده یې پای ته رسېدلې وي یا لغوه شوی وي.'
     banned: 'ته له دې سټوډیو څخه منع شوی یې.'
     rate_limited: 'ډېرې هڅې. مهرباني وکړه څو دقیقې انتظار وکړه او بیا هڅه وکړه.'
+  checkout_this_studio: دا د کاتروبات سټوډیو وګورئ
 media_library:
   file:
     size: 'اندازه: %size%'

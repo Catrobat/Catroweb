@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'املأ بالترجمة الآلية'
   machineTranslationFailed: 'الترجمة الآلية غير متاحة حاليًا. يرجى المحاولة مرة أخرى لاحقًا.'
   machineTranslationUnsupported: 'الترجمة الآلية غير متاحة لهذه اللغة.'
+  signApp:
+    generate_key: إنشاء مفتاح
+    help: مساعدة
 remixGraph:
   showRemixGraph: 'إظهار مخطط الدمج المُعدل'
   by: 'بمقدار'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: مكتبة الوسائط
   studio: "الاستوديوهات"
   language: اللغة
+  noLanguageOptionsAvailable: لا توجد لغات متاحة
 login:
   login: تسجيل الدخول
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "اطلب من والديك التحقق من مجلد الرسائل غير المرغوب فيها. الرابط صالح لمدة 24 ساعة."
     resendButton: "إعادة إرسال بريد الموافقة"
     wrongEmail: "هل أدخلت بريدًا إلكترونيًا خاطئًا لولي الأمر؟"
+    newEmailPlaceholder: البريد الإلكتروني الجديد لوالديك
+    changeButton: تغيير البريد الإلكتروني
   consentRevoked:
     title: "تم سحب موافقة ولي الأمر"
     message: "سحب والدك أو وصيّك الموافقة على حسابك. ستكون وظائف حسابك محدودة إلى أن تُمنح الموافقة مرة أخرى."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'الوصف'
       toggle_allow_comments: 'التعليقات'
       toggle_privacy: 'عام'
+      save_success: تم حفظ الإعدادات.
+      save_error: تعذّر حفظ الإعدادات.
     banned: 'لا يمكنك الانضمام إلى هذا الاستوديو.'
     invites:
       title: 'رموز الدعوة'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'هذا الرمز غير صالح. ربما انتهت صلاحيته أو تم إلغاؤه.'
     banned: 'لقد تم حظرك من هذا الاستوديو.'
     rate_limited: 'محاولات كثيرة جدًا. يرجى الانتظار بضع دقائق والمحاولة مرة أخرى.'
+  checkout_this_studio: اطّلع على استوديو كاتروبات هذا
 media_library:
   file:
     size: 'الحجم:%size%'

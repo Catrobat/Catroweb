@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'Wypełnij tłumaczeniem maszynowym'
   machineTranslationFailed: 'Tłumaczenie maszynowe jest teraz niedostępne. Spróbuj ponownie później.'
   machineTranslationUnsupported: 'Tłumaczenie maszynowe jest niedostępne dla tego języka.'
+  signApp:
+    generate_key: Wygeneruj klucz
+    help: Pomoc
 remixGraph:
   showRemixGraph: 'Pokaż Drzewo Remiksów'
   by: 'o'
@@ -429,6 +432,7 @@ menu:
   mediaLibrary: Biblioteka
   studio: Studia
   language: Język
+  noLanguageOptionsAvailable: Brak dostępnych języków
 login:
   login: Logowanie
   button:
@@ -473,6 +477,8 @@ registration:
     hint: "Poproś rodzica, żeby sprawdził folder spam. Link jest ważny przez 24 godziny."
     resendButton: "Wyślij ponownie e-mail z prośbą o zgodę"
     wrongEmail: "Wpisałeś zły e-mail rodzica?"
+    newEmailPlaceholder: Nowy adres e-mail rodzica
+    changeButton: Zmień adres e-mail
   consentRevoked:
     title: "Zgoda rodzica została wycofana"
     message: "Twój rodzic lub opiekun wycofał zgodę na Twoje konto. Do czasu ponownego udzielenia zgody Twoje konto ma ograniczone funkcje."
@@ -969,6 +975,8 @@ studio:
       studio_description: 'Opis'
       toggle_allow_comments: 'Komentarze'
       toggle_privacy: 'Publiczne'
+      save_success: Ustawienia zapisane.
+      save_error: Nie udało się zapisać ustawień.
     banned: 'Nie możesz dołączyć do tego studia.'
     invites:
       title: 'Kody zaproszeń'
@@ -992,6 +1000,7 @@ studio:
     invalid: 'Ten kod jest nieprawidłowy. Mógł wygasnąć lub zostać unieważniony.'
     banned: 'Masz bana w tym studiu.'
     rate_limited: 'Za dużo prób. Poczekaj kilka minut i spróbuj ponownie.'
+  checkout_this_studio: Zobacz to studio Catrobat
 media_library:
   file:
     size: 'Rozmiar: %size%'

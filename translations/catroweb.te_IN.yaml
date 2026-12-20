@@ -225,6 +225,9 @@ project:
   prefillMachineTranslation: 'యంత్ర అనువాదంతో నింపు'
   machineTranslationFailed: 'యంత్ర అనువాదం ప్రస్తుతం అందుబాటులో లేదు. దయచేసి తర్వాత మళ్ళీ ప్రయత్నించు.'
   machineTranslationUnsupported: 'ఈ భాషకు యంత్ర అనువాదం అందుబాటులో లేదు.'
+  signApp:
+    generate_key: కీని సృష్టించండి
+    help: సహాయం
 remixGraph:
   showRemixGraph: 'రీమిక్స్ గ్రాఫ్'
   by: 'రూపొందించినవారు'
@@ -431,6 +434,7 @@ menu:
   mediaLibrary: మీడియా లైబ్రరీ
   studio: స్టూడియోలు
   language: భాష
+  noLanguageOptionsAvailable: భాషలు ఏవీ అందుబాటులో లేవు
 login:
   login: లాగిన్
   button:
@@ -475,6 +479,8 @@ registration:
     hint: "వారి స్పామ్ ఫోల్డర్ చూడమని నీ తల్లిదండ్రులను అడుగు. లింక్ 24 గంటల పాటు చెల్లుతుంది."
     resendButton: "సమ్మతి ఇమెయిల్ మళ్ళీ పంపు"
     wrongEmail: "తల్లిదండ్రుల ఇమెయిల్ తప్పుగా ఇచ్చావా?"
+    newEmailPlaceholder: తల్లిదండ్రుల కొత్త ఇమెయిల్
+    changeButton: ఇమెయిల్ మార్చండి
   consentRevoked:
     title: "తల్లిదండ్రుల సమ్మతి ఉపసంహరించబడింది"
     message: "నీ తల్లిదండ్రులు లేదా సంరక్షకులు నీ ఖాతాకు సమ్మతిని ఉపసంహరించారు. మళ్ళీ సమ్మతి ఇచ్చే వరకు నీ ఖాతాకు పరిమిత సౌకర్యాలు మాత్రమే ఉంటాయి."
@@ -971,6 +977,8 @@ studio:
       studio_description: 'వివరణ'
       toggle_allow_comments: 'వ్యాఖ్యలు'
       toggle_privacy: 'పబ్లిక్'
+      save_success: సెట్టింగ్‌లు సేవ్ అయ్యాయి.
+      save_error: సెట్టింగ్‌లను సేవ్ చేయడం విఫలమైంది.
     banned: 'నువ్వు ఈ స్టూడియోలో చేరలేవు.'
     invites:
       title: 'ఆహ్వాన కోడ్‌లు'
@@ -994,6 +1002,7 @@ studio:
     invalid: 'ఈ కోడ్ చెల్లదు. దాని గడువు ముగిసి ఉండవచ్చు లేదా అది రద్దు చేయబడి ఉండవచ్చు.'
     banned: 'ఈ స్టూడియో నుండి నువ్వు నిషేధించబడ్డావు.'
     rate_limited: 'చాలా ఎక్కువ ప్రయత్నాలు. దయచేసి కొన్ని నిమిషాలు ఆగి మళ్ళీ ప్రయత్నించు.'
+  checkout_this_studio: ఈ Catrobat స్టూడియోను చూడండి
 media_library:
   file:
     size: 'పరిమాణం: %size%'
