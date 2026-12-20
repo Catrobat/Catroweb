@@ -35,7 +35,7 @@ Bodies of the verify routes are Android's `responseJson` / `authenticationRespon
 | `RESTORE_CREDENTIALS_ANDROID_CERT_SHA256` | SHA-256 fingerprints of the app signing certificates, comma-separated; the allowed origins are `android:apk-key-hash:<base64url of each>` |
 | `RESTORE_CREDENTIALS_ANDROID_PACKAGES`    | Packages in `/.well-known/assetlinks.json`, default `org.catrobat.catroid`                                                                |
 
-- **Production** needs the Play App Signing certificate's fingerprint (Play Console > App integrity). It is still a placeholder: until it is set, the restore routes answer 503 and `assetlinks.json` is `[]`.
+- **Production** (`.env.prod`) uses Pocket Code's Play App Signing certificate (`O=Catrobat`, read from the Play-installed APK). If a deployment has no fingerprint, the restore routes answer 503 and `assetlinks.json` is `[]`.
 - **Dev** (`.env.dev`) uses Catroid's committed debug keystore. Never put that one into production: anyone can sign with it.
 - **Tests** use a made-up identity and a software authenticator (`tests/PhpUnit/Security/RestoreCredentials/`), so test signatures can't pass anywhere else.
 - `assetlinks.json` grants `handle_all_urls` and `get_login_creds` (passkeys, password autofill). Restore keys themselves don't need it.
