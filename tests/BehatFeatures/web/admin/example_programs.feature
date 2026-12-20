@@ -133,3 +133,16 @@ Feature: Adminius example programs
       | 2  | program 2 (#c0ffee-b00b) | embroidery | 1        |
       | 3  | program 3 (#c01d-cafe)   | embroidery | 2        |
       | 4  | program 4 (#b100d-c01d)  | arduino    | 3        |
+
+  Scenario: An image the example projects cannot read is a field error, not an error page
+    Given I log in as "Adminius" with the password "123456"
+    And I am on "/admin/project/example/create"
+    And I wait for the page to be loaded
+    When I attach the avatar "fail.tif" to "File"
+    Then I write "dead-beef" in textarea with label "Program Id"
+    Then I write "3" in textarea with label "Priority"
+    Then I select flavor "arduino" for example project
+    Then I click ".btn-success"
+    And I wait for the page to be loaded
+    Then I should see "The mime type of the file is invalid"
+    And I should not see "has been successfully created"

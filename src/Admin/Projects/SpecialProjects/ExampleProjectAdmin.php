@@ -10,6 +10,7 @@ use App\DB\Entity\Project\Special\ExampleProject;
 use App\DB\EntityRepository\FlavorRepository;
 use App\Project\ProjectManager;
 use App\Storage\ImageRepository;
+use App\Storage\Images\RasterImage;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
@@ -22,6 +23,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Validator\Constraints\Image;
 
 /**
  * @phpstan-extends AbstractAdmin<ExampleProject>
@@ -115,6 +117,8 @@ class ExampleProjectAdmin extends AbstractAdmin
     $example_project = $this->getSubject();
     $file_options = [
       'required' => (null === $example_project->getId()),
+      // ImageRepository::save() reads only these (RasterImage): anything else is a field error, not an error page.
+      'constraints' => [new Image(mimeTypes: RasterImage::MIME_TYPES, maxPixels: RasterImage::MAX_PIXELS)],
     ];
 
     $id_value = '';

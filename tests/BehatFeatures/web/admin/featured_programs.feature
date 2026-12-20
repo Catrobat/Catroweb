@@ -36,3 +36,14 @@ Feature: Admin featured banners
     Then I write "3" in textarea with label "Priority"
     Then I click ".btn-success"
     Then I should see "has been successfully created"
+
+  Scenario: An image the featured banners cannot read is a field error, not an error page
+    Given I log in as "Adminius" with the password "123456"
+    And I am on "/admin/featured/banner/create"
+    And I wait for the page to be loaded
+    When I attach the avatar "fail.tif" to "File"
+    Then I write "3" in textarea with label "Priority"
+    Then I click ".btn-success"
+    And I wait for the page to be loaded
+    Then I should see "The mime type of the file is invalid"
+    And I should not see "has been successfully created"

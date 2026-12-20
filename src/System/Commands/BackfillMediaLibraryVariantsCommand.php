@@ -19,11 +19,14 @@ use Symfony\Component\Finder\Finder;
  * Walks thumbnail files in the media library thumbs directory and generates
  * the AVIF/WebP variant set next to each. Filesystem-only — no DB updates.
  *
+ * First, SVG assets without a PNG thumbnail (uploaded while ImageMagick wrote
+ * it as thumbs/<id>.svg) get one rendered by rsvg-convert, as new uploads do.
+ *
  * Idempotent, safe to run alongside production traffic.
  */
 #[AsCommand(
   name: 'catro:backfill:media-library-thumbnails',
-  description: 'Generate responsive AVIF/WebP variants for existing media library thumbnails.',
+  description: 'Render missing PNG thumbnails of SVG assets and generate responsive AVIF/WebP variants for existing media library thumbnails.',
 )]
 class BackfillMediaLibraryVariantsCommand extends Command
 {
@@ -50,10 +53,12 @@ class BackfillMediaLibraryVariantsCommand extends Command
     $dry_run = $input->getOption('dry-run');
     $limit = max(0, (int) $input->getOption('limit'));
     $thumb_dir = $this->asset_repository->getThumbnailDir();
+    $svg_failed = $this->renderSvgThumbnails($io, $dry_run);
 
+    // No SVG: thumbnails of SVGs are PNGs, and variants are made only from raster images (RasterImage).
     $finder = new Finder();
     $finder->files()->in($thumb_dir)->depth('== 0')
-      ->name('/\.(png|jpg|jpeg|gif|bmp|webp|svg)$/i')
+      ->name('/\.(png|jpg|jpeg|gif|bmp|webp)$/i')
       ->notName('/-(thumb|card|detail)@[12]x\.(avif|webp)$/')
     ;
 
@@ -99,8 +104,8 @@ class BackfillMediaLibraryVariantsCommand extends Command
     $io->newLine(2);
     $io->note(sprintf('Skipped (already have variants): %d', $skipped));
 
-    if ($failed > 0) {
-      $io->warning(sprintf('Done with errors. %d succeeded, %d failed.', $succeeded, $failed));
+    if ($failed > 0 || $svg_failed > 0) {
+      $io->warning(sprintf('Done with errors. %d succeeded, %d failed, %d SVG thumbnail(s) failed.', $succeeded, $failed, $svg_failed));
 
       return Command::FAILURE;
     }
@@ -108,5 +113,35 @@ class BackfillMediaLibraryVariantsCommand extends Command
     $io->success(sprintf('Done. %d thumbnail(s) %s.', $succeeded, $dry_run ? 'would be processed' : 'processed'));
 
     return Command::SUCCESS;
+  }
+
+  /**
+   * @return int the number of SVG assets whose thumbnail could not be rendered
+   */
+  private function renderSvgThumbnails(SymfonyStyle $io, bool $dry_run): int
+  {
+    $thumb_dir = $this->asset_repository->getThumbnailDir();
+    $finder = new Finder();
+    $finder->files()->in($this->asset_repository->getMediaDir())->depth('== 0')->name('*.svg');
+
+    $rendered = 0;
+    $failed = 0;
+    foreach ($finder as $file) {
+      $id = $file->getFilenameWithoutExtension();
+      if (is_file($thumb_dir.$id.'.png')) {
+        continue;
+      }
+
+      if ($dry_run || $this->asset_repository->regenerateSvgThumbnail($id)) {
+        ++$rendered;
+      } else {
+        ++$failed;
+        $io->warning(sprintf('%s: the SVG could not be rendered.', $file->getFilename()));
+      }
+    }
+
+    $io->note(sprintf('SVG thumbnails %s: %d, failed: %d', $dry_run ? 'to render' : 'rendered', $rendered, $failed));
+
+    return $failed;
   }
 }
