@@ -62,7 +62,7 @@ class UserApiProcessor extends AbstractApiProcessor
     if (false !== $dob) {
       $user->setDateOfBirth(\DateTime::createFromImmutable($dob));
       $age = $dob->diff(new \DateTimeImmutable('today'))->y;
-      $user->setMinor($age < 16);
+      $user->setMinor($age < UserRequestValidator::MINOR_AGE);
 
       $needsConsent = $age < UserRequestValidator::PARENTAL_CONSENT_AGE;
       $user->setConsentStatus($needsConsent ? 'pending' : 'not_required');
