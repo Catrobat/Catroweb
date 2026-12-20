@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\DB\Entity\User\User;
 use App\Security\Authentication\ApiAuthenticationSuccessHandler;
-use App\Security\Authentication\FormLoginSuccessHandler;
 use App\Security\Authentication\JwtRefresh\ApiRefreshTokenSuccessHandler;
 use App\Security\Authentication\WebView\WebviewJWTAuthenticator;
 use App\Security\OAuth\HwiOauthUserProvider;
@@ -70,12 +69,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'provider' => 'user_provider',
           'user_checker' => SuspendedUserChecker::class,
           'stateless' => false,
-          'form_login' => [
-            'login_path' => '/app/login',
-            'default_target_path' => '/',
-            'success_handler' => FormLoginSuccessHandler::class,
-            'enable_csrf' => true,
-          ],
           'custom_authenticators' => [
             WebviewJWTAuthenticator::class,
           ],
@@ -100,10 +93,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'pattern' => '^/(_(profiler|wdt)|css|images|js)/',
           'provider' => 'user_provider',
           'security' => false,
-          'form_login' => [
-            'always_use_default_target_path' => true,
-            'default_target_path' => '/user',
-          ],
           'logout' => true,
         ],
       ],
