@@ -144,9 +144,7 @@
       line = `${text('status_downloading', 'Downloading files…')} ${state.done}/${state.total} (${megabytes(state.bytes)})`
       progress = state.done / state.total
     } else if (state.phase === 'files') {
-      line = state.clicked
-        ? text('loading', 'Starting…')
-        : text('main_menu_play', 'Ready to play')
+      line = state.clicked ? text('loading', 'Starting…') : text('main_menu_play', 'Ready to play')
       progress = state.clicked ? null : 1
     } else {
       line = {
