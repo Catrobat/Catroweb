@@ -15,6 +15,7 @@ use App\Api\Services\Search\SearchQuery;
 use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaCategory;
 use App\DB\Entity\User\User;
+use App\Project\ProtectedProjectFiles;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\MediaAssetResponse;
 use OpenAPI\Server\Model\MediaAssetsListResponse;
@@ -29,6 +30,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
@@ -459,6 +462,58 @@ final class MediaLibraryApiTest extends TestCase
 
     $this->assertNull($this->api->mediaAssetsIdDownloadGet('uuid', $response_code, $response_headers));
     $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testAnSvgIsDownloadedSandboxed(): void
+  {
+    $response = $this->download('svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+    $this->assertSame(ProtectedProjectFiles::SVG_CSP, $response->headers->get('Content-Security-Policy'));
+    $this->assertStringStartsWith('attachment;', (string) $response->headers->get('Content-Disposition'));
+  }
+
+  #[Group('unit')]
+  public function testARasterImageIsDownloadedWithoutTheSvgSandbox(): void
+  {
+    $response = $this->download('png', "\x89PNG\r\n\x1a\n");
+
+    $this->assertFalse($response->headers->has('Content-Security-Policy'));
+    $this->assertStringStartsWith('attachment;', (string) $response->headers->get('Content-Disposition'));
+  }
+
+  private function download(string $extension, string $bytes): BinaryFileResponse
+  {
+    $path = tempnam(sys_get_temp_dir(), 'media_');
+    $this->assertIsString($path);
+    file_put_contents($path, $bytes);
+
+    try {
+      $response_code = 200;
+      $response_headers = [];
+
+      $loader = $this->createStub(MediaLibraryApiLoader::class);
+      $asset = $this->createStub(MediaAsset::class);
+      $asset->method('getActive')->willReturn(true);
+      $asset->method('getId')->willReturn('uuid');
+      $asset->method('getName')->willReturn('Dog');
+      $asset->method('getExtension')->willReturn($extension);
+      $loader->method('getAssetById')->willReturn($asset);
+      $this->facade->method('getLoader')->willReturn($loader);
+
+      $response_manager = $this->createStub(MediaLibraryResponseManager::class);
+      $response_manager->method('getAssetFile')->willReturn(new File($path));
+      $this->facade->method('getResponseManager')->willReturn($response_manager);
+      $this->facade->method('getProcessor')->willReturn($this->createStub(MediaLibraryApiProcessor::class));
+
+      $response = $this->api->mediaAssetsIdDownloadGet('uuid', $response_code, $response_headers);
+    } finally {
+      unlink($path);
+    }
+
+    $this->assertInstanceOf(BinaryFileResponse::class, $response);
+
+    return $response;
   }
 
   // ==================== mediaAssetsIdPatch Tests ====================

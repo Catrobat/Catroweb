@@ -9,18 +9,27 @@ use App\DB\Entity\MediaLibrary\MediaCategory;
 use App\DB\Entity\MediaLibrary\MediaFileType;
 use App\Storage\FileHelper;
 use App\Storage\Images\ImageVariantGenerator;
+use App\Storage\Images\RasterImage;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\Process\Process;
 
 /**
  * @extends ServiceEntityRepository<MediaAsset>
  */
 class MediaAssetRepository extends ServiceEntityRepository
 {
+  /** Raster extensions with thumbnails and the format their content must have. */
+  private const array RASTER_FORMATS = ['png' => 'png', 'jpg' => 'jpeg', 'jpeg' => 'jpeg', 'gif' => 'gif', 'bmp' => 'bmp', 'webp' => 'webp'];
+
+  private const int THUMBNAIL_SIZE = 300;
+
+  private const int RSVG_TIMEOUT = 20;
+
   private readonly string $dir;
 
   private readonly string $path;
@@ -189,9 +198,12 @@ class MediaAssetRepository extends ServiceEntityRepository
       unlink($path);
     }
 
-    $thumb = $this->thumb_dir.$file_name;
-    if (is_file($thumb)) {
-      unlink($thumb);
+    // An SVG's thumbnail was once written as <id>.svg; it is a PNG now.
+    foreach (array_unique([$file_name, $id.'.'.self::thumbnailExtension($extension)]) as $thumb_name) {
+      $thumb = $this->thumb_dir.$thumb_name;
+      if (is_file($thumb)) {
+        unlink($thumb);
+      }
     }
 
     $this->image_variant_generator->remove($this->thumb_dir, $id);
@@ -200,36 +212,35 @@ class MediaAssetRepository extends ServiceEntityRepository
   /**
    * Creates a thumbnail for an image file.
    *
-   * @throws \ImagickException
-   * @throws \ImagickDrawException
+   * ImageMagick only decodes the raster format the extension names (RasterImage). An SVG is rendered by rsvg-convert,
+   * never by ImageMagick's own SVG/MVG/MSL coders, and its thumbnail is a PNG.
    */
   public function createThumbnail(string $id, string $extension): void
   {
     $extension = 'catrobat' === $extension ? 'png' : $extension;
 
-    $image_extensions = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg'];
-    if (!in_array(strtolower($extension), $image_extensions, true)) {
+    $is_svg = 'svg' === strtolower($extension);
+    $format = self::RASTER_FORMATS[strtolower($extension)] ?? null;
+    if (null === $format && !$is_svg) {
       return; // Only create thumbnails for images
     }
 
     $source_file = $this->dir.$id.'.'.$extension;
-    if (!file_exists($source_file)) {
+    if (!is_file($source_file)) {
       return;
     }
 
-    $thumb_file = $this->thumb_dir.$id.'.'.$extension;
+    $thumb_file = $this->thumb_dir.$id.'.'.self::thumbnailExtension($extension);
 
     try {
-      $real_path = realpath($source_file);
-      if (false === $real_path) {
-        return;
-      }
-      $imagick = new \Imagick($real_path);
-      $imagick->setImageFormat($extension);
-      $imagick->thumbnailImage(300, 300, true);
+      $imagick = $is_svg
+        ? RasterImage::read(self::rasterizeSvg($source_file), ['png'])
+        : RasterImage::readFile($source_file, [$format]);
+      $imagick->setImageFormat($is_svg ? 'png' : $extension);
+      $imagick->thumbnailImage(self::THUMBNAIL_SIZE, self::THUMBNAIL_SIZE, true);
       $imagick->writeImage($thumb_file);
       $imagick->destroy();
-    } catch (\ImagickException $e) {
+    } catch (\ImagickException|\RuntimeException $e) {
       // Thumbnail creation failed, but don't throw - asset can still be used
       error_log("Failed to create thumbnail for {$id}.{$extension}: ".$e->getMessage());
 
@@ -263,7 +274,7 @@ class MediaAssetRepository extends ServiceEntityRepository
 
   public function getThumbnailWebPath(string $id, string $extension): string
   {
-    $extension = 'catrobat' === $extension ? 'png' : $extension;
+    $extension = self::thumbnailExtension($extension);
     $thumb_path = $this->thumb_dir.$id.'.'.$extension;
 
     return $this->path.'thumbs/'.$id.'.'.$extension.FileHelper::getTimestampParameter($thumb_path);
@@ -277,6 +288,37 @@ class MediaAssetRepository extends ServiceEntityRepository
   public function getFilePath(string $id, string $extension): string
   {
     return $this->dir.$id.'.'.$extension;
+  }
+
+  /** The extension of an asset's thumbnail: projects and SVGs get PNG thumbnails. */
+  public static function thumbnailExtension(string $extension): string
+  {
+    return in_array(strtolower($extension), ['catrobat', 'svg'], true) ? 'png' : $extension;
+  }
+
+  /**
+   * Renders an SVG to a PNG that fits the thumbnail, the way AssetNormalizer renders Scratch costumes: from stdin,
+   * rsvg-convert loads no external files or URLs, and the explicit size bounds its memory.
+   *
+   * @throws \RuntimeException if the SVG cannot be read or rendered
+   */
+  private static function rasterizeSvg(string $path): string
+  {
+    $svg = @file_get_contents($path);
+    if (false === $svg) {
+      throw new \RuntimeException('Cannot read '.$path);
+    }
+
+    $size = (string) self::THUMBNAIL_SIZE;
+    $process = new Process(['rsvg-convert', '--format=png', '--width='.$size, '--height='.$size, '--keep-aspect-ratio']);
+    $process->setInput($svg);
+    $process->setTimeout(self::RSVG_TIMEOUT);
+    $process->run();
+    if (!$process->isSuccessful()) {
+      throw new \RuntimeException('rsvg-convert failed: '.$process->getErrorOutput());
+    }
+
+    return $process->getOutput();
   }
 
   private function generateFileNameFromId(string $id, string $extension): string
