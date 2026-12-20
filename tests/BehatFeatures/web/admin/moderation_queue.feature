@@ -104,8 +104,8 @@ Feature: Admin moderation queue guards
     And I log in as "Admin" with the password "123456"
     And I am on "/admin/moderation/report/list"
     And I wait for the page to be loaded
-    Then the element "a[href*='/admin/moderation/report/00000000-0000-0000-0000-000000000407/rejectNotForKidsReport']" should not exist
-    When I click "a[href*='/admin/moderation/report/00000000-0000-0000-0000-000000000406/rejectNotForKidsReport']"
+    Then the element "form[action*='/admin/moderation/report/00000000-0000-0000-0000-000000000407/rejectNotForKidsReport']" should not exist
+    When I click "form[action*='/admin/moderation/report/00000000-0000-0000-0000-000000000406/rejectNotForKidsReport'] button"
     And I wait for the page to be loaded
     Then I should see "project marked not for kids"
     And moderation report "00000000-0000-0000-0000-000000000406" should have state "rejected"

@@ -2,7 +2,10 @@
   <a class="btn btn-sm btn-warning" href="{{ admin.generateObjectUrl('rejectReport', object) }}"><i
         class="fa fa-times"></i> Reject </a>
   {% if object.contentType == 'project' %}
-    <a class="btn btn-sm btn-default" href="{{ admin.generateObjectUrl('rejectNotForKidsReport', object) }}"
-       title="Keeps the project visible and marks it not for kids"><i class="fa fa-child"></i> Reject + not for kids </a>
+    <form method="post" action="{{ admin.generateObjectUrl('rejectNotForKidsReport', object) }}" style="display: inline-block;">
+      <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('reject_not_for_kids_' ~ object.id) }}">
+      <button type="submit" name="reject_not_for_kids" class="btn btn-sm btn-default"
+              title="Rejects the report and marks the project not for kids"><i class="fa fa-child"></i> Reject + not for kids </button>
+    </form>
   {% endif %}
 {% endif %}

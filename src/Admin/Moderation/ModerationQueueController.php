@@ -31,8 +31,10 @@ class ModerationQueueController extends CRUDController
     return $this->resolveReport(ReportProcessor::ACTION_REJECT);
   }
 
-  public function rejectNotForKidsReportAction(): RedirectResponse
+  public function rejectNotForKidsReportAction(Request $request): RedirectResponse
   {
+    $this->validateCsrfToken($request, 'reject_not_for_kids_'.$request->attributes->getString($this->admin->getIdParameter()));
+
     return $this->resolveReport(ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
   }
 
@@ -67,13 +69,19 @@ class ModerationQueueController extends CRUDController
     /** @var \App\DB\Entity\User\User $admin */
     $admin = $this->getUser();
 
-    $this->report_processor->resolveReport($report, $admin, $action, $message);
+    try {
+      $this->report_processor->resolveReport($report, $admin, $action, $message);
+    } catch (\InvalidArgumentException $e) {
+      $this->addFlash('sonata_flash_error', 'Report #'.$report->getId().' not resolved: '.$e->getMessage());
+
+      return new RedirectResponse($this->admin->generateUrl('list'));
+    }
 
     $label = match ($action) {
       ReportProcessor::ACTION_ACCEPT => 'accepted - content hidden, owner banned',
       ReportProcessor::ACTION_HIDE_WARN => 'accepted - content hidden, owner warned',
       ReportProcessor::ACTION_WARN => 'accepted - visibility unchanged, owner warned',
-      ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS => 'rejected - content restored, project marked not for kids',
+      ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS => 'rejected - project marked not for kids',
       default => 'rejected - content restored',
     };
     $this->addFlash('sonata_flash_success', 'Report #'.$report->getId().' '.$label);
