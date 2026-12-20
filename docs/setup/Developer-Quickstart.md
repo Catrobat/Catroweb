@@ -20,7 +20,10 @@ docker exec -it app.catroweb php bin/console catrobat:reset --hard
 - The app container runs nginx + PHP-FPM like production; the vhost is `docker/nginx/catroweb.conf`.
 - After dependency or Dockerfile changes: `docker compose -f docker-compose.dev.yaml build --no-cache app.catroweb`, then `up -d`.
 - Logs: `docker compose -f docker-compose.dev.yaml logs -f app.catroweb`.
+- Host ports: app 8080 (all interfaces); on `localhost`: phpMyAdmin 8081, Elasticsearch 9200, Mailpit 8025 (catches all dev mail), LibreTranslate 5005 (only with `--profile translation`), docs-search embeddings 5006 (only with `--profile docs-search`). MariaDB (`db.catroweb.dev` / `catroweb_dev`, `root`/`root`) and headless Chrome publish on a **random** localhost port: find it with `docker compose -f docker-compose.dev.yaml port db.catroweb.dev 3306`.
 - `up -d` waits until MariaDB, Chrome and Elasticsearch report healthy before it starts the app. Only the app (8080) listens on all interfaces; phpMyAdmin, Mailpit, Elasticsearch and the other tools listen on `localhost`.
+- **ES major upgrades**: ES refuses a data volume from a non-adjacent major. Wipe: `docker compose -f docker-compose.dev.yaml rm -sf elasticsearch && docker volume rm docker_esdata1`, restart, `bin/console fos:elastica:populate`.
+- **Second stack from a worktree**: `-p <project>` plus a `docker-compose.override.yaml` with `container_name` overrides (base compose hardcodes names) and `ports: !override`.
 - CI-like test-only stack: `docker compose -f docker-compose.test.yaml up -d --build`.
 - Apple Silicon: if the build fails the PHP version check, Sury's arm64 packages are behind amd64. Add `- PHP_MIN_VERSION=8.5.11` under `build.args` of `app.catroweb` in `docker-compose.dev.yaml` locally (don't commit it) until they catch up.
 
