@@ -133,6 +133,8 @@ class RestoreCredentialService
       throw $this->failed();
     }
 
+    // Current account state for the staleness checks below, not what this request loaded before verifying.
+    $this->entity_manager->refresh($user);
     $existing = $this->entity_manager->getRepository(RestoreCredential::class)->findOneBy(['credential_id' => $credential_id]);
     if (null !== $existing) {
       // The app retried a registration that was stored: fine. A key is never moved to another account, revived or
@@ -148,7 +150,6 @@ class RestoreCredentialService
     try {
       $credential = new RestoreCredential($user, $credential_id, $this->serializeRecord($record), $this->issuedAt($challenge, self::CHALLENGE_TTL));
       // The account's credentials changed while this registration ran: the key would be stale at once.
-      $this->entity_manager->refresh($user);
       if (!$this->mayStillSignIn($credential)) {
         throw $this->failed();
       }
