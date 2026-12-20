@@ -41,19 +41,18 @@ final class ParentPortalControllerTest extends TestCase
   #[Group('unit')]
   public function testManageStoresTheVerifiedEmailInTheSession(): void
   {
-    $request = $this->createRequest('/parent/manage?email=Parent@Example.org');
+    $expires = time() + 3600;
+    $request = $this->createRequest('/parent/manage?email=Parent@Example.org&expires='.$expires);
     $consent_service = $this->createStub(ParentalConsentService::class);
     $consent_service->method('getChildrenByParentEmail')->willReturn([$this->createChild('Parent@Example.org')]);
 
-    $before = time();
     $response = $this->createController($consent_service)->manage($request);
 
     $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
     $verified = $request->getSession()->get(self::SESSION_KEY);
     $this->assertIsArray($verified);
     $this->assertSame('Parent@Example.org', $verified['email']);
-    $this->assertGreaterThanOrEqual($before, $verified['verified_at']);
-    $this->assertLessThanOrEqual(time(), $verified['verified_at']);
+    $this->assertSame($expires, $verified['expires_at']);
   }
 
   #[Group('unit')]
@@ -88,7 +87,7 @@ final class ParentPortalControllerTest extends TestCase
   public function testAnActionForAChildWithAnotherParentEmailIsDenied(string $action): void
   {
     $request = $this->createRequest('/parent/'.$action, 'POST');
-    $this->verifyParent($request, 'parent@example.org', time());
+    $this->verifyParent($request, 'parent@example.org', time() + 3600);
     $consent_service = $this->createMock(ParentalConsentService::class);
     $consent_service->expects($this->never())->method('revokeConsent');
     $consent_service->expects($this->never())->method('confirmConsent');
@@ -106,7 +105,7 @@ final class ParentPortalControllerTest extends TestCase
   public function testAnActionForAChildWithoutParentEmailIsDenied(string $action): void
   {
     $request = $this->createRequest('/parent/'.$action, 'POST');
-    $this->verifyParent($request, '', time());
+    $this->verifyParent($request, '', time() + 3600);
     $consent_service = $this->createMock(ParentalConsentService::class);
     $consent_service->expects($this->never())->method('deleteChildAccount');
     $consent_service->expects($this->never())->method('logAction');
@@ -118,10 +117,10 @@ final class ParentPortalControllerTest extends TestCase
 
   #[Group('unit')]
   #[DataProvider('actionProvider')]
-  public function testAnActionAfterTheLinkLifetimeIsDenied(string $action): void
+  public function testAnActionAfterTheLinkExpiredIsDenied(string $action): void
   {
     $request = $this->createRequest('/parent/'.$action, 'POST');
-    $this->verifyParent($request, 'parent@example.org', time() - 86401);
+    $this->verifyParent($request, 'parent@example.org', time() - 1);
     $consent_service = $this->createMock(ParentalConsentService::class);
     $consent_service->expects($this->never())->method('deleteChildAccount');
     $consent_service->expects($this->never())->method('logAction');
@@ -148,7 +147,7 @@ final class ParentPortalControllerTest extends TestCase
   public function testAnActionWithAnInvalidCsrfTokenIsStillDenied(): void
   {
     $request = $this->createRequest('/parent/delete', 'POST');
-    $this->verifyParent($request, 'parent@example.org', time());
+    $this->verifyParent($request, 'parent@example.org', time() + 3600);
     $consent_service = $this->createMock(ParentalConsentService::class);
     $consent_service->expects($this->never())->method('deleteChildAccount');
 
@@ -161,7 +160,7 @@ final class ParentPortalControllerTest extends TestCase
   public function testDeleteWithAMatchingEmailWorksIgnoringTheCase(): void
   {
     $request = $this->createRequest('/parent/delete', 'POST');
-    $this->verifyParent($request, 'Parent@Example.org', time());
+    $this->verifyParent($request, 'Parent@Example.org', time() + 3600);
     $child = $this->createChild('parent@EXAMPLE.org');
     $consent_service = $this->createMock(ParentalConsentService::class);
     $consent_service->expects($this->once())->method('deleteChildAccount')->with($child);
@@ -177,19 +176,19 @@ final class ParentPortalControllerTest extends TestCase
     $child = $this->createChild('parent@example.org');
 
     $request = $this->createRequest('/parent/revoke', 'POST');
-    $this->verifyParent($request, 'parent@example.org', time());
+    $this->verifyParent($request, 'parent@example.org', time() + 3600);
     $consent_service = $this->createMock(ParentalConsentService::class);
     $consent_service->expects($this->once())->method('revokeConsent')->with($child);
     $this->assertSame(Response::HTTP_OK, $this->createController($consent_service, null, $child)->revokeConsent($request, 'child-1')->getStatusCode());
 
     $request = $this->createRequest('/parent/grant', 'POST');
-    $this->verifyParent($request, 'parent@example.org', time());
+    $this->verifyParent($request, 'parent@example.org', time() + 3600);
     $consent_service = $this->createMock(ParentalConsentService::class);
     $consent_service->expects($this->once())->method('confirmConsent')->with($child);
     $this->assertSame(Response::HTTP_OK, $this->createController($consent_service, null, $child)->grantConsent($request, 'child-1')->getStatusCode());
 
     $request = $this->createRequest('/parent/export', 'POST');
-    $this->verifyParent($request, 'parent@example.org', time());
+    $this->verifyParent($request, 'parent@example.org', time() + 3600);
     $consent_service = $this->createMock(ParentalConsentService::class);
     $consent_service->expects($this->once())->method('logAction')->with($child, 'data_export_requested');
     $response = $this->createController($consent_service, null, $child)->requestExport($request, 'child-1');
@@ -235,9 +234,9 @@ final class ParentPortalControllerTest extends TestCase
     $this->assertSame('/app/parent', $response->headers->get('Location'));
   }
 
-  private function verifyParent(Request $request, string $email, int $verified_at): void
+  private function verifyParent(Request $request, string $email, int $expires_at): void
   {
-    $request->getSession()->set(self::SESSION_KEY, ['email' => $email, 'verified_at' => $verified_at]);
+    $request->getSession()->set(self::SESSION_KEY, ['email' => $email, 'expires_at' => $expires_at]);
   }
 
   private function createRequest(string $uri, string $method = 'GET'): Request
