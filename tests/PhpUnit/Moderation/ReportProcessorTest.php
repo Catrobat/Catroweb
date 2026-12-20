@@ -1046,8 +1046,8 @@ final class ReportProcessorTest extends TestCase
       $persisted[] = $entity;
     });
 
-    $this->buildProcessor(report_repository: $report_repo, visibility_manager: $visibility, entity_manager: $em, action_repository: $action_repo)
-      ->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
+    $processor = $this->buildProcessor(report_repository: $report_repo, visibility_manager: $visibility, entity_manager: $em, action_repository: $action_repo);
+    $processor->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
 
     $this->assertSame(Project::NOT_FOR_KIDS_MODERATOR, $project->getNotForKids());
     $this->assertSame(ReportState::Rejected->value, $report->getState());
