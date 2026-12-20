@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin\MediaLibrary;
 
+use App\Api\Services\MediaLibrary\MediaLibraryRequestValidator;
 use App\DB\Entity\Flavor;
 use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaCategory;
@@ -24,6 +25,8 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 
 /**
@@ -32,6 +35,8 @@ use Symfony\Contracts\Service\Attribute\Required;
 class MediaAssetAdmin extends AbstractAdmin
 {
   private MediaAssetRepository $asset_repository;
+
+  private MediaLibraryRequestValidator $request_validator;
 
   #[\Override]
   protected function generateBaseRouteName(bool $isChildAdmin = false): string
@@ -68,6 +73,7 @@ class MediaAssetAdmin extends AbstractAdmin
       ->add('file_type', ChoiceType::class, ['choices' => $file_type_choices])
       ->add('file', FileType::class, [
         'required' => $is_create,
+        'constraints' => [new Callback($this->validateUpload(...))],
       ])
       ->add('extension', TextType::class, ['disabled' => true, 'required' => false])
       ->add('author', TextType::class, ['required' => false])
@@ -85,6 +91,24 @@ class MediaAssetAdmin extends AbstractAdmin
   public function setAssetRepository(MediaAssetRepository $asset_repository): void
   {
     $this->asset_repository = $asset_repository;
+  }
+
+  #[Required]
+  public function setRequestValidator(MediaLibraryRequestValidator $request_validator): void
+  {
+    $this->request_validator = $request_validator;
+  }
+
+  /** The API's check: the file's sniffed content, not its name, must be an allowed media type within the size limit. */
+  public function validateUpload(mixed $file, ExecutionContextInterface $context): void
+  {
+    if (!$file instanceof UploadedFile) {
+      return;
+    }
+
+    foreach ($this->request_validator->validateFile($file, $file->getMimeType() ?? '') as $error) {
+      $context->addViolation($error);
+    }
   }
 
   #[\Override]
@@ -177,11 +201,10 @@ class MediaAssetAdmin extends AbstractAdmin
       return;
     }
 
-    $extension = $uploaded_file->getClientOriginalExtension();
-    if ('' === $extension) {
-      $extension = (string) $uploaded_file->guessExtension();
-    }
-    $extension = '' !== $extension ? strtolower($extension) : 'bin';
+    // As in the API, the extension follows the sniffed MIME type, never the client's file name (validateUpload).
+    $mime_type = $uploaded_file->getMimeType() ?? '';
+    $extension = MediaLibraryRequestValidator::EXTENSIONS[$mime_type]
+      ?? throw new \InvalidArgumentException(sprintf('Invalid file type - %s', $mime_type));
 
     if (null !== $old_extension) {
       $asset->setOldExtension($old_extension);

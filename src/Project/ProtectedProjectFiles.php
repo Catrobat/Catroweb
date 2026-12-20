@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 /** Resolves files only after the caller has applied the relevant project access policy. */
 final class ProtectedProjectFiles
 {
+  /** Lets an SVG opened directly draw itself, but never run script in the site's origin. */
+  final public const string SVG_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:";
+
   public function __construct(
     #[Autowire('%catrobat.file.extract.dir%')]
     private readonly string $extract_dir,
@@ -96,7 +99,7 @@ final class ProtectedProjectFiles
     $uri = '/__protected-project-resources/extract/'.$id.'/'.implode('/', array_map(rawurlencode(...), $parts));
     $response = new ProtectedProjectFileResponse($file, $uri, $attachment ? 'application/octet-stream' : ($is_svg ? 'image/svg+xml' : $mime), allow_acceleration: !$is_svg);
     if ($is_svg) {
-      $response->headers->set('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:");
+      $response->headers->set('Content-Security-Policy', self::SVG_CSP);
     }
     $response->setContentDisposition($attachment ? ResponseHeaderBag::DISPOSITION_ATTACHMENT : ResponseHeaderBag::DISPOSITION_INLINE, str_replace('\\', '_', basename($file)), '' === $extension ? 'asset' : 'asset.'.$extension);
 

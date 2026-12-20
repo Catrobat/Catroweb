@@ -6,6 +6,7 @@ namespace App\Storage;
 
 use App\Storage\Images\ImageVariantGenerator;
 use App\Storage\Images\ImageVariantUrlBuilder;
+use App\Storage\Images\RasterImage;
 use OpenAPI\Server\Model\ImageVariants;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\File\File;
@@ -19,8 +20,6 @@ class ImageRepository
   private readonly string $example_path;
 
   private readonly string $featured_path;
-
-  private ?\Imagick $imagick = null;
 
   /**
    * @throws \Exception
@@ -50,12 +49,11 @@ class ImageRepository
   }
 
   /**
-   * @throws \ImagickException
+   * @throws \ImagickException if the file is not an allowed raster image (RasterImage)
    */
   public function save(File $file, int|string $id, string $extension, bool $featured): void
   {
-    $thumb = $this->getImagick();
-    $thumb->readImage($file->__toString());
+    $thumb = RasterImage::readFile($file->getPathname());
     if ($featured) {
       $filename = $this->featured_dir.$this->generateFileNameFromId($id, $extension, true);
     } else {
@@ -138,15 +136,6 @@ class ImageRepository
     $dir = $featured ? $this->featured_dir : $this->example_dir;
 
     return $path.FileHelper::getTimestampParameter($dir.$this->generateFileNameFromId($id, $extension, $featured));
-  }
-
-  public function getImagick(): \Imagick
-  {
-    if (null === $this->imagick) {
-      $this->imagick = new \Imagick();
-    }
-
-    return $this->imagick;
   }
 
   private function generateFileNameFromId(int|string $id, string $extension, bool $featured): string

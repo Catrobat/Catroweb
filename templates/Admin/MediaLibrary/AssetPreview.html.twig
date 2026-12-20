@@ -4,7 +4,8 @@
   <span class="text-muted">No file available</span>
 {% else %}
   {% set file_path = 'resources/media/' ~ asset.id ~ '.' ~ extension %}
-  {% set thumb_path = 'resources/media/thumbs/' ~ asset.id ~ '.' ~ extension %}
+  {# SVG thumbnails are PNGs (MediaAssetRepository::thumbnailExtension) #}
+  {% set thumb_path = 'resources/media/thumbs/' ~ asset.id ~ '.' ~ (extension == 'svg' ? 'png' : extension) %}
 
   {% if asset.isImage() %}
     <a href="{{ asset(file_path) }}" target="_blank" rel="noopener">

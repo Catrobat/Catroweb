@@ -15,6 +15,7 @@ use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaFileType as DbMediaFileType;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\FlavorRepository;
+use App\Project\ProtectedProjectFiles;
 use OpenAPI\Server\Api\MediaLibraryApiInterface;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\MediaAssetResponse;
@@ -467,6 +468,10 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     $fallback = $asset->getId().'.'.$asset->getExtension();
     $response = new BinaryFileResponse($file);
     $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $filename, $fallback);
+    if ('svg' === $asset->getExtension()) {
+      // An SVG can carry script: a client that renders it despite the attachment must not run it in the site's origin.
+      $response->headers->set('Content-Security-Policy', ProtectedProjectFiles::SVG_CSP);
+    }
 
     return $response;
   }
