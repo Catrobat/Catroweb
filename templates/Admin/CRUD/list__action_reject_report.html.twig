@@ -1,4 +1,8 @@
 {% if object.state == 1 %}
   <a class="btn btn-sm btn-warning" href="{{ admin.generateObjectUrl('rejectReport', object) }}"><i
         class="fa fa-times"></i> Reject </a>
+  {% if object.contentType == 'project' %}
+    <a class="btn btn-sm btn-default" href="{{ admin.generateObjectUrl('rejectNotForKidsReport', object) }}"
+       title="Keeps the project visible and marks it not for kids"><i class="fa fa-child"></i> Reject + not for kids </a>
+  {% endif %}
 {% endif %}

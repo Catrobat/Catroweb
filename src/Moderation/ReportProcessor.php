@@ -6,6 +6,7 @@ namespace App\Moderation;
 
 use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
+use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
@@ -30,6 +31,8 @@ class ReportProcessor
   /** Hide the content and ban (profile-hide) its owner. */
   public const string ACTION_ACCEPT = 'accept';
   public const string ACTION_REJECT = 'reject';
+  /** Reject, and mark the reported project not for kids. Admin queue only, so not in ACTIONS (API and CLI). */
+  public const string ACTION_REJECT_NOT_FOR_KIDS = 'reject_not_for_kids';
   /** Hide the content, warn the owner, no ban. For user reports: clear the profile texts instead of hiding. */
   public const string ACTION_HIDE_WARN = 'hide_warn';
   /** Keep the content visible, warn the owner. */
@@ -139,13 +142,20 @@ class ReportProcessor
   {
     $audit_action = match ($action) {
       self::ACTION_ACCEPT => ContentModerationAction::ACTION_ADMIN_CONFIRMED,
-      self::ACTION_REJECT => ContentModerationAction::ACTION_ADMIN_REVERSED,
+      self::ACTION_REJECT, self::ACTION_REJECT_NOT_FOR_KIDS => ContentModerationAction::ACTION_ADMIN_REVERSED,
       // A reported user is not hidden by hide_warn (profile texts are cleared), so that is a plain warning.
       self::ACTION_HIDE_WARN => ContentType::User->value === $report->getContentType() ? ContentModerationAction::ACTION_ADMIN_WARNED : ContentModerationAction::ACTION_ADMIN_HIDE_WARNED,
       self::ACTION_WARN => ContentModerationAction::ACTION_ADMIN_WARNED,
       default => throw new \InvalidArgumentException('Invalid action: '.$action),
     };
-    $state = self::ACTION_REJECT === $action ? ReportState::Rejected : ReportState::Accepted;
+    $state = in_array($action, [self::ACTION_REJECT, self::ACTION_REJECT_NOT_FOR_KIDS], true) ? ReportState::Rejected : ReportState::Accepted;
+    $project = null;
+    if (self::ACTION_REJECT_NOT_FOR_KIDS === $action) {
+      $project = ContentType::Project->value === $report->getContentType() ? $this->entity_manager->find(Project::class, $report->getContentId()) : null;
+      if (!$project instanceof Project) {
+        throw new \InvalidArgumentException('Only a reported project can be marked not for kids');
+      }
+    }
 
     $content_type = ContentType::from($report->getContentType());
     $content_id = $report->getContentId();
@@ -190,6 +200,18 @@ class ReportProcessor
     $audit->setPerformedBy($admin);
     $audit->setNote('Report #'.$report->getId().' resolved via admin: '.$action);
     $this->entity_manager->persist($audit);
+
+    if ($project instanceof Project) {
+      // Its own row: the reject row above keeps the meaning isHiddenByAdmin() and purge-hidden read from it.
+      $project->setNotForKids(Project::NOT_FOR_KIDS_MODERATOR);
+      $nfk_audit = new ContentModerationAction();
+      $nfk_audit->setContentType(ContentType::Project->value);
+      $nfk_audit->setContentId($content_id);
+      $nfk_audit->setAction(ContentModerationAction::ACTION_ADMIN_NOT_FOR_KIDS);
+      $nfk_audit->setPerformedBy($admin);
+      $nfk_audit->setNote('Report #'.$report->getId());
+      $this->entity_manager->persist($nfk_audit);
+    }
 
     if ($report->getReporter() instanceof User) {
       $this->trust_calculator->invalidate($report->getReporter());

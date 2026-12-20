@@ -96,6 +96,22 @@ Feature: Admin moderation queue guards
     And the user "Owner" profile should be visible
     And the user "Owner" should have a moderation warning "Minor warning"
 
+  Scenario: Reject + not for kids keeps the project visible and marks it not for kids
+    Given there are moderation reports:
+      | id                                   | reporter | content_type | content_id | category | state | created_at          |
+      | 00000000-0000-0000-0000-000000000406 | Reporter | project      | 1          | spam     | new   | 2024-01-01 10:00:00 |
+      | 00000000-0000-0000-0000-000000000407 | Reporter | user         | 3          | spam     | new   | 2024-01-01 10:00:00 |
+    And I log in as "Admin" with the password "123456"
+    And I am on "/admin/moderation/report/list"
+    And I wait for the page to be loaded
+    Then the element "a[href*='/admin/moderation/report/00000000-0000-0000-0000-000000000407/rejectNotForKidsReport']" should not exist
+    When I click "a[href*='/admin/moderation/report/00000000-0000-0000-0000-000000000406/rejectNotForKidsReport']"
+    And I wait for the page to be loaded
+    Then I should see "project marked not for kids"
+    And moderation report "00000000-0000-0000-0000-000000000406" should have state "rejected"
+    And the project "1" should be visible
+    And the project "1" should have not_for_kids 2
+
   Scenario: The show page of a report lists the flagged image and text first
     Given there are projects:
       | id | name    | owned by | description     |

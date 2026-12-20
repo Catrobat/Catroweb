@@ -31,6 +31,11 @@ class ModerationQueueController extends CRUDController
     return $this->resolveReport(ReportProcessor::ACTION_REJECT);
   }
 
+  public function rejectNotForKidsReportAction(): RedirectResponse
+  {
+    return $this->resolveReport(ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
+  }
+
   public function hideWarnReportAction(Request $request): RedirectResponse
   {
     return $this->resolveReport(ReportProcessor::ACTION_HIDE_WARN, $request->request->getString('message'));
@@ -68,6 +73,7 @@ class ModerationQueueController extends CRUDController
       ReportProcessor::ACTION_ACCEPT => 'accepted - content hidden, owner banned',
       ReportProcessor::ACTION_HIDE_WARN => 'accepted - content hidden, owner warned',
       ReportProcessor::ACTION_WARN => 'accepted - visibility unchanged, owner warned',
+      ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS => 'rejected - content restored, project marked not for kids',
       default => 'rejected - content restored',
     };
     $this->addFlash('sonata_flash_success', 'Report #'.$report->getId().' '.$label);

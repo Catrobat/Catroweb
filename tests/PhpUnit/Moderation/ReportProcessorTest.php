@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
+use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
@@ -1012,6 +1013,53 @@ final class ReportProcessorTest extends TestCase
     }
     $this->assertSame(['reporter-1' => 'report_rejected', 'reporter-2' => 'report_rejected'], $notified);
     $this->assertSame(ReportState::Accepted->value, $earlier->getState());
+  }
+
+  #[Group('unit')]
+  public function testRejectNotForKidsRejectsRestoresAndMarksTheProject(): void
+  {
+    [$report, $related] = $this->createPendingReports('project', 'project-123');
+    $report->setReporter($this->createUserStub('reporter-1'));
+    $project = new Project();
+
+    $visibility = $this->createMock(ContentVisibilityManager::class);
+    $visibility->method('isContentHidden')->willReturn(true);
+    $visibility->expects($this->once())->method('showContent')->with(ContentType::Project, 'project-123');
+
+    $report_repo = $this->createStub(ContentReportRepository::class);
+    $report_repo->method('findReportsForContent')->willReturn([$report, $related]);
+
+    $persisted = [];
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('find')->willReturnCallback(static fn (string $class): ?object => Project::class === $class ? $project : null);
+    $em->method('persist')->willReturnCallback(static function (object $entity) use (&$persisted): void {
+      $persisted[] = $entity;
+    });
+
+    $this->buildProcessor(report_repository: $report_repo, visibility_manager: $visibility, entity_manager: $em)
+      ->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
+
+    $this->assertSame(Project::NOT_FOR_KIDS_MODERATOR, $project->getNotForKids());
+    $this->assertSame(ReportState::Rejected->value, $report->getState());
+    $this->assertSame(ReportState::Rejected->value, $related->getState());
+    $audits = array_map(static fn (ContentModerationAction $a): string => $a->getAction(), array_values(array_filter($persisted, static fn (object $e): bool => $e instanceof ContentModerationAction)));
+    $this->assertSame([ContentModerationAction::ACTION_ADMIN_REVERSED, ContentModerationAction::ACTION_ADMIN_NOT_FOR_KIDS], $audits);
+    $notifications = array_values(array_filter($persisted, static fn (object $e): bool => $e instanceof ModerationNotification));
+    $this->assertCount(1, $notifications, 'only the reporter is told, as on a plain reject');
+    $this->assertSame('report_rejected', $notifications[0]->getModerationAction());
+  }
+
+  #[Group('unit')]
+  public function testRejectNotForKidsRefusesOtherContent(): void
+  {
+    [$report] = $this->createPendingReports('comment', '42');
+
+    try {
+      $this->buildProcessor()->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
+      $this->fail('Expected an InvalidArgumentException');
+    } catch (\InvalidArgumentException) {
+      $this->assertSame(ReportState::New->value, $report->getState());
+    }
   }
 
   #[Group('unit')]
