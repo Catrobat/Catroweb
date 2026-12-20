@@ -18,7 +18,9 @@ Serve `build/dist/js/webapp` with any static server; `index.html#<project id>` l
 `/project-files/<id>/assets/code.xml`. `./scripts/smoke.sh` checks in headless Chrome that the engine runs and that the
 loader reads all of Catroid's `catrobatTests` projects, plus those in `fixtures/`, like the app does
 (`index.html#check`, compared by `scripts/check_loader.py`); the fixtures' own checks (sounds, speech, plot, sensors,
-the restart button) drive Chrome over its DevTools protocol where they need to (`scripts/cdp.py`).
+the restart button) drive Chrome over its DevTools protocol where they need to (`scripts/cdp.py`). If the demo draws
+nothing, `smoke.sh` prints the page's console, including the message of an uncaught Java exception, such as
+`Not available on the web: <method>` (`scripts/smoke_server.py` logs it; the console's own line leaves it out).
 `./scripts/export-mapping.sh` dumps Catroid's XStream
 mapping. `./scripts/conformance.sh` plays every `catrobatTests` project on the stage and compares the results with
 `conformance.tsv`, where each test is `pass` or `fail` with its reason: a test that passes there must keep passing (CI
@@ -39,8 +41,9 @@ The Player Catroid pin workflow (`.github/workflows/player-catroid-pin.yaml`) do
 (`prepare.sh` builds `CATROID_COMMIT` instead of the pin when set). If they pass, it opens or updates the pull request
 from `bot/catroid-pin`, with the new pin, `conformance.tsv` rewritten by `conformance.py --update`, the Catroid commits
 in between and the changes to `build/web/stub-report.tsv` (newly stubbed methods are what no longer works on the
-web). If they fail, the run fails and nothing is opened. Pull requests from the workflow's token start no PR
-workflows, so it dispatches the required checks on the branch itself. Dispatched from another branch, with an
+web). If they fail, the run fails and nothing is opened; its summary then lists the methods newly stubbed at the new
+commit, the first suspects. Pull requests from the workflow's token start no PR workflows, so it dispatches the
+required checks on the branch itself. Dispatched from another branch, with an
 optional `catroid-commit` to try, it only writes the PR body to the run's summary.
 
 By hand: `CATROID_COMMIT=<commit> ./scripts/prepare.sh`, build and run the checks, then put the commit in
