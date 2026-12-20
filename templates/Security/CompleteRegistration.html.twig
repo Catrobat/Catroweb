@@ -23,17 +23,24 @@
         <form method="post" action="{{ path('complete_registration_submit') }}" id="complete-registration-form">
           <input type="hidden" name="_csrf_token" value="{{ csrf_token('complete_registration') }}">
 
-          <md-filled-text-field id="date-of-birth"
-                                class="d-block w-100 mb-2"
-                                label="{{ 'register.dateOfBirth'|trans({}, 'catroweb') }}"
-                                supporting-text="{{ 'register.dateOfBirthInfo'|trans({}, 'catroweb') }}"
-                                name="date_of_birth"
-                                type="date"
-                                max="{{ 'now'|date('Y-m-d') }}"
-                                required
-                                tabindex="1">
-            <span slot="leading-icon" class="material-icons" aria-hidden="true">cake</span>
-          </md-filled-text-field>
+          <div class="mb-2">
+            <label for="date-of-birth" class="form-label">
+              {{ 'register.dateOfBirth'|trans({}, 'catroweb') }}
+            </label>
+
+            <input id="date-of-birth"
+                   class="form-control d-block w-100"
+                   name="date_of_birth"
+                   type="date"
+                   max="{{ 'now'|date('Y-m-d') }}"
+                   required
+                   tabindex="1"
+                   aria-describedby="date-of-birth-help">
+
+            <div id="date-of-birth-help" class="form-text">
+              {{ 'register.dateOfBirthInfo'|trans({}, 'catroweb') }}
+            </div>
+          </div>
 
           <div id="parent-email-section" style="display: none;">
             <md-filled-text-field id="parent-email"

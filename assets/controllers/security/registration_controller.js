@@ -27,6 +27,13 @@ export default class extends AjaxController {
     if (dobInput && parentSection) {
       dobInput.addEventListener('change', () => {
         const dob = dobInput.value
+        dobInput.setAttribute('aria-invalid', 'false')
+
+        const errorElement = document.getElementById('date-of-birth-error')
+        if (errorElement) {
+          errorElement.textContent = ''
+          errorElement.hidden = true
+        }
         if (!dob) {
           parentSection.style.display = 'none'
           return

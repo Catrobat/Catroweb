@@ -71,6 +71,7 @@ Feature:
     And I click "#btn-fake-oauth-submit"
     And I wait for the page to be loaded
     Then I should be on "/app/complete-registration"
+    And the element "#date-of-birth" should have type "date"
     When I fill in "date-of-birth__input" with "2000-06-15"
     And I click "#complete-registration-form button[type=submit]"
     And I wait for the page to be loaded

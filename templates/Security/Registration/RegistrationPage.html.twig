@@ -67,18 +67,29 @@
               autocomplete: 'new-password',
             },
           }) }}
+          <div class="mb-2">
+            <label for="date-of-birth" class="form-label">
+              {{ 'register.dateOfBirth'|trans({}, 'catroweb') }}
+            </label>
 
-          <md-filled-text-field id="date-of-birth"
-                                class="d-block w-100 mb-2"
-                                label="{{ 'register.dateOfBirth'|trans({}, 'catroweb') }}"
-                                supporting-text="{{ 'register.dateOfBirthInfo'|trans({}, 'catroweb') }}"
-                                name="_date_of_birth"
-                                type="date"
-                                max="{{ 'now'|date('Y-m-d') }}"
-                                required>
-            <span slot="leading-icon" class="material-icons" aria-hidden="true">cake</span>
-          </md-filled-text-field>
+            <input id="date-of-birth"
+                   class="form-control d-block w-100"
+                   name="_date_of_birth"
+                   type="date"
+                   max="{{ 'now'|date('Y-m-d') }}"
+                   required
+                   aria-describedby="date-of-birth-help date-of-birth-error">
 
+            <div id="date-of-birth-help" class="form-text">
+              {{ 'register.dateOfBirthInfo'|trans({}, 'catroweb') }}
+            </div>
+
+            <div id="date-of-birth-error"
+                 class="text-danger small"
+                 role="alert"
+                 hidden>
+            </div>
+          </div>
           <div id="parent-email-section" style="display: none;">
             <md-filled-text-field id="parent-email"
                                   class="d-block w-100 mb-2"
