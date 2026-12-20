@@ -355,6 +355,20 @@ class UserRequestValidator extends AbstractRequestValidator
     return [] === $valid_tlds || isset($valid_tlds[$tld]);
   }
 
+  /**
+   * A real calendar date that is not in the future, or null. createFromFormat() alone rolls 2005-02-31 over to
+   * March, and DateTime::diff() ignores the direction, so a future date would pass for the age of its distance.
+   */
+  public static function parseDateOfBirth(string $dob): ?\DateTimeImmutable
+  {
+    $date = \DateTimeImmutable::createFromFormat('Y-m-d|', $dob);
+    if (false === $date || $date->format('Y-m-d') !== $dob || $date > new \DateTimeImmutable('today')) {
+      return null;
+    }
+
+    return $date;
+  }
+
   private function validateDateOfBirth(?string $dob, string $locale): ?int
   {
     if (null === $dob || '' === $dob) {
@@ -366,8 +380,8 @@ class UserRequestValidator extends AbstractRequestValidator
       return null;
     }
 
-    $date = \DateTimeImmutable::createFromFormat('Y-m-d|', $dob);
-    if (false === $date || $date->format('Y-m-d') !== $dob) {
+    $date = self::parseDateOfBirth($dob);
+    if (!$date instanceof \DateTimeImmutable) {
       $this->getValidationWrapper()->addError(
         $this->__('api.registerUser.dateOfBirthInvalid', [], $locale),
         'date_of_birth'
@@ -376,17 +390,7 @@ class UserRequestValidator extends AbstractRequestValidator
       return null;
     }
 
-    $today = new \DateTimeImmutable('today');
-    if ($date > $today) {
-      $this->getValidationWrapper()->addError(
-        $this->__('api.registerUser.dateOfBirthInvalid', [], $locale),
-        'date_of_birth'
-      );
-
-      return null;
-    }
-
-    $age = $date->diff($today)->y;
+    $age = $date->diff(new \DateTimeImmutable('today'))->y;
     if ($age < self::MINIMUM_AGE) {
       $this->getValidationWrapper()->addError(
         $this->__('api.registerUser.tooYoung', [], $locale),
