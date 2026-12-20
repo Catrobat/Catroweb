@@ -979,7 +979,7 @@ studio:
     invalid: 'Tangalt-a ur temɣer ara. Yezmer d akken tfat neɣ tettwakkes.'
     banned: 'Tettwagedleḍ seg usudyu-a.'
     rate_limited: 'Aṭas n yineɛruḍen. Ttxil-k rǧu kra n tesdatin syen ɛreḍ tikkelt-nniḍen.'
-  checkout_this_studio: Checkout this Catrobat studio
+  checkout_this_studio: Check out this Catrobat studio
 media_library:
   file:
     size: "Teɣzi: %size%"
