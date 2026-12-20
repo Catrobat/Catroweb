@@ -95,9 +95,14 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * The active list is ordered by (created_on, id) and continues after $cursor, the last member of the previous page;
+   * the banned list is ordered by id alone and continues after $cursor_id.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{members: StudioUser[], has_more: bool}
    */
-  public function loadMembersPage(Studio $studio, int $limit, ?string $cursor_id, string $status = StudioUser::STATUS_ACTIVE): array
+  public function loadMembersPage(Studio $studio, int $limit, ?string $cursor_id, string $status = StudioUser::STATUS_ACTIVE, ?array $cursor = null): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('su')
@@ -118,8 +123,12 @@ class StudioApiLoader extends AbstractApiLoader
       if (null !== $cursor_id) {
         $qb->andWhere('su.id > :cursor_id')->setParameter('cursor_id', $cursor_id);
       }
-    } elseif (null !== $cursor_id) {
-      $this->continueAfter($qb, 'su', StudioUser::class, 'created_on', $cursor_id, 'ASC');
+    } elseif (null !== $cursor) {
+      // The cursor carries the date, so it still works when that member has left since.
+      $qb->andWhere('su.created_on > :cursor_date OR (su.created_on = :cursor_date AND su.id > :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var StudioUser[] $members */
