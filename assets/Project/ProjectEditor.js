@@ -92,6 +92,7 @@ export function ProjectEditor(projectDescriptionCredits, programId, model) {
   // region private
   this.close = () => {
     window.removeEventListener('popstate', model.popStateHandler)
+    model.prefillRequest++
 
     this.editTextUI.classList.add('d-none')
 
