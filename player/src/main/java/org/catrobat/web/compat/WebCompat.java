@@ -828,21 +828,22 @@ public final class WebCompat {
 		do {
 			polygons = new java.util.ArrayList<>();
 			for (var outline : outlines) {
-				var points = new java.util.ArrayList<android.graphics.PointF>();
+				// Each point is {x, y}: android.graphics.PointF is not on the player's compile classpath.
+				var points = new java.util.ArrayList<float[]>();
 				for (var vertex : outline) {
-					points.add(vertex.getStartPoint());
+					points.add(new float[] {vertex.startX, vertex.startY});
 				}
 				var simplified = simplify(points, 0, points.size() - 1, epsilon);
-				float dx = simplified.get(simplified.size() - 1).x - simplified.get(0).x;
-				float dy = simplified.get(simplified.size() - 1).y - simplified.get(0).y;
+				float dx = simplified.get(simplified.size() - 1)[0] - simplified.get(0)[0];
+				float dy = simplified.get(simplified.size() - 1)[1] - simplified.get(0)[1];
 				if (Math.hypot(dx, dy) < epsilon) {
 					simplified.remove(simplified.size() - 1);
 				}
 				if (simplified.size() >= 3) {
 					float[] nodes = new float[simplified.size() * 2];
 					for (int i = 0; i < simplified.size(); i++) {
-						nodes[i * 2] = simplified.get(i).x;
-						nodes[i * 2 + 1] = simplified.get(i).y;
+						nodes[i * 2] = simplified.get(i)[0];
+						nodes[i * 2 + 1] = simplified.get(i)[1];
 					}
 					polygons.add(new Polygon(nodes));
 				}
@@ -856,18 +857,18 @@ public final class WebCompat {
 	 * CollisionInformation.simplifyPolygon (Ramer-Douglas-Peucker), private since Catroid's CollisionInformation is
 	 * Kotlin (Catroid c3120e29).
 	 */
-	private static java.util.ArrayList<android.graphics.PointF> simplify(java.util.List<android.graphics.PointF> points,
-			int start, int end, float epsilon) {
+	private static java.util.ArrayList<float[]> simplify(java.util.List<float[]> points, int start, int end,
+			float epsilon) {
 		var first = points.get(start);
 		var last = points.get(end);
-		float dx = last.x - first.x;
-		float dy = last.y - first.y;
+		float dx = last[0] - first[0];
+		float dy = last[1] - first[1];
 		float length = (float) Math.sqrt(dx * dx + dy * dy);
 		float maxDistance = 0;
 		int index = start;
 		for (int i = start + 1; i < end; i++) {
 			var point = points.get(i);
-			float distance = Math.abs((point.x - first.x) * dy - (point.y - first.y) * dx) / length;
+			float distance = Math.abs((point[0] - first[0]) * dy - (point[1] - first[1]) * dx) / length;
 			if (distance > maxDistance) {
 				index = i;
 				maxDistance = distance;
