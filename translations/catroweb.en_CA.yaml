@@ -1001,7 +1001,7 @@ studio:
     invalid: 'This code is not valid. It may have expired or been revoked.'
     banned: 'You have been banned from this studio.'
     rate_limited: 'Too many attempts. Please wait a few minutes and try again.'
-  checkout_this_studio: Checkout this Catrobat studio
+  checkout_this_studio: Check out this Catrobat studio
 media_library:
   file:
     size: 'Size: %size%'

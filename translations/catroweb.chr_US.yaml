@@ -979,7 +979,7 @@ studio:
     invalid: 'ᎯᎠ ᏗᏎᏍᏗ ᎥᏝ ᎣᏏᏳ. ᎤᎵᏍᏆᏛ ᎠᎴᏱᎩ ᎦᏲᏍᏔᏅ ᏱᎩ.'
     banned: 'ᎯᎠ ᏗᎦᎸᏫᏍᏓᏁᏗᏱ ᏕᏣᏄᎪᏫᏒ.'
     rate_limited: 'ᎤᏣᏘ ᏂᎪᎯᎸ ᏣᏯᏛᏁᎸ. ᎢᏳᎾᎩᏛ ᎢᏯᏔᏬᏍᏔᏅ ᎯᎦᏘᏓ ᎠᎴ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
-  checkout_this_studio: Checkout this Catrobat studio
+  checkout_this_studio: Check out this Catrobat studio
 media_library:
   file:
     size: 'ᎢᎦᎢ: %size%'

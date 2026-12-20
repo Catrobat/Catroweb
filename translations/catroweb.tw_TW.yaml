@@ -979,7 +979,7 @@ studio:
     invalid: 'Saa kood yi nyɛ papa. Ebia ne berɛ atwam anaa wɔagye asan.'
     banned: 'Wɔapam wo afi saa studio yi mu.'
     rate_limited: 'Woabɔ mmɔden mpɛn pii dodo. Mesrɛ wo, twɛn simma kakra na san bɔ mmɔden.'
-  checkout_this_studio: Checkout this Catrobat studio
+  checkout_this_studio: Check out this Catrobat studio
 media_library:
   file:
     size: 'Kɛseɛ: %size%'
