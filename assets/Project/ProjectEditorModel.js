@@ -77,7 +77,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
         return response.json()
       })
 
-    poll()
+    return poll()
       .then((data) => {
         if (!isCurrent()) return
         const translations = {

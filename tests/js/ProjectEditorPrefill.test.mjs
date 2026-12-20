@@ -44,8 +44,7 @@ test('the machine translation prefill waits for a translation that is still runn
       ? new Response(null, { status: 202, headers: { 'Retry-After': '2' } })
       : Response.json({ translated_title: 'Hello' }),
   )
-  editor.prefillWithMachineTranslation()
-  await new Promise((resolve) => setTimeout(resolve, 100))
+  await editor.prefillWithMachineTranslation()
 
   assert.equal(failed.mock.callCount(), 0)
   assert.equal(requests.mock.callCount(), 3)
@@ -60,11 +59,11 @@ test('another language picked while waiting cancels the prefill, also after swit
       ? new Response(null, { status: 202 })
       : Response.json({ translated_title: 'Hello' }),
   )
-  editor.prefillWithMachineTranslation()
+  const prefill = editor.prefillWithMachineTranslation()
   editor.setLanguage('fr')
   editor.setLanguage('en')
   const draft = field.text
-  await new Promise((resolve) => setTimeout(resolve, 100))
+  await prefill
 
   assert.equal(requests.mock.callCount(), 1)
   assert.equal(field.text, draft)
