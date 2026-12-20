@@ -69,6 +69,23 @@ class RasterImageTest extends TestCase
   }
 
   #[RequiresPhpExtension('imagick')]
+  #[RequiresPhpExtension('fileinfo')]
+  public function testUploadFormsAcceptExactlyTheFormatsReadAccepts(): void
+  {
+    $finfo = new \finfo(FILEINFO_MIME_TYPE);
+    foreach (RasterImage::FORMATS as $format) {
+      $image = new \Imagick();
+      $image->newImage(4, 3, new \ImagickPixel('red'), $format);
+
+      $this->assertContains($finfo->buffer($image->getImageBlob()), RasterImage::MIME_TYPES, $format);
+    }
+
+    foreach ([self::SVG, self::MVG] as $bytes) {
+      $this->assertNotContains($finfo->buffer($bytes), RasterImage::MIME_TYPES);
+    }
+  }
+
+  #[RequiresPhpExtension('imagick')]
   public function testRejectsAFormatTheCallerDoesNotAllow(): void
   {
     $image = new \Imagick();

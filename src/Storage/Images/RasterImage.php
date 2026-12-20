@@ -17,7 +17,10 @@ final class RasterImage
 {
   final public const array FORMATS = ['png', 'jpeg', 'gif', 'webp', 'bmp'];
 
-  private const int MAX_PIXELS = 4 * 2048 * 2048;
+  /** The MIME types finfo reports for FORMATS: upload forms accept these, so read() won't refuse what they let through. */
+  final public const array MIME_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp', 'image/x-ms-bmp'];
+
+  final public const int MAX_PIXELS = 4 * 2048 * 2048;
 
   private const int MAX_FRAMES = 100;
 

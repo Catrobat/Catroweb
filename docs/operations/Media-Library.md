@@ -6,7 +6,8 @@ Media admins (`ROLE_MEDIA_ADMIN`) upload images and sounds through the API (`POS
 
 - Both paths run `MediaLibraryRequestValidator::validateFile()`: the sniffed MIME type must be in `EXTENSIONS`, and the file at most 10 MB. The stored extension comes from that MIME type, never from the client's file name.
 - Thumbnails: ImageMagick decodes a raster file only as the format its extension names (`RasterImage`), so a text, MVG or other file renamed to `.png` gets no thumbnail. An SVG is rendered by `rsvg-convert` from stdin, as the Scratch converter renders costumes, never by ImageMagick's own SVG/MVG/MSL coders; its thumbnail is a PNG, `thumbs/<id>.png`. A file that can't be rendered gets no thumbnail, and the asset stays usable.
-- SVG assets uploaded before this had their thumbnail written by ImageMagick as `thumbs/<id>.svg`. They show no thumbnail until they are uploaded again.
+- SVG assets uploaded before #8322 had their thumbnail written by ImageMagick as `thumbs/<id>.svg` and show no thumbnail. Run `bin/console catro:backfill:media-library-thumbnails` once after the deploy: it renders their PNG thumbnails with variants and removes the old ones (`--dry-run` counts them), then makes the missing variants of the other thumbnails. It is idempotent.
+- The featured banner and example project forms accept only the raster types `RasterImage` reads (`RasterImage::MIME_TYPES`, at most `RasterImage::MAX_PIXELS`); anything else is a field error.
 
 ## Web server
 

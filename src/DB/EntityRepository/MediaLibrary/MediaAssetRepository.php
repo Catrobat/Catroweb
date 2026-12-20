@@ -255,6 +255,32 @@ class MediaAssetRepository extends ServiceEntityRepository
     }
   }
 
+  /**
+   * Gives an SVG asset uploaded while ImageMagick wrote its thumbnail as thumbs/<id>.svg the PNG thumbnail it gets
+   * today, and removes the old one.
+   *
+   * @return bool whether the asset has a PNG thumbnail now
+   */
+  public function regenerateSvgThumbnail(string $id): bool
+  {
+    $this->createThumbnail($id, 'svg');
+    if (!is_file($this->thumb_dir.$id.'.png')) {
+      return false;
+    }
+
+    $legacy = $this->thumb_dir.$id.'.svg';
+    if (is_file($legacy)) {
+      unlink($legacy);
+    }
+
+    return true;
+  }
+
+  public function getMediaDir(): string
+  {
+    return $this->dir;
+  }
+
   public function getThumbnailDir(): string
   {
     return $this->thumb_dir;

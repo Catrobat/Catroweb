@@ -9,6 +9,7 @@ use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
 use App\Storage\ImageRepository;
+use App\Storage\Images\RasterImage;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
@@ -25,6 +26,7 @@ use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
+use Symfony\Component\Validator\Constraints\Image;
 
 /**
  * @phpstan-extends AbstractAdmin<FeaturedBanner>
@@ -95,6 +97,8 @@ class FeaturedBannerAdmin extends AbstractAdmin
 
     $file_options = [
       'required' => $isNew,
+      // ImageRepository::save() reads only these (RasterImage): anything else is a field error, not an error page.
+      'constraints' => [new Image(mimeTypes: RasterImage::MIME_TYPES, maxPixels: RasterImage::MAX_PIXELS)],
     ];
 
     $ratioHint = 'Recommended: 3:1 ratio (e.g. 1200×400 or 1800×600). Images will be cropped to fit.';
