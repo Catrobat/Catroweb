@@ -93,6 +93,22 @@ class ProjectsResponseManager extends AbstractResponseManager
   }
 
   /**
+   * Drops example projects whose underlying project was deleted: they have nothing to show, and clients read
+   * attributes such as project_url from every list entry.
+   *
+   * @param array<Project|SpecialProject> $projects
+   *
+   * @return array<Project|SpecialProject>
+   */
+  private function withoutOrphanedExamples(array $projects): array
+  {
+    return array_values(array_filter(
+      $projects,
+      static fn (Project|SpecialProject $project): bool => !$project instanceof SpecialProject || null !== $project->getProject()
+    ));
+  }
+
+  /**
    * @param ?string                                                         $attributes       Comma-separated list of attributes to include into response
    * @param ?array{likes: array<string, int>, comments: array<string, int>} $preloaded_counts Pre-fetched counts to avoid N+1 queries
    */
@@ -268,6 +284,10 @@ class ProjectsResponseManager extends AbstractResponseManager
       array_pop($projects);
     }
 
+    // The offset advances by the rows fetched, also those skipped below, or the next page would repeat rows.
+    $fetched_count = count($projects);
+    $projects = $this->withoutOrphanedExamples($projects);
+
     $preloaded_counts = $this->preloadProjectListCounts($projects);
 
     $data = [];
@@ -275,7 +295,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $data[] = $this->createProjectDataResponse($project, $attributes, $preloaded_counts);
     }
 
-    $next_cursor = ($has_more && [] !== $data) ? $this->encodeCursorFromOffset($offset, count($data)) : null;
+    $next_cursor = ($has_more && $fetched_count > 0) ? $this->encodeCursorFromOffset($offset, $fetched_count) : null;
 
     return new ProjectsListResponse([
       'data' => $data,
@@ -357,6 +377,7 @@ class ProjectsResponseManager extends AbstractResponseManager
    */
   public function createProjectsDataResponse(array $projects, ?string $attributes = null): array
   {
+    $projects = $this->withoutOrphanedExamples($projects);
     $preloaded_counts = $this->preloadProjectListCounts($projects);
 
     $response = [];

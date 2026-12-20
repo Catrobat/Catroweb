@@ -137,6 +137,70 @@ class ProjectsResponseManagerTest extends TestCase
     $this->assertSame('https://share.test/pocketcode/project/project-1', $response->getProjectUrl());
   }
 
+  public function testProjectsListSkipsOrphanedExamples(): void
+  {
+    $example = new ExampleProject();
+    $example->setProject($this->createProject('project-2'));
+
+    $response = $this->response_manager->createProjectsListResponse(
+      [$this->createProject('project-1'), new ExampleProject(), $example],
+      10,
+      'id,project_url',
+    );
+
+    $this->assertSame(['project-1', 'project-2'], array_map(static fn ($entry) => $entry->getId(), $response->getData() ?? []));
+    $this->assertFalse($response->isHasMore());
+    $this->assertNull($response->getNextCursor());
+  }
+
+  public function testProjectsListOffsetCursorCountsSkippedRows(): void
+  {
+    // Limit 2 plus the look-ahead row: 2 rows are consumed, one of them is skipped.
+    $response = $this->response_manager->createProjectsListResponse(
+      [$this->createProject('project-1'), new ExampleProject(), $this->createProject('project-3')],
+      2,
+      'id',
+      4,
+    );
+
+    $this->assertCount(1, $response->getData() ?? []);
+    $this->assertTrue($response->isHasMore());
+    $this->assertSame(base64_encode('6'), $response->getNextCursor());
+  }
+
+  public function testProjectsListWithOnlyOrphanedExamplesStillOffersNextPage(): void
+  {
+    $response = $this->response_manager->createProjectsListResponse(
+      [new ExampleProject(), new ExampleProject(), $this->createProject('project-3')],
+      2,
+      'id',
+    );
+
+    $this->assertSame([], $response->getData() ?? []);
+    $this->assertTrue($response->isHasMore());
+    $this->assertSame(base64_encode('2'), $response->getNextCursor());
+  }
+
+  public function testProjectsListWithLimitZeroOffersNoCursor(): void
+  {
+    $response = $this->response_manager->createProjectsListResponse([$this->createProject('project-1')], 0, 'id', 3);
+
+    $this->assertSame([], $response->getData() ?? []);
+    $this->assertTrue($response->isHasMore());
+    $this->assertNull($response->getNextCursor());
+  }
+
+  public function testProjectsDataResponseSkipsOrphanedExamples(): void
+  {
+    $response = $this->response_manager->createProjectsDataResponse(
+      [new ExampleProject(), $this->createProject('project-1')],
+      'id',
+    );
+
+    $this->assertCount(1, $response);
+    $this->assertSame('project-1', $response[0]->getId());
+  }
+
   private function createProject(string $id): Project
   {
     $project = new Project();
