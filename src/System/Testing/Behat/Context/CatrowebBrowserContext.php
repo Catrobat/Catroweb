@@ -165,6 +165,39 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
+   * Opens the management link of the parent portal a parent would receive by e-mail, without going through the mailer.
+   */
+  #[\Behat\Step\When('/^I open the parent management link for "([^"]*)"$/')]
+  public function iOpenTheParentManagementLinkFor(string $parent_email): void
+  {
+    $verify_email_helper = $this->getSymfonyService(VerifyEmailHelperInterface::class);
+    Assert::assertInstanceOf(VerifyEmailHelperInterface::class, $verify_email_helper);
+
+    $this->openSignedUrl(static fn (): string => $verify_email_helper->generateSignature(
+      'parent_management',
+      'parent',
+      $parent_email,
+      ['theme' => 'app', 'email' => $parent_email]
+    )->getSignedUrl());
+  }
+
+  #[\Behat\Step\When('I accept the confirmation dialogs')]
+  public function iAcceptTheConfirmationDialogs(): void
+  {
+    $this->getSession()->executeScript('window.confirm = () => true;');
+  }
+
+  #[\Behat\Step\Given('/^the parent email of "([^"]*)" is changed to "([^"]*)"$/')]
+  public function theParentEmailOfIsChangedTo(string $username, string $parent_email): void
+  {
+    $user = $this->getUserManager()->findUserByUsername($username);
+    Assert::assertNotNull($user, 'Unknown user: '.$username);
+
+    $user->setParentEmail($parent_email);
+    $this->getUserManager()->updateUser($user);
+  }
+
+  /**
    * The signature covers the whole absolute URL, so the URL is signed for the address the browser will open
    * (host and the test front controller), and opened unchanged.
    *
