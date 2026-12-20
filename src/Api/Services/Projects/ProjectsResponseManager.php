@@ -295,7 +295,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $data[] = $this->createProjectDataResponse($project, $attributes, $preloaded_counts);
     }
 
-    $next_cursor = $has_more ? $this->encodeCursorFromOffset($offset, $fetched_count) : null;
+    $next_cursor = ($has_more && $fetched_count > 0) ? $this->encodeCursorFromOffset($offset, $fetched_count) : null;
 
     return new ProjectsListResponse([
       'data' => $data,

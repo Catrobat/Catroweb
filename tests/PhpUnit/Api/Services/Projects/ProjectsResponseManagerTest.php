@@ -181,6 +181,15 @@ class ProjectsResponseManagerTest extends TestCase
     $this->assertSame(base64_encode('2'), $response->getNextCursor());
   }
 
+  public function testProjectsListWithLimitZeroOffersNoCursor(): void
+  {
+    $response = $this->response_manager->createProjectsListResponse([$this->createProject('project-1')], 0, 'id', 3);
+
+    $this->assertSame([], $response->getData() ?? []);
+    $this->assertTrue($response->isHasMore());
+    $this->assertNull($response->getNextCursor());
+  }
+
   public function testProjectsDataResponseSkipsOrphanedExamples(): void
   {
     $response = $this->response_manager->createProjectsDataResponse(
