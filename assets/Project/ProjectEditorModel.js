@@ -49,19 +49,32 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     this.onMachineTranslationFailed = onMachineTranslationFailed
   }
 
+  this.translationPollDelay = 3000
+
   // Starting point for a custom translation: the owner edits it and saves as usual.
   this.prefillWithMachineTranslation = () => {
     const language = this.selectedLanguage
     if (language === '' || language === 'default') return
 
     const params = new URLSearchParams({ target_language: language })
-    fetch(`${this.baseUrl}/api/projects/${this.programId}/translation?${params}`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Translation failed: ${response.status}`)
+    const url = `${this.baseUrl}/api/projects/${this.programId}/translation?${params}`
+    // 202: the server translates in the background (about 1 s per 30 characters); ask again until it is done.
+    const deadline = Date.now() + 120_000
+    const poll = () =>
+      fetch(url).then((response) => {
+        if (language !== this.selectedLanguage) return null
+        if (response.status === 202 && Date.now() < deadline) {
+          return new Promise((resolve) => setTimeout(resolve, this.translationPollDelay)).then(poll)
+        }
+        if (!response.ok || response.status === 202) {
+          throw new Error(`Translation failed: ${response.status}`)
+        }
         return response.json()
       })
+
+    poll()
       .then((data) => {
-        if (language !== this.selectedLanguage) return
+        if (!data || language !== this.selectedLanguage) return
         const translations = {
           name: data.translated_title,
           description: data.translated_description,
