@@ -49,19 +49,37 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     this.onMachineTranslationFailed = onMachineTranslationFailed
   }
 
+  this.translationPollDelay = 3000
+  // Picking a language, typing, closing or reopening the editor, or starting another prefill cancels a running one.
+  this.prefillRequest = 0
+
   // Starting point for a custom translation: the owner edits it and saves as usual.
   this.prefillWithMachineTranslation = () => {
     const language = this.selectedLanguage
     if (language === '' || language === 'default') return
 
     const params = new URLSearchParams({ target_language: language })
-    fetch(`${this.baseUrl}/api/projects/${this.programId}/translation?${params}`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Translation failed: ${response.status}`)
+    const url = `${this.baseUrl}/api/projects/${this.programId}/translation?${params}`
+    const request = ++this.prefillRequest
+    const isCurrent = () => request === this.prefillRequest
+    // 202: the server translates in the background (about 1 s per 30 characters); ask again until it is done.
+    const deadline = Date.now() + 120_000
+    const poll = () =>
+      fetch(url).then((response) => {
+        if (response.status === 202 && Date.now() < deadline && isCurrent()) {
+          return new Promise((resolve) => setTimeout(resolve, this.translationPollDelay)).then(
+            () => (isCurrent() ? poll() : null),
+          )
+        }
+        if (!response.ok || response.status === 202) {
+          throw new Error(`Translation failed: ${response.status}`)
+        }
         return response.json()
       })
+
+    return poll()
       .then((data) => {
-        if (language !== this.selectedLanguage) return
+        if (!isCurrent()) return
         const translations = {
           name: data.translated_title,
           description: data.translated_description,
@@ -73,11 +91,14 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
         }
         this.onButtonEnabled(!this.areChangesSaved())
       })
-      .catch(() => this.onMachineTranslationFailed?.())
+      .catch(() => {
+        if (isCurrent()) this.onMachineTranslationFailed?.()
+      })
   }
 
   this.setLanguage = (language) => {
     if (language !== this.selectedLanguage) {
+      this.prefillRequest++
       // Nothing is saved in a newly picked language, even if a partial save reached the previous one.
       for (const textField of this.textFieldModels) {
         if (textField.enabled) textField.lastSavedText = ''
@@ -87,10 +108,12 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   }
 
   this.onInput = () => {
+    this.prefillRequest++
     this.onButtonEnabled(!this.areChangesSaved())
   }
 
   this.show = (language) => {
+    this.prefillRequest++
     if (language === null) {
       this.selectedLanguage = Object.keys(this.languages)[0]
       this.onLanguageSelected(0)
