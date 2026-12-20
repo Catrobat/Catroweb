@@ -58,7 +58,7 @@ class CompleteRegistrationController extends AbstractController
     }
 
     $age = $dobImmutable->diff(new \DateTimeImmutable('today'))->y;
-    if ($age < 3) {
+    if ($age < UserRequestValidator::MINIMUM_AGE) {
       $this->addFlash('error', 'Please enter a valid date of birth.');
 
       return $this->redirectToRoute('complete_registration');
@@ -66,7 +66,7 @@ class CompleteRegistrationController extends AbstractController
 
     $dob = \DateTime::createFromImmutable($dobImmutable);
     $user->setDateOfBirth($dob);
-    $user->setMinor($age < 16);
+    $user->setMinor($age < UserRequestValidator::MINOR_AGE);
 
     $needsConsent = $age < UserRequestValidator::PARENTAL_CONSENT_AGE;
 
