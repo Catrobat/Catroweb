@@ -76,6 +76,13 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         'limit' => 10,
         'interval' => '15 minutes',
       ],
+      // Anonymous restore-credential and handoff calls per IP (SHARE-620). A restore takes two; a school class behind one
+      // address restores many tablets at once.
+      'restore_credentials_burst' => [
+        'policy' => 'sliding_window',
+        'limit' => 60,
+        'interval' => '15 minutes',
+      ],
       // Password login (web form and app API): failed attempts per IP + username, and per IP across usernames.
       // Read by app.login_rate_limiter (config/services.php).
       'login_local' => [

@@ -18,6 +18,8 @@ class AccountStateEventListener
   /** @var array<array{pattern: string, methods?: list<string>}> */
   private const array EXEMPT_RULES = [
     ['pattern' => '#^/api/authentication#'],
+    // Signing in, like the routes above; suspended accounts are refused by RestoreCredentialService itself.
+    ['pattern' => '#^/api/restore-credentials/#'],
     ['pattern' => '#^/api/users/?$#', 'methods' => ['POST']],
     ['pattern' => '#^/api/users/reset-password#'],
     ['pattern' => '#^/api/(projects|comments|users|studios)/[^/]+/appeal$#'],

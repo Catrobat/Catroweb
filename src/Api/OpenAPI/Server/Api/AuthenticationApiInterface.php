@@ -33,6 +33,10 @@ namespace OpenAPI\Server\Api;
 use OpenAPI\Server\Model\LoginRequest;
 use OpenAPI\Server\Model\OAuthLoginRequest;
 use OpenAPI\Server\Model\RefreshRequest;
+use OpenAPI\Server\Model\RestoreCredentialHandoffExchangeRequest;
+use OpenAPI\Server\Model\RestoreCredentialHandoffRequest;
+use OpenAPI\Server\Model\RestoreCredentialRevokeRequest;
+use OpenAPI\Server\Model\WebAuthnCredential;
 
 /**
  * AuthenticationApiInterface Interface Doc Comment.
@@ -121,6 +125,107 @@ interface AuthenticationApiInterface
    */
   public function authenticationRefreshPost(
     RefreshRequest $refresh_request,
+    int &$responseCode,
+    array &$responseHeaders,
+  ): array|object|null;
+
+  /**
+   * Operation restoreCredentialsHandoffExchangePost.
+   *
+   * WebView login: exchange a handoff code for a native session (anonymous)
+   *
+   * @param RestoreCredentialHandoffExchangeRequest $restore_credential_handoff_exchange_request (required)
+   * @param int                                     &$responseCode                               The HTTP Response Code
+   * @param array                                   $responseHeaders                             Additional HTTP headers to return with the response ()
+   */
+  public function restoreCredentialsHandoffExchangePost(
+    RestoreCredentialHandoffExchangeRequest $restore_credential_handoff_exchange_request,
+    int &$responseCode,
+    array &$responseHeaders,
+  ): array|object|null;
+
+  /**
+   * Operation restoreCredentialsHandoffPost.
+   *
+   * WebView login: create a handoff code
+   *
+   * @param RestoreCredentialHandoffRequest $restore_credential_handoff_request (required)
+   * @param int                             &$responseCode                      The HTTP Response Code
+   * @param array                           $responseHeaders                    Additional HTTP headers to return with the response ()
+   */
+  public function restoreCredentialsHandoffPost(
+    RestoreCredentialHandoffRequest $restore_credential_handoff_request,
+    int &$responseCode,
+    array &$responseHeaders,
+  ): array|object|null;
+
+  /**
+   * Operation restoreCredentialsRegistrationOptionsPost.
+   *
+   * Restore key: creation options
+   *
+   * @param int   &$responseCode   The HTTP Response Code
+   * @param array $responseHeaders Additional HTTP headers to return with the response ()
+   */
+  public function restoreCredentialsRegistrationOptionsPost(
+    int &$responseCode,
+    array &$responseHeaders,
+  ): array|object|null;
+
+  /**
+   * Operation restoreCredentialsRegistrationVerifyPost.
+   *
+   * Restore key: verify and store
+   *
+   * @param WebAuthnCredential $web_authn_credential (required)
+   * @param int                &$responseCode        The HTTP Response Code
+   * @param array              $responseHeaders      Additional HTTP headers to return with the response ()
+   */
+  public function restoreCredentialsRegistrationVerifyPost(
+    WebAuthnCredential $web_authn_credential,
+    int &$responseCode,
+    array &$responseHeaders,
+  ): array|object|null;
+
+  /**
+   * Operation restoreCredentialsRevokePost.
+   *
+   * Restore key: revoke
+   *
+   * @param RestoreCredentialRevokeRequest $restore_credential_revoke_request (required)
+   * @param int                            &$responseCode                     The HTTP Response Code
+   * @param array                          $responseHeaders                   Additional HTTP headers to return with the response ()
+   */
+  public function restoreCredentialsRevokePost(
+    RestoreCredentialRevokeRequest $restore_credential_revoke_request,
+    int &$responseCode,
+    array &$responseHeaders,
+  ): void;
+
+  /**
+   * Operation restoreCredentialsSignInOptionsPost.
+   *
+   * Restore key: request options (anonymous)
+   *
+   * @param int   &$responseCode   The HTTP Response Code
+   * @param array $responseHeaders Additional HTTP headers to return with the response ()
+   */
+  public function restoreCredentialsSignInOptionsPost(
+    int &$responseCode,
+    array &$responseHeaders,
+  ): array|object|null;
+
+  /**
+   * Operation restoreCredentialsSignInVerifyPost.
+   *
+   * Restore key: sign in (anonymous)
+   *
+   * @param WebAuthnCredential $web_authn_credential (required)
+   * @param int                &$responseCode        The HTTP Response Code
+   * @param array              $responseHeaders      Additional HTTP headers to return with the response ()
+   */
+  public function restoreCredentialsSignInVerifyPost(
+    WebAuthnCredential $web_authn_credential,
     int &$responseCode,
     array &$responseHeaders,
   ): array|object|null;
