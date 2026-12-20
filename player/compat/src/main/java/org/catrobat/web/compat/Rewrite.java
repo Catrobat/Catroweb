@@ -273,14 +273,20 @@ public final class Rewrite {
 			Map.entry("org/catrobat/catroid/sensing/ColorAtXYDetection>com/badlogic/gdx/utils/viewport/Viewport.apply()V",
 					"applyColorViewport"));
 
+	private static final String COLLISION = "org/catrobat/catroid/sensing/CollisionInformation$Companion.";
+
 	/**
-	 * Private Catroid methods the player calls itself: ProjectLoader reads old projects as loadProject does, and
-	 * BrowserHandoff and WebCompat read the open URL brick's URL and export plots with Catroid's file names and SVG.
+	 * Private Catroid methods the player calls itself: ProjectLoader reads old projects as loadProject does,
+	 * BrowserHandoff and WebCompat read the open URL brick's URL and export plots with Catroid's file names and SVG,
+	 * and WebCompat simplifies a look's collision outline with Catroid's own steps.
 	 */
 	static final Set<String> OPEN = Set.of("org/catrobat/catroid/io/XstreamSerializer.prepareXstream(Ljava/lang/Class;Ljava/lang/Class;)V",
 			XML_UPGRADE + ".modifyXMLToSupportUnknownFields(Ljava/io/File;)V", PLOT + "SavePlotAction.getFileName()Ljava/lang/String;",
 			PLOT + "SharePlotAction.getFileName()Ljava/lang/String;", PLOT + "WebAction.interpretUrl()Z",
-			"org/catrobat/catroid/plot/SVGPlotGenerator.generateSVGContent(Ljava/lang/String;)Ljava/lang/String;");
+			"org/catrobat/catroid/plot/SVGPlotGenerator.generateSVGContent(Ljava/lang/String;)Ljava/lang/String;",
+			COLLISION + "getPointsFromPolygonVertices(Ljava/util/List;)Ljava/util/List;",
+			COLLISION + "simplifyPolygon(Ljava/util/List;IIF)Ljava/util/ArrayList;",
+			COLLISION + "createPolygonFromPoints(Ljava/util/List;)Lcom/badlogic/gdx/math/Polygon;");
 
 	static PrintStream report;
 

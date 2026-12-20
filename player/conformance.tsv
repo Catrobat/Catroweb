@@ -71,10 +71,14 @@ bricks/looks/testNextBackgroundNone.catrobat	pass
 bricks/looks/testNextBackgroundOne.catrobat	pass	
 bricks/looks/testObjectBrightness.catrobat	pass	
 bricks/looks/testSetBackgroundBrick.catrobat	pass	
+bricks/looks/testSetBackgroundByIndex.catrobat	pass	
+bricks/looks/testSetBackgroundByIndexFromActor.catrobat	pass	
 bricks/looks/testSetSize.catrobat	pass	
 bricks/looks/testSetTransparency.catrobat	pass	
 bricks/motion/Vibration/testVibrationBrick.catrobat	pass	
 bricks/motion/testChangeXby.catrobat	pass	
+bricks/motion/testGoBackNLayersFrontAndBackLimits.catrobat	pass	
+bricks/motion/testGoToFrontAboveAllObjects.catrobat	pass	
 bricks/motion/testPlaceAtXY.catrobat	pass	
 bricks/testing/WhenStageExited/testCatchRunsInBackgroundObjectsAndClones.catrobat	pass	
 bricks/testing/WhenStageExited/testCatchRunsOnceInEachCloneInParallel.catrobat	pass	
@@ -234,7 +238,7 @@ touchesActorOrObject/testTouchesActorOrObjectCloneSimilarName.catrobat	pass
 touchesActorOrObject/testTouchesActorOrObjectCloneSpecialCharacters.catrobat	pass	
 touchesActorOrObject/testTouchesActorOrObjectInitialValue.catrobat	pass	
 touchesActorOrObject/testTouchesActorOrObjectInitialValueIfLogicBeginBrick.catrobat	pass	
-touchesActorOrObject/testTouchesActorOrObjectInitialValueRestartSceneWithClones.catrobat	pass	
+touchesActorOrObject/testTouchesActorOrObjectInitialValueRestartSceneWithClones.catrobat	fail	no result
 touchesActorOrObject/testTouchesActorOrObjectInitialValueSceneRestartContinued.catrobat	pass	
 touchesActorOrObject/testTouchesActorOrObjectInitialValueWithClones.catrobat	pass	
 touchesActorOrObject/testTouchesActorOrObjectInitialValueWithSeveralObjects.catrobat	pass	
