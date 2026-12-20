@@ -134,8 +134,10 @@ class RestoreCredentialService
 
     $existing = $this->entity_manager->getRepository(RestoreCredential::class)->findOneBy(['credential_id' => $credential_id]);
     if (null !== $existing) {
-      // The app retried a registration that was stored: fine. A key is never moved to another account or revived.
-      if ($existing->getUser()->getId() === $user->getId() && !$existing->isRevoked()) {
+      // The app retried a registration that was stored: fine. A key is never moved to another account, revived or
+      // swapped for another public key.
+      if ($existing->getUser()->getId() === $user->getId() && !$existing->isRevoked()
+        && $this->unserializeRecord($existing->getRecord())->credentialPublicKey === $record->credentialPublicKey) {
         return $credential_id;
       }
 
@@ -206,6 +208,13 @@ class RestoreCredentialService
       throw $this->failed();
     }
 
+    // A revocation or password reset may have landed while this request verified: decide on the current rows.
+    $this->entity_manager->refresh($stored);
+    $this->entity_manager->refresh($stored->getUser());
+    if ($stored->isRevoked() || !$this->mayStillSignIn($stored)) {
+      throw $this->failed();
+    }
+
     $stored->markUsed($this->serializeRecord($record));
     $this->entity_manager->flush();
 
@@ -243,6 +252,10 @@ class RestoreCredentialService
 
   public function redeemHandoff(string $code, string $code_verifier): User
   {
+    if (1 !== preg_match('/^[A-Za-z0-9._~-]{43,128}$/', $code_verifier)) {
+      throw new BadRequestHttpException('code_verifier must follow RFC 7636.');
+    }
+
     $handoff = $this->challenges->consume(hash('sha256', $code), RestoreChallenges::HANDOFF);
     $expected = Base64UrlSafe::encodeUnpadded(hash('sha256', $code_verifier, true));
     $user = $handoff?->getUser();

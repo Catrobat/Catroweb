@@ -25,7 +25,7 @@ final class Version20261220180000 extends AbstractMigration
     $this->addSql('CREATE TABLE restore_credential (
       id INT AUTO_INCREMENT NOT NULL,
       user_id CHAR(36) NOT NULL,
-      credential_id VARCHAR(255) NOT NULL,
+      credential_id VARCHAR(255) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`,
       record LONGTEXT NOT NULL,
       created_at DATETIME NOT NULL,
       last_used_at DATETIME DEFAULT NULL,
@@ -36,11 +36,11 @@ final class Version20261220180000 extends AbstractMigration
       CONSTRAINT FK_EBC186F7A76ED395 FOREIGN KEY (user_id) REFERENCES fos_user (id) ON DELETE CASCADE
     ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
     $this->addSql('CREATE TABLE restore_credential_challenge (
-      challenge VARCHAR(64) NOT NULL,
+      challenge VARCHAR(64) CHARACTER SET utf8mb4 NOT NULL COLLATE `utf8mb4_bin`,
       operation VARCHAR(16) NOT NULL,
       expires_at DATETIME NOT NULL,
       user_id CHAR(36) DEFAULT NULL,
-      code_challenge VARCHAR(43) DEFAULT NULL,
+      code_challenge VARCHAR(43) CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_bin`,
       INDEX idx_restore_credential_challenge_expires (expires_at),
       INDEX IDX_CAE1732DA76ED395 (user_id),
       PRIMARY KEY(challenge),

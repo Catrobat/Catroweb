@@ -35,7 +35,8 @@ export class LoginTokenHandler {
         const isSameOrigin = url.origin === window.location.origin
         const isHttpProtocol = url.protocol === 'http:' || url.protocol === 'https:'
         if (isSameOrigin && isHttpProtocol) {
-          return url.pathname + url.search + url.hash
+          // The absolute URL: a bare pathname starting with // would be read as another host.
+          return url.href
         }
       } catch {
         // If URL construction fails, fall through to the safe default.

@@ -19,7 +19,7 @@ class RestoreCredentialChallenge
   public function __construct(
     /** base64url WebAuthn challenge; for a handoff the SHA-256 of the code, never the code itself */
     #[ORM\Id]
-    #[ORM\Column(name: 'challenge', type: Types::STRING, length: 64)]
+    #[ORM\Column(name: 'challenge', type: Types::STRING, length: 64, options: ['collation' => 'utf8mb4_bin'])]
     private string $challenge,
     #[ORM\Column(name: 'operation', type: Types::STRING, length: 16)]
     private string $operation,
@@ -29,7 +29,7 @@ class RestoreCredentialChallenge
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     private ?User $user = null,
     /** PKCE S256 code challenge of a handoff */
-    #[ORM\Column(name: 'code_challenge', type: Types::STRING, length: 43, nullable: true)]
+    #[ORM\Column(name: 'code_challenge', type: Types::STRING, length: 43, nullable: true, options: ['collation' => 'utf8mb4_bin'])]
     private ?string $code_challenge = null,
   ) {
   }

@@ -37,7 +37,7 @@ class RestoreCredential
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private User $user,
     /** base64url, as the app sends it */
-    #[ORM\Column(name: 'credential_id', type: Types::STRING, length: 255)]
+    #[ORM\Column(name: 'credential_id', type: Types::STRING, length: 255, options: ['collation' => 'utf8mb4_bin'])]
     private string $credential_id,
     /** The verified credential record (public key, user handle, flags) as the WebAuthn library serializes it */
     #[ORM\Column(name: 'record', type: Types::TEXT)]

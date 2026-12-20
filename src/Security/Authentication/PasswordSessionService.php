@@ -6,6 +6,7 @@ namespace App\Security\Authentication;
 
 use App\DB\Entity\RefreshToken;
 use App\DB\Entity\User\RestoreCredential;
+use App\DB\Entity\User\RestoreCredentialChallenge;
 use App\DB\Entity\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Gesdinet\JWTRefreshTokenBundle\Generator\RefreshTokenGeneratorInterface;
@@ -99,6 +100,15 @@ class PasswordSessionService
       ->where('c.user = :user')
       ->andWhere('c.revoked_at IS NULL')
       ->setParameter('now', new \DateTime('now', new \DateTimeZone('UTC')), 'utc_datetime')
+      ->setParameter('user', $user->getId())
+      ->getQuery()
+      ->execute()
+    ;
+
+    // Pending registrations and WebView handoffs were started with the old credentials.
+    $this->entity_manager->createQueryBuilder()
+      ->delete(RestoreCredentialChallenge::class, 'c')
+      ->where('c.user = :user')
       ->setParameter('user', $user->getId())
       ->getQuery()
       ->execute()

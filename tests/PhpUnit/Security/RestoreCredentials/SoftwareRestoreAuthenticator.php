@@ -32,11 +32,13 @@ final class SoftwareRestoreAuthenticator
   public function __construct(
     /** "android:apk-key-hash:..." of the app's signing certificate */
     private string $origin,
+    /* Raw credential id; a fresh random one by default */
+    ?string $credential_id = null,
   ) {
     $key = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => \OPENSSL_KEYTYPE_EC]);
     \assert($key instanceof \OpenSSLAsymmetricKey);
     $this->key = $key;
-    $this->credential_id = random_bytes(16);
+    $this->credential_id = $credential_id ?? random_bytes(16);
   }
 
   public static function originFor(string $fingerprint): string

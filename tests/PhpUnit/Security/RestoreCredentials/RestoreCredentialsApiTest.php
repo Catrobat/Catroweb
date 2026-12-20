@@ -179,6 +179,37 @@ final class RestoreCredentialsApiTest extends WebTestCase
     $this->assertSame($owner->getId(), $this->storedKey($authenticator)?->getUser()->getId());
   }
 
+  public function testAKnownIdWithAnotherPublicKeyIsRefused(): void
+  {
+    $user = $this->insertUser();
+    $authenticator = $this->authenticator();
+    $this->register($authenticator, $this->bearer($user));
+    $record = $this->storedKey($authenticator)?->getRecord();
+
+    $impostor = new SoftwareRestoreAuthenticator(SoftwareRestoreAuthenticator::originFor($_SERVER['RESTORE_CREDENTIALS_ANDROID_CERT_SHA256']), $authenticator->credential_id);
+    $this->registerWith($impostor, $this->registrationOptions($this->bearer($user)), $this->bearer($user), 401);
+    $this->assertSame($record, $this->storedKey($authenticator)?->getRecord());
+  }
+
+  public function testPasswordResetEndsPendingHandoffs(): void
+  {
+    $user = $this->insertUser();
+    $verifier = Base64UrlSafe::encodeUnpadded(random_bytes(32));
+    $this->client->getCookieJar()->set(new Cookie('BEARER', $this->bearer($user)));
+    $this->call('POST', '/api/restore-credentials/handoff', ['code_challenge' => Base64UrlSafe::encodeUnpadded(hash('sha256', $verifier, true))]);
+    $this->assertResponseStatusCodeSame(201);
+    $code = $this->json()['handoff_code'] ?? null;
+    $this->client->getCookieJar()->clear();
+
+    $sessions = self::getContainer()->get(PasswordSessionService::class);
+    $this->assertInstanceOf(PasswordSessionService::class, $sessions);
+    $sessions->resetPassword($this->reload($user), 'new-hash');
+
+    $count = $this->countSessions();
+    $this->call('POST', '/api/restore-credentials/handoff/exchange', ['handoff_code' => $code, 'code_verifier' => $verifier]);
+    $this->assertFailedWithoutSession($count);
+  }
+
   public function testStaleBackupAfterPasswordResetCannotSignIn(): void
   {
     $user = $this->insertUser();
