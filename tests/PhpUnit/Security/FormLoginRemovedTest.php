@@ -27,4 +27,15 @@ final class FormLoginRemovedTest extends WebTestCase
     $this->assertSame(404, $response->getStatusCode());
     $this->assertCount(0, $response->headers->getCookies());
   }
+
+  /**
+   * The router answers 404 for /login_check before the firewall runs, so the request test above would also pass with form_login back.
+   */
+  #[Group('functional')]
+  public function testMainFirewallHasNoFormLoginAuthenticator(): void
+  {
+    self::bootKernel();
+
+    $this->assertFalse(self::getContainer()->has('security.authenticator.form_login.main'));
+  }
 }
