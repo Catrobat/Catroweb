@@ -54,8 +54,9 @@ test('the machine translation prefill waits for a translation that is still runn
 test('another language picked while waiting cancels the prefill, also after switching back', async (t) => {
   const { editor, field, failed } = makeEditor(t)
   editor.translationPollDelay = 20
+  let answers = 0
   const requests = t.mock.method(globalThis, 'fetch', async () =>
-    requests.mock.callCount() === 1
+    ++answers === 1
       ? new Response(null, { status: 202 })
       : Response.json({ translated_title: 'Hello' }),
   )
@@ -67,5 +68,24 @@ test('another language picked while waiting cancels the prefill, also after swit
 
   assert.equal(requests.mock.callCount(), 1)
   assert.equal(field.text, draft)
+  assert.equal(failed.mock.callCount(), 0)
+})
+
+test('typing while the translation is running cancels the prefill', async (t) => {
+  const { editor, field, failed } = makeEditor(t)
+  editor.translationPollDelay = 20
+  let answers = 0
+  const requests = t.mock.method(globalThis, 'fetch', async () =>
+    ++answers === 1
+      ? new Response(null, { status: 202 })
+      : Response.json({ translated_title: 'Hello' }),
+  )
+  const prefill = editor.prefillWithMachineTranslation()
+  field.setText('Mein Titel')
+  editor.onInput()
+  await prefill
+
+  assert.equal(requests.mock.callCount(), 1)
+  assert.equal(field.text, 'Mein Titel')
   assert.equal(failed.mock.callCount(), 0)
 })

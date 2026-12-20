@@ -50,7 +50,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   }
 
   this.translationPollDelay = 3000
-  // Picking a language or starting another prefill cancels a running one.
+  // Picking a language, typing, reopening the editor or starting another prefill cancels a running one.
   this.prefillRequest = 0
 
   // Starting point for a custom translation: the owner edits it and saves as usual.
@@ -108,10 +108,12 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   }
 
   this.onInput = () => {
+    this.prefillRequest++
     this.onButtonEnabled(!this.areChangesSaved())
   }
 
   this.show = (language) => {
+    this.prefillRequest++
     if (language === null) {
       this.selectedLanguage = Object.keys(this.languages)[0]
       this.onLanguageSelected(0)
