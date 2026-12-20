@@ -83,3 +83,24 @@ Feature: Parent Portal
     Then I should see "Invalid request. Please try again."
     And I should see "Parental Consent Required"
     And I should not see "Consent Granted"
+
+  Scenario: A parent with a verified link can delete a child of the verified email
+    When I open the parent management link for "parent@catrobat.at"
+    And I wait for the page to be loaded
+    Then I should see "ChildOne"
+    When I accept the confirmation dialogs
+    And I press "Delete Account"
+    And I wait for the page to be loaded
+    Then I should see "has been permanently deleted."
+
+  Scenario: A parent cannot delete a child whose parent email changed after the link was opened
+    When I open the parent management link for "parent@catrobat.at"
+    And I wait for the page to be loaded
+    Then I should see "ChildOne"
+    Given the parent email of "ChildOne" is changed to "other@catrobat.at"
+    And the parent email of "ChildTwo" is changed to "other@catrobat.at"
+    When I accept the confirmation dialogs
+    And I press "Delete Account"
+    And I wait for the page to be loaded
+    Then I should see "Your session has expired. Please request a new link."
+    And I should not see "has been permanently deleted."

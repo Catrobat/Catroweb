@@ -22,6 +22,17 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
 class ParentPortalController extends AbstractController
 {
+  /**
+   * The e-mail address (and the time) a parent proved with the signed link, kept in the session by manage().
+   * The CSRF tokens only prove that a request comes from our form, so each action checks this against the child.
+   */
+  private const string VERIFIED_PARENT_SESSION_KEY = 'parent_portal_verified';
+
+  /**
+   * Same as the lifetime of the signed link (config/packages/verify_email.php).
+   */
+  private const int VERIFIED_PARENT_LIFETIME = 86400;
+
   public function __construct(
     private readonly ParentalConsentService $consent_service,
     private readonly VerifyEmailHelperInterface $verify_email_helper,
@@ -88,6 +99,7 @@ class ParentPortalController extends AbstractController
     }
 
     $parent_email = $request->query->getString('email');
+    $request->getSession()->set(self::VERIFIED_PARENT_SESSION_KEY, ['email' => $parent_email, 'verified_at' => time()]);
     $children = $this->consent_service->getChildrenByParentEmail($parent_email);
 
     if ([] === $children) {
@@ -114,6 +126,12 @@ class ParentPortalController extends AbstractController
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
       $this->addFlash('error', 'Account not found.');
+
+      return $this->redirectToRoute('parent_portal');
+    }
+
+    if (!$this->isVerifiedParentOf($request, $user)) {
+      $this->addFlash('error', 'Your session has expired. Please request a new link.');
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -145,6 +163,12 @@ class ParentPortalController extends AbstractController
       return $this->redirectToRoute('parent_portal');
     }
 
+    if (!$this->isVerifiedParentOf($request, $user)) {
+      $this->addFlash('error', 'Your session has expired. Please request a new link.');
+
+      return $this->redirectToRoute('parent_portal');
+    }
+
     $parentEmail = $user->getParentEmail() ?? '';
     $this->consent_service->confirmConsent($user, $request->getClientIp());
     $children = $this->consent_service->getChildrenByParentEmail($parentEmail);
@@ -168,6 +192,12 @@ class ParentPortalController extends AbstractController
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
       $this->addFlash('error', 'Account not found.');
+
+      return $this->redirectToRoute('parent_portal');
+    }
+
+    if (!$this->isVerifiedParentOf($request, $user)) {
+      $this->addFlash('error', 'Your session has expired. Please request a new link.');
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -196,6 +226,12 @@ class ParentPortalController extends AbstractController
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
       $this->addFlash('error', 'Account not found.');
+
+      return $this->redirectToRoute('parent_portal');
+    }
+
+    if (!$this->isVerifiedParentOf($request, $user)) {
+      $this->addFlash('error', 'Your session has expired. Please request a new link.');
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -231,6 +267,26 @@ class ParentPortalController extends AbstractController
     $response->setEncodingOptions(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 
     return $response;
+  }
+
+  /**
+   * The verified e-mail address must still be the one of the child: a parent address changed after the link was
+   * opened (consent-pending "change parent email") ends the right to act.
+   */
+  private function isVerifiedParentOf(Request $request, User $user): bool
+  {
+    $verified = $request->getSession()->get(self::VERIFIED_PARENT_SESSION_KEY);
+    if (!is_array($verified) || !is_string($verified['email'] ?? null) || !is_int($verified['verified_at'] ?? null)) {
+      return false;
+    }
+
+    if (time() - $verified['verified_at'] > self::VERIFIED_PARENT_LIFETIME) {
+      return false;
+    }
+
+    $parent_email = $user->getParentEmail() ?? '';
+
+    return '' !== $parent_email && mb_strtolower($verified['email']) === mb_strtolower($parent_email);
   }
 
   /**
