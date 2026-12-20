@@ -23,15 +23,10 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 class ParentPortalController extends AbstractController
 {
   /**
-   * The e-mail address (and the time) a parent proved with the signed link, kept in the session by manage().
+   * The e-mail address a parent proved with the signed link and when the link expires, kept in the session by manage().
    * The CSRF tokens only prove that a request comes from our form, so each action checks this against the child.
    */
   private const string VERIFIED_PARENT_SESSION_KEY = 'parent_portal_verified';
-
-  /**
-   * Same as the lifetime of the signed link (config/packages/verify_email.php).
-   */
-  private const int VERIFIED_PARENT_LIFETIME = 86400;
 
   public function __construct(
     private readonly ParentalConsentService $consent_service,
@@ -99,7 +94,11 @@ class ParentPortalController extends AbstractController
     }
 
     $parent_email = $request->query->getString('email');
-    $request->getSession()->set(self::VERIFIED_PARENT_SESSION_KEY, ['email' => $parent_email, 'verified_at' => time()]);
+    $request->getSession()->set(self::VERIFIED_PARENT_SESSION_KEY, [
+      'email' => $parent_email,
+      // Signed with the link, so the access never outlives the link itself.
+      'expires_at' => $request->query->getInt('expires'),
+    ]);
     $children = $this->consent_service->getChildrenByParentEmail($parent_email);
 
     if ([] === $children) {
@@ -276,11 +275,11 @@ class ParentPortalController extends AbstractController
   private function isVerifiedParentOf(Request $request, User $user): bool
   {
     $verified = $request->getSession()->get(self::VERIFIED_PARENT_SESSION_KEY);
-    if (!is_array($verified) || !is_string($verified['email'] ?? null) || !is_int($verified['verified_at'] ?? null)) {
+    if (!is_array($verified) || !is_string($verified['email'] ?? null) || !is_int($verified['expires_at'] ?? null)) {
       return false;
     }
 
-    if (time() - $verified['verified_at'] > self::VERIFIED_PARENT_LIFETIME) {
+    if (time() >= $verified['expires_at']) {
       return false;
     }
 
