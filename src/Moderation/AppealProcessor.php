@@ -185,6 +185,11 @@ class AppealProcessor
       throw AppealException::notOwner();
     }
 
+    // Only studios have a fallback (membership, below); other content without an owner cannot be appealed
+    if (null === $owner_id && ContentType::Studio !== $content_type) {
+      throw AppealException::notOwner();
+    }
+
     // For studios without an admin, require the appellant to be an active member
     if (ContentType::Studio === $content_type && null === $owner_id) {
       $studio = $this->entity_manager->find(Studio::class, $content_id);
