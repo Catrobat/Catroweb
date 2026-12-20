@@ -50,6 +50,8 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   }
 
   this.translationPollDelay = 3000
+  // Picking a language or starting another prefill cancels a running one.
+  this.prefillRequest = 0
 
   // Starting point for a custom translation: the owner edits it and saves as usual.
   this.prefillWithMachineTranslation = () => {
@@ -58,13 +60,16 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
     const params = new URLSearchParams({ target_language: language })
     const url = `${this.baseUrl}/api/projects/${this.programId}/translation?${params}`
+    const request = ++this.prefillRequest
+    const isCurrent = () => request === this.prefillRequest
     // 202: the server translates in the background (about 1 s per 30 characters); ask again until it is done.
     const deadline = Date.now() + 120_000
     const poll = () =>
       fetch(url).then((response) => {
-        if (language !== this.selectedLanguage) return null
-        if (response.status === 202 && Date.now() < deadline) {
-          return new Promise((resolve) => setTimeout(resolve, this.translationPollDelay)).then(poll)
+        if (response.status === 202 && Date.now() < deadline && isCurrent()) {
+          return new Promise((resolve) => setTimeout(resolve, this.translationPollDelay)).then(
+            () => (isCurrent() ? poll() : null),
+          )
         }
         if (!response.ok || response.status === 202) {
           throw new Error(`Translation failed: ${response.status}`)
@@ -74,7 +79,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
     poll()
       .then((data) => {
-        if (!data || language !== this.selectedLanguage) return
+        if (!isCurrent()) return
         const translations = {
           name: data.translated_title,
           description: data.translated_description,
@@ -86,11 +91,14 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
         }
         this.onButtonEnabled(!this.areChangesSaved())
       })
-      .catch(() => this.onMachineTranslationFailed?.())
+      .catch(() => {
+        if (isCurrent()) this.onMachineTranslationFailed?.()
+      })
   }
 
   this.setLanguage = (language) => {
     if (language !== this.selectedLanguage) {
+      this.prefillRequest++
       // Nothing is saved in a newly picked language, even if a partial save reached the previous one.
       for (const textField of this.textFieldModels) {
         if (textField.enabled) textField.lastSavedText = ''
