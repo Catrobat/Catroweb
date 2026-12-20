@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Security\Authentication\RestoreCredentials;
 
 use App\DB\Entity\User\RestoreCredential;
+use App\DB\Entity\User\RestoreCredentialChallenge;
 use App\DB\Entity\User\User;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -145,7 +146,7 @@ class RestoreCredentialService
     }
 
     try {
-      $this->entity_manager->persist(new RestoreCredential($user, $credential_id, $this->serializeRecord($record)));
+      $this->entity_manager->persist(new RestoreCredential($user, $credential_id, $this->serializeRecord($record), $this->issuedAt($challenge, self::CHALLENGE_TTL)));
       $this->entity_manager->flush();
     } catch (UniqueConstraintViolationException) {
       throw $this->failed();
@@ -236,7 +237,7 @@ class RestoreCredentialService
    */
   public function createHandoff(User $user, string $code_challenge): string
   {
-    if (1 !== preg_match('/^[A-Za-z0-9_-]{43}$/', $code_challenge)) {
+    if (1 !== preg_match('/\A[A-Za-z0-9_-]{43}\z/', $code_challenge)) {
       throw new BadRequestHttpException('code_challenge must be a base64url SHA-256.');
     }
 
@@ -252,7 +253,7 @@ class RestoreCredentialService
 
   public function redeemHandoff(string $code, string $code_verifier): User
   {
-    if (1 !== preg_match('/^[A-Za-z0-9._~-]{43,128}$/', $code_verifier)) {
+    if (1 !== preg_match('/\A[A-Za-z0-9._~-]{43,128}\z/', $code_verifier)) {
       throw new BadRequestHttpException('code_verifier must follow RFC 7636.');
     }
 
@@ -260,6 +261,13 @@ class RestoreCredentialService
     $expected = Base64UrlSafe::encodeUnpadded(hash('sha256', $code_verifier, true));
     $user = $handoff?->getUser();
     if (null === $handoff || null === $user || !hash_equals((string) $handoff->getCodeChallenge(), $expected) || $user->getProfileHidden()) {
+      throw $this->failed();
+    }
+
+    // A password reset or suspension after the web login ends the handoff, also while this request is running.
+    $this->entity_manager->refresh($user);
+    $changed_at = $user->getCredentialsChangedAt();
+    if ($user->getProfileHidden() || (null !== $changed_at && $changed_at > $this->issuedAt($handoff, self::HANDOFF_TTL))) {
       throw $this->failed();
     }
 
@@ -271,6 +279,11 @@ class RestoreCredentialService
    * (password change or reset, suspension, sign-out everywhere): a stale backup must not bring the session back.
    * The key is revoked at that moment as well (PasswordSessionService); this check doesn't rely on that.
    */
+  private function issuedAt(RestoreCredentialChallenge $challenge, int $ttl): \DateTime
+  {
+    return (clone $challenge->getExpiresAt())->modify(\sprintf('-%d seconds', $ttl));
+  }
+
   private function mayStillSignIn(RestoreCredential $credential): bool
   {
     $user = $credential->getUser();

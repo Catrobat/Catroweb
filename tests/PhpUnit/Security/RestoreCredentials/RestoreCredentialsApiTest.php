@@ -433,6 +433,8 @@ final class RestoreCredentialsApiTest extends WebTestCase
     $this->client->getCookieJar()->clear();
 
     $sessions = $this->countSessions();
+    $this->call('POST', '/api/restore-credentials/handoff/exchange', ['handoff_code' => $code, 'code_verifier' => $verifier."\n"]);
+    $this->assertResponseStatusCodeSame(400);
     $this->call('POST', '/api/restore-credentials/handoff/exchange', ['handoff_code' => $code, 'code_verifier' => Base64UrlSafe::encodeUnpadded(random_bytes(32))]);
     // A wrong verifier uses the code up as well.
     $this->assertFailedWithoutSession($sessions);

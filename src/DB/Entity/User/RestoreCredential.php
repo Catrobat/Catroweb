@@ -42,8 +42,10 @@ class RestoreCredential
     /** The verified credential record (public key, user handle, flags) as the WebAuthn library serializes it */
     #[ORM\Column(name: 'record', type: Types::TEXT)]
     private string $record,
+    /* When the registration began: a credentials change after that makes the key stale (RestoreCredentialService) */
+    \DateTime $created_at,
   ) {
-    $this->created_at = new \DateTime('now', new \DateTimeZone('UTC'));
+    $this->created_at = $created_at;
   }
 
   public function getUser(): User
