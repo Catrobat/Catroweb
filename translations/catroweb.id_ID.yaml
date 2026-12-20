@@ -459,6 +459,7 @@ registration:
     wrongEmail: 'Salah memasukkan email orang tua?'
     newEmailPlaceholder: Email baru orang tua
     changeButton: Ubah email
+    afterConsent: "Apakah orang tuamu sudah memberikan persetujuan? Tidak ada email tambahan yang dikirim. Cukup muat ulang halaman ini untuk melanjutkan."
   consentRevoked:
     title: 'Izin orang tua telah dicabut'
     message: 'Orang tua atau walimu telah mencabut izin untuk akunmu. Fungsi akunmu dibatasi sampai izin diberikan lagi.'

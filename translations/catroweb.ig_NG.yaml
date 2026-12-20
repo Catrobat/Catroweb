@@ -459,6 +459,7 @@ registration:
     wrongEmail: 'I tinyere ozi-e nne/nna ezighi ezi?'
     newEmailPlaceholder: Email ọhụrụ nke nne ma ọ bụ nna
     changeButton: Gbanwee email
+    afterConsent: "Nne ma ọ bụ nna gị ekwenyelarị? Anaghị ezipu ozi-e ọzọ. Naanị bugharịa ibe a ka ị gaa n'ihu."
   consentRevoked:
     title: 'A kagburu nkwenye nne na nna'
     message: 'Nne, nna ma ọ bụ onye nlekọta gị akagbuola nkwenye maka akaụntụ gị. Akaụntụ gị ga-enwe ọrụ ole na ole ruo mgbe e nyere nkwenye ọzọ.'

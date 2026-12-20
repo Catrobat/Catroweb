@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Verkeerd e-mailadres van je ouder ingevuld?'
     newEmailPlaceholder: Nieuw e-mailadres van de ouder
     changeButton: E-mailadres wijzigen
+    afterConsent: "Heeft je ouder al toestemming gegeven? Er wordt geen extra e-mail verstuurd. Laad deze pagina gewoon opnieuw om verder te gaan."
   consentRevoked:
     title: 'Toestemming van ouders is ingetrokken'
     message: 'Je ouder of voogd heeft de toestemming voor je account ingetrokken. Je account heeft beperkte functies totdat er opnieuw toestemming wordt gegeven.'

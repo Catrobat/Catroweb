@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Gurasoaren helbide okerra idatzi duzu?'
     newEmailPlaceholder: Gurasoaren posta elektroniko berria
     changeButton: Aldatu posta elektronikoa
+    afterConsent: "Zure gurasoak baimena eman al du dagoeneko? Ez da mezu elektroniko gehigarririk bidaltzen. Kargatu berriro orri hau jarraitzeko."
   consentRevoked:
     title: 'Gurasoen baimena ezeztatu da'
     message: 'Zure guraso edo tutoreak zure konturako baimena ezeztatu du. Zure kontuak funtzionalitate mugatua izango du baimena berriro eman arte.'

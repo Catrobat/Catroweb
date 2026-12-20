@@ -459,6 +459,7 @@ registration:
     wrongEmail: 'ᎤᏲ ᏣᏙᏓ email ᏣᏬᏪᎳᏅᏍᎪ?'
     newEmailPlaceholder: New parent email
     changeButton: Change email
+    afterConsent: "Has your parent already agreed? No extra email is sent. Just reload this page to continue."
   consentRevoked:
     title: 'ᎤᏂᏙᏓ ᎤᏂᎵᏍᎨᏓ ᎦᏲᏍᏔᏅ'
     message: 'ᏣᏙᏓ ᎠᎴᏱᎩ ᏣᎦᏘᏯ ᎤᎵᏍᎨᏓ ᎤᏲᏍᏔᏅ. ᏕᏣᏙᎥ ᎤᏍᏗ ᏂᏓᏛᏁᎰ ᎬᏂ ᏔᎵᏁ ᎤᎵᏍᎨᏓ ᎦᏁᎸ.'

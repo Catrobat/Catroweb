@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Rossz szülői e-mail-címet adtál meg?'
     newEmailPlaceholder: A szülő új e-mail-címe
     changeButton: E-mail-cím módosítása
+    afterConsent: "A szülőd már hozzájárult? Nem küldünk külön e-mailt. Csak töltsd újra ezt az oldalt a folytatáshoz."
   consentRevoked:
     title: 'A szülői beleegyezést visszavonták'
     message: 'A szülőd vagy gondviselőd visszavonta a fiókodra vonatkozó beleegyezést. A fiókod csak korlátozottan használható, amíg a beleegyezést újra meg nem adják.'

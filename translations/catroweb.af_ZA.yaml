@@ -480,6 +480,7 @@ registration:
     wrongEmail: "Die verkeerde ouer-e-pos ingevoer?"
     newEmailPlaceholder: Nuwe ouer-e-pos
     changeButton: Verander e-pos
+    afterConsent: "Het jou ouer reeds ingestem? Geen ekstra e-pos word gestuur nie. Laai net hierdie bladsy weer om voort te gaan."
   consentRevoked:
     title: "Ouertoestemming is teruggetrek"
     message: "Jou ouer of voog het die toestemming vir jou rekening teruggetrek. Jou rekening het beperkte funksies totdat toestemming weer gegee word."

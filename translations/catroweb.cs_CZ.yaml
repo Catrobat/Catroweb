@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Zadal jsi špatný e-mail rodiče?"
     newEmailPlaceholder: Nový e-mail rodiče
     changeButton: Změnit e-mail
+    afterConsent: "Už ti rodič dal souhlas? Žádný další e-mail se neposílá. Stačí znovu načíst tuto stránku a pokračovat."
   consentRevoked:
     title: "Souhlas rodiče byl odvolán"
     message: "Tvůj rodič nebo opatrovník odvolal souhlas pro tvůj účet. Dokud nebude souhlas znovu udělen, má tvůj účet omezené funkce."

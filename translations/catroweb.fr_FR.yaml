@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Vous avez saisi une mauvaise adresse e-mail parentale ?"
     newEmailPlaceholder: Nouvel e-mail du parent
     changeButton: Changer l'e-mail
+    afterConsent: "Ton parent a déjà donné son accord ? Aucun e-mail supplémentaire n'est envoyé. Recharge simplement cette page pour continuer."
   consentRevoked:
     title: "Le consentement parental a été retiré"
     message: "Votre parent ou tuteur a retiré son consentement pour votre compte. Votre compte a des fonctionnalités limitées jusqu'à ce que le consentement soit à nouveau accordé."

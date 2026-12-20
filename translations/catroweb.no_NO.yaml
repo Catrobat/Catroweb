@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Skrev du inn feil e-post til forelderen?'
     newEmailPlaceholder: Foresattes nye e-post
     changeButton: Endre e-post
+    afterConsent: "Har forelderen din allerede gitt samtykke? Det sendes ingen ekstra e-post. Bare last inn denne siden på nytt for å fortsette."
   consentRevoked:
     title: 'Foreldresamtykket ble trukket tilbake'
     message: 'Forelderen eller den foresatte din har trukket tilbake samtykket for kontoen din. Kontoen din har begrenset funksjonalitet til samtykke blir gitt igjen.'

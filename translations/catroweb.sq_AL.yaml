@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Ke shkruar emailin e gabuar të prindit?"
     newEmailPlaceholder: Emaili i ri i prindit
     changeButton: Ndrysho emailin
+    afterConsent: "A ka dhënë tashmë pëlqimin prindi yt? Nuk dërgohet asnjë email shtesë. Thjesht rifresko këtë faqe për të vazhduar."
   consentRevoked:
     title: "Pëlqimi prindëror u tërhoq"
     message: "Prindi ose kujdestari yt e ka tërhequr pëlqimin për llogarinë tënde. Llogaria jote ka funksionalitet të kufizuar derisa pëlqimi të jepet përsëri."

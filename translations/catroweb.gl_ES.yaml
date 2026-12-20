@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Escribiches mal o correo do teu pai ou nai?'
     newEmailPlaceholder: Novo correo do pai ou da nai
     changeButton: Cambiar o correo
+    afterConsent: "O teu pai ou a túa nai xa deu o consentimento? Non se envía ningún correo adicional. Só tes que recargar esta páxina para continuar."
   consentRevoked:
     title: 'Retirouse o consentimento parental'
     message: 'O teu pai, nai ou titor retirou o consentimento para a túa conta. A túa conta terá funcións limitadas ata que se volva outorgar o consentimento.'

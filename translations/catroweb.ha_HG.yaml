@@ -459,6 +459,7 @@ registration:
     wrongEmail: "Ka shigar da imel na iyaye ba daidai ba?"
     newEmailPlaceholder: Sabon imel na iyaye
     changeButton: Canja imel
+    afterConsent: "Iyayenka sun riga sun amince? Ba a aika wani ƙarin imel. Kawai sake loda wannan shafin don ci gaba."
   consentRevoked:
     title: "An janye izinin iyaye"
     message: "Iyayenka ko mai kula da kai ya janye izini don asusunka. Asusunka yana da iyakantaccen aiki har sai an sake ba da izini."

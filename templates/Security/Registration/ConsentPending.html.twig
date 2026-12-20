@@ -35,6 +35,10 @@
         </p>
       {% endif %}
 
+      {% if not is_revoked %}
+        <p class="mb-0">{{ 'registration.consentPending.afterConsent'|trans({}, 'catroweb') }}</p>
+      {% endif %}
+
       <hr class="my-4">
 
       <details class="text-start">

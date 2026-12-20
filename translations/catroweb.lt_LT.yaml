@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Įvedei neteisingą tėvų el. paštą?'
     newEmailPlaceholder: Naujas tėvų el. paštas
     changeButton: Keisti el. paštą
+    afterConsent: "Ar tavo tėvai jau davė sutikimą? Papildomas el. laiškas nesiunčiamas. Tiesiog iš naujo įkelk šį puslapį ir tęsk."
   consentRevoked:
     title: 'Tėvų sutikimas atšauktas'
     message: 'Tavo tėvai arba globėjas atšaukė sutikimą tavo paskyrai. Kol sutikimas nebus duotas iš naujo, tavo paskyros funkcijos ribotos.'

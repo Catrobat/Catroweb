@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Has escrit malament el correu del pare o la mare?"
     newEmailPlaceholder: Nou correu del pare o la mare
     changeButton: Canvia el correu
+    afterConsent: "Els teus pares ja hi han donat el consentiment? No s'envia cap correu addicional. Només cal que tornis a carregar aquesta pàgina per continuar."
   consentRevoked:
     title: "S'ha retirat el consentiment parental"
     message: "El teu pare, mare o tutor ha retirat el consentiment per al teu compte. El teu compte tindrà funcions limitades fins que es torni a donar el consentiment."

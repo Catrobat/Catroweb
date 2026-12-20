@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Tersalah masukkan e-mel ibu bapa?"
     newEmailPlaceholder: E-mel baharu ibu bapa
     changeButton: Tukar e-mel
+    afterConsent: "Adakah ibu bapa anda sudah memberi persetujuan? Tiada e-mel tambahan dihantar. Hanya muat semula halaman ini untuk meneruskan."
   consentRevoked:
     title: "Kebenaran ibu bapa telah ditarik balik"
     message: "Ibu bapa atau penjaga kamu telah menarik balik kebenaran untuk akaun kamu. Akaun kamu mempunyai fungsi yang terhad sehingga kebenaran diberikan semula."

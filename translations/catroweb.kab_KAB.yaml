@@ -459,6 +459,7 @@ registration:
     wrongEmail: "Tesekcmeḍ imayl n umawal armeɣtu?"
     newEmailPlaceholder: New parent email
     changeButton: Change email
+    afterConsent: "Ma yefka-d yakan umawal-ik tasiregt? Ulac imayl-nniḍen ara d-yettwaznen. Ales asali n usebter-a akken ad tkemmleḍ."
   consentRevoked:
     title: "Tasiregt n yimawlan tettwakkes"
     message: "Amawal-ik neɣ ameḥraz-ik yekkes tasiregt i umiḍan-ik. Amiḍan-ik ad yesɛu timahilin yettwaḥeddan alamma tettunefk tasiregt tikkelt-nniḍen."

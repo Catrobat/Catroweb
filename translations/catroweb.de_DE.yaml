@@ -479,6 +479,7 @@ registration:
     wrongEmail: "Falsche E-Mail-Adresse der Eltern eingegeben?"
     newEmailPlaceholder: Neue E-Mail der Eltern
     changeButton: E-Mail ändern
+    afterConsent: "Haben deine Eltern schon zugestimmt? Es kommt keine weitere E-Mail. Lade diese Seite einfach neu, um weiterzumachen."
   consentRevoked:
     title: "Die Zustimmung der Eltern wurde widerrufen"
     message: "Dein Elternteil oder Erziehungsberechtigter hat die Zustimmung für dein Konto widerrufen. Dein Konto ist eingeschränkt, bis die Zustimmung wieder erteilt wird."

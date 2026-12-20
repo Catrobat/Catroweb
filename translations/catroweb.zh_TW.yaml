@@ -459,6 +459,7 @@ registration:
     wrongEmail: "家長電子郵件填錯了嗎？"
     newEmailPlaceholder: 家長的新電子郵件
     changeButton: 變更電子郵件
+    afterConsent: "你的家長已經同意了嗎？我們不會再寄送額外的電子郵件。只要重新整理此頁面即可繼續。"
   consentRevoked:
     title: "家長已撤回同意"
     message: "你的家長或監護人已撤回對你帳號的同意。在重新獲得同意之前，你的帳號功能會受到限制。"

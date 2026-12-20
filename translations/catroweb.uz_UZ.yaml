@@ -459,6 +459,7 @@ registration:
     wrongEmail: "Ota-ona e-pochtasini notoʻgʻri kiritdingmi?"
     newEmailPlaceholder: Ota-onaning yangi e-pochtasi
     changeButton: E-pochtani o'zgartirish
+    afterConsent: "Ota-onang allaqachon rozilik berdimi? Qo‘shimcha xat yuborilmaydi. Davom etish uchun shunchaki bu sahifani qayta yukla."
   consentRevoked:
     title: "Ota-ona roziligi qaytarib olindi"
     message: "Ota-onang yoki vasiying hisobing uchun rozilikni qaytarib oldi. Rozilik qayta berilmaguncha hisobing cheklangan imkoniyatlarga ega."

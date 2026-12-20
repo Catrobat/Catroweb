@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Hai inserito l''email sbagliata del genitore?'
     newEmailPlaceholder: Nuova e-mail del genitore
     changeButton: Cambia e-mail
+    afterConsent: "Il tuo genitore ha già dato il consenso? Non viene inviata nessuna email aggiuntiva. Ricarica semplicemente questa pagina per continuare."
   consentRevoked:
     title: 'Il consenso dei genitori è stato revocato'
     message: 'Il tuo genitore o tutore ha revocato il consenso per il tuo account. Il tuo account avrà funzionalità limitate finché il consenso non verrà concesso di nuovo.'

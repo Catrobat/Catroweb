@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Si vpisal/a napačen e-poštni naslov starša?'
     newEmailPlaceholder: Nov e-poštni naslov starša
     changeButton: Spremeni e-pošto
+    afterConsent: "Je tvoj starš že dal soglasje? Dodatnega e-poštnega sporočila ne pošljemo. Samo znova naloži to stran, da nadaljuješ."
   consentRevoked:
     title: 'Soglasje staršev je bilo preklicano'
     message: 'Tvoj starš ali skrbnik je preklical soglasje za tvoj račun. Dokler soglasje ne bo ponovno dano, ima tvoj račun omejeno delovanje.'

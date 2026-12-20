@@ -479,6 +479,7 @@ registration:
     wrongEmail: 'Uneta je pogrešna e-mail adresa roditelja?'
     newEmailPlaceholder: Nova e-pošta roditelja
     changeButton: Promeni e-poštu
+    afterConsent: "Da li je tvoj roditelj već dao saglasnost? Dodatni imejl se ne šalje. Samo ponovo učitaj ovu stranicu da nastaviš."
   consentRevoked:
     title: 'Saglasnost roditelja je povučena'
     message: 'Tvoj roditelj ili staratelj je povukao saglasnost za tvoj nalog. Tvoj nalog ima ograničene funkcije dok saglasnost ponovo ne bude data.'
