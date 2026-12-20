@@ -252,4 +252,35 @@ final class RefreshTokenServiceTest extends TestCase
     $this->assertArrayNotHasKey('BEARER', $_COOKIE);
     $this->assertArrayNotHasKey('REFRESH_TOKEN', $_COOKIE);
   }
+
+  #[Group('unit')]
+  public function testRefreshRequestAuthenticationThrowsLogicExceptionWhenValidRefreshTokenHasNullUsername(): void
+  {
+    $request = Request::create('/api/projects', 'GET');
+    $request->cookies->set('REFRESH_TOKEN', 'refresh-cookie');
+
+    $refresh_token = $this->createStub(RefreshTokenInterface::class);
+    $refresh_token->method('isValid')->willReturn(true);
+    $refresh_token->method('getUsername')->willReturnOnConsecutiveCalls('alice', null);
+
+    $this->refresh_manager
+      ->expects($this->once())
+      ->method('get')
+      ->with('refresh-cookie')
+      ->willReturn($refresh_token)
+    ;
+    $this->user_manager
+      ->expects($this->never())
+      ->method('findUserByUsername')
+    ;
+    $this->jwt_manager
+      ->expects($this->never())
+      ->method('create')
+    ;
+
+    $this->expectException(\LogicException::class);
+    $this->expectExceptionMessage('Valid refresh token must have a username.');
+
+    $this->service->refreshRequestAuthentication($request);
+  }
 }
