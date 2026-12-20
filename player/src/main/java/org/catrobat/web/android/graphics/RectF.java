@@ -13,4 +13,12 @@ public class RectF {
 		this.right = right;
 		this.bottom = bottom;
 	}
+
+	/** Moves the sides inwards (outwards when negative), as Android's: the bubble's inner box inside its border. */
+	public void inset(float dx, float dy) {
+		left += dx;
+		top += dy;
+		right -= dx;
+		bottom -= dy;
+	}
 }

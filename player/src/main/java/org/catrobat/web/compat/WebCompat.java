@@ -773,8 +773,9 @@ public final class WebCompat {
 	}
 
 	/**
-	 * CollisionInformation.createCollisionPolygon and createBoundingPolygonVertices, on a Pixmap: null when nothing
-	 * is opaque, empty when the outline simplifies away (both as in the app).
+	 * CollisionInformation.createCollisionPolygon, createBoundingPolygonVertices, joinIntoPolygons and
+	 * simplifyPolygons, on a Pixmap: null when nothing is opaque, empty when the outline simplifies away (both as in
+	 * the app). Its private simplification steps are opened by compat/Rewrite.
 	 */
 	private static Polygon[] outline(Pixmap pixmap) {
 		int width = pixmap.getWidth();
@@ -819,6 +820,10 @@ public final class WebCompat {
 				}
 			}
 			if (!found) {
+				if (vertical.isEmpty()) { // as in the app: an outline that cannot be closed ends the search
+					org.catrobat.web.android.Log.e("CollisionPolygon", "Unconnected outline");
+					break;
+				}
 				outlines.add(new java.util.ArrayList<>(java.util.List.of(vertical.remove(0))));
 			}
 		} while (!horizontal.isEmpty());
@@ -828,15 +833,15 @@ public final class WebCompat {
 		do {
 			polygons = new java.util.ArrayList<>();
 			for (var outline : outlines) {
-				var points = CollisionInformation.getPointsFromPolygonVertices(outline);
-				var simplified = CollisionInformation.simplifyPolygon(points, 0, points.size() - 1, epsilon);
+				var points = CollisionInformation.Companion.getPointsFromPolygonVertices(outline);
+				var simplified = CollisionInformation.Companion.simplifyPolygon(points, 0, points.size() - 1, epsilon);
 				float dx = simplified.get(simplified.size() - 1).x - simplified.get(0).x;
 				float dy = simplified.get(simplified.size() - 1).y - simplified.get(0).y;
 				if (Math.hypot(dx, dy) < epsilon) {
 					simplified.remove(simplified.size() - 1);
 				}
 				if (simplified.size() >= 3) {
-					polygons.add(CollisionInformation.createPolygonFromPoints(simplified));
+					polygons.add(CollisionInformation.Companion.createPolygonFromPoints(simplified));
 				}
 			}
 			epsilon *= 1.2f;
