@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * SHARE-620 end to end: real WebAuthn ceremonies from a software authenticator against the real endpoints and database.
@@ -189,6 +190,29 @@ final class RestoreCredentialsApiTest extends WebTestCase
     $impostor = new SoftwareRestoreAuthenticator(SoftwareRestoreAuthenticator::originFor($_SERVER['RESTORE_CREDENTIALS_ANDROID_CERT_SHA256']), $authenticator->credential_id);
     $this->registerWith($impostor, $this->registrationOptions($this->bearer($user)), $this->bearer($user), 401);
     $this->assertSame($record, $this->storedKey($authenticator)?->getRecord());
+  }
+
+  public function testARegistrationOutlivedByACredentialsChangeIsRefused(): void
+  {
+    $user = $this->insertUser();
+    $authenticator = $this->authenticator();
+    $options = $this->registrationOptions($this->bearer($user));
+
+    // The password changes while the app finishes the registration (its bearer was checked before).
+    $this->entityManager()->getConnection()->executeStatement(
+      'UPDATE fos_user SET credentials_changed_at = ? WHERE id = ?',
+      [new \DateTime('+2 seconds', new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'), $user->getId()],
+    );
+
+    $service = self::getContainer()->get(RestoreCredentialService::class);
+    $this->assertInstanceOf(RestoreCredentialService::class, $service);
+    try {
+      $service->register($this->reload($user), (string) json_encode($authenticator->create($options)));
+      $this->fail('A stale registration was stored.');
+    } catch (UnauthorizedHttpException) {
+    }
+
+    $this->assertNull($this->storedKey($authenticator));
   }
 
   public function testPasswordResetEndsPendingHandoffs(): void

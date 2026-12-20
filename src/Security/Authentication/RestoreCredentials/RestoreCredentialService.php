@@ -137,7 +137,7 @@ class RestoreCredentialService
     if (null !== $existing) {
       // The app retried a registration that was stored: fine. A key is never moved to another account, revived or
       // swapped for another public key.
-      if ($existing->getUser()->getId() === $user->getId() && !$existing->isRevoked()
+      if ($existing->getUser()->getId() === $user->getId() && !$existing->isRevoked() && $this->mayStillSignIn($existing)
         && $this->unserializeRecord($existing->getRecord())->credentialPublicKey === $record->credentialPublicKey) {
         return $credential_id;
       }
@@ -146,7 +146,14 @@ class RestoreCredentialService
     }
 
     try {
-      $this->entity_manager->persist(new RestoreCredential($user, $credential_id, $this->serializeRecord($record), $this->issuedAt($challenge, self::CHALLENGE_TTL)));
+      $credential = new RestoreCredential($user, $credential_id, $this->serializeRecord($record), $this->issuedAt($challenge, self::CHALLENGE_TTL));
+      // The account's credentials changed while this registration ran: the key would be stale at once.
+      $this->entity_manager->refresh($user);
+      if (!$this->mayStillSignIn($credential)) {
+        throw $this->failed();
+      }
+
+      $this->entity_manager->persist($credential);
       $this->entity_manager->flush();
     } catch (UniqueConstraintViolationException) {
       throw $this->failed();
@@ -284,6 +291,8 @@ class RestoreCredentialService
     return (clone $challenge->getExpiresAt())->modify(\sprintf('-%d seconds', $ttl));
   }
 
+  // ponytail: timestamps have second precision, so a change in the very second a key's registration began doesn't stale
+  // it; JWTDecodedEventListener has the same ceiling for tokens. A credentials generation counter if that ever matters.
   private function mayStillSignIn(RestoreCredential $credential): bool
   {
     $user = $credential->getUser();
