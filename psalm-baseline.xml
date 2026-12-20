@@ -27,14 +27,6 @@
       <code><![CDATA[getId]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/Admin/System/FeatureFlag/FeatureFlagController.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$object->getName()]]></code>
-      <code><![CDATA[$object->getName()]]></code>
-      <code><![CDATA[$object->getValue()]]></code>
-      <code><![CDATA[$object->getValue()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Api/Services/OverwriteController.php">
     <PossiblyNullArgument>
       <code><![CDATA[$responseHeaders]]></code>

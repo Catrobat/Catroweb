@@ -407,6 +407,31 @@ final class ProjectsApiTest extends KernelTestCase
    * @throws Exception
    */
   #[Group('unit')]
+  public function testProjectIdPutForbiddenWhenProjectHasNoOwner(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $project = $this->createStub(Project::class);
+    $project->method('getUser')->willReturn(null);
+
+    $user = new User();
+    $user->setId('user1');
+
+    $this->projectsIdPatch_setLoaderAndAuthManager($project, $user);
+
+    $update_project_request = $this->createStub(UpdateProjectRequest::class);
+
+    $response = $this->object->projectsIdPatch('id', $update_project_request, 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_FORBIDDEN, $response_code);
+    $this->assertNull($response);
+  }
+
+  /**
+   * @throws Exception
+   */
+  #[Group('unit')]
   public function testProjectIdPutValidationError(): void
   {
     $response_code = 200;

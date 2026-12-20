@@ -153,6 +153,30 @@ final class AppealProcessorTest extends TestCase
   }
 
   #[Group('unit')]
+  #[TestWith([ContentType::Project])]
+  #[TestWith([ContentType::Comment])]
+  #[TestWith([ContentType::User])]
+  public function testContentWithoutOwnerThrowsException(ContentType $content_type): void
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('contentExists')->willReturn(true);
+    $visibility->method('isContentHidden')->willReturn(true);
+    $visibility->method('getContentOwnerId')->willReturn(null);
+
+    $processor = $this->buildProcessor(visibility_manager: $visibility);
+
+    $this->expectException(AppealException::class);
+    $this->expectExceptionCode(AppealException::CODE_NOT_OWNER);
+
+    $processor->processAppeal(
+      $this->createUserStub(),
+      $content_type,
+      'content-id',
+      'This is my content',
+    );
+  }
+
+  #[Group('unit')]
   public function testPendingAppealExistsThrowsException(): void
   {
     $visibility = $this->createValidVisibility();

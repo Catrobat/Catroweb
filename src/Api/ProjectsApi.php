@@ -121,8 +121,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    if (!is_null($project->getUser()) && $project->getUser() !== $user) {
-      // project needs to be owned by the logged-in user
+    if ($project->getUser()?->getId() !== $user->getId()) {
+      // project needs to be owned by the logged-in user (a project without an owner is denied)
       $responseCode = Response::HTTP_FORBIDDEN;
 
       return null;
