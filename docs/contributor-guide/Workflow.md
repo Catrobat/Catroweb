@@ -2,7 +2,7 @@
 
 ## Forking Workflow
 
-Don't create branches on the official repository: fork it and open pull requests against `main`, the single integration and production branch. `release/*` branches are created by the release workflow and only bump the version; merging one into `main` deploys.
+Don't create branches on the official repository: fork it and open pull requests against `main`, the single integration and production branch. `release/*` branches are created by the release workflow and only bump the version; merging one into `main` deploys. The Scheduled Release workflow also releases and deploys `main` every 6 hours when it changed and its required checks pass ([How to Deploy](../operations/How-To-Deploy.md#scheduled-release)).
 
 ## Checking out the newest version of the project
 

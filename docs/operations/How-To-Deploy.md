@@ -7,6 +7,18 @@ The app is deployed with Deployer (`deploy.php`, one `share` stage). Production 
 1. Run the **Create Release PR** workflow. It bumps the version in `.env` and drafts a GitHub release.
 2. Merge the release PR. The **Deployment** workflow (`.github/workflows/deployment.yaml`) runs on `.env` changes to `main` and deploys. It can also be started manually with a branch or tag.
 
+### Scheduled release
+
+Every 6 hours the **Scheduled Release** workflow (`.github/workflows/scheduled_release.yaml`) releases `main` on its own, without a release PR (`GITHUB_TOKEN` cannot get one past branch protection):
+
+1. It stops when `main` has no commits since the latest release (version bumps don't count), while a release PR is open, or while a deploy runs or is queued.
+2. The required checks run on pull requests only, so it starts them on `main`'s HEAD (`tests.yaml`, `code_quality.yaml`, `container_tests.yaml`, those that have not run there yet) and waits. Anything but all three green, or `main` moving on before they started, releases nothing; the next run tries again.
+3. It tags that commit `vYY.M.patch` (the release PR's rule, counted from the latest release), publishes the release with generated notes and starts the **Deployment** workflow with the tag.
+
+`.env` keeps the `APP_VERSION` of the last release PR. A deploy of a tag `vX.Y.Z` passes `DEPLOY_VERSION`, and Deployer's `deploy:version` task writes it into the release's `.env` before `dump:env`, so cache busting (`?v=`) and Bugsnag's `appVersion` show the tag. The release PR counts its version from the latest release too, not from `.env`.
+
+Run it by hand with `dry_run` (the default) to see what it would release; it starts and creates nothing then. A failed deploy leaves its release published: deploy it again with the tag (Deployment, `ref: vX.Y.Z`).
+
 A release does not contain the test front controller `public/index_test.php`: Deployer's `deploy:clear_paths` task removes the files listed in `clear_paths` (`deploy.php`) before the release goes live.
 
 A release built from an older ref (a branch or tag without that entry, or a rollback to a release deployed before it) still contains the file. Remove it on the server with `rm -f /var/www/share/releases/*/public/index_test.php`; neither the workflow nor `bin/dep rollback share` does.

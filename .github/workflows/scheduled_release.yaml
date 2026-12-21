@@ -1,0 +1,150 @@
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# ** Scheduled release **
+#
+#  Every 6 hours: if main has commits since the latest release, release main's HEAD and deploy it.
+#
+#  - No release PR: GITHUB_TOKEN can neither approve nor merge one past branch protection. The release is a tag at
+#    main's HEAD; .env keeps its old APP_VERSION and Deployer writes the tag's version into the release instead
+#    (DEPLOY_VERSION, deploy.php's deploy:version).
+#  - Never a red main: the required checks run on pull requests only, so this job runs them on main's HEAD (dispatch,
+#    the one event GITHUB_TOKEN may trigger) and releases only when all three pass on exactly that commit. The tag is
+#    that commit, so a later push to main does not slip into the deploy.
+#  - The deploy is deployment.yaml (dispatched with the tag), in its deploy-production concurrency group.
+#  - Skips while a release PR (Create Release PR) is open, and while a deploy runs or is queued:
+#    GitHub keeps one pending run per concurrency group, so a dispatch could replace a queued deploy.
+#  - Manual run: dry_run (default) only reports what a release would do; it dispatches and creates nothing.
+#
+#  docs/operations/How-To-Deploy.md
+#
+name: Scheduled Release
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only report what would be released; dispatch and create nothing'
+        type: boolean
+        default: true
+
+concurrency:
+  group: scheduled-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release main if it changed
+    runs-on: ubuntu-latest
+    # The required checks take about an hour
+    timeout-minutes: 180
+    permissions:
+      contents: write # the tag and the release
+      actions: write # dispatch the required checks and the deploy
+      checks: read
+      pull-requests: read # an open release PR
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ inputs.dry_run == true }}
+    steps:
+      - name: Anything to release?
+        id: plan
+        run: |
+          set -euo pipefail
+          skip() { echo "::notice::Nothing released: $1"; echo "release=false" >> "$GITHUB_OUTPUT"; exit 0; }
+
+          sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          last=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          # Version bumps of the release PR path change nothing worth a release
+          changes=$(gh api "repos/$GH_REPO/compare/$last...$sha" \
+            --jq '[.commits[] | select(.commit.message | startswith("chore: bump version to ") | not)] | length')
+          [ "$changes" -gt 0 ] || skip "main has no commits since $last"
+          [ "$(gh pr list --label new-release --state open --json number --jq length)" = 0 ] || skip "a release PR is open"
+          for status in in_progress queued waiting pending; do
+            [ "$(gh run list --workflow deployment.yaml --status "$status" --json databaseId --jq length)" = 0 ] || skip "a deploy is $status"
+          done
+
+          # Same rule as create_release_pull_request.yaml: YY.M.patch, patch restarts each month
+          IFS=. read -r major minor patch <<< "${last#v}"
+          if [[ "$major" -ne "$(date +%y)" || "$minor" -ne "$(date +%-m)" ]]; then
+            patch=-1
+          fi
+          version="$(date +%y).$(date +%-m).$((patch + 1))"
+
+          echo "Release v$version at $sha: $changes commits since $last" | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            echo "release=true"
+            echo "sha=$sha"
+            echo "version=$version"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Required checks on main's HEAD
+        if: steps.plan.outputs.release == 'true'
+        id: checks
+        env:
+          SHA: ${{ steps.plan.outputs.sha }}
+        run: |
+          set -euo pipefail
+          declare -A workflows=(
+            ['CI gate: dynamic analysis']=tests.yaml
+            ['CI gate: static analysis']=code_quality.yaml
+            ['Development Container']=container_tests.yaml
+          )
+          # The newest run of a check on SHA: "status conclusion", or empty if it never ran there
+          check() {
+            gh api -X GET "repos/$GH_REPO/commits/$SHA/check-runs" -f check_name="$1" \
+              --jq '.check_runs | sort_by(.started_at) | last | select(.) | "\(.status) \(.conclusion)"'
+          }
+
+          for name in "${!workflows[@]}"; do
+            if [ -z "$(check "$name")" ]; then
+              echo "$name has not run on $SHA: ${workflows[$name]}"
+              [ "$DRY_RUN" = true ] || gh workflow run "${workflows[$name]}" --ref main
+            fi
+          done
+          if [ "$DRY_RUN" = true ]; then
+            echo "Dry run: not waiting for the checks"
+            exit 0
+          fi
+          # A dispatch runs main as it is now; if main moved, the checks ran on another commit
+          if [ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$SHA" ]; then
+            echo "::notice::Nothing released: main moved on while the checks were started; the next run releases it"
+            echo "green=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          for _ in $(seq 160); do
+            pending=0
+            for name in "${!workflows[@]}"; do
+              read -r status conclusion <<< "$(check "$name") "
+              if [ "$status" != completed ]; then
+                pending=1
+              elif [ "$conclusion" != success ]; then
+                echo "::warning::Nothing released: '$name' is $conclusion on $SHA"
+                echo "green=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            done
+            if [ "$pending" = 0 ]; then
+              echo "green=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 60
+          done
+          echo "::error::The required checks on $SHA did not finish within 160 minutes"
+          exit 1
+
+      - name: Release and deploy
+        if: steps.checks.outputs.green == 'true'
+        env:
+          SHA: ${{ steps.plan.outputs.sha }}
+          TAG: v${{ steps.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" --target "$SHA" --title "$TAG" --generate-notes --latest
+          gh workflow run deployment.yaml --ref main -f ref="$TAG"
+          echo "Released $TAG and started its deploy" >> "$GITHUB_STEP_SUMMARY"

@@ -11,6 +11,7 @@ permissions:
   contents: read
 
 # Deploy automatically when the version is bumped (release PR merged), or manually with a branch/tag selection.
+# scheduled_release.yaml dispatches it with the tag it created.
 on:
   push:
     branches:
@@ -117,6 +118,16 @@ jobs:
           name: player-webapp
           path: player/build/dist/js/webapp
 
+      # A tag deploys as its version (deploy.php's deploy:version): a scheduled release does not bump .env.
+      - name: Version from the tag
+        id: version
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if [[ "$REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy Share
         uses: deployphp/action@v1
         with:
@@ -127,6 +138,7 @@ jobs:
           DEPLOY_GIT: https://github.com/Catrobat/Catroweb.git
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_BRANCH: ${{ inputs.ref || 'main' }}
+          DEPLOY_VERSION: ${{ steps.version.outputs.version }}
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
 
   # Post-deployment health check is handled by Deployer's smoke_test task
@@ -136,6 +148,7 @@ jobs:
   # false-positive rollbacks on every deployment.
 
   # The release PR's workflow (create_release_pull_request.yaml) drafts a release; publish it once its version is live.
+  # A scheduled release is published before its deploy, so a dispatched run has nothing to publish.
   publish_release:
     needs: deploy
     if: ${{ github.event_name == 'push' && needs.deploy.result == 'success' }}

@@ -316,6 +316,20 @@ task('docs:publish', function () {
   }
 });
 
+// A scheduled release (.github/workflows/scheduled_release.yaml) is a tag without a version bump in .env: the
+// deployment workflow passes the tag's version, which goes into the release's .env before dump:env reads it.
+task('deploy:version', function () {
+  $version = getenv('DEPLOY_VERSION') ?: '';
+  if ('' === $version) {
+    return;
+  }
+  if (1 !== preg_match('/^\d+\.\d+\.\d+$/D', $version)) {
+    throw new \RuntimeException("Invalid DEPLOY_VERSION: {$version}");
+  }
+  run("sed -i -E \"s/^APP_VERSION=.*/APP_VERSION='{$version}'/\" {{release_path}}/.env");
+  info("APP_VERSION={$version}");
+});
+
 // dump the .env file as .env.local.php to speed up the loading of the env vars
 task('dump:env', function () {
   cd('{{release_path}}');
@@ -356,6 +370,7 @@ task('deploy', [
   'check:workers',
   'deploy:prepare',
   'deploy:clear_paths',
+  'deploy:version',
   'deploy:vendors',
   'install:assets',
   'install:yarn',
