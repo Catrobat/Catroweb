@@ -176,7 +176,7 @@ services:
   # The first start downloads the models into the volume (a few minutes).
 
   libretranslate:
-    image: libretranslate/libretranslate:v1.10.0 # same as production
+    image: libretranslate/libretranslate:v1.11.0 # same as production
     container_name: libretranslate.catroweb
     profiles: ['translation']
     ports:
