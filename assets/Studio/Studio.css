@@ -457,7 +457,12 @@ md-tabs {
   text-decoration: none;
 }
 
-/* "Add projects" dialog: the swal text is light in dark mode, so the highlight must be dark there too. */
+/* "Add projects" dialog: the row divider must not glare in dark mode. */
+.studio-add-project-item {
+  border-bottom: 1px solid light-dark(#eee, #4a4a5a);
+}
+
+/* The swal text is light in dark mode, so the highlight must be dark there too. */
 .studio-add-project-item--selected {
   background-color: light-dark(#e0f2f1, #1d4a47);
 }

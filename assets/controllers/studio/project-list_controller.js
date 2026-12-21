@@ -361,7 +361,7 @@ export default class extends Controller {
         '<div class="studio-add-project-list" style="max-height: 400px; overflow-y: auto;">'
       available.forEach((p) => {
         html += `<label class="studio-add-project-item" for="add-project-${escapeAttr(String(p.id))}"
-          style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin: 0; cursor: pointer; border-bottom: 1px solid #eee; transition: background-color 0.15s;">
+          style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin: 0; cursor: pointer; transition: background-color 0.15s;">
           <input class="form-check-input mt-0" type="checkbox" value="${escapeAttr(String(p.id))}" id="add-project-${escapeAttr(String(p.id))}"
             style="flex-shrink: 0;">
           ${buildPictureHTML(p.screenshot, 'card', defaultScreenshot, 'alt="" width="40" height="40" style="border-radius: 4px; object-fit: cover; flex-shrink: 0;"')}
