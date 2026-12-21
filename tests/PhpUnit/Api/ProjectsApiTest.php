@@ -202,7 +202,7 @@ final class ProjectsApiTest extends KernelTestCase
     $response_headers = [];
 
     $loader = $this->createStub(ProjectsApiLoader::class);
-    $loader->method('findProjectByID')->willReturn(null);
+    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn(null);
     $this->facade->method('getLoader')->willReturn($loader);
 
     $response = $this->object->projectsIdGet('id', $response_code, $response_headers);
@@ -222,7 +222,7 @@ final class ProjectsApiTest extends KernelTestCase
     $response_headers = [];
 
     $loader = $this->createStub(ProjectsApiLoader::class);
-    $loader->method('findProjectByID')->willReturn($this->createStub(Project::class));
+    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($this->createStub(Project::class));
     $this->facade->method('getLoader')->willReturn($loader);
 
     $response = $this->object->projectsIdGet('id', $response_code, $response_headers);

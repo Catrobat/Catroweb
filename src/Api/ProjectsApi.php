@@ -89,7 +89,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   #[\Override]
   public function projectsIdGet(string $id, int &$responseCode, array &$responseHeaders): ?ProjectResponse
   {
-    $project = $this->facade->getLoader()->findProjectByID($id, true);
+    $project = $this->facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
     if (is_null($project)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 

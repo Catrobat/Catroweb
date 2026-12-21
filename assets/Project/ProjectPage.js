@@ -537,8 +537,8 @@ function initComponents(data, earlyInits) {
   // Appeal button for auto-hidden projects
   const appealBtn = document.getElementById('btn-appeal-project')
   if (appealBtn) {
-    import('../Moderation/AppealDialog').then(({ showAppealDialog }) => {
-      appealBtn.addEventListener('click', () => {
+    appealBtn.addEventListener('click', () => {
+      import('../Moderation/AppealDialog').then(({ showAppealDialog }) => {
         showAppealDialog({
           contentType: appealBtn.dataset.contentType,
           contentId: appealBtn.dataset.contentId,
