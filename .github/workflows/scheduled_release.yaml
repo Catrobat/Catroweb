@@ -158,6 +158,15 @@ jobs:
           [ "$(gh run list --workflow deployment.yaml --created ">=$START" --json databaseId --jq length)" = 0 ] ||
             skip "a deploy started meanwhile"
 
+          # A failed deploy of this very commit left its prerelease: deploy that again instead of a new version
+          newest=$(gh release list --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease)] | sort_by(.createdAt) | last | .tagName // empty')
+          if [ -n "$newest" ] && [ "$(gh api "repos/$GH_REPO/commits/$newest" --jq .sha)" = "$SHA" ]; then
+            gh workflow run deployment.yaml --ref main -f ref="$newest"
+            echo "Deploying the existing prerelease $newest of $SHA again" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           # Same rule as create_release_pull_request.yaml: YY.M.patch, patch restarts each month. A tag or release
           # (drafts and unpublished prereleases included) already holding the version moves it on.
           IFS=. read -r major minor patch <<< "${LAST#v}"
