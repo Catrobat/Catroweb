@@ -27,6 +27,10 @@ document.addEventListener('DOMContentLoaded', () => {
     cancelRequest: container.dataset.transCancelRequest || 'Cancel Request',
     cancelRequestConfirmTitle:
       container.dataset.transCancelRequestConfirmTitle || 'Cancel join request?',
+    loadMore: container.dataset.transLoadMore || 'Load More',
+    somethingWentWrong:
+      container.dataset.transSomethingWentWrong ||
+      'Oops, something did not work. Please try again!',
   }
 
   function truncate(text, maxLength) {
@@ -277,7 +281,16 @@ document.addEventListener('DOMContentLoaded', () => {
     })
   }
 
-  function renderList(cardsContainer, emptyContainer, studios) {
+  function appendCards(cardsContainer, studios, displayedIds) {
+    studios.forEach((studio) => {
+      // After leaving the last studio of a page, the next page can repeat cards already shown.
+      if (displayedIds.has(studio.id)) return
+      displayedIds.add(studio.id)
+      cardsContainer.insertAdjacentHTML('beforeend', renderStudioCard(studio))
+    })
+  }
+
+  function renderList(cardsContainer, emptyContainer, studios, displayedIds) {
     cardsContainer.innerHTML = ''
     if (studios.length === 0) {
       emptyContainer.classList.remove('d-none')
@@ -285,10 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       emptyContainer.classList.remove('d-block')
       emptyContainer.classList.add('d-none')
-      studios.forEach((studio) => {
-        cardsContainer.insertAdjacentHTML('beforeend', renderStudioCard(studio))
-      })
-      bindActions(cardsContainer)
+      appendCards(cardsContainer, studios, displayedIds)
     }
   }
 
@@ -300,11 +310,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const studiosUrl = `${baseUrl}/api/users/${userId}/studios`
 
-    fetch(studiosUrl, { credentials: 'same-origin' })
-      .then((r) => {
+    // The API sends one page (20 studios by default); the tab count is the total.
+    const loadMore = document.createElement('button')
+    loadMore.id = 'studios-load-more'
+    loadMore.type = 'button'
+    loadMore.className = 'btn btn-outline-primary mb-5'
+    loadMore.hidden = true
+    loadMore.textContent = trans.loadMore
+    loadMore.setAttribute('aria-controls', studioCards.id)
+    const actions = document.createElement('div')
+    actions.className = 'text-center'
+    actions.append(loadMore)
+    studioCards.after(actions)
+
+    const displayedIds = new Set()
+    let nextCursor = null
+
+    function fetchPage(cursor) {
+      const params = cursor ? `?${new URLSearchParams({ cursor })}` : ''
+      return fetch(studiosUrl + params, { credentials: 'same-origin' }).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
         return r.json()
       })
+    }
+
+    function updateLoadMore(data) {
+      nextCursor = data.has_more ? data.next_cursor : null
+      loadMore.hidden = !nextCursor
+    }
+
+    bindActions(studioCards)
+
+    loadMore.addEventListener('click', () => {
+      if (loadMore.disabled || !nextCursor) return
+      loadMore.disabled = true
+      fetchPage(nextCursor)
+        .then((data) => {
+          appendCards(studioCards, data.data || [], displayedIds)
+          updateLoadMore(data)
+        })
+        .catch(async (error) => {
+          console.error('Failed to load more studios:', error)
+          const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
+          showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
+        })
+        .finally(() => {
+          loadMore.disabled = false
+        })
+    })
+
+    fetchPage(null)
       .then((data) => {
         const studios = data.data || []
         const total = data.total ?? studios.length
@@ -312,7 +367,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const studiosCount = document.getElementById('studios-count')
         if (studiosCount) studiosCount.textContent = total
 
-        renderList(studioCards, noStudios, studios)
+        renderList(studioCards, noStudios, studios, displayedIds)
+        updateLoadMore(data)
       })
       .catch((error) => {
         console.error('Failed to load user studios:', error)
