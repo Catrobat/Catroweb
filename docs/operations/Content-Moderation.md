@@ -95,3 +95,13 @@ A hold is an `evidence_hold` row in `content_moderation_action` (a later `eviden
 The owner warning of `hide_warn` (`moderation_action = 'admin_hide_warning'`) says the content will be deleted 14 days after it was hidden unless fixed or appealed: the notifications API appends `catro-notifications.moderation-warning.deletion` while the content is still hidden. A plain `warn` (`admin_warning`) never does.
 
 The migration that added these columns relabels earlier `hide_warn` audit rows (`admin_warned` with the note `… resolved via admin: hide_warn`) as `admin_hide_warned`, and adds an `admin_banned` row, dated the migration, for each currently banned owner of a project or comment with an `admin_confirmed` row. Bans made earlier by raw SQL have no such row and are not purged until one is added.
+
+## Code rules
+
+Non-obvious rules for code in `src/Moderation/`.
+
+- `ContentVisibilityManager` does NOT flush; callers own the transaction.
+- Resolving one report resolves all pending reports for the same content; rejected reports don't whitelist content.
+- `auto_hidden` (community) and `visible` (admin) are independent flags.
+- Polymorphic content uses `content_type` + `content_id` (VARCHAR) instead of Doctrine STI: UUIDs for projects/users/studios, int-as-string for comments.
+- Usernames must not contain links (`LinkDetector`, OAuth-derived names too).

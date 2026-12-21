@@ -65,7 +65,9 @@ class DocsController extends AbstractController
     $ui_locale = $this->library->shareLocale($locale);
     // Also with the language in the path, as the import's redirects name a translation (de_DE/bricks/looks).
     if (1 === preg_match('#^(?:([a-z]{2,3}(?:_[A-Za-z0-9]{2,8})?)/)?bricks(?:/([a-z]+))?(?:/|$)#', $path, $m)) {
-      return $this->oldBrickPage($m[2] ?? '', $explicit ? $locale : ('' === ($m[1] ?? '') ? null : $m[1]));
+      $path_locale = $m[1] ?? '';
+
+      return $this->oldBrickPage($m[2] ?? '', $explicit ? $locale : ('' === $path_locale ? null : $path_locale));
     }
 
     $page = $this->library->page($path, $locale);

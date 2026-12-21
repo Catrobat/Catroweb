@@ -120,13 +120,19 @@ public class WebLauncher {
 		};
 		StageListener stage = new StageListener() {
 			private boolean restartRequested;
+			private boolean looksLoaded;
 
 			@Override
 			public void create() {
-				// gdx-teavm keeps local files in IndexedDB and reloads them on every start; looks are per play.
-				((WebFiles) Gdx.files).localStorage = new MemoryFileStorage();
-				if (!projectId.isEmpty()) {
-					ProjectLoader.loadLooks(project, projectId); // needs Gdx.files, which exists from here on
+				// Catroid calls create() again when a scene starts or restarts: the looks loaded for this play stay,
+				// clones copy their files from there.
+				if (!looksLoaded) {
+					// gdx-teavm keeps local files in IndexedDB and reloads them on every start; looks are per play.
+					((WebFiles) Gdx.files).localStorage = new MemoryFileStorage();
+					if (!projectId.isEmpty()) {
+						ProjectLoader.loadLooks(project, projectId); // needs Gdx.files, which exists from here on
+					}
+					looksLoaded = true;
 				}
 				// A fresh Android GL context clears to transparent; the pen and plot buffers rely on it.
 				Gdx.gl.glClearColor(0f, 0f, 0f, 0f);

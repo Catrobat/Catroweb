@@ -33,6 +33,7 @@
 - [Adding a JS/CSS entry (Vite)](<./development/Using-Vite-(material-components).md>)
 - [Flavors](./development/Flavors.md)
 - [Migrations](./development/Migrations.md)
+- [API implementation notes](./development/API-Implementation.md)
 - [OAuth](./development/OAuth.md)
 - [CAPTCHA](./captcha-setup.md)
 - [Debugging with xDebug & PhpStorm](./development/Debugging-with-xDebug-&-PhpStorm.md)

@@ -171,11 +171,6 @@
       <code><![CDATA[$user->getId()]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Security/OAuth/HwiOauthUserProvider.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$response->getEmail()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Storage/FileHelper.php">
     <PossiblyFalseIterator>
       <code><![CDATA[$files]]></code>

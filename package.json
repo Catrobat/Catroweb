@@ -59,7 +59,7 @@
     "@analytics/google-tag-manager": "^0.6.0",
     "@bugsnag/browser-performance": "^4.0.1",
     "@bugsnag/js": "^9.1.0",
-    "@cap.js/widget": "^0.1.66",
+    "@cap.js/widget": "^0.1.68",
     "@fontsource/roboto": "^5.3.1",
     "@material/top-app-bar": "^14.0.0",
     "@material/web": "^2.5.0",

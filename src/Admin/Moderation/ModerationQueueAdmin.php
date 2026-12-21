@@ -293,6 +293,7 @@ class ModerationQueueAdmin extends AbstractAdmin
   {
     $collection->add('acceptReport', $this->getRouterIdParameter().'/acceptReport');
     $collection->add('rejectReport', $this->getRouterIdParameter().'/rejectReport');
+    $collection->add('rejectNotForKidsReport', $this->getRouterIdParameter().'/rejectNotForKidsReport', methods: ['POST']);
     $collection->add('hideWarnReport', $this->getRouterIdParameter().'/hideWarnReport', methods: ['POST']);
     $collection->add('warnReport', $this->getRouterIdParameter().'/warnReport', methods: ['POST']);
     $collection->remove('create')->remove('delete')->remove('export');
