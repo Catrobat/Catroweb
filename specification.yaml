@@ -197,6 +197,259 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
 
   ##############################################
+  # Restore Credentials (Android silent sign-in after device transfer or cloud restore)
+  ###
+  /restore-credentials/registration/options:
+    post:
+      operationId: restoreCredentialsRegistrationOptionsPost
+      security:
+        - BearerAuth: []
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: creation options'
+      description: >
+        WebAuthn creation options for Android's `CreateRestoreCredentialRequest`, as the top-level object. Send `{}` or no body.
+        The challenge is single-use, bound to the signed-in account and expires after 5 minutes.
+      responses:
+        '200':
+          description: 'PublicKeyCredentialCreationOptionsJSON'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAuthnOptions'
+              example:
+                challenge: 'q7nV2JmM6jZcR0YyX7e8Gm1oQ0J0b3pQ5m1Hc3Y4x9Y'
+                rp:
+                  name: 'Catrobat'
+                  id: 'share.catrobat.org'
+                user:
+                  id: 'vW9kq3tVnF2dQx8mY4pLzA'
+                  name: 'catroweb'
+                  displayName: 'catroweb'
+                pubKeyCredParams:
+                  - type: 'public-key'
+                    alg: -7
+                authenticatorSelection:
+                  requireResidentKey: true
+                  residentKey: 'required'
+                  userVerification: 'preferred'
+                attestation: 'none'
+                timeout: 300000
+                excludeCredentials: []
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /restore-credentials/registration/verify:
+    post:
+      operationId: restoreCredentialsRegistrationVerifyPost
+      security:
+        - BearerAuth: []
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: verify and store'
+      description: >
+        Body: Android's `CreateRestoreCredentialResponse.responseJson` as a JSON object (not a JSON string).
+        Stores the key for the signed-in account. Answers 201 only after the key is stored; keep the id for revocation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebAuthnCredential'
+            example:
+              id: 'Kq1yD3mVv0kz7mI9w6zG0g'
+              rawId: 'Kq1yD3mVv0kz7mI9w6zG0g'
+              type: 'public-key'
+              response:
+                clientDataJSON: 'eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoi...'
+                attestationObject: 'o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVi...'
+                transports: ['internal']
+              clientExtensionResults: {}
+      responses:
+        '201':
+          description: 'The restore key is stored'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestoreCredentialResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /restore-credentials/sign-in/options:
+    post:
+      operationId: restoreCredentialsSignInOptionsPost
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: request options (anonymous)'
+      description: >
+        WebAuthn request options for Android's `GetRestoreCredentialOption`. Anonymous, rate limited per IP.
+        Send `{}` or no body. The challenge is single-use and expires after 5 minutes.
+      responses:
+        '200':
+          description: 'PublicKeyCredentialRequestOptionsJSON'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAuthnOptions'
+              example:
+                challenge: 'Xb0k3oQ4m8nTq1Z2wY6pR7sV9uA5cD0eF3gH4iJ6kL8'
+                rpId: 'share.catrobat.org'
+                allowCredentials: []
+                userVerification: 'discouraged'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /restore-credentials/sign-in/verify:
+    post:
+      operationId: restoreCredentialsSignInVerifyPost
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: sign in (anonymous)'
+      description: >
+        Body: Android's `RestoreCredential.authenticationResponseJson` as a JSON object (not a JSON string).
+        Answers a fresh, independent session. Every failure (unknown, revoked, suspended or deleted account, bad signature,
+        used or expired challenge) is the same 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebAuthnCredential'
+            example:
+              id: 'Kq1yD3mVv0kz7mI9w6zG0g'
+              rawId: 'Kq1yD3mVv0kz7mI9w6zG0g'
+              type: 'public-key'
+              response:
+                clientDataJSON: 'eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoi...'
+                authenticatorData: 'SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MdAAAAAA'
+                signature: 'MEUCIQDr...'
+                userHandle: 'vW9kq3tVnF2dQx8mY4pLzA'
+              clientExtensionResults: {}
+      responses:
+        '200':
+          description: 'OK'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JWTResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /restore-credentials/revoke:
+    post:
+      operationId: restoreCredentialsRevokePost
+      security:
+        - BearerAuth: []
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: revoke'
+      description: >
+        Call on sign-out or account switch, before discarding the session. Revokes the key only if it belongs to the
+        signed-in account. Always 204, also for unknown or foreign ids.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreCredentialRevokeRequest'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /restore-credentials/handoff:
+    post:
+      operationId: restoreCredentialsHandoffPost
+      tags:
+        - 'Authentication'
+      summary: 'WebView login: create a handoff code'
+      description: >
+        For the app's WebView: after a web login (BEARER cookie, no Authorization header) the page asks for a
+        single-use code bound to the app's PKCE `code_challenge` (base64url SHA-256 of the app's `code_verifier`).
+        The code lives 60 seconds and is useless without the verifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreCredentialHandoffRequest'
+      responses:
+        '201':
+          description: 'Created'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestoreCredentialHandoffResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /restore-credentials/handoff/exchange:
+    post:
+      operationId: restoreCredentialsHandoffExchangePost
+      tags:
+        - 'Authentication'
+      summary: 'WebView login: exchange a handoff code for a native session (anonymous)'
+      description: >
+        The app redeems the handoff code with its `code_verifier` and gets its own session, independent of the web
+        session's refresh token. Single use; every failure is the same 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreCredentialHandoffExchangeRequest'
+      responses:
+        '200':
+          description: 'OK'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JWTResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  ##############################################
   # Utility
   ###
   /health:
@@ -4228,6 +4481,13 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
 
+    ServiceUnavailable:
+      description: 'Temporarily unavailable (for restore credentials: not configured on this server)'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
   ##############################################
   # Security Schemes
   ###
@@ -4470,6 +4730,12 @@ components:
         type: string
         example: 'de_DE'
       description: 'Locale of the response content. Default: `en`'
+
+    NoStore:
+      description: 'Never cache: the body holds a challenge or session tokens'
+      schema:
+        type: string
+        example: 'no-store'
 
   schemas:
     ##############################################
@@ -4891,6 +5157,119 @@ components:
         refresh_token:
           type: string
           example: 'xxxxx.yyyyy.zzzzz'
+
+    ##############################################
+    # Restore Credentials
+    ###
+    WebAuthnOptions:
+      type: object
+      description: 'WebAuthn options JSON (PublicKeyCredentialCreationOptionsJSON or PublicKeyCredentialRequestOptionsJSON), base64url without padding.'
+      additionalProperties: true
+
+    WebAuthnCredential:
+      type: object
+      description: >
+        A PublicKeyCredential as Android's Credential Manager serializes it (base64url without padding).
+        Fields not listed here, such as clientExtensionResults, are passed through to the WebAuthn verifier.
+      properties:
+        id:
+          type: string
+        rawId:
+          type: string
+        type:
+          type: string
+          example: 'public-key'
+        authenticatorAttachment:
+          type: string
+          nullable: true
+        response:
+          $ref: '#/components/schemas/WebAuthnCredentialResponse'
+
+    WebAuthnCredentialResponse:
+      type: object
+      description: 'attestationObject for registration; authenticatorData, signature and userHandle for sign-in'
+      properties:
+        clientDataJSON:
+          type: string
+        attestationObject:
+          type: string
+        authenticatorData:
+          type: string
+        signature:
+          type: string
+        userHandle:
+          type: string
+          nullable: true
+        publicKey:
+          type: string
+        publicKeyAlgorithm:
+          type: integer
+        transports:
+          type: array
+          items:
+            type: string
+
+    RestoreCredentialResponse:
+      type: object
+      required:
+        - credential_id
+      properties:
+        credential_id:
+          type: string
+          description: 'base64url credential id; keep it for revocation'
+          example: 'Kq1yD3mVv0kz7mI9w6zG0g'
+
+    RestoreCredentialRevokeRequest:
+      type: object
+      required:
+        - credential_id
+      properties:
+        credential_id:
+          type: string
+          maxLength: 255
+          example: 'Kq1yD3mVv0kz7mI9w6zG0g'
+
+    RestoreCredentialHandoffRequest:
+      type: object
+      required:
+        - code_challenge
+      properties:
+        code_challenge:
+          type: string
+          description: 'base64url (no padding) SHA-256 of the code_verifier'
+          minLength: 43
+          maxLength: 43
+          example: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
+
+    RestoreCredentialHandoffResponse:
+      type: object
+      required:
+        - handoff_code
+        - expires_in
+      properties:
+        handoff_code:
+          type: string
+          example: 'r1sT0kq2b9n6Vx3mZ8pL4aW7yC5dE0fG2hJ4kM6nP8Q'
+        expires_in:
+          type: integer
+          description: 'Seconds until the code expires'
+          example: 60
+
+    RestoreCredentialHandoffExchangeRequest:
+      type: object
+      required:
+        - handoff_code
+        - code_verifier
+      properties:
+        handoff_code:
+          type: string
+          maxLength: 128
+          example: 'r1sT0kq2b9n6Vx3mZ8pL4aW7yC5dE0fG2hJ4kM6nP8Q'
+        code_verifier:
+          type: string
+          minLength: 43
+          maxLength: 128
+          example: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'
 
     ##############################################
     # UserSchemas
