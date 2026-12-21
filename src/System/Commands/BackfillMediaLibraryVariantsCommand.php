@@ -42,7 +42,7 @@ class BackfillMediaLibraryVariantsCommand extends Command
   {
     $this
       ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Count files without generating variants.')
-      ->addOption('limit', null, InputOption::VALUE_REQUIRED, 'Process at most N thumbnails (0 = unlimited).', '0')
+      ->addOption('limit', null, InputOption::VALUE_REQUIRED, 'Process at most N thumbnails (0 = unlimited). SVG thumbnails that get rendered count first; SVGs that cannot be rendered do not count.', '0')
     ;
   }
 
@@ -53,7 +53,15 @@ class BackfillMediaLibraryVariantsCommand extends Command
     $dry_run = $input->getOption('dry-run');
     $limit = max(0, (int) $input->getOption('limit'));
     $thumb_dir = $this->asset_repository->getThumbnailDir();
-    $svg_failed = $this->renderSvgThumbnails($io, $dry_run);
+    [$svg_rendered, $svg_failed] = $this->renderSvgThumbnails($io, $dry_run, $limit);
+    if ($limit > 0) {
+      $limit -= $svg_rendered;
+      if ($limit <= 0) {
+        $io->note('The limit is used up by SVG thumbnails; run again for the variants of the other thumbnails.');
+
+        return $svg_failed > 0 ? Command::FAILURE : Command::SUCCESS;
+      }
+    }
 
     // No SVG: thumbnails of SVGs are PNGs, and variants are made only from raster images (RasterImage).
     $finder = new Finder();
@@ -116,17 +124,24 @@ class BackfillMediaLibraryVariantsCommand extends Command
   }
 
   /**
-   * @return int the number of SVG assets whose thumbnail could not be rendered
+   * Stops once $limit thumbnails are rendered (0 = no limit). An SVG that fails is tried again by every run, so it
+   * doesn't count: failures must not use up the limit and starve the rest.
+   *
+   * @return array{0: int, 1: int} the number of SVG thumbnails rendered, and of SVG assets that could not be rendered
    */
-  private function renderSvgThumbnails(SymfonyStyle $io, bool $dry_run): int
+  private function renderSvgThumbnails(SymfonyStyle $io, bool $dry_run, int $limit): array
   {
     $thumb_dir = $this->asset_repository->getThumbnailDir();
     $finder = new Finder();
-    $finder->files()->in($this->asset_repository->getMediaDir())->depth('== 0')->name('*.svg');
+    $finder->files()->in($this->asset_repository->getMediaDir())->depth('== 0')->name('*.svg')->sortByName();
 
     $rendered = 0;
     $failed = 0;
     foreach ($finder as $file) {
+      if ($limit > 0 && $rendered >= $limit) {
+        break;
+      }
+
       $id = $file->getFilenameWithoutExtension();
       if (is_file($thumb_dir.$id.'.png')) {
         continue;
@@ -142,6 +157,6 @@ class BackfillMediaLibraryVariantsCommand extends Command
 
     $io->note(sprintf('SVG thumbnails %s: %d, failed: %d', $dry_run ? 'to render' : 'rendered', $rendered, $failed));
 
-    return $failed;
+    return [$rendered, $failed];
   }
 }
