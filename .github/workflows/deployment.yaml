@@ -11,6 +11,7 @@ permissions:
   contents: read
 
 # Deploy automatically when the version is bumped (release PR merged), or manually with a branch/tag selection.
+# scheduled_release.yaml dispatches it with the tag it created.
 on:
   push:
     branches:
@@ -117,6 +118,16 @@ jobs:
           name: player-webapp
           path: player/build/dist/js/webapp
 
+      # A tag deploys as its version (deploy.php's deploy:version): a scheduled release does not bump .env.
+      - name: Version from the tag
+        id: version
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          if [[ "$REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy Share
         uses: deployphp/action@v1
         with:
@@ -127,6 +138,7 @@ jobs:
           DEPLOY_GIT: https://github.com/Catrobat/Catroweb.git
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_BRANCH: ${{ inputs.ref || 'main' }}
+          DEPLOY_VERSION: ${{ steps.version.outputs.version }}
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
 
   # Post-deployment health check is handled by Deployer's smoke_test task
@@ -135,24 +147,38 @@ jobs:
   # reliably reach the production server (HTTP 000 / network timeout), causing
   # false-positive rollbacks on every deployment.
 
-  # The release PR's workflow (create_release_pull_request.yaml) drafts a release; publish it once its version is live.
+  # Once a version is live, its release becomes the latest: the draft of the release PR's workflow
+  # (create_release_pull_request.yaml) on a push, the prerelease of scheduled_release.yaml on a tag dispatch.
   publish_release:
     needs: deploy
-    if: ${{ github.event_name == 'push' && needs.deploy.result == 'success' }}
+    if: ${{ needs.deploy.result == 'success' && (github.event_name == 'push' || startsWith(inputs.ref, 'v')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v7.0.1
+        if: github.event_name == 'push'
         with:
           ref: ${{ github.sha }}
       - name: Publish the drafted release
-        env:
-          GH_TOKEN: ${{ github.token }}
+        if: github.event_name == 'push'
         run: |
           tag="v$(grep -oP "(?<=APP_VERSION=')[0-9]+\.[0-9]+\.[0-9]+" .env)"
-          if [ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)" != "true" ]; then
+          if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" != "true" ]; then
             echo "No draft release $tag, nothing to publish"
             exit 0
           fi
-          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false --latest
+          gh release edit "$tag" --target "$GITHUB_SHA" --draft=false --latest
+      - name: Mark the deployed prerelease as the latest release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ inputs.ref }}
+        run: |
+          if [ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease 2>/dev/null)" != "true" ]; then
+            echo "No prerelease $TAG, nothing to publish"
+            exit 0
+          fi
+          gh release edit "$TAG" --prerelease=false --latest
