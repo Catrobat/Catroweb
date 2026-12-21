@@ -69,8 +69,8 @@ async function compressImage(file) {
   // Scale down if either dimension exceeds the max
   if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
     const ratio = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height)
-    width = Math.round(width * ratio)
-    height = Math.round(height * ratio)
+    width = Math.max(1, Math.round(width * ratio))
+    height = Math.max(1, Math.round(height * ratio))
   }
 
   const canvas = document.createElement('canvas')
