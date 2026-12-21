@@ -52,6 +52,14 @@ class ProjectsApiLoader extends AbstractApiLoader
     return $project instanceof Project && !$this->project_manager->isHiddenFromCurrentMinor($project) ? $project : null;
   }
 
+  /**
+   * The check the project page itself uses: besides what everyone sees, the owner and admins get a moderated project.
+   */
+  public function findProjectIfVisibleToCurrentUser(string $id): ?Project
+  {
+    return $this->project_manager->findProjectIfVisibleToCurrentUser($id);
+  }
+
   public function searchProjects(string $query, int $limit, int $offset, string $max_version, string $flavor): array
   {
     return $this->project_manager->filterNotSafeForMinors($this->project_search_service->search($query, $limit, $offset, $max_version, $flavor));
