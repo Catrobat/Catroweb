@@ -75,6 +75,11 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     ->methods(['GET'])
   ;
 
+  $routingConfigurator->add('asset_links', '/.well-known/assetlinks.json')
+    ->controller([StaticController::class, 'assetLinks'])
+    ->methods(['GET'])
+  ;
+
   $routingConfigurator->add('catrobat_web_index', '/')
     ->controller([Symfony\Bundle\FrameworkBundle\Controller\RedirectController::class, 'redirectAction'])
     ->defaults(['route' => 'index', 'theme' => 'app'])

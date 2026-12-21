@@ -11,7 +11,10 @@ use Doctrine\ORM\Event\PostRemoveEventArgs;
 use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Doctrine\ORM\Events;
 
-/** Refresh tokens are stored by username: one that outlives its account or its name opens the next account with that name. */
+/**
+ * Refresh tokens are stored by username: one that outlives its account or its name opens the next account with that name.
+ * Restore keys of a deleted account go with it (ON DELETE CASCADE).
+ */
 #[AsEntityListener(event: Events::postUpdate, method: 'postUpdate', entity: User::class)]
 #[AsEntityListener(event: Events::postRemove, method: 'postRemove', entity: User::class)]
 readonly class UserSessionEntityListeners
@@ -29,6 +32,11 @@ readonly class UserSessionEntityListeners
 
     if (isset($changes['username']) || isset($changes['credentials_changed_at'])) {
       $this->password_sessions->revokeAll($user->getUserIdentifier());
+    }
+
+    // A password change or a suspension; restore keys belong to the account, not the name, so a rename keeps them.
+    if (isset($changes['credentials_changed_at'])) {
+      $this->password_sessions->revokeRestoreCredentials($user);
     }
   }
 

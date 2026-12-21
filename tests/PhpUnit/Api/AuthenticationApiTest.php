@@ -7,6 +7,7 @@ namespace Tests\PhpUnit\Api;
 use App\Api\AuthenticationApi;
 use App\Api\Services\Authentication\AuthenticationApiFacade;
 use App\Api\Services\Authentication\AuthenticationApiProcessor;
+use App\Security\Authentication\RestoreCredentials\RestoreCredentialService;
 use OpenAPI\Server\Model\LoginRequest;
 use OpenAPI\Server\Model\RefreshRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,6 +41,8 @@ final class AuthenticationApiTest extends TestCase
       $this->facade,
       new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
       $this->createStub(RequestStack::class),
+      $this->createStub(RestoreCredentialService::class),
+      new RateLimiterFactory(['id' => 'restore', 'policy' => 'no_limit'], new InMemoryStorage()),
     );
   }
 
