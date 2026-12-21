@@ -22,7 +22,7 @@ class StaticController extends AbstractController
 
   /**
    * Digital Asset Links: the Android app may open share links and use this site's sign-in credentials. Restore keys
-   * (SHARE-620) don't need it, passkeys and password autofill do. Without configured certificates it lists nothing.
+   * don't need it, passkeys and password autofill do. Without configured certificates it lists nothing.
    *
    * @param list<string> $packages
    * @param list<string> $cert_fingerprints

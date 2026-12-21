@@ -36,7 +36,7 @@ use Webauthn\PublicKeyCredentialRpEntity;
 use Webauthn\PublicKeyCredentialUserEntity;
 
 /**
- * Android Restore Credentials (SHARE-620): the app registers a WebAuthn "restore key" while signed in; after a device
+ * Android Restore Credentials: the app registers a WebAuthn "restore key" while signed in; after a device
  * transfer or cloud restore it signs the key's assertion silently and gets a fresh session of its own.
  *
  * Every verification failure is the same 401, so a caller can't tell an unknown key from a revoked one or a suspended

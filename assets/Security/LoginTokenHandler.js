@@ -1,6 +1,6 @@
 /**
  * The app's WebView opens the login page with ?app_handoff_challenge=<base64url SHA-256 of its code_verifier> when the
- * app has no session of its own (SHARE-620). Answers the challenge, or null when there is none or it is malformed.
+ * app has no session of its own. Answers the challenge, or null when there is none or it is malformed.
  */
 export function readHandoffChallenge(search) {
   const challenge = new URLSearchParams(search).get('app_handoff_challenge')

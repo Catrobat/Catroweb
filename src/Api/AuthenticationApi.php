@@ -119,7 +119,7 @@ class AuthenticationApi extends AbstractApiController implements AuthenticationA
     return $this->facade->getResponseManager()->createOAuthPostResponse($token, $refresh_token);
   }
 
-  // Android restore credentials (SHARE-620): see RestoreCredentialService. The verify routes read the raw body, as the
+  // Android restore credentials: see RestoreCredentialService. The verify routes read the raw body, as the
   // WebAuthn library needs every field the app sent (clientExtensionResults too), not just the ones the model maps.
 
   #[\Override]

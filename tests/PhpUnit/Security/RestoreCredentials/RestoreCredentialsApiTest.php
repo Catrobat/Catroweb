@@ -24,7 +24,7 @@ use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
- * SHARE-620 end to end: real WebAuthn ceremonies from a software authenticator against the real endpoints and database.
+ * End to end: real WebAuthn ceremonies from a software authenticator against the real endpoints and database.
  *
  * @internal
  */

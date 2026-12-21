@@ -8,7 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A single-use challenge of a restore-credential ceremony, or a WebView handoff code (SHARE-620). It lives in the
+ * A single-use challenge of a restore-credential ceremony, or a WebView handoff code. It lives in the
  * database, not the session: the app's API calls have no session, and deleting the row is the atomic "use it once".
  */
 #[ORM\Entity]

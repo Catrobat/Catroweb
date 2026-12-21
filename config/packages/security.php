@@ -116,7 +116,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'requires_channel' => '%env(SECURE_SCHEME)%',
         ],
         [
-          // Android restore keys (SHARE-620): the new device has no session yet. Rate limited in AuthenticationApi.
+          // Android restore keys: the new device has no session yet. Rate limited in AuthenticationApi.
           'path' => '^/api/restore-credentials/(sign-in/options|sign-in/verify|handoff/exchange)/?$',
           'roles' => 'PUBLIC_ACCESS',
           'methods' => ['POST'],

@@ -8,7 +8,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * SHARE-620: Android restore keys (several per account, never moved to another one) and the single-use challenges of
+ * Android restore keys (several per account, never moved to another one) and the single-use challenges of
  * their ceremonies and of the WebView handoff.
  */
 final class Version20261220180000 extends AbstractMigration

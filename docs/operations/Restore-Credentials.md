@@ -1,6 +1,6 @@
 # Android Restore Credentials
 
-After a device transfer or a cloud restore, Pocket Code signs the user back in without a login (SHARE-620, for CATROID-1725). The app keeps a WebAuthn "restore key" in Google Play services; on the new device it signs a server challenge with it and gets a session of its own. Sharing the old refresh token would not work: refresh tokens rotate on use, so two installations with one token log each other out.
+After a device transfer or a cloud restore, Pocket Code signs the user back in without a login. The app keeps a WebAuthn "restore key" in Google Play services; on the new device it signs a server challenge with it and gets a session of its own. Sharing the old refresh token would not work: refresh tokens rotate on use, so two installations with one token log each other out.
 
 ## API
 

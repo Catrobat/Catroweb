@@ -8,7 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * An Android restore key (SHARE-620): a WebAuthn credential that signs the app back in after a device transfer or a
+ * An Android restore key: a WebAuthn credential that signs the app back in after a device transfer or a
  * cloud restore. One account has one per installation. A row is never moved to another account; revoking keeps it, so
  * the credential id can't be registered again.
  */

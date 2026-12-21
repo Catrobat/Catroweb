@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Revokes refresh sessions when an account's password or username changes, or the account is suspended. Android restore keys
- * (SHARE-620) go on password changes and suspension too, so a stale device backup can't sign the account back in.
+ * go on password changes and suspension too, so a stale device backup can't sign the account back in.
  */
 class PasswordSessionService
 {
