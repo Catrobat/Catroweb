@@ -56,14 +56,19 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
         throw new CustomUserMessageAccountStatusException('The sign-in provider has not verified this email address.');
       }
 
-      $user = $this->user_manager->findUserByEmail($response->getEmail());
+      $email = $response->getEmail();
+      if (null === $email || '' === trim($email)) {
+        throw new CustomUserMessageAccountStatusException('The sign-in provider did not provide an email address.');
+      }
+
+      $user = $this->user_manager->findUserByEmail($email);
       // if user with the given email doesnt exists create a new user
       $isNewUser = false;
       if (!$user instanceof User) {
         $user = $this->user_manager->create();
         // generate random username for example user12345678, needs to be discussed
         $user->setUsername($this->createRandomUsername($response));
-        $user->setEmail($response->getEmail());
+        $user->setEmail($email);
         $user->setEnabled(true);
         $user->setPassword(PasswordGenerator::generateRandomPassword());
         $user->setOauthUser(true);

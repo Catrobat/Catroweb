@@ -220,6 +220,18 @@ json;
     $this->assertNull($this->user_manager->findUserByEmail('new8150@localhost.org'));
   }
 
+  public function testSignInRefusesToCreateAnAccountWhenTheProviderProvidesNoEmail(): void
+  {
+    foreach ([null, '', '   '] as $missing_email) {
+      try {
+        $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-missing-email', $missing_email, true));
+        $this->fail('creating the account without an email must be refused');
+      } catch (CustomUserMessageAccountStatusException $exception) {
+        $this->assertSame('The sign-in provider did not provide an email address.', $exception->getMessage());
+      }
+    }
+  }
+
   public function testSignInKeepsTheCredentialsOfAVerifiedAccount(): void
   {
     $owner = $this->createUserWithRefreshToken('owner7393', 'owner7393@localhost.org', true);
@@ -265,7 +277,7 @@ json;
     return $entity_manager;
   }
 
-  private function googleResponse(string $google_id, string $email, bool $email_verified = true): PathUserResponse
+  private function googleResponse(string $google_id, ?string $email, bool $email_verified = true): PathUserResponse
   {
     $resourceOwner = new GoogleResourceOwner(
       $this->createStub(HttpClientInterface::class),
