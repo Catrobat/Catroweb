@@ -70,9 +70,11 @@ bricks/looks/testNextBackgroundMultiple.catrobat	pass
 bricks/looks/testNextBackgroundNone.catrobat	pass	
 bricks/looks/testNextBackgroundOne.catrobat	pass	
 bricks/looks/testObjectBrightness.catrobat	pass	
+bricks/looks/testPreviousLook.catrobat	pass	
 bricks/looks/testSetBackgroundBrick.catrobat	pass	
 bricks/looks/testSetBackgroundByIndex.catrobat	pass	
 bricks/looks/testSetBackgroundByIndexFromActor.catrobat	pass	
+bricks/looks/testSetLookByIndex.catrobat	fail	on sprite "Testing" Brick at position 62 in "StartScript" AssertEqualsError expected: <2> actual: <1.0> deviation: ^
 bricks/looks/testSetSize.catrobat	pass	
 bricks/looks/testSetTransparency.catrobat	pass	
 bricks/motion/Vibration/testVibrationBrick.catrobat	pass	
