@@ -47,7 +47,8 @@ on:
   workflow_dispatch: # player-catroid-pin.yaml runs it on its bump PRs, which GITHUB_TOKEN opens without PR events
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # A dispatched run (scheduled_release.yaml, player-catroid-pin.yaml) gets its own group: nothing cancels it, it cancels nothing
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:

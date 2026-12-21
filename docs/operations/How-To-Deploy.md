@@ -12,7 +12,7 @@ The app is deployed with Deployer (`deploy.php`, one `share` stage). Production 
 Every 6 hours the **Scheduled Release** workflow (`.github/workflows/scheduled_release.yaml`) releases `main` on its own, without a release PR (`GITHUB_TOKEN` cannot get one past branch protection):
 
 1. It stops when `main` has no commits since the latest release (version bumps don't count), while a release PR is open, or while a deploy runs or is queued.
-2. The required checks run on pull requests only, so it starts them on `main`'s HEAD (`tests.yaml`, `code_quality.yaml`, `container_tests.yaml`, those that have not run there yet) and waits. Anything but all three green, or `main` moving on before they started, releases nothing; the next run tries again.
+2. The required checks run on pull requests only, so it starts them on `main`'s HEAD (`tests.yaml`, `code_quality.yaml`, `container_tests.yaml`, those that have not run there yet) and waits. Anything but all three green, or `main` moving on before they started, releases nothing; the next run tries again. Dispatched runs of these workflows have a concurrency group of their own, so neither pull request runs nor the daily `tests.yaml` run cancel them (and they cancel nothing).
 3. It tags that commit `vYY.M.patch` (the release PR's rule, counted from the latest release), publishes the release with generated notes and starts the **Deployment** workflow with the tag.
 
 `.env` keeps the `APP_VERSION` of the last release PR. A deploy of a tag `vX.Y.Z` passes `DEPLOY_VERSION`, and Deployer's `deploy:version` task writes it into the release's `.env` before `dump:env`, so cache busting (`?v=`) and Bugsnag's `appVersion` show the tag. The release PR counts its version from the latest release too, not from `.env`.
