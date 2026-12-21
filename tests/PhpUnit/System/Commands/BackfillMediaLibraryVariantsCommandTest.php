@@ -110,7 +110,7 @@ final class BackfillMediaLibraryVariantsCommandTest extends TestCase
     }
 
     $tester = $this->tester($this->createStub(ImageVariantGenerator::class));
-    // Whichever the finder lists first, the good one is rendered.
+    // The SVGs are visited by name, so the bad one comes first and the good one still gets rendered.
     file_put_contents($this->dir.'bad.svg', 'no svg');
     file_put_contents($this->dir.'good.svg', self::SVG);
 
@@ -118,6 +118,24 @@ final class BackfillMediaLibraryVariantsCommandTest extends TestCase
 
     $this->assertFileExists($this->dir.'thumbs/good.png');
     $this->assertFileDoesNotExist($this->dir.'thumbs/bad.png');
+  }
+
+  public function testTheSvgThumbnailsAreRenderedInOrderOfTheirNames(): void
+  {
+    if (null === new ExecutableFinder()->find('rsvg-convert')) {
+      $this->markTestSkipped('rsvg-convert is not installed (it is in the app image).');
+    }
+
+    $tester = $this->tester($this->createStub(ImageVariantGenerator::class));
+    foreach (['c', 'a', 'b'] as $id) {
+      file_put_contents($this->dir.$id.'.svg', self::SVG);
+    }
+
+    $this->assertSame(Command::SUCCESS, $tester->execute(['--limit' => '2']));
+
+    $this->assertFileExists($this->dir.'thumbs/a.png');
+    $this->assertFileExists($this->dir.'thumbs/b.png');
+    $this->assertFileDoesNotExist($this->dir.'thumbs/c.png');
   }
 
   public function testWhatIsLeftOfTheLimitGoesToTheVariantsOfTheOtherThumbnails(): void

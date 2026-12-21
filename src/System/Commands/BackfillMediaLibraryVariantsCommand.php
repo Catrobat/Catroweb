@@ -133,7 +133,7 @@ class BackfillMediaLibraryVariantsCommand extends Command
   {
     $thumb_dir = $this->asset_repository->getThumbnailDir();
     $finder = new Finder();
-    $finder->files()->in($this->asset_repository->getMediaDir())->depth('== 0')->name('*.svg');
+    $finder->files()->in($this->asset_repository->getMediaDir())->depth('== 0')->name('*.svg')->sortByName();
 
     $rendered = 0;
     $failed = 0;
