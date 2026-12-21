@@ -136,6 +136,42 @@ class TwigExtensionTest extends TestCase
     $this->assertFalse($this->isSelected($notShort, $list));
   }
 
+  public function testLanguageOptionsFallsBackToEnglishWithoutRequest(): void
+  {
+    $request_stack = $this->createMock(RequestStack::class);
+    $request_stack->expects($this->once())->method('getCurrentRequest')->willReturn(null);
+
+    $extension = new TwigExtension(
+      $request_stack,
+      $this->createStub(ParameterBag::class),
+      $this->translationPath,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(FeatureFlagManager::class),
+      $this->createStub(StatisticRepository::class),
+    );
+
+    $list = $extension->getLanguageOptions();
+
+    $this->assertTrue($this->isSelected('en', $list));
+  }
+
+  public function testHumanFriendlyNumberFilterFallsBackToEnglishWithoutRequest(): void
+  {
+    $request_stack = $this->createMock(RequestStack::class);
+    $request_stack->expects($this->once())->method('getCurrentRequest')->willReturn(null);
+
+    $extension = new TwigExtension(
+      $request_stack,
+      $this->createStub(ParameterBag::class),
+      $this->translationPath,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(FeatureFlagManager::class),
+      $this->createStub(StatisticRepository::class),
+    );
+
+    $this->assertSame('1,234', $extension->humanFriendlyNumberFilter(1234));
+  }
+
   /**
    * @throws Exception
    * @throws Exception

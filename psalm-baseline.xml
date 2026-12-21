@@ -67,12 +67,6 @@
       <code><![CDATA[$user->getId()]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Application/Twig/TwigExtension.php">
-    <PossiblyNullReference>
-      <code><![CDATA[getLocale]]></code>
-      <code><![CDATA[getLocale]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/DB/Entity/Project/Project.php">
     <PossiblyNullReference>
       <code><![CDATA[getUserIdentifier]]></code>
