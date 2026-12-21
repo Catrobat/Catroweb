@@ -456,3 +456,8 @@ md-tabs {
   color: var(--on-primary, #fff);
   text-decoration: none;
 }
+
+/* "Add projects" dialog: the swal text is light in dark mode, so the highlight must be dark there too. */
+.studio-add-project-item--selected {
+  background-color: light-dark(#e0f2f1, #1d4a47);
+}

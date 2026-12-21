@@ -391,9 +391,7 @@ export default class extends Controller {
             container.addEventListener('change', (e) => {
               if (e.target.matches('.form-check-input')) {
                 const item = e.target.closest('.studio-add-project-item')
-                if (item) {
-                  item.style.backgroundColor = e.target.checked ? '#e0f2f1' : ''
-                }
+                item?.classList.toggle('studio-add-project-item--selected', e.target.checked)
               }
             })
           }

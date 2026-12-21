@@ -61,6 +61,7 @@ Feature: A studio has a project section
     When I click ".studios-fab"
     And I wait for the element ".studio-add-project-list" to be visible
     And I click ".studio-add-project-item"
+    And the element ".studio-add-project-item--selected" should exist
     And I click ".swal2-confirm"
     Then I wait for the element "[data-studio--project-list-target='container']" to contain "project 1"
     And I wait for the element "#projects-count" to contain "(2)"
