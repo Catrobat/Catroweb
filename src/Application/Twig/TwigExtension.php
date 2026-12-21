@@ -56,7 +56,7 @@ class TwigExtension extends AbstractExtension
 
   public function humanFriendlyNumberFilter(mixed $input): bool|string
   {
-    $user_locale = $this->request_stack->getCurrentRequest()->getLocale();
+    $user_locale = $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en_US';
     $locale = str_replace(' ', '_', $user_locale);
     $locale = \Locale::canonicalize($locale) ?: 'en_US';
 
@@ -140,7 +140,7 @@ class TwigExtension extends AbstractExtension
   public function getLanguageOptions(): array
   {
     $path = $this->catrobat_translation_dir;
-    $current_language = $this->request_stack->getCurrentRequest()->getLocale();
+    $current_language = $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en';
 
     $list = [];
 
