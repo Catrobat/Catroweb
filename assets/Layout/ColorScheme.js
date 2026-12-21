@@ -5,6 +5,7 @@
  * Adapted by the Catroweb Project
  */
 
+import { copyToClipboard } from '../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { SnackbarDuration, showSnackbar } from './Snackbar'
 
@@ -199,45 +200,21 @@ const initializeShareButton = () => {
         showSnackbar('#share-snackbar', shareSuccess)
       } catch (e) {
         if (e.name !== 'AbortError') {
-          copyToClipboard(url, clipboardSuccess, clipboardFail)
+          await showCopyResult(url, clipboardSuccess, clipboardFail)
         }
       }
     } else {
-      copyToClipboard(url, clipboardSuccess, clipboardFail)
+      await showCopyResult(url, clipboardSuccess, clipboardFail)
     }
   })
 }
 
-function copyToClipboard(text, successMessage, failMessage) {
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        showSnackbar('#share-snackbar', successMessage)
-      })
-      .catch(() => {
-        fallbackCopyToClipboard(text, successMessage, failMessage)
-      })
-  } else {
-    fallbackCopyToClipboard(text, successMessage, failMessage)
-  }
-}
-
-function fallbackCopyToClipboard(text, successMessage, failMessage) {
-  const textarea = document.createElement('textarea')
-  textarea.value = text
-  textarea.style.position = 'fixed'
-  textarea.style.left = '-9999px'
-  textarea.style.top = '-9999px'
-  document.body.appendChild(textarea)
-  textarea.select()
-  try {
-    document.execCommand('copy')
+async function showCopyResult(text, successMessage, failMessage) {
+  if (await copyToClipboard(text)) {
     showSnackbar('#share-snackbar', successMessage)
-  } catch {
+  } else {
     showSnackbar('#share-snackbar', failMessage, SnackbarDuration.error)
   }
-  document.body.removeChild(textarea)
 }
 
 if (document.readyState === 'loading') {

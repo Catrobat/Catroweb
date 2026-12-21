@@ -1,26 +1,34 @@
 /**
- * Copy text to clipboard with fallback for non-HTTPS environments.
- * Tries: Web Share API → Clipboard API → textarea execCommand fallback.
+ * Try native sharing first, then fall back to copying the link.
+ * The success callback is only invoked when the link was actually copied.
  */
-export function shareOrCopy(url, onSuccess = () => {}) {
+export async function shareOrCopy(url, onSuccess = () => {}, onFailure = showCopyFailure) {
   if (navigator.share) {
-    navigator.share({ url }).catch(() => {})
-    return
+    try {
+      await navigator.share({ url })
+      return
+    } catch (error) {
+      if (error.name === 'AbortError') return
+    }
   }
 
+  if (await copyToClipboard(url)) {
+    return onSuccess()
+  }
+  return onFailure()
+}
+
+export async function copyToClipboard(text) {
   if (navigator.clipboard?.writeText) {
-    navigator.clipboard
-      .writeText(url)
-      .then(onSuccess)
-      .catch(() => {
-        fallbackCopy(url)
-        onSuccess()
-      })
-    return
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // The Clipboard API may be blocked by the browser.
+    }
   }
 
-  fallbackCopy(url)
-  onSuccess()
+  return fallbackCopy(text)
 }
 
 function fallbackCopy(text) {
@@ -29,7 +37,24 @@ function fallbackCopy(text) {
   textarea.style.position = 'fixed'
   textarea.style.opacity = '0'
   document.body.appendChild(textarea)
-  textarea.select()
-  document.execCommand('copy')
-  document.body.removeChild(textarea)
+
+  try {
+    textarea.select()
+    return document.execCommand('copy')
+  } catch {
+    return false
+  } finally {
+    textarea.remove()
+  }
+}
+
+function showCopyFailure() {
+  const message = document.getElementById('share-snackbar')?.dataset.clipboardFailure
+  return import('../Layout/Snackbar').then(({ showSnackbar, SnackbarDuration }) => {
+    showSnackbar(
+      '#share-snackbar',
+      message || 'Failed to copy link to clipboard!',
+      SnackbarDuration.error,
+    )
+  })
 }

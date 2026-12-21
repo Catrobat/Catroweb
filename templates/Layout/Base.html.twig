@@ -116,7 +116,7 @@
     top_bar_fixed: block('top_bar_fixed') ?? '',
   }) }}
 
-{{ include('Layout/Snackbar.html.twig', {snackbar_id: 'share-snackbar'}, false) }}
+{{ include('Layout/Snackbar.html.twig', {snackbar_id: 'share-snackbar', clipboard_failure: 'clipboard.fail'|trans({}, 'catroweb')}, false) }}
 
 {{ include('Layout/Sidebar.html.twig', {sidebar_ul: (block('sidebar_ul')) ?? ''}) }}
 
