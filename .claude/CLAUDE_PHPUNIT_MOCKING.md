@@ -25,6 +25,11 @@ public function testUserIsSaved(): void
 }
 ```
 
+## Doubles that do not work
+
+- Don't stub `Request` (http-foundation ≥ 8.1): request bags are property hooks, a stub with a reflection-injected bag silently bypasses the mock. Use `Request::create($uri)` and assert resulting state.
+- `RateLimiterFactory` is `final`: in tests use a real instance with `no_limit` policy + `InMemoryStorage`.
+
 ## Refactoring a warning
 
 1. Find the double that triggers it.
