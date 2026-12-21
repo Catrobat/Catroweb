@@ -11,7 +11,9 @@
 #    that commit, so a later push to main does not slip into the deploy.
 #  - The deploy is deployment.yaml (dispatched with the tag), in its deploy-production concurrency group.
 #  - Skips while a release PR (Create Release PR) is open, and while a deploy runs or is queued:
-#    GitHub keeps one pending run per concurrency group, so a dispatch could replace a queued deploy.
+#    GitHub keeps one pending run per concurrency group, so a dispatch could replace a queued deploy. Checked again
+#    after the wait for the checks, together with "no release and no deploy since".
+#  - The release is a prerelease until its deploy succeeds (deployment.yaml's publish_release).
 #  - Manual run: dry_run (default) only reports what a release would do; it dispatches and creates nothing.
 #
 #  docs/operations/How-To-Deploy.md
@@ -39,8 +41,8 @@ jobs:
   release:
     name: Release main if it changed
     runs-on: ubuntu-latest
-    # The required checks take about an hour
-    timeout-minutes: 180
+    # The required checks take about an hour; the wait gives up after 150 minutes
+    timeout-minutes: 200
     permissions:
       contents: write # the tag and the release
       actions: write # dispatch the required checks and the deploy
@@ -55,31 +57,34 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
+          # The checks that stop a release; the release step runs them again, an hour later
+          cat > "$RUNNER_TEMP/guards.sh" <<'SH'
           skip() { echo "::notice::Nothing released: $1"; echo "release=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          guards() {
+            [ "$(gh pr list --label new-release --state open --json number --jq length)" = 0 ] || skip "a release PR is open"
+            for status in in_progress queued waiting pending; do
+              [ "$(gh run list --workflow deployment.yaml --status "$status" --json databaseId --jq length)" = 0 ] ||
+                skip "a deploy is $status"
+            done
+          }
+          SH
+          source "$RUNNER_TEMP/guards.sh"
 
+          start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           sha=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
           last=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
           # Version bumps of the release PR path change nothing worth a release
           changes=$(gh api "repos/$GH_REPO/compare/$last...$sha" \
             --jq '[.commits[] | select(.commit.message | startswith("chore: bump version to ") | not)] | length')
           [ "$changes" -gt 0 ] || skip "main has no commits since $last"
-          [ "$(gh pr list --label new-release --state open --json number --jq length)" = 0 ] || skip "a release PR is open"
-          for status in in_progress queued waiting pending; do
-            [ "$(gh run list --workflow deployment.yaml --status "$status" --json databaseId --jq length)" = 0 ] || skip "a deploy is $status"
-          done
+          guards
 
-          # Same rule as create_release_pull_request.yaml: YY.M.patch, patch restarts each month
-          IFS=. read -r major minor patch <<< "${last#v}"
-          if [[ "$major" -ne "$(date +%y)" || "$minor" -ne "$(date +%-m)" ]]; then
-            patch=-1
-          fi
-          version="$(date +%y).$(date +%-m).$((patch + 1))"
-
-          echo "Release v$version at $sha: $changes commits since $last" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Release $sha: $changes commits since $last" | tee -a "$GITHUB_STEP_SUMMARY"
           {
             echo "release=true"
             echo "sha=$sha"
-            echo "version=$version"
+            echo "last=$last"
+            echo "start=$start"
           } >> "$GITHUB_OUTPUT"
 
       - name: Required checks on main's HEAD
@@ -117,7 +122,7 @@ jobs:
             exit 0
           fi
 
-          for _ in $(seq 160); do
+          for _ in $(seq 150); do
             pending=0
             for name in "${!workflows[@]}"; do
               read -r status conclusion <<< "$(check "$name") "
@@ -135,16 +140,41 @@ jobs:
             fi
             sleep 60
           done
-          echo "::error::The required checks on $SHA did not finish within 160 minutes"
+          echo "::error::The required checks on $SHA did not finish within 150 minutes"
           exit 1
 
       - name: Release and deploy
         if: steps.checks.outputs.green == 'true'
         env:
           SHA: ${{ steps.plan.outputs.sha }}
-          TAG: v${{ steps.plan.outputs.version }}
+          LAST: ${{ steps.plan.outputs.last }}
+          START: ${{ steps.plan.outputs.start }}
         run: |
           set -euo pipefail
-          gh release create "$TAG" --target "$SHA" --title "$TAG" --generate-notes --latest
-          gh workflow run deployment.yaml --ref main -f ref="$TAG"
-          echo "Released $TAG and started its deploy" >> "$GITHUB_STEP_SUMMARY"
+          # The checks took an hour: anything that happened meanwhile wins over this release
+          source "$RUNNER_TEMP/guards.sh"
+          [ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$LAST" ] || skip "a release was published meanwhile"
+          guards
+          [ "$(gh run list --workflow deployment.yaml --created ">=$START" --json databaseId --jq length)" = 0 ] ||
+            skip "a deploy started meanwhile"
+
+          # Same rule as create_release_pull_request.yaml: YY.M.patch, patch restarts each month. A tag or release
+          # (drafts and unpublished prereleases included) already holding the version moves it on.
+          IFS=. read -r major minor patch <<< "${LAST#v}"
+          if [[ "$major" -ne "$(date +%y)" || "$minor" -ne "$(date +%-m)" ]]; then
+            patch=-1
+          fi
+          for _ in $(seq 20); do
+            patch=$((patch + 1))
+            tag="v$(date +%y).$(date +%-m).$patch"
+            if ! gh release view "$tag" > /dev/null 2>&1 && ! gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
+              break
+            fi
+            tag=
+          done
+          [ -n "$tag" ] || skip "no free version after 20 tries"
+
+          # A prerelease until the deploy succeeds: deployment.yaml's publish_release then makes it the latest
+          gh release create "$tag" --target "$SHA" --title "$tag" --generate-notes --prerelease
+          gh workflow run deployment.yaml --ref main -f ref="$tag"
+          echo "Released $tag at $SHA and started its deploy" >> "$GITHUB_STEP_SUMMARY"

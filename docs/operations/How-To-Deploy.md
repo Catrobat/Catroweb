@@ -13,11 +13,14 @@ Every 6 hours the **Scheduled Release** workflow (`.github/workflows/scheduled_r
 
 1. It stops when `main` has no commits since the latest release (version bumps don't count), while a release PR is open, or while a deploy runs or is queued.
 2. The required checks run on pull requests only, so it starts them on `main`'s HEAD (`tests.yaml`, `code_quality.yaml`, `container_tests.yaml`, those that have not run there yet) and waits. Anything but all three green, or `main` moving on before they started, releases nothing; the next run tries again. Dispatched runs of these workflows have a concurrency group of their own, so neither pull request runs nor the daily `tests.yaml` run cancel them (and they cancel nothing).
-3. It tags that commit `vYY.M.patch` (the release PR's rule, counted from the latest release), publishes the release with generated notes and starts the **Deployment** workflow with the tag.
+3. It checks again that no release was published, no release PR opened and no deploy started meanwhile.
+4. It tags that commit `vYY.M.patch` (the release PR's rule, counted from the latest release; a version some tag or release already holds, drafts included, moves on to the next patch), creates a prerelease with generated notes and starts the **Deployment** workflow with the tag. When the deploy succeeds, its `publish_release` job turns the prerelease into the latest release.
+
+A check that fails on a commit is not retried automatically: the next run sees the failed result on the same commit and releases nothing. Re-run the failed workflow on `main` by hand, or land a new commit.
 
 `.env` keeps the `APP_VERSION` of the last release PR. A deploy of a tag `vX.Y.Z` passes `DEPLOY_VERSION`, and Deployer's `deploy:version` task writes it into the release's `.env` before `dump:env`, so cache busting (`?v=`) and Bugsnag's `appVersion` show the tag. The release PR counts its version from the latest release too, not from `.env`.
 
-Run it by hand with `dry_run` (the default) to see what it would release; it starts and creates nothing then. A failed deploy leaves its release published: deploy it again with the tag (Deployment, `ref: vX.Y.Z`).
+Run it by hand with `dry_run` (the default) to see what it would release; it starts and creates nothing then. A failed deploy leaves its release a prerelease: deploy it again with the tag (Deployment, `ref: vX.Y.Z`), which also makes it the latest release.
 
 A release does not contain the test front controller `public/index_test.php`: Deployer's `deploy:clear_paths` task removes the files listed in `clear_paths` (`deploy.php`) before the release goes live.
 
