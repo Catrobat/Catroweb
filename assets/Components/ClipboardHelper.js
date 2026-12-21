@@ -49,7 +49,7 @@ function fallbackCopy(text) {
 }
 
 function showCopyFailure() {
-  const message = document.getElementById('share-snackbar')?.dataset.clipboardFailure
+  const message = document.getElementById('share-snackbar')?.dataset.transClipboardFail
   return import('../Layout/Snackbar').then(({ showSnackbar, SnackbarDuration }) => {
     showSnackbar(
       '#share-snackbar',
