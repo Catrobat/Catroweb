@@ -91,6 +91,53 @@ final class BackfillMediaLibraryVariantsCommandTest extends TestCase
     $this->assertFileExists($this->dir.'thumbs/id.svg');
   }
 
+  public function testTheLimitCapsTheSvgThumbnails(): void
+  {
+    $tester = $this->tester($this->createStub(ImageVariantGenerator::class));
+    foreach (['a', 'b', 'c'] as $id) {
+      file_put_contents($this->dir.$id.'.svg', self::SVG);
+    }
+
+    $this->assertSame(Command::SUCCESS, $tester->execute(['--dry-run' => true, '--limit' => '2']));
+
+    $this->assertStringContainsString('SVG thumbnails to render: 2', $tester->getDisplay());
+  }
+
+  public function testAnSvgThatCannotBeRenderedDoesNotUseUpTheLimit(): void
+  {
+    if (null === new ExecutableFinder()->find('rsvg-convert')) {
+      $this->markTestSkipped('rsvg-convert is not installed (it is in the app image).');
+    }
+
+    $tester = $this->tester($this->createStub(ImageVariantGenerator::class));
+    // Whichever the finder lists first, the good one is rendered.
+    file_put_contents($this->dir.'bad.svg', 'no svg');
+    file_put_contents($this->dir.'good.svg', self::SVG);
+
+    $this->assertSame(Command::FAILURE, $tester->execute(['--limit' => '1']));
+
+    $this->assertFileExists($this->dir.'thumbs/good.png');
+    $this->assertFileDoesNotExist($this->dir.'thumbs/bad.png');
+  }
+
+  public function testWhatIsLeftOfTheLimitGoesToTheVariantsOfTheOtherThumbnails(): void
+  {
+    if (null === new ExecutableFinder()->find('rsvg-convert')) {
+      $this->markTestSkipped('rsvg-convert is not installed (it is in the app image).');
+    }
+
+    $variants = $this->createMock(ImageVariantGenerator::class);
+    // Only the SVG's own thumbnail gets its variants: the limit is used up before the raster thumbnail's turn.
+    $variants->expects($this->once())->method('generate')->with($this->anything(), $this->anything(), 'vector');
+    $tester = $this->tester($variants);
+    file_put_contents($this->dir.'vector.svg', self::SVG);
+    file_put_contents($this->dir.'thumbs/raster.png', 'x');
+
+    $this->assertSame(Command::SUCCESS, $tester->execute(['--limit' => '1']));
+
+    $this->assertStringContainsString('The limit is used up by SVG thumbnails', $tester->getDisplay());
+  }
+
   public function testSvgThumbnailsAreNoSourceOfVariants(): void
   {
     $variants = $this->createMock(ImageVariantGenerator::class);
