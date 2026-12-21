@@ -171,11 +171,6 @@
       <code><![CDATA[$user->getId()]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Storage/FileHelper.php">
-    <PossiblyFalseIterator>
-      <code><![CDATA[$files]]></code>
-    </PossiblyFalseIterator>
-  </file>
   <file src="src/System/Commands/Create/CreateExampleProjectCommand.php">
     <PossiblyNullArgument>
       <code><![CDATA[0 !== random_int(0, 1) ? $this->flavor_repository->getFlavorByName(Flavor::ARDUINO) : $this->flavor_repository->getFlavorByName(Flavor::EMBROIDERY)]]></code>
