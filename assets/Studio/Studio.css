@@ -211,6 +211,14 @@ md-tabs {
   width: 100%;
 }
 
+.studio-add-project-item {
+  border-bottom: 1px solid light-dark(#eee, #4a4a5a);
+  transition: background-color 0.15s;
+}
+.studio-add-project-item.is-selected {
+  background-color: light-dark(#e0f2f1, rgba(0, 172, 193, 0.25));
+}
+
 #studio-comments .single-comment,
 #studio-comments .single-reply,
 #studio-comments #user-comment-wrapper {
