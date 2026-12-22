@@ -382,7 +382,14 @@ export const Project = (config) => {
     }
   }
 
+  let reactionsRequestPending = false
+
   function counterClickAction(_event, small) {
+    // A double click would otherwise open the dialog twice, leaving a second backdrop that blocks the page.
+    if (reactionsRequestPending) {
+      return
+    }
+    reactionsRequestPending = true
     const spinner = small
       ? document.getElementById('project-reactions-spinner-small')
       : document.getElementById('project-reactions-spinner')
@@ -413,7 +420,7 @@ export const Project = (config) => {
         }
 
         const modal = document.getElementById('project-like-modal')
-        const bootstrapModal = new Modal(modal)
+        const bootstrapModal = Modal.getOrCreateInstance(modal)
         const firstTabEl = document.querySelector('#reaction-modal-tab li:first-child button')
         const firstTab = new Tab(firstTabEl)
         firstTab.show()
@@ -488,16 +495,17 @@ export const Project = (config) => {
         fnUpdateContent('love', loveData)
         fnUpdateContent('wow', wowData)
 
-        document.getElementById('project-reactions-spinner').classList.add('d-none')
-        document.getElementById('project-reactions-spinner-small').classList.add('d-none')
-
         bootstrapModal.show()
       })
       .catch((error) => {
-        document.getElementById('project-reactions-spinner').style.display = 'none'
-        document.getElementById('project-reactions-spinner-small').style.display = 'none'
         showErrorAlert()
         console.error('Failed fetching like list', error)
+      })
+      .finally(() => {
+        // d-none (not an inline style), so the next click can show the spinner again.
+        document.getElementById('project-reactions-spinner').classList.add('d-none')
+        document.getElementById('project-reactions-spinner-small').classList.add('d-none')
+        reactionsRequestPending = false
       })
   }
 

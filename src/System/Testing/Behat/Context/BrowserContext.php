@@ -400,6 +400,21 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->getPage()->find('css', $arg1)->click();
   }
 
+  /**
+   * Two JS click events in one script run (no dblclick event, no visibility or hit test, like "I activate the button").
+   */
+  #[\Behat\Step\When('/^I click "([^"]*)" twice in a row$/')]
+  public function iClickTwiceInARow(string $arg1): void
+  {
+    $arg1 = trim($arg1);
+    $this->assertSession()->elementExists('css', $arg1);
+    // One script run, so the second click arrives before the first request can finish.
+    $this->getSession()->executeScript(sprintf(
+      'for (let i = 0; i < 2; ++i) { document.querySelector(%s).click() }',
+      json_encode($arg1, JSON_THROW_ON_ERROR)
+    ));
+  }
+
   #[\Behat\Step\When('/^I activate the button "([^"]*)"$/')]
   public function iActivateButton(string $selector): void
   {
