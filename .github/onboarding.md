@@ -1,8 +1,8 @@
 This step-by-step guide will support you on your way to your first pull request (PR) at Catrobat. To achieve this, we will guide you through the following steps:
 
 1. Workspace Setup
-2. Finding your first Ticket
-3. Implementing your first ticket using Catrobat's Contribution Workflow
+2. Finding your first Issue
+3. Implementing your first task using Catrobat's Contribution Workflow
 
 # 1. Workspace Setup
 
@@ -39,40 +39,30 @@ Now you should be able to open <http://localhost:8080/> and see the sharing plat
 
 Note: Make sure that you run the commands through [Git Bash in PhpStorm](https://medium.com/code-complete/using-git-bash-with-phpstorm-10f8d54a96da).
 
-# 2. Finding your first Ticket
+# 2. Finding your first Issue
 
-## a. Catrobat's Jira Workflow
+## a. Catrobat's GitHub Issues Workflow
 
-At Catrobat, we use Jira to keep track of all issues (stories, tasks, and bugs) in our projects. You can find the Jira project of Catroweb here.
-If you click "Kanban Board" on the left menu in Jira, you will get an overview of what we are currently working on. You can see that different issues have different statuses (e.g., "Ready for Development"). The collection of all statuses makes up our Jira workflow that transparently shows the project's current state to every team member. You can find an overview of our Jira workflow if you click on an issue and the "(View Workflow)" next to the status field.
-It is crucial to follow this workflow to keep the team informed about what you are currently working on.
+At Catrobat, we use [GitHub Issues](https://github.com/Catrobat/Catroweb/issues) to keep track of all tasks, stories, and bugs in Catroweb.
+Each issue describes the problem or feature and any relevant context. Checking open issues before starting helps keep the team aligned and avoids duplicate work.
 
-## b. Choosing a suitable Ticket
+## b. Choosing a suitable Issue
 
-We prepared a beginner ticket for our newcomers that should be easy to implement. You will find all the necessary information in the ticket.
+For hands-on practice with the full Catroweb stack before tackling an open issue, start with the [Introduction Task](../docs/development/Introduction-Task.md) (not meant to be merged, just for learning the codebase).
+When you are ready to contribute, browse the open [GitHub Issues](https://github.com/Catrobat/Catroweb/issues) and pick an unassigned issue that fits your skills.
 
 ## c. Informing the Community
 
-As mentioned earlier, it is essential to keep the team updated. As you do not have the permissions for our Jira project yet, you cannot change the status of the issue you chose. Instead, please assign the ticket to yourself by commenting on it using the following template.
+Before you start working on an issue, leave a short comment on the GitHub issue so everyone knows you are working on it (for example, `"I would like to work on this issue"`). If there is no pull request within 10 days after your comment, the issue is free for others again.
 
-```diff
-"I am starting to work on this issue. For the next 10 days, this ticket is assigned to me. If I am not able to create a pull request within 10 days, anybody else can take over this issue."
-```
-
-After you have finished your work and submitted a pull request, you have to use the following template to request a review from our community:
-
-```diff
-"@[Name of the responsible reviewer as mentioned in the beginner ticket] please review my pull request [Link to PR on GitHub (e.g., https://github.com/Catrobat/Catroid/pull/4580)]."
-```
-
-💡 In the upcoming steps, you will find the general workflow of the project. As you do not have permissions for Jira and Confluence yet, please skip all actions that involve Jira ticket status updates and additional information on Confluence!
+After you have finished your work, create a branch from `main`, commit your changes, and open a pull request on GitHub referencing the issue (e.g., `Closes #<issue-number>`). You can then request a review from a maintainer on the pull request.
 
 # 3. Catrobat's Contribution Workflow
 
 The general workflow of the project involves the following steps:
 
-- Claim a Ticket
-- Do the Work
-- Submit the Changes
+- Pick and comment on a GitHub Issue
+- Create a branch and implement the fix or feature with tests
+- Open a pull request linking the issue (`Closes #<issue-number>`)
 
 Please refer to our [contribution guide](https://github.com/Catrobat/Catroweb/blob/main/.github/contributing.md) to receive step-by-step guidance throughout your contribution.
