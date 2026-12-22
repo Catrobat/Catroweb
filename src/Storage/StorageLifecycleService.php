@@ -314,9 +314,12 @@ class StorageLifecycleService
         // Files still lost and the owner was told long enough ago to re-upload: delete regardless of tier.
         // A notice from before the last upload is about an earlier loss and does not count.
         // A lost Scratch import goes at once: opening it on Scratch converts it again.
+        // The flag only changes when catrobat:workflow:detect_broken_projects runs, so files restored from a backup
+        // since then still count as lost; the disk is the last word, checked only for projects that are due.
         $noticed_at = $lost_files_due_ids[$project->getId() ?? ''] ?? null;
         $lost_files_due = $project->hasMissingFiles()
-          && (null !== $project->getScratchId() || (null !== $noticed_at && $noticed_at >= $project->getUploadedAt()));
+          && (null !== $project->getScratchId() || (null !== $noticed_at && $noticed_at >= $project->getUploadedAt()))
+          && !$this->file_repository->checkIfProjectFilesExist($project->getId() ?? '');
         if (!$lost_files_due) {
           if ($this->getExpiryDate($project, $tier, $disk_ratio) >= $now) {
             continue;

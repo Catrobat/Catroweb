@@ -345,6 +345,27 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame([], $table);
   }
 
+  public function testKeepsFlaggedProjectWhoseFilesWereRestoredSinceTheNotice(): void
+  {
+    // Restored from a backup: the flag stays until catrobat:workflow:detect_broken_projects clears it.
+    $table = [$this->createLostFilesProjectStub('restored', hasMissingFiles: true)];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, notices: [$this->createNotice('restored', '-15 days')], restoredIds: ['restored'])->deleteExpiredProjects();
+
+    self::assertSame(0, $result['deleted']);
+    self::assertCount(1, $table);
+  }
+
+  public function testKeepsFlaggedScratchImportWhoseFilesWereRestored(): void
+  {
+    $table = [$this->createLostFilesProjectStub('restored', hasMissingFiles: true, scratchId: 123)];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, restoredIds: ['restored'])->deleteExpiredProjects();
+
+    self::assertSame(0, $result['deleted']);
+    self::assertCount(1, $table);
+  }
+
   public function testKeepsIntactScratchImport(): void
   {
     $table = [$this->createLostFilesProjectStub('intact', hasMissingFiles: false, scratchId: 123)];
@@ -382,10 +403,11 @@ class StorageLifecycleServiceTest extends TestCase
   }
 
   /**
-   * @param list<Project>                      $table   rows; removed projects are dropped from it on flush
+   * @param list<Project>                      $table       rows; removed projects are dropped from it on flush
    * @param list<ProjectFilesLostNotification> $notices
+   * @param list<string>                       $restoredIds ids whose zip or extracted code.xml is on disk again
    */
-  private function buildServiceOverTable(array &$table, bool $flushFails, array $notices = []): StorageLifecycleService
+  private function buildServiceOverTable(array &$table, bool $flushFails, array $notices = [], array $restoredIds = []): StorageLifecycleService
   {
     $offset = 0;
     $removed = null;
@@ -433,9 +455,14 @@ class StorageLifecycleServiceTest extends TestCase
       $removed = null;
     });
 
+    $file_repository = $this->createStub(ProjectFileRepository::class);
+    $file_repository->method('checkIfProjectFilesExist')->willReturnCallback(
+      static fn (string $id): bool => in_array($id, $restoredIds, true)
+    );
+
     return new StorageLifecycleService(
       $em,
-      $this->createStub(ProjectFileRepository::class),
+      $file_repository,
       $this->createStub(ScreenshotRepository::class),
       new NullLogger(),
       $this->createStub(ContentModerationActionRepository::class),
