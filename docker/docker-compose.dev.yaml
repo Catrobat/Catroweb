@@ -36,8 +36,6 @@ services:
       # bin: most files (vendor symlinks) are generated during the build, so only these are shared:
       - ./../bin/console:/var/www/catroweb/bin/console:cached
       - ./../bin/x_perm.sh:/var/www/catroweb/bin/x_perm.sh:cached
-      - ./../bin/x_reset.sh:/var/www/catroweb/bin/x_reset.sh:cached
-      - ./../bin/x_test.sh:/var/www/catroweb/bin/x_test.sh:cached
       #
       - ./../config:/var/www/catroweb/config:cached
       - ./../migrations:/var/www/catroweb/migrations:cached
