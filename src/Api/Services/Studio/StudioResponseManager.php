@@ -326,7 +326,7 @@ class StudioResponseManager extends AbstractResponseManager
     $next_cursor = null;
     if ($has_more && [] !== $joinRequests) {
       $last = end($joinRequests);
-      $next_cursor = base64_encode((string) $last->getId());
+      $next_cursor = $this->encodeDateKeysetCursor($last->getCreatedAt(), (string) $last->getId());
     }
 
     return (new StudioJoinRequestListResponse())

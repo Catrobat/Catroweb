@@ -815,14 +815,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     $limit = $this->normalizeLimit($limit);
-    $cursor_id = $this->decodeIdCursor($cursor);
-    if (null === $cursor_id && null !== $cursor) {
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor && '' !== $cursor) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadPendingJoinRequestsPage($context['studio'], $limit, $cursor_id);
+    $page = $this->facade->getLoader()->loadPendingJoinRequestsPage($context['studio'], $limit, $cursor_data['date'] ?? null, $cursor_data['id'] ?? null);
 
     $responseCode = Response::HTTP_OK;
 

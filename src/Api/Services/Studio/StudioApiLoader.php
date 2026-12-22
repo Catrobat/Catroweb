@@ -347,7 +347,7 @@ class StudioApiLoader extends AbstractApiLoader
   /**
    * @return array{join_requests: StudioJoinRequest[], has_more: bool}
    */
-  public function loadPendingJoinRequestsPage(Studio $studio, int $limit, ?string $cursor_id): array
+  public function loadPendingJoinRequestsPage(Studio $studio, int $limit, ?\DateTimeInterface $cursor_date, ?string $cursor_id): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('jr')
@@ -358,12 +358,15 @@ class StudioApiLoader extends AbstractApiLoader
       ->andWhere('jr.status = :status')
       ->setParameter('studio', $studio)
       ->setParameter('status', StudioJoinRequest::STATUS_PENDING)
-      ->orderBy('jr.id', \SortDirection::Ascending)
+      ->orderBy('jr.created_at', \SortDirection::Ascending)
+      ->addOrderBy('jr.id', \SortDirection::Ascending)
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      $qb->andWhere('jr.id > :cursor_id')
+    if (null !== $cursor_date && null !== $cursor_id) {
+      // created_at is stored in UTC (utc_datetime), whatever PHP's default timezone is.
+      $qb->andWhere('jr.created_at > :cursor_date OR (jr.created_at = :cursor_date AND jr.id > :cursor_id)')
+        ->setParameter('cursor_date', \DateTime::createFromInterface($cursor_date), 'utc_datetime')
         ->setParameter('cursor_id', $cursor_id)
       ;
     }

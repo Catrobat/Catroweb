@@ -147,3 +147,28 @@ Feature: Studio join request management
     When I GET "/api/studios/1/join-requests"
     Then the response status code should be "200"
     And the client response should not contain "User1"
+
+  Scenario: Join requests are listed oldest first and paged with a cursor
+    Given there are users:
+      | id | name  |
+      | 5  | User3 |
+    And there are studio join requests:
+      | id                                   | User  | Studio         | Status  | created_at          |
+      | 00000000-0000-0000-0000-000000000001 | User3 | Private Studio | pending | 2026-12-01 10:00:00 |
+    And I use a valid JWT Bearer token for "Admin"
+    When I GET "/api/studios/1/join-requests?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.username" should be '"User3"'
+    And the JSON response field "has_more" should be 'true'
+    And I save the next_cursor from the response
+    When I request page 2 with the saved cursor at "/api/studios/1/join-requests?limit=2"
+    Then the response status code should be "200"
+    And the client response should contain "User1"
+    And the client response should contain "User2"
+    And the client response should not contain "User3"
+    And the JSON response field "has_more" should be 'false'
+
+  Scenario: An invalid cursor is rejected
+    Given I use a valid JWT Bearer token for "Admin"
+    When I GET "/api/studios/1/join-requests?cursor=not-a-cursor"
+    Then the response status code should be "400"
