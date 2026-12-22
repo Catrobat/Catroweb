@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 
@@ -188,9 +189,12 @@ export default class extends Controller {
     }
   }
 
-  async postComment(event) {
+  postComment(event) {
     event.preventDefault()
+    return withDisabledButton(event.currentTarget, () => this.sendComment())
+  }
 
+  async sendComment() {
     if (!this.hasMessageInputTarget) {
       return
     }

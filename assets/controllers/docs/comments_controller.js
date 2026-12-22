@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { createPictureElement } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleAccountState403 } from '../../Security/AccountStateErrorHandler'
@@ -187,8 +188,13 @@ export default class extends Controller {
     } while (cursor)
   }
 
-  async post(event) {
+  post(event) {
     event.preventDefault()
+    const button = this.formTarget.querySelector('[type="submit"]')
+    return withDisabledButton(button, () => this.sendComment())
+  }
+
+  async sendComment() {
     const message = this.inputTarget.value.trim()
     if (message === '') return
     const payload = { message, parent_id: this.parentId }
