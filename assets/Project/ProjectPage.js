@@ -7,7 +7,7 @@ import '../Components/FullscreenListModal'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { prepareImageFileForUpload, readFileAsDataUrl } from '../Components/ImageUploadHelper'
-import { refreshPictureUrls, updatePictureSources } from '../Layout/ImageVariants'
+import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { TranslateComments } from '../Translate/TranslateComments'
 import { TranslateProject } from '../Translate/TranslateProject'
@@ -694,7 +694,7 @@ function initProjectScreenshotUpload() {
 
         const imageElement = document.getElementById('project-thumbnail-big')
         if (imageElement) {
-          refreshPictureUrls(imageElement)
+          updatePictureSources(imageElement, null, 'detail', image)
         }
 
         showSnackbar('#share-snackbar', projectConfiguration.messages.imageUploadSuccess)
