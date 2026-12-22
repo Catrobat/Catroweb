@@ -546,7 +546,17 @@ function renderJoinRequestsSection(header, studio, baseUrl, studioId) {
           ${count}
         </span>
       </a>
-      ${createModalHtml(modalId, header.dataset.transJoinRequestsTitle, listId)}
+      ${createModalHtml(
+        modalId,
+        header.dataset.transJoinRequestsTitle,
+        listId,
+        `
+        <button type="button" id="${listId}LoadMore" class="btn btn-outline-primary"
+                data-studio--join-requests-target="loadMore"
+                data-action="studio--join-requests#loadMoreJoinRequests" hidden>
+          ${escapeHtml(header.dataset.transLoadMore)}
+        </button>`,
+      )}
     </div>
   `
 }
