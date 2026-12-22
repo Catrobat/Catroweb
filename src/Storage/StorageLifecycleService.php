@@ -14,6 +14,7 @@ use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -55,6 +56,7 @@ class StorageLifecycleService
     private readonly ScreenshotRepository $screenshot_repository,
     private readonly LoggerInterface $logger,
     private readonly ContentModerationActionRepository $moderation_actions,
+    private readonly ManagerRegistry $doctrine,
     #[Autowire('%catrobat.file.storage.dir%')]
     private readonly string $storage_dir = '',
   ) {
@@ -357,7 +359,7 @@ class StorageLifecycleService
       $held_ids = array_flip($this->moderation_actions->findHeldProjectIds());
 
       /** @var Project $project */
-      foreach ($projects as $project) {
+      foreach ($projects as $index => $project) {
         ++$checked;
 
         // Kept as evidence, also when the owner deleted it. The tier doesn't say so: the owner can see it.
@@ -417,9 +419,8 @@ class StorageLifecycleService
           $user = $project->getUser();
           // The lost-files notice already told the owner; "removed due to inactivity" would be wrong.
           if ($user instanceof User && !$lost_files_due) {
-            $notification = new ProjectDeletedNotification($user, $projectName);
-            $this->entity_manager->persist($notification);
-            $this->entity_manager->flush();
+            // Saved with the delete, not before it: a delete that fails must not leave a notice that repeats every run.
+            $this->entity_manager->persist(new ProjectDeletedNotification($user, $projectName));
           }
           $this->hardDeleteProject($project);
           ++$deleted;
@@ -435,9 +436,13 @@ class StorageLifecycleService
             'error' => $e->getMessage(),
             'exception' => $e,
           ]);
-          // A failed flush closes the EntityManager; every later delete would fail the same way.
+          // A failed flush closes the EntityManager and detaches the rest of the batch: start over with a fresh one,
+          // past the rows that stay (the ones before this project that were deleted are gone from the query).
           if (!$this->entity_manager->isOpen()) {
-            break 2;
+            $this->doctrine->resetManager();
+            $offset += $index + 1 - $deleted_in_batch;
+
+            continue 2;
           }
         }
       }

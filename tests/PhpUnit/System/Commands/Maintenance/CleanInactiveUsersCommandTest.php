@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\System\Commands\Maintenance;
 
 use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Entity\User\Notifications\RemixNotification;
 use App\DB\Entity\User\User;
 use App\Studio\StudioManager;
 use App\System\Commands\Maintenance\CleanInactiveUsersCommand;
@@ -52,7 +53,7 @@ final class CleanInactiveUsersCommandTest extends KernelTestCase
   {
     $idle = $this->user('-3 years', null);
     $active = $this->user('-3 years', '-1 day');
-    // Its id sorts first and a project names it as approver (restricting foreign key): the run must go on.
+    // Its id sorts first and a remix notice of another user names it (restricting foreign key): the run must go on.
     $blocked = $this->user('-3 years', '-3 years', '-31 days', [], '00000000-0000-4000-8000-'.substr(bin2hex(random_bytes(6)), 0, 12));
     $due = $this->user('-3 years', '-3 years', '-31 days');
     $recently_warned = $this->user('-3 years', '-3 years', '-10 days');
@@ -65,12 +66,12 @@ final class CleanInactiveUsersCommandTest extends KernelTestCase
 
     $projects = self::getContainer()->get(ProjectDataFixtures::class);
     $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
-    $project = $projects->insertProject(['name' => 'kept '.uniqid(), 'owned by' => $this->find($creator)->getUsername()]);
+    $projects->insertProject(['name' => 'kept '.uniqid(), 'owned by' => $this->find($creator)->getUsername()]);
     $connection = $this->em->getConnection();
-    $connection->executeStatement('UPDATE program SET approved_by_user = ? WHERE id = ?', [$blocked, $project->getId()]);
     $connection->executeStatement('UPDATE fos_user SET scratch_user_id = ? WHERE id = ?', [random_int(1, 2_000_000_000), $scratch]);
     $comment = new UserComment()->setUser($this->find($commenter))->setUsername('c')->setText('hi')->setUploadDate(new \DateTime());
     $this->em->persist($comment);
+    $this->em->persist(new RemixNotification($this->find($active), $this->find($blocked), null, null));
     $this->em->flush();
     $studios = self::getContainer()->get(StudioManager::class);
     $this->assertInstanceOf(StudioManager::class, $studios);
