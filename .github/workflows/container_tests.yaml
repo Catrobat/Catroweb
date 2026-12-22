@@ -142,18 +142,12 @@ jobs:
           fi
 
       - name: Test shared volumes, by expecting a crash with invalid changes to the test file
-        id: shared-test-run-must-fail
-        continue-on-error: true
         run: |
           echo "INVALID" > tests/BehatFeatures/web/general/homepage.feature
-          docker exec app.catroweb bin/behat -s web-general tests/BehatFeatures/web/general/homepage.feature
-          TEST_RUN_EXIT_CODE=$?
-          echo "test-run-exit-code=$TEST_RUN_EXIT_CODE" > $GITHUB_ENV
-          ( exit $TEST_RUN_EXIT_CODE )
-      - name: Assert shared volumes are working as expected
-        if: env.shared-test-run-must-fail.test-run-exit-code != '0'
-        run: |
-          exit -1
+          if docker exec app.catroweb bin/behat -s web-general tests/BehatFeatures/web/general/homepage.feature; then
+            echo "Expected Behat to fail on invalid feature file, but it succeeded (shared volumes may not be working)"
+            exit 1
+          fi
 
       - name: Test response of the website running in the container
         run: |
