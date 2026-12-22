@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Verifiera din e-postadress'
   welcome: 'Välkommen till Catrobat!'
   greeting: 'Tack för att du registrerade dig! Verifiera din e-postadress för att komma igång.'
-  message: 'Klicka på knappen nedan för att bekräfta din e-postadress. Länken är giltig till %time% och kan bara användas en gång.'
+  message: 'Klicka på knappen nedan för att bekräfta din e-postadress. Länken är giltig i 24 timmar och kan bara användas en gång.'
   button: 'Verifiera e-postadress'
   ignore: 'Om du inte har skapat ett Catrobat-konto kan du lugnt ignorera det här mejlet.'
   autoDelete: 'Overifierade konton tas automatiskt bort efter 30 dagar.'

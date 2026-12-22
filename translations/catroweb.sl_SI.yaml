@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Potrdi svoj e-poštni naslov'
   welcome: 'Dobrodošel/a v Catrobatu!'
   greeting: 'Hvala za registracijo! Za začetek potrdi svoj e-poštni naslov.'
-  message: 'Klikni spodnji gumb, da potrdiš svojo e-pošto. Povezava velja do %time% in jo lahko uporabiš samo enkrat.'
+  message: 'Klikni spodnji gumb, da potrdiš svojo e-pošto. Povezava velja 24 ur in jo lahko uporabiš samo enkrat.'
   button: 'Potrdi e-poštni naslov'
   ignore: 'Če nisi ustvaril/a računa Catrobat, lahko to e-pošto mirno prezreš.'
   autoDelete: 'Nepotrjeni računi se po 30 dneh samodejno izbrišejo.'

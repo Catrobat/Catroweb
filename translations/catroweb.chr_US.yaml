@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: 'ᏣᏤᎵ email ᎤᏙᎯᏳ ᏂᎬᏁᎸ'
   welcome: 'ᎣᏏᏲ, Catrobat ᏩᏍᏆᎸᎾ!'
   greeting: 'ᏩᏙ ᏕᏣᏙᎥ ᏣᏁᏅ! ᏣᏤᎵ email ᎤᏙᎯᏳ ᏂᎬᏁᎸ ᏣᎴᏅᏗ.'
-  message: 'ᎡᎳᏗ ᎦᏁᏍᏛᏗ ᎯᏯᏁᏍᏛᏂ ᏣᏤᎵ email ᎤᏙᎯᏳ ᏂᎬᏁᏗ. ᎯᎠ ᎤᏯᏅᏗ %time% ᎢᏯᏍᏗ ᎣᏏᏳ ᎠᎴ ᏑᏓᎴᎩ ᎤᏩᏒ ᏰᎵ ᎬᏗ.'
+  message: 'ᎡᎳᏗ ᎦᏁᏍᏛᏗ ᎯᏯᏁᏍᏛᏂ ᏣᏤᎵ email ᎤᏙᎯᏳ ᏂᎬᏁᏗ. ᎯᎠ ᎤᏯᏅᏗ 24 ᏧᏒᎯᏛ ᎢᏳᏟᎶᏛ ᎣᏏᏳ ᎠᎴ ᏑᏓᎴᎩ ᎤᏩᏒ ᏰᎵ ᎬᏗ.'
   button: 'Email ᎤᏙᎯᏳ ᏂᎬᏁᎸ'
   ignore: 'ᎢᏳᏃ Catrobat ᏕᏣᏙᎥ ᎥᏝ ᏱᏣᏁᏅ, ᎯᎠ email ᎯᏁᎢ.'
   autoDelete: 'ᎤᏙᎯᏳ ᏂᎨᏒᎾ ᏕᎦᏙᎥ ᎤᏩᏒ ᏓᎦᏛᏔᏂ 30 ᏧᏒᎯᏛ ᎣᏂ.'

@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "驗證你的電子郵件地址"
   welcome: "歡迎來到 Catrobat！"
   greeting: "感謝你註冊！請驗證你的電子郵件地址以開始使用。"
-  message: "點擊下方按鈕確認你的電子郵件。此連結在 %time% 之前有效，且只能使用一次。"
+  message: "點擊下方按鈕確認你的電子郵件。此連結24 小時內有效，且只能使用一次。"
   button: "驗證電子郵件地址"
   ignore: "如果你沒有建立 Catrobat 帳號，可以放心忽略這封郵件。"
   autoDelete: "未驗證的帳號會在 30 天後自動刪除。"

@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Egiaztatu zure helbide elektronikoa'
   welcome: 'Ongi etorri Catrobatera!'
   greeting: 'Eskerrik asko izena emateagatik! Egiaztatu zure helbide elektronikoa hasteko.'
-  message: 'Egin klik beheko botoian zure helbide elektronikoa berresteko. Esteka hau %time% arte dago baliozko eta behin bakarrik erabil daiteke.'
+  message: 'Egin klik beheko botoian zure helbide elektronikoa berresteko. Esteka hau 24 orduz dago baliozko eta behin bakarrik erabil daiteke.'
   button: 'Egiaztatu helbide elektronikoa'
   ignore: 'Catrobat konturik sortu ez baduzu, mezu hau alde batera utz dezakezu.'
   autoDelete: 'Egiaztatu gabeko kontuak automatikoki ezabatzen dira 30 egunen buruan.'

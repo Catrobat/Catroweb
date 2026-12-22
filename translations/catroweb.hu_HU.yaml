@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Erősítsd meg az e-mail-címed'
   welcome: 'Üdv a Catrobaton!'
   greeting: 'Köszönjük, hogy regisztráltál! Az induláshoz erősítsd meg az e-mail-címed.'
-  message: 'Kattints az alábbi gombra az e-mail-címed megerősítéséhez. Ez a link %time%-ig érvényes, és csak egyszer használható.'
+  message: 'Kattints az alábbi gombra az e-mail-címed megerősítéséhez. Ez a link 24 óráig érvényes, és csak egyszer használható.'
   button: 'E-mail-cím megerősítése'
   ignore: 'Ha nem te hoztál létre Catrobat-fiókot, nyugodtan figyelmen kívül hagyhatod ezt az e-mailt.'
   autoDelete: 'A meg nem erősített fiókokat 30 nap után automatikusan töröljük.'
