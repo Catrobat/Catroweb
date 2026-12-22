@@ -39,6 +39,21 @@ Feature: Comment moderation visibility on detail page
     Then the url should match "/app/project/comment/00000000-0000-0000-0000-000000000010$"
     And I should see "hidden owner comment"
 
+  Scenario: Comment detail route of a studio comment leads to the studio
+    Given there are studios:
+      | id | name    | description | is_public |
+      | 1  | Studio1 | Test studio | true      |
+    And there are studio users:
+      | id | user  | studio_name | role  |
+      | 1  | Owner | Studio1     | admin |
+    And there are studio comments:
+      | id                                   | user  | studio_name | comment        |
+      | 6a1e2b3c-0000-4000-8000-000000000001 | Owner | Studio1     | studio comment |
+    And I log in as "Admin"
+    And I am on "/app/project/comment/6a1e2b3c-0000-4000-8000-000000000001"
+    And I wait for the page to be loaded
+    Then the url should match "/app/studio/1$"
+
   Scenario: Report button is hidden on detail page for comments by approved users
     Given the users are approved:
       | name         |

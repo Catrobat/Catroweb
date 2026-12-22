@@ -7,7 +7,9 @@ namespace Tests\PhpUnit\Admin;
 use App\Admin\Moderation\ModerationQueueAdmin;
 use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\User\Comment\UserCommentRepository;
 use App\Moderation\ContentVisibilityManager;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\ExtractedFileRepository;
@@ -101,7 +103,26 @@ class ModerationQueueAdminTest extends TestCase
     $this->assertSame([['label' => 'Code', 'text' => 'Hello player']], $assets['texts']);
   }
 
-  private function admin(): ModerationQueueAdmin
+  public function testReportedCommentTextIsShown(): void
+  {
+    $comment = new UserComment();
+    $comment->setText('A studio comment');
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('find')->willReturn($comment);
+
+    $report = new ContentReport();
+    $report->setContentType('comment');
+    $report->setContentId('c1');
+    $report->setFlaggedAssets([['type' => 'text', 'name' => 'studio']]);
+
+    $assets = $this->admin($comment_repository)->getReviewAssets($report);
+
+    $this->assertSame([['type' => 'text', 'name' => 'studio', 'score' => null, 'url' => null, 'label' => 'Comment', 'text' => 'A studio comment']], $assets['flagged']);
+    $this->assertSame([], $assets['texts']);
+    $this->assertSame([], $assets['images']);
+  }
+
+  private function admin(?UserCommentRepository $comment_repository = null): ModerationQueueAdmin
   {
     $project = new Project();
     $project->setName('Space game');
@@ -119,6 +140,7 @@ class ModerationQueueAdminTest extends TestCase
       $project_manager,
       $extracted_file_repository,
       $screenshot_repository,
+      $comment_repository ?? $this->createStub(UserCommentRepository::class),
     );
   }
 }
