@@ -469,6 +469,10 @@ registration:
     helpTitle: "Nepřišel ti e-mail?"
     hint: "Zkontroluj složku se spamem. Odkaz platí 24 hodin."
     resendButton: "Znovu poslat ověřovací e-mail"
+    wrongEmail: 'Zadal jsi špatnou e-mailovou adresu?'
+    changeButton: 'Změnit e-mailovou adresu'
+    changed: 'Hotovo! Poslali jsme nový ověřovací e-mail na opravenou adresu.'
+    rateLimited: 'Dnes jsi svou e-mailovou adresu změnil příliš často. Zkus to znovu zítra.'
   consentPending:
     title: "Čeká se na souhlas rodiče"
     message: "Tvůj e-mail je ověřený! Než budeš moci platformu plně používat, musí rodič nebo opatrovník dát souhlas."

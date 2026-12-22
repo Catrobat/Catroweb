@@ -469,6 +469,10 @@ registration:
     helpTitle: "Keine E-Mail bekommen?"
     hint: "Schau in deinem Spam-Ordner nach. Der Link ist 24 Stunden gültig."
     resendButton: "Bestätigungs-E-Mail erneut senden"
+    wrongEmail: 'Falsche E-Mail-Adresse eingegeben?'
+    changeButton: 'E-Mail-Adresse ändern'
+    changed: 'Fertig! Wir haben eine neue Bestätigungs-E-Mail an die korrigierte Adresse geschickt.'
+    rateLimited: 'Du hast deine E-Mail-Adresse heute zu oft geändert. Versuch es morgen noch einmal.'
   consentPending:
     title: "Warten auf die Zustimmung der Eltern"
     message: "Deine E-Mail-Adresse ist bestätigt! Bevor du die Plattform voll nutzen kannst, muss ein Elternteil oder Erziehungsberechtigter zustimmen."

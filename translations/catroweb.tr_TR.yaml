@@ -469,6 +469,10 @@ registration:
     helpTitle: "E-posta gelmedi mi?"
     hint: "Spam klasörünü kontrol et. Bağlantı 24 saat geçerlidir."
     resendButton: "Doğrulama e-postasını tekrar gönder"
+    wrongEmail: 'Yanlış e-posta adresi mi girdin?'
+    changeButton: 'E-posta adresini değiştir'
+    changed: 'Tamam! Düzelttiğin adrese yeni bir doğrulama e-postası gönderdik.'
+    rateLimited: 'Bugün e-posta adresini çok sık değiştirdin. Lütfen yarın tekrar dene.'
   consentPending:
     title: "Ebeveyn onayı bekleniyor"
     message: "E-postan doğrulandı! Platformu tam olarak kullanabilmen için bir ebeveynin veya velinin onay vermesi gerekiyor."

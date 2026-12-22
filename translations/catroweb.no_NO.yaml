@@ -469,6 +469,10 @@ registration:
     helpTitle: 'Fikk du ikke e-posten?'
     hint: 'Sjekk søppelpostmappen. Lenken er gyldig i 24 timer.'
     resendButton: 'Send bekreftelses-e-posten på nytt'
+    wrongEmail: 'Skrev du inn feil e-postadresse?'
+    changeButton: 'Endre e-postadresse'
+    changed: 'Ferdig! Vi har sendt en ny bekreftelses-e-post til den rettede adressen.'
+    rateLimited: 'Du har endret e-postadressen din for mange ganger i dag. Prøv igjen i morgen.'
   consentPending:
     title: 'Venter på foreldresamtykke'
     message: 'E-postadressen din er bekreftet! Før du kan bruke plattformen fullt ut, må en forelder eller foresatt gi samtykke.'

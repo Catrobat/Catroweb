@@ -449,6 +449,10 @@ registration:
     helpTitle: 'Tidak menerima emailnya?'
     hint: 'Cek folder spam-mu. Tautan berlaku selama 24 jam.'
     resendButton: 'Kirim ulang email verifikasi'
+    wrongEmail: 'Salah memasukkan alamat email?'
+    changeButton: 'Ubah alamat email'
+    changed: 'Selesai! Kami telah mengirim email verifikasi baru ke alamat yang sudah diperbaiki.'
+    rateLimited: 'Kamu terlalu sering mengubah alamat email hari ini. Coba lagi besok.'
   consentPending:
     title: 'Menunggu izin orang tua'
     message: 'Emailmu sudah terverifikasi! Sebelum kamu bisa menggunakan platform sepenuhnya, orang tua atau wali perlu memberikan izin.'

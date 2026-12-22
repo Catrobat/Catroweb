@@ -469,6 +469,10 @@ registration:
     helpTitle: "No t'ha arribat el correu?"
     hint: "Revisa la carpeta de correu brossa. L'enllaç és vàlid durant 24 hores."
     resendButton: "Torna a enviar el correu de verificació"
+    wrongEmail: 'Has introduït una adreça electrònica incorrecta?'
+    changeButton: 'Canvia l''adreça electrònica'
+    changed: 'Fet! Hem enviat un nou correu de verificació a l''adreça corregida.'
+    rateLimited: 'Avui has canviat massa vegades l''adreça electrònica. Torna-ho a provar demà.'
   consentPending:
     title: "Esperant el consentiment parental"
     message: "El teu correu està verificat! Abans de poder fer servir del tot la plataforma, un pare, mare o tutor ha de donar el seu consentiment."

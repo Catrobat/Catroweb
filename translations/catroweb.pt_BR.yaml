@@ -469,6 +469,10 @@ registration:
     helpTitle: 'Não recebeu o e-mail?'
     hint: 'Confira sua pasta de spam. O link é válido por 24 horas.'
     resendButton: 'Reenviar e-mail de confirmação'
+    wrongEmail: 'Digitou o endereço de e-mail errado?'
+    changeButton: 'Alterar endereço de e-mail'
+    changed: 'Pronto! Enviamos um novo e-mail de confirmação para o endereço corrigido.'
+    rateLimited: 'Você alterou seu endereço de e-mail vezes demais hoje. Tente novamente amanhã.'
   consentPending:
     title: 'Aguardando o consentimento dos pais'
     message: 'Seu e-mail foi confirmado! Antes que você possa usar totalmente a plataforma, um pai, mãe ou responsável precisa dar consentimento.'

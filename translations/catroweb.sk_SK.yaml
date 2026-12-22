@@ -470,6 +470,10 @@ registration:
     helpTitle: "Neprišiel ti e-mail?"
     hint: "Pozri sa do priečinka so spamom. Odkaz platí 24 hodín."
     resendButton: "Znova poslať overovací e-mail"
+    wrongEmail: 'Zadal si nesprávnu e-mailovú adresu?'
+    changeButton: 'Zmeniť e-mailovú adresu'
+    changed: 'Hotovo! Poslali sme nový overovací e-mail na opravenú adresu.'
+    rateLimited: 'Dnes si svoju e-mailovú adresu zmenil príliš veľakrát. Skús to znova zajtra.'
   consentPending:
     title: "Čaká sa na súhlas rodiča"
     message: "Tvoj e-mail je overený! Skôr než budeš môcť platformu naplno používať, musí rodič alebo zákonný zástupca udeliť súhlas."

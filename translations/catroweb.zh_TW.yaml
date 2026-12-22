@@ -449,6 +449,10 @@ registration:
     helpTitle: "沒收到郵件嗎？"
     hint: "請檢查你的垃圾郵件資料夾。連結在 24 小時內有效。"
     resendButton: "重新寄送驗證郵件"
+    wrongEmail: '輸入錯誤的電子郵件地址？'
+    changeButton: '變更電子郵件地址'
+    changed: '完成！我們已將新的驗證郵件寄到更正後的地址。'
+    rateLimited: '你今天變更電子郵件地址的次數太多了，請明天再試。'
   consentPending:
     title: "正在等待家長同意"
     message: "你的電子郵件已驗證！在你能完整使用平台之前，需要家長或監護人給予同意。"

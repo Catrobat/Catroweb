@@ -469,6 +469,10 @@ registration:
     helpTitle: "Vous n'avez pas reçu l'e-mail ?"
     hint: "Vérifiez votre dossier de spam. Le lien est valable 24 heures."
     resendButton: "Renvoyer l'e-mail de vérification"
+    wrongEmail: 'Tu as saisi une mauvaise adresse e-mail ?'
+    changeButton: 'Changer l''adresse e-mail'
+    changed: 'C''est fait ! Nous avons envoyé un nouvel e-mail de vérification à l''adresse corrigée.'
+    rateLimited: 'Tu as changé ton adresse e-mail trop souvent aujourd''hui. Réessaie demain.'
   consentPending:
     title: "En attente du consentement parental"
     message: "Votre adresse e-mail est vérifiée ! Avant de pouvoir utiliser pleinement la plateforme, un parent ou tuteur doit donner son consentement."

@@ -449,6 +449,10 @@ registration:
     helpTitle: 'Email ᎥᏝ ᏱᏣᏩᏛ?'
     hint: 'Spam ᎾᎿᎢ ᎯᎦᏔ. ᎤᏯᏅᏗ 24 ᏧᏒᎯᏛ ᎢᏳᏟᎶᏛ ᎣᏏᏳ.'
     resendButton: 'ᏔᎵᏁ ᎤᏙᎯᏳ ᏂᎬᏁᏗ email ᎯᏅᏍᏓ'
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: 'ᎤᏂᏙᏓ ᎤᏂᎵᏍᎨᏓ ᎠᎦᏘᏍᎪ'
     message: 'ᏣᏤᎵ email ᎤᏙᎯᏳ! ᎠᏏᏉ ᏂᎦᎥ ᏣᏁᏗ, ᏣᏙᏓ ᎠᎴᏱᎩ ᏣᎦᏘᏯ ᎤᎵᏍᎨᏓ ᎤᏁᏗ ᎤᏚᎵ.'

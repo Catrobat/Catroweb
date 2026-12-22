@@ -22,3 +22,38 @@ Feature: Verify the email address
     And I am on "/app/"
     And I wait for the page to be loaded
     Then I should be on "/app/verify-pending"
+
+  Scenario: An unverified user can correct a mistyped email address
+    Given I log in as "Alice"
+    And I am on "/app/verify-pending"
+    And I wait for the page to be loaded
+    When I click "summary"
+    And I fill in "verify-pending-email" with "alice.corrected@catrobat.at"
+    And I fill in "verify-pending-password" with "123456"
+    And I click "[data-security--verify-pending-target='submit']"
+    Then I wait for the element "[data-security--verify-pending-target='feedback']" to be visible
+    And I should see "Done! We sent a new verification email"
+    When I reload the page
+    And I wait for the page to be loaded
+    Then I should be on "/app/verify-pending"
+    And the "verify-pending-email" field should contain "alice.corrected@catrobat.at"
+
+  Scenario: A wrong password does not change the email address
+    Given I log in as "Alice"
+    And I am on "/app/verify-pending"
+    And I wait for the page to be loaded
+    When I click "summary"
+    And I fill in "verify-pending-email" with "alice.corrected@catrobat.at"
+    And I fill in "verify-pending-password" with "wrong-password"
+    And I click "[data-security--verify-pending-target='submit']"
+    Then I wait for the element "[data-security--verify-pending-target='feedback']" to be visible
+    And I should see "Current password is wrong"
+    When I reload the page
+    And I wait for the page to be loaded
+    Then the "verify-pending-email" field should contain "Alice@catrobat.at"
+
+  Scenario: An unverified user can open the password reset page
+    Given I log in as "Alice"
+    And I am on "/app/reset-password"
+    And I wait for the page to be loaded
+    Then I should be on "/app/reset-password"

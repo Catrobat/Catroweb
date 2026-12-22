@@ -449,6 +449,10 @@ registration:
     helpTitle: "Nu ai primit e-mailul?"
     hint: "Verifică dosarul de spam. Linkul este valabil 24 de ore."
     resendButton: "Retrimite e-mailul de verificare"
+    wrongEmail: 'Ai introdus o adresă de e-mail greșită?'
+    changeButton: 'Schimbă adresa de e-mail'
+    changed: 'Gata! Am trimis un nou e-mail de verificare la adresa corectată.'
+    rateLimited: 'Ți-ai schimbat adresa de e-mail de prea multe ori astăzi. Încearcă din nou mâine.'
   consentPending:
     title: "Se așteaptă acordul părintelui"
     message: "E-mailul tău este verificat! Înainte să poți folosi pe deplin platforma, un părinte sau tutore trebuie să-și dea acordul."

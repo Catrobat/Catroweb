@@ -449,6 +449,10 @@ registration:
     helpTitle: "Xat kelmadimi?"
     hint: "Spam jildingni tekshir. Havola 24 soat amal qiladi."
     resendButton: "Tasdiqlash xatini qayta yuborish"
+    wrongEmail: 'Elektron pochta manzilini xato kiritdingmi?'
+    changeButton: 'Elektron pochta manzilini o''zgartirish'
+    changed: 'Tayyor! Tuzatilgan manzilga yangi tasdiqlash xatini yubordik.'
+    rateLimited: 'Bugun elektron pochta manzilingni juda ko''p marta o''zgartirding. Iltimos, ertaga qayta urinib ko''r.'
   consentPending:
     title: "Ota-ona roziligi kutilmoqda"
     message: "E-pochtang tasdiqlandi! Platformadan toʻliq foydalanishdan oldin ota-onang yoki vasiying rozilik berishi kerak."

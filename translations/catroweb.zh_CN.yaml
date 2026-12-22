@@ -452,6 +452,10 @@ registration:
     helpTitle: "没有收到邮件？"
     hint: "请检查你的垃圾邮件文件夹。该链接 24 小时内有效。"
     resendButton: "重新发送验证邮件"
+    wrongEmail: '输错了电子邮箱地址？'
+    changeButton: '更改邮箱地址'
+    changed: '完成！我们已向更正后的地址发送了新的验证邮件。'
+    rateLimited: '你今天更改邮箱地址的次数太多了，请明天再试。'
   consentPending:
     title: "正在等待家长同意"
     message: "你的电子邮箱已验证！在你完全使用本平台之前，需要家长或监护人给予同意。"

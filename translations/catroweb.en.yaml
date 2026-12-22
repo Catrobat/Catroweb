@@ -504,6 +504,10 @@ registration:
     helpTitle: "Didn't get the email?"
     hint: "Check your spam folder. The link is valid for 24 hours."
     resendButton: "Resend verification email"
+    wrongEmail: "Entered the wrong email address?"
+    changeButton: "Change email address"
+    changed: "Done! We sent a new verification email to the corrected address."
+    rateLimited: "You have changed your email address too often today. Please try again tomorrow."
   consentPending:
     title: "Waiting for parental consent"
     message: "Your email is verified! Before you can fully use the platform, a parent or guardian needs to give consent."

@@ -469,6 +469,10 @@ registration:
     helpTitle: 'Nisi prejel/a e-pošte?'
     hint: 'Preveri mapo z neželeno pošto. Povezava velja 24 ur.'
     resendButton: 'Ponovno pošlji potrditveno e-pošto'
+    wrongEmail: 'Si vnesel napačen e-poštni naslov?'
+    changeButton: 'Spremeni e-poštni naslov'
+    changed: 'Končano! Na popravljeni naslov smo poslali novo potrditveno e-pošto.'
+    rateLimited: 'Danes si prevečkrat spremenil e-poštni naslov. Poskusi znova jutri.'
   consentPending:
     title: 'Čakamo na soglasje staršev'
     message: 'Tvoja e-pošta je potrjena! Preden lahko platformo v celoti uporabljaš, mora starš ali skrbnik dati soglasje.'

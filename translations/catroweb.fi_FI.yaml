@@ -469,6 +469,10 @@ registration:
     helpTitle: "Etkö saanut sähköpostia?"
     hint: "Tarkista roskapostikansiosi. Linkki on voimassa 24 tuntia."
     resendButton: "Lähetä vahvistussähköposti uudelleen"
+    wrongEmail: 'Kirjoititko väärän sähköpostiosoitteen?'
+    changeButton: 'Vaihda sähköpostiosoite'
+    changed: 'Valmis! Lähetimme uuden vahvistussähköpostin korjattuun osoitteeseen.'
+    rateLimited: 'Olet vaihtanut sähköpostiosoitettasi liian monta kertaa tänään. Yritä huomenna uudelleen.'
   consentPending:
     title: "Odotetaan huoltajan suostumusta"
     message: "Sähköpostiosoitteesi on vahvistettu! Ennen kuin voit käyttää alustaa täysipainoisesti, vanhemman tai huoltajan täytyy antaa suostumuksensa."

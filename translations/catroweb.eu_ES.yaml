@@ -469,6 +469,10 @@ registration:
     helpTitle: 'Ez duzu mezua jaso?'
     hint: 'Begiratu zure spam karpeta. Esteka 24 orduz da baliozkoa.'
     resendButton: 'Bidali berriro egiaztapen-mezua'
+    wrongEmail: 'Posta elektroniko okerra idatzi duzu?'
+    changeButton: 'Aldatu posta elektronikoaren helbidea'
+    changed: 'Eginda! Egiaztatze-mezu berri bat bidali dugu zuzendutako helbidera.'
+    rateLimited: 'Gaur askotan aldatu duzu posta elektronikoaren helbidea. Saiatu berriro bihar.'
   consentPending:
     title: 'Gurasoen baimenaren zain'
     message: 'Zure helbide elektronikoa egiaztatuta dago! Plataforma guztiz erabili aurretik, guraso edo tutore batek baimena eman behar du.'

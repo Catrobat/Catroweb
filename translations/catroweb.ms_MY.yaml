@@ -469,6 +469,10 @@ registration:
     helpTitle: "Tidak menerima e-mel?"
     hint: "Semak folder spam kamu. Pautan ini sah selama 24 jam."
     resendButton: "Hantar semula e-mel pengesahan"
+    wrongEmail: 'Tersilap masukkan alamat e-mel?'
+    changeButton: 'Tukar alamat e-mel'
+    changed: 'Siap! Kami telah menghantar e-mel pengesahan baharu ke alamat yang telah dibetulkan.'
+    rateLimited: 'Anda terlalu kerap menukar alamat e-mel hari ini. Sila cuba lagi esok.'
   consentPending:
     title: "Menunggu kebenaran ibu bapa"
     message: "E-mel kamu telah disahkan! Sebelum kamu boleh menggunakan platform sepenuhnya, ibu bapa atau penjaga perlu memberi kebenaran."

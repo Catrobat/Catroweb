@@ -469,6 +469,10 @@ registration:
     helpTitle: 'Nije ti stigao e-mail?'
     hint: 'Proveri folder za neželjenu poštu. Link važi 24 sata.'
     resendButton: 'Ponovo pošalji e-mail za potvrdu'
+    wrongEmail: 'Uneo si pogrešnu e-mail adresu?'
+    changeButton: 'Promeni e-mail adresu'
+    changed: 'Gotovo! Poslali smo novu e-poruku za potvrdu na ispravljenu adresu.'
+    rateLimited: 'Danas si previše puta promenio e-mail adresu. Pokušaj ponovo sutra.'
   consentPending:
     title: 'Čeka se saglasnost roditelja'
     message: 'Tvoj e-mail je potvrđen! Pre nego što budeš mogao/la u potpunosti da koristiš platformu, roditelj ili staratelj treba da da saglasnost.'

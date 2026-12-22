@@ -469,6 +469,10 @@ registration:
     helpTitle: 'Geen e-mail ontvangen?'
     hint: 'Kijk in je spammap. De link is 24 uur geldig.'
     resendButton: 'Bevestigingsmail opnieuw versturen'
+    wrongEmail: 'Een verkeerd e-mailadres ingevoerd?'
+    changeButton: 'E-mailadres wijzigen'
+    changed: 'Klaar! We hebben een nieuwe bevestigingsmail naar het gecorrigeerde adres gestuurd.'
+    rateLimited: 'Je hebt je e-mailadres vandaag te vaak gewijzigd. Probeer het morgen opnieuw.'
   consentPending:
     title: 'Wachten op toestemming van ouders'
     message: 'Je e-mailadres is bevestigd! Voordat je het platform volledig kunt gebruiken, moet een ouder of voogd toestemming geven.'

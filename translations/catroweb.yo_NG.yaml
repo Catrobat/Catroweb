@@ -449,6 +449,10 @@ registration:
     helpTitle: "Ṣé o kò rí ímeèlì náà gbà?"
     hint: "Ṣàyẹ̀wò fódà spam rẹ. Ìjápọ̀ náà wúlò fún wákàtí 24."
     resendButton: "Tún ímeèlì ìjẹ́rìísí ránṣẹ́"
+    wrongEmail: 'Ṣé o tẹ àdírẹ́sì ímeèlì tí kò tọ́ sílẹ̀?'
+    changeButton: 'Yí àdírẹ́sì ímeèlì padà'
+    changed: 'Ó ti parí! A ti fi ímeèlì ìjẹ́rìísí tuntun ránṣẹ́ sí àdírẹ́sì tí a tún ṣe.'
+    rateLimited: 'O ti yí àdírẹ́sì ímeèlì rẹ padà ní ìgbà púpọ̀ jù lónìí. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i lọ́la.'
   consentPending:
     title: "À ń dúró de ìfọwọ́sí òbí"
     message: "A ti jẹ́rìí ímeèlì rẹ! Kí o tó lè lo pẹpẹ náà ní kíkún, òbí tàbí alágbàtọ́ kan gbọ́dọ̀ fún ní ìfọwọ́sí."

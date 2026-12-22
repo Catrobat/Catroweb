@@ -449,6 +449,10 @@ registration:
     helpTitle: "Ur d-teṭṭifeḍ ara imayl?"
     hint: "Senqed akaram n uspam. Aseɣwen ameɣtu i 24 n yisragen."
     resendButton: "Ales tuzna n yimayl n usenqed"
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: "Aṛaǧu n tesrigt n yimawlan"
     message: "Imayl-ik yettwasenqed! Send ad tesqedceḍ tiɣerɣert s lekmal, ilaq amawal neɣ ameḥraz ad yefk tasiregt."
