@@ -161,6 +161,11 @@
   font-weight: bold;
 }
 .profile__user-settings .nav-link {
+  width: 100%;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
   display: flex;
   flex-direction: row;
   align-items: center;
