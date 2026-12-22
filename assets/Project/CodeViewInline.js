@@ -490,7 +490,7 @@ function filterDeclarations(input) {
   })
 }
 
-function handleToggle(e) {
+function handleToggle(e, reload) {
   // Expand/Collapse All
   const expandBtn = e.target.closest('[data-cv-expand]')
   if (expandBtn) {
@@ -567,17 +567,13 @@ function handleToggle(e) {
   }
 
   // Retry button
-  const retryBtn = e.target.closest('.cv-retry-btn')
-  if (retryBtn) {
-    const url = retryBtn.dataset.url
-    if (url) {
-      loadCodeView(url, document.getElementById('code-view-inline'), e.currentTarget)
-    }
+  if (e.target.closest('.cv-retry-btn')) {
+    return reload()
   }
 }
 
-function bindToggleEvents(panel) {
-  panel.addEventListener('click', handleToggle)
+function bindToggleEvents(panel, reload) {
+  panel.addEventListener('click', (e) => handleToggle(e, reload))
   panel.addEventListener('input', (e) => {
     if (e.target.matches('.cv-decl-filter')) filterDeclarations(e.target)
   })
@@ -586,13 +582,13 @@ function bindToggleEvents(panel) {
       const header = e.target.closest('.cv-sprite__header, .cv-scene__header, .cv-decl-chip')
       if (header) {
         e.preventDefault()
-        handleToggle(e)
+        handleToggle(e, reload)
       }
     }
   })
 }
 
-async function loadCodeView(url, container, panel) {
+async function loadCodeView(url, container, panel, reload) {
   panel.innerHTML =
     '<div class="cv-status">' +
     '<div class="cv-spinner"></div>' +
@@ -623,9 +619,7 @@ async function loadCodeView(url, container, panel) {
   if (response?.ok) {
     try {
       panel.innerHTML = renderCodeView(await response.json(), container)
-      bindCodeViewTranslation(container, panel, response.headers.get('X-Code-Export-Key'), () =>
-        loadCodeView(url, container, panel),
-      )
+      bindCodeViewTranslation(container, panel, response.headers.get('X-Code-Export-Key'), reload)
       return true
     } catch (e) {
       console.error('Failed to show code view', e)
@@ -638,9 +632,7 @@ async function loadCodeView(url, container, panel) {
     '<span>' +
     escapeHtml(container.dataset.transError || 'Could not load code view.') +
     '</span>' +
-    '<button type="button" class="cv-retry-btn" data-url="' +
-    escapeHtml(url) +
-    '">' +
+    '<button type="button" class="cv-retry-btn">' +
     escapeHtml(container.dataset.transRetry || 'Try again') +
     '</button>' +
     '</div>'
@@ -656,7 +648,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const chevron = toggleBtn.querySelector('.project-section-toggle__chevron')
   const codeUrl = container.dataset.codeUrl
   let loaded = false
-  bindToggleEvents(panel)
+  let pendingLoad = null
+
+  // Opening, retrying and refreshing after a stale translation share one load and its result.
+  function reload() {
+    pendingLoad ??= loadCodeView(codeUrl, container, panel, reload)
+      .then((result) => {
+        loaded = result
+        return result
+      })
+      .finally(() => {
+        pendingLoad = null
+      })
+    return pendingLoad
+  }
+
+  bindToggleEvents(panel, reload)
 
   toggleBtn.addEventListener('click', async () => {
     const isHidden = panel.classList.contains('d-none')
@@ -666,7 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
       toggleBtn.setAttribute('aria-expanded', 'true')
       chevron.textContent = 'expand_less'
       if (!loaded && codeUrl) {
-        loaded = await loadCodeView(codeUrl, container, panel)
+        await reload()
       }
     } else {
       panel.classList.add('d-none')

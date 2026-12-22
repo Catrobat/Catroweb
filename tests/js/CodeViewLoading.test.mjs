@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import test from 'node:test'
+
+// Resolve Vite-only imports and isolate the separate translation controls in Node.
+const modules = new Map([
+  ['./CodeViewInline.css', ''],
+  [
+    './CodeViewCategories.json',
+    `export default ${readFileSync(new URL('../../assets/Project/CodeViewCategories.json', import.meta.url), 'utf8')}`,
+  ],
+  [
+    './CodeViewTranslation',
+    'export function bindCodeViewTranslation(container, panel, key, reload) { panel.reload = reload }',
+  ],
+])
+const hooks = registerHooks({
+  resolve(specifier, context, next) {
+    if (modules.has(specifier)) {
+      return {
+        url: `data:text/javascript,${encodeURIComponent(modules.get(specifier))}`,
+        format: 'module',
+        shortCircuit: true,
+      }
+    }
+    const path = specifier === '../Components/HtmlEscape' ? `${specifier}.js` : specifier
+    return { ...next(path, context), format: 'module' }
+  },
+})
+
+let initialize
+globalThis.document = {
+  createElement: () => ({
+    textContent: '',
+    get innerHTML() {
+      return this.textContent
+    },
+  }),
+  addEventListener(event, callback) {
+    assert.equal(event, 'DOMContentLoaded')
+    initialize = callback
+  },
+}
+await import('../../assets/Project/CodeViewInline.js')
+delete globalThis.document
+hooks.deregister()
+
+function createView(t, fetch) {
+  const codeUrl = '/api/projects/1/code'
+  const panelEvents = new Map()
+  const buttonEvents = new Map()
+  const classes = new Set(['d-none'])
+  const chevron = { textContent: 'expand_more' }
+  const panel = {
+    innerHTML: '',
+    classList: {
+      contains: (name) => classes.has(name),
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+    },
+    addEventListener: (event, callback) => panelEvents.set(event, callback),
+  }
+  const elements = {
+    'code-view-inline': { dataset: { codeUrl } },
+    'code-view-panel': panel,
+    'code-view-toggle': {
+      addEventListener: (event, callback) => buttonEvents.set(event, callback),
+      querySelector: () => chevron,
+      setAttribute() {},
+    },
+  }
+  globalThis.document = { getElementById: (id) => elements[id] }
+  globalThis.window = { fetch: t.mock.fn(fetch) }
+  t.after(() => {
+    delete globalThis.document
+    delete globalThis.window
+  })
+
+  initialize()
+  return {
+    panel,
+    fetch: globalThis.window.fetch,
+    toggle: () => buttonEvents.get('click')(),
+    retry: () =>
+      panelEvents.get('click')({
+        currentTarget: panel,
+        target: {
+          closest: (selector) =>
+            selector === '.cv-retry-btn' ? { dataset: { url: codeUrl } } : null,
+        },
+      }),
+  }
+}
+
+function success() {
+  return Response.json({ scenes: [] })
+}
+
+test('reopening the code view during loading reuses the pending request', async (t) => {
+  const { promise, resolve } = Promise.withResolvers()
+  const view = createView(t, () => promise)
+
+  const firstOpen = view.toggle()
+  await view.toggle()
+  const secondOpen = view.toggle()
+  assert.equal(view.fetch.mock.callCount(), 1)
+  resolve(success())
+  await Promise.all([firstOpen, secondOpen])
+
+  assert.match(view.panel.innerHTML, /This project has no code/)
+  await view.toggle()
+  await view.toggle()
+  assert.equal(view.fetch.mock.callCount(), 1)
+})
+
+test('a successful retry is retained when the code view is reopened', async (t) => {
+  const responses = [new Response(null, { status: 503 }), success()]
+  const view = createView(t, async () => responses.shift())
+
+  await view.toggle()
+  assert.match(view.panel.innerHTML, /Try again/)
+  await view.retry()
+  // Let the delegated click's asynchronous rendering settle.
+  await new Promise(setImmediate)
+  assert.match(view.panel.innerHTML, /This project has no code/)
+
+  await view.toggle()
+  await view.toggle()
+  assert.equal(view.fetch.mock.callCount(), 2)
+  assert.match(view.panel.innerHTML, /This project has no code/)
+})
+
+test('a failed translation-triggered reload can be retried by reopening', async (t) => {
+  const responses = [success(), new Response(null, { status: 503 }), success()]
+  const view = createView(t, async () => responses.shift())
+
+  await view.toggle()
+  await view.panel.reload()
+  assert.match(view.panel.innerHTML, /Try again/)
+  await view.toggle()
+  await view.toggle()
+
+  assert.equal(view.fetch.mock.callCount(), 3)
+  assert.match(view.panel.innerHTML, /This project has no code/)
+})
+
+test('a permanent unavailable response does not cause another request on reopening', async (t) => {
+  const view = createView(t, async () => new Response(null, { status: 422 }))
+
+  await view.toggle()
+  assert.match(view.panel.innerHTML, /code can't be shown/)
+  await view.toggle()
+  await view.toggle()
+  assert.equal(view.fetch.mock.callCount(), 1)
+})
