@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: 'Verifikasi alamat emailmu'
   welcome: 'Selamat datang di Catrobat!'
   greeting: 'Terima kasih sudah mendaftar! Verifikasi alamat emailmu untuk memulai.'
-  message: 'Klik tombol di bawah untuk mengonfirmasi emailmu. Tautan ini berlaku sampai %time% dan hanya bisa digunakan sekali.'
+  message: 'Klik tombol di bawah untuk mengonfirmasi emailmu. Tautan ini berlaku selama 24 jam dan hanya bisa digunakan sekali.'
   button: 'Verifikasi Alamat Email'
   ignore: 'Jika kamu tidak membuat akun Catrobat, kamu bisa mengabaikan email ini.'
   autoDelete: 'Akun yang belum diverifikasi akan dihapus otomatis setelah 30 hari.'

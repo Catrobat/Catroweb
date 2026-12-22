@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'E-poçt ünvanını təsdiqlə'
   welcome: 'Catrobat-a xoş gəldin!'
   greeting: 'Qeydiyyatdan keçdiyin üçün təşəkkürlər! Başlamaq üçün e-poçt ünvanını təsdiqlə.'
-  message: 'E-poçtunu təsdiqləmək üçün aşağıdakı düyməyə klik et. Bu link %time% tarixinədək etibarlıdır və yalnız bir dəfə istifadə oluna bilər.'
+  message: 'E-poçtunu təsdiqləmək üçün aşağıdakı düyməyə klik et. Bu link 24 saat etibarlıdır və yalnız bir dəfə istifadə oluna bilər.'
   button: 'E-poçt ünvanını təsdiqlə'
   ignore: 'Əgər Catrobat hesabı yaratmamısansa, bu e-poçtu nəzərə almaya bilərsən.'
   autoDelete: 'Təsdiqlənməmiş hesablar 30 gündən sonra avtomatik silinir.'

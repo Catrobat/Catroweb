@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "Thibitisha anwani yako ya barua pepe"
   welcome: "Karibu Catrobat!"
   greeting: "Asante kwa kujisajili! Tafadhali thibitisha anwani yako ya barua pepe ili kuanza."
-  message: "Bofya kitufe hapa chini kuthibitisha barua pepe yako. Kiungo hiki ni halali hadi %time% na kinaweza kutumika mara moja tu."
+  message: "Bofya kitufe hapa chini kuthibitisha barua pepe yako. Kiungo hiki ni halali kwa saa 24 na kinaweza kutumika mara moja tu."
   button: "Thibitisha Barua Pepe"
   ignore: "Kama hukufungua akaunti ya Catrobat, unaweza kupuuza barua pepe hii bila wasiwasi."
   autoDelete: "Akaunti ambazo hazijathibitishwa hufutwa kiotomatiki baada ya siku 30."

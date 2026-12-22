@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "E-pochta manzilingni tasdiqla"
   welcome: "Catrobat'ga xush kelibsan!"
   greeting: "Roʻyxatdan oʻtganing uchun rahmat! Boshlash uchun e-pochta manzilingni tasdiqla."
-  message: "E-pochtangni tasdiqlash uchun quyidagi tugmani bos. Bu havola %time% gacha amal qiladi va faqat bir marta ishlatilishi mumkin."
+  message: "E-pochtangni tasdiqlash uchun quyidagi tugmani bos. Bu havola 24 soat amal qiladi va faqat bir marta ishlatilishi mumkin."
   button: "E-pochta manzilini tasdiqlash"
   ignore: "Agar Catrobat hisobini yaratmagan boʻlsang, bu xatga eʼtibor bermasang ham boʻladi."
   autoDelete: "Tasdiqlanmagan hisoblar 30 kundan soʻng avtomatik oʻchiriladi."

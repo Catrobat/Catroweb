@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Vahvista sähköpostiosoitteesi"
   welcome: "Tervetuloa Catrobatiin!"
   greeting: "Kiitos rekisteröitymisestä! Vahvista sähköpostiosoitteesi päästäksesi alkuun."
-  message: "Vahvista sähköpostiosoitteesi napsauttamalla alla olevaa painiketta. Linkki on voimassa %time% asti, ja sitä voi käyttää vain kerran."
+  message: "Vahvista sähköpostiosoitteesi napsauttamalla alla olevaa painiketta. Linkki on voimassa 24 tuntia, ja sitä voi käyttää vain kerran."
   button: "Vahvista sähköpostiosoite"
   ignore: "Jos et luonut Catrobat-tiliä, voit jättää tämän sähköpostin huomiotta."
   autoDelete: "Vahvistamattomat tilit poistetaan automaattisesti 30 päivän kuluttua."

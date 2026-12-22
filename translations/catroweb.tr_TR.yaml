@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "E-posta adresini doğrula"
   welcome: "Catrobat'a hoş geldin!"
   greeting: "Kaydolduğun için teşekkürler! Başlamak için lütfen e-posta adresini doğrula."
-  message: "E-postanı onaylamak için aşağıdaki düğmeye tıkla. Bu bağlantı %time% tarihine kadar geçerlidir ve yalnızca bir kez kullanılabilir."
+  message: "E-postanı onaylamak için aşağıdaki düğmeye tıkla. Bu bağlantı 24 saat geçerlidir ve yalnızca bir kez kullanılabilir."
   button: "E-posta adresini doğrula"
   ignore: "Bir Catrobat hesabı oluşturmadıysan bu e-postayı görmezden gelebilirsin."
   autoDelete: "Doğrulanmamış hesaplar 30 gün sonra otomatik olarak silinir."

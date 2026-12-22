@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Verifica la teva adreça de correu electrònic"
   welcome: "Benvingut a Catrobat!"
   greeting: "Gràcies per registrar-te! Verifica la teva adreça de correu electrònic per començar."
-  message: "Fes clic al botó de sota per confirmar el teu correu electrònic. Aquest enllaç és vàlid fins a %time% i només es pot fer servir una vegada."
+  message: "Fes clic al botó de sota per confirmar el teu correu electrònic. Aquest enllaç és vàlid durant 24 hores i només es pot fer servir una vegada."
   button: "Verifica l'adreça de correu electrònic"
   ignore: "Si no has creat cap compte de Catrobat, pots ignorar aquest correu sense problemes."
   autoDelete: "Els comptes no verificats s'eliminen automàticament al cap de 30 dies."
