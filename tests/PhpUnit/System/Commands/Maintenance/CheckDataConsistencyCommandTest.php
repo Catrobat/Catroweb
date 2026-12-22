@@ -9,6 +9,7 @@ use App\DB\Entity\Project\Project;
 use App\Project\CatrobatFile\ProjectFileRepository;
 use App\Storage\Images\ImageVariantGenerator;
 use App\Storage\ScreenshotRepository;
+use App\Storage\StorageLifecycleService;
 use App\System\Commands\Maintenance\CheckDataConsistencyCommand;
 use App\System\Testing\DataFixtures\ProjectDataFixtures;
 use App\System\Testing\DataFixtures\UserDataFixtures;
@@ -154,14 +155,31 @@ class CheckDataConsistencyCommandTest extends KernelTestCase
 
     $tester->assertCommandIsSuccessful();
     $this->assertStringContainsString('hidden: '.$this->broken_id, $tester->getDisplay());
-    $this->assertFileExists($this->hidden_images_dir.$this->broken_id.'/thumbnails/screen_'.$this->broken_id.'.png');
-    $this->assertFileDoesNotExist($this->thumbnail_dir.'screen_'.$this->broken_id.'.png');
+    // Flagged, not invisible: the images stay where they are.
+    $this->assertFileExists($this->thumbnail_dir.'screen_'.$this->broken_id.'.png');
+    $this->assertFileDoesNotExist($this->hidden_images_dir.$this->broken_id);
     $broken = $this->findProject($this->broken_id);
-    $this->assertFalse($broken->getVisible());
+    $this->assertTrue($broken->getVisible());
     $this->assertTrue($broken->hasMissingFiles());
     $this->assertTrue($this->findProject($this->zip_only_id)->getVisible());
     $this->assertTrue($this->findProject($this->extract_only_id)->getVisible());
     $this->assertNotNull($this->entity_manager->find(ContentReport::class, $this->report_id), 'reports are never deleted');
+  }
+
+  public function testHiddenProjectIsNotDeletedByTheStorageLifecycle(): void
+  {
+    $this->variant_generator->expects($this->never())->method('generate');
+    $lifecycle = $this->service(StorageLifecycleService::class);
+    $before = $lifecycle->deleteExpiredProjects(true)['deleted'];
+
+    $tester = $this->runCheckCommand(['--hide' => true, '--force' => true]);
+    $tester->assertCommandIsSuccessful();
+    $this->assertStringContainsString('hidden: '.$this->broken_id, $tester->getDisplay());
+
+    $broken = $this->findProject($this->broken_id);
+    $this->assertNotSame(StorageLifecycleService::HIDDEN_DAYS, $lifecycle->getRetentionTier($broken));
+    // A project hidden for lost files waits for the owner's notice and its 14 days, not for the next run.
+    $this->assertSame($before, $lifecycle->deleteExpiredProjects(true)['deleted']);
   }
 
   public function testHideRefusesWhenTooManyProjectsWouldBeHidden(): void
