@@ -207,6 +207,7 @@ jobs:
       - name: 'Setup PHP and composer packages'
         uses: ./.github/actions/setup-php-composer
       - run: bin/console lint:twig templates/
+      - run: vendor/vincentlanglet/twig-cs-fixer/bin/twig-cs-fixer lint
 
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # ** YAML **
