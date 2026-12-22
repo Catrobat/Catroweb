@@ -26,6 +26,8 @@ services:
       - LIBRETRANSLATE_URL=http://libretranslate:5000
       # Only reachable with the "docs-search" profile, see the embeddings service. Without it: keyword search only.
       - DOCS_EMBEDDING_URL=http://embeddings
+      # Server-to-server Cap verification inside Docker (browser still uses http://localhost:3000 via CAPTCHA_PUBLIC_URL)
+      - CAPTCHA_API_ENDPOINT=http://cap.catroweb:3000
     volumes:
       #
       # Changes to the following files are shared between host and container. No rebuild needed!
