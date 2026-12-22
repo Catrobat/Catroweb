@@ -5,9 +5,9 @@
 
 {% block og_meta %}
   {% if studio.description is not empty %}
-    {% set og_description = studio.description|striptags|slice(0, 200)|escape('html_attr') %}
+    {% set og_description = studio.description|striptags|slice(0, 200) %}
   {% else %}
-    {% set og_description = 'studio.checkout_this_studio'|trans({}, 'catroweb')|escape('html_attr') %}
+    {% set og_description = 'studio.checkout_this_studio'|trans({}, 'catroweb') %}
   {% endif %}
 
   {% set cover_variants = studio_cover_variants(studio) %}

@@ -7,9 +7,9 @@
 {% block og_meta %}
   {% set og_image_url = absolute_url(asset(screenshot_big)) %}
   {% if project_description is not empty %}
-    {% set og_description = project_description|striptags|slice(0, 200)|escape('html_attr') %}
+    {% set og_description = project_description|striptags|slice(0, 200) %}
   {% else %}
-    {% set og_description = 'project.checkout_this_project'|trans({}, 'catroweb')|escape('html_attr') %}
+    {% set og_description = 'project.checkout_this_project'|trans({}, 'catroweb') %}
   {% endif %}
 
   <meta property="og:type" content="website">
