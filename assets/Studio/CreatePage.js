@@ -14,8 +14,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Holds the (possibly compressed) file ready for upload
   let processedFile = null
+  let selectionVersion = 0
+  let processing = false
 
   saveButton.addEventListener('click', (event) => {
+    if (processing) {
+      event.preventDefault()
+      return
+    }
     if (createForm.reportValidity()) {
       event.preventDefault()
       submitForm(
@@ -117,6 +123,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentFileName = emptyFileMsg
 
   fileInput.addEventListener('change', async (event) => {
+    const version = ++selectionVersion
+    processing = false
+    processedFile = null
+    previewImage.style.display = 'none'
+    deleteButton.style.display = 'none'
     const file = event.target.files[0]
     compressedNotice.style.display = 'none'
 
@@ -141,8 +152,10 @@ document.addEventListener('DOMContentLoaded', () => {
       fileName.textContent = createForm.dataset.transCompressing || 'Compressing image...'
     }
 
+    processing = true
     try {
       const result = await compressImageIfNeeded(file)
+      if (version !== selectionVersion) return
       processedFile = result.file
 
       if (result.wasCompressed) {
@@ -166,15 +179,19 @@ document.addEventListener('DOMContentLoaded', () => {
       // Display image preview
       const reader = new FileReader()
       reader.onload = (e) => {
+        if (version !== selectionVersion) return
         previewImage.src = e.target.result
         previewImage.style.display = 'block'
         deleteButton.style.display = 'flex'
       }
       reader.readAsDataURL(processedFile)
     } catch {
+      if (version !== selectionVersion) return
       fileName.textContent = createForm.dataset.transCompressionFailed || 'Failed to process image.'
       fileName.classList.add('error-text')
       processedFile = null
+    } finally {
+      if (version === selectionVersion) processing = false
     }
   })
 
@@ -183,6 +200,8 @@ document.addEventListener('DOMContentLoaded', () => {
   })
 
   function resetFileInput() {
+    selectionVersion++
+    processing = false
     fileInput.value = ''
     processedFile = null
     currentFileName = emptyFileMsg
