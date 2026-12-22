@@ -60,7 +60,14 @@ class UserAvatarService
       return null;
     }
 
-    $key = $user->getAvatarKey();
+    return $this->getVariantsByKey($user->getAvatarKey());
+  }
+
+  /**
+   * Same as {@see self::getVariants()} for callers that only selected the `avatar_key` column.
+   */
+  public function getVariantsByKey(?string $key): ?ImageVariants
+  {
     if (null === $key || '' === $key) {
       return null;
     }

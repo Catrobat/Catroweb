@@ -47,6 +47,9 @@ class UserDataFixtures
     $user->setEnabled(!isset($config['enabled']) || 'true' === $config['enabled']);
     $user->setVerified(!isset($config['verified']) || 'true' === $config['verified']);
     $user->setApproved(isset($config['approved']) && 'true' === $config['approved']);
+    if (isset($config['avatar_key'])) {
+      $user->setAvatarKey($config['avatar_key']);
+    }
     $user->addRole($config['role'] ?? 'ROLE_USER');
     $user->setOauthUser(isset($config['oauth_user']) && 'true' === $config['oauth_user']);
     $user->setDateOfBirth(new \DateTime($config['date_of_birth'] ?? '2000-01-15'));

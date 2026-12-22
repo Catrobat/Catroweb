@@ -427,7 +427,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $user_info = new CommentUserInfo();
     $user_info->setId((string) $comment_data['user_id']);
     $user_info->setUsername((string) $comment_data['username']);
-    $user_info->setAvatar($this->user_avatar_service->getVariants($comment_data['user'] ?? null));
+    $user_info->setAvatar($this->user_avatar_service->getVariantsByKey($comment_data['user_avatar_key'] ?? null));
     $user_info->setApproved((bool) ($comment_data['user_approved'] ?? false));
     $response->setUser($user_info);
 
@@ -444,7 +444,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       'is_reported' => $comment->getAutoHidden(),
       'upload_date' => $comment->getUploadDate(),
       'user_id' => $comment->getUser()?->getId(),
-      'user' => $comment->getUser(),
+      'user_avatar_key' => $comment->getUser()?->getAvatarKey(),
       'user_approved' => $comment->getUser()?->isApproved() ?? false,
       'parent_id' => $comment->getParentId(),
       'number_of_replies' => $reply_count,
