@@ -42,11 +42,12 @@ document.addEventListener('DOMContentLoaded', () => {
   submitBtn.textContent = trans.upload
 
   let selectedFile = null
+  let uploading = false
 
   // Drag and drop
   dropZone.addEventListener('dragover', (e) => {
     e.preventDefault()
-    dropZone.classList.add('drag-over')
+    if (!uploading) dropZone.classList.add('drag-over')
   })
 
   dropZone.addEventListener('dragleave', () => {
@@ -69,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
   })
 
   function handleFile(file) {
+    if (uploading) return
     if (!file.name.endsWith('.catrobat')) {
       showError(trans.invalidFile)
       return
@@ -90,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   submitBtn.addEventListener('click', () => {
-    if (selectedFile) {
+    if (selectedFile && !uploading) {
       uploadProject(selectedFile)
     }
   })
@@ -113,6 +115,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Resumable upload (/api/projects/uploads): any size up to the server's limit, sent in chunks that each fit
   // through Cloudflare's request limit; a dropped connection only costs the current chunk.
   async function uploadProject(file) {
+    uploading = true
+    fileInput.disabled = true
     hideError()
     submitBtn.disabled = true
     submitBtn.textContent = trans.uploading
@@ -142,6 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (uploadId) requestJson('DELETE', `${apiUrl}/uploads/${uploadId}`).catch(() => {})
       showUploadError(error)
     } finally {
+      uploading = false
+      fileInput.disabled = false
       progressContainer.style.display = 'none'
     }
   }
