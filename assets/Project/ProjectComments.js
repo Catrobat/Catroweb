@@ -65,12 +65,7 @@ export function ProjectComments(config) {
       event.stopPropagation()
       const parentCommentContainer = document.querySelector('.js-project-parentComment')
       if (parentCommentContainer) {
-        const targetCommentId =
-          singleComment.dataset.commentId ||
-          (singleComment.id ? singleComment.id.replace(/^comment-/, '') : null)
-        if (targetCommentId) {
-          parentCommentContainer.dataset.parentCommentId = targetCommentId
-        }
+        // The page lists only replies to its own comment, so that comment stays the parent.
         showAndFocusCommentInput()
       } else {
         const path = singleComment.dataset.pathProjectComment
