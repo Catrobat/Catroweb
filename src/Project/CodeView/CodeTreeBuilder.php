@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Project\CodeView;
 
 use App\DB\Entity\Project\Project;
+use App\Project\CatrobatFile\SceneFolderName;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
@@ -54,7 +55,7 @@ class CodeTreeBuilder
         continue;
       }
       $name = (string) ($scene['name'] ?? '');
-      $base = $files.($in_scene_folders ? rawurlencode($name).'/' : '');
+      $base = $files.($in_scene_folders ? rawurlencode(SceneFolderName::encode($name)).'/' : '');
       $objects = [];
       foreach ($this->list($scene['objects'] ?? null) as $object) {
         $objects[] = $this->object($object, $base, $locale, $symbols_by_id, $by_scope, $sprite_index);

@@ -34,6 +34,8 @@ The `.catrobat` zip is only a cache, rebuilt from the extracted directory, so `c
 
 `catrobat:projects:notify-lost-files [--dry-run]` is a one-off: run the detector first, then it sends each affected owner one in-app notice listing their projects (re-runs only announce projects that no notice since their last upload lists). `catrobat:storage:lifecycle` deletes a project still flagged 14 days after such a notice. The detector re-indexes the projects whose flag it changed; run `fos:elastica:populate` once after deploying the new `has_missing_files` search field.
 
+`catrobat:projects:repair-scene-files [--dry-run]` is a one-off for projects uploaded before the sanitizer knew Catroid's folder names (a scene "Level 1: Start" lives in `Level 1%3A Start`, see `SceneFolderName`): the sanitizer deleted such a scene's images and sounds from the extracted directory. The command extracts the zip again and replaces the extracted files and asset mappings, for each project whose zip still has a scene folder that the extracted directory lacks. **Run it once after deploying the fix and before the next `catrobat:clean:compressed`**: that deletes the zip, and then the files are gone for good (the owner has to upload the project again).
+
 ## Backup and restore
 
 Daily cron:

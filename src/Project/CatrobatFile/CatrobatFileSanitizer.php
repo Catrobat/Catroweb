@@ -184,13 +184,21 @@ class CatrobatFileSanitizer
   }
 
   /**
+   * The folder names a scene can have: Catroid's encoded one (the scene "A: B" is stored as "A%3A B") and the plain name.
+   *
    * @return list<string>
    */
   private function getScenes(ExtractedCatrobatFile $extracted_file): array
   {
     $names = $extracted_file->getProjectXmlProperties()->xpath('/program/scenes/scene/name');
 
-    return array_values(array_map(strval(...), is_array($names) ? $names : []));
+    $folders = [];
+    foreach (is_array($names) ? $names : [] as $name) {
+      $folders[] = (string) $name;
+      $folders[] = SceneFolderName::encode((string) $name);
+    }
+
+    return array_values(array_unique($folders));
   }
 
   private function getRelativePath(?string $filepath): string
