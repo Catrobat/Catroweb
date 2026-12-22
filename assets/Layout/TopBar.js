@@ -152,6 +152,11 @@ function hideTopBars() {
 const PREVIOUS_NON_SEARCH_URL_KEY = 'previousNonSearchUrl'
 let searchBarPushedState = false
 
+// The address belongs to the search started on that page. Once another page is loaded it is outdated.
+if (!isOnSearchPage()) {
+  sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
+}
+
 function closeSearchBar() {
   searchBarPushedState = false
   sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
