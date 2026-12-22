@@ -36,27 +36,7 @@ class ProjectsResponseManagerTest extends TestCase
   #[\Override]
   protected function setUp(): void
   {
-    $url_generator = $this->createStub(UrlGeneratorInterface::class);
-    $url_generator->method('generate')->willReturnCallback(
-      static fn (string $name, array $parameters): string => 'https://share.test/'.$parameters['theme'].'/project/'.$parameters['id']
-    );
-
-    $parameter_bag = $this->createStub(ParameterBagInterface::class);
-    $parameter_bag->method('get')->willReturn('pocketcode');
-
-    $this->response_manager = new ProjectsResponseManager(
-      $this->createStub(ElapsedTimeStringFormatter::class),
-      $url_generator,
-      $parameter_bag,
-      $this->createStub(TranslatorInterface::class),
-      $this->createStub(SerializerInterface::class),
-      $this->createStub(ProjectManager::class),
-      $this->createStub(CacheItemPoolInterface::class),
-      $this->createStub(ImageRepository::class),
-      $this->createStub(StorageLifecycleService::class),
-      $this->createStub(ProjectLikeRepository::class),
-      $this->createStub(ProjectRepository::class),
-    );
+    $this->response_manager = $this->createResponseManager($this->createStub(ProjectManager::class));
   }
 
   public function testFeaturedProjectWithoutProjectAndUrlDoesNotThrow(): void
@@ -181,6 +161,23 @@ class ProjectsResponseManagerTest extends TestCase
     $this->assertSame(base64_encode('2'), $response->getNextCursor());
   }
 
+  public function testProjectsListCountsProjectsHiddenFromMinorsForTheNextPage(): void
+  {
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('isHiddenFromCurrentMinor')->willReturnCallback(static fn (Project $project): bool => 'hidden' === $project->getId());
+
+    // Limit 2 plus the look-ahead row: the hidden row is consumed but not shown.
+    $response = $this->createResponseManager($project_manager)->createProjectsListResponse(
+      [$this->createProject('hidden'), $this->createProject('project-2'), $this->createProject('project-3')],
+      2,
+      'id',
+    );
+
+    $this->assertSame(['project-2'], array_map(static fn ($entry) => $entry->getId(), $response->getData() ?? []));
+    $this->assertTrue($response->isHasMore());
+    $this->assertSame(base64_encode('2'), $response->getNextCursor());
+  }
+
   public function testProjectsListWithLimitZeroOffersNoCursor(): void
   {
     $response = $this->response_manager->createProjectsListResponse([$this->createProject('project-1')], 0, 'id', 3);
@@ -199,6 +196,31 @@ class ProjectsResponseManagerTest extends TestCase
 
     $this->assertCount(1, $response);
     $this->assertSame('project-1', $response[0]->getId());
+  }
+
+  private function createResponseManager(ProjectManager $project_manager): ProjectsResponseManager
+  {
+    $url_generator = $this->createStub(UrlGeneratorInterface::class);
+    $url_generator->method('generate')->willReturnCallback(
+      static fn (string $name, array $parameters): string => 'https://share.test/'.$parameters['theme'].'/project/'.$parameters['id']
+    );
+
+    $parameter_bag = $this->createStub(ParameterBagInterface::class);
+    $parameter_bag->method('get')->willReturn('pocketcode');
+
+    return new ProjectsResponseManager(
+      $this->createStub(ElapsedTimeStringFormatter::class),
+      $url_generator,
+      $parameter_bag,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(SerializerInterface::class),
+      $project_manager,
+      $this->createStub(CacheItemPoolInterface::class),
+      $this->createStub(ImageRepository::class),
+      $this->createStub(StorageLifecycleService::class),
+      $this->createStub(ProjectLikeRepository::class),
+      $this->createStub(ProjectRepository::class),
+    );
   }
 
   private function createProject(string $id): Project

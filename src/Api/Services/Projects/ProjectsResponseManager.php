@@ -109,6 +109,19 @@ class ProjectsResponseManager extends AbstractResponseManager
   }
 
   /**
+   * @param array<Project|SpecialProject> $projects
+   *
+   * @return array<Project|SpecialProject>
+   */
+  private function withoutProjectsHiddenFromCurrentMinor(array $projects): array
+  {
+    return array_values(array_filter(
+      $projects,
+      fn (Project|SpecialProject $project): bool => !$project instanceof Project || !$this->project_manager->isHiddenFromCurrentMinor($project)
+    ));
+  }
+
+  /**
    * @param ?string                                                         $attributes       Comma-separated list of attributes to include into response
    * @param ?array{likes: array<string, int>, comments: array<string, int>} $preloaded_counts Pre-fetched counts to avoid N+1 queries
    */
@@ -286,7 +299,7 @@ class ProjectsResponseManager extends AbstractResponseManager
 
     // The offset advances by the rows fetched, also those skipped below, or the next page would repeat rows.
     $fetched_count = count($projects);
-    $projects = $this->withoutOrphanedExamples($projects);
+    $projects = $this->withoutProjectsHiddenFromCurrentMinor($this->withoutOrphanedExamples($projects));
 
     $preloaded_counts = $this->preloadProjectListCounts($projects);
 
