@@ -1,0 +1,286 @@
+import assert from 'node:assert/strict'
+import { registerHooks } from 'node:module'
+import test from 'node:test'
+
+const modules = new Map([
+  ['@hotwired/stimulus', 'export class Controller {}'],
+  ['../../Components/ClipboardHelper', 'export function shareOrCopy() {}'],
+  [
+    '../../Components/HtmlEscape',
+    'export const escapeHtml = (s) => String(s); export const escapeAttr = (s) => String(s);',
+  ],
+  ['../../Layout/ImageVariants', 'export function buildPictureHTML() { return "" }'],
+  [
+    '../../Layout/Snackbar',
+    'export const SnackbarDuration = { error: 5000 }; export function showSnackbar() {}',
+  ],
+  ['../../Api/AcceptLanguage', 'export default class { get() { return "en" } }'],
+])
+
+const hooks = registerHooks({
+  resolve(specifier, context, next) {
+    if (modules.has(specifier)) {
+      return {
+        url: `data:text/javascript,${encodeURIComponent(modules.get(specifier))}`,
+        format: 'module',
+        shortCircuit: true,
+      }
+    }
+    return next(specifier, context)
+  },
+})
+
+function makeElement() {
+  let html = ''
+  return {
+    get innerHTML() {
+      return html
+    },
+    set innerHTML(value) {
+      html = value
+      if (value === '') {
+        this.children = []
+      }
+    },
+    style: { display: '' },
+    children: [],
+    dataset: {},
+    classList: { add() {}, remove() {} },
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    appendChild(el) {
+      this.children.push(el)
+    },
+    insertAdjacentHTML(_pos, content) {
+      this.children.push(content)
+    },
+  }
+}
+
+globalThis.window = { location: { origin: 'https://share.catrobat.org' } }
+globalThis.document = {
+  createElement: () => makeElement(),
+  addEventListener: () => {},
+  removeEventListener: () => {},
+}
+globalThis.CSS = { escape: (s) => s }
+
+const { default: ProjectListController } = await import(
+  '../../assets/controllers/studio/project-list_controller.js'
+)
+const { default: OverviewController } = await import(
+  '../../assets/controllers/studio/overview_controller.js'
+)
+hooks.deregister()
+
+function deferred() {
+  let resolve
+  const promise = new Promise((r) => {
+    resolve = r
+  })
+  return { promise, resolve }
+}
+
+test('project-list reloadProjects ignores an in-flight loadMore response and keeps hasMore on reload failure', async () => {
+  const page2Deferred = deferred()
+  const reloadDeferred = deferred()
+  let callIndex = 0
+
+  globalThis.fetch = () => {
+    callIndex++
+    if (callIndex === 1) return page2Deferred.promise
+    return reloadDeferred.promise
+  }
+
+  const controller = new ProjectListController()
+  controller.projectsUrlValue = '/api/studios/1/projects'
+  controller.userRoleValue = 'admin'
+  controller.isLoggedInValue = true
+  controller.element = { dataset: {} }
+  controller.containerTarget = makeElement()
+  controller.containerTarget.children.push({ id: 'existing-1' })
+  controller.noProjectsTarget = makeElement()
+  const button = { disabled: false }
+  controller.loadMoreTarget = { ...makeElement(), querySelector: () => button }
+  controller.cursor = 'cursor-1'
+  controller.hasMore = true
+
+  const loadMorePromise = controller.loadProjects()
+  assert.equal(button.disabled, true)
+
+  const reloadPromise = controller.reloadProjects()
+  assert.equal(controller.containerTarget.children.length, 0)
+
+  // Stale load-more settles while reload is still pending: must be ignored and must not clear loading/disabled.
+  page2Deferred.resolve({
+    ok: true,
+    json: async () => ({
+      data: [{ id: 'stale-2', name: 'Stale' }],
+      has_more: false,
+      next_cursor: null,
+    }),
+  })
+  await loadMorePromise
+  assert.equal(controller.loading, true)
+  assert.equal(button.disabled, true)
+
+  reloadDeferred.resolve({
+    ok: true,
+    json: async () => ({
+      data: [{ id: 'fresh-1', name: 'Fresh' }],
+      has_more: true,
+      next_cursor: 'cursor-2',
+    }),
+  })
+  await reloadPromise
+
+  assert.equal(controller.containerTarget.children.length, 1)
+  assert.equal(controller.cursor, 'cursor-2')
+  assert.equal(controller.hasMore, true)
+  assert.equal(button.disabled, false)
+
+  // If a subsequent reload fails, hasMore and loadMore display remain intact so the user can retry.
+  controller.loadMoreTarget.style.display = 'block'
+  globalThis.fetch = async () => ({ ok: false, status: 500 })
+  await controller.reloadProjects()
+  assert.equal(controller.hasMore, true)
+  assert.equal(controller.loadMoreTarget.style.display, 'block')
+})
+
+test('project-list reloadProjects ignores a stale response whose json() settles after reload', async () => {
+  const staleJsonDeferred = deferred()
+  const reloadDeferred = deferred()
+  let callIndex = 0
+
+  globalThis.fetch = () => {
+    callIndex++
+    if (callIndex === 1) {
+      return Promise.resolve({
+        ok: true,
+        json: () => staleJsonDeferred.promise,
+      })
+    }
+    return reloadDeferred.promise
+  }
+
+  const controller = new ProjectListController()
+  controller.projectsUrlValue = '/api/studios/1/projects'
+  controller.userRoleValue = 'admin'
+  controller.isLoggedInValue = true
+  controller.element = { dataset: {} }
+  controller.containerTarget = makeElement()
+  controller.noProjectsTarget = makeElement()
+  const button = { disabled: false }
+  controller.loadMoreTarget = { ...makeElement(), querySelector: () => button }
+  controller.cursor = 'cursor-1'
+  controller.hasMore = true
+
+  const loadMorePromise = controller.loadProjects()
+  await Promise.resolve()
+
+  const reloadPromise = controller.reloadProjects()
+  reloadDeferred.resolve({
+    ok: true,
+    json: async () => ({
+      data: [{ id: 'fresh-1', name: 'Fresh' }],
+      has_more: true,
+      next_cursor: 'cursor-2',
+    }),
+  })
+  await reloadPromise
+
+  staleJsonDeferred.resolve({
+    data: [{ id: 'stale-2', name: 'Stale' }],
+    has_more: false,
+    next_cursor: null,
+  })
+  await loadMorePromise
+
+  assert.equal(controller.containerTarget.children.length, 1)
+  assert.equal(controller.cursor, 'cursor-2')
+  assert.equal(controller.hasMore, true)
+})
+
+test('overview quick consecutive joins do not skip the second My Studios reload', async () => {
+  const myStudiosFirst = deferred()
+  const myStudiosSecond = deferred()
+  let myFetchCount = 0
+
+  globalThis.fetch = (url) => {
+    if (String(url).endsWith('/join')) {
+      return Promise.resolve({ ok: true })
+    }
+    myFetchCount++
+    if (myFetchCount === 1) return myStudiosFirst.promise
+    return myStudiosSecond.promise
+  }
+
+  const controller = new OverviewController()
+  controller.apiBaseUrlValue = '/api'
+  controller.studioDetailsPathValue = '/app/studio/__ID__'
+  controller.isLoggedInValue = true
+  controller.userIdValue = 'user-1'
+  controller.translations = {
+    noJoined: 'None',
+    admin: 'Admin',
+    pending: 'Pending',
+    public: 'Public',
+    private: 'Private',
+    members: 'members',
+    projects: 'projects',
+    open: 'Open',
+    share: 'Share',
+    leave: 'Leave',
+    cancelRequest: 'Cancel',
+  }
+  controller.element = { querySelector: () => null, querySelectorAll: () => [], dataset: {} }
+  controller.myStudiosTarget = makeElement()
+  controller.exploreStudiosTarget = makeElement()
+  controller.loadMoreMyTarget = makeElement()
+  controller.hasMyStudiosTarget = true
+  controller.hasLoadMoreMyTarget = true
+  controller.myGeneration = 0
+  controller.myLoading = false
+  controller.hasMoreMy = true
+  controller.myCursor = null
+  controller._bindCardEvents = () => {}
+
+  const joinA = controller._joinStudio('studio-a')
+  // Wait a microtask so join POST resolves and first _fetchMyStudios starts
+  await Promise.resolve()
+  await Promise.resolve()
+  assert.equal(myFetchCount, 1)
+
+  const joinB = controller._joinStudio('studio-b')
+  await Promise.resolve()
+  await Promise.resolve()
+  assert.equal(myFetchCount, 2)
+
+  // Second reload settles with both Studio A and Studio B
+  myStudiosSecond.resolve({
+    ok: true,
+    json: async () => ({
+      data: [
+        { id: 'studio-a', name: 'Studio A' },
+        { id: 'studio-b', name: 'Studio B' },
+      ],
+      has_more: false,
+      next_cursor: null,
+    }),
+  })
+  await joinB
+
+  // Stale first reload settles with only Studio A: must be ignored
+  myStudiosFirst.resolve({
+    ok: true,
+    json: async () => ({
+      data: [{ id: 'studio-a', name: 'Studio A' }],
+      has_more: false,
+      next_cursor: null,
+    }),
+  })
+  await joinA
+
+  assert.equal(controller.myStudiosTarget.children.length, 2)
+  assert.equal(controller.myLoading, false)
+})
