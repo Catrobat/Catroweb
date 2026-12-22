@@ -67,6 +67,13 @@ services:
       - ./../composer.json:/var/www/catroweb/composer.json
       - ./../composer.lock:/var/www/catroweb/composer.lock
       - ./../symfony.lock:/var/www/catroweb/symfony.lock
+      - ./../phpstan.neon:/var/www/catroweb/phpstan.neon:ro
+      - ./../psalm.xml:/var/www/catroweb/psalm.xml:ro
+      - ./../psalm-baseline.xml:/var/www/catroweb/psalm-baseline.xml:ro
+      - ./../.php-cs-fixer.dist.php:/var/www/catroweb/.php-cs-fixer.dist.php:ro
+      - ./../deploy.php:/var/www/catroweb/deploy.php:ro
+      - ./../rector.php:/var/www/catroweb/rector.php:ro
+      - ./../.github:/var/www/catroweb/.github:ro
 
   db.catroweb.dev:
     image: mariadb:10.11
