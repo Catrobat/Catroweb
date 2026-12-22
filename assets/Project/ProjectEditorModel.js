@@ -1,6 +1,7 @@
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { extractFieldErrors } from '../Api/ResponseHelper'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 
 export const DIALOG = {
   CLOSE_EDITOR: 'close_editor',
@@ -225,7 +226,12 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
           if (response.status === 401) {
             window.location.href = `${this.baseUrl}/${this.theme}/login`
           } else if (response.status === 403) {
-            window.location.href = `${this.baseUrl}/${this.theme}`
+            const page = document.querySelector('.js-project')?.dataset ?? {}
+            return handleAccountState403(response, {
+              unverified: page.transAccountNotVerified,
+              suspended: page.transAccountSuspended,
+              error: document.getElementById('edit-text-ui').dataset.transError,
+            })
           } else if (session !== editorSession) {
             return
           } else if (response.ok) {

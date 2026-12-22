@@ -5,7 +5,7 @@ import test from 'node:test'
 // Resolve the editor's extensionless API imports as Vite does.
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    const path = specifier.startsWith('../Api/') ? `${specifier}.js` : specifier
+    const path = /^\.\.\/(Api|Security)\//.test(specifier) ? `${specifier}.js` : specifier
     return { ...next(path, context), format: 'module' }
   },
 })
@@ -217,29 +217,24 @@ test('a write error being decoded cannot overwrite a reopened editor', async (t)
   assert.equal(field.lastSavedText, 'Saved de')
 })
 
-for (const [status, target] of [
-  [401, '/base/app/login'],
-  [403, '/base/app'],
-]) {
-  test(`a default save returning ${status} still redirects after reopening the editor`, async (t) => {
-    const { editor, field } = makeEditor(t)
-    editor.baseUrl = '/base'
-    editor.theme = 'app'
-    globalThis.window = { location: { href: '' } }
-    t.after(() => {
-      delete globalThis.window
-    })
-    editor.show('default')
-    field.setText('Edited original')
-    const { promise, resolve } = Promise.withResolvers()
-    t.mock.method(globalThis, 'fetch', () => promise)
-    const write = editor.save()
-    editor.closeEditorResult({ isDenied: true })
-    editor.show('fr')
-    resolve(new Response(null, { status }))
-    await write
-
-    assert.equal(window.location.href, target)
-    assert.equal(editor.onReload.mock.callCount(), 0)
+test('a default save without a login still redirects after reopening the editor', async (t) => {
+  const { editor, field } = makeEditor(t)
+  editor.baseUrl = '/base'
+  editor.theme = 'app'
+  globalThis.window = { location: { href: '' } }
+  t.after(() => {
+    delete globalThis.window
   })
-}
+  editor.show('default')
+  field.setText('Edited original')
+  const { promise, resolve } = Promise.withResolvers()
+  t.mock.method(globalThis, 'fetch', () => promise)
+  const write = editor.save()
+  editor.closeEditorResult({ isDenied: true })
+  editor.show('fr')
+  resolve(new Response(null, { status: 401 }))
+  await write
+
+  assert.equal(window.location.href, '/base/app/login')
+  assert.equal(editor.onReload.mock.callCount(), 0)
+})
