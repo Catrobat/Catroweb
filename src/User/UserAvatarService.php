@@ -135,10 +135,17 @@ class UserAvatarService
 
   public function clearStoredAvatar(User $user): void
   {
-    $key = $user->getAvatarKey();
+    $this->removeFiles($user->getAvatarKey());
+    $user->setAvatarKey(null);
+  }
+
+  /**
+   * Deletes the variant files of an avatar key. Used for a user that no longer exists, so the key is all that is left.
+   */
+  public function removeFiles(?string $key): void
+  {
     if (null !== $key && '' !== $key) {
       $this->generator->remove($this->storage_dir, $key);
     }
-    $user->setAvatarKey(null);
   }
 }
