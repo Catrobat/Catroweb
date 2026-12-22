@@ -101,3 +101,145 @@ test('a partial write is not mistaken for saved text in another language or afte
     'PUT /api/projects/1/translation/description/fr',
   ])
 })
+
+function makeEditor(t) {
+  globalThis.document = {
+    readyState: 'loading',
+    addEventListener() {},
+    getElementById: () => ({ dataset: { transError: 'Please retry' } }),
+    querySelector: () => null,
+  }
+  t.after(() => {
+    delete globalThis.document
+  })
+  const field = new ProjectEditorTextFieldModel(1, 'name', true, 'Original')
+  field.setOnError(() => {})
+  field.setOnEnabled(() => {})
+  field.setOnLoading(() => {})
+  field.setOnTextChanged(() => {})
+  t.mock.method(field.customTranslationApi, 'getCustomTranslation', (_id, language, success) => {
+    success(`Saved ${language}`)
+  })
+  const editor = new ProjectEditorModel(1, [field])
+  const close = t.mock.fn()
+  editor.setOnClose(close)
+  editor.setOnButtonEnabled(() => {})
+  editor.setOnReload(t.mock.fn())
+  editor.show('fr')
+  return { editor, field, close }
+}
+
+for (const method of ['PUT', 'DELETE', 'Save with empty text']) {
+  test(`stale ${method} success does not close or change a reopened editor`, async (t) => {
+    const { editor, field, close } = makeEditor(t)
+    const { promise, resolve } = Promise.withResolvers()
+    t.mock.method(globalThis, 'fetch', () => promise)
+    field.setText(method === 'Save with empty text' ? '' : 'French draft')
+    const write =
+      method === 'DELETE' ? editor.deleteTranslationResult({ isDenied: true }) : editor.save()
+    editor.closeEditorResult({ isDenied: true })
+    editor.show('de')
+    field.setText('German draft')
+    resolve(new Response(null, { status: 204 }))
+    await write
+
+    assert.equal(field.lastSavedText, 'Saved de')
+    assert.equal(field.text, 'German draft')
+    assert.equal(close.mock.callCount(), 1)
+  })
+}
+
+test('a stale failed write cannot set an error in a reopened editor for the same language', async (t) => {
+  const { editor, field, close } = makeEditor(t)
+  const { promise, resolve } = Promise.withResolvers()
+  t.mock.method(globalThis, 'fetch', () => promise)
+  field.setText('French draft')
+  const write = editor.save()
+  editor.closeEditorResult({ isDenied: true })
+  editor.show('fr')
+  resolve(new Response(null, { status: 422 }))
+  await write
+
+  assert.equal(field.error, '')
+  assert.equal(field.lastSavedText, 'Saved fr')
+  assert.equal(close.mock.callCount(), 1)
+})
+
+test('switching languages during a save invalidates the old completion', async (t) => {
+  const { editor, field, close } = makeEditor(t)
+  const { promise, resolve } = Promise.withResolvers()
+  t.mock.method(globalThis, 'fetch', () => promise)
+  field.setText('French draft')
+  const write = editor.save()
+  editor.setLanguage('de')
+  resolve(new Response(null, { status: 204 }))
+  await write
+
+  assert.equal(field.lastSavedText, '')
+  assert.equal(close.mock.callCount(), 0)
+})
+
+test('a stale default save cannot reload a reopened default editor', async (t) => {
+  const { editor, field } = makeEditor(t)
+  editor.show('default')
+  field.setText('Edited original')
+  const { promise, resolve } = Promise.withResolvers()
+  t.mock.method(globalThis, 'fetch', () => promise)
+  const write = editor.save()
+  editor.closeEditorResult({ isDenied: true })
+  editor.show('default')
+  resolve(new Response(null, { status: 204 }))
+  await write
+
+  assert.equal(editor.onReload.mock.callCount(), 0)
+  assert.equal(field.lastSavedText, 'Original')
+})
+
+test('a write error being decoded cannot overwrite a reopened editor', async (t) => {
+  const { editor, field } = makeEditor(t)
+  const body = Promise.withResolvers()
+  const decoding = Promise.withResolvers()
+  const response = new Response(null, { status: 403 })
+  t.mock.method(response, 'json', () => {
+    decoding.resolve()
+    return body.promise
+  })
+  t.mock.method(globalThis, 'fetch', async () => response)
+  field.setText('French draft')
+  const write = editor.save()
+  await decoding.promise
+  editor.closeEditorResult({ isDenied: true })
+  editor.show('de')
+  body.resolve({ error: { message: 'Email verification required.' } })
+  await write
+
+  assert.equal(field.error, '')
+  assert.equal(field.lastSavedText, 'Saved de')
+})
+
+for (const [status, target] of [
+  [401, '/base/app/login'],
+  [403, '/base/app'],
+]) {
+  test(`a default save returning ${status} still redirects after reopening the editor`, async (t) => {
+    const { editor, field } = makeEditor(t)
+    editor.baseUrl = '/base'
+    editor.theme = 'app'
+    globalThis.window = { location: { href: '' } }
+    t.after(() => {
+      delete globalThis.window
+    })
+    editor.show('default')
+    field.setText('Edited original')
+    const { promise, resolve } = Promise.withResolvers()
+    t.mock.method(globalThis, 'fetch', () => promise)
+    const write = editor.save()
+    editor.closeEditorResult({ isDenied: true })
+    editor.show('fr')
+    resolve(new Response(null, { status }))
+    await write
+
+    assert.equal(window.location.href, target)
+    assert.equal(editor.onReload.mock.callCount(), 0)
+  })
+}
