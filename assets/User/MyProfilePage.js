@@ -11,6 +11,7 @@ import { escapeHtml } from '../Components/HtmlEscape'
 import { prepareImageFileForUpload, readFileAsDataUrl } from '../Components/ImageUploadHelper'
 import MessageDialogs from '../Components/MessageDialogs'
 import { PasswordVisibilityToggle } from '../Components/PasswordVisibilityToggle'
+import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { ProjectList } from '../Project/ProjectList'
 import { achievementBadgeHtml } from './AchievementBadge'
@@ -176,7 +177,7 @@ class OwnProfile {
 
         const avatarImage = this.avatarElement?.querySelector('.profile__basic-info__avatar__img')
         if (avatarImage) {
-          avatarImage.src = image
+          updatePictureSources(avatarImage, null, 'thumb', image)
         }
         showSnackbar('#share-snackbar', myProfileConfiguration.messages.imageUploadSuccess)
       } catch {

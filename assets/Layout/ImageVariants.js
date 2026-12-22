@@ -195,3 +195,27 @@ export function updatePictureSources(imgElement, variants, size, fallback) {
     appendSources(picture, set, imgElement)
   }
 }
+
+// Refresh every candidate, since a picture's source can override the img src.
+export function refreshPictureUrls(imgElement, timestamp = Date.now()) {
+  const refresh = (url) => {
+    const [path, fragment] = url.split('#', 2)
+    const [base, query] = path.split('?', 2)
+    const params = new URLSearchParams(query)
+    params.set('x', String(timestamp))
+    return `${base}?${params}${fragment ? `#${fragment}` : ''}`
+  }
+  if (imgElement.getAttribute('src')) imgElement.src = refresh(imgElement.getAttribute('src'))
+  const picture = imgElement.parentElement
+  if (picture?.tagName !== 'PICTURE') return
+  for (const source of picture.querySelectorAll('source[srcset]')) {
+    const candidates = source
+      .getAttribute('srcset')
+      .split(',')
+      .map((candidate) => {
+        const [url, ...descriptors] = candidate.trim().split(/\s+/)
+        return [refresh(url), ...descriptors].join(' ')
+      })
+    source.setAttribute('srcset', candidates.join(', '))
+  }
+}
