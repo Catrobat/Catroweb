@@ -3,32 +3,31 @@ import test from 'node:test'
 
 import { compressImageIfNeeded } from '../../assets/Studio/ImageCompressor.js'
 
-function withCanvas(t, canvas, { imageEvent = 'load', width = 2400, height = 1200 } = {}) {
-  let image
-  globalThis.Image = class {
-    constructor() {
-      image = this
-      this.width = width
-      this.height = height
-    }
-  }
+// The CSP does not allow blob: images, so compression must never create a blob: URL.
+function withCanvas(
+  t,
+  canvas,
+  { decodeError = null, width = 2400, height = 1200, bitmapClose = t.mock.fn() } = {},
+) {
+  const file = new File([new Uint8Array(1048577)], 'cover.png', { type: 'image/png' })
+  const createBitmap = t.mock.fn(async () => {
+    if (decodeError) throw decodeError
+    return { width, height, close: bitmapClose }
+  })
+  globalThis.createImageBitmap = createBitmap
   globalThis.document = { createElement: () => canvas }
   t.after(() => {
-    delete globalThis.Image
+    delete globalThis.createImageBitmap
     delete globalThis.document
   })
 
   const createUrl = t.mock.method(URL, 'createObjectURL', () => 'blob:original')
-  const revokeUrl = t.mock.method(URL, 'revokeObjectURL', () => {})
-  const file = new File([new Uint8Array(1048577)], 'cover.png', { type: 'image/png' })
-  const result = compressImageIfNeeded(file)
-  assert.equal(createUrl.mock.callCount(), 1)
 
-  // Image events fire after the promise executor has returned.
-  assert.doesNotThrow(() => image[`on${imageEvent}`]())
-  return result.finally(() => {
-    assert.equal(revokeUrl.mock.callCount(), 1)
-    assert.deepEqual(revokeUrl.mock.calls[0].arguments, ['blob:original'])
+  return compressImageIfNeeded(file).finally(() => {
+    assert.equal(createUrl.mock.callCount(), 0)
+    assert.equal(createBitmap.mock.callCount(), 1)
+    assert.equal(createBitmap.mock.calls[0].arguments[0], file)
+    if (!decodeError) assert.equal(bitmapClose.mock.callCount(), 1)
   })
 }
 
@@ -61,7 +60,7 @@ test('compression rejects when encoding the canvas throws', async (t) => {
 })
 
 test('compression rejects when the image cannot be loaded', async (t) => {
-  await assert.rejects(withCanvas(t, null, { imageEvent: 'error' }), {
+  await assert.rejects(withCanvas(t, null, { decodeError: new Error('decode failed') }), {
     message: 'Failed to load image for compression',
   })
 })
