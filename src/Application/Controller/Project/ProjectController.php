@@ -106,10 +106,16 @@ class ProjectController extends AbstractController
   #[Route(path: 'project/comment/{id}', name: 'project_comment', methods: ['GET'])]
   public function projectCommentDetail(string $id): Response
   {
-    // A comment on a docs page (linked from the moderation queue) is shown on that page.
-    $doc_path = $this->comment_repository->find($id)?->getDocPath();
+    // A comment on a docs page or in a studio (linked from the moderation queue) is shown there.
+    $comment = $this->comment_repository->find($id);
+    $doc_path = $comment?->getDocPath();
     if (null !== $doc_path) {
       return $this->redirect($this->generateUrl('docs', ['path' => 'index' === $doc_path ? '' : $doc_path]).'#comments');
+    }
+
+    $studio = $comment?->getStudio();
+    if (null !== $studio) {
+      return $this->redirectToRoute('studio_details', ['id' => $studio->getId()]);
     }
 
     $arr_comment = $this->comment_repository->getProjectCommentDetailViewData($id);
