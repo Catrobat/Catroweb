@@ -705,6 +705,8 @@ class StudioManager
       $joinRequest = new StudioJoinRequest();
       $joinRequest->setUser($user);
       $joinRequest->setStudio($studio);
+    } else {
+      $joinRequest->setCreatedAt(new \DateTime('now', new \DateTimeZone('UTC')));
     }
 
     $joinRequest->setStatus($status);
