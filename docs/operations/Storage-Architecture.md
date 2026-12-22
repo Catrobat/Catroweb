@@ -24,6 +24,10 @@ To move storage to another disk, move the data and update the last symlink. Path
 
 The owner is warned a week before.
 
+## Avatars of deleted accounts
+
+The avatar files (`public/resources/images/users/{avatar_key}-*`) are deleted with the account: `UserAvatarRemovalListener` notes the key when the user is removed and deletes the files once the flush has committed, so every way of deleting an account is covered. A file that cannot be deleted is logged and stays. `catrobat:clean:orphaned-avatars [--dry-run]` deletes the avatar files no user points to (files older than a day): run it once after the deployment for the accounts deleted before, and again after such an error.
+
 ## Disk pressure
 
 `StorageLifecycleService` shortens project retention as the disk holding the projects fills: halved at 70%, quartered at 85%, uploads paused above 95%. `catrobat:storage:lifecycle` deletes expired projects daily. `/admin/system/maintenance/list` shows disk usage and the pressure level (it follows the symlinks to the real disk).
