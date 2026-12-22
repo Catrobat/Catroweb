@@ -172,3 +172,18 @@ Feature: Studio join request management
     Given I use a valid JWT Bearer token for "Admin"
     When I GET "/api/studios/1/join-requests?cursor=not-a-cursor"
     Then the response status code should be "400"
+
+  Scenario: A former member who asks again is listed as the newest request
+    Given there are users:
+      | id | name  |
+      | 5  | User3 |
+    And there are studio join requests:
+      | id                                   | User  | Studio         | Status   | created_at          |
+      | 00000000-0000-0000-0000-000000000199 | User3 | Private Studio | approved | 2020-01-01 10:00:00 |
+    And I use a valid JWT Bearer token for "User3"
+    When I POST "/api/studios/1/join"
+    Then the response status code should be "200"
+    Given I use a valid JWT Bearer token for "Admin"
+    When I GET "/api/studios/1/join-requests"
+    Then the response status code should be "200"
+    And the JSON response field "data.2.username" should be '"User3"'

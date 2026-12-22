@@ -19,7 +19,7 @@ final class Version20261222130000 extends AbstractMigration
   public function up(Schema $schema): void
   {
     // The server default lets the previous release keep inserting while this one rolls out.
-    // Existing requests have no known date: they all get the migration time and keep their id order.
+    // Existing requests have no known date: they all get the migration time.
     $this->addSql('ALTER TABLE studio_join_requests ADD COLUMN IF NOT EXISTS created_at DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP())');
   }
 
