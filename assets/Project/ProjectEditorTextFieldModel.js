@@ -18,6 +18,7 @@ export function ProjectEditorTextFieldModel(
 
   const tfBaseUrl = document.getElementById('js-api-routing')?.dataset?.baseUrl || ''
   this.customTranslationApi = new CustomTranslationApi(sectionKey, tfBaseUrl)
+  let readRequest = 0
 
   this.setOnTextChanged = (onTextChanged) => {
     this.onTextChanged = onTextChanged
@@ -78,15 +79,12 @@ export function ProjectEditorTextFieldModel(
   }
 
   this.fetchText = (language) => {
+    const request = ++readRequest
     this.clearError()
 
-    if (language === 'default') {
-      this.setEnabled(true)
-      this.setText(this.initialText)
-      this.onTextChanged(this.initialText)
-      this.lastSavedText = this.initialText
-    } else if (this.shouldDisable(language)) {
-      this.setEnabled(false)
+    if (language === 'default' || this.shouldDisable(language)) {
+      this.setLoading(false)
+      this.setEnabled(language === 'default')
       this.setText(this.initialText)
       this.onTextChanged(this.initialText)
       this.lastSavedText = this.initialText
@@ -96,6 +94,7 @@ export function ProjectEditorTextFieldModel(
       this.setLoading(true)
 
       const getCustomTranslationSuccess = (data) => {
+        if (request !== readRequest) return
         this.setLoading(false)
         this.setText(data)
         this.onTextChanged(data)
@@ -104,6 +103,7 @@ export function ProjectEditorTextFieldModel(
       }
 
       const getCustomTranslationError = () => {
+        if (request !== readRequest) return
         this.setLoading(false)
         this.setText('')
         this.onTextChanged('')
