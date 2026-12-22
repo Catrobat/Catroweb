@@ -78,6 +78,9 @@ class CleanCompressedProjectsCommand extends Command
 
   private function canBeRebuilt(string $project_id): bool
   {
-    return is_file($this->extract_path.$project_id.'/code.xml');
+    $code_xml = $this->extract_path.$project_id.'/code.xml';
+
+    // An empty code.xml is as good as none.
+    return is_file($code_xml) && filesize($code_xml) > 0;
   }
 }

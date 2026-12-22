@@ -71,10 +71,8 @@ class ExtractedFileRepository
    */
   public function saveProjectExtractedFile(ExtractedCatrobatFile $extracted_file): void
   {
-    $file_overwritten = $extracted_file->getProjectXmlProperties()->asXML($extracted_file->getPath().'code.xml');
-    if (!$file_overwritten) {
-      throw new \Exception("Can't overwrite code.xml file");
-    }
+    // Replaces code.xml in one step: when this throws, the file is unchanged.
+    new Filesystem()->dumpFile($extracted_file->getPath().'code.xml', $extracted_file->serializeProjectXml());
   }
 
   /**
