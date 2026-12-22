@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Storage;
 
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\Notifications\ProjectExpiringNotification;
 use App\DB\Entity\User\Notifications\ProjectFilesLostNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
@@ -18,6 +19,7 @@ use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /** @internal */
@@ -422,6 +424,101 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame(45, $info['remaining']);
   }
 
+  /** An active project its owner logged in to 200 days ago: 165 days left, but the deadline is 17 days ago at 85%. */
+  public function testRetentionInfoReflectsDiskPressure(): void
+  {
+    $table = [];
+
+    self::assertSame(165, $this->buildServiceOverTable($table, flushFails: false)->getRetentionInfo($this->createPressuredProjectStub())['remaining']);
+    self::assertSame(0, $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86)->getRetentionInfo($this->createPressuredProjectStub())['remaining']);
+  }
+
+  public function testKeepsProjectThatDiskPressureMadeOverdueUntilTheOwnerIsWarned(): void
+  {
+    $table = [$this->createPressuredProjectStub()];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86)->deleteExpiredProjects(false, '/storage');
+
+    self::assertSame(0, $result['deleted']);
+    self::assertCount(1, $table);
+  }
+
+  public function testKeepsProjectThatDiskPressureMadeOverdueWhileTheWarningIsYoungerThanAWeek(): void
+  {
+    $table = [$this->createPressuredProjectStub()];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86, warnings: [new \DateTime('-6 days')])->deleteExpiredProjects(false, '/storage');
+
+    self::assertSame(0, $result['deleted']);
+    self::assertCount(1, $table);
+  }
+
+  public function testDeletesProjectThatDiskPressureMadeOverdueOnceTheWarningIsAWeekOld(): void
+  {
+    $table = [$this->createPressuredProjectStub()];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86, warnings: [new \DateTime('-8 days')])->deleteExpiredProjects(false, '/storage');
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+  }
+
+  /** A warning from before the window of this deadline is about a deadline that a login has moved. */
+  public function testIgnoresWarningThatIsOlderThanTheDeadlineItIsAbout(): void
+  {
+    $table = [$this->createPressuredProjectStub()];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86, warnings: [new \DateTime('-300 days')])->deleteExpiredProjects(false, '/storage');
+
+    self::assertSame(0, $result['deleted']);
+    self::assertCount(1, $table);
+  }
+
+  public function testStillDeletesAProjectThatIsOverdueWithoutDiskPressure(): void
+  {
+    $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86)->deleteExpiredProjects(false, '/storage');
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+  }
+
+  public function testWarnsOwnerWhenDiskPressureMakesProjectOverdue(): void
+  {
+    $table = [$this->createPressuredProjectStub()];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86, persisted: $persisted)->sendExpiryWarnings(7, '/storage');
+
+    self::assertSame(['warned' => 1], $result);
+    self::assertCount(1, $persisted);
+    self::assertInstanceOf(ProjectExpiringNotification::class, $persisted[0]);
+    self::assertSame(StorageLifecycleService::EXPIRY_WARNING_DAYS, $persisted[0]->getExpiryDays());
+  }
+
+  public function testWarnsOnlyOnceWhenDiskPressureMakesProjectOverdue(): void
+  {
+    $table = [$this->createPressuredProjectStub()];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86, warnings: [new \DateTime('-10 days')], persisted: $persisted)->sendExpiryWarnings(7, '/storage');
+
+    self::assertSame(['warned' => 0], $result);
+    self::assertSame([], $persisted);
+  }
+
+  public function testDoesNotWarnWithoutDiskPressureForAProjectThatIsAlreadyOver(): void
+  {
+    $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86, persisted: $persisted)->sendExpiryWarnings(7, '/storage');
+
+    self::assertSame(['warned' => 0], $result);
+    self::assertSame([], $persisted);
+  }
+
   /**
    * An active project that normal retention keeps for a year.
    */
@@ -440,6 +537,23 @@ class StorageLifecycleServiceTest extends TestCase
     return $project;
   }
 
+  /** Kept active by its owner's login alone: 365 days after it, 183 under disk pressure. */
+  private function createPressuredProjectStub(int $loginDaysAgo = 200): Project
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getLastLogin')->willReturn(new \DateTime('-'.$loginDaysAgo.' days +1 hour'));
+    $user->method('isVerified')->willReturn(true);
+
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('pressured');
+    $project->method('getVisible')->willReturn(true);
+    $project->method('getUser')->willReturn($user);
+    $project->method('getUploadedAt')->willReturn(new \DateTime('-3 years'));
+    $project->method('getName')->willReturn('Pressured Project');
+
+    return $project;
+  }
+
   private function createNotice(string $projectId, string $age): ProjectFilesLostNotification
   {
     $notice = new ProjectFilesLostNotification($this->createStub(User::class), [$projectId => 'Lost Project']);
@@ -452,8 +566,10 @@ class StorageLifecycleServiceTest extends TestCase
    * @param list<Project>                      $table       rows; removed projects are dropped from it on flush
    * @param list<ProjectFilesLostNotification> $notices
    * @param list<string>                       $restoredIds ids whose zip or extracted code.xml is on disk again
+   * @param list<\DateTime>                    $warnings    when the owner got an expiry warning for the project
+   * @param list<object>                       $persisted
    */
-  private function buildServiceOverTable(array &$table, bool $flushFails, array $notices = [], array $restoredIds = []): StorageLifecycleService
+  private function buildServiceOverTable(array &$table, bool $flushFails, array $notices = [], array $restoredIds = [], float $disk_ratio = 0.0, array $warnings = [], array &$persisted = []): StorageLifecycleService
   {
     $offset = 0;
     $removed = null;
@@ -465,10 +581,27 @@ class StorageLifecycleServiceTest extends TestCase
       return array_slice($table, $offset, 100);
     });
 
+    /** @var array<string, \DateTime> $params */
+    $params = [];
+    $query->method('getSingleScalarResult')->willReturnCallback(static function () use (&$params, $warnings): int {
+      return count(array_filter($warnings, static fn (\DateTime $at): bool => $at >= $params['since'] && $at <= ($params['until'] ?? new \DateTime('+1 day'))));
+    });
+
     $qb = $this->createStub(QueryBuilder::class);
-    foreach (['select', 'from', 'where', 'setParameter', 'leftJoin', 'orderBy', 'setMaxResults'] as $method) {
+    foreach (['from', 'where', 'andWhere', 'leftJoin', 'orderBy', 'setMaxResults'] as $method) {
       $qb->method($method)->willReturnSelf();
     }
+    // Every query starts with select: forget the parameters of the one before.
+    $qb->method('select')->willReturnCallback(static function () use (&$params, $qb): QueryBuilder {
+      $params = [];
+
+      return $qb;
+    });
+    $qb->method('setParameter')->willReturnCallback(static function (string $name, mixed $value) use (&$params, $qb): QueryBuilder {
+      $params[$name] = $value;
+
+      return $qb;
+    });
     $qb->method('setFirstResult')->willReturnCallback(static function (int $first) use (&$offset, $qb): QueryBuilder {
       $offset = $first;
 
@@ -484,6 +617,9 @@ class StorageLifecycleServiceTest extends TestCase
     $em->method('getRepository')->willReturn($notice_repository);
     $em->method('isOpen')->willReturnCallback(static function () use (&$open): bool {
       return $open;
+    });
+    $em->method('persist')->willReturnCallback(static function (object $entity) use (&$persisted): void {
+      $persisted[] = $entity;
     });
     $em->method('remove')->willReturnCallback(static function (object $project) use (&$removed): void {
       $removed = $project;
@@ -506,13 +642,24 @@ class StorageLifecycleServiceTest extends TestCase
       static fn (string $id): bool => in_array($id, $restoredIds, true)
     );
 
-    return new StorageLifecycleService(
-      $em,
-      $file_repository,
-      $this->createStub(ScreenshotRepository::class),
-      new NullLogger(),
-      $this->createStub(ContentModerationActionRepository::class),
-    );
+    return new class($em, $file_repository, $this->createStub(ScreenshotRepository::class), new NullLogger(), $this->createStub(ContentModerationActionRepository::class), $disk_ratio) extends StorageLifecycleService {
+      public function __construct(
+        EntityManagerInterface $em,
+        ProjectFileRepository $file_repository,
+        ScreenshotRepository $screenshot_repository,
+        LoggerInterface $logger,
+        ContentModerationActionRepository $moderation_actions,
+        private readonly float $disk_ratio,
+      ) {
+        parent::__construct($em, $file_repository, $screenshot_repository, $logger, $moderation_actions, '/storage');
+      }
+
+      #[\Override]
+      public function getDiskUsageRatio(string $path): float
+      {
+        return $this->disk_ratio;
+      }
+    };
   }
 
   private function createProjectStub(
