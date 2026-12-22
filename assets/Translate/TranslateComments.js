@@ -3,6 +3,7 @@ import { ByLineElementContainer, Translation } from './Translation'
 export class TranslateComments extends Translation {
   constructor(translatedByLine, refreshLabel = undefined) {
     super(translatedByLine, refreshLabel)
+    this.translationRequests = new Map()
     this._initListeners()
   }
 
@@ -40,6 +41,13 @@ export class TranslateComments extends Translation {
         if (removeButton) {
           event.stopPropagation()
           const commentId = removeButton.id.substring('remove-comment-translation-button-'.length)
+          this.translationRequests.set(
+            commentId,
+            (this.translationRequests.get(commentId) ?? 0) + 1,
+          )
+          document.getElementById(
+            `comment-translation-loading-spinner-${commentId}`,
+          ).style.display = 'none'
           removeButton.style.display = 'none'
           document.getElementById(`comment-translation-button-${commentId}`).style.display = 'block'
           document.getElementById(`comment-translation-wrapper-${commentId}`).style.display = 'none'
@@ -104,6 +112,9 @@ export class TranslateComments extends Translation {
   ) {
     const params = new URLSearchParams({ target_language: targetLanguage })
     if (sourceLanguage) params.set('source_language', sourceLanguage)
+    const request = (this.translationRequests.get(commentId) ?? 0) + 1
+    this.translationRequests.set(commentId, request)
+    const isCurrent = () => request === this.translationRequests.get(commentId)
 
     return fetch(`${translateCommentUrl}?${params}`, {
       method: 'GET',
@@ -115,11 +126,12 @@ export class TranslateComments extends Translation {
         return response.json()
       })
       .then((data) => {
+        if (!isCurrent()) return
         this.setTranslatedCommentData(commentId, data)
         this.openTranslatedComment(commentId)
       })
       .catch((error) => {
-        this.commentNotTranslated(commentId, error)
+        if (isCurrent()) this.commentNotTranslated(commentId, error)
       })
   }
 }
