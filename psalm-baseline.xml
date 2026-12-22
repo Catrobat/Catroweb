@@ -209,11 +209,6 @@
       <code><![CDATA[$program_xml_properties->header->catrobatLanguageVersion]]></code>
     </PossiblyNullPropertyFetch>
   </file>
-  <file src="src/System/Commands/ImportProjects/ProjectImportCommand.php">
-    <PossiblyNullReference>
-      <code><![CDATA[setViews]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/System/Commands/MigrateRemixGraphsCommand.php">
     <PossiblyNullReference>
       <code><![CDATA[unlock]]></code>
