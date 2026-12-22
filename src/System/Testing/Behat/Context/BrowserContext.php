@@ -425,6 +425,23 @@ class BrowserContext extends MinkContext implements Context
     ));
   }
 
+  /**
+   * Replaces window.fetch on the current page: requests whose URL contains :path answer with :status
+   * (0 = network error, the promise rejects); everything else goes through.
+   */
+  #[\Behat\Step\Given('fetch requests to :path answer with status :status')]
+  public function fetchRequestsToAnswerWithStatus(string $path, int $status): void
+  {
+    $this->getSession()->executeScript(sprintf(
+      'const realFetch = window.fetch.bind(window); const path = %s; const status = %d;'
+      .' window.fetch = (url, ...rest) => String(url).includes(path)'
+      .' ? (status === 0 ? Promise.reject(new TypeError("Failed to fetch")) : Promise.resolve(new Response(null, { status })))'
+      .' : realFetch(url, ...rest)',
+      json_encode($path, JSON_THROW_ON_ERROR),
+      $status
+    ));
+  }
+
   #[\Behat\Step\When('/^I click browser\'s back button$/')]
   public function iClickBrowsersBackButton(): void
   {
