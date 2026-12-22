@@ -420,14 +420,28 @@ export default class extends Controller {
           buttonsStyling: false,
         })
         if (result.isConfirmed) {
-          await fetch(`${this.apiBaseUrlValue}/projects/${projectId}`, {
-            method: 'DELETE',
-            credentials: 'same-origin',
-          })
-          const wrapper = container.querySelector(
-            `.projects-list-item-wrapper[data-project-id="${CSS.escape(projectId)}"]`,
+          try {
+            const delResp = await fetch(`${this.apiBaseUrlValue}/projects/${projectId}`, {
+              method: 'DELETE',
+              credentials: 'same-origin',
+            })
+            if (delResp.ok) {
+              const wrapper = container.querySelector(
+                `.projects-list-item-wrapper[data-project-id="${CSS.escape(projectId)}"]`,
+              )
+              if (wrapper) wrapper.remove()
+              return
+            }
+          } catch (error) {
+            console.error('Failed to delete project:', error)
+          }
+
+          const { showSnackbar, SnackbarDuration } = await import('../../Layout/Snackbar')
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transDeleteError || 'Failed to delete project.',
+            SnackbarDuration.error,
           )
-          if (wrapper) wrapper.remove()
         }
       })
     })
