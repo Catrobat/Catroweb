@@ -217,7 +217,7 @@ class BrowserContext extends MinkContext implements Context
     }
     $this->getSession()->resizeWindow(412, 823);
     $this->getSession()->visit($this->getMinkParameter('base_url'));
-    $this->getSession()->executeScript("localStorage.removeItem('oauthSignIn')");
+    $this->getSession()->executeScript('localStorage.clear(); sessionStorage.clear();');
   }
 
   private bool $urls_blocked = false;
