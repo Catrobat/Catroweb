@@ -74,6 +74,7 @@ class ProjectFileRepository
     return new File($this->zip_dir.$id.'.catrobat');
   }
 
+  /** @phpstan-impure */
   public function checkIfProjectZipFileExists(string $id): bool
   {
     return file_exists($this->zip_dir.$id.'.catrobat');
