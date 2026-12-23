@@ -138,7 +138,12 @@ final class DocsSyncTest extends KernelTestCase
 
   public function testDocsHtmlKeepsExplicitLanguageSeparateFromCanonicalUrls(): void
   {
-    $this->sync->import(DocsSync::readDirectory(self::FIXTURES));
+    $files = DocsSync::readDirectory(self::FIXTURES);
+    // Guide pages only advertise translations that exist in the synced docs.
+    $translation = "---\ntitle: Translated first project\nreviewed: true\n---\n\nSample guide.\n";
+    $files['kab_KAB/getting-started/first-project.md'] = $translation;
+    $files['zh_TW/getting-started/first-project.md'] = $translation;
+    $this->sync->import($files);
     $kernel = self::$kernel;
     $this->assertNotNull($kernel);
     $path = '/app/docs/getting-started/first-project';
@@ -156,6 +161,9 @@ final class DocsSyncTest extends KernelTestCase
     $this->assertStringContainsString('href="../tutorials/jump?locale=de_DE#jump-higher"', (string) $explicit->getContent());
     $this->assertStringContainsString('rel="canonical" href="http://localhost'.$path.'"', (string) $explicit->getContent());
     $this->assertStringContainsString('rel="alternate" hreflang="x-default" href="http://localhost'.$path.'"', (string) $explicit->getContent());
+    $this->assertStringContainsString('rel="alternate" hreflang="kab" href="http://localhost'.$path.'?locale=kab_KAB"', (string) $explicit->getContent());
+    $this->assertStringContainsString('rel="alternate" hreflang="zh-TW" href="http://localhost'.$path.'?locale=zh_TW"', (string) $explicit->getContent());
+    $this->assertStringNotContainsString('hreflang="kab-KAB"', (string) $explicit->getContent());
   }
 
   public function testReferenceOrdersCommonGroupsAndKeepsTheBricksGroup(): void
