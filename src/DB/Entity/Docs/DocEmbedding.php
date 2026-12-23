@@ -1,3 +1,4 @@
+```php
 <?php
 
 declare(strict_types=1);
@@ -22,7 +23,7 @@ class DocEmbedding
     #[ORM\Id]
     #[ORM\Column(type: Types::STRING, length: 32)]
     private string $text_hash,
-    #[ORM\Column(type: Types::JSON)]
+    #[ORM\Column(name: '`vector`', type: Types::JSON)]
     private array $vector,
   ) {
   }
@@ -38,3 +39,4 @@ class DocEmbedding
     return $this->vector;
   }
 }
+```
