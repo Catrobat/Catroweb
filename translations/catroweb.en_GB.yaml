@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'The hidden content will be deleted %days% days after it was hidden unless you fix it or appeal.'
   moderation-hidden:
     message: 'A moderator reviewed a report about your content and hid it because it breaks our community rules.'
+  moderation-avatar-removed:
+    message: 'Your profile picture was removed because it looked like adult content. You can upload a different one.'
   moderation-reason:
     image: '{1}An image (%names%) looked like adult content.|]1,Inf]Some images (%names%) looked like adult content.'
     screenshot: 'The screenshot looked like adult content.'

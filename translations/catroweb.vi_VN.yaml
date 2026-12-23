@@ -707,6 +707,8 @@ catro-notifications:
     deletion: 'Nội dung bị ẩn sẽ bị xóa sau %days% ngày kể từ khi bị ẩn, trừ khi bạn sửa nó hoặc kháng nghị.'
   moderation-hidden:
     message: 'Một người kiểm duyệt đã xem xét báo cáo về nội dung của bạn và đã ẩn nó vì nó vi phạm quy tắc cộng đồng.'
+  moderation-avatar-removed:
+    message: 'Ảnh hồ sơ của bạn đã bị gỡ vì trông giống nội dung người lớn. Bạn có thể tải lên ảnh khác.'
   moderation-reason:
     image: '{1}Một hình ảnh (%names%) trông giống nội dung người lớn.|]1,Inf]Một số hình ảnh (%names%) trông giống nội dung người lớn.'
     screenshot: 'Ảnh chụp màn hình trông giống nội dung người lớn.'

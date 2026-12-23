@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Ukryta treść zostanie usunięta %days% dni po ukryciu, chyba że ją poprawisz lub się odwołasz.'
   moderation-hidden:
     message: 'Moderator sprawdził zgłoszenie dotyczące Twojej treści i ukrył ją, ponieważ łamie zasady naszej społeczności.'
+  moderation-avatar-removed:
+    message: 'Twoje zdjęcie profilowe zostało usunięte, ponieważ wyglądało na treść dla dorosłych. Możesz przesłać inne.'
   moderation-reason:
     image: '{1}Obraz (%names%) wyglądał na treść dla dorosłych.|]1,Inf]Niektóre obrazy (%names%) wyglądały na treści dla dorosłych.'
     screenshot: 'Zrzut ekranu wyglądał na treść dla dorosłych.'

@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Det dolda innehållet tas bort %days% dagar efter att det dolts, om du inte rättar till det eller överklagar.'
   moderation-hidden:
     message: 'En moderator har granskat en rapport om ditt innehåll och dolt det eftersom det bryter mot communityns regler.'
+  moderation-avatar-removed:
+    message: 'Din profilbild togs bort eftersom den såg ut som innehåll för vuxna. Du kan ladda upp en annan.'
   moderation-reason:
     image: '{1}En bild (%names%) såg ut som innehåll för vuxna.|]1,Inf]Några bilder (%names%) såg ut som innehåll för vuxna.'
     screenshot: 'Skärmbilden såg ut som innehåll för vuxna.'

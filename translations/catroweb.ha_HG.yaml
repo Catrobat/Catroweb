@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'Za a goge abin da aka ɓoye kwanaki %days% bayan an ɓoye shi sai dai idan ka gyara shi ko ka ɗaukaka ƙara.'
   moderation-hidden:
     message: 'Mai daidaitawa ya duba rahoto game da abin da ka saka kuma ya ɓoye shi saboda ya karya dokokin al''ummarmu.'
+  moderation-avatar-removed:
+    message: 'An cire hoton bayanin martabarka saboda ya yi kama da abin manya. Kana iya ɗora wani.'
   moderation-reason:
     image: '{1}Wani hoto (%names%) ya yi kama da abin manya.|]1,Inf]Wasu hotuna (%names%) sun yi kama da abin manya.'
     screenshot: 'Hoton allo ya yi kama da abin manya.'
