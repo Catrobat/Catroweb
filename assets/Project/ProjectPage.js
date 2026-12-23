@@ -639,6 +639,9 @@ function initComponents(data, earlyInits) {
 }
 
 function initProjectScreenshotUpload() {
+  // One upload at a time: a slow one could otherwise replace the image chosen after it.
+  let isUploading = false
+
   const createTestFileInput = (parent) => {
     const input = document.createElement('input')
     input.type = 'file'
@@ -656,12 +659,16 @@ function initProjectScreenshotUpload() {
       if (globalConfiguration.environment === 'test' && parentElement) {
         createTestFileInput(parentElement)
       }
+      if (isUploading) return
+
+      isUploading = true
       const spinner = document.getElementById('upload-image-spinner')
       spinner.classList.remove('d-none')
 
       const file = input.files?.[0]
       const processed = await prepareImageFileForUpload(file)
       if (!processed.ok) {
+        isUploading = false
         spinner.classList.add('d-none')
         showSnackbar(
           '#share-snackbar',
@@ -705,6 +712,7 @@ function initProjectScreenshotUpload() {
           SnackbarDuration.error,
         )
       } finally {
+        isUploading = false
         spinner.classList.add('d-none')
       }
     }
@@ -712,6 +720,8 @@ function initProjectScreenshotUpload() {
   const changeButton = document.getElementById('change-project-thumbnail-button')
   if (changeButton) {
     changeButton.addEventListener('click', () => {
+      if (isUploading) return
+
       const input = document.createElement('input')
       input.type = 'file'
       input.accept = 'image/*'

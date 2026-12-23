@@ -40,13 +40,19 @@ document.getElementById('studio-detail-tabs')?.addEventListener('change', (event
   activePane.classList.add('show', 'active')
 })
 
-document.getElementById('std-header-form')?.addEventListener('change', (event) => {
+document.getElementById('std-header-form')?.addEventListener('change', async (event) => {
   event.preventDefault()
   const fileInput = document.getElementById('std-header')
   const studioId = document.getElementById('studio-id').value
   const url = `${document.getElementById('js-api-routing').dataset.baseUrl}/api/studios/${studioId}`
   if (fileInput.files.length > 0) {
-    uploadCoverImage(url, fileInput.files[0])
+    // One upload at a time: a slow one could otherwise replace the cover chosen after it.
+    fileInput.disabled = true
+    try {
+      await uploadCoverImage(url, fileInput.files[0])
+    } finally {
+      fileInput.disabled = false
+    }
   }
 })
 
