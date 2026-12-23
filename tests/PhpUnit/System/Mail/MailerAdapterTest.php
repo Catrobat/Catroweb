@@ -146,6 +146,17 @@ final class MailerAdapterTest extends TestCase
     $this->assertFalse($this->adapter($mailer, $budget)->sendNow('someone@example.org', 'Inactive', 'mail.html.twig', [], 'management'));
   }
 
+  public function testSendingRightAwayReturnsFalseForInvalidAddress(): void
+  {
+    $mailer = $this->createMock(MailerInterface::class);
+    $mailer->expects($this->never())->method('send');
+    $budget = $this->createMock(EmailBudgetManager::class);
+    $budget->method('canSend')->willReturn(true);
+    $budget->expects($this->never())->method('recordSend');
+
+    $this->assertFalse($this->adapter($mailer, $budget)->sendNow('a..b@example.com', 'Inactive', 'mail.html.twig', [], 'management'));
+  }
+
   /** Sends like the request, then delivers like the worker; false if nothing was delivered. */
   private function sendNow(MailerInterface $mailer, EmailBudgetManager $budget, string $to, string $type = 'admin'): bool
   {
