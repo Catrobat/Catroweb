@@ -7,6 +7,7 @@ import AcceptLanguage from '../Api/AcceptLanguage'
 import { app } from '../bootstrap'
 import { copyToClipboard } from '../Components/ClipboardHelper'
 import { escapeHtml } from '../Components/HtmlEscape'
+import { getPageLocales } from '../Components/PageLocale'
 import { withDisabledButton } from '../Components/PendingButton'
 import ActivityListController from '../controllers/studio/activity-list_controller'
 import CommentController from '../controllers/studio/comment_controller'
@@ -787,7 +788,7 @@ function renderInvite(invite) {
       ? ds.transUses.replace('%uses%', invite.uses)
       : ds.transUsesMax.replace('%uses%', invite.uses).replace('%max%', invite.max_uses)
   meta.textContent = invite.expires_at
-    ? `${uses} · ${ds.transExpires.replace('%date%', new Date(invite.expires_at).toLocaleDateString())}`
+    ? `${uses} · ${ds.transExpires.replace('%date%', new Date(invite.expires_at).toLocaleDateString(getPageLocales()))}`
     : uses
 
   const copy = document.createElement('button')
