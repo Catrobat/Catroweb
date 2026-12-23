@@ -95,6 +95,26 @@ final class CleanInactiveUsersCommandTest extends KernelTestCase
     $this->assertNull($this->em->find(User::class, $returned)?->getInactivityWarnedAt(), 'a login after the warning cancels it');
   }
 
+  public function testNeitherWarnsNorDeletesSuspendedOrDisabledAccounts(): void
+  {
+    $kept = [];
+    foreach (['profile_hidden = 1', 'enabled = 0'] as $state) {
+      foreach ([null, '-31 days'] as $warned) {
+        $id = $this->user('-3 years', '-3 years', $warned);
+        $this->em->getConnection()->executeStatement('UPDATE fos_user SET '.$state.' WHERE id = ?', [$id]);
+        $kept[$state.' warned '.($warned ?? 'never')] = $id;
+      }
+    }
+
+    new CommandTester($this->command())->execute([]);
+    $this->em->clear();
+
+    foreach ($kept as $case => $id) {
+      $this->assertNotNull($this->em->find(User::class, $id), $case);
+      $this->assertNotContains($id.'@example.org', $this->mailed, $case);
+    }
+  }
+
   public function testStopsWhenTheMailBudgetRunsOutAndRecordsOnlyDeliveredWarnings(): void
   {
     $first = $this->user('-3 years', null, null, [], '00000001-0000-4000-8000-'.substr(bin2hex(random_bytes(6)), 0, 12));

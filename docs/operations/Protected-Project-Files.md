@@ -5,7 +5,7 @@ Extracted project files are served through Symfony, never as static files.
 ## Decisions
 
 - `/project-files/{id}/assets/{path}` replaces the old static extracted-preview URLs and uses the project-page access rules. `/project-files/{id}/archive` and `/api/projects/{id}/catrobat` keep the stricter archive rules (invisible/auto-hidden excluded even for owners/admins).
-- `private` stays an unlisted flag, not owner-only: an accessible project is reachable by ID.
+- `private` stays an unlisted flag, not owner-only: an accessible project is reachable by ID. Search engines are told not to index the page of a private or hidden project (`noindex`, as a meta tag and as `X-Robots-Tag`).
 - Only recognized raster/audio assets, screenshots and `code.xml` are delivered; the response type is the detected MIME, not the filename. Project-directory symlinks are rejected; raw content-addressed storage URLs are denied, so sharing a hash never grants access to another project's files.
 - SVG previews get `Content-Security-Policy: sandbox; default-src 'none'; ...` and are always streamed by PHP, so the sandbox survives. Everything is `private, no-store` with `nosniff`.
 - Assets never count as downloads. On-demand extraction spends the per-IP `downloadBurstLimiter` budget (429 + `Retry-After`).

@@ -58,6 +58,8 @@ class UserRequestValidator extends AbstractRequestValidator
   // How long a list that could not be loaded is remembered before the next request tries again.
   private const int PSL_RETRY_TTL = 300;
 
+  private bool $picture_scan_pending = false;
+
   public function __construct(
     ValidatorInterface $validator,
     TranslatorInterface $translator,
@@ -93,6 +95,9 @@ class UserRequestValidator extends AbstractRequestValidator
   {
     if (!is_null($request->getEmail()) && $user->getEmail() !== $request->getEmail()) {
       $this->validateEmail($request->getEmail(), $locale, self::MODE_UPDATE, $user);
+      if (self::isSameEmail($request->getEmail(), $user->getParentEmail())) {
+        $this->getValidationWrapper()->addError($this->__('api.registerUser.parentEmailSameAsUser', [], $locale), 'email');
+      }
     }
 
     if (!is_null($request->getUsername()) && $user->getUsername() !== $request->getUsername()) {
@@ -267,8 +272,15 @@ class UserRequestValidator extends AbstractRequestValidator
     }
   }
 
+  /** Whether the last validated picture was accepted without a scan because the scanner was unavailable. */
+  public function isPictureScanPending(): bool
+  {
+    return $this->picture_scan_pending;
+  }
+
   private function validateAndResizePicture(string $picture_in, ?string &$picture_out, string $locale): void
   {
+    $this->picture_scan_pending = false;
     if ('' === $picture_in || '0' === $picture_in) {
       return;
     }
@@ -289,6 +301,7 @@ class UserRequestValidator extends AbstractRequestValidator
           return;
         }
 
+        $this->picture_scan_pending = $scanResult->unavailable;
         $picture_out = 'data:'.$result->getImageMimeType().';base64,'.base64_encode($resizedBlob);
       } catch (\ImagickException) {
         $this->getValidationWrapper()->addError($this->__('api.registerUser.pictureInvalid', [], $locale), $KEY);
@@ -404,6 +417,15 @@ class UserRequestValidator extends AbstractRequestValidator
     return $age;
   }
 
+  /**
+   * A child and its parent need different addresses. Every place that sets one of the two compares them with this.
+   */
+  public static function isSameEmail(?string $email, ?string $other_email): bool
+  {
+    return null !== $email && null !== $other_email
+      && mb_strtolower(trim($email)) === mb_strtolower(trim($other_email));
+  }
+
   private function validateParentEmail(?int $age, ?string $parent_email, ?string $user_email, string $locale): void
   {
     if (null === $age || $age >= self::PARENTAL_CONSENT_AGE) {
@@ -429,7 +451,7 @@ class UserRequestValidator extends AbstractRequestValidator
       return;
     }
 
-    if (null !== $user_email && mb_strtolower($parent_email) === mb_strtolower($user_email)) {
+    if (self::isSameEmail($parent_email, $user_email)) {
       $this->getValidationWrapper()->addError(
         $this->__('api.registerUser.parentEmailSameAsUser', [], $locale),
         'parent_email'

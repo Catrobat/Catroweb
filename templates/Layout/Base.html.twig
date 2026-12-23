@@ -24,6 +24,7 @@
   </script>
   <script>(function(){var t=localStorage.getItem('theme');t=t==='light'||t==='dark'||t==='auto'?t:'auto';if(t==='auto'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-bs-theme',t);document.documentElement.setAttribute('data-swal2-theme',t);})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% if noindex|default(false) %}<meta name="robots" content="noindex">{% endif %}
 
   <title>
     {% block title %}{{ 'title'|trans({}, 'catroweb') }}{% endblock %}

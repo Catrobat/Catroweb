@@ -31,11 +31,13 @@ class MaintenanceController extends CRUDController
   /**
    * @throws \Exception
    */
-  public function compressedAction(): RedirectResponse
+  public function compressedAction(Request $request): RedirectResponse
   {
     if (!$this->admin->isGranted('EXTRACTED')) {
       throw new AccessDeniedException();
     }
+
+    $this->validateCsrfToken($request, 'admin_action');
 
     $application = new Application($this->kernel);
     $application->setAutoExit(false);

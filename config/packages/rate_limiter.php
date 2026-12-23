@@ -105,6 +105,12 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         'limit' => 5,
         'interval' => '1 hour',
       ],
+      // PATCH /api/users/me with a new username, email or password, per account. Counts every request.
+      'account_change_burst' => [
+        'policy' => 'sliding_window',
+        'limit' => 10,
+        'interval' => '15 minutes',
+      ],
       // Every email change on PATCH /api/users/me sends a verification mail.
       'email_change_daily' => [
         'policy' => 'sliding_window',

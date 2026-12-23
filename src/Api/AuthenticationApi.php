@@ -9,6 +9,7 @@ use App\Api\Services\Authentication\AuthenticationApiFacade;
 use App\Api\Services\Base\AbstractApiController;
 use App\DB\Entity\User\User;
 use App\Security\Authentication\RestoreCredentials\RestoreCredentialService;
+use App\Security\Authentication\SuspensionAuthenticationFailureEventListener;
 use OpenAPI\Server\Api\AuthenticationApiInterface;
 use OpenAPI\Server\Model\JWTResponse;
 use OpenAPI\Server\Model\LoginRequest;
@@ -112,6 +113,19 @@ class AuthenticationApi extends AbstractApiController implements AuthenticationA
       return null;
     }
     $user = $this->facade->getProcessor()->connectUserToAccount($payload, $resource_owner);
+    if (!$user->isEnabled()) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return null;
+    }
+
+    // Same answer as the app's password login.
+    if ($user->getProfileHidden()) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return SuspensionAuthenticationFailureEventListener::RESPONSE_BODY;
+    }
+
     $token = $this->facade->getProcessor()->createJWTByUser($user);
     $refresh_token = $this->facade->getProcessor()->createRefreshTokenByUser($user);
     $responseCode = Response::HTTP_OK;
@@ -234,6 +248,10 @@ class AuthenticationApi extends AbstractApiController implements AuthenticationA
    */
   private function createSession(User $user): JWTResponse
   {
+    if (!$user->isEnabled()) {
+      throw new UnauthorizedHttpException('', RestoreCredentialService::FAILED);
+    }
+
     $processor = $this->facade->getProcessor();
 
     return $this->facade->getResponseManager()->createOAuthPostResponse($processor->createJWTByUser($user), $processor->createRefreshTokenByUser($user));

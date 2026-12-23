@@ -1,4 +1,6 @@
 {% if object.state == 1 %}
-  <a class="btn btn-sm btn-danger" href="{{ admin.generateObjectUrl('rejectAppeal', object) }}"><i
-        class="fa fa-times"></i> Reject </a>
+  <form method="post" action="{{ admin.generateObjectUrl('rejectAppeal', object) }}" style="display: inline-block;">
+    <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
+    <button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-times"></i> Reject </button>
+  </form>
 {% endif %}

@@ -445,6 +445,11 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       } else {
         $project = $this->scratch_manager->importProject($scratch_id, $consume_conversion_quota, $ip);
       }
+
+      // Answers with a project only if the current user may open its page.
+      if (null === $this->facade->getLoader()->findProjectIfVisibleToCurrentUser((string) $project->getId())) {
+        throw new ScratchConversionException('This Scratch project is not available.', ScratchConversionException::NOT_FOUND);
+      }
     } catch (ScratchConversionException $exception) {
       [$responseCode, $type] = match ($exception->getCode()) {
         ScratchConversionException::NOT_FOUND => [Response::HTTP_NOT_FOUND, 'not_found'],

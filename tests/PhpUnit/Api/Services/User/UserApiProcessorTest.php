@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Api\Services\User;
 
 use App\Api\Services\User\UserApiProcessor;
 use App\DB\Entity\User\User;
+use App\DB\Enum\ContentType;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\System\Mail\MailerAdapter;
@@ -101,13 +102,25 @@ class UserApiProcessorTest extends TestCase
     $this->assertNull($this->createProcessor()->sanitizeCurrentlyWorkingOn(null));
   }
 
-  private function createProcessor(?TextSanitizer $text_sanitizer = null): UserApiProcessor
+  public function testAPictureThatCouldNotBeScannedIsQueuedForAScan(): void
+  {
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->once())->method('queueImageScan')->with(ContentType::User, 'u1');
+    $user = new User();
+    $user->setId('u1');
+    $processor = $this->createProcessor(auto_moderation: $auto_moderation);
+
+    $processor->updateUser($user, new UpdateUserRequest(['picture' => 'data:image/png;base64,AAAA']), true);
+    $processor->updateUser($user, new UpdateUserRequest(['picture' => 'data:image/png;base64,AAAA']));
+  }
+
+  private function createProcessor(?TextSanitizer $text_sanitizer = null, ?AutoModerationService $auto_moderation = null): UserApiProcessor
   {
     return new UserApiProcessor(
       $this->createStub(UserManager::class),
       $text_sanitizer ?? new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
       $this->createStub(UserAvatarService::class),
-      $this->createStub(AutoModerationService::class),
+      $auto_moderation ?? $this->createStub(AutoModerationService::class),
       $this->createStub(MailerAdapter::class),
       $this->createStub(TranslatorInterface::class),
     );

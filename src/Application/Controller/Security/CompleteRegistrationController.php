@@ -78,8 +78,7 @@ class CompleteRegistrationController extends AbstractController
         return $this->redirectToRoute('complete_registration');
       }
 
-      $userEmail = $user->getEmail();
-      if (null !== $userEmail && mb_strtolower($parentEmail) === mb_strtolower($userEmail)) {
+      if (UserRequestValidator::isSameEmail($parentEmail, $user->getEmail())) {
         $this->addFlash('error', 'Parent email must be different from your own email address.');
 
         return $this->redirectToRoute('complete_registration');

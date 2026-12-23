@@ -1,9 +1,11 @@
 {% if object.state == 1 %}
-  <a class="btn btn-sm btn-warning" href="{{ admin.generateObjectUrl('rejectReport', object) }}"><i
-        class="fa fa-times"></i> Reject </a>
+  <form method="post" action="{{ admin.generateObjectUrl('rejectReport', object) }}" style="display: inline-block;">
+    <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
+    <button type="submit" class="btn btn-sm btn-warning"><i class="fa fa-times"></i> Reject </button>
+  </form>
   {% if object.contentType == 'project' %}
     <form method="post" action="{{ admin.generateObjectUrl('rejectNotForKidsReport', object) }}" style="display: inline-block;">
-      <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('reject_not_for_kids_' ~ object.id) }}">
+      <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
       <button type="submit" name="reject_not_for_kids" class="btn btn-sm btn-default"
               title="Rejects the report and marks the project not for kids"><i class="fa fa-child"></i> Reject + not for kids </button>
     </form>

@@ -56,7 +56,7 @@ Feature: Scoped admin roles
       | ROLE_MEDIAPACKAGE |
       | ROLE_STATISTICS   |
 
-  Scenario Outline: A scoped admin cannot run or open another section's custom admin actions
+  Scenario Outline: A scoped admin cannot open another section's custom admin pages
     Given there are users:
       | id | name  |
       | 2  | Owner |
@@ -70,16 +70,9 @@ Feature: Scoped admin roles
 
     Examples:
       | page                                                             |
-      | /admin/project/1/hard-delete                                     |
-      | /admin/project/1/soft-delete                                     |
-      | /admin/project/1/toggle-protected                                |
-      | /admin/project/1/toggle-approved                                 |
-      | /admin/project/approval/1/approve                                |
-      | /admin/project/approval/1/invisible                              |
       | /admin/project/approval/1/skip                                   |
       | /admin/user/data-report/2/retrieveUserData                       |
       | /admin/user-communication/email/list                             |
-      | /admin/user-communication/email/send?username=Owner&template=reset |
       | /admin/user-communication/email/preview?template=reset&username=Owner |
       | /admin/user-communication/notification/list                      |
       | /admin/system/feature-flag/list                                  |
@@ -89,6 +82,31 @@ Feature: Scoped admin roles
       | /admin/system/db/flavors/list                                    |
       | /admin/system/db/special-updater/list                            |
       | /admin/system/db/tags/list                                       |
+
+  Scenario Outline: A scoped admin cannot run another section's custom admin actions
+    Given there are users:
+      | id | name  |
+      | 2  | Owner |
+    And there are projects:
+      | id | name    | owned by |
+      | 1  | project | Owner    |
+    And I am a user with role "ROLE_MEDIAPACKAGE"
+    And I do not follow redirects
+    When I request "POST" "<page>"
+    Then the response status code should be "403"
+
+    Examples:
+      | page                                          |
+      | /admin/project/1/hard-delete                  |
+      | /admin/project/1/soft-delete                  |
+      | /admin/project/1/toggle-protected             |
+      | /admin/project/1/toggle-approved              |
+      | /admin/project/approval/1/approve             |
+      | /admin/project/approval/1/invisible           |
+      | /admin/user-communication/email/send          |
+      | /admin/system/maintenance/compressed          |
+      | /admin/system/background-tasks/reset_cron_job |
+      | /admin/system/db/tags/update_tags             |
 
   Scenario Outline: A scoped admin cannot resolve reports or appeals
     Given there are users:
@@ -106,17 +124,17 @@ Feature: Scoped admin roles
       | 00000000-0000-0000-0000-000000000701 | Owner     | project      | 1          | review | pending | 2024-01-01 10:00:00 |
     And I am a user with role "<role>"
     And I do not follow redirects
-    When I request "GET" "/admin/moderation/report/00000000-0000-0000-0000-000000000601/acceptReport"
+    When I request "POST" "/admin/moderation/report/00000000-0000-0000-0000-000000000601/acceptReport"
     Then the response status code should be "403"
-    When I request "GET" "/admin/moderation/report/00000000-0000-0000-0000-000000000601/rejectReport"
+    When I request "POST" "/admin/moderation/report/00000000-0000-0000-0000-000000000601/rejectReport"
     Then the response status code should be "403"
     When I request "POST" "/admin/moderation/report/00000000-0000-0000-0000-000000000601/hideWarnReport"
     Then the response status code should be "403"
     When I request "POST" "/admin/moderation/report/00000000-0000-0000-0000-000000000601/warnReport"
     Then the response status code should be "403"
-    When I request "GET" "/admin/moderation/appeal/00000000-0000-0000-0000-000000000701/approveAppeal"
+    When I request "POST" "/admin/moderation/appeal/00000000-0000-0000-0000-000000000701/approveAppeal"
     Then the response status code should be "403"
-    When I request "GET" "/admin/moderation/appeal/00000000-0000-0000-0000-000000000701/rejectAppeal"
+    When I request "POST" "/admin/moderation/appeal/00000000-0000-0000-0000-000000000701/rejectAppeal"
     Then the response status code should be "403"
     And moderation report "00000000-0000-0000-0000-000000000601" should have state "new"
     And moderation appeal "00000000-0000-0000-0000-000000000701" should have state "pending"
@@ -141,7 +159,11 @@ Feature: Scoped admin roles
       | 00000000-0000-0000-0000-000000000602 | Reporter | project      | 1          | spam     | new   | 2024-01-01 10:00:00 |
     And I am a logged in as super admin
     And I do not follow redirects
-    When I request "GET" "/admin/moderation/report/00000000-0000-0000-0000-000000000602/acceptReport"
+    When I request "POST" "/admin/moderation/report/00000000-0000-0000-0000-000000000602/acceptReport"
+    Then the response status code should be "400"
+    And moderation report "00000000-0000-0000-0000-000000000602" should have state "new"
+    When I GET "/admin/moderation/report/list"
+    And I submit the admin action "/admin/moderation/report/00000000-0000-0000-0000-000000000602/acceptReport"
     Then the response status code should be "302"
     And moderation report "00000000-0000-0000-0000-000000000602" should have state "accepted"
 
@@ -157,9 +179,12 @@ Feature: Scoped admin roles
     When I GET "/admin/project/approval/list"
     Then the client response should contain "waiting project"
     And the client response should not contain "held project"
-    When I GET "/admin/project/approval/2/approve"
+    When I GET "/admin/project/approval/1/show"
+    And I submit the admin action "/admin/project/approval/2/approve"
     Then the project "held project" should not be approved
-    When I GET "/admin/project/approval/2/invisible"
+    When I GET "/admin/project/approval/1/show"
+    And I submit the admin action "/admin/project/approval/2/invisible"
     Then the project "held project" should not be approved
-    When I GET "/admin/project/approval/1/approve"
+    When I GET "/admin/project/approval/1/show"
+    And I submit the admin action "/admin/project/approval/1/approve"
     Then the project "waiting project" should be approved

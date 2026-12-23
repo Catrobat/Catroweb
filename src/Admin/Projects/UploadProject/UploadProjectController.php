@@ -60,6 +60,9 @@ class UploadProjectController extends CRUDController
       return $this->redirectToRoute('admin_upload_project_list');
     }
 
+    // After the size check: PHP drops the whole form, token included, when the upload is too large.
+    $this->validateCsrfToken($request, 'admin_action');
+
     $username = trim((string) $request->request->get('username'));
     if ('' === $username) {
       $this->addFlash('sonata_flash_error', 'Please enter a username.');
@@ -69,7 +72,7 @@ class UploadProjectController extends CRUDController
 
     $user = $this->user_manager->findUserByUsername($username);
     if (!$user instanceof User) {
-      $this->addFlash('sonata_flash_error', sprintf('User "%s" not found.', $username));
+      $this->addFlash('sonata_flash_error', sprintf('User "%s" not found.', $this->escapeHtml($username)));
 
       return $this->redirectToRoute('admin_upload_project_list');
     }
@@ -83,7 +86,7 @@ class UploadProjectController extends CRUDController
     }
 
     if (!$file->isValid()) {
-      $this->addFlash('sonata_flash_error', sprintf('File upload error: %s', $file->getErrorMessage()));
+      $this->addFlash('sonata_flash_error', sprintf('File upload error: %s', $this->escapeHtml($file->getErrorMessage())));
 
       return $this->redirectToRoute('admin_upload_project_list');
     }
@@ -130,9 +133,9 @@ class UploadProjectController extends CRUDController
 
       $this->addFlash('sonata_flash_success', sprintf(
         'Project "%s" (ID: %s) uploaded successfully for user "%s".',
-        $project->getName(),
+        $this->escapeHtml($project->getName()),
         (string) $project->getId(),
-        (string) $user->getUsername(),
+        $this->escapeHtml((string) $user->getUsername()),
       ));
     } catch (\Exception $e) {
       $this->logger->error('Admin project upload failed', [
@@ -140,7 +143,7 @@ class UploadProjectController extends CRUDController
         'exception' => $e,
         'username' => $username,
       ]);
-      $this->addFlash('sonata_flash_error', sprintf('Upload failed: %s', $e->getMessage()));
+      $this->addFlash('sonata_flash_error', sprintf('Upload failed: %s', $this->escapeHtml($e->getMessage())));
     }
 
     return $this->redirectToRoute('admin_upload_project_list');

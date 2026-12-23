@@ -344,6 +344,16 @@ class ApiContext implements Context
   }
 
   /**
+   * Posts an admin action with the CSRF token of the admin page that was requested last.
+   */
+  #[\Behat\Step\When('/^I submit the admin action "([^"]*)"$/')]
+  public function iSubmitTheAdminAction(string $url): void
+  {
+    $token = $this->getKernelBrowser()->getCrawler()->filter('input[name="_sonata_csrf_token"]')->attr('value');
+    $this->getKernelBrowser()->request('POST', $url, ['_sonata_csrf_token' => $token]);
+  }
+
+  /**
    * @throws \Exception
    */
   #[\Behat\Step\When('/^I DELETE "([^"]*)"$/')]
