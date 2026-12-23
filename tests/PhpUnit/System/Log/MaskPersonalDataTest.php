@@ -150,6 +150,10 @@ class MaskPersonalDataTest extends KernelTestCase
       }
     );
     $this->assertIsArray($result);
+    // Bugsnag adds source code around each frame, which can be this file with its test values.
+    foreach (array_keys($result['exceptions']) as $i) {
+      unset($result['exceptions'][$i]['stacktrace']);
+    }
 
     return $result;
   }
