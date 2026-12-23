@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { compressImageIfNeeded } from '../../assets/Studio/ImageCompressor.js'
+import {
+  compressImageIfNeeded,
+  isAllowedCoverType,
+  isAllowedImageType,
+} from '../../assets/Studio/ImageCompressor.js'
+
+test('a cover without a known type is left to the server, other uploads still need a type', () => {
+  // Browsers derive the type from the file extension, so it is empty for a file without one.
+  assert.equal(isAllowedCoverType({ type: '' }), true)
+  assert.equal(isAllowedCoverType({ type: 'image/jpeg' }), true)
+  assert.equal(isAllowedCoverType({ type: 'image/svg+xml' }), false)
+  assert.equal(isAllowedCoverType({ type: 'text/plain' }), false)
+  assert.equal(isAllowedImageType({ type: '' }), false)
+})
 
 // The CSP does not allow blob: images, so compression must never create a blob: URL.
 function withCanvas(

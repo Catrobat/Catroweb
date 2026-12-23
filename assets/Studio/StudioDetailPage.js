@@ -4,6 +4,7 @@ import '../Components/Switch'
 import '../Components/TextArea'
 import '../Components/TextField'
 import AcceptLanguage from '../Api/AcceptLanguage'
+import { extractFieldErrors } from '../Api/ResponseHelper'
 import { app } from '../bootstrap'
 import { copyToClipboard } from '../Components/ClipboardHelper'
 import { escapeHtml } from '../Components/HtmlEscape'
@@ -17,7 +18,7 @@ import ProjectListController from '../controllers/studio/project-list_controller
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
-import { compressImageIfNeeded, exceedsMaxSize, isAllowedImageType } from './ImageCompressor'
+import { compressImageIfNeeded, exceedsMaxSize, isAllowedCoverType } from './ImageCompressor'
 
 import '../Project/ProjectList.css'
 import './AdminSettings.css'
@@ -62,7 +63,7 @@ document.getElementById('std-header-form')?.addEventListener('change', async (ev
 async function uploadCoverImage(url, file) {
   const header = document.getElementById('studio-header')
 
-  if (!isAllowedImageType(file)) {
+  if (!isAllowedCoverType(file)) {
     showSnackbar(
       '#share-snackbar',
       header?.dataset.transInvalidType || 'Invalid image type. Please use JPEG, PNG, or GIF.',
@@ -143,8 +144,14 @@ async function uploadCoverImage(url, file) {
       }
     })
   } else if (response.status === 422) {
-    response.text().then((text) => {
-      showSnackbar('#share-snackbar', text, SnackbarDuration.error)
+    response.json().then((data) => {
+      showSnackbar(
+        '#share-snackbar',
+        extractFieldErrors(data).image_file ||
+          header?.dataset.transError ||
+          'Oops, something did not work. Please try again!',
+        SnackbarDuration.error,
+      )
     })
   } else if (response.status === 403) {
     handleAccountState403(response, {
