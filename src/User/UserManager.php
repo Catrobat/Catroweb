@@ -8,6 +8,7 @@ use App\DB\Entity\Project\Project;
 use App\DB\Entity\RefreshToken;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
+use App\Moderation\SuspendedEmails;
 use App\Project\ProjectManager;
 use App\Security\PasswordGenerator;
 use App\Utils\CanonicalFieldsUpdater;
@@ -41,6 +42,7 @@ class UserManager
     protected ProjectManager $project_manager,
     protected UrlHelper $url_helper,
     protected UserRepository $user_repository,
+    private readonly SuspendedEmails $suspended_emails,
   ) {
   }
 
@@ -262,6 +264,12 @@ class UserManager
     return $this->findOneBy([
       'emailCanonical' => $this->canonicalFieldsUpdater->canonicalizeEmail($email),
     ]);
+  }
+
+  /** Whether the email belonged to a suspended account that was deleted: no new account may use it. */
+  public function isEmailSuspended(string $email): bool
+  {
+    return $this->suspended_emails->contains($email);
   }
 
   public function findUserByUsernameOrEmail(string $usernameOrEmail): ?User

@@ -71,6 +71,13 @@ class UserRequestValidatorUpdateTest extends TestCase
     $this->assertSame(['email' => 'api.registerUser.emailAlreadyInUse'], $errors);
   }
 
+  public function testTheEmailOfADeletedSuspendedAccountLooksTaken(): void
+  {
+    $errors = $this->validateUpdate(['email' => 'banned@example.com', 'current_password' => '123456'], null, true);
+
+    $this->assertSame(['email' => 'api.registerUser.emailAlreadyInUse'], $errors);
+  }
+
   public function testChangingTheEmailNeedsTheCurrentPassword(): void
   {
     $errors = $this->validateUpdate(['email' => 'new@example.com'], null);
@@ -309,6 +316,7 @@ class UserRequestValidatorUpdateTest extends TestCase
     $user_manager = $this->createStub(UserManager::class);
     $user_manager->method('findUserByUsername')->willReturn($found_user);
     $user_manager->method('findUserByEmail')->willReturn($found_user);
+    $user_manager->method('isEmailSuspended')->willReturnCallback(static fn (string $email): bool => 'banned@example.com' === $email);
     $cache = $this->createStub(CacheInterface::class);
     $cache->method('get')->willReturn(['com' => true]);
     $password_hasher = $this->createStub(PasswordHasherInterface::class);
