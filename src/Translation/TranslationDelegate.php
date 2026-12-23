@@ -26,6 +26,8 @@ class TranslationDelegate
   private const int JOB_FAILED_TTL = 180;
   // Finished pieces of a project translation stay cached so a retry only translates missing pieces.
   private const int PIECE_CACHE_TTL = 86_400;
+  // Comment translations are cached for 30 days.
+  private const int COMMENT_CACHE_TTL = 2_592_000;
 
   public function __construct(
     private readonly ProjectCustomTranslationRepository $project_custom_translation_repository,
@@ -289,6 +291,8 @@ class TranslationDelegate
   }
 
   /**
+   * @phpstan-impure
+   *
    * @throws \InvalidArgumentException
    * @throws UnsupportedLanguageException
    */
@@ -296,7 +300,31 @@ class TranslationDelegate
   {
     [$source_language, $target_language] = $this->machineLanguages($source_language, $target_language);
 
-    return $this->api->translate($text, $source_language, $target_language);
+    $key = 'comment_translation.'.hash('sha256', ($source_language ?? 'auto')."\0".$target_language."\0".$text);
+    $item = $this->cache->getItem($key);
+    $cached = $item->get();
+    if ($item->isHit() && is_array($cached) && is_string($cached['translation'] ?? null)) {
+      $result = new TranslationResult();
+      $result->translation = $cached['translation'];
+      $result->detected_source_language = is_string($cached['detected_source_language'] ?? null) ? $cached['detected_source_language'] : null;
+      $result->cache = LibreTranslateApi::PROVIDER;
+
+      return $result;
+    }
+
+    $result = $this->api->translate($text, $source_language, $target_language);
+    if (!$result instanceof TranslationResult) {
+      return null;
+    }
+
+    if (isset($result->translation) && '' !== trim($result->translation)) {
+      $this->cache->save($item->set([
+        'translation' => $result->translation,
+        'detected_source_language' => $result->detected_source_language,
+      ])->expiresAfter(self::COMMENT_CACHE_TTL));
+    }
+
+    return $result;
   }
 
   /**

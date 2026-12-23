@@ -38,6 +38,47 @@ class TranslationDelegateTest extends TestCase
     $this->assertSame($expected_result, $this->delegate($api)->translate('test', 'en', 'fr'));
   }
 
+  public function testTranslateCachesSuccessfulResultAndTranslatesEditedTextAgain(): void
+  {
+    $api = $this->createMock(LibreTranslateApi::class);
+    $api->expects($this->exactly(2))->method('translate')
+      ->willReturnCallback(fn (string $text): TranslationResult => $this->translationResult('FR:'.$text, 'en'))
+    ;
+
+    $delegate = $this->delegate($api);
+
+    $first = $delegate->translate('Hello comment', null, 'fr');
+    $this->assertNotNull($first);
+    $this->assertSame('FR:Hello comment', $first->translation);
+    $this->assertSame('en', $first->detected_source_language);
+
+    $cached = $delegate->translate('Hello comment', null, 'fr');
+    $this->assertNotNull($cached);
+    $this->assertSame('FR:Hello comment', $cached->translation);
+    $this->assertSame('en', $cached->detected_source_language);
+    $this->assertSame(LibreTranslateApi::PROVIDER, $cached->cache);
+
+    $edited = $delegate->translate('Edited comment', null, 'fr');
+    $this->assertNotNull($edited);
+    $this->assertSame('FR:Edited comment', $edited->translation);
+  }
+
+  public function testTranslateDoesNotCacheFailures(): void
+  {
+    $api = $this->createMock(LibreTranslateApi::class);
+    $api->expects($this->exactly(2))->method('translate')
+      ->willReturnOnConsecutiveCalls(null, $this->translationResult('FR:Hello'))
+    ;
+
+    $delegate = $this->delegate($api);
+
+    $this->assertNull($delegate->translate('Hello', 'en', 'fr'));
+
+    $retried = $delegate->translate('Hello', 'en', 'fr');
+    $this->assertNotNull($retried);
+    $this->assertSame('FR:Hello', $retried->translation);
+  }
+
   #[DataProvider('provideInvalidLanguageCode')]
   public function testInvalidLanguageCode(string $invalid_code): void
   {
