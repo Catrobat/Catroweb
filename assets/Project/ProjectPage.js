@@ -28,7 +28,7 @@ import './ProjectPage.css'
 const projectElement = document.querySelector('.js-project')
 const projectDescriptionCreditsElement = document.querySelector('.js-project-description-credits')
 const projectCommentsElement = document.querySelector('.js-project-comments')
-const appLanguageElement = document.querySelector('#app-language')
+const { visitorLocale } = document.querySelector('#app-language').dataset
 const projectId = projectElement.dataset.projectId
 const baseUrl = projectElement.dataset.baseUrl
 const isMyProject = projectElement.dataset.myProject === 'true'
@@ -584,7 +584,7 @@ function initComponents(data, earlyInits) {
 
   ProjectName(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     isMyProject,
     new CustomTranslationApi('name', baseUrl, definedLanguages),
     editorNavigation,
@@ -592,7 +592,7 @@ function initComponents(data, earlyInits) {
 
   ProjectDescription(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     projectDescriptionCreditsElement.dataset.transMoreInfo,
     projectDescriptionCreditsElement.dataset.transLessInfo,
     isMyProject,
@@ -601,7 +601,7 @@ function initComponents(data, earlyInits) {
 
   ProjectCredits(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     isMyProject,
     new CustomTranslationApi('credit', baseUrl, definedLanguages),
   )

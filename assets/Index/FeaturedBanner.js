@@ -1,4 +1,3 @@
-import AcceptLanguage from '../Api/AcceptLanguage'
 import { createPictureElement } from '../Layout/ImageVariants'
 
 // Keep in sync with banner_mobile_media in templates/Index/IndexPage.html.twig,
@@ -20,10 +19,12 @@ export class FeaturedBanner {
     const params = flavor ? `?flavor=${encodeURIComponent(flavor)}` : ''
     const apiUrl = `${baseUrl}/api/featured-banners${params}`
 
+    const { visitorLocale } = document.getElementById('app-language').dataset
+
     // Bootstrap is imported here, not statically: a static import downloads alongside the SSR banner
     // image, the page's LCP element, and delays it on slow connections.
     Promise.all([
-      fetch(apiUrl, { headers: { 'Accept-Language': new AcceptLanguage().get() } }).then((r) => {
+      fetch(apiUrl, { headers: { 'Accept-Language': visitorLocale } }).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
         return r.json()
       }),
