@@ -1,4 +1,7 @@
+import { getPageLocales } from '../Components/PageLocale'
+import { withDisabledButton } from '../Components/PendingButton'
 import { createPictureElement } from '../Layout/ImageVariants'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 
 export function ProjectComments(config) {
   const {
@@ -46,12 +49,13 @@ export function ProjectComments(config) {
   const commentUploadDates = document.getElementsByClassName('comment-upload-date')
   for (const element of commentUploadDates) {
     const commentUploadDate = new Date(element.textContent)
-    element.textContent = commentUploadDate.toLocaleString('en-GB')
+    element.textContent = commentUploadDate.toLocaleString(getPageLocales())
   }
 
   loadMoreComments()
 
-  document.querySelector('#comment-post-button')?.addEventListener('click', postComment)
+  const postButton = document.querySelector('#comment-post-button')
+  postButton?.addEventListener('click', () => withDisabledButton(postButton, postComment))
 
   // Attach to document so clicks on comment detail pages (parent-comment-container)
   // are also captured. We narrow handling by checking closest('.single-comment, .single-reply').
@@ -65,12 +69,7 @@ export function ProjectComments(config) {
       event.stopPropagation()
       const parentCommentContainer = document.querySelector('.js-project-parentComment')
       if (parentCommentContainer) {
-        const targetCommentId =
-          singleComment.dataset.commentId ||
-          (singleComment.id ? singleComment.id.replace(/^comment-/, '') : null)
-        if (targetCommentId) {
-          parentCommentContainer.dataset.parentCommentId = targetCommentId
-        }
+        // The page lists only replies to its own comment, so that comment stays the parent.
         showAndFocusCommentInput()
       } else {
         const path = singleComment.dataset.pathProjectComment
@@ -234,7 +233,7 @@ export function ProjectComments(config) {
     }
   }
 
-  function postComment() {
+  async function postComment() {
     const msg = document.querySelector('#comment-message').value
     if (msg.length === 0) {
       return
@@ -246,17 +245,17 @@ export function ProjectComments(config) {
       return
     }
     const parentCommentId =
-      document.querySelector('.js-project-parentComment')?.dataset?.parentCommentId ?? 0
+      document.querySelector('.js-project-parentComment')?.dataset?.parentCommentId ?? ''
 
     const payload = {
       message: msg,
     }
 
-    if (parentCommentId > 0) {
-      payload.parent_id = Number(parentCommentId)
+    if (parentCommentId) {
+      payload.parent_id = parentCommentId
     }
 
-    fetch(postCommentUrl, {
+    await fetch(postCommentUrl, {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -304,17 +303,16 @@ export function ProjectComments(config) {
 
         const commentsWrapper = document.querySelector('#comments-wrapper')
         if (commentsWrapper) {
-          const newComment = buildCommentElement(data, parentCommentId > 0)
+          const newComment = buildCommentElement(data, Boolean(parentCommentId))
 
-          if (parentCommentId > 0) {
-            commentsWrapper.appendChild(newComment)
+          // Comments and replies are both listed newest first.
+          commentsWrapper.prepend(newComment)
+          if (parentCommentId) {
             try {
               updateReplyCount(parentCommentId, 1)
             } catch (e) {
               console.warn('Failed to update reply count in UI', e)
             }
-          } else {
-            commentsWrapper.prepend(newComment)
           }
         }
 
@@ -440,7 +438,7 @@ export function ProjectComments(config) {
     metaDiv.appendChild(materialIcon('access_time_filled'))
     const dateSpan = document.createElement('span')
     dateSpan.className = 'comment-upload-date'
-    dateSpan.textContent = new Date(createdAt).toLocaleString('en-GB')
+    dateSpan.textContent = new Date(createdAt).toLocaleString(getPageLocales())
     metaDiv.appendChild(dateSpan)
     userInfo.appendChild(metaDiv)
 
@@ -721,7 +719,14 @@ export function ProjectComments(config) {
         } else if (response.status === 401) {
           redirectToLogin()
         } else if (response.status === 403) {
-          showErrorPopUp(noAdminRightsMessage)
+          return handleAccountState403(
+            response,
+            {
+              unverified: projectComments?.dataset.transAccountNotVerified,
+              suspended: projectComments?.dataset.transAccountSuspended,
+            },
+            noAdminRightsMessage,
+          )
         } else {
           throw new Error('Network response was not ok')
         }

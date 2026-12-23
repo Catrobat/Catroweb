@@ -288,7 +288,7 @@ parent:
       text: 'Az uniós gyermekvédelmi előírások (GDPR) és a COPPA értelmében jogod van: megtekinteni a gyermekedről tárolt adatokat, másolatot kérni ezekről az adatokról, bármikor visszavonni a beleegyezésedet (ami korlátozza a fiókot), valamint kérni gyermeked fiókjának és minden kapcsolódó adatának végleges törlését.'
     minorRestrictions:
       title: 'Milyen korlátozások vonatkoznak a kiskorúak fiókjaira?'
-      text: 'A 16 év alatti felhasználók nem írhatnak és nem olvashatnak hozzászólásokat, nem követhetnek más felhasználókat, és nem láthatják a gyerekeknek nem megfelelőként megjelölt tartalmakat. Ettől függetlenül készíthetnek és feltölthetnek projekteket, böngészhetik a nyilvános projekteket, és reagálhatnak a projektekre. Ezek a korlátozások a biztonságos tanulási környezetet szolgálják.'
+      text: 'A 14 év alatti felhasználók nem írhatnak és nem olvashatnak hozzászólásokat, nem követhetnek más felhasználókat, és nem láthatják a gyerekeknek nem megfelelőként megjelölt tartalmakat. Ettől függetlenül készíthetnek és feltölthetnek projekteket, böngészhetik a nyilvános projekteket, és reagálhatnak a projektekre. Ezek a korlátozások a biztonságos tanulási környezetet szolgálják.'
     manageButton: 'Gyermeked fiókjának kezelése'
   portal:
     title: 'Szülői portál'
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'A rejtett tartalom az elrejtése után %days% nappal törlődik, hacsak nem javítod ki vagy nem fellebbezel.'
   moderation-hidden:
     message: 'Egy moderátor megvizsgált egy bejelentést a tartalmadról, és elrejtette, mert megsérti a közösségi szabályainkat.'
+  moderation-avatar-removed:
+    message: 'A profilképedet eltávolítottuk, mert felnőtt tartalomnak tűnt. Feltölthetsz egy másikat.'
   moderation-reason:
     image: '{1}Egy kép (%names%) felnőtt tartalomnak tűnt.|]1,Inf]Néhány kép (%names%) felnőtt tartalomnak tűnt.'
     screenshot: 'A képernyőkép felnőtt tartalomnak tűnt.'

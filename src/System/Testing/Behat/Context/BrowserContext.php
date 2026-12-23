@@ -217,7 +217,11 @@ class BrowserContext extends MinkContext implements Context
     }
     $this->getSession()->resizeWindow(412, 823);
     $this->getSession()->visit($this->getMinkParameter('base_url'));
-    $this->getSession()->executeScript("localStorage.removeItem('oauthSignIn')");
+    // The browser outlives the scenario: its storage (e.g. the sidebar badge counts kept for 60s in
+    // localStorage) and its HTTP cache (e.g. the per-user "private, max-age=60" notification count)
+    // would show the previous scenario's numbers. localStorage needs a loaded page, hence after visit().
+    $this->getSession()->executeScript('localStorage.clear(); sessionStorage.clear();');
+    $this->sendDevToolsCommand('Network.clearBrowserCache');
   }
 
   private bool $urls_blocked = false;
@@ -252,10 +256,18 @@ class BrowserContext extends MinkContext implements Context
    */
   private function setBlockedUrls(array $patterns): void
   {
+    $this->sendDevToolsCommand('Network.setBlockedURLs', ['urls' => $patterns]);
+  }
+
+  /**
+   * @param array<string, mixed> $params
+   */
+  private function sendDevToolsCommand(string $method, array $params = []): void
+  {
     $driver = $this->getSession()->getDriver();
     // chrome-mink-driver (2.11) has no API for this; its DevTools page connection is private.
     $page = new \ReflectionProperty($driver, 'page')->getValue($driver);
-    $page->send('Network.setBlockedURLs', ['urls' => $patterns]);
+    $page->send($method, $params);
   }
 
   #[\Behat\Step\Given('I start a new session')]
@@ -616,6 +628,12 @@ class BrowserContext extends MinkContext implements Context
     );
   }
 
+  #[\Behat\Step\When('I scroll to the top of the page')]
+  public function iScrollToTheTopOfThePage(): void
+  {
+    $this->getSession()->executeScript("window.scrollTo({ top: 0, behavior: 'instant' });");
+  }
+
   #[\Behat\Step\When('I scroll vertical on :id using a value of :value')]
   public function scrollVertical(string $selectorID, string $value): void
   {
@@ -711,6 +729,7 @@ class BrowserContext extends MinkContext implements Context
       if (null === $element) {
         $element = $this->getSession()->getPage()->find('css', $locator);
         if (null === $element) {
+          usleep($delay);
           continue;
         }
       }

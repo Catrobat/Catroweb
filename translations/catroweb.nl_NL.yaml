@@ -288,7 +288,7 @@ parent:
       text: 'Volgens de EU-regels voor kinderbescherming (AVG/GDPR) en COPPA heb je het recht om: de gegevens die we over je kind hebben in te zien, een kopie van die gegevens aan te vragen, je toestemming op elk moment in te trekken (waardoor het account wordt beperkt) en het account van je kind en alle bijbehorende gegevens definitief te laten verwijderen.'
     minorRestrictions:
       title: 'Welke beperkingen gelden voor accounts van minderjarigen?'
-      text: 'Gebruikers jonger dan 16 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
+      text: 'Gebruikers jonger dan 14 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
     manageButton: 'Account van je kind beheren'
   portal:
     title: 'Ouderportaal'
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'De verborgen inhoud wordt %days% dagen nadat hij verborgen is verwijderd, tenzij je het oplost of bezwaar maakt.'
   moderation-hidden:
     message: 'Een moderator heeft een melding over je inhoud bekeken en hem verborgen omdat hij onze communityregels overtreedt.'
+  moderation-avatar-removed:
+    message: 'Je profielfoto is verwijderd omdat die op inhoud voor volwassenen leek. Je kunt een andere uploaden.'
   moderation-reason:
     image: '{1}Een afbeelding (%names%) leek inhoud voor volwassenen.|]1,Inf]Enkele afbeeldingen (%names%) leken inhoud voor volwassenen.'
     screenshot: 'De schermafbeelding leek inhoud voor volwassenen.'

@@ -271,7 +271,7 @@ parent:
       text: "YeI bolalarni himoya qilish qoidalari (GDPR) va COPPA'ga koʻra, siz quyidagi huquqlarga egasiz: farzandingiz haqida saqlanayotgan maʼlumotlarni koʻrish, ularning nusxasini soʻrash, roziligingizni istalgan vaqtda qaytarib olish (bu hisobni cheklaydi) va farzandingiz hisobi hamda unga bogʻliq barcha maʼlumotlarni butunlay oʻchirishni soʻrash."
     minorRestrictions:
       title: "Voyaga yetmaganlar hisoblariga qanday cheklovlar qoʻllaniladi?"
-      text: "16 yoshgacha boʻlgan foydalanuvchilar izoh yoza olmaydi va oʻqiy olmaydi, boshqa foydalanuvchilarga obuna boʻla olmaydi yoki bolalar uchun mos emas deb belgilangan kontentni koʻra olmaydi. Ular baribir loyihalar yaratib yuklashi, ommaviy loyihalarni koʻrishi va loyihalarga layk bilan reaksiya bildirishi mumkin. Bu cheklovlar xavfsiz oʻquv muhitini taʼminlash uchun joriy qilingan."
+      text: "14 yoshgacha boʻlgan foydalanuvchilar izoh yoza olmaydi va oʻqiy olmaydi, boshqa foydalanuvchilarga obuna boʻla olmaydi yoki bolalar uchun mos emas deb belgilangan kontentni koʻra olmaydi. Ular baribir loyihalar yaratib yuklashi, ommaviy loyihalarni koʻrishi va loyihalarga layk bilan reaksiya bildirishi mumkin. Bu cheklovlar xavfsiz oʻquv muhitini taʼminlash uchun joriy qilingan."
     manageButton: "Farzandingiz hisobini boshqarish"
   portal:
     title: "Ota-onalar portali"
@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'Yashirilgan kontent, agar uni tuzatmasang yoki eʼtiroz bildirmasang, yashirilganidan %days% kun oʻtib oʻchiriladi.'
   moderation-hidden:
     message: 'Moderator kontenting haqidagi shikoyatni koʻrib chiqdi va u hamjamiyat qoidalarimizni buzgani uchun uni yashirdi.'
+  moderation-avatar-removed:
+    message: 'Profil rasming olib tashlandi, chunki u kattalar uchun kontentga oʻxshardi. Boshqa rasm yuklashing mumkin.'
   moderation-reason:
     image: '{1}Rasm (%names%) kattalar uchun kontentga oʻxshardi.|]1,Inf]Baʼzi rasmlar (%names%) kattalar uchun kontentga oʻxshardi.'
     screenshot: 'Skrinshot kattalar uchun kontentga oʻxshardi.'

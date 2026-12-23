@@ -98,7 +98,7 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
     }
 
     $follower_counts = $loader->getFollowerCountsForUsers($user_ids);
-    $project_counts = $loader->getProjectCountsForUsers($user_ids);
+    $project_counts = $loader->getProjectCountsForUsers($user_ids, $authenticated_user instanceof User && $authenticated_user->isMinor() ? $authenticated_user->getId() : null);
 
     $responseCode = Response::HTTP_OK;
 

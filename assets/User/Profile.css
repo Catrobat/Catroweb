@@ -1,5 +1,5 @@
 .verification-icon {
-  background-color: var(--primary);
+  background-color: var(--primary-bg, var(--primary));
   color: var(--on-primary);
   border-radius: 50%;
   padding: 0.2rem;

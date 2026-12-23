@@ -288,7 +288,7 @@ parent:
       text: 'V skladu s predpisi EU o zaščiti otrok (GDPR) in COPPA imaš pravico: pregledati podatke, ki jih hranimo o tvojem otroku, zahtevati kopijo teh podatkov, kadar koli preklicati soglasje (s čimer se račun omeji) ter zahtevati trajni izbris otrokovega računa in vseh povezanih podatkov.'
     minorRestrictions:
       title: 'Katere omejitve veljajo za račune mladoletnih?'
-      text: 'Uporabniki, mlajši od 16 let, ne morejo objavljati ali brati komentarjev, slediti drugim uporabnikom ali si ogledovati vsebin, označenih kot neprimerne za otroke. Še vedno lahko ustvarjajo in nalagajo projekte, brskajo po javnih projektih in se na projekte odzivajo z všečki. Te omejitve zagotavljajo varno učno okolje.'
+      text: 'Uporabniki, mlajši od 14 let, ne morejo objavljati ali brati komentarjev, slediti drugim uporabnikom ali si ogledovati vsebin, označenih kot neprimerne za otroke. Še vedno lahko ustvarjajo in nalagajo projekte, brskajo po javnih projektih in se na projekte odzivajo z všečki. Te omejitve zagotavljajo varno učno okolje.'
     manageButton: 'Upravljaj račun svojega otroka'
   portal:
     title: 'Portal za starše'
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Skrita vsebina bo izbrisana %days% dni po tem, ko je bila skrita, razen če jo popraviš ali se pritožiš.'
   moderation-hidden:
     message: 'Moderator je pregledal prijavo tvoje vsebine in jo skril, ker krši pravila skupnosti.'
+  moderation-avatar-removed:
+    message: 'Tvoja profilna slika je bila odstranjena, ker je bila videti kot vsebina za odrasle. Naložiš lahko drugo.'
   moderation-reason:
     image: '{1}Slika (%names%) je bila videti kot vsebina za odrasle.|]1,Inf]Nekatere slike (%names%) so bile videti kot vsebina za odrasle.'
     screenshot: 'Posnetek zaslona je bil videti kot vsebina za odrasle.'

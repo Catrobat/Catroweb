@@ -1,8 +1,6 @@
 /* global globalConfiguration */
 /* global projectConfiguration */
 
-import '@material/web/textfield/filled-text-field.js'
-import '@material/web/fab/fab.js'
 import '../Components/FullscreenListModal'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
@@ -15,11 +13,6 @@ import { Project } from './Project'
 import { ProjectComments } from './ProjectComments'
 import { ProjectCredits } from './ProjectCredits'
 import { ProjectDescription } from './ProjectDescription'
-import { ProjectEditor } from './ProjectEditor'
-import { ProjectEditorModel } from './ProjectEditorModel'
-import { ProjectEditorNavigation } from './ProjectEditorNavigation'
-import { ProjectEditorTextField } from './ProjectEditorTextField'
-import { ProjectEditorTextFieldModel } from './ProjectEditorTextFieldModel'
 import { ProjectList } from './ProjectList'
 import { ProjectName } from './ProjectName'
 import './RemixGraphInline'
@@ -29,7 +22,7 @@ import './ProjectPage.css'
 const projectElement = document.querySelector('.js-project')
 const projectDescriptionCreditsElement = document.querySelector('.js-project-description-credits')
 const projectCommentsElement = document.querySelector('.js-project-comments')
-const appLanguageElement = document.querySelector('#app-language')
+const { visitorLocale } = document.querySelector('#app-language').dataset
 const projectId = projectElement.dataset.projectId
 const baseUrl = projectElement.dataset.baseUrl
 const isMyProject = projectElement.dataset.myProject === 'true'
@@ -40,13 +33,13 @@ const isWebview = projectElement.dataset.isWebview === 'true'
 const earlyInits = initEarlyComponents()
 
 // Project data fetch — renders metadata, then inits data-dependent components
-fetchProjectData().then((data) => {
+fetchProjectData().then(async (data) => {
   if (!data) {
     removeSkeletons()
     return
   }
   renderProjectMetadata(data)
-  initComponents(data, earlyInits)
+  initComponents(data, isMyProject ? await initEditor(earlyInits) : null)
 })
 
 function fetchProjectData() {
@@ -87,7 +80,15 @@ function initEarlyComponents() {
         .catch(() => ({}))
     : null
 
-  return { languagesPromise }
+  // Only the owner can edit: other visitors don't download the editor
+  const editorPromise = isMyProject ? import('./ProjectEditorSetup') : null
+
+  return { languagesPromise, editorPromise }
+}
+
+async function initEditor({ languagesPromise, editorPromise }) {
+  const { initProjectEditor } = await editorPromise
+  return initProjectEditor(projectId, projectDescriptionCreditsElement, languagesPromise)
 }
 
 function removeSkeletons() {
@@ -434,52 +435,7 @@ function renderDownloadButtons(data) {
   }
 }
 
-function initComponents(data, earlyInits) {
-  let editorNavigation = null
-
-  if (isMyProject) {
-    const nameEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'name',
-      true,
-      document.querySelector('#name').textContent.trim(),
-    )
-    new ProjectEditorTextField(nameEditorTextFieldModel)
-
-    const descriptionEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'description',
-      projectDescriptionCreditsElement.dataset.hasDescription === 'true',
-      document.querySelector('#description').textContent.trim(),
-    )
-    new ProjectEditorTextField(descriptionEditorTextFieldModel)
-
-    const creditsEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'credits',
-      projectDescriptionCreditsElement.dataset.hasCredits === 'true',
-      document.querySelector('#credits').textContent.trim(),
-    )
-    new ProjectEditorTextField(creditsEditorTextFieldModel)
-
-    const projectEditorModel = new ProjectEditorModel(
-      projectId,
-      [nameEditorTextFieldModel, descriptionEditorTextFieldModel, creditsEditorTextFieldModel],
-      earlyInits.languagesPromise,
-    )
-    const projectEditor = new ProjectEditor(
-      projectDescriptionCreditsElement,
-      projectId,
-      projectEditorModel,
-    )
-
-    editorNavigation = new ProjectEditorNavigation(
-      projectDescriptionCreditsElement,
-      projectId,
-      projectEditor,
-    )
-  }
-
+function initComponents(data, editorNavigation) {
   // Report project button
   const reportBtn = document.getElementById('top-app-bar__btn-report-project')
   if (reportBtn) {
@@ -584,7 +540,7 @@ function initComponents(data, earlyInits) {
 
   ProjectName(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     isMyProject,
     new CustomTranslationApi('name', baseUrl, definedLanguages),
     editorNavigation,
@@ -592,7 +548,7 @@ function initComponents(data, earlyInits) {
 
   ProjectDescription(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     projectDescriptionCreditsElement.dataset.transMoreInfo,
     projectDescriptionCreditsElement.dataset.transLessInfo,
     isMyProject,
@@ -601,7 +557,7 @@ function initComponents(data, earlyInits) {
 
   ProjectCredits(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     isMyProject,
     new CustomTranslationApi('credit', baseUrl, definedLanguages),
   )
@@ -639,6 +595,9 @@ function initComponents(data, earlyInits) {
 }
 
 function initProjectScreenshotUpload() {
+  // One upload at a time: a slow one could otherwise replace the image chosen after it.
+  let isUploading = false
+
   const createTestFileInput = (parent) => {
     const input = document.createElement('input')
     input.type = 'file'
@@ -656,12 +615,16 @@ function initProjectScreenshotUpload() {
       if (globalConfiguration.environment === 'test' && parentElement) {
         createTestFileInput(parentElement)
       }
+      if (isUploading) return
+
+      isUploading = true
       const spinner = document.getElementById('upload-image-spinner')
       spinner.classList.remove('d-none')
 
       const file = input.files?.[0]
       const processed = await prepareImageFileForUpload(file)
       if (!processed.ok) {
+        isUploading = false
         spinner.classList.add('d-none')
         showSnackbar(
           '#share-snackbar',
@@ -705,6 +668,7 @@ function initProjectScreenshotUpload() {
           SnackbarDuration.error,
         )
       } finally {
+        isUploading = false
         spinner.classList.add('d-none')
       }
     }
@@ -712,6 +676,8 @@ function initProjectScreenshotUpload() {
   const changeButton = document.getElementById('change-project-thumbnail-button')
   if (changeButton) {
     changeButton.addEventListener('click', () => {
+      if (isUploading) return
+
       const input = document.createElement('input')
       input.type = 'file'
       input.accept = 'image/*'

@@ -15,7 +15,8 @@ docker exec -it app.catroweb php bin/console catrobat:reset --hard
 ```
 
 - App: <http://localhost:8080/>, phpMyAdmin: <http://localhost:8081/>, Mailpit (all dev mail): <http://localhost:8025/>
-- Translate buttons: add `--profile translation` to `up -d` to start LibreTranslate (first start downloads the language models); project translations also need a `translation` worker. See [Machine Translation](../operations/Machine-Translation.md).
+- Background worker (`worker.catroweb`): processes queued emails (verification, password reset, parental consent), notifications, and async jobs so they arrive in Mailpit. Because `messenger:consume` is long-lived, restart it after PHP/template/translation changes (`docker compose -f docker-compose.dev.yaml restart worker.catroweb`).
+- Translate buttons: add `--profile translation` to `up -d` to start LibreTranslate (first start downloads the language models). See [Machine Translation](../operations/Machine-Translation.md).
 - `src/`, `assets/`, `templates/`, `config/` and `tests/` are mounted live. `vendor/` is built in the image; for IDE indexing copy it out with `sh docker/app/import-container-libraries.sh` (or run `composer install` locally).
 - The app container runs nginx + PHP-FPM like production; the vhost is `docker/nginx/catroweb.conf`.
 - After dependency or Dockerfile changes: `docker compose -f docker-compose.dev.yaml build --no-cache app.catroweb`, then `up -d`.
@@ -31,8 +32,11 @@ docker exec -it app.catroweb php bin/console catrobat:reset --hard
 
 ```bash
 git pull catroweb main
-yarn test            # all static checks (test-js, test-css, test-asset, test-php, test-twig)
-yarn fix             # auto-fix
+yarn test            # on host: all static checks (test-php and test-twig need local PHP 8.5 + composer install)
+yarn fix             # on host: auto-fix
+yarn test-js && yarn test-css && yarn test-asset   # on host without local PHP/Composer
+docker exec -it app.catroweb bin/phpstan analyse
+docker exec -it app.catroweb bin/psalm
 docker exec -it app.catroweb bin/phpunit tests
 docker exec -it app.catroweb bin/behat -s web-general     # always pass a suite
 ```

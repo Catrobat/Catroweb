@@ -5964,7 +5964,7 @@ components:
           type: string
           format: date-time
           nullable: true
-          example: '2027-04-06T12:00:00+00:00'
+          example: '2027-04-06T00:00:00+00:00'
           description: 'ISO 8601 date when the project will be auto-deleted. Null for protected projects. Only returned when explicitly requested.'
 
     ExtensionsResponse:

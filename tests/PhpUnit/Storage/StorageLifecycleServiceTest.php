@@ -87,7 +87,7 @@ class StorageLifecycleServiceTest extends TestCase
   public function testRetentionOfAnOldProjectRunsOutDayByDay(int $days_since_login, int $remaining): void
   {
     $user = $this->createStub(User::class);
-    $user->method('getLastLogin')->willReturn(new \DateTime('-'.$days_since_login.' days +1 hour'));
+    $user->method('getLastLogin')->willReturn(new \DateTime('-'.$days_since_login.' days'));
     $user->method('isVerified')->willReturn(true);
 
     $project = $this->createStub(Project::class);
@@ -111,20 +111,42 @@ class StorageLifecycleServiceTest extends TestCase
     yield 'over' => [366, 0];
   }
 
+  public function testRetentionCountsWholeDays(): void
+  {
+    $info = [];
+    foreach (['00:00:01', '12:34:56', '23:59:59'] as $time) {
+      $user = $this->createStub(User::class);
+      $user->method('getLastLogin')->willReturn(new \DateTime('-30 days '.$time));
+      $user->method('isVerified')->willReturn(true);
+
+      $project = $this->createStub(Project::class);
+      $project->method('getVisible')->willReturn(true);
+      $project->method('getUser')->willReturn($user);
+      $project->method('getUploadedAt')->willReturn(new \DateTime('-3 years'));
+
+      $info[] = $this->service->getRetentionInfo($project);
+    }
+
+    self::assertSame('00:00:00', $info[0]['expiry']?->format('H:i:s'));
+    self::assertSame(335, $info[0]['remaining']);
+    self::assertEquals($info[0], $info[1]);
+    self::assertEquals($info[0], $info[2]);
+  }
+
   /** Possible with a session that outlives the login. */
   public function testRetentionOfAProjectUploadedAfterTheLastLoginRunsOutDayByDay(): void
   {
     $remaining = [];
     foreach ([357, 358, 364, 366] as $days_since_login) {
       $user = $this->createStub(User::class);
-      $user->method('getLastLogin')->willReturn(new \DateTime('-'.$days_since_login.' days +1 hour'));
+      $user->method('getLastLogin')->willReturn(new \DateTime('-'.$days_since_login.' days'));
       $user->method('isVerified')->willReturn(true);
 
       $project = $this->createStub(Project::class);
       $project->method('getId')->willReturn('uploaded later');
       $project->method('getVisible')->willReturn(true);
       $project->method('getUser')->willReturn($user);
-      $project->method('getUploadedAt')->willReturn(new \DateTime('-'.($days_since_login - 10).' days +1 hour'));
+      $project->method('getUploadedAt')->willReturn(new \DateTime('-'.($days_since_login - 10).' days'));
 
       $remaining[$days_since_login] = $this->service->getRetentionInfo($project)['remaining'];
     }
@@ -374,6 +396,30 @@ class StorageLifecycleServiceTest extends TestCase
 
     self::assertSame(0, $result['deleted']);
     self::assertCount(1, $table);
+  }
+
+  public function testGetRetentionInfoReturnsRealExpiryDateForOlderProject(): void
+  {
+    $table = [];
+    $service = $this->buildServiceOverTable($table, false);
+
+    $uploaded_at = new \DateTime('-45 days');
+    $user = $this->createStub(User::class);
+    $user->method('isVerified')->willReturn(true);
+
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('older-project');
+    $project->method('getVisible')->willReturn(true);
+    $project->method('getDownloads')->willReturn(0);
+    $project->method('getUser')->willReturn($user);
+    $project->method('getUploadedAt')->willReturn($uploaded_at);
+
+    $info = $service->getRetentionInfo($project);
+    $expected_expiry = $service->getExpiryDate($project, $info['tier'])->setTime(0, 0);
+
+    self::assertSame(StorageLifecycleService::STANDARD_DAYS, $info['tier']);
+    self::assertEquals($expected_expiry, $info['expiry']);
+    self::assertSame(45, $info['remaining']);
   }
 
   /**

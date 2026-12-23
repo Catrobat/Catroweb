@@ -83,8 +83,8 @@ class AppealQueueAdmin extends AbstractAdmin
   #[\Override]
   protected function configureRoutes(RouteCollectionInterface $collection): void
   {
-    $collection->add('approveAppeal', $this->getRouterIdParameter().'/approveAppeal');
-    $collection->add('rejectAppeal', $this->getRouterIdParameter().'/rejectAppeal');
+    $collection->add('approveAppeal', $this->getRouterIdParameter().'/approveAppeal', methods: ['POST']);
+    $collection->add('rejectAppeal', $this->getRouterIdParameter().'/rejectAppeal', methods: ['POST']);
     $collection->remove('create')->remove('delete')->remove('export');
   }
 }

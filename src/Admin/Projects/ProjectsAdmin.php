@@ -234,10 +234,10 @@ class ProjectsAdmin extends AbstractAdmin
       ->remove('create')
       ->remove('delete')
       ->remove('export')
-      ->add('hardDelete', $this->getRouterIdParameter().'/hard-delete')
-      ->add('softDelete', $this->getRouterIdParameter().'/soft-delete')
-      ->add('toggleProtected', $this->getRouterIdParameter().'/toggle-protected')
-      ->add('toggleApproved', $this->getRouterIdParameter().'/toggle-approved')
+      ->add('hardDelete', $this->getRouterIdParameter().'/hard-delete', methods: ['POST'])
+      ->add('softDelete', $this->getRouterIdParameter().'/soft-delete', methods: ['POST'])
+      ->add('toggleProtected', $this->getRouterIdParameter().'/toggle-protected', methods: ['POST'])
+      ->add('toggleApproved', $this->getRouterIdParameter().'/toggle-approved', methods: ['POST'])
     ;
   }
 }

@@ -288,7 +288,7 @@ parent:
       text: "Podle předpisů EU na ochranu dětí (GDPR) a COPPA máš právo: nahlédnout do dat, která o tvém dítěti uchováváme, požádat o kopii těchto dat, kdykoli odvolat svůj souhlas (čímž se účet omezí) a požádat o trvalé smazání účtu tvého dítěte a všech souvisejících dat."
     minorRestrictions:
       title: "Jaká omezení platí pro účty nezletilých?"
-      text: "Uživatelé mladší 16 let nemohou psát ani číst komentáře, sledovat jiné uživatele ani zobrazovat obsah označený jako nevhodný pro děti. Stále mohou vytvářet a nahrávat projekty, procházet veřejné projekty a reagovat na projekty lajky. Tato omezení zajišťují bezpečné prostředí pro učení."
+      text: "Uživatelé mladší 14 let nemohou psát ani číst komentáře, sledovat jiné uživatele ani zobrazovat obsah označený jako nevhodný pro děti. Stále mohou vytvářet a nahrávat projekty, procházet veřejné projekty a reagovat na projekty lajky. Tato omezení zajišťují bezpečné prostředí pro učení."
     manageButton: "Spravovat účet svého dítěte"
   portal:
     title: "Portál pro rodiče"
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Skrytý obsah bude smazán %days% dní po skrytí, pokud ho neopravíš nebo se neodvoláš.'
   moderation-hidden:
     message: 'Moderátor zkontroloval nahlášení tvého obsahu a skryl ho, protože porušuje pravidla naší komunity.'
+  moderation-avatar-removed:
+    message: 'Tvůj profilový obrázek byl odstraněn, protože vypadal jako obsah pro dospělé. Můžeš nahrát jiný.'
   moderation-reason:
     image: '{1}Obrázek (%names%) vypadal jako obsah pro dospělé.|]1,Inf]Některé obrázky (%names%) vypadaly jako obsah pro dospělé.'
     screenshot: 'Snímek obrazovky vypadal jako obsah pro dospělé.'

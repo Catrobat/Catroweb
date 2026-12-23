@@ -288,7 +288,7 @@ parent:
       text: "Conformément à la réglementation européenne sur la protection des enfants (RGPD) et à la COPPA, vous avez le droit de : consulter les données que nous détenons sur votre enfant, en demander une copie, retirer votre consentement à tout moment (ce qui restreint le compte) et demander la suppression définitive du compte de votre enfant et de toutes les données associées."
     minorRestrictions:
       title: "Quelles restrictions s'appliquent aux comptes de mineurs ?"
-      text: "Les utilisateurs de moins de 16 ans ne peuvent pas publier ni lire de commentaires, suivre d'autres utilisateurs ou voir les contenus marqués comme inadaptés aux enfants. Ils peuvent toujours créer et publier des projets, parcourir les projets publics et réagir aux projets avec des « j'aime ». Ces restrictions visent à offrir un environnement d'apprentissage sûr."
+      text: "Les utilisateurs de moins de 14 ans ne peuvent pas publier ni lire de commentaires, suivre d'autres utilisateurs ou voir les contenus marqués comme inadaptés aux enfants. Ils peuvent toujours créer et publier des projets, parcourir les projets publics et réagir aux projets avec des « j'aime ». Ces restrictions visent à offrir un environnement d'apprentissage sûr."
     manageButton: "Gérer le compte de votre enfant"
   portal:
     title: "Espace parents"
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Le contenu masqué sera supprimé %days% jours après avoir été masqué, sauf si vous le corrigez ou contestez la décision.'
   moderation-hidden:
     message: 'Un modérateur a examiné un signalement concernant votre contenu et l''a masqué, car il enfreint nos règles de la communauté.'
+  moderation-avatar-removed:
+    message: 'Ta photo de profil a été supprimée, car elle semblait être du contenu pour adultes. Tu peux en envoyer une autre.'
   moderation-reason:
     image: '{1}Une image (%names%) semblait être du contenu pour adultes.|]1,Inf]Certaines images (%names%) semblaient être du contenu pour adultes.'
     screenshot: 'La capture d''écran semblait être du contenu pour adultes.'

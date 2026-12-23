@@ -288,7 +288,7 @@ parent:
       text: "Zgodnie z unijnymi przepisami o ochronie dzieci (RODO) oraz COPPA masz prawo: wglądu w dane, które przechowujemy o Twoim dziecku, otrzymania kopii tych danych, wycofania zgody w dowolnym momencie (co ogranicza konto) oraz żądania trwałego usunięcia konta Twojego dziecka i wszystkich powiązanych danych."
     minorRestrictions:
       title: "Jakie ograniczenia dotyczą kont osób niepełnoletnich?"
-      text: "Użytkownicy poniżej 16 lat nie mogą pisać ani czytać komentarzy, obserwować innych użytkowników ani oglądać treści oznaczonych jako nieodpowiednie dla dzieci. Nadal mogą tworzyć i przesyłać projekty, przeglądać publiczne projekty i reagować na projekty polubieniami. Te ograniczenia mają zapewnić bezpieczne środowisko nauki."
+      text: "Użytkownicy poniżej 14 lat nie mogą pisać ani czytać komentarzy, obserwować innych użytkowników ani oglądać treści oznaczonych jako nieodpowiednie dla dzieci. Nadal mogą tworzyć i przesyłać projekty, przeglądać publiczne projekty i reagować na projekty polubieniami. Te ograniczenia mają zapewnić bezpieczne środowisko nauki."
     manageButton: "Zarządzaj kontem dziecka"
   portal:
     title: "Portal dla rodziców"
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Ukryta treść zostanie usunięta %days% dni po ukryciu, chyba że ją poprawisz lub się odwołasz.'
   moderation-hidden:
     message: 'Moderator sprawdził zgłoszenie dotyczące Twojej treści i ukrył ją, ponieważ łamie zasady naszej społeczności.'
+  moderation-avatar-removed:
+    message: 'Twoje zdjęcie profilowe zostało usunięte, ponieważ wyglądało na treść dla dorosłych. Możesz przesłać inne.'
   moderation-reason:
     image: '{1}Obraz (%names%) wyglądał na treść dla dorosłych.|]1,Inf]Niektóre obrazy (%names%) wyglądały na treści dla dorosłych.'
     screenshot: 'Zrzut ekranu wyglądał na treść dla dorosłych.'

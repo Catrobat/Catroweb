@@ -2,6 +2,7 @@ import '@material/web/chips/chip-set.js'
 import '@material/web/chips/filter-chip.js'
 import { ApiFetch } from '../Api/ApiHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { clearSidebarBadge } from '../Layout/BadgeCache'
 import { buildPictureHTML } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import './NotificationsPage.css'
@@ -371,20 +372,7 @@ class UserNotifications {
   }
 
   hideBadge() {
-    const badgeID = 'sidebar_badge--unseen-notifications'
-    const badge = document.getElementById(badgeID)
-    if (badge) {
-      badge.style.display = 'none'
-    }
-    // Sidebar.js caches the count for a minute; without this the next page shows the old count again.
-    try {
-      localStorage.setItem(
-        `badge_cache_${badgeID}`,
-        JSON.stringify({ count: 0, timestamp: Date.now() }),
-      )
-    } catch {
-      // localStorage unavailable; the badge refreshes on its own
-    }
+    clearSidebarBadge('sidebar_badge--unseen-notifications')
   }
 
   _removeSkeletons(container) {

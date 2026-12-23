@@ -288,7 +288,7 @@ parent:
       text: 'EBko haurren babeserako araudiaren (DBEO) eta COPPAren arabera, eskubide hauek dituzu: zure seme-alabari buruz ditugun datuak berrikustea, datu horien kopia bat eskatzea, zure baimena edozein unetan ezeztatzea (horrek kontua mugatzen du) eta zure seme-alabaren kontua eta lotutako datu guztiak betiko ezabatzeko eskatzea.'
     minorRestrictions:
       title: 'Zer murrizketa aplikatzen zaizkie adingabeen kontuei?'
-      text: '16 urtetik beherako erabiltzaileek ezin dute iruzkinik argitaratu edo irakurri, beste erabiltzaileak jarraitu, ezta haurrentzat egokia ez den gisa markatutako edukia ikusi ere. Hala ere, proiektuak sortu eta igo ditzakete, proiektu publikoak arakatu eta proiektuei atsegite bidez erreakzionatu. Murrizketa hauen helburua ikasteko ingurune segurua eskaintzea da.'
+      text: '14 urtetik beherako erabiltzaileek ezin dute iruzkinik argitaratu edo irakurri, beste erabiltzaileak jarraitu, ezta haurrentzat egokia ez den gisa markatutako edukia ikusi ere. Hala ere, proiektuak sortu eta igo ditzakete, proiektu publikoak arakatu eta proiektuei atsegite bidez erreakzionatu. Murrizketa hauen helburua ikasteko ingurune segurua eskaintzea da.'
     manageButton: 'Kudeatu zure seme-alabaren kontua'
   portal:
     title: 'Gurasoen ataria'
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Ezkutatutako edukia ezkutatu eta %days% egunera ezabatuko da, konpontzen edo errekurritzen ez baduzu.'
   moderation-hidden:
     message: 'Moderatzaile batek zure edukiari buruzko salaketa bat berrikusi du eta ezkutatu egin du, gure komunitatearen arauak hausten dituelako.'
+  moderation-avatar-removed:
+    message: 'Zure profileko argazkia kendu da, helduentzako edukia zirudielako. Beste bat igo dezakezu.'
   moderation-reason:
     image: '{1}Irudi batek (%names%) helduentzako edukia zirudien.|]1,Inf]Irudi batzuek (%names%) helduentzako edukia zirudien.'
     screenshot: 'Pantaila-argazkiak helduentzako edukia zirudien.'

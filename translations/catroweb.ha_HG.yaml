@@ -271,7 +271,7 @@ parent:
       text: "Ƙarƙashin dokokin kare yara na EU (GDPR) da COPPA, kana da haƙƙin: duba bayanan da muke riƙe game da ɗanka, neman kwafin waɗannan bayanai, janye izininka a kowane lokaci (wanda zai takaita asusun), da neman goge asusun ɗanka da duk bayanan da ke da alaƙa har abada."
     minorRestrictions:
       title: "Waɗanne iyakoki ne ke aiki ga asusun ƙananan yara?"
-      text: "Masu amfani ƙasa da shekara 16 ba za su iya rubuta ko karanta sharhi ba, bin wasu masu amfani, ko duba abubuwan da aka yiwa alamar ba su dace da yara ba. Har yanzu za su iya ƙirƙira da ɗora ayyuka, bincika ayyukan jama'a, da yin martani ga ayyuka. Waɗannan iyakoki suna nan don samar da yanayin koyo mai aminci."
+      text: "Masu amfani ƙasa da shekara 14 ba za su iya rubuta ko karanta sharhi ba, bin wasu masu amfani, ko duba abubuwan da aka yiwa alamar ba su dace da yara ba. Har yanzu za su iya ƙirƙira da ɗora ayyuka, bincika ayyukan jama'a, da yin martani ga ayyuka. Waɗannan iyakoki suna nan don samar da yanayin koyo mai aminci."
     manageButton: "Sarrafa Asusun Ɗanka"
   portal:
     title: "Shafin Iyaye"
@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'Za a goge abin da aka ɓoye kwanaki %days% bayan an ɓoye shi sai dai idan ka gyara shi ko ka ɗaukaka ƙara.'
   moderation-hidden:
     message: 'Mai daidaitawa ya duba rahoto game da abin da ka saka kuma ya ɓoye shi saboda ya karya dokokin al''ummarmu.'
+  moderation-avatar-removed:
+    message: 'An cire hoton bayanin martabarka saboda ya yi kama da abin manya. Kana iya ɗora wani.'
   moderation-reason:
     image: '{1}Wani hoto (%names%) ya yi kama da abin manya.|]1,Inf]Wasu hotuna (%names%) sun yi kama da abin manya.'
     screenshot: 'Hoton allo ya yi kama da abin manya.'

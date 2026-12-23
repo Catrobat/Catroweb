@@ -288,7 +288,7 @@ parent:
       text: 'Segundo a normativa da UE de protección da infancia (RXPD) e a COPPA, tes dereito a: revisar os datos que temos sobre o teu fillo ou filla, solicitar unha copia deses datos, retirar o teu consentimento en calquera momento (o que restrinxe a conta) e solicitar a eliminación definitiva da conta do teu fillo ou filla e de todos os datos asociados.'
     minorRestrictions:
       title: 'Que restricións se aplican ás contas de menores?'
-      text: 'Os usuarios menores de 16 anos non poden publicar nin ler comentarios, seguir outros usuarios nin ver contido marcado como non apto para nenos. Si poden crear e subir proxectos, explorar proxectos públicos e reaccionar aos proxectos con "gústame". Estas restricións existen para ofrecer un ambiente de aprendizaxe seguro.'
+      text: 'Os usuarios menores de 14 anos non poden publicar nin ler comentarios, seguir outros usuarios nin ver contido marcado como non apto para nenos. Si poden crear e subir proxectos, explorar proxectos públicos e reaccionar aos proxectos con "gústame". Estas restricións existen para ofrecer un ambiente de aprendizaxe seguro.'
     manageButton: 'Xestionar a conta do teu fillo ou filla'
   portal:
     title: 'Portal para familias'
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'O contido oculto eliminarase %days% días despois de ocultarse, a non ser que o corrixas ou o recorras.'
   moderation-hidden:
     message: 'Un moderador revisou unha denuncia sobre o teu contido e ocultouno porque incumpre as nosas normas da comunidade.'
+  moderation-avatar-removed:
+    message: 'Eliminouse a túa imaxe de perfil porque parecía contido para adultos. Podes subir outra.'
   moderation-reason:
     image: '{1}Unha imaxe (%names%) parecía contido para adultos.|]1,Inf]Algunhas imaxes (%names%) parecían contido para adultos.'
     screenshot: 'A captura de pantalla parecía contido para adultos.'

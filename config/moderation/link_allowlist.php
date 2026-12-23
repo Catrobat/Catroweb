@@ -175,7 +175,6 @@ return [
 
   // Licenses and asset attribution
   'creativecommons.org',
-  'pixabay.com',
   'pexels.com',
   'icons8.com',
   'thenounproject.com',

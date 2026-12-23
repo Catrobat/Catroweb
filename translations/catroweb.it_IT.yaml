@@ -288,7 +288,7 @@ parent:
       text: 'In base alle norme UE sulla tutela dei minori (GDPR) e alla COPPA, hai il diritto di: consultare i dati che conserviamo su tuo figlio, richiederne una copia, revocare il tuo consenso in qualsiasi momento (il che limita l''account) e richiedere la cancellazione definitiva dell''account di tuo figlio e di tutti i dati associati.'
     minorRestrictions:
       title: 'Quali restrizioni si applicano agli account dei minori?'
-      text: 'Gli utenti sotto i 16 anni non possono pubblicare o leggere commenti, seguire altri utenti né vedere contenuti contrassegnati come non adatti ai bambini. Possono comunque creare e caricare progetti, sfogliare i progetti pubblici e reagire ai progetti con i "Mi piace". Queste restrizioni servono a offrire un ambiente di apprendimento sicuro.'
+      text: 'Gli utenti sotto i 14 anni non possono pubblicare o leggere commenti, seguire altri utenti né vedere contenuti contrassegnati come non adatti ai bambini. Possono comunque creare e caricare progetti, sfogliare i progetti pubblici e reagire ai progetti con i "Mi piace". Queste restrizioni servono a offrire un ambiente di apprendimento sicuro.'
     manageButton: 'Gestisci l''account di tuo figlio'
   portal:
     title: 'Portale per i genitori'
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Il contenuto nascosto verrà eliminato %days% giorni dopo essere stato nascosto, a meno che tu non lo corregga o faccia appello.'
   moderation-hidden:
     message: 'Un moderatore ha esaminato una segnalazione sui tuoi contenuti e li ha nascosti perché violano le regole della nostra community.'
+  moderation-avatar-removed:
+    message: 'La tua immagine del profilo è stata rimossa perché sembrava un contenuto per adulti. Puoi caricarne un''altra.'
   moderation-reason:
     image: '{1}Un''immagine (%names%) sembrava un contenuto per adulti.|]1,Inf]Alcune immagini (%names%) sembravano contenuti per adulti.'
     screenshot: 'Lo screenshot sembrava un contenuto per adulti.'

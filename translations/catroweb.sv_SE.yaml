@@ -288,7 +288,7 @@ parent:
       text: 'Enligt EU:s regler om skydd av barn (GDPR) och COPPA har du rätt att: granska de uppgifter vi har om ditt barn, begära en kopia av uppgifterna, när som helst återkalla ditt samtycke (vilket begränsar kontot) och begära att ditt barns konto och alla tillhörande uppgifter tas bort permanent.'
     minorRestrictions:
       title: 'Vilka begränsningar gäller för minderårigas konton?'
-      text: 'Användare under 16 år kan inte skriva eller läsa kommentarer, följa andra användare eller se innehåll som markerats som olämpligt för barn. De kan fortfarande skapa och ladda upp projekt, bläddra bland offentliga projekt och reagera på projekt med gillningar. Begränsningarna finns för att ge en trygg lärmiljö.'
+      text: 'Användare under 14 år kan inte skriva eller läsa kommentarer, följa andra användare eller se innehåll som markerats som olämpligt för barn. De kan fortfarande skapa och ladda upp projekt, bläddra bland offentliga projekt och reagera på projekt med gillningar. Begränsningarna finns för att ge en trygg lärmiljö.'
     manageButton: 'Hantera ditt barns konto'
   portal:
     title: 'Föräldraportal'
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Det dolda innehållet tas bort %days% dagar efter att det dolts, om du inte rättar till det eller överklagar.'
   moderation-hidden:
     message: 'En moderator har granskat en rapport om ditt innehåll och dolt det eftersom det bryter mot communityns regler.'
+  moderation-avatar-removed:
+    message: 'Din profilbild togs bort eftersom den såg ut som innehåll för vuxna. Du kan ladda upp en annan.'
   moderation-reason:
     image: '{1}En bild (%names%) såg ut som innehåll för vuxna.|]1,Inf]Några bilder (%names%) såg ut som innehåll för vuxna.'
     screenshot: 'Skärmbilden såg ut som innehåll för vuxna.'

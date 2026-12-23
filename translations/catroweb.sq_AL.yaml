@@ -288,7 +288,7 @@ parent:
       text: "Sipas rregulloreve të BE-së për mbrojtjen e fëmijëve (GDPR) dhe COPPA, ke të drejtë: të shqyrtosh të dhënat që mbajmë për fëmijën tënd, të kërkosh një kopje të tyre, ta tërheqësh pëlqimin në çdo kohë (gjë që e kufizon llogarinë) dhe të kërkosh fshirjen përfundimtare të llogarisë së fëmijës tënd dhe të gjitha të dhënave përkatëse."
     minorRestrictions:
       title: "Çfarë kufizimesh vlejnë për llogaritë e të miturve?"
-      text: "Përdoruesit nën 16 vjeç nuk mund të postojnë ose lexojnë komente, të ndjekin përdorues të tjerë ose të shohin përmbajtje të shënuar si të papërshtatshme për fëmijë. Ata mund të krijojnë dhe ngarkojnë projekte, të shfletojnë projekte publike dhe të reagojnë ndaj projekteve me pëlqime. Këto kufizime ekzistojnë për të ofruar një mjedis mësimi të sigurt."
+      text: "Përdoruesit nën 14 vjeç nuk mund të postojnë ose lexojnë komente, të ndjekin përdorues të tjerë ose të shohin përmbajtje të shënuar si të papërshtatshme për fëmijë. Ata mund të krijojnë dhe ngarkojnë projekte, të shfletojnë projekte publike dhe të reagojnë ndaj projekteve me pëlqime. Këto kufizime ekzistojnë për të ofruar një mjedis mësimi të sigurt."
     manageButton: "Menaxho llogarinë e fëmijës tënd"
   portal:
     title: "Portali për prindër"
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Përmbajtja e fshehur do të fshihet %days% ditë pasi u fsheh, përveç nëse e rregullon ose e apelon.'
   moderation-hidden:
     message: 'Një moderator shqyrtoi një raportim për përmbajtjen tënde dhe e fshehu sepse shkel rregullat e komunitetit.'
+  moderation-avatar-removed:
+    message: 'Fotoja jote e profilit u hoq sepse dukej si përmbajtje për të rritur. Mund të ngarkosh një tjetër.'
   moderation-reason:
     image: '{1}Një imazh (%names%) dukej si përmbajtje për të rritur.|]1,Inf]Disa imazhe (%names%) dukeshin si përmbajtje për të rritur.'
     screenshot: 'Pamja e ekranit dukej si përmbajtje për të rritur.'

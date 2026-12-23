@@ -288,7 +288,7 @@ parent:
       text: "Ifølge EU's regler om beskyttelse af børn (GDPR) og COPPA har du ret til at: se de data, vi har om dit barn, anmode om en kopi af disse data, trække dit samtykke tilbage når som helst (hvilket begrænser kontoen) og anmode om permanent sletning af dit barns konto og alle tilknyttede data."
     minorRestrictions:
       title: "Hvilke begrænsninger gælder for mindreåriges konti?"
-      text: "Brugere under 16 år kan ikke skrive eller læse kommentarer, følge andre brugere eller se indhold, der er markeret som uegnet for børn. De kan stadig lave og uploade projekter, gennemse offentlige projekter og reagere på projekter med likes. Disse begrænsninger findes for at give et trygt læringsmiljø."
+      text: "Brugere under 14 år kan ikke skrive eller læse kommentarer, følge andre brugere eller se indhold, der er markeret som uegnet for børn. De kan stadig lave og uploade projekter, gennemse offentlige projekter og reagere på projekter med likes. Disse begrænsninger findes for at give et trygt læringsmiljø."
     manageButton: "Administrer dit barns konto"
   portal:
     title: "Forældreportal"
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Det skjulte indhold bliver slettet %days% dage efter, at det blev skjult, medmindre du retter det eller klager.'
   moderation-hidden:
     message: 'En moderator har gennemgået en anmeldelse af dit indhold og skjult det, fordi det bryder vores fællesskabsregler.'
+  moderation-avatar-removed:
+    message: 'Dit profilbillede blev fjernet, fordi det lignede indhold for voksne. Du kan uploade et andet.'
   moderation-reason:
     image: '{1}Et billede (%names%) lignede indhold for voksne.|]1,Inf]Nogle billeder (%names%) lignede indhold for voksne.'
     screenshot: 'Skærmbilledet lignede indhold for voksne.'

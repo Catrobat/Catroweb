@@ -107,3 +107,18 @@ Feature: Login with valid credentials should return a valid JWT token
      }
     """
     And the user "Catrobat" should have a last login date with the value "1972731600"
+
+  Scenario: A disabled account cannot log in
+    Given there are users:
+      | id | name     | password | enabled |
+      | 2  | Disabled | 123456   | false   |
+    And I have the following JSON request body:
+    """
+      {
+        "username": "Disabled",
+        "password": "123456"
+      }
+    """
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I request "POST" "/api/authentication"
+    Then the response status code should be "401"

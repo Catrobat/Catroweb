@@ -13,7 +13,7 @@ export function ProjectName(
       editorNavigation.show()
     })
   } else {
-    customTranslationApi.getCustomTranslation(programId, usersLanguage.substring(0, 2), setName)
+    customTranslationApi.getCustomTranslationForLocale(programId, usersLanguage, setName)
 
     function setName(value) {
       name.textContent = value

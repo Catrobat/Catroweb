@@ -288,7 +288,7 @@ parent:
       text: "Under EU child protection regulations (GDPR) and COPPA, you have the right to: review the data we hold about your child, request a copy of that data, revoke your consent at any time (which restricts the account), and request permanent deletion of your child's account and all associated data."
     minorRestrictions:
       title: "What restrictions apply to minor accounts?"
-      text: "Users under 16 cannot post or read comments, follow other users, or view content marked as not suitable for children. They can still create and upload projects, browse public projects, and react to projects with likes. These restrictions are in place to provide a safe learning environment."
+      text: "Users under 14 cannot post or read comments, follow other users, or view content marked as not suitable for children. They can still create and upload projects, browse public projects, and react to projects with likes. These restrictions are in place to provide a safe learning environment."
     manageButton: "Manage Your Child's Account"
   portal:
     title: "Parent Portal"
@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'The hidden content will be deleted %days% days after it was hidden unless you fix it or appeal.'
   moderation-hidden:
     message: 'A moderator reviewed a report about your content and hid it because it breaks our community rules.'
+  moderation-avatar-removed:
+    message: 'Your profile picture was removed because it looked like adult content. You can upload a different one.'
   moderation-reason:
     image: '{1}An image (%names%) looked like adult content.|]1,Inf]Some images (%names%) looked like adult content.'
     screenshot: 'The screenshot looked like adult content.'

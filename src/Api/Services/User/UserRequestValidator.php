@@ -35,7 +35,7 @@ class UserRequestValidator extends AbstractRequestValidator
   public const int PARENTAL_CONSENT_AGE = 14;
 
   /** Users younger than this are flagged as minors. */
-  public const int MINOR_AGE = 16;
+  public const int MINOR_AGE = 14;
 
   public const int MIN_USERNAME_LENGTH = 3;
 
@@ -57,6 +57,8 @@ class UserRequestValidator extends AbstractRequestValidator
 
   // How long a list that could not be loaded is remembered before the next request tries again.
   private const int PSL_RETRY_TTL = 300;
+
+  private bool $picture_scan_pending = false;
 
   public function __construct(
     ValidatorInterface $validator,
@@ -93,6 +95,9 @@ class UserRequestValidator extends AbstractRequestValidator
   {
     if (!is_null($request->getEmail()) && $user->getEmail() !== $request->getEmail()) {
       $this->validateEmail($request->getEmail(), $locale, self::MODE_UPDATE, $user);
+      if (self::isSameEmail($request->getEmail(), $user->getParentEmail())) {
+        $this->getValidationWrapper()->addError($this->__('api.registerUser.parentEmailSameAsUser', [], $locale), 'email');
+      }
     }
 
     if (!is_null($request->getUsername()) && $user->getUsername() !== $request->getUsername()) {
@@ -144,6 +149,9 @@ class UserRequestValidator extends AbstractRequestValidator
     } elseif (!$this->isValidTLD($tld)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailInvalid', [], $locale), $KEY);
     } elseif (self::MODE_RESET_PASSWORD !== $mode && $this->isUsedByAnotherUser($this->user_manager->findUserByEmail($email), $current_user)) {
+      $this->getValidationWrapper()->addError($this->__('api.registerUser.emailAlreadyInUse', [], $locale), $KEY);
+    } elseif (self::MODE_RESET_PASSWORD !== $mode && !self::isSameEmail($email, $current_user?->getEmail()) && $this->user_manager->isEmailSuspended((string) $email)) {
+      // The same answer as for a taken email: it must not tell strangers who was suspended.
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailAlreadyInUse', [], $locale), $KEY);
     }
   }
@@ -267,8 +275,15 @@ class UserRequestValidator extends AbstractRequestValidator
     }
   }
 
+  /** Whether the last validated picture was accepted without a scan because the scanner was unavailable. */
+  public function isPictureScanPending(): bool
+  {
+    return $this->picture_scan_pending;
+  }
+
   private function validateAndResizePicture(string $picture_in, ?string &$picture_out, string $locale): void
   {
+    $this->picture_scan_pending = false;
     if ('' === $picture_in || '0' === $picture_in) {
       return;
     }
@@ -289,6 +304,7 @@ class UserRequestValidator extends AbstractRequestValidator
           return;
         }
 
+        $this->picture_scan_pending = $scanResult->unavailable;
         $picture_out = 'data:'.$result->getImageMimeType().';base64,'.base64_encode($resizedBlob);
       } catch (\ImagickException) {
         $this->getValidationWrapper()->addError($this->__('api.registerUser.pictureInvalid', [], $locale), $KEY);
@@ -404,6 +420,15 @@ class UserRequestValidator extends AbstractRequestValidator
     return $age;
   }
 
+  /**
+   * A child and its parent need different addresses. Every place that sets one of the two compares them with this.
+   */
+  public static function isSameEmail(?string $email, ?string $other_email): bool
+  {
+    return null !== $email && null !== $other_email
+      && mb_strtolower(trim($email)) === mb_strtolower(trim($other_email));
+  }
+
   private function validateParentEmail(?int $age, ?string $parent_email, ?string $user_email, string $locale): void
   {
     if (null === $age || $age >= self::PARENTAL_CONSENT_AGE) {
@@ -429,7 +454,7 @@ class UserRequestValidator extends AbstractRequestValidator
       return;
     }
 
-    if (null !== $user_email && mb_strtolower($parent_email) === mb_strtolower($user_email)) {
+    if (self::isSameEmail($parent_email, $user_email)) {
       $this->getValidationWrapper()->addError(
         $this->__('api.registerUser.parentEmailSameAsUser', [], $locale),
         'parent_email'

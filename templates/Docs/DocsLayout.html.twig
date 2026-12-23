@@ -20,7 +20,7 @@
 
 {% block hreflang %}
   {% for alternate in alternates %}
-    <link rel="alternate" hreflang="{{ alternate.locale|replace({_: '-'}) }}" href="{{ alternate.url }}">
+    <link rel="alternate" hreflang="{{ alternate.locale|replace({_: '-'})|replace({'kab-KAB': 'kab'}) }}" href="{{ alternate.url }}">
   {% endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ x_default_url }}">
   {% if markdown_url is defined %}

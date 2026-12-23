@@ -51,6 +51,7 @@ class AuthenticationApiProcessorTest extends TestCase
   public function testClaimsTheAccountMatchedByEmailBeforeLinkingIt(): void
   {
     $existing = new User();
+    $existing->setEnabled(true);
     $user_manager = $this->userManagerFindingByEmail($existing);
     $user_manager->expects($this->once())->method('claimUnverifiedAccountForOAuth')->with($existing);
     $user_manager->expects($this->once())->method('updateUser')->with($existing);
@@ -64,6 +65,7 @@ class AuthenticationApiProcessorTest extends TestCase
   public function testRefusesToLinkWhenTheAccountCannotBeClaimed(): void
   {
     $existing = new User();
+    $existing->setEnabled(true);
     $user_manager = $this->userManagerFindingByEmail($existing);
     $user_manager->expects($this->once())->method('claimUnverifiedAccountForOAuth')->with($existing)
       ->willThrowException(new CustomUserMessageAccountStatusException('consent revoked'))
@@ -78,6 +80,30 @@ class AuthenticationApiProcessorTest extends TestCase
     }
 
     $this->assertNull($existing->getAppleId());
+  }
+
+  #[DataProvider('refusedAccounts')]
+  public function testDoesNotLinkASuspendedOrDisabledAccount(bool $enabled, bool $suspended): void
+  {
+    $existing = new User();
+    $existing->setEnabled($enabled);
+    $existing->setProfileHidden($suspended);
+    $user_manager = $this->userManagerFindingByEmail($existing);
+    $user_manager->expects($this->never())->method('claimUnverifiedAccountForOAuth');
+    $user_manager->expects($this->never())->method('updateUser');
+
+    $payload = ['id' => '001234.abcd', 'email' => 'someone@example.com', 'email_verified' => true];
+
+    $this->assertSame($existing, $this->processor($user_manager)->connectUserToAccount($payload, 'apple'));
+    $this->assertNull($existing->getAppleId());
+  }
+
+  /**
+   * @return array<string, array{bool, bool}>
+   */
+  public static function refusedAccounts(): array
+  {
+    return ['suspended' => [true, true], 'disabled' => [false, false]];
   }
 
   /**
@@ -110,6 +136,19 @@ class AuthenticationApiProcessorTest extends TestCase
       'false' => [['id' => 'g-1', 'email' => 'someone@example.com', 'email_verified' => false]],
       'string false' => [['id' => 'g-1', 'email' => 'someone@example.com', 'email_verified' => 'false']],
     ];
+  }
+
+  public function testTheEmailOfADeletedSuspendedAccountCreatesNoAccount(): void
+  {
+    $user_manager = $this->createMock(UserManager::class);
+    $user_manager->method('findOneBy')->willReturn(null);
+    $user_manager->method('findUserByEmail')->willReturn(null);
+    $user_manager->method('isEmailSuspended')->willReturn(true);
+    $user_manager->expects($this->never())->method('updateUser');
+
+    $this->expectExceptionObject(new HttpException(401, 'Account suspended.'));
+
+    $this->processor($user_manager)->connectUserToAccount(['id' => 'g-1', 'email' => 'banned@example.com', 'email_verified' => true], 'google');
   }
 
   private function userManagerFindingByEmail(User $user): UserManager&MockObject

@@ -20,8 +20,8 @@ Feature: Admin moderation queue guards
     And I log in as "Admin" with the password "123456"
     And I am on "/admin/moderation/report/list"
     And I wait for the page to be loaded
-    Then the element "a[href*='/admin/moderation/report/00000000-0000-0000-0000-000000000401/acceptReport']" should not exist
-    And the element "a[href*='/admin/moderation/report/00000000-0000-0000-0000-000000000401/rejectReport']" should not exist
+    Then the element "form[action*='/admin/moderation/report/00000000-0000-0000-0000-000000000401/acceptReport']" should not exist
+    And the element "form[action*='/admin/moderation/report/00000000-0000-0000-0000-000000000401/rejectReport']" should not exist
 
   Scenario: Resolved appeal rows do not show action buttons
     Given there are moderation appeals:
@@ -30,27 +30,29 @@ Feature: Admin moderation queue guards
     And I log in as "Admin" with the password "123456"
     And I am on "/admin/moderation/appeal/list"
     And I wait for the page to be loaded
-    Then the element "a[href*='/admin/moderation/appeal/00000000-0000-0000-0000-000000000501/approveAppeal']" should not exist
-    And the element "a[href*='/admin/moderation/appeal/00000000-0000-0000-0000-000000000501/rejectAppeal']" should not exist
+    Then the element "form[action*='/admin/moderation/appeal/00000000-0000-0000-0000-000000000501/approveAppeal']" should not exist
+    And the element "form[action*='/admin/moderation/appeal/00000000-0000-0000-0000-000000000501/rejectAppeal']" should not exist
 
   Scenario: Direct resolve URL on a resolved report keeps state unchanged
     Given there are moderation reports:
       | id                                   | reporter | content_type | content_id | category | state    | created_at           |
       | 00000000-0000-0000-0000-000000000402 | Reporter | project      | 1          | spam     | accepted | 2024-01-01 10:00:00 |
-    And I log in as "Admin" with the password "123456"
-    And I am on "/admin/moderation/report/00000000-0000-0000-0000-000000000402/acceptReport"
-    And I wait for the page to be loaded
-    Then I should see "already resolved"
+      | 00000000-0000-0000-0000-000000000412 | Owner    | project      | 1          | spam     | new      | 2024-01-01 10:00:00 |
+    And I am a logged in as super admin
+    When I GET "/admin/moderation/report/list"
+    And I submit the admin action "/admin/moderation/report/00000000-0000-0000-0000-000000000402/acceptReport"
+    Then the client response should contain "already resolved"
     And moderation report "00000000-0000-0000-0000-000000000402" should have state "accepted"
 
   Scenario: Direct resolve URL on a resolved appeal keeps state unchanged
     Given there are moderation appeals:
       | id                                   | appellant | content_type | content_id | reason | state    | created_at           |
       | 00000000-0000-0000-0000-000000000502 | Owner     | project      | 1          | review | rejected | 2024-01-01 10:00:00 |
-    And I log in as "Admin" with the password "123456"
-    And I am on "/admin/moderation/appeal/00000000-0000-0000-0000-000000000502/approveAppeal"
-    And I wait for the page to be loaded
-    Then I should see "already resolved"
+      | 00000000-0000-0000-0000-000000000512 | Reporter  | project      | 1          | review | pending  | 2024-01-01 10:00:00 |
+    And I am a logged in as super admin
+    When I GET "/admin/moderation/appeal/list"
+    And I submit the admin action "/admin/moderation/appeal/00000000-0000-0000-0000-000000000502/approveAppeal"
+    Then the client response should contain "already resolved"
     And moderation appeal "00000000-0000-0000-0000-000000000502" should have state "rejected"
 
   Scenario: Pending report rows label the ban action clearly and offer the warn actions
@@ -154,5 +156,5 @@ Feature: Admin moderation queue guards
     And I log in as "Admin" with the password "123456"
     And I am on "/admin/moderation/report/list?filter[content_id][type]=3&filter[content_id][value]=2"
     And I wait for the page to be loaded
-    Then the element "a[href*='/admin/moderation/report/00000000-0000-0000-0000-000000000404/acceptReport']" should exist
-    And the element "a[href*='/admin/moderation/report/00000000-0000-0000-0000-000000000403/acceptReport']" should not exist
+    Then the element "form[action*='/admin/moderation/report/00000000-0000-0000-0000-000000000404/acceptReport']" should exist
+    And the element "form[action*='/admin/moderation/report/00000000-0000-0000-0000-000000000403/acceptReport']" should not exist

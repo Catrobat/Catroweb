@@ -204,6 +204,11 @@
   position: relative;
 }
 
+/* Loaded after the page: don't show the menu items in the header until then */
+#top-app-bar__options-menu:not(:defined) {
+  display: none;
+}
+
 #top-app-bar__options-menu {
   --md-menu-container-color: light-dark(#fff, #2d2d3d);
   --md-menu-container-shape: 4px;

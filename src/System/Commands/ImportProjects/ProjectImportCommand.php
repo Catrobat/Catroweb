@@ -69,7 +69,7 @@ class ProjectImportCommand extends Command
     $this->remix_manipulation_program_manager->useRemixManipulationFileExtractor($remix_graph_mapping);
 
     $finder = new Finder();
-    $finder->files()->name('*.catrobat')->in($directory)->depth(0);
+    $finder->files()->name('*.catrobat')->in($directory)->depth(0)->sortByName();
 
     if (0 === $finder->count()) {
       $output->writeln('No catrobat files found');
@@ -98,6 +98,16 @@ class ProjectImportCommand extends Command
         $output->writeln('Importing file '.$file->getFilename());
         $add_program_request = new AddProjectRequest($user, new File($file->__toString()));
         $project = $this->remix_manipulation_program_manager->addProject($add_program_request);
+        if (null === $project) {
+          $output->writeln('FAILED to add program '.$file->getFilename().', skipping.');
+          $user = $this->user_manager->findUserByUsername($username);
+          if (!$user instanceof User) {
+            $output->writeln('User '.$username.' was not found!');
+
+            return 1;
+          }
+          continue;
+        }
         $project->setViews(random_int(0, 10));
         $output->writeln('Added program <'.$project->getName().'> for user: <'.$username.'>');
         ++$imported;

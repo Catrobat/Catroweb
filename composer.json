@@ -1,7 +1,7 @@
 {
   "name": "catrobat/catroweb",
   "type": "project",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "description": "Catrobat's Share Community Platform",
   "require": {
     "php": ">=8.5",

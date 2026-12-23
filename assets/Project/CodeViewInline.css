@@ -147,8 +147,8 @@
 .cv-toolbar__btn--pending,
 .cv-toolbar__btn--pending:hover {
   color: #fff;
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary-bg, var(--primary));
+  border-color: var(--primary-bg, var(--primary));
 }
 .cv-toolbar__btn--label {
   gap: 0.35rem;

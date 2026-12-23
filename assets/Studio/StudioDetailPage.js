@@ -5,7 +5,10 @@ import '../Components/TextArea'
 import '../Components/TextField'
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { app } from '../bootstrap'
+import { copyToClipboard } from '../Components/ClipboardHelper'
 import { escapeHtml } from '../Components/HtmlEscape'
+import { getPageLocales } from '../Components/PageLocale'
+import { withDisabledButton } from '../Components/PendingButton'
 import ActivityListController from '../controllers/studio/activity-list_controller'
 import CommentController from '../controllers/studio/comment_controller'
 import JoinRequestsController from '../controllers/studio/join-requests_controller'
@@ -13,6 +16,7 @@ import MemberListController from '../controllers/studio/member-list_controller'
 import ProjectListController from '../controllers/studio/project-list_controller'
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import { compressImageIfNeeded, exceedsMaxSize, isAllowedImageType } from './ImageCompressor'
 
 import '../Project/ProjectList.css'
@@ -39,13 +43,19 @@ document.getElementById('studio-detail-tabs')?.addEventListener('change', (event
   activePane.classList.add('show', 'active')
 })
 
-document.getElementById('std-header-form')?.addEventListener('change', (event) => {
+document.getElementById('std-header-form')?.addEventListener('change', async (event) => {
   event.preventDefault()
   const fileInput = document.getElementById('std-header')
   const studioId = document.getElementById('studio-id').value
   const url = `${document.getElementById('js-api-routing').dataset.baseUrl}/api/studios/${studioId}`
   if (fileInput.files.length > 0) {
-    uploadCoverImage(url, fileInput.files[0])
+    // One upload at a time: a slow one could otherwise replace the cover chosen after it.
+    fileInput.disabled = true
+    try {
+      await uploadCoverImage(url, fileInput.files[0])
+    } finally {
+      fileInput.disabled = false
+    }
   }
 })
 
@@ -132,12 +142,22 @@ async function uploadCoverImage(url, file) {
         )
       }
     })
-  }
-
-  if (response.status === 422) {
+  } else if (response.status === 422) {
     response.text().then((text) => {
       showSnackbar('#share-snackbar', text, SnackbarDuration.error)
     })
+  } else if (response.status === 403) {
+    handleAccountState403(response, {
+      unverified: header?.dataset.transAccountNotVerified,
+      suspended: header?.dataset.transAccountSuspended,
+      error: header?.dataset.transError,
+    })
+  } else {
+    showSnackbar(
+      '#share-snackbar',
+      header?.dataset.transError || 'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
   }
 }
 
@@ -679,7 +699,8 @@ if (invitesSection) {
   document
     .getElementById('studio-admin-settings-modal')
     ?.addEventListener('show.bs.modal', () => loadInvites())
-  document.getElementById('studio-invite-create')?.addEventListener('click', () => createInvite())
+  const createButton = document.getElementById('studio-invite-create')
+  createButton?.addEventListener('click', () => withDisabledButton(createButton, createInvite))
 }
 
 function invitesUrl() {
@@ -767,7 +788,7 @@ function renderInvite(invite) {
       ? ds.transUses.replace('%uses%', invite.uses)
       : ds.transUsesMax.replace('%uses%', invite.uses).replace('%max%', invite.max_uses)
   meta.textContent = invite.expires_at
-    ? `${uses} · ${ds.transExpires.replace('%date%', new Date(invite.expires_at).toLocaleDateString())}`
+    ? `${uses} · ${ds.transExpires.replace('%date%', new Date(invite.expires_at).toLocaleDateString(getPageLocales()))}`
     : uses
 
   const copy = document.createElement('button')
@@ -775,10 +796,9 @@ function renderInvite(invite) {
   copy.className = 'btn btn-sm btn-outline-primary me-2 studio-invite__copy'
   copy.textContent = ds.transCopy
   copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(invite.url)
+    if (await copyToClipboard(invite.url, copy.closest('.modal'))) {
       showSnackbar('#share-snackbar', ds.transCopied, SnackbarDuration.short)
-    } catch {
+    } else {
       inviteError()
     }
   })

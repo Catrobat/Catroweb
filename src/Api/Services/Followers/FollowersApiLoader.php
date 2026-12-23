@@ -66,12 +66,10 @@ class FollowersApiLoader extends AbstractApiLoader
       ;
     }
 
+    /** @var User[] $users */
     $users = $query->getQuery()->getResult();
 
-    \Webmozart\Assert\Assert::allIsInstanceOf($users, User::class);
-    \Webmozart\Assert\Assert::isList($users);
-
-    return $users;
+    return array_values($users);
   }
 
   private function countRelatedUsers(User $user, string $joinRelation): int
@@ -202,18 +200,19 @@ class FollowersApiLoader extends AbstractApiLoader
   /**
    * Batch-count public projects for multiple users in a single query.
    *
-   * @param string[] $user_ids
+   * @param string[]    $user_ids
+   * @param string|null $minor_id the current user if they are a minor: other users' not-for-kids projects don't count
    *
    * @return array<string, int> user_id => project count
    */
-  public function getProjectCountsForUsers(array $user_ids): array
+  public function getProjectCountsForUsers(array $user_ids, ?string $minor_id = null): array
   {
     if ([] === $user_ids) {
       return [];
     }
 
     $qb = $this->entity_manager->createQueryBuilder();
-    $rows = $qb->select('IDENTITY(p.user) AS user_id, COUNT(p.id) AS cnt')
+    $qb->select('IDENTITY(p.user) AS user_id, COUNT(p.id) AS cnt')
       ->from(\App\DB\Entity\Project\Project::class, 'p')
       ->where('p.user IN (:userIds)')
       ->andWhere('p.visible = true')
@@ -223,9 +222,11 @@ class FollowersApiLoader extends AbstractApiLoader
       ->andWhere('p.debug_build = false')
       ->setParameter('userIds', $user_ids)
       ->groupBy('p.user')
-      ->getQuery()
-      ->getArrayResult()
     ;
+    if (null !== $minor_id) {
+      $qb->andWhere('p.not_for_kids = 0 OR p.user = :minor_id')->setParameter('minor_id', $minor_id);
+    }
+    $rows = $qb->getQuery()->getArrayResult();
 
     $map = [];
     foreach ($rows as $row) {

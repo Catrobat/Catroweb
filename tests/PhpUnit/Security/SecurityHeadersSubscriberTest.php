@@ -98,6 +98,16 @@ class SecurityHeadersSubscriberTest extends TestCase
     $this->assertContains('https://cloudflareinsights.com', $directives['connect-src']);
   }
 
+  public function testCspRestrictsBaseAndFormTargets(): void
+  {
+    $event = $this->createResponseEvent(HttpKernelInterface::MAIN_REQUEST);
+    new SecurityHeadersSubscriber('prod')->onKernelResponse($event);
+
+    $directives = explode('; ', (string) $event->getResponse()->headers->get('Content-Security-Policy'));
+    $this->assertContains("base-uri 'none'", $directives);
+    $this->assertContains("form-action 'self'", $directives);
+  }
+
   public function testCaptchaOriginPreservesPort(): void
   {
     $subscriber = new SecurityHeadersSubscriber('dev', true, 'http://localhost:3000');

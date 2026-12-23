@@ -66,6 +66,10 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
 
     /** @var User|null $user */
     $user = $this->user_manager->findUserByEmail($email);
+    if ($user && ($user->getProfileHidden() || !$user->isEnabled())) {
+      return $user; // refused by the caller, so nothing is linked
+    }
+
     if ($user) {
       // User already exists but is not connected to this service
       try {
@@ -77,6 +81,11 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
       $this->user_manager->updateUser($user);
 
       return $user;
+    }
+
+    // The provider vouches for the email, so its owner may be told.
+    if ($this->user_manager->isEmailSuspended($email)) {
+      throw new HttpException(Response::HTTP_UNAUTHORIZED, 'Account suspended.');
     }
 
     // User does not exist yet

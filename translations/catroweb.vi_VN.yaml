@@ -289,7 +289,7 @@ parent:
       text: 'Theo quy định bảo vệ trẻ em của EU (GDPR) và COPPA, bạn có quyền: xem dữ liệu chúng mình lưu về con bạn, yêu cầu bản sao dữ liệu đó, rút lại sự đồng ý bất cứ lúc nào (khi đó tài khoản sẽ bị giới hạn) và yêu cầu xóa vĩnh viễn tài khoản của con bạn cùng mọi dữ liệu liên quan.'
     minorRestrictions:
       title: 'Tài khoản của trẻ vị thành niên có những giới hạn nào?'
-      text: 'Người dùng dưới 16 tuổi không thể đăng hoặc đọc bình luận, theo dõi người dùng khác hay xem nội dung được đánh dấu là không phù hợp với trẻ em. Các bạn vẫn có thể tạo và tải lên dự án, duyệt các dự án công khai và bày tỏ cảm xúc với dự án bằng lượt thích. Những giới hạn này nhằm tạo ra một môi trường học tập an toàn.'
+      text: 'Người dùng dưới 14 tuổi không thể đăng hoặc đọc bình luận, theo dõi người dùng khác hay xem nội dung được đánh dấu là không phù hợp với trẻ em. Các bạn vẫn có thể tạo và tải lên dự án, duyệt các dự án công khai và bày tỏ cảm xúc với dự án bằng lượt thích. Những giới hạn này nhằm tạo ra một môi trường học tập an toàn.'
     manageButton: 'Quản lý tài khoản của con bạn'
   portal:
     title: 'Cổng phụ huynh'
@@ -707,6 +707,8 @@ catro-notifications:
     deletion: 'Nội dung bị ẩn sẽ bị xóa sau %days% ngày kể từ khi bị ẩn, trừ khi bạn sửa nó hoặc kháng nghị.'
   moderation-hidden:
     message: 'Một người kiểm duyệt đã xem xét báo cáo về nội dung của bạn và đã ẩn nó vì nó vi phạm quy tắc cộng đồng.'
+  moderation-avatar-removed:
+    message: 'Ảnh hồ sơ của bạn đã bị gỡ vì trông giống nội dung người lớn. Bạn có thể tải lên ảnh khác.'
   moderation-reason:
     image: '{1}Một hình ảnh (%names%) trông giống nội dung người lớn.|]1,Inf]Một số hình ảnh (%names%) trông giống nội dung người lớn.'
     screenshot: 'Ảnh chụp màn hình trông giống nội dung người lớn.'

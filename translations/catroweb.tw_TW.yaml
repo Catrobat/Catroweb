@@ -271,7 +271,7 @@ parent:
       text: 'EU mmofra bammɔ mmara (GDPR) ne COPPA ase no, wowɔ hokwan sɛ: wohwɛ nsɛm a yɛwɔ fa wo ba ho, wobisa saa nsɛm no bi, woyi wo kwan no berɛ biara (na ɛsiw akawnt no kwan), na wobisa sɛ yɛnyi wo ba akawnt ne nsɛm a ɛfa ho nyinaa mfi hɔ koraa.'
     minorRestrictions:
       title: 'Anohyeto bɛn na ɛfa mmofra akawnt ho?'
-      text: 'Wɔn a wɔnnii mfeɛ 16 rentumi nkyerɛw anaa nkenkan adwenkyerɛ, nni afoforɔ akyi, anaa nhwɛ nneɛma a wɔakyerɛ sɛ ɛnfata mmofra. Wɔbɛtumi ayɛ na de nnwuma ato so, ahwɛ badwam nnwuma, na de likes amua nnwuma. Saa anohyeto yi wɔ hɔ sɛnea ɛbɛma sua beaeɛ no ayɛ dwoodwoo.'
+      text: 'Wɔn a wɔnnii mfeɛ 14 rentumi nkyerɛw anaa nkenkan adwenkyerɛ, nni afoforɔ akyi, anaa nhwɛ nneɛma a wɔakyerɛ sɛ ɛnfata mmofra. Wɔbɛtumi ayɛ na de nnwuma ato so, ahwɛ badwam nnwuma, na de likes amua nnwuma. Saa anohyeto yi wɔ hɔ sɛnea ɛbɛma sua beaeɛ no ayɛ dwoodwoo.'
     manageButton: 'Hwɛ wo ba akawnt so'
   portal:
     title: 'Awofoɔ Portal'
@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'Wɔbɛyi nneɛma a wɔde asie no afi hɔ nna %days% akyi a wɔde siee no, gye sɛ wosiesie anaa wotwa gyinaeɛ no.'
   moderation-hidden:
     message: 'Ɔhwɛfoɔ bi hwɛɛ amaneɛbɔ bi a ɛfa wo nneɛma ho, na ɔde siee ɛfiri sɛ ɛbu yɛn mpɔtam mmara so.'
+  moderation-avatar-removed:
+    message: 'Wɔayi wo profaɛl mfonini no afi hɔ ɛfiri sɛ na ɛte sɛ mpanimfoɔ nneɛma. Wobɛtumi de foforɔ ato so.'
   moderation-reason:
     image: '{1}Mfonini baako (%names%) te sɛ mpanimfoɔ nneɛma.|]1,Inf]Mfonini bi (%names%) te sɛ mpanimfoɔ nneɛma.'
     screenshot: 'Screenshot no te sɛ mpanimfoɔ nneɛma.'
