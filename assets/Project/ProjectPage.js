@@ -1,7 +1,6 @@
 /* global globalConfiguration */
 /* global projectConfiguration */
 
-import '@material/web/textfield/filled-text-field.js'
 import '../Components/FullscreenListModal'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
@@ -14,11 +13,6 @@ import { Project } from './Project'
 import { ProjectComments } from './ProjectComments'
 import { ProjectCredits } from './ProjectCredits'
 import { ProjectDescription } from './ProjectDescription'
-import { ProjectEditor } from './ProjectEditor'
-import { ProjectEditorModel } from './ProjectEditorModel'
-import { ProjectEditorNavigation } from './ProjectEditorNavigation'
-import { ProjectEditorTextField } from './ProjectEditorTextField'
-import { ProjectEditorTextFieldModel } from './ProjectEditorTextFieldModel'
 import { ProjectList } from './ProjectList'
 import { ProjectName } from './ProjectName'
 import './RemixGraphInline'
@@ -39,13 +33,13 @@ const isWebview = projectElement.dataset.isWebview === 'true'
 const earlyInits = initEarlyComponents()
 
 // Project data fetch — renders metadata, then inits data-dependent components
-fetchProjectData().then((data) => {
+fetchProjectData().then(async (data) => {
   if (!data) {
     removeSkeletons()
     return
   }
   renderProjectMetadata(data)
-  initComponents(data, earlyInits)
+  initComponents(data, isMyProject ? await initEditor(earlyInits) : null)
 })
 
 function fetchProjectData() {
@@ -86,7 +80,15 @@ function initEarlyComponents() {
         .catch(() => ({}))
     : null
 
-  return { languagesPromise }
+  // Only the owner can edit: other visitors don't download the editor
+  const editorPromise = isMyProject ? import('./ProjectEditorSetup') : null
+
+  return { languagesPromise, editorPromise }
+}
+
+async function initEditor({ languagesPromise, editorPromise }) {
+  const { initProjectEditor } = await editorPromise
+  return initProjectEditor(projectId, projectDescriptionCreditsElement, languagesPromise)
 }
 
 function removeSkeletons() {
@@ -433,53 +435,7 @@ function renderDownloadButtons(data) {
   }
 }
 
-function initComponents(data, earlyInits) {
-  let editorNavigation = null
-
-  if (isMyProject) {
-    const nameEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'name',
-      true,
-      document.querySelector('#name').textContent.trim(),
-    )
-    new ProjectEditorTextField(nameEditorTextFieldModel)
-
-    const descriptionEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'description',
-      projectDescriptionCreditsElement.dataset.hasDescription === 'true',
-      document.querySelector('#description').textContent.trim(),
-    )
-    new ProjectEditorTextField(descriptionEditorTextFieldModel)
-
-    const creditsEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'credits',
-      projectDescriptionCreditsElement.dataset.hasCredits === 'true',
-      document.querySelector('#credits').textContent.trim(),
-    )
-    new ProjectEditorTextField(creditsEditorTextFieldModel)
-
-    const projectEditorModel = new ProjectEditorModel(
-      projectId,
-      [nameEditorTextFieldModel, descriptionEditorTextFieldModel, creditsEditorTextFieldModel],
-      earlyInits.languagesPromise,
-    )
-    const projectEditor = new ProjectEditor(
-      projectDescriptionCreditsElement,
-      projectId,
-      projectEditorModel,
-    )
-
-    editorNavigation = new ProjectEditorNavigation(
-      projectDescriptionCreditsElement,
-      projectId,
-      projectEditor,
-    )
-    projectEditorModel.setOnTranslationsChanged(editorNavigation.getTranslations)
-  }
-
+function initComponents(data, editorNavigation) {
   // Report project button
   const reportBtn = document.getElementById('top-app-bar__btn-report-project')
   if (reportBtn) {

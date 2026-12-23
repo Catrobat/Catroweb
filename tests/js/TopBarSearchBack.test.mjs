@@ -21,7 +21,7 @@ function makeBrowser() {
   return function load(path) {
     const elements = new Map()
     const querySelector = (selector) => {
-      if (selector === '.mdc-top-app-bar') return null
+      if (['.mdc-top-app-bar', '#top-app-bar__options-menu'].includes(selector)) return null
       if (!elements.has(selector)) {
         const listeners = {}
         elements.set(selector, {
