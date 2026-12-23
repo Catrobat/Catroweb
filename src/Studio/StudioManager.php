@@ -453,12 +453,6 @@ class StudioManager
       return null;
     }
 
-    $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-    $extension = strtolower($image_file->getClientOriginalExtension());
-    if (!in_array($extension, $allowed_extensions, true)) {
-      throw new \InvalidArgumentException('Invalid image file extension.');
-    }
-
     $safe_name = str_replace(' ', '-', $name);
     $safe_name = preg_replace('/[^a-zA-Z0-9_-]/', '', $safe_name) ?: 'studio';
     $basename = TimeUtils::getTimestamp().'-'.$safe_name;
