@@ -4,6 +4,8 @@ import test from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import { runInNewContext } from 'node:vm'
 
+import { extractFieldErrors } from '../../assets/Api/ResponseHelper.js'
+
 const read = (path) =>
   readFileSync(new URL(`../../assets/${path}`, import.meta.url), 'utf8').replace(
     /^import .*$/gm,
@@ -121,7 +123,7 @@ test('a profile picture is uploaded before the next one can be chosen', async ()
   await assertOneUploadAtATime(avatar, page)
 })
 
-test('a studio cover is uploaded before the next one can be chosen', async () => {
+function openStudioPage() {
   const input = { files: ['large'], disabled: false }
   let change
   const page = makePage({
@@ -134,6 +136,7 @@ test('a studio cover is uploaded before the next one can be chosen', async () =>
     'studio-id': { value: '1' },
     'js-api-routing': { dataset: { baseUrl: '' } },
   })
+  const messages = []
   runInNewContext(read('Studio/StudioDetailPage.js'), {
     ...page.context,
     app: { register() {} },
@@ -147,11 +150,18 @@ test('a studio cover is uploaded before the next one can be chosen', async () =>
     },
     FormData,
     console: { error() {} },
-    isAllowedImageType: () => true,
+    isAllowedCoverType: () => true,
     exceedsMaxSize: () => false,
+    extractFieldErrors,
+    showSnackbar: (_id, message) => messages.push(message),
   })
+  return { input, messages, page, upload: () => change({ preventDefault() {} }) }
+}
 
-  change({ preventDefault() {} })
+test('a studio cover is uploaded before the next one can be chosen', async () => {
+  const { input, page, upload } = openStudioPage()
+
+  upload()
   await setImmediate()
   assert.equal(page.uploads.length, 1)
   assert.equal(input.disabled, true)
@@ -159,4 +169,16 @@ test('a studio cover is uploaded before the next one can be chosen', async () =>
   page.uploads[0].reject(new Error('Offline'))
   await setImmediate()
   assert.equal(input.disabled, false)
+})
+
+test('a studio cover the server refuses shows its message, not the raw response', async () => {
+  const { messages, page, upload } = openStudioPage()
+
+  upload()
+  await setImmediate()
+  const details = [{ field: 'image_file', message: 'Image file type invalid' }]
+  page.uploads[0].resolve(Response.json({ error: { details } }, { status: 422 }))
+  await setImmediate()
+  await setImmediate()
+  assert.deepEqual(messages, ['Image file type invalid'])
 })

@@ -16,6 +16,17 @@ export function isAllowedImageType(file) {
 }
 
 /**
+ * Like isAllowedImageType(), but leaves a file of unknown type to the server, which checks the content.
+ * Browsers derive the type from the file extension, so it is empty for a file without one.
+ *
+ * @param {File} file
+ * @returns {boolean}
+ */
+export function isAllowedCoverType(file) {
+  return file.type === '' || isAllowedImageType(file)
+}
+
+/**
  * Returns whether the file exceeds the maximum upload size.
  *
  * @param {File} file
