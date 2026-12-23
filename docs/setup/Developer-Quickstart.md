@@ -31,8 +31,11 @@ docker exec -it app.catroweb php bin/console catrobat:reset --hard
 
 ```bash
 git pull catroweb main
-yarn test            # all static checks (test-js, test-css, test-asset, test-php, test-twig)
-yarn fix             # auto-fix
+yarn test            # on host: all static checks (test-php and test-twig need local PHP 8.5 + composer install)
+yarn fix             # on host: auto-fix
+yarn test-js && yarn test-css && yarn test-asset   # on host without local PHP/Composer
+docker exec -it app.catroweb bin/phpstan analyse
+docker exec -it app.catroweb bin/psalm
 docker exec -it app.catroweb bin/phpunit tests
 docker exec -it app.catroweb bin/behat -s web-general     # always pass a suite
 ```
