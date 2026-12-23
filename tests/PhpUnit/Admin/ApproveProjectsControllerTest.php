@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Admin;
 
 use App\Admin\Projects\ApproveProjects\ApproveProjectsController;
-use App\DB\Entity\Project\Project;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
+use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use Sonata\AdminBundle\Admin\AdminInterface;
-use Sonata\AdminBundle\Controller\CRUDController;
-use Sonata\AdminBundle\Datagrid\DatagridInterface;
 
 /**
  * @internal
@@ -20,43 +19,43 @@ use Sonata\AdminBundle\Datagrid\DatagridInterface;
 #[Group('unit')]
 final class ApproveProjectsControllerTest extends TestCase
 {
-  public function testGetObjectsArrayByObjectsCollectsCountableAndNonCountableIterables(): void
+  public function testRemainingCountUsesCountQuery(): void
   {
-    $controller = new ApproveProjectsController();
-    $method = new \ReflectionMethod(ApproveProjectsController::class, 'getObjectsArrayByObjects');
+    $query = $this->createMock(Query::class);
+    $query->expects($this->once())->method('getSingleScalarResult')->willReturn(42);
 
-    $p1 = new Project();
-    $p2 = new Project();
+    $em = $this->createMock(EntityManagerInterface::class);
+    $em->expects($this->once())
+      ->method('createQuery')
+      ->with($this->stringContains('COUNT(p.id)'))
+      ->willReturn($query)
+    ;
 
-    $this->assertSame([$p1, $p2], $method->invoke($controller, [$p1, $p2]));
-    $this->assertSame([$p1, $p2], $method->invoke($controller, new \ArrayIterator([$p1, $p2])));
-    $generator = static function () use ($p1, $p2): \Generator {
-      yield $p1;
-      yield $p2;
-    };
-    $this->assertSame([$p1, $p2], $method->invoke($controller, $generator()));
+    $controller = new ApproveProjectsController($em);
+    $method = new \ReflectionMethod(ApproveProjectsController::class, 'getRemainingProjectCount');
+
+    $this->assertSame(42, $method->invoke($controller));
   }
 
-  public function testRemainingCountAndNextRandomIdUseDatagridResults(): void
+  public function testNextRandomIdExcludesCurrentProject(): void
   {
-    $p1 = new Project();
-    $p1->setId('proj-1');
-    $p2 = new Project();
-    $p2->setId('proj-2');
+    $query = $this->createMock(Query::class);
+    $query->expects($this->once())->method('getScalarResult')->willReturn([['id' => 'proj-2']]);
 
-    $datagrid = $this->createStub(DatagridInterface::class);
-    $datagrid->method('getResults')->willReturn(new \ArrayIterator([$p1, $p2]));
+    $qb = $this->createMock(QueryBuilder::class);
+    $qb->method('select')->willReturnSelf();
+    $qb->method('from')->willReturnSelf();
+    $qb->method('where')->willReturnSelf();
+    $qb->expects($this->exactly(2))->method('andWhere')->willReturnSelf();
+    $qb->expects($this->once())->method('setParameter')->with('exclude_id', 'proj-1')->willReturnSelf();
+    $qb->method('getQuery')->willReturn($query);
 
-    $admin = $this->createStub(AdminInterface::class);
-    $admin->method('getDatagrid')->willReturn($datagrid);
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('createQueryBuilder')->willReturn($qb);
 
-    $controller = new ApproveProjectsController();
-    new \ReflectionProperty(CRUDController::class, 'admin')->setValue($controller, $admin);
+    $controller = new ApproveProjectsController($em);
+    $method = new \ReflectionMethod(ApproveProjectsController::class, 'getNextRandomApproveProjectId');
 
-    $countMethod = new \ReflectionMethod(ApproveProjectsController::class, 'getRemainingProjectCount');
-    $nextIdMethod = new \ReflectionMethod(ApproveProjectsController::class, 'getNextRandomApproveProjectId');
-
-    $this->assertSame(2, $countMethod->invoke($controller));
-    $this->assertContains($nextIdMethod->invoke($controller), ['proj-1', 'proj-2']);
+    $this->assertSame('proj-2', $method->invoke($controller, 'proj-1'));
   }
 }
