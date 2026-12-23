@@ -1369,7 +1369,9 @@ class DataFixturesContext implements Context
     }
 
     $this->thereAreUsers(new TableNode($users));
-    $this->thereAreStudioUsers(new TableNode(array_map(array_values(...), $members)));
+    /** @var list<list<string>> $member_rows */
+    $member_rows = $members;
+    $this->thereAreStudioUsers(new TableNode($member_rows));
   }
 
   /**
