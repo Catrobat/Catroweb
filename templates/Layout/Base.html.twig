@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html prefix="og: https://ogp.me/ns#" lang="{{ docs_ui_locale is defined and (docs_only is not defined or docs_only) ? docs_ui_locale|replace({_: '-'}) : app.request.locale|slice(0, 2) }}">
+{% set page_locale = docs_ui_locale is defined and (docs_only is not defined or docs_only) ? docs_ui_locale : app.request.locale %}
+{# Kabyle uses a legacy internal locale identifier; its language tag is kab. #}
+{% set page_language_tag = page_locale|replace({_: '-'})|replace({'kab-KAB': 'kab'}) %}
+<html prefix="og: https://ogp.me/ns#" lang="{{ page_language_tag }}">
 <head>
   <meta charset="UTF-8">
   <script>
@@ -91,7 +94,7 @@
 
   {% block hreflang %}
     {% if _canonical_url is defined %}
-      <link rel="alternate" hreflang="{{ app.request.locale|slice(0, 2) }}" href="{{ _canonical_url }}">
+      <link rel="alternate" hreflang="{{ page_language_tag }}" href="{{ _canonical_url }}">
       <link rel="alternate" hreflang="x-default" href="{{ _canonical_url }}">
     {% endif %}
   {% endblock %}

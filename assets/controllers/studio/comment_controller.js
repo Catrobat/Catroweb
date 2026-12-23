@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { getPageLocales } from '../../Components/PageLocale'
 import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
@@ -107,7 +108,7 @@ export default class extends Controller {
       (this.isLoggedInValue && comment.username === this.userNameValue)
 
     const rawDate = comment.created_at || comment.timestamp
-    const dateStr = rawDate ? new Date(rawDate).toLocaleString('en-GB') : ''
+    const dateStr = rawDate ? new Date(rawDate).toLocaleString(getPageLocales()) : ''
 
     const isOwnComment = this.isLoggedInValue && comment.username === this.userNameValue
     const showReport =

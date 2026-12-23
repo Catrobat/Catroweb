@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
 import { escapeHtml } from '../../Components/HtmlEscape'
+import { getPageLocales } from '../../Components/PageLocale'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -59,7 +60,7 @@ export default class extends Controller {
           li.className = 'activity__list-entry'
 
           const date = activity.created_at
-            ? new Date(activity.created_at).toLocaleDateString('en-GB', {
+            ? new Date(activity.created_at).toLocaleDateString(getPageLocales(), {
                 day: '2-digit',
                 month: '2-digit',
                 year: '2-digit',

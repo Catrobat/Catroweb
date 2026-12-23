@@ -1,3 +1,4 @@
+import { getPageLocales } from '../Components/PageLocale'
 import { withDisabledButton } from '../Components/PendingButton'
 import { createPictureElement } from '../Layout/ImageVariants'
 import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
@@ -48,7 +49,7 @@ export function ProjectComments(config) {
   const commentUploadDates = document.getElementsByClassName('comment-upload-date')
   for (const element of commentUploadDates) {
     const commentUploadDate = new Date(element.textContent)
-    element.textContent = commentUploadDate.toLocaleString('en-GB')
+    element.textContent = commentUploadDate.toLocaleString(getPageLocales())
   }
 
   loadMoreComments()
@@ -438,7 +439,7 @@ export function ProjectComments(config) {
     metaDiv.appendChild(materialIcon('access_time_filled'))
     const dateSpan = document.createElement('span')
     dateSpan.className = 'comment-upload-date'
-    dateSpan.textContent = new Date(createdAt).toLocaleString('en-GB')
+    dateSpan.textContent = new Date(createdAt).toLocaleString(getPageLocales())
     metaDiv.appendChild(dateSpan)
     userInfo.appendChild(metaDiv)
 
