@@ -34,7 +34,7 @@
     "url": "git+https://github.com/Catrobat/Catroweb.git"
   },
   "author": "",
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "bugs": {
     "url": "https://github.com/Catrobat/Catroweb/issues"
   },
