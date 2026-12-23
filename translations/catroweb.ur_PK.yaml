@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'اضافی معلومات: additionalInfo'
     feature_1: خصوصیت featureName، maintenanceStart سے maintenanceEnd تک دستیاب نہیں ہے
-    feature_2: خصوصیت
-    feature_3: خصوصیت
+    feature_2: 'featureName فیچر فی الحال دستیاب نہیں ہے'
 MarkNotForKids: بچوں کے لیے غیر محفوظ نشان زد کرو
 MarkSafeForKids: بچوں کے لیے محفوظ نشان زد کرو
 notForKids:

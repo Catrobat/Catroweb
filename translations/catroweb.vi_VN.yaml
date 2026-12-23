@@ -1030,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Thông tin thêm: additionalInfo'
     feature_1: 'Tính năng featureName sẽ không khả dụng từ maintenanceStart đến maintenanceEnd'
-    feature_2: 'Tính năng'
-    feature_3: 'Tính năng'
+    feature_2: 'Tính năng featureName hiện không khả dụng'
 MarkNotForKids: 'Đánh dấu là không phù hợp với trẻ em'
 MarkSafeForKids: 'Đánh dấu là phù hợp với trẻ em'
 notForKids:

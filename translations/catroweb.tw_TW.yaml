@@ -1007,8 +1007,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Nsɛm foforɔ: additionalInfo'
     feature_1: 'Dwumadie featureName nni hɔ fi maintenanceStart kɔsi maintenanceEnd'
-    feature_2: 'Dwumadie no'
-    feature_3: 'Dwumadie no'
+    feature_2: 'featureName dwumadi no nni hɔ seesei'
 MarkNotForKids: 'Kyerɛ sɛ ɛnfata mmofra'
 MarkSafeForKids: 'Kyerɛ sɛ ɛfata mmofra'
 notForKids:

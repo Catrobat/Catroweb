@@ -1009,8 +1009,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informasi tambahan: additionalInfo'
     feature_1: 'Fitur featureName tidak tersedia dari maintenanceStart sampai maintenanceEnd'
-    feature_2: 'Fitur'
-    feature_3: 'Fitur'
+    feature_2: 'Fitur featureName saat ini tidak tersedia'
 MarkNotForKids: 'Tandai sebagai tidak aman untuk anak-anak'
 MarkSafeForKids: 'Tandai sebagai aman untuk anak-anak'
 notForKids:

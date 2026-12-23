@@ -84,10 +84,15 @@ class IndexController extends AbstractController
     $result = [];
     foreach ($maintenanceInformation as $info) {
       if ($info->isActive() && !$request->getSession()->has((string) $info->getId())) {
+        $hasDates = null !== $info->getLtmMaintenanceStart() && null !== $info->getLtmMaintenanceEnd();
+        $translationKey = $hasDates
+          ? 'maintenanceinformations.maintenance_information.feature_1'
+          : 'maintenanceinformations.maintenance_information.feature_2';
+
         $result[] = [
           'id' => $info->getId(),
           'icon' => $info->getIcon(),
-          'message' => $this->translator->trans((string) $info->getLtmCode(), [], 'catroweb'),
+          'message' => $this->translator->trans($translationKey, [], 'catroweb'),
           'feature_name' => $info->getInternalTitle(),
           'maintenance_start' => $info->getLtmMaintenanceStart()?->format('Y-m-d'),
           'maintenance_end' => $info->getLtmMaintenanceEnd()?->format('Y-m-d'),

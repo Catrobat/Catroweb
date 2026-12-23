@@ -1028,8 +1028,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ek bilgi: additionalInfo'
     feature_1: 'featureName özelliği maintenanceStart ile maintenanceEnd arasında kullanılamaz'
-    feature_2: 'Özellik'
-    feature_3: 'Özellik'
+    feature_2: 'featureName özelliği şu anda kullanılamıyor'
 MarkNotForKids: Çocuklar için uygun değil olarak işaretle
 MarkSafeForKids: Çocuklar için uygun olarak işaretle
 notForKids:

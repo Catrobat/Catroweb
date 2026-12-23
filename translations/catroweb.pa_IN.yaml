@@ -1008,8 +1008,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'ਵਾਧੂ ਜਾਣਕਾਰੀ: additionalInfo'
     feature_1: 'ਵਿਸ਼ੇਸ਼ਤਾ featureName maintenanceStart ਤੋਂ maintenanceEnd ਤੱਕ ਉਪਲਬਧ ਨਹੀਂ ਹੈ'
-    feature_2: 'ਵਿਸ਼ੇਸ਼ਤਾ'
-    feature_3: 'ਵਿਸ਼ੇਸ਼ਤਾ'
+    feature_2: 'featureName ਵਿਸ਼ੇਸ਼ਤਾ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ'
 MarkNotForKids: 'ਬੱਚਿਆਂ ਲਈ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਵਜੋਂ ਨਿਸ਼ਾਨਬੱਧ ਕਰ'
 MarkSafeForKids: 'ਬੱਚਿਆਂ ਲਈ ਸੁਰੱਖਿਅਤ ਵਜੋਂ ਨਿਸ਼ਾਨਬੱਧ ਕਰ'
 notForKids:

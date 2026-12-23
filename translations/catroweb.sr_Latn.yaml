@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Dodatne informacije: additionalInfo'
     feature_1: 'Funkcija featureName nije dostupna od maintenanceStart do maintenanceEnd'
-    feature_2: 'Funkcija'
-    feature_3: 'Funkcija'
+    feature_2: 'Funkcija featureName trenutno nije dostupna'
 MarkNotForKids: 'Označi kao neprikladno za decu'
 MarkSafeForKids: 'Označi kao bezbedno za decu'
 notForKids:

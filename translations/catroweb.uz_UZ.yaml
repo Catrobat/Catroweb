@@ -1007,8 +1007,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Qoʻshimcha maʼlumot: additionalInfo"
     feature_1: "featureName funksiyasi maintenanceStart dan maintenanceEnd gacha mavjud emas"
-    feature_2: "Funksiya"
-    feature_3: "Funksiya"
+    feature_2: 'featureName funksiyasi hozircha mavjud emas'
 MarkNotForKids: "Bolalar uchun xavfsiz emas deb belgilash"
 MarkSafeForKids: "Bolalar uchun xavfsiz deb belgilash"
 notForKids:

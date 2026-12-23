@@ -1161,7 +1161,6 @@ class CatrowebBrowserContext extends BrowserContext
     foreach ($user_stats as $user_stat) {
       $this->assertSession()->pageTextContains($user_stat['Feature Name']);
       $this->assertSession()->pageTextContains($user_stat['Active']);
-      $this->assertSession()->pageTextContains($user_stat['LTM Code']);
       $this->assertSession()->pageTextContains($user_stat['Maintenance Start']);
       $this->assertSession()->pageTextContains($user_stat['Maintenance End']);
       $this->assertSession()->pageTextContains($user_stat['Additional Information']);

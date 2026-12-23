@@ -1030,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Bykomende inligting: additionalInfo'
     feature_1: 'Die funksie featureName is nie beskikbaar van maintenanceStart tot maintenanceEnd nie'
-    feature_2: 'Die funksie'
-    feature_3: 'Die funksie'
+    feature_2: 'Die funksie featureName is tans nie beskikbaar nie'
 MarkNotForKids: Merk as nie veilig vir kinders nie
 MarkSafeForKids: Merk as veilig vir kinders
 notForKids:

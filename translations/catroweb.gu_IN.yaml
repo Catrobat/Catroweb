@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'વધારાની માહિતી: additionalInfo'
     feature_1: 'સુવિધા featureName maintenanceStart થી maintenanceEnd સુધી ઉપલબ્ધ નથી'
-    feature_2: 'સુવિધા'
-    feature_3: 'સુવિધા'
+    feature_2: 'featureName સુવિધા હાલમાં ઉપલબ્ધ નથી'
 MarkNotForKids: 'બાળકો માટે સુરક્ષિત નથી તરીકે ચિહ્નિત કર'
 MarkSafeForKids: 'બાળકો માટે સુરક્ષિત તરીકે ચિહ્નિત કર'
 notForKids:

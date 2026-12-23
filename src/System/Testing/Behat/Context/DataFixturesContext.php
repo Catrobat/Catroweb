@@ -412,7 +412,7 @@ class DataFixturesContext implements Context
       $maintenanceInformation->setLtmAdditionalInformation($maintenanceinformation_config['Additional Information']);
       $maintenanceInformation->setLtmCode('maintenanceinformations.maintenance_information.feature_'.$maintenanceinformation_config['Id']);
       $maintenanceInformation->setIcon($maintenanceinformation_config['Icon']);
-      $maintenanceInformation->setActive((bool) $maintenanceinformation_config['Active']);
+      $maintenanceInformation->setActive('true' === $maintenanceinformation_config['Active']);
       $maintenanceInformation->setInternalTitle($maintenanceinformation_config['Title']);
       $em->persist($maintenanceInformation);
     }

@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informazio gehigarria: additionalInfo'
     feature_1: 'featureName eginbidea ez dago eskuragarri maintenanceStart-etik maintenanceEnd arte'
-    feature_2: 'Eginbidea'
-    feature_3: 'Eginbidea'
+    feature_2: 'featureName eginbidea ez dago erabilgarri une honetan'
 MarkNotForKids: 'Markatu haurrentzat egokia ez den gisa'
 MarkSafeForKids: 'Markatu haurrentzat egoki gisa'
 notForKids:

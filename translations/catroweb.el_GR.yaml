@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Πρόσθετες πληροφορίες: additionalInfo'
     feature_1: 'Η λειτουργία featureName δεν είναι διαθέσιμη από maintenanceStart έως maintenanceEnd'
-    feature_2: 'Η λειτουργία'
-    feature_3: 'Η λειτουργία'
+    feature_2: 'Η λειτουργία featureName δεν είναι διαθέσιμη αυτήν τη στιγμή'
 MarkNotForKids: 'Σήμανση ως ακατάλληλο για παιδιά'
 MarkSafeForKids: 'Σήμανση ως κατάλληλο για παιδιά'
 notForKids:

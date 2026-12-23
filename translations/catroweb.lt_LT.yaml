@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Papildoma informacija: additionalInfo'
     feature_1: 'Funkcija featureName nepasiekiama nuo maintenanceStart iki maintenanceEnd'
-    feature_2: 'Funkcija'
-    feature_3: 'Funkcija'
+    feature_2: 'Funkcija featureName šiuo metu nepasiekiama'
 MarkNotForKids: 'Pažymėti kaip netinkamą vaikams'
 MarkSafeForKids: 'Pažymėti kaip tinkamą vaikams'
 notForKids:

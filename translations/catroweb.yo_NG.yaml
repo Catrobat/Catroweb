@@ -1007,8 +1007,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Àlàyé àfikún: additionalInfo"
     feature_1: "Ẹ̀yà featureName kò sí láti maintenanceStart títí di maintenanceEnd"
-    feature_2: "Ẹ̀yà náà"
-    feature_3: "Ẹ̀yà náà"
+    feature_2: 'Ẹya featureName ko si lọwọlọwọ'
 MarkNotForKids: "Sàmì sí pé kò yẹ fún àwọn ọmọdé"
 MarkSafeForKids: "Sàmì sí pé ó yẹ fún àwọn ọmọdé"
 notForKids:

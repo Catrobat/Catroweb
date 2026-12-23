@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Karagdagang impormasyon: additionalInfo'
     feature_1: 'Hindi available ang feature na featureName mula maintenanceStart hanggang maintenanceEnd'
-    feature_2: 'Ang feature'
-    feature_3: 'Ang feature'
+    feature_2: 'Hindi available sa ngayon ang feature na featureName'
 MarkNotForKids: 'Markahang hindi ligtas para sa mga bata'
 MarkSafeForKids: 'Markahang ligtas para sa mga bata'
 notForKids:

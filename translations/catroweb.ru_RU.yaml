@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Дополнительная информация: additionalinfo'
     feature_1: 'Функция featureName не доступна с maintenanceStart до maintenanceEnd'
-    feature_2: 'Функция'
-    feature_3: 'Функция'
+    feature_2: 'Функция featureName в данный момент недоступна'
 MarkNotForKids: Отметить как небезопасный для детей
 MarkSafeForKids: Отметить как безопасный для детей
 notForKids:

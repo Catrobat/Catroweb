@@ -1030,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'අමතර තොරතුරු: additionalInfo'
     feature_1: featureName විශේෂාංගය maintenanceStart සිට maintenanceEnd දක්වා ලබාගත නොහැක
-    feature_2: විශේෂාංගය
-    feature_3: විශේෂාංගය
+    feature_2: 'featureName විශේෂාංගය දැනට නොමැත'
 MarkNotForKids: ළමයින්ට ආරක්ෂිත නැහැ ලෙස ලකුණු කරන්න
 MarkSafeForKids: ළමයින්ට ආරක්ෂිතයි ලෙස ලකුණු කරන්න
 notForKids:
