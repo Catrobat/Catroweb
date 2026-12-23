@@ -480,6 +480,8 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'ROLE_MODERATOR',
           'ROLE_USER',
           'ROLE_SONATA_ADMIN',
+          'ROLE_ADMIN_BLOCK_MODERATION_REPORTS_ALL',
+          'ROLE_ADMIN_BLOCK_MODERATION_APPEALS_ALL',
         ],
         'ROLE_SUPER_ADMIN' => [
           'ROLE_ADMIN',
