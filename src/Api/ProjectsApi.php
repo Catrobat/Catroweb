@@ -1078,7 +1078,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   public function projectsUploadsPost(ProjectUploadSessionRequest $project_upload_session_request, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $started = microtime(true);
-    $flavor = $project_upload_session_request->getFlavor() ?? 'pocketcode';
+    $requestedFlavor = $project_upload_session_request->getFlavor();
+    $flavor = in_array($requestedFlavor, Flavor::ALL, true) ? $requestedFlavor : Flavor::POCKETCODE;
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     if (!$user instanceof User) {
       $responseCode = Response::HTTP_UNAUTHORIZED;
