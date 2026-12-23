@@ -434,7 +434,7 @@ md-tabs {
   padding: 0 1.25rem;
   height: 48px;
   border-radius: 24px;
-  background: var(--primary, #00acc1);
+  background: var(--primary-bg, var(--primary, #00acc1));
   color: var(--on-primary, #fff);
   border: none;
   cursor: pointer;
