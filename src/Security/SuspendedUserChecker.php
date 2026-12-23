@@ -40,10 +40,12 @@ class SuspendedUserChecker implements UserCheckerInterface
       return;
     }
 
-    // Web form login (X-Auth-Mode: cookie) is allowed so suspended users
-    // can still access their profile and submit appeals.
+    // The web is open to suspended users so they can sign in, see their profile and submit appeals: the login form
+    // (X-Auth-Mode: cookie), the way back from Google or Apple, and every page, which checks the BEARER cookie again.
+    // AccountStateEventListener refuses their other changes.
     $request = $this->request_stack->getCurrentRequest();
-    if (null !== $request && 'cookie' === $request->headers->get('X-Auth-Mode')) {
+    if (null !== $request
+      && ('cookie' === $request->headers->get('X-Auth-Mode') || !str_starts_with(rawurldecode($request->getPathInfo()), '/api/'))) {
       return;
     }
 
