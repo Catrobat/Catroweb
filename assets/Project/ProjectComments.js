@@ -67,12 +67,7 @@ export function ProjectComments(config) {
       event.stopPropagation()
       const parentCommentContainer = document.querySelector('.js-project-parentComment')
       if (parentCommentContainer) {
-        const targetCommentId =
-          singleComment.dataset.commentId ||
-          (singleComment.id ? singleComment.id.replace(/^comment-/, '') : null)
-        if (targetCommentId) {
-          parentCommentContainer.dataset.parentCommentId = targetCommentId
-        }
+        // The page lists only replies to its own comment, so that comment stays the parent.
         showAndFocusCommentInput()
       } else {
         const path = singleComment.dataset.pathProjectComment
@@ -248,14 +243,14 @@ export function ProjectComments(config) {
       return
     }
     const parentCommentId =
-      document.querySelector('.js-project-parentComment')?.dataset?.parentCommentId ?? 0
+      document.querySelector('.js-project-parentComment')?.dataset?.parentCommentId ?? ''
 
     const payload = {
       message: msg,
     }
 
-    if (parentCommentId > 0) {
-      payload.parent_id = Number(parentCommentId)
+    if (parentCommentId) {
+      payload.parent_id = parentCommentId
     }
 
     await fetch(postCommentUrl, {
@@ -306,9 +301,9 @@ export function ProjectComments(config) {
 
         const commentsWrapper = document.querySelector('#comments-wrapper')
         if (commentsWrapper) {
-          const newComment = buildCommentElement(data, parentCommentId > 0)
+          const newComment = buildCommentElement(data, Boolean(parentCommentId))
 
-          if (parentCommentId > 0) {
+          if (parentCommentId) {
             commentsWrapper.appendChild(newComment)
             try {
               updateReplyCount(parentCommentId, 1)
