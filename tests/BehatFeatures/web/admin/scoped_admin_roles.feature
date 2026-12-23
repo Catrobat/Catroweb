@@ -188,3 +188,18 @@ Feature: Scoped admin roles
     When I GET "/admin/project/approval/1/show"
     And I submit the admin action "/admin/project/approval/1/approve"
     Then the project "waiting project" should be approved
+
+  Scenario Outline: A user with ROLE_ADMIN can open moderation sections
+    Given I am a user with role "ROLE_ADMIN"
+    When I GET "<page>"
+    Then the response status code should be "200"
+
+    Examples:
+      | page                           |
+      | /admin/moderation/report/list  |
+      | /admin/moderation/appeal/list  |
+
+  Scenario: A user with only ROLE_ADMIN cannot open super-admin sections
+    Given I am a user with role "ROLE_ADMIN"
+    When I GET "/admin/user/list"
+    Then the response status code should be "403"
