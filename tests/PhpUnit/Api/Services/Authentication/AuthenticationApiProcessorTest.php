@@ -138,6 +138,19 @@ class AuthenticationApiProcessorTest extends TestCase
     ];
   }
 
+  public function testTheEmailOfADeletedSuspendedAccountCreatesNoAccount(): void
+  {
+    $user_manager = $this->createMock(UserManager::class);
+    $user_manager->method('findOneBy')->willReturn(null);
+    $user_manager->method('findUserByEmail')->willReturn(null);
+    $user_manager->method('isEmailSuspended')->willReturn(true);
+    $user_manager->expects($this->never())->method('updateUser');
+
+    $this->expectExceptionObject(new HttpException(401, 'Account suspended.'));
+
+    $this->processor($user_manager)->connectUserToAccount(['id' => 'g-1', 'email' => 'banned@example.com', 'email_verified' => true], 'google');
+  }
+
   private function userManagerFindingByEmail(User $user): UserManager&MockObject
   {
     $user_manager = $this->createMock(UserManager::class);

@@ -83,6 +83,11 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
       return $user;
     }
 
+    // The provider vouches for the email, so its owner may be told.
+    if ($this->user_manager->isEmailSuspended($email)) {
+      throw new HttpException(Response::HTTP_UNAUTHORIZED, 'Account suspended.');
+    }
+
     // User does not exist yet
     $user = $this->user_manager->create();
     $this->setProviderId($user, $resource_owner, $user_id);

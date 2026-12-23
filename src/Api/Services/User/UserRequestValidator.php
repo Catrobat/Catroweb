@@ -150,6 +150,9 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailInvalid', [], $locale), $KEY);
     } elseif (self::MODE_RESET_PASSWORD !== $mode && $this->isUsedByAnotherUser($this->user_manager->findUserByEmail($email), $current_user)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.emailAlreadyInUse', [], $locale), $KEY);
+    } elseif (self::MODE_RESET_PASSWORD !== $mode && !self::isSameEmail($email, $current_user?->getEmail()) && $this->user_manager->isEmailSuspended((string) $email)) {
+      // The same answer as for a taken email: it must not tell strangers who was suspended.
+      $this->getValidationWrapper()->addError($this->__('api.registerUser.emailAlreadyInUse', [], $locale), $KEY);
     }
   }
 
