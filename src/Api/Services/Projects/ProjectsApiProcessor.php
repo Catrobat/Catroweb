@@ -16,6 +16,7 @@ use App\Project\AddProjectRequest;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\ExtractedFileRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
+use App\Project\CodeView\CodeViewExportStore;
 use App\Project\ProjectManager;
 use App\Project\Upload\CompleteProjectUpload;
 use App\Storage\ScreenshotRepository;
@@ -38,7 +39,8 @@ class ProjectsApiProcessor extends AbstractApiProcessor
     private readonly TextSanitizer $textSanitizer,
     private readonly BackgroundJobRepository $job_repository,
     private readonly MessageBusInterface $message_bus,
-    private readonly AutoModerationService $auto_moderation)
+    private readonly AutoModerationService $auto_moderation,
+    private readonly ?CodeViewExportStore $code_view_export_store = null)
   {
   }
 
@@ -79,6 +81,7 @@ class ProjectsApiProcessor extends AbstractApiProcessor
   {
     $project_touched = false;
     $text_touched = false;
+    $xml_changed = false;
     $extracted_file = null;
     $extracted_file_properties_before_update = [];
 
@@ -104,28 +107,33 @@ class ProjectsApiProcessor extends AbstractApiProcessor
 
       $extracted_file = $this->extracted_file_repository->loadProjectExtractedFile($project);
       if ($extracted_file instanceof ExtractedCatrobatFile) {
-        if (!is_null($name)) {
+        if (!is_null($name) && $name !== $extracted_file->getName()) {
           $extracted_file_properties_before_update['name'] = $extracted_file->getName();
           $extracted_file->setName($name);
+          $xml_changed = true;
         }
 
-        if (!is_null($description)) {
+        if (!is_null($description) && $description !== $extracted_file->getDescription()) {
           $extracted_file_properties_before_update['description'] = $extracted_file->getDescription();
           $extracted_file->setDescription($description);
+          $xml_changed = true;
         }
 
-        if (!is_null($credits)) {
+        if (!is_null($credits) && $credits !== $extracted_file->getNotesAndCredits()) {
           $extracted_file_properties_before_update['credits'] = $extracted_file->getNotesAndCredits();
           $extracted_file->setNotesAndCredits($credits);
+          $xml_changed = true;
         }
 
-        try {
-          $this->extracted_file_repository->saveProjectExtractedFile($extracted_file);
-        } catch (\Exception) {
-          return self::SERVER_ERROR_SAVE_XML;
-        }
+        if ($xml_changed) {
+          try {
+            $this->extracted_file_repository->saveProjectExtractedFile($extracted_file);
+          } catch (\Exception) {
+            return self::SERVER_ERROR_SAVE_XML;
+          }
 
-        $this->file_repository->deleteProjectZipFileIfExists($project->getId());
+          $this->file_repository->deleteProjectZipFileIfExists($project->getId());
+        }
       }
     }
 
@@ -180,6 +188,10 @@ class ProjectsApiProcessor extends AbstractApiProcessor
 
     if ($project_touched) {
       $this->project_manager->save($project);
+    }
+
+    if ($xml_changed && null !== $this->code_view_export_store) {
+      $this->code_view_export_store->queue($project);
     }
 
     $project_id = (string) $project->getId();
