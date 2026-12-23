@@ -6,6 +6,7 @@ namespace App\Admin\Moderation;
 
 use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\User\Comment\UserCommentRepository;
 use App\DB\Enum\ContentType;
 use App\Moderation\AgeSignalDetector;
 use App\Moderation\ContentVisibilityManager;
@@ -35,6 +36,7 @@ class ModerationQueueAdmin extends AbstractAdmin
     private readonly ProjectManager $project_manager,
     private readonly ExtractedFileRepository $extracted_file_repository,
     private readonly ScreenshotRepository $screenshot_repository,
+    private readonly UserCommentRepository $comment_repository,
   ) {
   }
 
@@ -85,6 +87,13 @@ class ModerationQueueAdmin extends AbstractAdmin
     $extracted = null === $project ? null : $this->extracted_file_repository->loadProjectExtractedFile($project);
     $images = array_map(self::url(...), $extracted?->getContainingImagePaths() ?? []);
     $texts = [];
+    if (ContentType::Comment->value === $report->getContentType()) {
+      $comment_text = $this->comment_repository->find($report->getContentId())?->getText();
+      if (null !== $comment_text && '' !== $comment_text) {
+        $texts[] = ['label' => 'Comment', 'text' => $comment_text];
+      }
+    }
+
     if (null !== $project) {
       foreach (['Name' => $project->getName(), 'Description' => $project->getDescription(), 'Credits' => $project->getCredits()] as $label => $text) {
         if (null !== $text && '' !== $text) {

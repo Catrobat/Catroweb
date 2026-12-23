@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Verifiko adresën tënde të emailit"
   welcome: "Mirë se vjen në Catrobat!"
   greeting: "Faleminderit që u regjistrove! Të lutem verifiko adresën tënde të emailit për të filluar."
-  message: "Kliko butonin më poshtë për të konfirmuar emailin tënd. Ky link është i vlefshëm deri më %time% dhe mund të përdoret vetëm një herë."
+  message: "Kliko butonin më poshtë për të konfirmuar emailin tënd. Ky link është i vlefshëm për 24 orë dhe mund të përdoret vetëm një herë."
   button: "Verifiko adresën e emailit"
   ignore: "Nëse nuk ke krijuar një llogari Catrobat, mund ta shpërfillësh pa problem këtë email."
   autoDelete: "Llogaritë e paverifikuara fshihen automatikisht pas 30 ditësh."

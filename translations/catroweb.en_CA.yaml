@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Verify your email address"
   welcome: "Welcome to Catrobat!"
   greeting: "Thanks for signing up! Please verify your email address to get started."
-  message: "Click the button below to confirm your email. This link is valid until %time% and can only be used once."
+  message: "Click the button below to confirm your email. This link is valid for 24 hours and can only be used once."
   button: "Verify Email Address"
   ignore: "If you did not create a Catrobat account, you can safely ignore this email."
   autoDelete: "Unverified accounts are automatically deleted after 30 days."

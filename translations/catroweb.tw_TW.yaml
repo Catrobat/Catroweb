@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: 'Si wo e-mail address so dua'
   welcome: 'Akwaaba wɔ Catrobat!'
   greeting: 'Yɛda wo ase sɛ woaka yɛn ho! Mesrɛ wo, si wo e-mail address so dua na fi ase.'
-  message: 'Mia button a ɛwɔ aseɛ ha no na si wo e-mail so dua. Link yi bɛyɛ adwuma kɔsi %time% na wobɛtumi de adi dwuma prɛko pɛ.'
+  message: 'Mia button a ɛwɔ aseɛ ha no na si wo e-mail so dua. Link yi bɛyɛ adwuma nnɔnhwerew 24 na wobɛtumi de adi dwuma prɛko pɛ.'
   button: 'Si e-mail address so dua'
   ignore: 'Sɛ ɛnyɛ wo na wobuee Catrobat akawnt a, wobɛtumi apa e-mail yi ho.'
   autoDelete: 'Akawnt a wɔnsii so dua no, wɔyi fi hɔ nna 30 akyi.'

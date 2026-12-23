@@ -348,3 +348,13 @@ Feature: As a visitor I want to write, see and report comments.
     And I wait for AJAX to finish
     Then I should see "c13"
     And I should see "reply to a reply"
+
+  Scenario: Comment detail offers reply controls without project actions
+    Given I log in as "Catrobat"
+    And I go to "/app/project/comment/00000000-0000-0000-0000-000000000001"
+    And I wait for the page to be loaded
+    Then the element "#top-app-bar__btn-report-project" should not exist
+    And the element "#top-app-bar__btn-toggle-visibility" should not exist
+    And the element "#top-app-bar__btn-share-page" should exist
+    When I click ".add-reply-button"
+    Then the element "#user-comment-wrapper" should be visible

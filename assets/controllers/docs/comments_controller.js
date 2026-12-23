@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { createPictureElement } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleAccountState403 } from '../../Security/AccountStateErrorHandler'
@@ -25,6 +26,7 @@ export default class extends Controller {
 
   cursor = null
   parentId = null
+  loading = false
 
   connect() {
     this.restorePending()
@@ -32,14 +34,23 @@ export default class extends Controller {
   }
 
   async load() {
-    const data = await this.fetchPage(this.listUrlValue, this.cursor)
-    if (!data) return
-    for (const comment of data.data) {
-      this.listTarget.append(this.render(comment))
+    if (this.loading) return
+    this.loading = true
+    if (this.hasMoreTarget) this.moreTarget.disabled = true
+
+    try {
+      const data = await this.fetchPage(this.listUrlValue, this.cursor)
+      if (!data) return
+      for (const comment of data.data) {
+        this.listTarget.append(this.render(comment))
+      }
+      this.cursor = data.next_cursor
+      this.moreTarget.hidden = !data.has_more
+      this.emptyTarget.hidden = this.listTarget.childElementCount > 0
+    } finally {
+      this.loading = false
+      if (this.hasMoreTarget) this.moreTarget.disabled = false
     }
-    this.cursor = data.next_cursor
-    this.moreTarget.hidden = !data.has_more
-    this.emptyTarget.hidden = this.listTarget.childElementCount > 0
   }
 
   async fetchPage(url, cursor) {
@@ -187,8 +198,13 @@ export default class extends Controller {
     } while (cursor)
   }
 
-  async post(event) {
+  post(event) {
     event.preventDefault()
+    const button = this.formTarget.querySelector('[type="submit"]')
+    return withDisabledButton(button, () => this.sendComment())
+  }
+
+  async sendComment() {
     const message = this.inputTarget.value.trim()
     if (message === '') return
     const payload = { message, parent_id: this.parentId }

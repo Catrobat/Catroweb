@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Bekræft din e-mailadresse"
   welcome: "Velkommen til Catrobat!"
   greeting: "Tak, fordi du har tilmeldt dig! Bekræft din e-mailadresse for at komme i gang."
-  message: "Klik på knappen nedenfor for at bekræfte din e-mail. Dette link er gyldigt indtil %time% og kan kun bruges én gang."
+  message: "Klik på knappen nedenfor for at bekræfte din e-mail. Dette link er gyldigt i 24 timer og kan kun bruges én gang."
   button: "Bekræft e-mailadresse"
   ignore: "Hvis du ikke har oprettet en Catrobat-konto, kan du roligt ignorere denne e-mail."
   autoDelete: "Ubekræftede konti slettes automatisk efter 30 dage."

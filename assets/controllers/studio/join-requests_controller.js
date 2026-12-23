@@ -5,11 +5,15 @@ import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
+  static targets = ['loadMore']
+
   static values = {
     joinRequestsUrl: String,
     studioId: String,
     listElementId: String,
   }
+
+  cursor = null
 
   /**
    * Load pending join requests for the studio
@@ -19,28 +23,94 @@ export default class extends Controller {
   async loadJoinRequests() {
     const listElement = document.getElementById(this.listElementIdValue)
     listElement.innerHTML = ''
+    this.cursor = null
+    this.requestsGeneration = (this.requestsGeneration ?? 0) + 1
+    if (this.hasLoadMoreTarget) {
+      this.loadMoreTarget.hidden = true
+      this.loadMoreTarget.disabled = false
+    }
+
+    await this._fetchJoinRequests(listElement)
+  }
+
+  async loadMoreJoinRequests() {
+    if (!this.cursor) return
+    const button = this.loadMoreTarget
+    if (button.disabled) return
+    button.disabled = true
+    const generation = this.requestsGeneration
+    const listElement = document.getElementById(this.listElementIdValue)
+    try {
+      await this._fetchJoinRequests(listElement)
+    } finally {
+      if (generation === this.requestsGeneration) {
+        button.disabled = false
+      }
+    }
+  }
+
+  async _fetchJoinRequests(listElement) {
+    const generation = this.requestsGeneration
+    const url = new URL(this.joinRequestsUrlValue, window.location.origin)
+    url.searchParams.set('limit', '50')
+    if (this.cursor) {
+      url.searchParams.set('cursor', this.cursor)
+    }
 
     try {
-      const response = await fetch(`${this.joinRequestsUrlValue}?limit=50`, {
+      const response = await fetch(url, {
         credentials: 'same-origin',
       })
+      if (generation !== this.requestsGeneration) {
+        return
+      }
       if (!response.ok) {
+        showSnackbar(
+          '#share-snackbar',
+          this.element.dataset.transError || 'Something went wrong. Please try again.',
+          SnackbarDuration.error,
+        )
         return
       }
 
       const data = await response.json()
+      if (generation !== this.requestsGeneration) {
+        return
+      }
+
+      this.cursor = data.has_more && data.next_cursor ? data.next_cursor : null
+      if (this.hasLoadMoreTarget) {
+        this.loadMoreTarget.hidden = !this.cursor
+      }
+
       if (data.data && data.data.length > 0) {
+        listElement.querySelectorAll('.join-request-empty').forEach((el) => {
+          el.remove()
+        })
         data.data.forEach((request) => {
           listElement.appendChild(this._renderJoinRequest(request))
         })
-      } else {
-        const emptyItem = document.createElement('li')
-        emptyItem.className = 'join-request-empty text-muted text-center py-4'
-        emptyItem.textContent = this.element.dataset.transNoRequests || 'No pending join requests.'
-        listElement.appendChild(emptyItem)
       }
+      this._syncEmptyState(listElement)
     } catch (e) {
+      if (generation !== this.requestsGeneration) {
+        return
+      }
       console.error('Failed to load join requests:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transError || 'Something went wrong. Please try again.',
+        SnackbarDuration.error,
+      )
+    }
+  }
+
+  _syncEmptyState(listElement) {
+    if (listElement.children.length === 0 && !this.cursor) {
+      const emptyItem = document.createElement('li')
+      emptyItem.className = 'join-request-empty text-muted text-center py-4'
+      emptyItem.textContent = this.element.dataset.transNoRequests || 'No pending join requests.'
+      listElement.appendChild(emptyItem)
     }
   }
 
@@ -118,12 +188,8 @@ export default class extends Controller {
 
         // Check if the list is empty now
         const listElement = document.getElementById(this.listElementIdValue)
-        if (listElement && listElement.children.length === 0) {
-          const emptyItem = document.createElement('li')
-          emptyItem.className = 'join-request-empty text-muted text-center py-4'
-          emptyItem.textContent =
-            this.element.dataset.transNoRequests || 'No pending join requests.'
-          listElement.appendChild(emptyItem)
+        if (listElement) {
+          this._syncEmptyState(listElement)
         }
 
         const msgKey = action === 'accept' ? 'transAcceptSuccess' : 'transDeclineSuccess'

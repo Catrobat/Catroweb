@@ -1,6 +1,7 @@
 import '../Components/TabBar'
 import './Profile.css'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { withDisabledButton } from '../Components/PendingButton'
 import { buildPictureHTML } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 
@@ -181,8 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const loadFollowing = createFollowList('following', 'following')
 
   function loadFollowData() {
-    loadFollowers?.()
-    loadFollowing?.()
+    return Promise.all([loadFollowers?.(), loadFollowing?.()])
   }
 
   function updateProfileHeaderButtons(isFollowing) {
@@ -192,14 +192,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (followsBtn) followsBtn.style.display = isFollowing ? 'block' : 'none'
   }
 
-  function handleFollow(targetUserId) {
+  async function handleFollow(targetUserId) {
     if (userRole === 'guest') {
       window.location.href = loginUrl
       return
     }
 
     const url = `${baseUrl}/api/users/${targetUserId}/follow`
-    fetch(url, {
+    await fetch(url, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
@@ -207,7 +207,8 @@ document.addEventListener('DOMContentLoaded', () => {
       .then((response) => {
         if (response.ok) {
           updateProfileHeaderButtons(true)
-          loadFollowData()
+          // The button stays disabled until the lists show the new state
+          return loadFollowData()
         } else if (response.status === 401) {
           window.location.href = loginUrl
         } else if (response.status === 429) {
@@ -259,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
       icon: 'question',
       showCancelButton: true,
       allowOutsideClick: false,
-      confirmButtonText: trans.unfollowButton.replace('%username%', username),
+      confirmButtonText: trans.unfollowButton.replace('%username%', () => escapeHtml(username)),
       cancelButtonText: trans.cancelButton,
       customClass: {
         confirmButton: 'btn btn-primary',
@@ -331,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (followBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      handleFollow(followBtn.dataset.userId)
+      withDisabledButton(followBtn, () => handleFollow(followBtn.dataset.userId))
       return
     }
 
@@ -350,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (followBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      handleFollow(followBtn.dataset.userId)
+      withDisabledButton(followBtn, () => handleFollow(followBtn.dataset.userId))
       return
     }
 

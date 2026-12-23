@@ -184,7 +184,7 @@ function renderPage(container, query, theme, baseUrl, trans, docs) {
 
   Promise.all([search('all'), docsSearch])
     .then(([data, docsData]) => {
-      renderProjects(projectsSection, data.projects || [], theme)
+      renderProjects(projectsSection, data.projects || [], data.projects_total || 0, theme)
       renderUsers(usersSection, data.users || [], baseUrl, trans)
       renderStudios(studiosSection, data.studios || [], baseUrl, trans)
       const docsFound = renderDocs(docsSection, docsData, baseUrl, theme, trans)
@@ -344,7 +344,9 @@ function wireShowMore(section, type, query, baseUrl, theme, trans) {
         const more =
           type === 'scratch'
             ? (data.scratch_projects_total || 0) > nextOffset
-            : items.length >= RESULTS_PER_PAGE
+            : type === 'projects'
+              ? (data.projects_total || 0) > nextOffset
+              : items.length >= RESULTS_PER_PAGE
         if (!more) {
           btn.classList.add('d-none')
         }
@@ -431,7 +433,7 @@ function renderDocs(section, data, baseUrl, theme, trans, docs) {
   return found
 }
 
-function renderProjects(section, projects, theme) {
+function renderProjects(section, projects, total, theme) {
   const items = section.querySelector('.search-section__items')
   items.innerHTML = ''
 
@@ -439,7 +441,8 @@ function renderProjects(section, projects, theme) {
     return
   }
 
-  if (projects.length >= RESULTS_PER_PAGE) {
+  // The total, not the page size: a minor's page loses other users' not-for-kids projects after the cut.
+  if (total > RESULTS_PER_PAGE) {
     section.querySelector('.search-section__title__show-more').classList.remove('d-none')
   }
 

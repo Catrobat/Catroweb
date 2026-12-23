@@ -24,6 +24,10 @@ To move storage to another disk, move the data and update the last symlink. Path
 
 The owner is warned a week before.
 
+## Avatars of deleted accounts
+
+The avatar files (`public/resources/images/users/{avatar_key}-*`) are deleted with the account: `UserAvatarRemovalListener` notes the key when the user is removed and deletes the files once the flush has committed, so every way of deleting an account is covered. A file that cannot be deleted is logged and stays. `catrobat:clean:orphaned-avatars [--dry-run]` deletes the avatar files no user points to (files older than a day): run it once after the deployment for the accounts deleted before, and again after such an error.
+
 ## Disk pressure
 
 `StorageLifecycleService` shortens project retention as the disk holding the projects fills: halved at 70%, quartered at 85%, uploads paused above 95%. `catrobat:storage:lifecycle` deletes expired projects daily. `/admin/system/maintenance/list` shows disk usage and the pressure level (it follows the symlinks to the real disk).
@@ -32,7 +36,7 @@ The owner is warned a week before.
 
 The `.catrobat` zip is only a cache, rebuilt from the extracted directory, so `catrobat:clean:compressed` deletes all of them weekly. It keeps the zip of a project without an extracted `code.xml`: there it is the only copy, and a missing directory is rebuilt from it when it is needed. `catrobat:workflow:detect_broken_projects` (cron) sets `has_missing_files` when a project has neither a zip nor an extracted `code.xml`, and clears it once files are back; a re-upload clears it right away. Flagged projects are hidden from everyone but their owner and admins (lists, search, featured, studios, detail page), without touching `visible`.
 
-`catrobat:projects:notify-lost-files [--dry-run]` is a one-off: run the detector first, then it sends each affected owner one in-app notice listing their projects (re-runs only announce projects that no notice since their last upload lists). `catrobat:storage:lifecycle` deletes a project still flagged 14 days after such a notice. The detector re-indexes the projects whose flag it changed; run `fos:elastica:populate` once after deploying the new `has_missing_files` search field.
+`catrobat:projects:notify-lost-files [--dry-run]` is a one-off: run the detector first, then it sends each affected owner one in-app notice listing their projects (re-runs only announce projects that no notice since their last upload lists). `catrobat:storage:lifecycle` deletes a project still flagged 14 days after such a notice (a lost Scratch import at once), unless a zip or extracted `code.xml` is on disk again: it checks the disk and does not wait for the detector, so files restored from a backup are safe. The detector re-indexes the projects whose flag it changed; run `fos:elastica:populate` once after deploying the new `has_missing_files` search field.
 
 ## Backup and restore
 

@@ -1,3 +1,4 @@
+import { withDisabledButton } from '../Components/PendingButton'
 import { createPictureElement } from '../Layout/ImageVariants'
 
 export function ProjectComments(config) {
@@ -51,7 +52,8 @@ export function ProjectComments(config) {
 
   loadMoreComments()
 
-  document.querySelector('#comment-post-button')?.addEventListener('click', postComment)
+  const postButton = document.querySelector('#comment-post-button')
+  postButton?.addEventListener('click', () => withDisabledButton(postButton, postComment))
 
   // Attach to document so clicks on comment detail pages (parent-comment-container)
   // are also captured. We narrow handling by checking closest('.single-comment, .single-reply').
@@ -229,7 +231,7 @@ export function ProjectComments(config) {
     }
   }
 
-  function postComment() {
+  async function postComment() {
     const msg = document.querySelector('#comment-message').value
     if (msg.length === 0) {
       return
@@ -251,7 +253,7 @@ export function ProjectComments(config) {
       payload.parent_id = parentCommentId
     }
 
-    fetch(postCommentUrl, {
+    await fetch(postCommentUrl, {
       method: 'POST',
       credentials: 'same-origin',
       headers: {

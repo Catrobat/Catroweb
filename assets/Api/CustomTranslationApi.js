@@ -12,7 +12,7 @@ export class CustomTranslationApi {
   async getCustomTranslation(programId, language, successCallback, errorCallback = () => {}) {
     const languages = await this.definedLanguages
     if (Array.isArray(languages) && !languages.includes(language)) {
-      errorCallback(new Error('No custom translation for this language'))
+      errorCallback(new Error('No custom translation for this language', { cause: 404 }))
       return
     }
 
@@ -25,12 +25,32 @@ export class CustomTranslationApi {
       )
 
       if (!response.ok) {
-        throw new Error(`Error: ${response.status}`)
+        throw new Error(`Error: ${response.status}`, { cause: response.status })
       }
       const data = await response.json()
       successCallback(data.translation)
     } catch (error) {
       errorCallback(error)
+    }
+  }
+
+  // The visitor's locale may include a region, whereas the editor always requests an exact code.
+  async getCustomTranslationForLocale(programId, locale, successCallback) {
+    const [language, region] = locale.replaceAll('_', '-').split('-')
+    const base = language.toLowerCase()
+    // The custom translation API currently supports only two-letter languages and country variants.
+    if (!/^[a-z]{2}$/.test(base)) return
+
+    const candidates = /^[a-zA-Z]{2}$/.test(region ?? '')
+      ? [`${base}-${region.toUpperCase()}`, base]
+      : [base]
+    for (const candidate of candidates) {
+      let unavailable = false
+      await this.getCustomTranslation(programId, candidate, successCallback, (error) => {
+        // Some site locales use a region that the API does not recognize (400).
+        unavailable = error?.cause === 404 || error?.cause === 400
+      })
+      if (!unavailable) return
     }
   }
 

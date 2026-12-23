@@ -6,6 +6,7 @@ import '../Components/TextField'
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { app } from '../bootstrap'
 import { escapeHtml } from '../Components/HtmlEscape'
+import { withDisabledButton } from '../Components/PendingButton'
 import ActivityListController from '../controllers/studio/activity-list_controller'
 import CommentController from '../controllers/studio/comment_controller'
 import JoinRequestsController from '../controllers/studio/join-requests_controller'
@@ -546,7 +547,17 @@ function renderJoinRequestsSection(header, studio, baseUrl, studioId) {
           ${count}
         </span>
       </a>
-      ${createModalHtml(modalId, header.dataset.transJoinRequestsTitle, listId)}
+      ${createModalHtml(
+        modalId,
+        header.dataset.transJoinRequestsTitle,
+        listId,
+        `
+        <button type="button" id="${listId}LoadMore" class="btn btn-outline-primary"
+                data-studio--join-requests-target="loadMore"
+                data-action="studio--join-requests#loadMoreJoinRequests" hidden>
+          ${escapeHtml(header.dataset.transLoadMore)}
+        </button>`,
+      )}
     </div>
   `
 }
@@ -669,7 +680,8 @@ if (invitesSection) {
   document
     .getElementById('studio-admin-settings-modal')
     ?.addEventListener('show.bs.modal', () => loadInvites())
-  document.getElementById('studio-invite-create')?.addEventListener('click', () => createInvite())
+  const createButton = document.getElementById('studio-invite-create')
+  createButton?.addEventListener('click', () => withDisabledButton(createButton, createInvite))
 }
 
 function invitesUrl() {

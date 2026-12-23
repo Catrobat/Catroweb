@@ -78,4 +78,13 @@ class ProjectFileRepository
   {
     return file_exists($this->zip_dir.$id.'.catrobat');
   }
+
+  /**
+   * The zip and the extracted code.xml can each be rebuilt from the other: a project has lost its files only
+   * when both are gone.
+   */
+  public function checkIfProjectFilesExist(string $id): bool
+  {
+    return $this->checkIfProjectZipFileExists($id) || is_file($this->extract_dir.$id.'/code.xml');
+  }
 }

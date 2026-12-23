@@ -22,6 +22,18 @@ Feature: Projects should have descriptions that can be changed by the project ow
     And the client response should contain "https://scratch.mit.edu/projects/123456"
     And the client response should not contain "modulepreload"
 
+  Scenario: Link previews escape the description exactly once
+    Given there are projects:
+      | id | name      | owned by | description           |
+      | 3  | project 3 | Catrobat | Tom & "Jerry" < three |
+    When I GET "/app/project/3"
+    Then the response status code should be "200"
+    And the client response should contain "Tom &amp; &quot;Jerry&quot; &lt; three"
+    And the client response should not contain "Tom&amp;#x20;"
+    And the client response should not contain "&amp;quot"
+    And the client response should not contain "Tom & "
+    And the client response should not contain "< three"
+
   Scenario: A project without description or credits says so in the server HTML
     When I GET "/app/project/2"
     Then the response status code should be "200"

@@ -260,17 +260,12 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('retention_days', $attributes_list, true) || in_array('retention_expiry', $attributes_list, true)) {
-      $retention_days = $this->computeRetentionDays($extraced_project);
+      $retention = $this->storage_lifecycle->getRetentionInfo($extraced_project);
       if (in_array('retention_days', $attributes_list, true)) {
-        $data['retention_days'] = $retention_days;
+        $data['retention_days'] = $retention['remaining'];
       }
       if (in_array('retention_expiry', $attributes_list, true)) {
-        if (StorageLifecycleService::PROTECTED_DAYS === $retention_days) {
-          $data['retention_expiry'] = null;
-        } else {
-          $uploaded = $extraced_project->getUploadedAt();
-          $data['retention_expiry'] = \DateTime::createFromInterface($uploaded)->modify("+{$retention_days} days");
-        }
+        $data['retention_expiry'] = $retention['expiry'];
       }
     }
 
@@ -386,11 +381,6 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     return $response;
-  }
-
-  private function computeRetentionDays(Project $project): int
-  {
-    return $this->storage_lifecycle->getRetentionInfo($project)['remaining'];
   }
 
   public function createFeaturedProjectResponse(FeaturedProject $featured_project, ?string $attributes = null): FeaturedProjectResponse

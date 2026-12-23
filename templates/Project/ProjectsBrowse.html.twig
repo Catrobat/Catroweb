@@ -74,6 +74,11 @@
             </div>
           {% endfor %}
         </div>
+        <div id="my-projects-load-more" class="text-center my-3" data-project--browse-target="myProjectsLoadMore" style="display: none;">
+          <button type="button" class="btn btn-outline-primary" data-action="click->project--browse#loadMoreMyProjects">
+            {{ 'project.browse.load_more'|trans({}, 'catroweb')|default('Load More') }}
+          </button>
+        </div>
       </section>
     {% endif %}
 

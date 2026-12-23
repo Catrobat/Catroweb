@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Sahkan alamat e-mel kamu"
   welcome: "Selamat datang ke Catrobat!"
   greeting: "Terima kasih kerana mendaftar! Sila sahkan alamat e-mel kamu untuk bermula."
-  message: "Klik butang di bawah untuk mengesahkan e-mel kamu. Pautan ini sah sehingga %time% dan hanya boleh digunakan sekali."
+  message: "Klik butang di bawah untuk mengesahkan e-mel kamu. Pautan ini sah selama 24 jam dan hanya boleh digunakan sekali."
   button: "Sahkan Alamat E-mel"
   ignore: "Jika kamu tidak mencipta akaun Catrobat, kamu boleh abaikan e-mel ini."
   autoDelete: "Akaun yang tidak disahkan akan dipadam secara automatik selepas 30 hari."

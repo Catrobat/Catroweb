@@ -146,6 +146,8 @@ const fnOpenSidebarDesktop = () => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    // Escape belongs to an open modal dialog (e.g. language menu), not to the sidebar behind it
+    if (document.querySelector('dialog[open]')) return
     if (window.innerWidth < 768 && sidebar.classList.contains('active')) {
       fnCloseSidebar()
     } else if (window.innerWidth >= 768 && !sidebar.classList.contains('inactive')) {
@@ -325,17 +327,14 @@ document.addEventListener('DOMContentLoaded', () => {
     return
   }
   const languageMenu = document.querySelector('.language-body')
-  const languageMenuOverlay = document.querySelector('.language-body-overlay')
+  if (!languageMenu) {
+    return
+  }
 
   languageButton.addEventListener('click', () => {
-    if (languageMenu.style.display === 'none' || languageMenu.style.display === '') {
-      languageMenu.style.display = 'block'
-      languageMenuOverlay.style.display = 'block'
+    if (!languageMenu.open) {
+      languageMenu.showModal()
       document.body.style.overflow = 'hidden'
-    } else {
-      languageMenu.style.display = 'none'
-      languageMenuOverlay.style.display = 'none'
-      document.body.style.overflow = 'auto'
     }
   })
 })

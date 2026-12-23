@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Ověř svou e-mailovou adresu"
   welcome: "Vítej na Catrobatu!"
   greeting: "Díky za registraci! Ověř prosím svou e-mailovou adresu, abys mohl začít."
-  message: "Kliknutím na tlačítko níže potvrdíš svůj e-mail. Odkaz platí do %time% a lze ho použít jen jednou."
+  message: "Kliknutím na tlačítko níže potvrdíš svůj e-mail. Odkaz platí 24 hodin a lze ho použít jen jednou."
   button: "Ověřit e-mailovou adresu"
   ignore: "Pokud sis účet Catrobat nevytvořil, můžeš tento e-mail klidně ignorovat."
   autoDelete: "Neověřené účty se po 30 dnech automaticky smažou."

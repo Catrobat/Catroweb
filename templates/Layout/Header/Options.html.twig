@@ -1,4 +1,4 @@
-{% if '/project/' in app.request.pathinfo and project|default(false) and project.id|default(false) %}
+{% if '/project/' in app.request.pathinfo and app.request.attributes.get('_route') != 'project_comment' and project|default(false) and project.id|default(false) %}
   {% set page_context = 'project' %}
 {% elseif '/studio/' in app.request.pathinfo and studio|default(false) and studio.id|default(false) %}
   {% set page_context = 'studio' %}

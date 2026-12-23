@@ -21,8 +21,9 @@ sudo -n -u www-data /usr/bin/php bin/console catrobat:check:data-consistency --h
 ```
 
 `--regenerate-thumbnails` rebuilds missing thumbnails and variants only where a
-source screenshot exists. `--hide` makes projects with no recoverable project
-file invisible and flags them as broken; it never deletes them. It refuses to
+source screenshot exists. `--hide` flags projects with no recoverable project
+file as broken, which hides them from everyone but their owner and admins; it
+leaves `visible` alone and never deletes them. It refuses to
 hide more than 5% of scanned projects unless `--force` is explicitly supplied.
 Use repeatable `--project=<id>` options to restrict the scan. Production changes
 require the deployment owner's approval; a dry run does not authorize repairs.

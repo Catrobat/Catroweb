@@ -62,8 +62,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })
 
-  dropZone.addEventListener('click', () => fileInput.click())
-
   fileInput.addEventListener('change', () => {
     if (fileInput.files.length > 0) {
       handleFile(fileInput.files[0])
@@ -273,7 +271,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewBtn = document.getElementById('upload-view-project')
     const anotherBtn = document.getElementById('upload-another')
 
-    if (successText) successText.textContent = trans.uploadSuccess
     if (viewBtn) {
       viewBtn.href = projectUrl
       viewBtn.textContent = trans.viewProject
@@ -290,6 +287,9 @@ document.addEventListener('DOMContentLoaded', () => {
         dropZone.style.display = 'flex'
         selectedFile = null
         fileInput.value = ''
+        // Re-arm the status message and keep keyboard focus from being lost with the hidden button.
+        if (successText) successText.textContent = ''
+        fileInput.focus()
       })
     }
 
@@ -297,6 +297,8 @@ document.addEventListener('DOMContentLoaded', () => {
     dropZone.style.display = 'none'
     fileInfo.style.display = 'none'
     submitBtn.style.display = 'none'
+    // Fill the status region once it is rendered, so screen readers announce the change.
+    if (successText) successText.textContent = trans.uploadSuccess
   }
 
   function showUploadError(error) {

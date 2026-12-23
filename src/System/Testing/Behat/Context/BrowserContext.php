@@ -217,7 +217,11 @@ class BrowserContext extends MinkContext implements Context
     }
     $this->getSession()->resizeWindow(412, 823);
     $this->getSession()->visit($this->getMinkParameter('base_url'));
-    $this->getSession()->executeScript("localStorage.removeItem('oauthSignIn')");
+    // The browser outlives the scenario: its storage (e.g. the sidebar badge counts kept for 60s in
+    // localStorage) and its HTTP cache (e.g. the per-user "private, max-age=60" notification count)
+    // would show the previous scenario's numbers. localStorage needs a loaded page, hence after visit().
+    $this->getSession()->executeScript('localStorage.clear(); sessionStorage.clear();');
+    $this->sendDevToolsCommand('Network.clearBrowserCache');
   }
 
   private bool $urls_blocked = false;
@@ -252,10 +256,18 @@ class BrowserContext extends MinkContext implements Context
    */
   private function setBlockedUrls(array $patterns): void
   {
+    $this->sendDevToolsCommand('Network.setBlockedURLs', ['urls' => $patterns]);
+  }
+
+  /**
+   * @param array<string, mixed> $params
+   */
+  private function sendDevToolsCommand(string $method, array $params = []): void
+  {
     $driver = $this->getSession()->getDriver();
     // chrome-mink-driver (2.11) has no API for this; its DevTools page connection is private.
     $page = new \ReflectionProperty($driver, 'page')->getValue($driver);
-    $page->send('Network.setBlockedURLs', ['urls' => $patterns]);
+    $page->send($method, $params);
   }
 
   #[\Behat\Step\Given('I start a new session')]
@@ -400,6 +412,21 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->getPage()->find('css', $arg1)->click();
   }
 
+  /**
+   * Two JS click events in one script run (no dblclick event, no visibility or hit test, like "I activate the button").
+   */
+  #[\Behat\Step\When('/^I click "([^"]*)" twice in a row$/')]
+  public function iClickTwiceInARow(string $arg1): void
+  {
+    $arg1 = trim($arg1);
+    $this->assertSession()->elementExists('css', $arg1);
+    // One script run, so the second click arrives before the first request can finish.
+    $this->getSession()->executeScript(sprintf(
+      'for (let i = 0; i < 2; ++i) { document.querySelector(%s).click() }',
+      json_encode($arg1, JSON_THROW_ON_ERROR)
+    ));
+  }
+
   #[\Behat\Step\When('/^I activate the button "([^"]*)"$/')]
   public function iActivateButton(string $selector): void
   {
@@ -407,6 +434,23 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->executeScript(sprintf(
       'document.querySelector(%s).click()',
       json_encode($selector, JSON_THROW_ON_ERROR)
+    ));
+  }
+
+  /**
+   * Replaces window.fetch on the current page: requests whose URL contains :path answer with :status
+   * (0 = network error, the promise rejects); everything else goes through.
+   */
+  #[\Behat\Step\Given('fetch requests to :path answer with status :status')]
+  public function fetchRequestsToAnswerWithStatus(string $path, int $status): void
+  {
+    $this->getSession()->executeScript(sprintf(
+      'const realFetch = window.fetch.bind(window); const path = %s; const status = %d;'
+      .' window.fetch = (url, ...rest) => String(url).includes(path)'
+      .' ? (status === 0 ? Promise.reject(new TypeError("Failed to fetch")) : Promise.resolve(new Response(null, { status })))'
+      .' : realFetch(url, ...rest)',
+      json_encode($path, JSON_THROW_ON_ERROR),
+      $status
     ));
   }
 
