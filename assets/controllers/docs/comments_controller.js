@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { getPageLocales } from '../../Components/PageLocale'
 import { withDisabledButton } from '../../Components/PendingButton'
 import { createPictureElement } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
@@ -99,7 +100,7 @@ export default class extends Controller {
     name.textContent = comment.user?.username || ''
     const date = document.createElement('span')
     date.className = 'comment-meta'
-    date.textContent = new Date(comment.created_at).toLocaleString()
+    date.textContent = new Date(comment.created_at).toLocaleString(getPageLocales())
     const actions = document.createElement('div')
     actions.className = 'comment-actions'
     header.append(name, date, actions)
