@@ -288,7 +288,7 @@ parent:
       text: 'Segundo a normativa da UE de protección da infancia (RXPD) e a COPPA, tes dereito a: revisar os datos que temos sobre o teu fillo ou filla, solicitar unha copia deses datos, retirar o teu consentimento en calquera momento (o que restrinxe a conta) e solicitar a eliminación definitiva da conta do teu fillo ou filla e de todos os datos asociados.'
     minorRestrictions:
       title: 'Que restricións se aplican ás contas de menores?'
-      text: 'Os usuarios menores de 16 anos non poden publicar nin ler comentarios, seguir outros usuarios nin ver contido marcado como non apto para nenos. Si poden crear e subir proxectos, explorar proxectos públicos e reaccionar aos proxectos con "gústame". Estas restricións existen para ofrecer un ambiente de aprendizaxe seguro.'
+      text: 'Os usuarios menores de 14 anos non poden publicar nin ler comentarios, seguir outros usuarios nin ver contido marcado como non apto para nenos. Si poden crear e subir proxectos, explorar proxectos públicos e reaccionar aos proxectos con "gústame". Estas restricións existen para ofrecer un ambiente de aprendizaxe seguro.'
     manageButton: 'Xestionar a conta do teu fillo ou filla'
   portal:
     title: 'Portal para familias'

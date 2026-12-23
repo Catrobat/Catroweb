@@ -288,7 +288,7 @@ parent:
       text: "AB çocuk koruma düzenlemeleri (GDPR) ve COPPA kapsamında şu haklara sahipsiniz: çocuğunuz hakkında tuttuğumuz verileri incelemek, bu verilerin bir kopyasını istemek, onayınızı istediğiniz zaman geri çekmek (bu hesabı kısıtlar) ve çocuğunuzun hesabının ve ilişkili tüm verilerin kalıcı olarak silinmesini istemek."
     minorRestrictions:
       title: "Reşit olmayanların hesaplarına hangi kısıtlamalar uygulanır?"
-      text: "16 yaşından küçük kullanıcılar yorum yazamaz veya okuyamaz, diğer kullanıcıları takip edemez ve çocuklar için uygun değil olarak işaretlenmiş içerikleri göremez. Yine de proje oluşturup yükleyebilir, herkese açık projelere göz atabilir ve projelere beğeniyle tepki verebilirler. Bu kısıtlamalar güvenli bir öğrenme ortamı sağlamak içindir."
+      text: "14 yaşından küçük kullanıcılar yorum yazamaz veya okuyamaz, diğer kullanıcıları takip edemez ve çocuklar için uygun değil olarak işaretlenmiş içerikleri göremez. Yine de proje oluşturup yükleyebilir, herkese açık projelere göz atabilir ve projelere beğeniyle tepki verebilirler. Bu kısıtlamalar güvenli bir öğrenme ortamı sağlamak içindir."
     manageButton: "Çocuğunuzun hesabını yönetin"
   portal:
     title: "Ebeveyn Portalı"

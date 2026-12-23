@@ -288,7 +288,7 @@ parent:
       text: 'EBko haurren babeserako araudiaren (DBEO) eta COPPAren arabera, eskubide hauek dituzu: zure seme-alabari buruz ditugun datuak berrikustea, datu horien kopia bat eskatzea, zure baimena edozein unetan ezeztatzea (horrek kontua mugatzen du) eta zure seme-alabaren kontua eta lotutako datu guztiak betiko ezabatzeko eskatzea.'
     minorRestrictions:
       title: 'Zer murrizketa aplikatzen zaizkie adingabeen kontuei?'
-      text: '16 urtetik beherako erabiltzaileek ezin dute iruzkinik argitaratu edo irakurri, beste erabiltzaileak jarraitu, ezta haurrentzat egokia ez den gisa markatutako edukia ikusi ere. Hala ere, proiektuak sortu eta igo ditzakete, proiektu publikoak arakatu eta proiektuei atsegite bidez erreakzionatu. Murrizketa hauen helburua ikasteko ingurune segurua eskaintzea da.'
+      text: '14 urtetik beherako erabiltzaileek ezin dute iruzkinik argitaratu edo irakurri, beste erabiltzaileak jarraitu, ezta haurrentzat egokia ez den gisa markatutako edukia ikusi ere. Hala ere, proiektuak sortu eta igo ditzakete, proiektu publikoak arakatu eta proiektuei atsegite bidez erreakzionatu. Murrizketa hauen helburua ikasteko ingurune segurua eskaintzea da.'
     manageButton: 'Kudeatu zure seme-alabaren kontua'
   portal:
     title: 'Gurasoen ataria'

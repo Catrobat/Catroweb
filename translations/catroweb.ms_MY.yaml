@@ -288,7 +288,7 @@ parent:
       text: "Di bawah peraturan perlindungan kanak-kanak EU (GDPR) dan COPPA, kamu berhak untuk: menyemak data yang kami simpan tentang anak kamu, meminta salinan data tersebut, menarik balik kebenaran kamu pada bila-bila masa (yang akan menyekat akaun), dan meminta pemadaman kekal akaun anak kamu serta semua data berkaitan."
     minorRestrictions:
       title: "Apakah sekatan yang dikenakan pada akaun bawah umur?"
-      text: "Pengguna di bawah 16 tahun tidak boleh menghantar atau membaca komen, mengikuti pengguna lain atau melihat kandungan yang ditandakan sebagai tidak sesuai untuk kanak-kanak. Mereka masih boleh mencipta dan memuat naik projek, melayari projek awam dan memberi reaksi suka pada projek. Sekatan ini diadakan untuk menyediakan persekitaran pembelajaran yang selamat."
+      text: "Pengguna di bawah 14 tahun tidak boleh menghantar atau membaca komen, mengikuti pengguna lain atau melihat kandungan yang ditandakan sebagai tidak sesuai untuk kanak-kanak. Mereka masih boleh mencipta dan memuat naik projek, melayari projek awam dan memberi reaksi suka pada projek. Sekatan ini diadakan untuk menyediakan persekitaran pembelajaran yang selamat."
     manageButton: "Urus Akaun Anak Kamu"
   portal:
     title: "Portal Ibu Bapa"

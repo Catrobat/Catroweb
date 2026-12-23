@@ -35,7 +35,7 @@ class UserRequestValidator extends AbstractRequestValidator
   public const int PARENTAL_CONSENT_AGE = 14;
 
   /** Users younger than this are flagged as minors. */
-  public const int MINOR_AGE = 16;
+  public const int MINOR_AGE = 14;
 
   public const int MIN_USERNAME_LENGTH = 3;
 

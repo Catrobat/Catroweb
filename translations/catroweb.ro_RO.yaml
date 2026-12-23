@@ -271,7 +271,7 @@ parent:
       text: "Conform reglementărilor UE privind protecția copiilor (GDPR) și COPPA, ai dreptul să: vezi datele pe care le deținem despre copilul tău, ceri o copie a acestor date, îți retragi oricând acordul (ceea ce restricționează contul) și ceri ștergerea definitivă a contului copilului tău și a tuturor datelor asociate."
     minorRestrictions:
       title: "Ce restricții se aplică conturilor minorilor?"
-      text: "Utilizatorii sub 16 ani nu pot posta sau citi comentarii, nu pot urmări alți utilizatori și nu pot vedea conținut marcat ca nepotrivit pentru copii. Pot totuși să creeze și să încarce proiecte, să răsfoiască proiecte publice și să reacționeze la proiecte cu aprecieri. Aceste restricții există pentru a oferi un mediu de învățare sigur."
+      text: "Utilizatorii sub 14 ani nu pot posta sau citi comentarii, nu pot urmări alți utilizatori și nu pot vedea conținut marcat ca nepotrivit pentru copii. Pot totuși să creeze și să încarce proiecte, să răsfoiască proiecte publice și să reacționeze la proiecte cu aprecieri. Aceste restricții există pentru a oferi un mediu de învățare sigur."
     manageButton: "Gestionează contul copilului tău"
   portal:
     title: "Portalul pentru părinți"
