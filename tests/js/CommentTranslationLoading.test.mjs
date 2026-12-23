@@ -24,7 +24,7 @@ async function makeTranslator(t) {
       elements.set(id, {
         id,
         style: { display: 'none' },
-        dataset: { appLanguage: 'en', languages: '/languages' },
+        dataset: { appLanguage: 'en', visitorLocale: 'en', languages: '/languages' },
         textContent: '',
         setAttribute(name, value) {
           this[name] = value
