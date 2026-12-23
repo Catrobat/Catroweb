@@ -31,12 +31,13 @@ readonly class SuspendedEmails
   /** Runs in the transaction of the deletion. */
   public function remember(User $user): void
   {
+    $email = $user->getEmail();
     // An unverified email may belong to somebody else, who must not be locked out.
-    if (!$user->getProfileHidden() || !$user->isVerified() || null === $user->getEmail()) {
+    if (!$user->getProfileHidden() || !$user->isVerified() || null === $email) {
       return;
     }
 
-    $hash = $this->hash($user->getEmail());
+    $hash = $this->hash($email);
     $this->connection->delete('suspended_email', ['email_hash' => $hash]);
     $this->connection->insert('suspended_email', ['email_hash' => $hash, 'expires_at' => self::now('+'.self::RETENTION)]);
   }
