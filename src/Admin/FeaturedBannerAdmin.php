@@ -162,7 +162,7 @@ class FeaturedBannerAdmin extends AbstractAdmin
         'required' => false,
         'help' => 'Optional overlay title for the banner',
       ])
-      ->add('priority', IntegerType::class, ['required' => false])
+      ->add('priority', IntegerType::class, ['required' => false, 'empty_data' => '0'])
       ->add('active', CheckboxType::class, ['required' => false])
     ;
 
