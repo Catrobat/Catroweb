@@ -122,7 +122,7 @@ class SendMailToUserController extends CRUDController
       return new Response('Empty title!', Response::HTTP_BAD_REQUEST);
     }
 
-    $this->mailer->send(
+    $sent = $this->mailer->send(
       $user->getEmail() ?? '',
       $subject,
       'Admin/UserCommunication/SendMail/SimpleMessage.html.twig',
@@ -133,6 +133,10 @@ class SendMailToUserController extends CRUDController
       ],
       'admin'
     );
+
+    if (!$sent) {
+      return new Response('Email to '.htmlspecialchars($user->getEmail() ?? '').' was not sent (mailer error or daily budget used up)', Response::HTTP_SERVICE_UNAVAILABLE);
+    }
 
     return new Response('OK - message sent to '.htmlspecialchars($user->getEmail() ?? ''), Response::HTTP_OK);
   }
@@ -225,11 +229,8 @@ class SendMailToUserController extends CRUDController
       return new Response('Empty message!', Response::HTTP_BAD_REQUEST);
     }
 
-    $text = str_replace(PHP_EOL, ' ', $messageText);
-    $htmlText = wordwrap($text, 60, "<br>\n");
-
     return $this->render('Admin/UserCommunication/SendMail/SimpleMessage.html.twig', [
-      'message' => $htmlText,
+      'message' => $messageText,
       'subject' => $subject,
       'title' => $title,
     ]);

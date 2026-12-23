@@ -57,16 +57,20 @@ function adminMail() {
     })
 
     fetch('send', { method: 'POST', body })
-      .then((response) => {
-        if (response.ok || response.status === 404 || response.status === 400) {
-          return response.text()
-        } else {
-          throw new Error(`Error sending mail: ${response.statusText}`)
+      .then(async (response) => {
+        if (
+          response.ok ||
+          response.status === 404 ||
+          response.status === 400 ||
+          response.status === 503
+        ) {
+          return { ok: response.ok, text: await response.text() }
         }
+        throw new Error(`Error sending mail: ${response.statusText}`)
       })
-      .then((data) => {
-        const isSuccess = data && data.length >= 2 && data.substring(0, 2) === 'OK'
-        showResult(data, isSuccess)
+      .then(({ ok, text }) => {
+        const isSuccess = ok && text && text.length >= 2 && text.substring(0, 2) === 'OK'
+        showResult(text, isSuccess)
       })
       .catch((error) => {
         console.error(error)
