@@ -1,5 +1,9 @@
 {% extends 'Layout/Base.html.twig' %}
 
+{% block head %}
+  {{ vite_entry_link_tags('request_to_reset_password_page') }}
+{% endblock %}
+
 {% block body %}
 
 <div class="content-card">
