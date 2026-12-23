@@ -66,6 +66,40 @@ final class SuspendedUserCheckerTest extends TestCase
   }
 
   #[Group('unit')]
+  #[TestWith(['/login/check-google', true])]
+  #[TestWith(['/login/check-apple', true])]
+  #[TestWith(['/app/user', true])]
+  #[TestWith(['/api/authentication', false])]
+  #[TestWith(['/api/authentication/oauth', false])]
+  #[TestWith(['/%61pi/authentication', false])] // the firewall matches the decoded path
+  public function testSuspendedUserMayUseTheWebButNotTheApps(string $path, bool $allowed): void
+  {
+    $this->request_stack->push(Request::create($path));
+
+    $user = $this->createStub(User::class);
+    $user->method('isEnabled')->willReturn(true);
+    $user->method('getProfileHidden')->willReturn(true);
+
+    if ($allowed) {
+      $this->expectNotToPerformAssertions();
+    } else {
+      $this->expectException(CustomUserMessageAccountStatusException::class);
+    }
+
+    $this->checker->checkPreAuth($user);
+  }
+
+  #[Group('unit')]
+  public function testDisabledUserCannotSignInWithAProvider(): void
+  {
+    $this->request_stack->push(Request::create('/login/check-google'));
+
+    $this->expectException(DisabledException::class);
+
+    $this->checker->checkPreAuth(new User());
+  }
+
+  #[Group('unit')]
   #[TestWith(['cookie'])]
   #[TestWith([null])]
   public function testDisabledUserCannotSignIn(?string $auth_mode): void

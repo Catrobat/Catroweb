@@ -723,6 +723,7 @@ class BrowserContext extends MinkContext implements Context
       if (null === $element) {
         $element = $this->getSession()->getPage()->find('css', $locator);
         if (null === $element) {
+          usleep($delay);
           continue;
         }
       }
