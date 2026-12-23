@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: "Duket se nuk ke asnjë njoftim për projektet."
   studio-deletion-warning:
     message: 'Studioja jote "%studio_name%" nuk ka projekte dhe në të nuk ka ndodhur asgjë prej 90 ditësh. Do të fshihet pas %days% ditësh, përveç nëse shton një projekt.'
+    requester: 'Studioja "%studio_name%", së cilës kërkove t''i bashkohesh, nuk ka projekte dhe në të nuk ka ndodhur asgjë prej 90 ditësh. Do të fshihet pas %days% ditësh, bashkë me kërkesën tënde.'
   project-files-lost:
     message: 'Një gabim i serverit humbi skedarët e %count% projekteve të tua: %projects%. Ato janë të fshehura derisa t''i ngarkosh sërish nga Pocket Code. Projektet që nuk ngarkohen sërish brenda 14 ditëve do të fshihen.'
     more: 'dhe %count% të tjerë'

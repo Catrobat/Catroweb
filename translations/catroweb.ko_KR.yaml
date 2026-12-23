@@ -678,6 +678,7 @@ catro-notifications:
   noProjects: "프로젝트 알림이 없는 것 같아요."
   studio-deletion-warning:
     message: '스튜디오 "%studio_name%"에 프로젝트가 없고 90일 동안 아무 활동도 없었어요. 프로젝트를 추가하지 않으면 %days%일 후에 삭제돼요.'
+    requester: '가입을 요청한 스튜디오 "%studio_name%"에 프로젝트가 없고 90일 동안 아무 활동도 없었어요. %days%일 후에 가입 요청과 함께 삭제돼요.'
   project-files-lost:
     message: '서버 오류로 프로젝트 %count%개의 파일이 사라졌어요: %projects%. Pocket Code에서 다시 업로드할 때까지 숨겨져요. 14일 안에 다시 업로드하지 않은 프로젝트는 삭제돼요.'
     more: '외 %count%개'

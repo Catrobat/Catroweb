@@ -76,15 +76,15 @@ class CleanEmptyStudiosCommand extends Command
     $now = new \DateTime();
     $unwarnable = 0;
     foreach ($this->studios($warned) as $studio) {
-      $recipients = $this->recipients($studio);
-      if ([] === $recipients) {
+      $warnings = $this->warnings($studio);
+      if ([] === $warnings) {
         ++$unwarnable; // no one to tell: never warned, so never deleted
         continue;
       }
 
       $studio->setDeletionWarnedAt($now);
-      foreach ($recipients as $user) {
-        $this->entity_manager->persist(new StudioDeletionWarningNotification($user, $studio));
+      foreach ($warnings as $warning) {
+        $this->entity_manager->persist($warning);
       }
     }
 
@@ -123,27 +123,27 @@ class CleanEmptyStudiosCommand extends Command
   }
 
   /**
-   * The active admins (a studio without one: all its active members), and whoever still waits for an answer to a
-   * join request: their request goes with the studio.
+   * One for each active admin (a studio without one: all its active members), and for whoever still waits for an answer
+   * to a join request: their request goes with the studio.
    *
-   * @return list<User>
+   * @return list<StudioDeletionWarningNotification>
    */
-  private function recipients(Studio $studio): array
+  private function warnings(Studio $studio): array
   {
     $members = $this->entity_manager->getRepository(StudioUser::class);
     $staff = $members->findBy(['studio' => $studio, 'role' => StudioUser::ROLE_ADMIN, 'status' => StudioUser::STATUS_ACTIVE])
       ?: $members->findBy(['studio' => $studio, 'status' => StudioUser::STATUS_ACTIVE]);
     $requests = $this->entity_manager->getRepository(StudioJoinRequest::class)->findBy(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_PENDING]);
 
-    $recipients = [];
+    $warnings = [];
     foreach ([...$staff, ...$requests] as $link) {
       $user = $link->getUser();
       if ($user instanceof User) {
-        $recipients[(string) $user->getId()] = $user;
+        $warnings[(string) $user->getId()] ??= new StudioDeletionWarningNotification($user, $studio, $link instanceof StudioJoinRequest);
       }
     }
 
-    return array_values($recipients);
+    return array_values($warnings);
   }
 
   /**

@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Deyəsən layihə bildirişin yoxdur.'
   studio-deletion-warning:
     message: '"%studio_name%" studiyanda heç bir layihə yoxdur və 90 gündür orada heç nə baş verməyib. Layihə əlavə etməsən, %days% gün sonra silinəcək.'
+    requester: 'Qoşulmaq üçün sorğu göndərdiyin "%studio_name%" studiyasında heç bir layihə yoxdur və 90 gündür orada heç nə baş verməyib. Studiya %days% gün sonra sorğunla birlikdə silinəcək.'
   project-files-lost:
     message: 'Server xətası səbəbindən %count% layihənin faylları itdi: %projects%. Onları Pocket Code-dan yenidən yükləyənə qədər gizli qalacaqlar. 14 gün ərzində yenidən yüklənməyən layihələr silinəcək.'
     more: 'və daha %count%'

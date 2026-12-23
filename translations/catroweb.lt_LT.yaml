@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Panašu, kad neturi jokių pranešimų apie projektus.'
   studio-deletion-warning:
     message: 'Tavo studijoje „%studio_name%“ nėra projektų ir 90 dienų joje nieko nevyko. Ji bus ištrinta po %days% d., nebent pridėsi projektą.'
+    requester: 'Studijoje „%studio_name%“, prie kurios paprašei prisijungti, nėra projektų ir 90 dienų joje nieko nevyko. Ji bus ištrinta po %days% d. kartu su tavo prašymu.'
   project-files-lost:
     message: 'Dėl serverio klaidos prarasti %count% tavo projektų failai: %projects%. Jie paslėpti, kol iš naujo juos įkelsi iš Pocket Code. Projektai, kurie nebus įkelti iš naujo per 14 dienų, bus ištrinti.'
     more: 'ir dar %count%'

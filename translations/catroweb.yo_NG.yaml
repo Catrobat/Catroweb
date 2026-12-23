@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Ó dàbí pé o kò ní ìfitónilétí iṣẹ́ kankan."
   studio-deletion-warning:
     message: 'Ilé-iṣẹ́ ọnà rẹ "%studio_name%" kò ní iṣẹ́ kankan, kò sì sí ohun tó ṣẹlẹ̀ nínú rẹ̀ fún ọjọ́ 90. A óò pa á rẹ́ ní ọjọ́ %days% àyàfi tí o bá fi iṣẹ́ kan kún un.'
+    requester: 'Ilé-iṣẹ́ ọnà "%studio_name%" tí o béèrè láti darapọ̀ mọ́ kò ní iṣẹ́ kankan, kò sì sí ohun tó ṣẹlẹ̀ nínú rẹ̀ fún ọjọ́ 90. A óò pa á rẹ́ ní ọjọ́ %days%, pẹ̀lú ìbéèrè rẹ.'
   project-files-lost:
     message: 'Àṣìṣe sáfà kan mú kí àwọn fáìlì %count% nínú àwọn iṣẹ́ rẹ sọnù: %projects%. A ti fi wọ́n pamọ́ títí tí o fi máa tún gbé wọn sókè láti Pocket Code. A óò pa àwọn iṣẹ́ tí a kò tún gbé sókè láàárín ọjọ́ 14 rẹ́.'
     more: 'àti %count% mìíràn'

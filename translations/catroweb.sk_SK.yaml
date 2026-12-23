@@ -699,6 +699,7 @@ catro-notifications:
   noProjects: "Zdá sa, že nemáš žiadne upozornenia na projekty."
   studio-deletion-warning:
     message: 'Tvoje štúdio „%studio_name%“ nemá žiadne projekty a 90 dní sa v ňom nič nedialo. Ak doň nepridáš projekt, bude vymazané o %days% dní.'
+    requester: 'Štúdio „%studio_name%“, o pripojenie ku ktorému máš požiadané, nemá žiadne projekty a 90 dní sa v ňom nič nedialo. Bude vymazané o %days% dní aj s tvojou žiadosťou.'
   project-files-lost:
     message: 'Chyba servera spôsobila stratu súborov %count% tvojich projektov: %projects%. Sú skryté, kým ich znova nenahráš z Pocket Code. Projekty, ktoré do 14 dní znova nenahráš, budú vymazané.'
     more: 'a ďalšie (%count%)'

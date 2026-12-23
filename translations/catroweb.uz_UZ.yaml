@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Koʻrinishidan, loyihalar haqida bildirishnomalaring yoʻq."
   studio-deletion-warning:
     message: '“%studio_name%” studiyangda loyihalar yoʻq va 90 kun davomida unda hech narsa sodir boʻlmadi. Agar loyiha qoʻshmasang, u %days% kundan keyin oʻchiriladi.'
+    requester: 'Qoʻshilishni soʻragan “%studio_name%” studiyasida loyihalar yoʻq va 90 kun davomida unda hech narsa sodir boʻlmadi. U %days% kundan keyin soʻroving bilan birga oʻchiriladi.'
   project-files-lost:
     message: 'Server xatosi tufayli %count% ta loyihangning fayllari yoʻqoldi: %projects%. Ularni Pocket Code''dan qayta yuklamaguningcha ular yashirin boʻladi. 14 kun ichida qayta yuklanmagan loyihalar oʻchiriladi.'
     more: 'va yana %count% ta'

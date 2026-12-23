@@ -699,6 +699,7 @@ catro-notifications:
   noProjects: "Dit lyk asof jy geen projek-kennisgewings het nie."
   studio-deletion-warning:
     message: 'Jou studio "%studio_name%" het geen projekte nie en niks het al 90 dae lank daarin gebeur nie. Dit sal oor %days% dae geskrap word, tensy jy ''n projek byvoeg.'
+    requester: 'Die studio "%studio_name%" waarby jy gevra het om aan te sluit, het geen projekte nie en niks het al 90 dae lank daarin gebeur nie. Dit sal oor %days% dae saam met jou versoek geskrap word.'
   project-files-lost:
     message: '''n Bedienerfout het die lêers van %count% van jou projekte verloor: %projects%. Hulle is versteek totdat jy hulle weer vanaf Pocket Code oplaai. Projekte wat nie binne 14 dae weer opgelaai word nie, sal geskrap word.'
     more: 'en %count% meer'

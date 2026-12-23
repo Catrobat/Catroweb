@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: "Sinulla ei näytä olevan projekti-ilmoituksia."
   studio-deletion-warning:
     message: 'Studiossasi "%studio_name%" ei ole projekteja, eikä siellä ole tapahtunut mitään 90 päivään. Se poistetaan %days% päivän kuluttua, ellei siihen lisätä projektia.'
+    requester: 'Studiossa "%studio_name%", johon pyysit liittyä, ei ole projekteja, eikä siellä ole tapahtunut mitään 90 päivään. Se poistetaan %days% päivän kuluttua, ja pyyntösi poistuu sen mukana.'
   project-files-lost:
     message: 'Palvelinvirheen vuoksi %count% projektisi tiedostot katosivat: %projects%. Ne ovat piilossa, kunnes lataat ne uudelleen Pocket Codesta. Projektit, joita ei ladata uudelleen 14 päivän kuluessa, poistetaan.'
     more: 'ja %count% muuta'
