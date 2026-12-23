@@ -46,14 +46,15 @@ class SendMailToUserController extends CRUDController
   public function sendAction(Request $request): Response
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     /** @var User|null $user */
-    $user = $this->user_manager->findUserByUsername((string) $request->query->get('username'));
+    $user = $this->user_manager->findUserByUsername((string) $request->request->get('username'));
     if (!$user) {
       return new Response('User does not exist', Response::HTTP_BAD_REQUEST);
     }
 
-    $template = (string) $request->query->get('template', 'basic');
+    $template = (string) $request->request->get('template', 'basic');
 
     return match ($template) {
       'confirmation' => $this->sendVerifyEmail($user),
@@ -106,17 +107,17 @@ class SendMailToUserController extends CRUDController
 
   private function sendBasicEmail(User $user, Request $request): Response
   {
-    $subject = (string) $request->query->get('subject');
+    $subject = (string) $request->request->get('subject');
     if ('' === $subject) {
       return new Response('Empty subject!', Response::HTTP_BAD_REQUEST);
     }
 
-    $messageText = (string) $request->query->get('message');
+    $messageText = (string) $request->request->get('message');
     if ('' === $messageText) {
       return new Response('Empty message!', Response::HTTP_BAD_REQUEST);
     }
 
-    $title = (string) $request->query->get('title');
+    $title = (string) $request->request->get('title');
     if ('' === $title) {
       return new Response('Empty title!', Response::HTTP_BAD_REQUEST);
     }

@@ -232,8 +232,8 @@ class ApproveProjectsAdmin extends AbstractAdmin
   {
     $collection->remove('create')->remove('delete');
     $collection
-      ->add('approve', $this->getRouterIdParameter().'/approve')
-      ->add('invisible', $this->getRouterIdParameter().'/invisible')
+      ->add('approve', $this->getRouterIdParameter().'/approve', methods: ['POST'])
+      ->add('invisible', $this->getRouterIdParameter().'/invisible', methods: ['POST'])
       ->add('skip', $this->getRouterIdParameter().'/skip')
     ;
   }

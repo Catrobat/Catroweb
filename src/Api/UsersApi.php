@@ -48,6 +48,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     private readonly RateLimiterFactory $registrationBurstLimiter,
     private readonly RateLimiterFactory $passwordResetBurstLimiter,
     private readonly RateLimiterFactory $dataExportDailyLimiter,
+    private readonly RateLimiterFactory $accountChangeBurstLimiter,
     private readonly RateLimiterFactory $emailChangeDailyLimiter,
     private readonly RequestStack $request_stack,
     private readonly CaptchaVerifier $captchaVerifier,
@@ -119,7 +120,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
-    $user = $this->facade->getProcessor()->registerUser($register_request);
+    $user = $this->facade->getProcessor()->registerUser($register_request, $this->facade->getRequestValidator()->isPictureScanPending());
 
     $responseCode = Response::HTTP_CREATED;
     $token = $this->facade->getAuthenticationManager()->createAuthenticationTokenFromUser($user);
@@ -261,6 +262,18 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
+    $new_email = $update_user_request->getEmail();
+    $new_username = $update_user_request->getUsername();
+    $email_change = null !== $new_email && $new_email !== $user->getEmail();
+    $account_change = $email_change
+      || null !== $update_user_request->getPassword()
+      || (null !== $new_username && $new_username !== $user->getUsername());
+    if ($account_change && null === $this->checkUserRateLimit($user, $this->accountChangeBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
+    }
+
     $update_user_request->setCurrentlyWorkingOn($this->facade->getProcessor()->sanitizeCurrentlyWorkingOn($update_user_request->getCurrentlyWorkingOn()));
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdateRequest($user, $update_user_request, $accept_language);
 
@@ -280,14 +293,13 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     }
 
     // Every email change sends a verification mail.
-    $email = $update_user_request->getEmail();
-    if (null !== $email && $email !== $user->getEmail() && null === $this->checkUserRateLimit($user, $this->emailChangeDailyLimiter)) {
+    if ($email_change && null === $this->checkUserRateLimit($user, $this->emailChangeDailyLimiter)) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
 
-    $update = fn () => $this->facade->getProcessor()->updateUser($user, $update_user_request);
+    $update = fn () => $this->facade->getProcessor()->updateUser($user, $update_user_request, $this->facade->getRequestValidator()->isPictureScanPending());
     // Same check the processor uses before it sets a new password.
     $password_change = null !== $update_user_request->getPassword() && '' !== $update_user_request->getPassword() && '0' !== $update_user_request->getPassword();
     if (!$password_change && null === $update_user_request->getUsername()) {
@@ -377,7 +389,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     // Do not reveal whether a user account was found or not.
     $email = $reset_password_request->getEmail();
     if (null !== $email && '' !== $email) {
-      $this->facade->getEventDispatcher()->dispatch(new PasswordResetRequestedEvent($email, $accept_language));
+      $this->facade->getEventDispatcher()->dispatch(new PasswordResetRequestedEvent($email));
     }
     $responseCode = Response::HTTP_NO_CONTENT;
 

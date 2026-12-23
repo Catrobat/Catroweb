@@ -54,6 +54,7 @@ class StorageLifecycleService
   /**
    * Returns the number of days remaining before a project expires and its expiry date.
    * Returns -1 for protected (never expires), 0 for pending immediate deletion.
+   * Both count in whole days.
    *
    * @return array{remaining: int, tier: int, expiry: ?\DateTime}
    */
@@ -64,12 +65,12 @@ class StorageLifecycleService
       return ['remaining' => $tier, 'tier' => $tier, 'expiry' => null];
     }
 
-    $expiry = $this->getExpiryDate($project, $tier);
+    $expiry = $this->getExpiryDate($project, $tier)->setTime(0, 0);
     if (self::HIDDEN_DAYS === $tier) {
       return ['remaining' => $tier, 'tier' => $tier, 'expiry' => $expiry];
     }
 
-    $remaining = (int) (new \DateTime())->diff($expiry)->format('%r%a');
+    $remaining = (int) (new \DateTime('today'))->diff($expiry)->format('%r%a');
 
     return ['remaining' => max(0, $remaining), 'tier' => $tier, 'expiry' => $expiry];
   }

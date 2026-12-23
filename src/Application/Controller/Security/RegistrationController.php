@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Controller\Security;
 
+use App\Api\Services\User\UserRequestValidator;
 use App\DB\Entity\User\User;
 use App\Security\Authentication\VerifyEmail;
 use App\Security\ParentalConsent\ParentalConsentService;
@@ -67,7 +68,9 @@ class RegistrationController extends AbstractController
     $this->entity_manager->flush();
     $this->achievement_manager->unlockAchievementAccountVerification($user);
 
-    if ('pending' === $user->getConsentStatus() && null !== $user->getParentEmail()) {
+    // At most one request a day from here; the consent-pending page offers a resend with its own limit.
+    if ('pending' === $user->getConsentStatus() && null !== $user->getParentEmail()
+      && $this->parentPortalDailyLimiter->create('verify_consent_'.$user->getId())->consume()->isAccepted()) {
       $this->parental_consent_service->sendConsentRequest($user);
     }
 
@@ -135,8 +138,7 @@ class RegistrationController extends AbstractController
       return $this->redirectToRoute('consent_pending');
     }
 
-    $userEmail = $user->getEmail();
-    if (null !== $userEmail && mb_strtolower($newEmail) === mb_strtolower($userEmail)) {
+    if (UserRequestValidator::isSameEmail($newEmail, $user->getEmail())) {
       $this->addFlash('error', 'Parent email must be different from your own email address.');
 
       return $this->redirectToRoute('consent_pending');

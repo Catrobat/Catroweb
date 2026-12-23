@@ -48,6 +48,7 @@ final class CleanScratchPlaceholdersCommandTest extends KernelTestCase
     // A project names it as approver, so the foreign key restricts its deletion. Its id sorts first: the run goes on.
     $blocked = $placeholder('blocked', ['id' => '00000000-0000-4000-8000-'.substr(bin2hex(random_bytes(6)), 0, 12)]);
     $empty2 = $placeholder('empty2');
+    $suspended = $placeholder('suspended', ['profile_hidden' => 'true']);
     $real = $users->insertUser(['name' => 'real'.uniqid()]);
     $real->addFollowing($followed);
     $followed->addFollower($real);
@@ -55,10 +56,10 @@ final class CleanScratchPlaceholdersCommandTest extends KernelTestCase
     $project = $projects->insertProject(['name' => 'scratch '.uniqid(), 'owned by' => $with_project->getUsername()]);
     $em->getConnection()->executeStatement('UPDATE program SET approved_by_user = ? WHERE id = ?', [$blocked->getId(), $project->getId()]);
     $em->getConnection()->executeStatement(
-      'UPDATE fos_user SET updated_at = ? WHERE id IN (?, ?, ?, ?, ?, ?)',
-      [new \DateTime('-2 days')->format('Y-m-d H:i:s'), $empty->getId(), $with_project->getId(), $followed->getId(), $real->getId(), $blocked->getId(), $empty2->getId()],
+      'UPDATE fos_user SET updated_at = ? WHERE id IN (?, ?, ?, ?, ?, ?, ?)',
+      [new \DateTime('-2 days')->format('Y-m-d H:i:s'), $empty->getId(), $with_project->getId(), $followed->getId(), $real->getId(), $blocked->getId(), $empty2->getId(), $suspended->getId()],
     );
-    $ids = ['empty' => $empty->getId(), 'project' => $with_project->getId(), 'followed' => $followed->getId(), 'fresh' => $fresh->getId(), 'real' => $real->getId(), 'blocked' => $blocked->getId(), 'empty2' => $empty2->getId()];
+    $ids = ['empty' => $empty->getId(), 'project' => $with_project->getId(), 'followed' => $followed->getId(), 'fresh' => $fresh->getId(), 'real' => $real->getId(), 'blocked' => $blocked->getId(), 'empty2' => $empty2->getId(), 'suspended' => $suspended->getId()];
 
     $doctrine = $container->get(ManagerRegistry::class);
     $this->assertInstanceOf(ManagerRegistry::class, $doctrine);

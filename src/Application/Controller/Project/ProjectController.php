@@ -92,8 +92,7 @@ class ProjectController extends AbstractController
     $logged_in = null !== $user;
     $my_project = $logged_in && $project->getUser() === $user;
 
-    return $this->render('Project/ProjectPage.html.twig', [
-      'project' => $project,
+    return $this->renderProjectPage('Project/ProjectPage.html.twig', $project, [
       'project_id' => $projectId,
       'project_name' => $project->getName(),
       'project_description' => $project->getDescription(),
@@ -150,13 +149,27 @@ class ProjectController extends AbstractController
 
     $comment_list = [];
 
-    return $this->render('Project/Comment/Detail.html.twig', [
+    return $this->renderProjectPage('Project/Comment/Detail.html.twig', $project, [
       'comment' => $arr_comment,
       'replies' => $comment_list,
       'isAdmin' => $this->isGranted('ROLE_ADMIN'),
-      'project' => $project,
       'are_replies' => true,
     ]);
+  }
+
+  /**
+   * Search engines may only index projects that everyone finds on the site: not private ones (reachable by link) nor
+   * hidden ones (reachable for their owner and admins, or while featured).
+   */
+  private function renderProjectPage(string $view, Project $project, array $parameters): Response
+  {
+    $noindex = $project->getPrivate() || $project->getAutoHidden() || !$project->isVisible();
+    $response = $this->render($view, ['project' => $project, 'noindex' => $noindex] + $parameters);
+    if ($noindex) {
+      $response->headers->set('X-Robots-Tag', 'noindex');
+    }
+
+    return $response;
   }
 
   protected function redirectToIndexOnError(): RedirectResponse

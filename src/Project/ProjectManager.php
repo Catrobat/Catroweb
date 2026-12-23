@@ -666,6 +666,18 @@ class ProjectManager
     return $this->project_repository->getMoreProjectsFromUserKeyset($user_id, $exclude_project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id, $this->getCurrentMinorId());
   }
 
+  /**
+   * As many as the user's project list shows the current user.
+   */
+  public function countUserProjectsVisibleToCurrentUser(string $user_id): int
+  {
+    $viewer = $this->security->getUser();
+
+    return $viewer instanceof User && $viewer->getId() === $user_id
+      ? $this->countUserProjects($user_id)
+      : $this->project_repository->countPublicUserProjects($user_id, minor_id: $this->getCurrentMinorId());
+  }
+
   public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = ''): int
   {
     return $this->project_repository->countPublicUserProjects($user_id, $flavor, $max_version);

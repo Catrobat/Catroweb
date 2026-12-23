@@ -136,6 +136,15 @@ class UserRequestValidatorDateOfBirthTest extends TestCase
     $this->assertTrue($result->hasError(), 'Parent email same as user email (case-insensitive) should fail');
   }
 
+  public function testParentEmailSameAsUserEmailIgnoresSurroundingSpaces(): void
+  {
+    $request = $this->createRegistrationRequest(self::minorDateOfBirth(), ' child@example.com');
+    $request->setEmail('child@example.com');
+    $result = $this->validator->validateRegistration($request, 'en');
+
+    $this->assertArrayHasKey('parent_email', $result->getErrors());
+  }
+
   public function testAParentEmailOfTheLongestDeliverableLengthIsAllowed(): void
   {
     $request = $this->createRegistrationRequest(self::minorDateOfBirth(), self::emailOfLength(254));

@@ -281,6 +281,17 @@ final class RestoreCredentialsApiTest extends WebTestCase
     $this->assertRestoreFails($authenticator);
   }
 
+  public function testDisabledAccountCannotRestore(): void
+  {
+    $user = $this->insertUser();
+    $authenticator = $this->authenticator();
+    $this->register($authenticator, $this->bearer($user));
+
+    $this->entityManager()->createQuery('UPDATE '.User::class.' u SET u.enabled = false WHERE u.id = :id')->setParameter('id', $user->getId())->execute();
+
+    $this->assertRestoreFails($authenticator);
+  }
+
   public function testDeletingTheAccountDeletesItsKeys(): void
   {
     $user = $this->insertUser();

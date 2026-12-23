@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Security;
 
 use App\DB\Entity\User\User;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
+use Symfony\Component\Security\Core\Exception\DisabledException;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Http\Event\CheckRefreshedUserEvent;
 
 class SuspendedUserChecker implements UserCheckerInterface
 {
@@ -24,7 +27,16 @@ class SuspendedUserChecker implements UserCheckerInterface
   #[\Override]
   public function checkPreAuth(UserInterface $user): void
   {
-    if (!$user instanceof User || !$user->getProfileHidden()) {
+    if (!$user instanceof User) {
+      return;
+    }
+
+    // Switched off in the admin UI: no sign-in at all, also not on the web.
+    if (!$user->isEnabled()) {
+      throw new DisabledException();
+    }
+
+    if (!$user->getProfileHidden()) {
       return;
     }
 
@@ -41,5 +53,15 @@ class SuspendedUserChecker implements UserCheckerInterface
   #[\Override]
   public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
   {
+  }
+
+  /** Ends the open session of a disabled account. */
+  #[AsEventListener]
+  public function onSessionUserRefreshed(CheckRefreshedUserEvent $event): void
+  {
+    $user = $event->getRefreshedUser();
+    if ($user instanceof User && !$user->isEnabled()) {
+      $event->setUserChanged(true, new DisabledException());
+    }
   }
 }
