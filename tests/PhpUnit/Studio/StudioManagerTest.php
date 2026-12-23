@@ -176,6 +176,7 @@ class StudioManagerTest extends KernelTestCase
     $this->assertFalse($this->object->isUserInStudio($newUser, $this->studio));
     $newStudioUser = $this->object->addUserToStudio($this->user, $this->studio, $newUser);
     $this->assertInstanceOf(StudioUser::class, $newStudioUser);
+    $this->assertSame($newUser, $newStudioUser->getActivity()?->getUser(), 'The join is the activity of the person who joined, not of the admin');
     $this->assertSame($newStudioUser, $this->object->findStudioUser($newUser, $this->studio));
     $this->assertNotNull($this->object->findStudioUser($newUser, $this->studio));
     $newUser_cloned = clone $newUser;
