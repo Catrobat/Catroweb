@@ -1,4 +1,4 @@
-```php
+
 <?php
 
 declare(strict_types=1);
@@ -39,4 +39,3 @@ class DocEmbedding
     return $this->vector;
   }
 }
-```
