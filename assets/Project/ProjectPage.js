@@ -478,6 +478,7 @@ function initComponents(data, earlyInits) {
       projectId,
       projectEditor,
     )
+    projectEditorModel.setOnTranslationsChanged(editorNavigation.getTranslations)
   }
 
   // Report project button
