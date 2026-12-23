@@ -383,6 +383,47 @@ class RemixManagerTest extends TestCase
   }
 
   /**
+   * Project ids are UUIDs: the unique key must not collapse ids starting with a letter (they used to all become 0).
+   *
+   * @throws \Exception
+   */
+  public function testAddRemixRelationsForExistingParentsWithUuidsStartingWithLetters(): void
+  {
+    $program_entities = $this->getProgramEntityAndParents(
+      'b7e2c1d4-0f5a-4c3e-9a1b-2d3e4f5a6b7c',
+      'a3f1c2d3-1111-4222-8333-444455556666',
+      'c9d8e7f6-aaaa-4bbb-8ccc-ddddeeeeffff'
+    );
+    $program_entity = $program_entities[0];
+    $first_parent_entity = $program_entities[1];
+    $second_parent_entity = $program_entities[2];
+
+    $parent_data = [
+      $first_parent_entity->getId() => [
+        'isScratch' => false,
+        'entity' => $first_parent_entity,
+        'exists' => true,
+        'existingRelations' => [],
+      ],
+      $second_parent_entity->getId() => [
+        'isScratch' => false,
+        'entity' => $second_parent_entity,
+        'exists' => true,
+        'existingRelations' => [],
+      ],
+    ];
+    $expected_relations = [
+      new ProjectRemixRelation($program_entity, $program_entity, 0),
+      new ProjectRemixRelation($first_parent_entity, $program_entity, 1),
+      new ProjectRemixRelation($second_parent_entity, $program_entity, 1),
+    ];
+
+    $this->assertNotSame($expected_relations[1]->getUniqueKey(), $expected_relations[2]->getUniqueKey());
+    $this->checkRemixRelations($program_entity, $parent_data, $expected_relations);
+    $this->assertFalse($program_entity->isRemixRoot());
+  }
+
+  /**
    * @throws \Exception
    * @throws Exception
    */

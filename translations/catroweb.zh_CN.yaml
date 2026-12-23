@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "验证你的电子邮箱地址"
   welcome: "欢迎来到 Catrobat！"
   greeting: "感谢注册！请验证你的电子邮箱地址以开始使用。"
-  message: "点击下方按钮确认你的电子邮箱。此链接在 %time% 之前有效，且只能使用一次。"
+  message: "点击下方按钮确认你的电子邮箱。此链接24 小时内有效，且只能使用一次。"
   button: "验证电子邮箱地址"
   ignore: "如果你没有创建 Catrobat 帐户，可以放心忽略这封邮件。"
   autoDelete: "未验证的帐户将在 30 天后自动删除。"

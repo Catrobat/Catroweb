@@ -30,6 +30,18 @@ Feature: Every Studio should have an overview containing the most necessary info
       | Catrobat1 | CatrobatStudio02   | declined |
 
 
+  Scenario: Link previews escape the description exactly once
+    Given there are studios:
+      | id | name             | description           | allow_comments | is_public |
+      | 3  | CatrobatStudio03 | Tom & "Jerry" < three | true           | true      |
+    When I GET "/app/studio/3"
+    Then the response status code should be "200"
+    And the client response should contain "Tom &amp; &quot;Jerry&quot; &lt; three"
+    And the client response should not contain "Tom&amp;#x20;"
+    And the client response should not contain "&amp;quot"
+    And the client response should not contain "Tom & "
+    And the client response should not contain "< three"
+
   Scenario: Besides the overview every studio has a project and a comments tab
     Given I log in as "StudioAdmin"
     And I am on "/app/studio/1"

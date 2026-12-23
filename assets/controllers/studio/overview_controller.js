@@ -31,10 +31,12 @@ export default class extends Controller {
     this.exploreCursor = null
     this.hasMoreExplore = true
     this.exploreLoading = false
+    this.exploreGeneration = 0
 
     this.myCursor = null
     this.hasMoreMy = true
     this.myLoading = false
+    this.myGeneration = 0
 
     this._readTranslations()
 
@@ -110,11 +112,19 @@ export default class extends Controller {
     return `<p class="text-muted text-center py-4 studios-empty-message">${escapeHtml(message)}</p>`
   }
 
-  async _fetchMyStudios() {
-    if (this.myLoading || !this.hasMoreMy) {
+  async _fetchMyStudios({ reset = false } = {}) {
+    if (reset) {
+      ++this.myGeneration
+      this.myCursor = null
+      this.hasMoreMy = true
+      if (this.hasMyStudiosTarget) {
+        this.myStudiosTarget.innerHTML = ''
+      }
+    } else if (this.myLoading || !this.hasMoreMy) {
       return
     }
 
+    const generation = this.myGeneration
     this.myLoading = true
 
     const params = new URLSearchParams({ limit: '20' })
@@ -136,13 +146,19 @@ export default class extends Controller {
         headers: this._buildHeaders(),
       })
 
+      if (generation !== this.myGeneration) {
+        return
+      }
       if (!response.ok) {
         console.error('Failed to fetch my studios:', response.status)
-        this.myLoading = false
         return
       }
 
       const json = await response.json()
+      if (generation !== this.myGeneration) {
+        return
+      }
+
       const studios = json.data || []
       this.hasMoreMy = json.has_more || false
       this.myCursor = json.next_cursor || null
@@ -151,18 +167,32 @@ export default class extends Controller {
       this._appendToSection(this.myStudiosTarget, studios, this.translations.noJoined, true)
       this._updateLoadMoreMyButton()
     } catch (error) {
-      console.error('Error fetching my studios:', error)
-      this._removeSkeletons(this.myStudiosTarget)
+      if (generation === this.myGeneration) {
+        console.error('Error fetching my studios:', error)
+      }
     } finally {
-      this.myLoading = false
+      if (generation === this.myGeneration) {
+        this.myLoading = false
+        this._removeSkeletons(this.myStudiosTarget)
+      }
     }
   }
 
-  async _fetchExploreStudios() {
-    if (this.exploreLoading || !this.hasMoreExplore) {
+  async _fetchExploreStudios({ reset = false } = {}) {
+    const container = this.isLoggedInValue ? this.exploreStudiosTarget : this.studiosListTarget
+
+    if (reset) {
+      ++this.exploreGeneration
+      this.exploreCursor = null
+      this.hasMoreExplore = true
+      if (container) {
+        container.innerHTML = ''
+      }
+    } else if (this.exploreLoading || !this.hasMoreExplore) {
       return
     }
 
+    const generation = this.exploreGeneration
     this.exploreLoading = true
 
     const params = new URLSearchParams({ limit: '20' })
@@ -170,7 +200,6 @@ export default class extends Controller {
       params.set('cursor', this.exploreCursor)
     }
 
-    const container = this.isLoggedInValue ? this.exploreStudiosTarget : this.studiosListTarget
     const url = `${this.apiBaseUrlValue}/studios?${params.toString()}`
 
     try {
@@ -180,13 +209,19 @@ export default class extends Controller {
         headers: this._buildHeaders(),
       })
 
+      if (generation !== this.exploreGeneration) {
+        return
+      }
       if (!response.ok) {
         console.error('Failed to fetch studios:', response.status)
-        this.exploreLoading = false
         return
       }
 
       const json = await response.json()
+      if (generation !== this.exploreGeneration) {
+        return
+      }
+
       let studios = json.data || []
       this.hasMoreExplore = json.has_more || false
       this.exploreCursor = json.next_cursor || null
@@ -199,10 +234,14 @@ export default class extends Controller {
       this._appendToSection(container, studios, this.translations.noStudios, false)
       this._updateLoadMoreButton()
     } catch (error) {
-      console.error('Error fetching studios:', error)
-      this._removeSkeletons(container)
+      if (generation === this.exploreGeneration) {
+        console.error('Error fetching studios:', error)
+      }
     } finally {
-      this.exploreLoading = false
+      if (generation === this.exploreGeneration) {
+        this.exploreLoading = false
+        this._removeSkeletons(container)
+      }
     }
   }
 
@@ -549,12 +588,7 @@ export default class extends Controller {
         }
 
         // Re-fetch to get the card with correct user_role and membership state
-        this.myCursor = null
-        this.hasMoreMy = true
-        if (this.hasMyStudiosTarget) {
-          this.myStudiosTarget.innerHTML = ''
-        }
-        await this._fetchMyStudios()
+        await this._fetchMyStudios({ reset: true })
 
         this._showEmptyExploreIfNeeded()
       } else if (response.status === 409) {
@@ -623,12 +657,7 @@ export default class extends Controller {
   }
 
   async _resetAndRefetchExplore() {
-    this.exploreCursor = null
-    this.hasMoreExplore = true
-    if (this.hasExploreStudiosTarget) {
-      this.exploreStudiosTarget.innerHTML = ''
-    }
-    await this._fetchExploreStudios()
+    await this._fetchExploreStudios({ reset: true })
   }
 
   _showEmptyExploreIfNeeded() {

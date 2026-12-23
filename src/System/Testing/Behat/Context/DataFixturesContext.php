@@ -1372,6 +1372,30 @@ class DataFixturesContext implements Context
     $this->thereAreStudioUsers(new TableNode(array_map(array_values(...), $members)));
   }
 
+  /**
+   * Creates users Requester1 … RequesterN with pending join requests for the studio.
+   */
+  #[\Behat\Step\Given('/^there are (\d+) pending join requests for the studio "([^"]*)"$/')]
+  public function thereArePendingJoinRequestsForTheStudio(string $count, string $studio_name): void
+  {
+    $users = [['name']];
+    $requests = [['User', 'Studio', 'Status', 'created_at', 'id']];
+    $requested_at = new \DateTimeImmutable('2026-01-01 12:00', new \DateTimeZone('UTC'));
+    for ($i = 1; $i <= (int) $count; ++$i) {
+      $users[] = ['Requester'.$i];
+      $requests[] = [
+        'Requester'.$i,
+        $studio_name,
+        StudioJoinRequest::STATUS_PENDING,
+        $requested_at->modify(sprintf('+%d minutes', $i))->format('Y-m-d H:i:s'),
+        sprintf('00000000-0000-4000-8000-%012d', $i),
+      ];
+    }
+
+    $this->thereAreUsers(new TableNode($users));
+    $this->thereAreStudioJoinRequests(new TableNode($requests));
+  }
+
   #[\Behat\Step\Given('/^there are studio projects:$/')]
   public function thereAreStudioProjects(TableNode $table): void
   {

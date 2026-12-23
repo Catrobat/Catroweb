@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Potvrdi svoju e-mail adresu'
   welcome: 'Dobro došli na Catrobat!'
   greeting: 'Hvala na registraciji! Potvrdi svoju e-mail adresu i možeš da počneš.'
-  message: 'Klikni na dugme ispod da potvrdiš svoj e-mail. Ovaj link važi do %time% i može se iskoristiti samo jednom.'
+  message: 'Klikni na dugme ispod da potvrdiš svoj e-mail. Ovaj link važi 24 sata i može se iskoristiti samo jednom.'
   button: 'Potvrdi e-mail adresu'
   ignore: 'Ako nisi napravio/la Catrobat nalog, slobodno zanemari ovaj e-mail.'
   autoDelete: 'Nepotvrđeni nalozi se automatski brišu posle 30 dana.'

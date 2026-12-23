@@ -46,6 +46,10 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     this.onReload = onReload
   }
 
+  this.setOnTranslationsChanged = (onTranslationsChanged) => {
+    this.onTranslationsChanged = onTranslationsChanged
+  }
+
   this.setOnMachineTranslationFailed = (onMachineTranslationFailed) => {
     this.onMachineTranslationFailed = onMachineTranslationFailed
   }
@@ -54,6 +58,24 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   // Picking a language, typing, closing or reopening the editor, or starting another prefill cancels a running one.
   this.prefillRequest = 0
   let editorSession = 0
+  let editorOpen = false
+  let reloadAfterClose = false
+  let pendingWrites = 0
+
+  const reloadClosedEditor = () => {
+    if (reloadAfterClose && !editorOpen && pendingWrites === 0) {
+      reloadAfterClose = false
+      this.onReload()
+    }
+  }
+
+  const trackWrite = (write) => {
+    pendingWrites++
+    return write.finally(() => {
+      pendingWrites--
+      reloadClosedEditor()
+    })
+  }
 
   const invalidateSession = () => {
     editorSession++
@@ -62,7 +84,9 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
   const close = () => {
     invalidateSession()
+    editorOpen = false
     this.onClose()
+    reloadClosedEditor()
   }
 
   // Starting point for a custom translation: the owner edits it and saves as usual.
@@ -126,6 +150,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
   this.show = (language) => {
     invalidateSession()
+    editorOpen = true
     if (language === null) {
       this.selectedLanguage = Object.keys(this.languages)[0]
       this.onLanguageSelected(0)
@@ -158,14 +183,30 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     const results = await Promise.allSettled(
       this.textFieldModels.map((field) => writeField(field, isCurrent)),
     )
-    if (!isCurrent()) return
+    // Closing the editor refreshes the translation list. A late successful write needs another
+    // refresh if the editor is still closed, including when other fields in the batch failed.
+    const refreshClosedTranslations = () => {
+      if (
+        !editorOpen &&
+        results.some((result) => result.status === 'fulfilled' && result.value?.ok)
+      ) {
+        this.onTranslationsChanged?.()
+      }
+    }
+    if (!isCurrent()) {
+      refreshClosedTranslations()
+      return
+    }
     let failed = false
     for (const [index, result] of results.entries()) {
       const field = this.textFieldModels[index]
       // An unchanged or disabled field has no request.
       if (result.status === 'rejected' || result.value?.ok === false) {
         const message = await writeErrorMessage(result.value)
-        if (!isCurrent()) return
+        if (!isCurrent()) {
+          refreshClosedTranslations()
+          return
+        }
         field.setError(message)
         failed = true
       } else {
@@ -195,7 +236,9 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
   this.deleteTranslationResult = (result) => {
     if (result.isDenied) {
-      return writeTranslation((field, isCurrent) => field.delete(this.selectedLanguage, isCurrent))
+      return trackWrite(
+        writeTranslation((field, isCurrent) => field.delete(this.selectedLanguage, isCurrent)),
+      )
     }
   }
 
@@ -212,7 +255,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
       }
 
       const session = editorSession
-      return fetch(`${this.baseUrl}/api/projects/${this.programId}`, {
+      const write = fetch(`${this.baseUrl}/api/projects/${this.programId}`, {
         method: 'PATCH',
         credentials: 'same-origin',
         headers: {
@@ -232,13 +275,14 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
               suspended: page.transAccountSuspended,
               error: document.getElementById('edit-text-ui').dataset.transError,
             })
-          } else if (session !== editorSession) {
-            return
           } else if (response.ok) {
-            if (this.selectedLanguage === '' || this.selectedLanguage === 'default') {
+            if (session === editorSession) {
+              reloadAfterClose = false
               this.onReload()
+            } else {
+              reloadAfterClose = true
             }
-          } else if (response.status === 422) {
+          } else if (session === editorSession && response.status === 422) {
             return response.json().then((json) => {
               if (session !== editorSession) return
               const errors = extractFieldErrors(json)
@@ -251,9 +295,12 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
         .catch((reason) => {
           console.error(`Unexpected error on updating project: ${reason}`)
         })
+      return trackWrite(write)
     } else {
-      return writeTranslation((field, isCurrent) =>
-        field.handleTranslations(this.selectedLanguage, isCurrent),
+      return trackWrite(
+        writeTranslation((field, isCurrent) =>
+          field.handleTranslations(this.selectedLanguage, isCurrent),
+        ),
       )
     }
   }

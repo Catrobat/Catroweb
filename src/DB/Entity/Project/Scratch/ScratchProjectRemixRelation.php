@@ -84,6 +84,6 @@ class ScratchProjectRemixRelation implements ProjectRemixRelationInterface, \Str
   #[\Override]
   public function getUniqueKey(): string
   {
-    return sprintf('ScratchProjectRemixRelation(%d, %d)', $this->scratch_parent_id, $this->catrobat_child_id);
+    return sprintf('ScratchProjectRemixRelation(%s, %s)', $this->scratch_parent_id, $this->catrobat_child_id);
   }
 }

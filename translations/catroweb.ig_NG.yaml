@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: 'Nyochaa adreesị ozi-e gị'
   welcome: 'Nnọọ na Catrobat!'
   greeting: 'Daalụ maka ndebanye aha! Biko nyochaa adreesị ozi-e gị iji malite.'
-  message: "Pịa bọtịnụ dị n'okpuru iji kwado ozi-e gị. Njikọ a dị irè ruo %time%, ị nwekwara ike iji ya naanị otu ugboro."
+  message: "Pịa bọtịnụ dị n'okpuru iji kwado ozi-e gị. Njikọ a dị irè ruo awa 24, ị nwekwara ike iji ya naanị otu ugboro."
   button: 'Nyochaa adreesị ozi-e'
   ignore: 'Ọ bụrụ na i mepụtaghị akaụntụ Catrobat, ị nwere ike ileghara ozi-e a anya.'
   autoDelete: 'A na-ehichapụ akaụntụ a na-enyochaghị na-akpaghị aka mgbe ụbọchị 30 gachara.'

@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'I-verify ang iyong email address'
   welcome: 'Maligayang pagdating sa Catrobat!'
   greeting: 'Salamat sa pag-sign up! I-verify ang iyong email address para makapagsimula.'
-  message: 'I-click ang button sa ibaba para kumpirmahin ang iyong email. Valid ang link na ito hanggang %time% at isang beses lang magagamit.'
+  message: 'I-click ang button sa ibaba para kumpirmahin ang iyong email. Valid ang link na ito sa loob ng 24 oras at isang beses lang magagamit.'
   button: 'I-verify ang email address'
   ignore: 'Kung hindi ka gumawa ng Catrobat account, maaari mong balewalain ang email na ito.'
   autoDelete: 'Awtomatikong binubura ang mga hindi na-verify na account pagkalipas ng 30 araw.'

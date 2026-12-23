@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Por favor, verifique seu endereço de e-mail."
   welcome: "Seja bem-vindo à comunidade Catrobat!"
   greeting: 'Obrigado por se cadastrar! Confirme seu endereço de e-mail para começar.'
-  message: "Por favor, verifique seu endereço de e-mail\nSeja bem-vindo à Comunidade Catrobat\nVocê pode verificar seu registro no Catrobat com apenas um clique no botão abaixo.\nEste link é válido até %time% e pode ser usado apenas uma vez para confirmar seu endereço de e-mail."
+  message: "Por favor, verifique seu endereço de e-mail\nSeja bem-vindo à Comunidade Catrobat\nVocê pode verificar seu registro no Catrobat com apenas um clique no botão abaixo.\nEste link é válido por 24 horas e pode ser usado apenas uma vez para confirmar seu endereço de e-mail."
   button: "CONFIRMAR E-MAIL"
   ignore: 'Se você não criou uma conta Catrobat, pode ignorar este e-mail com segurança.'
   autoDelete: 'Contas não confirmadas são excluídas automaticamente após 30 dias.'

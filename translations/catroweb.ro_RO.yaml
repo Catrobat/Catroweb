@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "Verifică-ți adresa de e-mail"
   welcome: "Bine ai venit la Catrobat!"
   greeting: "Mulțumim că te-ai înscris! Verifică-ți adresa de e-mail ca să poți începe."
-  message: "Apasă butonul de mai jos pentru a-ți confirma e-mailul. Acest link este valabil până la %time% și poate fi folosit o singură dată."
+  message: "Apasă butonul de mai jos pentru a-ți confirma e-mailul. Acest link este valabil 24 de ore și poate fi folosit o singură dată."
   button: "Verifică adresa de e-mail"
   ignore: "Dacă nu ai creat un cont Catrobat, poți ignora liniștit acest e-mail."
   autoDelete: "Conturile neverificate sunt șterse automat după 30 de zile."

@@ -11,6 +11,7 @@ import { escapeHtml } from '../Components/HtmlEscape'
 import { prepareImageFileForUpload, readFileAsDataUrl } from '../Components/ImageUploadHelper'
 import MessageDialogs from '../Components/MessageDialogs'
 import { PasswordVisibilityToggle } from '../Components/PasswordVisibilityToggle'
+import { withDisabledButton } from '../Components/PendingButton'
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { ProjectList } from '../Project/ProjectList'
@@ -237,7 +238,8 @@ class OwnProfile {
   }
 
   initSaveSecuritySettings() {
-    document.getElementById('security_settings-save_action').addEventListener('click', () => {
+    const saveButton = document.getElementById('security_settings-save_action')
+    saveButton.addEventListener('click', () => {
       const form = document.getElementById('security-settings-form')
       if (form.reportValidity() === true) {
         const formData = new window.FormData(form)
@@ -246,19 +248,25 @@ class OwnProfile {
             myProfileConfiguration.messages.security.passwordsDontMatch,
           )
         } else {
-          this.updateProfile(
-            {
-              current_password: formData.get('current-password'),
-              password: formData.get('password'),
-            },
-            () => {
-              MessageDialogs.showSuccessMessage(
-                myProfileConfiguration.messages.passwordChangedSuccessText,
-              ).then(() => {
-                form.reset()
-                Modal.getInstance(document.getElementById('security-settings-modal')).hide()
-              })
-            },
+          const data = {
+            current_password: formData.get('current-password'),
+            password: formData.get('password'),
+          }
+          withDisabledButton(
+            saveButton,
+            () =>
+              new Promise((resolve) => {
+                let closed
+                const onSuccess = () => {
+                  closed = MessageDialogs.showSuccessMessage(
+                    myProfileConfiguration.messages.passwordChangedSuccessText,
+                  ).then(() => {
+                    form.reset()
+                    Modal.getInstance(document.getElementById('security-settings-modal')).hide()
+                  })
+                }
+                this.updateProfile(data, onSuccess, () => resolve(closed))
+              }),
           )
         }
       }

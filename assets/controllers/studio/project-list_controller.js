@@ -20,6 +20,8 @@ export default class extends Controller {
 
   cursor = null
   hasMore = false
+  loading = false
+  generation = 0
 
   connect() {
     this._boundContainerClick = this._handleContainerClick.bind(this)
@@ -47,7 +49,26 @@ export default class extends Controller {
     document.removeEventListener('click', this._boundOutsideClick)
   }
 
+  reloadProjects() {
+    ++this.generation
+    this.containerTarget.innerHTML = ''
+    this.cursor = null
+    this.loading = false
+    return this.loadProjects()
+  }
+
   async loadProjects() {
+    if (this.loading) {
+      return
+    }
+
+    this.loading = true
+    const generation = this.generation
+    const loadMoreButton = this.loadMoreTarget.querySelector('button')
+    if (loadMoreButton) {
+      loadMoreButton.disabled = true
+    }
+
     const url = new URL(this.projectsUrlValue, window.location.origin)
     url.searchParams.set('limit', '20')
     if (this.cursor) {
@@ -56,15 +77,16 @@ export default class extends Controller {
 
     try {
       const response = await fetch(url, { credentials: 'same-origin' })
-      if (!response.ok) {
+      if (generation !== this.generation || !response.ok) {
         return
       }
 
       const data = await response.json()
+      if (generation !== this.generation) {
+        return
+      }
       this.hasMore = data.has_more
       this.cursor = data.next_cursor
-
-      this._clearSkeletons()
 
       if (data.data && data.data.length > 0) {
         this.noProjectsTarget.style.display = 'none'
@@ -77,8 +99,17 @@ export default class extends Controller {
 
       this.loadMoreTarget.style.display = this.hasMore ? 'block' : 'none'
     } catch (e) {
-      this._clearSkeletons()
-      console.error('Failed to load projects:', e)
+      if (generation === this.generation) {
+        console.error('Failed to load projects:', e)
+      }
+    } finally {
+      if (generation === this.generation) {
+        this.loading = false
+        if (loadMoreButton) {
+          loadMoreButton.disabled = false
+        }
+        this._clearSkeletons()
+      }
     }
   }
 
@@ -404,9 +435,7 @@ export default class extends Controller {
 
       if (result.isConfirmed && result.value.length > 0) {
         await this.batchAddProjects(result.value)
-        this.containerTarget.innerHTML = ''
-        this.cursor = null
-        this.loadProjects()
+        this.reloadProjects()
       }
     } catch (e) {
       console.error('Failed to open add project modal:', e)

@@ -50,7 +50,7 @@
             <div class="d-flex flex-wrap gap-2">
               {% if child.consentStatus == 'granted' %}
                 <form method="post" action="{{ path('parent_revoke_consent', {id: child.id}) }}"
-                      onsubmit="return confirm('{{ 'parent.manage.revokeConfirm'|trans({}, 'catroweb') }}')">
+                      onsubmit="return confirm({{ 'parent.manage.revokeConfirm'|trans({}, 'catroweb')|json_encode|e('html_attr') }})">
                   <input type="hidden" name="_csrf_token" value="{{ csrf_token('parent_revoke_' ~ child.id) }}">
                   <button type="submit" class="btn btn-outline-warning btn-sm">
                     <i class="material-icons" style="font-size: 1rem; vertical-align: middle;">block</i>
@@ -76,7 +76,7 @@
               </form>
 
               <form method="post" action="{{ path('parent_delete_account', {id: child.id}) }}"
-                    onsubmit="return confirm('{{ 'parent.manage.deleteConfirm'|trans({}, 'catroweb') }}')">
+                    onsubmit="return confirm({{ 'parent.manage.deleteConfirm'|trans({}, 'catroweb')|json_encode|e('html_attr') }})">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('parent_delete_' ~ child.id) }}">
                 <button type="submit" class="btn btn-outline-danger btn-sm">
                   <i class="material-icons" style="font-size: 1rem; vertical-align: middle;">delete_forever</i>

@@ -59,8 +59,9 @@
   {{ vite_entry_script_tags('base_layout') }}
   {% block javascript %}{% endblock %}
 
+  {# Block content is already escaped, escaping it again would show HTML codes in link previews #}
   {% if block('meta_description') is defined and block('meta_description') is not empty %}
-    <meta name="description" content="{{ block('meta_description')|striptags|trim|escape('html_attr') }}">
+    <meta name="description" content="{{ block('meta_description')|striptags|trim|raw }}">
   {% else %}
     <meta name="description" content="{{ 'meta.description'|trans({}, 'catroweb')|escape('html_attr') }}">
   {% endif %}
@@ -74,9 +75,9 @@
   {# Default OG/Twitter tags — child templates override this block with page-specific tags #}
   {% block og_meta %}
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ block('title')|striptags|trim|escape('html_attr') }}">
+    <meta property="og:title" content="{{ block('title')|striptags|trim|raw }}">
     {% if block('meta_description') is defined and block('meta_description') is not empty %}
-      <meta property="og:description" content="{{ block('meta_description')|striptags|trim|escape('html_attr') }}">
+      <meta property="og:description" content="{{ block('meta_description')|striptags|trim|raw }}">
     {% else %}
       <meta property="og:description" content="{{ 'meta.description'|trans({}, 'catroweb')|escape('html_attr') }}">
     {% endif %}

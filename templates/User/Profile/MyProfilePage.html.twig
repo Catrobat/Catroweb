@@ -282,8 +282,8 @@
   }
   const projectConfiguration = { {# read by Api/ProjectApi.js #}
     messages: {
-      forbidden: '{{ 'api.updateProject.forbidden'|trans({}, 'catroweb') }}',
-      notFound: '{{ 'api.updateProject.notFound'|trans({}, 'catroweb') }}',
+      forbidden: '{{ 'api.updateProject.forbidden'|trans({}, 'catroweb')|escape('js')|raw }}',
+      notFound: '{{ 'api.updateProject.notFound'|trans({}, 'catroweb')|escape('js')|raw }}',
     }
   }
 </script>
