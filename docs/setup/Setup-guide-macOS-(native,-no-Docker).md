@@ -5,8 +5,12 @@ Docker is the recommended path ([Developer Quickstart](Developer-Quickstart.md))
 ## 1. Packages
 
 ```bash
-brew install git php nginx composer nvm mariadb librsvg sox pngquant
-brew services start php        # PHP-FPM on 127.0.0.1:9000
+brew install git php@8.5 nginx composer nvm mariadb imagemagick pkg-config librsvg sox pngquant
+echo 'export PATH="$(brew --prefix php@8.5)/bin:$(brew --prefix php@8.5)/sbin:$PATH"' >> ~/.zshrc   # or ~/.bash_profile for Bash
+source ~/.zshrc
+pecl install imagick           # PHP Imagick extension required by Catroweb
+brew services stop php 2>/dev/null || true
+brew services start php@8.5    # PHP-FPM on 127.0.0.1:9000
 brew services start mariadb
 nvm install node && corepack enable   # after adding nvm to ~/.zshrc as brew prints
 ```
