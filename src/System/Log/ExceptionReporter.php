@@ -20,8 +20,6 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 #[Autoconfigure(public: true)]
 final readonly class ExceptionReporter
 {
-  private const string LOG_MESSAGE = 'Caught {class}: {error} at {file}:{line}';
-
   public function __construct(
     private LoggerInterface $logger,
     #[Autowire(service: 'bugsnag')]
@@ -39,13 +37,12 @@ final readonly class ExceptionReporter
       'exception' => $exception,
     ];
 
-    if ($exception instanceof HttpExceptionInterface && $exception->getStatusCode() < 500) {
-      $this->logger->warning(self::LOG_MESSAGE, $context);
+    // Also for a 4xx: the client gets a 500 for it, and production drops everything below error.
+    $this->logger->error('Caught {class}: {error} at {file}:{line}', $context);
 
+    if ($exception instanceof HttpExceptionInterface && $exception->getStatusCode() < 500) {
       return;
     }
-
-    $this->logger->error(self::LOG_MESSAGE, $context);
 
     try {
       $report = Report::fromPHPThrowable($this->bugsnag->getConfig(), $exception);
