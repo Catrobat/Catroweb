@@ -25,6 +25,7 @@ export default class extends Controller {
 
   cursor = null
   parentId = null
+  loading = false
 
   connect() {
     this.restorePending()
@@ -32,14 +33,23 @@ export default class extends Controller {
   }
 
   async load() {
-    const data = await this.fetchPage(this.listUrlValue, this.cursor)
-    if (!data) return
-    for (const comment of data.data) {
-      this.listTarget.append(this.render(comment))
+    if (this.loading) return
+    this.loading = true
+    if (this.hasMoreTarget) this.moreTarget.disabled = true
+
+    try {
+      const data = await this.fetchPage(this.listUrlValue, this.cursor)
+      if (!data) return
+      for (const comment of data.data) {
+        this.listTarget.append(this.render(comment))
+      }
+      this.cursor = data.next_cursor
+      this.moreTarget.hidden = !data.has_more
+      this.emptyTarget.hidden = this.listTarget.childElementCount > 0
+    } finally {
+      this.loading = false
+      if (this.hasMoreTarget) this.moreTarget.disabled = false
     }
-    this.cursor = data.next_cursor
-    this.moreTarget.hidden = !data.has_more
-    this.emptyTarget.hidden = this.listTarget.childElementCount > 0
   }
 
   async fetchPage(url, cursor) {
