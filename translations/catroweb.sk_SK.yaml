@@ -707,6 +707,8 @@ catro-notifications:
     deletion: 'Skrytý obsah bude vymazaný %days% dní po skrytí, ak ho neopravíš alebo sa neodvoláš.'
   moderation-hidden:
     message: 'Moderátor posúdil nahlásenie tvojho obsahu a skryl ho, pretože porušuje pravidlá komunity.'
+  moderation-avatar-removed:
+    message: 'Tvoj profilový obrázok bol odstránený, pretože vyzeral ako obsah pre dospelých. Môžeš nahrať iný.'
   moderation-reason:
     image: '{1}Obrázok (%names%) vyzeral ako obsah pre dospelých.|]1,Inf]Niektoré obrázky (%names%) vyzerali ako obsah pre dospelých.'
     screenshot: 'Snímka obrazovky vyzerala ako obsah pre dospelých.'

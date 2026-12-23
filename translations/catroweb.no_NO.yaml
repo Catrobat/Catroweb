@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Det skjulte innholdet blir slettet %days% dager etter at det ble skjult, med mindre du retter det eller klager.'
   moderation-hidden:
     message: 'En moderator har sett på en rapport om innholdet ditt og skjult det fordi det bryter fellesskapsreglene våre.'
+  moderation-avatar-removed:
+    message: 'Profilbildet ditt ble fjernet fordi det så ut som voksent innhold. Du kan laste opp et annet.'
   moderation-reason:
     image: '{1}Et bilde (%names%) så ut som voksent innhold.|]1,Inf]Noen bilder (%names%) så ut som voksent innhold.'
     screenshot: 'Skjermbildet så ut som voksent innhold.'

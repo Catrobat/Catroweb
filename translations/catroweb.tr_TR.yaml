@@ -705,6 +705,8 @@ catro-notifications:
     deletion: 'Gizlenen içerik, düzeltmez veya itiraz etmezsen gizlendikten %days% gün sonra silinecek.'
   moderation-hidden:
     message: 'Bir moderatör içeriğinle ilgili bir bildirimi inceledi ve topluluk kurallarımızı çiğnediği için gizledi.'
+  moderation-avatar-removed:
+    message: 'Profil resmin yetişkin içeriği gibi göründüğü için kaldırıldı. Başka bir resim yükleyebilirsin.'
   moderation-reason:
     image: '{1}Bir görsel (%names%) yetişkin içeriği gibi görünüyordu.|]1,Inf]Bazı görseller (%names%) yetişkin içeriği gibi görünüyordu.'
     screenshot: 'Ekran görüntüsü yetişkin içeriği gibi görünüyordu.'

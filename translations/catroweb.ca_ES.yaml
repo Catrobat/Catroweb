@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'El contingut amagat s''eliminarà %days% dies després d''haver-se amagat, tret que el corregeixis o hi presentis un recurs.'
   moderation-hidden:
     message: 'Un moderador ha revisat una denúncia sobre el teu contingut i l''ha amagat perquè incompleix les normes de la comunitat.'
+  moderation-avatar-removed:
+    message: 'S''ha eliminat la teva imatge de perfil perquè semblava contingut per a adults. En pots pujar una altra.'
   moderation-reason:
     image: '{1}Una imatge (%names%) semblava contingut per a adults.|]1,Inf]Algunes imatges (%names%) semblaven contingut per a adults.'
     screenshot: 'La captura de pantalla semblava contingut per a adults.'

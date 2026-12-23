@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Piilotettu sisältö poistetaan %days% päivän kuluttua piilottamisesta, ellet korjaa sitä tai valita.'
   moderation-hidden:
     message: 'Moderaattori tarkisti sisällöstäsi tehdyn ilmoituksen ja piilotti sen, koska se rikkoo yhteisömme sääntöjä.'
+  moderation-avatar-removed:
+    message: 'Profiilikuvasi poistettiin, koska se näytti aikuisille tarkoitetulta sisällöltä. Voit ladata toisen kuvan.'
   moderation-reason:
     image: '{1}Kuva (%names%) näytti aikuisille tarkoitetulta sisällöltä.|]1,Inf]Jotkin kuvat (%names%) näyttivät aikuisille tarkoitetulta sisällöltä.'
     screenshot: 'Kuvakaappaus näytti aikuisille tarkoitetulta sisällöltä.'

@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Il contenuto nascosto verrà eliminato %days% giorni dopo essere stato nascosto, a meno che tu non lo corregga o faccia appello.'
   moderation-hidden:
     message: 'Un moderatore ha esaminato una segnalazione sui tuoi contenuti e li ha nascosti perché violano le regole della nostra community.'
+  moderation-avatar-removed:
+    message: 'La tua immagine del profilo è stata rimossa perché sembrava un contenuto per adulti. Puoi caricarne un''altra.'
   moderation-reason:
     image: '{1}Un''immagine (%names%) sembrava un contenuto per adulti.|]1,Inf]Alcune immagini (%names%) sembravano contenuti per adulti.'
     screenshot: 'Lo screenshot sembrava un contenuto per adulti.'

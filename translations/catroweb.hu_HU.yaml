@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'A rejtett tartalom az elrejtése után %days% nappal törlődik, hacsak nem javítod ki vagy nem fellebbezel.'
   moderation-hidden:
     message: 'Egy moderátor megvizsgált egy bejelentést a tartalmadról, és elrejtette, mert megsérti a közösségi szabályainkat.'
+  moderation-avatar-removed:
+    message: 'A profilképedet eltávolítottuk, mert felnőtt tartalomnak tűnt. Feltölthetsz egy másikat.'
   moderation-reason:
     image: '{1}Egy kép (%names%) felnőtt tartalomnak tűnt.|]1,Inf]Néhány kép (%names%) felnőtt tartalomnak tűnt.'
     screenshot: 'A képernyőkép felnőtt tartalomnak tűnt.'

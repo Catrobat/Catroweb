@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Skriveni sadržaj bit će izbrisan %days% dana nakon što je skriven, osim ako ga ne ispraviš ili uložiš žalbu.'
   moderation-hidden:
     message: 'Moderator je pregledao prijavu tvog sadržaja i sakrio ga jer krši pravila naše zajednice.'
+  moderation-avatar-removed:
+    message: 'Tvoja profilna slika uklonjena je jer je izgledala kao sadržaj za odrasle. Možeš prenijeti drugu.'
   moderation-reason:
     image: '{1}Slika (%names%) izgledala je kao sadržaj za odrasle.|]1,Inf]Neke slike (%names%) izgledale su kao sadržaj za odrasle.'
     screenshot: 'Snimka zaslona izgledala je kao sadržaj za odrasle.'

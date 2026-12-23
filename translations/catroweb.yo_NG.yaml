@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'A óò pa àkóónú tí a fi pamọ́ rẹ́ ní ọjọ́ %days% lẹ́yìn tí a fi í pamọ́, àyàfi tí o bá ṣàtúnṣe rẹ̀ tàbí pe ẹjọ́.'
   moderation-hidden:
     message: 'Alábòójútó kan ṣàyẹ̀wò ìròyìn kan nípa àkóónú rẹ, ó sì fi í pamọ́ nítorí pé ó rú àwọn òfin àwùjọ wa.'
+  moderation-avatar-removed:
+    message: 'A ti yọ àwòrán profaili rẹ kúrò nítorí ó dàbí àkóónú àwọn àgbàlagbà. O lè gbé òmíràn sókè.'
   moderation-reason:
     image: '{1}Àwòrán kan (%names%) dàbí àkóónú àwọn àgbàlagbà.|]1,Inf]Àwọn àwòrán kan (%names%) dàbí àkóónú àwọn àgbàlagbà.'
     screenshot: 'Àwòrán ojú-ìbojú náà dàbí àkóónú àwọn àgbàlagbà.'

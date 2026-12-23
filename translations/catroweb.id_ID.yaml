@@ -686,6 +686,8 @@ catro-notifications:
     deletion: 'Konten yang disembunyikan akan dihapus %days% hari setelah disembunyikan kecuali kamu memperbaikinya atau mengajukan banding.'
   moderation-hidden:
     message: 'Seorang moderator memeriksa laporan tentang kontenmu dan menyembunyikannya karena melanggar aturan komunitas kami.'
+  moderation-avatar-removed:
+    message: 'Foto profilmu dihapus karena tampak seperti konten dewasa. Kamu bisa mengunggah foto lain.'
   moderation-reason:
     image: '{1}Sebuah gambar (%names%) tampak seperti konten dewasa.|]1,Inf]Beberapa gambar (%names%) tampak seperti konten dewasa.'
     screenshot: 'Tangkapan layar tampak seperti konten dewasa.'

@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'Wɔbɛyi nneɛma a wɔde asie no afi hɔ nna %days% akyi a wɔde siee no, gye sɛ wosiesie anaa wotwa gyinaeɛ no.'
   moderation-hidden:
     message: 'Ɔhwɛfoɔ bi hwɛɛ amaneɛbɔ bi a ɛfa wo nneɛma ho, na ɔde siee ɛfiri sɛ ɛbu yɛn mpɔtam mmara so.'
+  moderation-avatar-removed:
+    message: 'Wɔayi wo profaɛl mfonini no afi hɔ ɛfiri sɛ na ɛte sɛ mpanimfoɔ nneɛma. Wobɛtumi de foforɔ ato so.'
   moderation-reason:
     image: '{1}Mfonini baako (%names%) te sɛ mpanimfoɔ nneɛma.|]1,Inf]Mfonini bi (%names%) te sɛ mpanimfoɔ nneɛma.'
     screenshot: 'Screenshot no te sɛ mpanimfoɔ nneɛma.'

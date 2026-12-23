@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Gizlədilmiş məzmun, onu düzəltməsən və ya etiraz etməsən, gizlədildikdən %days% gün sonra silinəcək.'
   moderation-hidden:
     message: 'Moderator sənin məzmunun haqqında şikayəti yoxladı və cəmiyyət qaydalarımızı pozduğu üçün onu gizlətdi.'
+  moderation-avatar-removed:
+    message: 'Profil şəklin silindi, çünki böyüklər üçün məzmuna bənzəyirdi. Başqa bir şəkil yükləyə bilərsən.'
   moderation-reason:
     image: '{1}Bir şəkil (%names%) böyüklər üçün məzmuna bənzəyirdi.|]1,Inf]Bəzi şəkillər (%names%) böyüklər üçün məzmuna bənzəyirdi.'
     screenshot: 'Ekran görüntüsü böyüklər üçün məzmuna bənzəyirdi.'

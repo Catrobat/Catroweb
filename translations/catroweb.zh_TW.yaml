@@ -686,6 +686,8 @@ catro-notifications:
     deletion: '被隱藏的內容將在隱藏 %days% 天後被刪除，除非你修正它或提出申訴。'
   moderation-hidden:
     message: '一位管理員審查了關於你內容的檢舉，因為它違反了我們的社群規範，已將它隱藏。'
+  moderation-avatar-removed:
+    message: '你的頭像看起來是成人內容，因此已被移除。你可以上傳其他圖片。'
   moderation-reason:
     image: '{1}一張圖片（%names%）看起來是成人內容。|]1,Inf]一些圖片（%names%）看起來是成人內容。'
     screenshot: '截圖看起來是成人內容。'

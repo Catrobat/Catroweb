@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Buburahin ang nakatagong nilalaman %days% araw matapos itong itago maliban kung ayusin mo ito o iapela.'
   moderation-hidden:
     message: 'Sinuri ng isang moderator ang ulat tungkol sa iyong nilalaman at itinago ito dahil lumalabag ito sa aming mga patakaran ng komunidad.'
+  moderation-avatar-removed:
+    message: 'Inalis ang iyong larawan sa profile dahil mukha itong pang-adultong nilalaman. Maaari kang mag-upload ng iba.'
   moderation-reason:
     image: '{1}Mukhang pang-adultong nilalaman ang isang larawan (%names%).|]1,Inf]Mukhang pang-adultong nilalaman ang ilang larawan (%names%).'
     screenshot: 'Mukhang pang-adultong nilalaman ang screenshot.'

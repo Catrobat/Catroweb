@@ -689,6 +689,8 @@ catro-notifications:
     deletion: '被隐藏的内容将在隐藏 %days% 天后被删除，除非你修改它或提出申诉。'
   moderation-hidden:
     message: '一位版主审核了关于你内容的举报，因为它违反了我们的社区规则，已将其隐藏。'
+  moderation-avatar-removed:
+    message: '你的头像看起来是成人内容，因此已被移除。你可以上传其他图片。'
   moderation-reason:
     image: '{1}一张图片（%names%）看起来是成人内容。|]1,Inf]一些图片（%names%）看起来是成人内容。'
     screenshot: '截图看起来是成人内容。'

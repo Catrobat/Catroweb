@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Ezkutatutako edukia ezkutatu eta %days% egunera ezabatuko da, konpontzen edo errekurritzen ez baduzu.'
   moderation-hidden:
     message: 'Moderatzaile batek zure edukiari buruzko salaketa bat berrikusi du eta ezkutatu egin du, gure komunitatearen arauak hausten dituelako.'
+  moderation-avatar-removed:
+    message: 'Zure profileko argazkia kendu da, helduentzako edukia zirudielako. Beste bat igo dezakezu.'
   moderation-reason:
     image: '{1}Irudi batek (%names%) helduentzako edukia zirudien.|]1,Inf]Irudi batzuek (%names%) helduentzako edukia zirudien.'
     screenshot: 'Pantaila-argazkiak helduentzako edukia zirudien.'

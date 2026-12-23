@@ -686,6 +686,8 @@ catro-notifications:
     deletion: '숨겨진 콘텐츠는 수정하거나 이의를 제기하지 않으면 숨겨진 지 %days%일 후에 삭제돼요.'
   moderation-hidden:
     message: '모더레이터가 내 콘텐츠에 대한 신고를 검토했고, 커뮤니티 규칙을 어겨서 숨겼어요.'
+  moderation-avatar-removed:
+    message: '프로필 사진이 성인용 콘텐츠처럼 보여서 삭제되었어요. 다른 사진을 업로드할 수 있어요.'
   moderation-reason:
     image: '{1}이미지(%names%)가 성인용 콘텐츠처럼 보였어요.|]1,Inf]몇몇 이미지(%names%)가 성인용 콘텐츠처럼 보였어요.'
     screenshot: '스크린샷이 성인용 콘텐츠처럼 보였어요.'

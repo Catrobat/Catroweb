@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'ᎦᏍᎦᎳ ᎪᎱᏍᏗ %days% ᏧᏒᎯᏛ ᎦᏍᎦᎸ ᎣᏂ ᏛᎦᏛᏔᏂ, ᎢᏳᏃ ᏂᏣᏚᏓᎳᎡᎸᎾ ᎠᎴᏱᎩ ᏂᏣᏬᏂᏒᎾ ᎢᎨᏎᏍᏗ.'
   moderation-hidden:
     message: 'ᎠᎦᏘᏯ ᏣᏤᎵ ᎪᎱᏍᏗ ᎦᏃᎲᏎᎸ ᎤᎦᏔᏅ ᎠᎴ ᎤᏍᎦᎳᏅ ᎦᏚᎲ ᏗᎧᎿᏩᏛᏍᏗ ᎤᏲᏍᏔᏅ ᏅᏗᎦᎵᏍᏙᏗᏍᎬ.'
+  moderation-avatar-removed:
+    message: 'Your profile picture was removed because it looked like adult content. You can upload a different one.'
   moderation-reason:
     image: '{1}ᏌᏉ ᏗᏟᎶᏍᏔᏅ (%names%) ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.|]1,Inf]ᎢᎦᏛ ᏗᏟᎶᏍᏔᏅ (%names%) ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.'
     screenshot: 'ᏚᎸᏫᏍᏓᏁᎸ ᏗᏟᎶᏍᏔᏅ ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.'

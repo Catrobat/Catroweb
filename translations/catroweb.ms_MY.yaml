@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Kandungan yang disembunyikan akan dipadamkan %days% hari selepas ia disembunyikan melainkan kamu membetulkannya atau membuat rayuan.'
   moderation-hidden:
     message: 'Seorang moderator telah menyemak laporan tentang kandungan kamu dan menyembunyikannya kerana ia melanggar peraturan komuniti kami.'
+  moderation-avatar-removed:
+    message: 'Gambar profil anda telah dialih keluar kerana kelihatan seperti kandungan dewasa. Anda boleh memuat naik gambar lain.'
   moderation-reason:
     image: '{1}Satu imej (%names%) kelihatan seperti kandungan dewasa.|]1,Inf]Beberapa imej (%names%) kelihatan seperti kandungan dewasa.'
     screenshot: 'Tangkapan skrin kelihatan seperti kandungan dewasa.'

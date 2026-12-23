@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Skrita vsebina bo izbrisana %days% dni po tem, ko je bila skrita, razen če jo popraviš ali se pritožiš.'
   moderation-hidden:
     message: 'Moderator je pregledal prijavo tvoje vsebine in jo skril, ker krši pravila skupnosti.'
+  moderation-avatar-removed:
+    message: 'Tvoja profilna slika je bila odstranjena, ker je bila videti kot vsebina za odrasle. Naložiš lahko drugo.'
   moderation-reason:
     image: '{1}Slika (%names%) je bila videti kot vsebina za odrasle.|]1,Inf]Nekatere slike (%names%) so bile videti kot vsebina za odrasle.'
     screenshot: 'Posnetek zaslona je bil videti kot vsebina za odrasle.'

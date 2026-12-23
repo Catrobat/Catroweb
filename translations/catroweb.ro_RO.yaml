@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'Conținutul ascuns va fi șters la %days% zile după ce a fost ascuns, dacă nu îl corectezi sau nu faci contestație.'
   moderation-hidden:
     message: 'Un moderator a analizat o raportare despre conținutul tău și l-a ascuns pentru că încalcă regulile comunității noastre.'
+  moderation-avatar-removed:
+    message: 'Poza ta de profil a fost eliminată deoarece părea conținut pentru adulți. Poți încărca alta.'
   moderation-reason:
     image: '{1}O imagine (%names%) părea conținut pentru adulți.|]1,Inf]Câteva imagini (%names%) păreau conținut pentru adulți.'
     screenshot: 'Captura de ecran părea conținut pentru adulți.'
