@@ -515,6 +515,7 @@ class CatrowebBrowserContext extends BrowserContext
       'Russisch' => $this->getSession()->setCookie('hl', 'ru_RU'),
       'French' => $this->getSession()->setCookie('hl', 'fr_FR'),
       'Italian' => $this->getSession()->setCookie('hl', 'it_IT'),
+      'Arabic' => $this->getSession()->setCookie('hl', 'ar_SA'),
       default => throw new \InvalidArgumentException('Invalid language: '.$arg1),
     };
     $this->reload();

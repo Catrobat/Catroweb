@@ -73,6 +73,7 @@ MariaDB (`db.catroweb.dev` / `catroweb_dev`, `root`/`root`) and headless Chrome 
 - `--primary` adapts to dark mode (text/borders/links); `--primary-bg` is always dark for filled surfaces with `--on-primary` (#fff) text. MDC uses `--mdc-theme-primary: var(--primary-bg, var(--primary))`.
 - WCAG AA: Bootstrap `text-muted` (#6c757d on white, 4.48:1) fails. Use `light-dark(#5a6374, #a0aec0)`. Bootstrap `*-subtle` badges can fail in dark mode; override with explicit `light-dark()` colors.
 - No empty rule blocks.
+- Right-to-left locales (`textDirection()` Twig function sets `<html dir>`) load Bootstrap's mirrored build (`bootstrap_rtl` entry instead of `bootstrap_ltr`, both before `base_layout`). In our own CSS use logical properties (`inset-inline-start`, `margin-inline-start`, `text-align: start`), not `left`/`right`; box shadows have none, override them under `[dir='rtl']`.
 - Themes are the CSS entries in `vite/entries.mjs`. **Keep the identical pocketcode copies** (phirocode, pocketalice, mindstorms, pocketgalaxy): Rollup dedupes them, and `cssEntryWrappers` in `vite/plugins.mjs` keeps one manifest entry per theme.
 
 ## PHP

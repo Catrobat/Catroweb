@@ -56,6 +56,18 @@ Feature: Users can choose between multiple languages. Text should be automatical
     Then one of the ".project-list__title" elements should contain "Beliebte Projekte"
     And the element "#home-projects__popular" should be visible
 
+  Scenario: Right-to-left languages are laid out from right to left
+    Given I am on the homepage
+    And I wait for the page to be loaded
+    Then the element "html" should have a attribute "dir" with value "ltr"
+    When I switch the language to "Arabic"
+    And I wait for the page to be loaded
+    Then the element "html" should have a attribute "dir" with value "rtl"
+    And the element "html" should have a attribute "lang" with value "ar"
+    When I switch the language to "English"
+    And I wait for the page to be loaded
+    Then the element "html" should have a attribute "dir" with value "ltr"
+
   Scenario: User with selected russian language see details on program page
     Given there are forward remix relations:
       | ancestor_id | descendant_id | depth |

@@ -22,6 +22,9 @@ use Twig\TwigFunction;
 #[Autoconfigure(tags: ['twig.extension'])]
 class TwigExtension extends AbstractExtension
 {
+  /** Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu */
+  private const array RTL_LANGUAGES = ['ar', 'fa', 'he', 'ps', 'sd', 'ur'];
+
   public function __construct(
     private readonly RequestStack $request_stack,
     private readonly ParameterBagInterface $parameter_bag,
@@ -116,7 +119,18 @@ class TwigExtension extends AbstractExtension
       new TwigFunction('assetFileExists', $this->assetFileExists(...)),
       new TwigFunction('isFeatureFlagEnabled', $this->isFeatureFlagEnabled(...)),
       new TwigFunction('getStatistics', $this->getStatistics(...)),
+      new TwigFunction('textDirection', $this->textDirection(...)),
     ];
+  }
+
+  /**
+   * The writing direction ('rtl' or 'ltr') of a locale such as 'ar', 'fa_IR' or 'he-IL'; defaults to the request's.
+   */
+  public function textDirection(?string $locale = null): string
+  {
+    $locale ??= $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en';
+
+    return \in_array(strtolower(substr($locale, 0, 2)), self::RTL_LANGUAGES, true) ? 'rtl' : 'ltr';
   }
 
   public function isFeatureFlagEnabled(string $featureFlag): bool

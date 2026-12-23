@@ -197,11 +197,14 @@ function initSidebarSwipe() {
   let desktop = false
 
   const touchThreshold = 25 // area where touch is possible
+  const isRtl = document.documentElement.dir === 'rtl'
+  // Distance of a touch from the edge the sidebar slides in from (the left, or the right in right-to-left languages)
+  const edgeX = (touch) => (isRtl ? window.innerWidth - touch.pageX : touch.pageX)
 
   function refreshSidebar() {
     const left = curX >= sidebarWidth ? 0 : curX - sidebarWidth
     sidebar.style.transition = 'none'
-    sidebar.style.left = `${left}px`
+    sidebar.style.insetInlineStart = `${left}px`
     if (!desktop) {
       const opacity = curX >= sidebarWidth ? 1 : curX / sidebarWidth
       sidebarOverlay.style.transition = 'all 10ms ease-in-out'
@@ -224,15 +227,15 @@ function initSidebarSwipe() {
         (desktop && !sidebar.classList.contains('inactive')) ||
         (!desktop && sidebar.classList.contains('active'))
       if (sidebarOpened) {
-        curX = touch.pageX
-        startX = touch.pageX
+        curX = edgeX(touch)
+        startX = edgeX(touch)
         startY = touch.pageY
         startTime = Date.now()
         closing = true
       } else {
-        if (touch.pageX < touchThreshold) {
-          curX = touch.pageX
-          startX = touch.pageX
+        if (edgeX(touch) < touchThreshold) {
+          curX = edgeX(touch)
+          startX = edgeX(touch)
           startY = touch.pageY
           startTime = Date.now()
           opening = true
@@ -244,7 +247,7 @@ function initSidebarSwipe() {
 
   document.addEventListener('touchmove', (e) => {
     if (e.touches.length === 1 && (closing || opening) && curX) {
-      curX = e.touches[0].pageX
+      curX = edgeX(e.touches[0])
 
       if (closing) {
         const touchY = e.touches[0].pageY
@@ -264,7 +267,7 @@ function initSidebarSwipe() {
 
   document.addEventListener('touchend', (e) => {
     if (e.changedTouches.length === 1 && (closing || opening) && curX && startTime) {
-      const touchX = e.changedTouches[0].pageX
+      const touchX = edgeX(e.changedTouches[0])
       const touchY = e.changedTouches[0].pageY
       const timeDiff = Date.now() - startTime
       const slow = timeDiff > 100 // 100 ms
@@ -304,7 +307,7 @@ function initSidebarSwipe() {
   })
 
   function reset() {
-    sidebar.style.left = ''
+    sidebar.style.insetInlineStart = ''
     sidebar.style.transition = ''
     sidebarOverlay.style.display = ''
     sidebarOverlay.style.opacity = ''
