@@ -1030,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Қосымша ақпарат: additionalInfo"
     feature_1: "featureName функциясы maintenanceStart бастап maintenanceEnd дейін қолжетімсіз"
-    feature_2: "Функция"
-    feature_3: "Функция"
+    feature_2: 'featureName функциясы қазіргі уақытта қолжетімсіз'
 MarkNotForKids: "Балаларға арналмаған деп белгілеу"
 MarkSafeForKids: "Балаларға қауіпсіз деп белгілеу"
 notForKids:

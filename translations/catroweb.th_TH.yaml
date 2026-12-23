@@ -1028,9 +1028,8 @@ snackbar:
 maintenanceinformations:
   maintenance_information:
     additional_info: 'ข้อมูลเพิ่มเติม: ข้อมูลเพิ่มเติม'
-    feature_1: 'คุณลักษณะ ชื่อคุณลักษณะ ไม่พร้อมใช้งานตั้งแต่เริ่มต้นการบำรุงรักษาจนถึงสิ้นสุดการบำรุงรักษา'
-    feature_2: 'คุณสมบัติ'
-    feature_3: 'คุณสมบัติ'
+    feature_1: 'คุณลักษณะ featureName ไม่พร้อมใช้งานตั้งแต่ maintenanceStart จนถึง maintenanceEnd'
+    feature_2: 'ฟีเจอร์ featureName ไม่พร้อมใช้งานในขณะนี้'
 MarkNotForKids: ทำเครื่องหมายว่าไม่ปลอดภัยสำหรับเด็ก
 MarkSafeForKids: ทำเครื่องหมายว่าปลอดภัยสำหรับเด็ก
 notForKids:

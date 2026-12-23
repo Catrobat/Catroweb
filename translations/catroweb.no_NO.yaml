@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Tilleggsinformasjon: additionalInfo'
     feature_1: 'Funksjonen featureName er ikke tilgjengelig fra maintenanceStart til maintenanceEnd'
-    feature_2: 'Funksjonen'
-    feature_3: 'Funksjonen'
+    feature_2: 'Funksjonen featureName er for øyeblikket ikke tilgjengelig'
 MarkNotForKids: 'Merk som ikke egnet for barn'
 MarkSafeForKids: 'Merk som egnet for barn'
 notForKids:

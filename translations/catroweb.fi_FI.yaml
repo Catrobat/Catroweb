@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Lisätietoja: additionalInfo'
     feature_1: 'Ominaisuus featureName ei ole käytettävissä ajalla maintenanceStart – maintenanceEnd'
-    feature_2: 'Ominaisuus'
-    feature_3: 'Ominaisuus'
+    feature_2: 'Ominaisuus featureName ei ole tällä hetkellä käytettävissä'
 MarkNotForKids: Merkitse lapsille sopimattomaksi
 MarkSafeForKids: Merkitse lapsille sopivaksi
 notForKids:

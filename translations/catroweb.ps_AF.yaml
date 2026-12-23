@@ -1031,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'اضافي معلومات: additionalInfo'
     feature_1: 'ځانګړتیا featureName له maintenanceStart څخه تر maintenanceEnd پورې شتون نه لري'
-    feature_2: 'ځانګړتیا'
-    feature_3: 'ځانګړتیا'
+    feature_2: 'د featureName ځانګړتیا اوس مهال شتون نلري'
 MarkNotForKids: 'د ماشومانو لپاره ناخوندي په نښه کړه'
 MarkSafeForKids: 'د ماشومانو لپاره خوندي په نښه کړه'
 notForKids:

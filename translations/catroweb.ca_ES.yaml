@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informació addicional: additionalInfo'
     feature_1: 'La funció featureName no està disponible des de maintenanceStart fins a maintenanceEnd'
-    feature_2: 'La funció'
-    feature_3: 'La funció'
+    feature_2: 'La funció featureName no està disponible actualment'
 MarkNotForKids: Marca com a no adequat per a infants
 MarkSafeForKids: Marca com a adequat per a infants
 notForKids:

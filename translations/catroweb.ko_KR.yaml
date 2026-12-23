@@ -1009,8 +1009,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "추가 정보: additionalInfo"
     feature_1: "featureName 기능은 maintenanceStart부터 maintenanceEnd까지 사용할 수 없어요"
-    feature_2: "기능"
-    feature_3: "기능"
+    feature_2: 'featureName 기능은 현재 사용할 수 없습니다'
 MarkNotForKids: "어린이에게 적합하지 않음으로 표시"
 MarkSafeForKids: "어린이에게 안전함으로 표시"
 notForKids:

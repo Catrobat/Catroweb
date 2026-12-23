@@ -1016,8 +1016,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "追加情報：additionalInfo"
     feature_1: "機能 featureName は maintenanceStart から maintenanceEnd まで利用できません"
-    feature_2: "機能"
-    feature_3: "機能"
+    feature_2: '機能 featureName は現在利用できません'
 MarkNotForKids: "子ども向けではないとマーク"
 MarkSafeForKids: "子ども向けとしてマーク"
 notForKids:

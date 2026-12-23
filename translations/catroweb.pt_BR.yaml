@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informações adicionais: adicionar'
     feature_1: 'O recurso featureName não está disponível desde a maintenanceStart até maintenanceEnd'
-    feature_2: 'O recurso'
-    feature_3: 'O recurso'
+    feature_2: 'O recurso featureName não está disponível no momento'
 MarkNotForKids: Marcar como não seguro para crianças
 MarkSafeForKids: Marcar como seguro para crianças
 notForKids:

@@ -1030,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ: additionalInfo'
     feature_1: 'featureName ವೈಶಿಷ್ಟ್ಯವು maintenanceStart ರಿಂದ maintenanceEnd ವರೆಗೆ ಲಭ್ಯವಿಲ್ಲ'
-    feature_2: 'ವೈಶಿಷ್ಟ್ಯ'
-    feature_3: 'ವೈಶಿಷ್ಟ್ಯ'
+    feature_2: 'featureName ವೈಶಿಷ್ಟ್ಯವು ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ'
 MarkNotForKids: ಮಕ್ಕಳಿಗೆ ಸುರಕ್ಷಿತವಲ್ಲ ಎಂದು ಗುರುತಿಸು
 MarkSafeForKids: ಮಕ್ಕಳಿಗೆ ಸುರಕ್ಷಿತ ಎಂದು ಗುರುತಿಸು
 notForKids:

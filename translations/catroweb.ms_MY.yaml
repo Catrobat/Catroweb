@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Maklumat tambahan: additionalInfo"
     feature_1: "Ciri featureName tidak tersedia dari maintenanceStart hingga maintenanceEnd"
-    feature_2: "Ciri"
-    feature_3: "Ciri"
+    feature_2: 'Ciri featureName tidak tersedia buat masa ini'
 MarkNotForKids: "Tandakan sebagai tidak selamat untuk kanak-kanak"
 MarkSafeForKids: "Tandakan sebagai selamat untuk kanak-kanak"
 notForKids:

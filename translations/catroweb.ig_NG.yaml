@@ -1007,8 +1007,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ozi mgbakwunye: additionalInfo'
     feature_1: 'Atụmatụ featureName agaghị adị site na maintenanceStart ruo maintenanceEnd'
-    feature_2: 'Atụmatụ ahụ'
-    feature_3: 'Atụmatụ ahụ'
+    feature_2: 'Njirimara featureName adịghị ugbu a'
 MarkNotForKids: 'Kaa dị ka nke na-adabaghị ụmụaka'
 MarkSafeForKids: 'Kaa dị ka nke dabara ụmụaka'
 notForKids:

@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'കൂടുതൽ വിവരങ്ങൾ: additionalInfo'
     feature_1: 'featureName എന്ന ഫീച്ചർ maintenanceStart മുതൽ maintenanceEnd വരെ ലഭ്യമല്ല'
-    feature_2: 'ഫീച്ചർ'
-    feature_3: 'ഫീച്ചർ'
+    feature_2: 'featureName ഫീച്ചർ നിലവിൽ ലഭ്യമല്ല'
 MarkNotForKids: കുട്ടികൾക്ക് സുരക്ഷിതമല്ലെന്ന് അടയാളപ്പെടുത്തുക
 MarkSafeForKids: കുട്ടികൾക്ക് സുരക്ഷിതമെന്ന് അടയാളപ്പെടുത്തുക
 notForKids:

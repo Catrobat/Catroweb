@@ -1032,8 +1032,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'اطلاعات بیشتر: additionalInfo'
     feature_1: 'قابلیت featureName از maintenanceStart تا maintenanceEnd در دسترس نیست'
-    feature_2: 'قابلیت'
-    feature_3: 'قابلیت'
+    feature_2: 'ویژگی featureName در حال حاضر در دسترس نیست'
 MarkNotForKids: 'علامت‌گذاری به‌عنوان نامناسب برای کودکان'
 MarkSafeForKids: 'علامت‌گذاری به‌عنوان مناسب برای کودکان'
 notForKids:

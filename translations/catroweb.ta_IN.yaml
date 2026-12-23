@@ -1009,8 +1009,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'கூடுதல் தகவல்: additionalInfo'
     feature_1: 'featureName அம்சம் maintenanceStart முதல் maintenanceEnd வரை கிடைக்காது'
-    feature_2: 'அம்சம்'
-    feature_3: 'அம்சம்'
+    feature_2: 'featureName அம்சம் தற்போது கிடைக்கவில்லை'
 MarkNotForKids: 'குழந்தைகளுக்குப் பாதுகாப்பானதல்ல எனக் குறி'
 MarkSafeForKids: 'குழந்தைகளுக்குப் பாதுகாப்பானது எனக் குறி'
 notForKids:

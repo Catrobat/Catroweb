@@ -1009,8 +1009,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "其他資訊：additionalInfo"
     feature_1: "功能 featureName 從 maintenanceStart 到 maintenanceEnd 期間無法使用"
-    feature_2: "功能"
-    feature_3: "功能"
+    feature_2: '功能 featureName 目前無法使用'
 MarkNotForKids: "標記為不適合兒童"
 MarkSafeForKids: "標記為適合兒童"
 notForKids:

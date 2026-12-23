@@ -1030,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ďalšie informácie: additionalInfo'
     feature_1: 'Funkcia featureName nie je dostupná od maintenanceStart do maintenanceEnd'
-    feature_2: 'Funkcia'
-    feature_3: 'Funkcia'
+    feature_2: 'Funkcia featureName momentálne nie je dostupná'
 MarkNotForKids: Označiť ako nevhodné pre deti
 MarkSafeForKids: Označiť ako vhodné pre deti
 notForKids:

@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "معلومات إضافية: additionalInfo"
     feature_1: "الميزة featureName غير متاحة من maintenanceStart حتى maintenanceEnd"
-    feature_2: "الميزة"
-    feature_3: "الميزة"
+    feature_2: 'الميزة featureName غير متاحة حاليًا'
 MarkNotForKids: "تصنيف كغير مناسب للأطفال"
 MarkSafeForKids: "تصنيف كمناسب للأطفال"
 notForKids:

@@ -1007,8 +1007,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Ƙarin bayani: additionalInfo"
     feature_1: "Fasalin featureName baya samuwa daga maintenanceStart har zuwa maintenanceEnd"
-    feature_2: "Fasalin"
-    feature_3: "Fasalin"
+    feature_2: 'Siffar featureName ba ta samuwa a halin yanzu'
 MarkNotForKids: "Yiwa alamar bai dace da yara ba"
 MarkSafeForKids: "Yiwa alamar ya dace da yara"
 notForKids:

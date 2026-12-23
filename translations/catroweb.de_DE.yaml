@@ -1028,9 +1028,8 @@ snackbar:
 maintenanceinformations:
   maintenance_information:
     additional_info: 'Zusätzliche Informationen: additionalInfo'
-    feature_1: 'Die Funktion featureName ist vom Wartungsstart bis Wartungsende nicht verfügbar'
-    feature_2: 'Die Funktion'
-    feature_3: 'Die Funktion'
+    feature_1: 'Die Funktion featureName ist von maintenanceStart bis maintenanceEnd nicht verfügbar'
+    feature_2: 'Die Funktion featureName ist derzeit nicht verfügbar'
 MarkNotForKids: Als unsicher für Kinder markieren
 MarkSafeForKids: Als sicher für Kinder markieren
 notForKids:

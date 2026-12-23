@@ -1029,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Əlavə məlumat: additionalInfo'
     feature_1: 'featureName funksiyası maintenanceStart - maintenanceEnd arasında mövcud deyil'
-    feature_2: 'Funksiya'
-    feature_3: 'Funksiya'
+    feature_2: 'featureName funksiyası hazırda mövcud deyil'
 MarkNotForKids: 'Uşaqlar üçün təhlükəsiz deyil kimi işarələ'
 MarkSafeForKids: 'Uşaqlar üçün təhlükəsiz kimi işarələ'
 notForKids:

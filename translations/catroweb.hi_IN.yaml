@@ -1021,8 +1021,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "अतिरिक्त जानकारी: additionalInfo"
     feature_1: "सुविधा featureName maintenanceStart से maintenanceEnd तक उपलब्ध नहीं है"
-    feature_2: "सुविधा"
-    feature_3: "सुविधा"
+    feature_2: 'featureName सुविधा वर्तमान में उपलब्ध नहीं है'
 MarkNotForKids: "बच्चों के लिए असुरक्षित चिह्नित करो"
 MarkSafeForKids: "बच्चों के लिए सुरक्षित चिह्नित करो"
 notForKids:

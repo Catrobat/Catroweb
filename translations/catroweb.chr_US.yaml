@@ -1007,8 +1007,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'ᎤᏟ ᎧᏃᎮᏛ: additionalInfo'
     feature_1: 'featureName ᎥᏝ ᏰᎭ maintenanceStart ᏅᏓᏳᏓᎴᏅᎯ maintenanceEnd ᎢᏯᏍᏗ'
-    feature_2: 'ᎪᎱᏍᏗ ᎢᏯᏛᏁᏗ'
-    feature_3: 'ᎪᎱᏍᏗ ᎢᏯᏛᏁᏗ'
+    feature_2: 'featureName ᎪᏘᏰ ᏂᎨᏒᎾ ᎢᏳᎵᏍᏙᏗ'
 MarkNotForKids: 'ᏗᏂᏲᎵ ᎥᏝ ᎣᏏᏳ ᏂᎬᏁᎸ'
 MarkSafeForKids: 'ᏗᏂᏲᎵ ᎣᏏᏳ ᏂᎬᏁᎸ'
 notForKids:
