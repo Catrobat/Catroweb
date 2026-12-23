@@ -66,12 +66,10 @@ class FollowersApiLoader extends AbstractApiLoader
       ;
     }
 
+    /** @var User[] $users */
     $users = $query->getQuery()->getResult();
 
-    \Webmozart\Assert\Assert::allIsInstanceOf($users, User::class);
-    \Webmozart\Assert\Assert::isList($users);
-
-    return $users;
+    return array_values($users);
   }
 
   private function countRelatedUsers(User $user, string $joinRelation): int
