@@ -239,6 +239,19 @@ Feature: Comments API
     Then the response status code should be "204"
     And the response content must be empty
 
+  Scenario: Deleting a comment removes its notification, but not those of other comments
+    Given there are catro notifications:
+      | user     | type    | commentID                            |
+      | Catrobat | comment | 00000000-0000-0000-0000-000000000011 |
+      | Catrobat | comment | 00000000-0000-0000-0000-000000000012 |
+    And I use a valid JWT Bearer token for "User2"
+    When I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000011"
+    Then the response status code should be "204"
+    Given I use a valid JWT Bearer token for "Catrobat"
+    When I request "GET" "/api/notifications/count"
+    Then the response status code should be "200"
+    And the JSON response field "comment" should be '1'
+
   Scenario: Delete a comment requires authentication
     When I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000010"
     Then the response status code should be "401"

@@ -249,6 +249,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $comment->setIsDeleted(true);
     $this->entity_manager->persist($comment);
     $this->entity_manager->flush();
+    $this->notification_manager->removeCommentNotifications($comment);
     $responseCode = Response::HTTP_NO_CONTENT;
   }
 
