@@ -21,6 +21,7 @@ use App\Project\CatrobatFile\ProjectFileRepository;
 use App\Project\Event\ProjectAfterInsertEvent;
 use App\Project\Event\ProjectBeforeInsertEvent;
 use App\Project\Event\ProjectBeforePersistEvent;
+use App\Project\Event\ProjectFilesStoredEvent;
 use App\Project\ProjectDeduplicationService;
 use App\Project\ProjectManager;
 use App\Security\Malware\MalwareScanner;
@@ -715,9 +716,13 @@ class ProjectManagerTest extends TestCase
     ;
 
     $event_dispatcher = $this->createMock(EventDispatcherInterface::class);
-    $event_dispatcher->expects($this->atLeastOnce())->method('dispatch')->willReturn($this->programBeforeInsertEvent);
     $event_dispatcher->expects($this->atLeastOnce())->method('dispatch')
-      ->willReturn($this->programBeforeInsertEvent, $this->createStub(ProjectBeforePersistEvent::class), $this->programAfterInsertEvent)
+      ->willReturn(
+        $this->programBeforeInsertEvent,
+        $this->createStub(ProjectBeforePersistEvent::class),
+        $this->programAfterInsertEvent,
+        $this->createStub(ProjectFilesStoredEvent::class),
+      )
     ;
 
     $program_manager = $this->createProjectManagerWithMocks(
@@ -726,5 +731,64 @@ class ProjectManagerTest extends TestCase
     );
 
     $this->assertInstanceOf(Project::class, $program_manager->addProject($this->request));
+  }
+
+  public function testDispatchesProjectFilesStoredEventAfterExtractedFilesAreMoved(): void
+  {
+    $base_dir = sys_get_temp_dir().'/pm-files-stored-'.bin2hex(random_bytes(4));
+    $extract_dir = $base_dir.'/extract/';
+    $upload_dir = $base_dir.'/upload/';
+    mkdir($extract_dir, 0o777, true);
+    mkdir($upload_dir, 0o777, true);
+    file_put_contents($upload_dir.'code.xml', '<program><header><programName>New</programName></header></program>');
+
+    try {
+      $extracted_file = $this->createStub(ExtractedCatrobatFile::class);
+      $extracted_file->method('getName')->willReturn('New');
+      $extracted_file->method('getDescription')->willReturn('');
+      $extracted_file->method('getPath')->willReturn($upload_dir);
+      $extracted_file->method('getLanguageVersion')->willReturn('1.0');
+      $extracted_file->method('getApplicationVersion')->willReturn('1.0');
+
+      $query = $this->createStub(\Doctrine\ORM\Query::class);
+      $qb = $this->createStub(\Doctrine\ORM\QueryBuilder::class);
+      $qb->method('update')->willReturnSelf();
+      $qb->method('set')->willReturnSelf();
+      $qb->method('where')->willReturnSelf();
+      $qb->method('setParameter')->willReturnSelf();
+      $qb->method('getQuery')->willReturn($query);
+
+      $entity_manager = $this->createStub(EntityManager::class);
+      $entity_manager->method('persist')->willReturnCallback(static function (Project $project): void {
+        $project->setId('proj-1');
+      });
+      $entity_manager->method('createQueryBuilder')->willReturn($qb);
+
+      $saw_code_xml = false;
+      $event_dispatcher = $this->createMock(EventDispatcherInterface::class);
+      $event_dispatcher->expects($this->atLeastOnce())
+        ->method('dispatch')
+        ->willReturnCallback(static function (object $event) use ($extract_dir, &$saw_code_xml): object {
+          if ($event instanceof ProjectFilesStoredEvent) {
+            $saw_code_xml = is_file($extract_dir.'proj-1/code.xml');
+          }
+
+          return $event;
+        })
+      ;
+
+      $program_manager = $this->createProjectManagerWithMocks(
+        entity_manager: $entity_manager,
+        event_dispatcher: $event_dispatcher,
+        extracted_file: $extracted_file,
+        extract_dir: $extract_dir,
+      );
+
+      $program_manager->addProject($this->request);
+
+      $this->assertTrue($saw_code_xml, 'code.xml must already be in the extracted project dir when ProjectFilesStoredEvent is dispatched');
+    } finally {
+      (new \Symfony\Component\Filesystem\Filesystem())->remove($base_dir);
+    }
   }
 }

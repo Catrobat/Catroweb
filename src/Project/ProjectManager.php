@@ -21,6 +21,7 @@ use App\Project\CatrobatFile\ProjectFileRepository;
 use App\Project\Event\ProjectAfterInsertEvent;
 use App\Project\Event\ProjectBeforeInsertEvent;
 use App\Project\Event\ProjectBeforePersistEvent;
+use App\Project\Event\ProjectFilesStoredEvent;
 use App\Security\Malware\MalwareScanner;
 use App\Security\Malware\MalwareScanUnavailableException;
 use App\Storage\Images\ImageVariantUrlBuilder;
@@ -417,6 +418,8 @@ class ProjectManager
     if (is_dir($extracted_file->getPath())) {
       $filesystem->rename($extracted_file->getPath(), $compressed_file_directory);
     }
+
+    $this->event_dispatcher->dispatch(new ProjectFilesStoredEvent($project));
 
     return $project;
   }
