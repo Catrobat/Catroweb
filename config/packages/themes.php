@@ -14,6 +14,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
   $parameters->set('adminTheme', 'admin');
   $parameters->set(
     'themeRoutes',
-    'app|pocketcode|pocketalice|pocketgalaxy|phirocode|luna|create\@school|embroidery|arduino|mindstorms'
+    'app|pocketcode|pocketalice|pocketgalaxy|phirocode|luna|create@school|embroidery|arduino|mindstorms'
   );
 };
