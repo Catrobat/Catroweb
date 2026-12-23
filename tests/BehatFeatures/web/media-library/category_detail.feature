@@ -61,8 +61,10 @@ Feature: Media library category detail
     And I wait for the page to be loaded
     And I click "#mediafile-650e8400-e29b-41d4-a716-446655440077"
     Then the element "#mediafile-650e8400-e29b-41d4-a716-446655440077" should have a attribute "class" with value "selected"
+    And the element "#mediafile-650e8400-e29b-41d4-a716-446655440077 button.mediafile__select" should have a attribute "aria-pressed" with value "true"
     And I click "#mediafile-650e8400-e29b-41d4-a716-446655440077"
     Then the element "#mediafile-650e8400-e29b-41d4-a716-446655440077" should have no attribute "class" with value "selected"
+    And the element "#mediafile-650e8400-e29b-41d4-a716-446655440077 button.mediafile__select" should have a attribute "aria-pressed" with value "false"
 
   Scenario: Clearing selection from the download bar
     Given I am on "/app/media-library/550e8400-e29b-41d4-a716-446655440001"
@@ -70,6 +72,7 @@ Feature: Media library category detail
     And I click "#mediafile-650e8400-e29b-41d4-a716-446655440077"
     And I click "#top-app-bar__btn-cancel-download-selection"
     Then the element "#mediafile-650e8400-e29b-41d4-a716-446655440077" should have no attribute "class" with value "selected"
+    And the element "#mediafile-650e8400-e29b-41d4-a716-446655440077 button.mediafile__select" should have a attribute "aria-pressed" with value "false"
     And the element "#top-app-bar__btn-download-selection" should not be visible
 
   Scenario: Searching within a category must filter the results

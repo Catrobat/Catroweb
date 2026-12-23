@@ -314,7 +314,7 @@ if (overviewContainer) {
         downloadList.forEach((file) => {
           const card = document.getElementById(`media-asset-card-${file.id}`)
           if (card) {
-            card.classList.remove('selected')
+            setCardSelected(card, false)
           }
         })
         downloadList.length = 0
@@ -341,9 +341,15 @@ if (overviewContainer) {
     downloadCountEl.innerText = elementsText
   }
 
+  // The class drives the styling, aria-pressed tells assistive technology about the state.
+  function setCardSelected(assetCard, selected) {
+    assetCard.classList.toggle('selected', selected)
+    assetCard.querySelector('.asset-select')?.setAttribute('aria-pressed', String(selected))
+  }
+
   function toggleSelection(assetCard, asset) {
-    assetCard.classList.toggle('selected')
     const index = downloadList.findIndex((item) => item.id === asset.id)
+    setCardSelected(assetCard, index === -1)
     if (index === -1) {
       downloadList.push(asset)
     } else {
@@ -368,6 +374,14 @@ if (overviewContainer) {
     assetCard.classList.add('card', 'h-100', 'asset-card')
     assetCard.id = `media-asset-card-${asset.id}`
     assetCard.addEventListener('click', () => toggleSelection(assetCard, asset))
+
+    // The button makes the selection reachable by keyboard; its click bubbles to the card.
+    const selectBtn = document.createElement('button')
+    selectBtn.type = 'button'
+    selectBtn.classList.add('asset-select')
+    selectBtn.setAttribute('aria-pressed', 'false')
+    selectBtn.setAttribute('aria-label', asset.name)
+    assetCard.appendChild(selectBtn)
 
     const checkCircle = document.createElement('i')
     checkCircle.classList.add('material-icons', 'asset-check')

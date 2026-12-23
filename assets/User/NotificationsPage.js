@@ -70,9 +70,20 @@ document.addEventListener('DOMContentLoaded', () => {
   )
 
   // Event delegation for click handling on API-rendered notifications
-  document.querySelector('.tab-content').addEventListener('click', (event) => {
+  const tabContent = document.querySelector('.tab-content')
+  tabContent.addEventListener('click', (event) => {
     const item = event.target.closest('.notification-item')
     if (item) {
+      userNotifications.redirectUser(
+        item.getAttribute('data-notification-instance'),
+        item.getAttribute('data-notification-redirect'),
+      )
+    }
+  })
+  // Rows that are focusable (see generateNotificationBody) open with Enter like a link.
+  tabContent.addEventListener('keydown', (event) => {
+    const item = event.target.closest('.notification-item')
+    if (item && event.target === item && event.key === 'Enter') {
       userNotifications.redirectUser(
         item.getAttribute('data-notification-instance'),
         item.getAttribute('data-notification-redirect'),
@@ -228,9 +239,15 @@ class UserNotifications {
     const unreadClass = !fetched.seen ? ' notification-unread' : ''
     const notificationDot = !fetched.seen ? '<span class="dot"></span>' : ''
     const instanceType = escapeAttr(this.getInstanceType(fetched))
-    const redirectTarget = escapeAttr(String(this.getRedirectTarget(fetched)))
+    const rawRedirectTarget = String(this.getRedirectTarget(fetched))
+    const redirectTarget = escapeAttr(rawRedirectTarget)
+    // A row that opens something but holds no link of its own would need a mouse.
+    const needsKeyboardAccess =
+      this.getRedirectUrl(this.getInstanceType(fetched), rawRedirectTarget) !== null &&
+      !/<a[\s>]/.test(imgLeft + msg)
+    const keyboardAttrs = needsKeyboardAccess ? ' role="link" tabindex="0"' : ''
 
-    const notificationBody = `<div id="${notificationId}" class="notification-item"
+    const notificationBody = `<div id="${notificationId}" class="notification-item"${keyboardAttrs}
           data-notification-instance="${instanceType}"
           data-notification-redirect="${redirectTarget}">
         <div class="notification-card${unreadClass}">
@@ -262,10 +279,10 @@ class UserNotifications {
 
   generateNotificationImage(fetched) {
     if (fetched.type === 'moderation') {
-      return '<span class="material-icons notification-broadcast-icon">flag</span>'
+      return '<span class="material-icons notification-broadcast-icon" aria-hidden="true">flag</span>'
     }
     if (fetched.type === 'project' && !fetched.from) {
-      return '<span class="material-icons notification-broadcast-icon">auto_delete</span>'
+      return '<span class="material-icons notification-broadcast-icon" aria-hidden="true">auto_delete</span>'
     }
     if (fetched.type !== 'other') {
       const safeFrom = encodeURIComponent(fetched.from)
@@ -278,7 +295,7 @@ class UserNotifications {
       if (fetched.prize) {
         iconName = 'cake'
       }
-      return `<span class="material-icons notification-broadcast-icon">${iconName}</span>`
+      return `<span class="material-icons notification-broadcast-icon" aria-hidden="true">${iconName}</span>`
     }
   }
 
@@ -331,29 +348,32 @@ class UserNotifications {
     document.getElementById(paneID).classList.add('show', 'active')
   }
 
-  redirectUser(type, id) {
+  getRedirectUrl(type, id) {
     // Admin notifications open the moderation queue, docs comments their page; only same-origin paths are followed.
     if (type === 'review') {
       const url = typeof id === 'string' ? new URL(id, window.location.origin) : null
-      if (url && url.origin === window.location.origin) {
-        window.location.assign(url.href)
-      }
-      return
+      return url && url.origin === window.location.origin ? url.href : null
     }
     if (type === 'follow') {
-      window.location.assign('follower')
-      return
+      return 'follower'
     }
     if (['comment', 'reaction', 'remix', 'program'].includes(type)) {
       const safeId =
         typeof id === 'string' ? encodeURIComponent(id.replace(/[^A-Za-z0-9_-]/g, '')) : ''
-      window.location.assign(`project/${safeId}`)
-      return
+      return `project/${safeId}`
     }
     if (type === 'studio' && id) {
       const safeId =
         typeof id === 'string' ? encodeURIComponent(id.replace(/[^A-Za-z0-9_-]/g, '')) : ''
-      window.location.assign(`studio/${safeId}`)
+      return `studio/${safeId}`
+    }
+    return null
+  }
+
+  redirectUser(type, id) {
+    const url = this.getRedirectUrl(type, id)
+    if (url) {
+      window.location.assign(url)
     }
   }
 

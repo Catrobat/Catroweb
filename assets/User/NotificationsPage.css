@@ -234,3 +234,12 @@
 .notification-skeleton__indicator {
   border-radius: 50% !important;
 }
+
+/* Rows without a link of their own are focusable and open on Enter */
+.notification-item:focus-visible {
+  outline: none;
+}
+.notification-item:focus-visible .notification-card {
+  outline: 2px solid var(--primary, #007bff);
+  outline-offset: 2px;
+}

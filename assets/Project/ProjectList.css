@@ -94,14 +94,26 @@
 .project-list__title__btn-toggle {
   display: flex;
   flex-direction: row;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 .project-list__title__btn-toggle__text {
   padding-right: 0.5rem;
   font-size: 0.95rem;
 }
+/* Visually hidden, but still the button's accessible name */
 @media (max-width: 575.98px) {
   .project-list__title__btn-toggle__text {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 .project-list__project {
