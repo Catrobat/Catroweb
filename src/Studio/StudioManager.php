@@ -277,9 +277,9 @@ class StudioManager
     $studioProgram = $this->createStudioProgram($user, $studio, $activity, $project);
 
     // The notification shows the project's name: the members must not hear about one they can't open.
-    if ($project->isVisible() && !$project->getAutoHidden() && !$project->getPrivate()) {
-      $this->notifyStudioMembers($studio, $user, fn (User $member) => new StudioProjectNotification($member, $studio, $user, $project));
-    }
+    $this->notifyStudioMembers($studio, $user, fn (User $member) => StudioProjectRepository::isVisibleTo($project, $member)
+      ? new StudioProjectNotification($member, $studio, $user, $project)
+      : null);
 
     return $studioProgram;
   }
@@ -877,7 +877,7 @@ class StudioManager
   /**
    * Notify all active studio members except the actor.
    *
-   * @param \Closure(User): CatroNotification $notificationFactory
+   * @param \Closure(User): ?CatroNotification $notificationFactory null: this member is not notified
    */
   protected function notifyStudioMembers(Studio $studio, User $actor, \Closure $notificationFactory): void
   {
@@ -893,6 +893,7 @@ class StudioManager
       $notifications[] = $notificationFactory($member);
     }
 
+    $notifications = array_filter($notifications);
     if ([] !== $notifications) {
       $this->notification_manager->addNotifications($notifications);
     }
