@@ -628,6 +628,12 @@ class BrowserContext extends MinkContext implements Context
     );
   }
 
+  #[\Behat\Step\When('I scroll to the top of the page')]
+  public function iScrollToTheTopOfThePage(): void
+  {
+    $this->getSession()->executeScript("window.scrollTo({ top: 0, behavior: 'instant' });");
+  }
+
   #[\Behat\Step\When('I scroll vertical on :id using a value of :value')]
   public function scrollVertical(string $selectorID, string $value): void
   {
