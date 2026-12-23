@@ -227,7 +227,8 @@ export default class extends Controller {
       this.exploreCursor = json.next_cursor || null
 
       if (this.isLoggedInValue) {
-        studios = studios.filter((s) => s.is_member !== true && s.join_request_status !== 'pending')
+        // Studios with a pending request stay here: My Studios only lists active memberships.
+        studios = studios.filter((s) => s.is_member !== true)
       }
 
       this._removeSkeletons(container)
@@ -283,7 +284,8 @@ export default class extends Controller {
     const isPublic = studio.is_public !== false
     const isMember = studio.is_member === true
     const userRole = studio.user_role || null
-    const joinRequestStatus = studio.join_request_status || null
+    // Join requests only apply to private studios; a leftover one on a public studio is ignored.
+    const joinRequestStatus = isPublic ? null : studio.join_request_status || null
     const isBanned = studio.is_banned === true
 
     const detailUrl = this.studioDetailsPathValue.replace('__ID__', id)
@@ -648,7 +650,10 @@ export default class extends Controller {
       wrapper.remove()
     }
 
-    if (this.myStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0) {
+    if (
+      this.myStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0 &&
+      !this.myStudiosTarget.querySelector('.studios-empty-message')
+    ) {
       this.myStudiosTarget.insertAdjacentHTML(
         'beforeend',
         this._emptyMessageHtml(this.translations.noJoined),
