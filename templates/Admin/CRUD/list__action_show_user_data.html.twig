@@ -65,11 +65,8 @@
           <div class="lrow">ID</div><div class="rrow">{{ user.id }}</div>
           <div class="lrow">Username</div><div class="rrow">{{ user.userName }}</div>
           <div class="lrow">Avatar</div><div class="rrow">{% if user.avatar is not empty %}<img alt="avatar" class="user-avatar" src="{{ user.avatar }}"/>{% else %} Not uploaded {% endif %}</div>
-          <div class="lrow">Created at</div><div class="rrow">{{ user.createdAt|date('Y-m-d h:m:s') }}</div>
+          <div class="lrow">Created at</div><div class="rrow">{{ user.createdAt ? user.createdAt|date('Y-m-d H:i:s') : '' }}</div>
           <div class="lrow">Email</div><div class="rrow">{{ user.email }}</div>
-          <div class="lrow">Facebook data</div><div class="rrow">{{ user.facebookData }}</div>
-          <div class="lrow">Facebook name</div><div class="rrow">{{ user.facebookName }}</div>
-          <div class="lrow">Facebook uid</div><div class="rrow">{{ user.facebookUid }}</div>
           <div class="lrow">Followers</div><div class="rrow">
             {% for follower in user.followers %} {{ follower }}; {% endfor %}
           </div>
@@ -77,18 +74,13 @@
             {% for following in user.following %} {{ following }}; {% endfor %}
           </div>
           <div class="lrow">Google ID</div><div class="rrow">{{ user.googleId }}</div>
-          <div class="lrow">Group names</div>
-          <div class="rrow">
-            {% for groupname in user.groupnames %} {{ groupname }}; {% endfor %}
-          </div>
-          <div class="lrow">Last login</div><div class="rrow">{{ user.lastLogin|date('Y-m-d h:m:s') }}</div>
+          <div class="lrow">Last login</div><div class="rrow">{{ user.lastLogin ? user.lastLogin|date('Y-m-d H:i:s') : '' }}</div>
           <div class="lrow">Given likes</div>
           <div class="rrow">
             {% for like in user.likes %} {{ like }}; {% endfor %}
           </div>
-          <div class="lrow">Locale</div><div class="rrow">{{ user.locale }}</div>
           <div class="lrow">Password</div><div class="rrow">*****</div>
-          <div class="lrow">Passwort requested at</div><div class="rrow">{{ user.passwordRequestedAt|date('Y-m-d h:m:s') }}</div>
+          <div class="lrow">Passwort requested at</div><div class="rrow">{{ user.passwordRequestedAt ? user.passwordRequestedAt|date('Y-m-d H:i:s') : '' }}</div>
           <div class="lrow">Real roles</div>
           <div class="rrow">
             {% for realrole in user.realroles %} {{ realrole }}; {% endfor %}
@@ -98,11 +90,9 @@
             {% for role in user.roles %} {{ role }}; {% endfor %}
           </div>
           <div class="lrow">Salt</div><div class="rrow">*****</div>
-          <div class="lrow">Timezone</div><div class="rrow">{{ user.timezone }}</div>
           <div class="lrow">Token</div><div class="rrow">*****</div>
           <div class="lrow">Two step verification code</div><div class="rrow">*****</div>
-          <div class="lrow">Updated at</div><div class="rrow">{{ user.updatedAt|date('Y-m-d h:m:s') }}</div>
-          <div class="lrow">Upload token</div><div class="rrow">{{ user.uploadToken }}</div>
+          <div class="lrow">Updated at</div><div class="rrow">{{ user.updatedAt ? user.updatedAt|date('Y-m-d H:i:s') : '' }}</div>
           <div class="lrow separator"></div><div class="rrow separator"></div>
         </div>
 
@@ -130,7 +120,7 @@
             <div class="lrow">Content ID</div><div class="rrow">{{ report.contentId }}</div>
             <div class="lrow">Category</div><div class="rrow">{{ report.category }}</div>
             <div class="lrow">Note</div><div class="rrow">{{ report.note }}</div>
-            <div class="lrow">Created At</div><div class="rrow">{{ report.createdAt|date('Y-m-d H:i:s') }}</div>
+            <div class="lrow">Created At</div><div class="rrow">{{ report.createdAt ? report.createdAt|date('Y-m-d H:i:s') : '' }}</div>
             <div class="lrow">State</div><div class="rrow">{{ report.state }}</div>
             <div class="lrow separator"></div><div class="rrow separator"></div>
           {% endfor %}
@@ -144,10 +134,10 @@
 
           {% for uc in user_comments %}
             <div class="lrow">ID</div><div class="rrow">{{ uc.id }}</div>
-            <div class="lrow">Project</div><div class="rrow">{{ uc.program }}</div>
+            <div class="lrow">Project</div><div class="rrow">{{ uc.project }}</div>
             <div class="lrow">User ID</div><div class="rrow">{{ uc.user.id }}</div>
             <div class="lrow">User name</div><div class="rrow">{{ uc.userName }}</div>
-            <div class="lrow">Uploaded at</div><div class="rrow">{{ uc.uploadDate|date('Y-m-d h:m:s') }}</div>
+            <div class="lrow">Uploaded at</div><div class="rrow">{{ uc.uploadDate ? uc.uploadDate|date('Y-m-d H:i:s') : '' }}</div>
             <div class="lrow">Text</div><div class="rrow">{{ uc.text }}</div>
             <div class="lrow">Auto Hidden</div><div class="rrow">{{ uc.autoHidden ? 'Yes' : 'No' }}</div>
             <div class="lrow separator"></div><div class="rrow separator"></div>
@@ -181,8 +171,8 @@
             {% if notification.follower is defined %}
               <div class="lrow">Follower</div><div class="rrow">{{ notification.follower }}</div>
             {% endif %}
-            {% if notification.program is defined %}
-              <div class="lrow">Project</div><div class="rrow">{{ notification.program }}</div>
+            {% if notification.project is defined %}
+              <div class="lrow">Project</div><div class="rrow">{{ notification.project }}</div>
             {% endif %}
                 <div class="lrow separator"></div><div class="rrow separator"></div>
           {% endfor %}
