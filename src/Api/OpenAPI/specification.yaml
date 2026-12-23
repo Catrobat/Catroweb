@@ -4904,6 +4904,10 @@ components:
           description: 'Preview of assets in this category'
           items:
             $ref: '#/components/schemas/MediaAssetResponse'
+        category_matched:
+          type: boolean
+          example: false
+          description: 'True if the search text matched the category name or description. The category then lists all its assets, so clients must not send the search text when they load more of them.'
 
     # Category Responses
     MediaCategoriesListResponse:
