@@ -288,7 +288,7 @@ md-tabs {
   height: 100px;
 }
 #studio-comments #user-comment-wrapper .comment-message textarea::placeholder {
-  color: light-dark(#a0aec0, #718096);
+  color: light-dark(#5a6374, #a0aec0);
 }
 #studio-comments #user-comment-wrapper .comment-buttons-container {
   display: flex;
@@ -347,7 +347,7 @@ md-tabs {
   align-items: center;
   gap: 0.25rem;
   font-size: 0.8rem;
-  color: light-dark(#718096, #a0aec0);
+  color: light-dark(#5a6374, #a0aec0);
   margin-top: 0.25rem;
 }
 #studio-comments .single-comment .comment-user-info .comment-meta i,
@@ -364,12 +364,12 @@ md-tabs {
 #studio-comments .single-reply .comment-actions .material-icons {
   font-size: 1.25rem;
   cursor: pointer;
-  color: light-dark(#a0aec0, #718096);
+  color: light-dark(#5a6374, #a0aec0);
   transition: color 0.2s;
 }
 #studio-comments .single-comment .comment-actions .material-icons:hover,
 #studio-comments .single-reply .comment-actions .material-icons:hover {
-  color: light-dark(#4a5568, #cbd5e0);
+  color: light-dark(#2d3748, #cbd5e0);
 }
 #studio-comments .single-comment .comment-actions .material-icons.text-danger:hover,
 #studio-comments .single-reply .comment-actions .material-icons.text-danger:hover {
@@ -381,7 +381,7 @@ md-tabs {
   align-items: center;
   gap: 0.25rem;
   font-size: 0.85rem;
-  color: light-dark(#718096, #a0aec0);
+  color: light-dark(#5a6374, #a0aec0);
   padding-right: 0.5rem;
   border-right: 1px solid light-dark(#e2e8f0, #4a5568);
 }
@@ -406,7 +406,7 @@ md-tabs {
 #studio-comments .single-comment .comment-text .deleted-comment,
 #studio-comments .single-reply .comment-text .deleted-comment {
   background-color: light-dark(#f7fafc, #2d3748);
-  color: light-dark(#a0aec0, #718096);
+  color: light-dark(#5a6374, #a0aec0);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-style: italic;
