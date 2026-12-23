@@ -41,3 +41,19 @@ Feature: Projects can be opened by their custom URL slug
     When I go to "/app/project/my-cool-game"
     And I wait for the page to be loaded
     Then the element "#top-app-bar__btn-custom-url" should not exist
+
+  Scenario Outline: Legacy project links redirect to the themed project page
+    Given I go to "/<theme>/<legacy_path>/<identifier>"
+    And I wait for the page to be loaded
+    Then I should be on "/<theme>/project/<identifier>"
+    And I wait for the element "#name" to contain "project 1"
+    And the element "#top-app-bar__btn-report-project" should exist
+
+    Examples:
+      | theme | legacy_path | identifier   |
+      | app   | program     | 1            |
+      | app   | details     | 1            |
+      | app   | program     | my-cool-game |
+      | app   | details     | my-cool-game |
+      | luna  | program     | my-cool-game |
+      | luna  | details     | my-cool-game |
