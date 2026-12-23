@@ -6,11 +6,14 @@ namespace Tests\PhpUnit\Admin;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
+use App\Project\Event\ProjectAfterInsertEvent;
 use App\System\Testing\DataFixtures\UserDataFixtures;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouterInterface;
 
@@ -101,6 +104,32 @@ final class AdminActionRequestTest extends WebTestCase
       $this->assertStringContainsString($message, $alert->text(), $path);
       $this->assertCount(0, $alert->filter('b'), $path);
     }
+  }
+
+  /** The listeners of the upload send notifications, so they have to see the private flag. */
+  public function testAPrivateUploadIsPrivateForItsListeners(): void
+  {
+    $client = $this->clientOfAnAdmin();
+    $token = $client->request('GET', '/admin/projects/upload/list')->filter('input[name="_sonata_csrf_token"]')->attr('value');
+    $client->disableReboot();
+    $dispatcher = self::getContainer()->get('event_dispatcher');
+    $this->assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
+    $private = [];
+    $dispatcher->addListener(ProjectAfterInsertEvent::class, static function (ProjectAfterInsertEvent $event) use (&$private): void {
+      $private[] = $event->getProjectEntity()->getPrivate();
+    });
+    $users = self::getContainer()->get(UserDataFixtures::class);
+    $this->assertInstanceOf(UserDataFixtures::class, $users);
+    $user = $users->insertUser(['name' => uniqid('user-'), 'password' => 'Secret123']);
+    $file = sys_get_temp_dir().'/'.uniqid('upload-', true).'.catrobat';
+    copy('tests/TestData/DataFixtures/test.catrobat', $file);
+
+    $client->request('POST', '/admin/projects/upload/upload', [
+      '_sonata_csrf_token' => $token, 'username' => $user->getUsername(), 'private' => '1',
+    ], ['project_file' => new UploadedFile($file, 'test.catrobat', test: true)]);
+
+    $this->assertResponseRedirects('/admin/projects/upload/list');
+    $this->assertSame([true], $private);
   }
 
   /**

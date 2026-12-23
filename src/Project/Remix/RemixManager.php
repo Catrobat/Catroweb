@@ -275,13 +275,15 @@ class RemixManager
         continue;
       }
 
-      $remix_notification = new RemixNotification(
-        $parent_project->getUser(),
-        $project->getUser(),
-        $parent_project,
-        $project
-      );
-      $this->catro_notification_service->addNotification($remix_notification);
+      if ($parent_project->getUser()?->getId() !== $project->getUser()?->getId() && $project->isVisible() && !$project->getAutoHidden() && !$project->getPrivate()) {
+        $remix_notification = new RemixNotification(
+          $parent_project->getUser(),
+          $project->getUser(),
+          $parent_project,
+          $project
+        );
+        $this->catro_notification_service->addNotification($remix_notification);
+      }
 
       $this->createNewCatrobatRemixRelations($project, $parent_project, $all_project_remix_relations);
     }

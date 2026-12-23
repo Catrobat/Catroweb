@@ -118,6 +118,7 @@ class UploadProjectController extends CRUDController
         $request->getClientIp() ?? '127.0.0.1',
         $request->getLocale(),
         $flavor,
+        private: $private,
       );
 
       $project = $this->project_manager->addProject($add_request);
