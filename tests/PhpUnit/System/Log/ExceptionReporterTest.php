@@ -77,7 +77,7 @@ class ExceptionReporterTest extends KernelTestCase
     $this->assertSame('error', $this->reports[0]->getSeverity());
   }
 
-  public function testClientErrorIsLoggedAsAWarningButNotReported(): void
+  public function testClientErrorIsLoggedAsErrorButNotReported(): void
   {
     $exception = new UnauthorizedHttpException('');
 
@@ -85,7 +85,7 @@ class ExceptionReporterTest extends KernelTestCase
 
     $records = $this->log->getRecords();
     $this->assertCount(1, $records);
-    $this->assertSame(Level::Warning, $records[0]->level);
+    $this->assertSame(Level::Error, $records[0]->level);
     $this->assertSame($exception, $records[0]->context['exception']);
     $this->assertSame([], $this->reports);
   }
