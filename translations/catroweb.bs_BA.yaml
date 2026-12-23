@@ -288,7 +288,7 @@ parent:
       text: 'Prema propisima EU o zaštiti djece (GDPR) i COPPA-i imaš pravo da: pregledaš podatke koje čuvamo o tvom djetetu, zatražiš kopiju tih podataka, povučeš saglasnost u bilo kojem trenutku (što ograničava račun) i zatražiš trajno brisanje računa tvog djeteta i svih povezanih podataka.'
     minorRestrictions:
       title: Koja ograničenja važe za račune maloljetnika?
-      text: Korisnici mlađi od 16 godina ne mogu pisati ni čitati komentare, pratiti druge korisnike niti gledati sadržaj označen kao neprikladan za djecu. I dalje mogu praviti i otpremati projekte, pregledati javne projekte i reagovati na projekte lajkovima. Ova ograničenja postoje kako bi se osiguralo sigurno okruženje za učenje.
+      text: Korisnici mlađi od 14 godina ne mogu pisati ni čitati komentare, pratiti druge korisnike niti gledati sadržaj označen kao neprikladan za djecu. I dalje mogu praviti i otpremati projekte, pregledati javne projekte i reagovati na projekte lajkovima. Ova ograničenja postoje kako bi se osiguralo sigurno okruženje za učenje.
     manageButton: Upravljaj računom svog djeteta
   portal:
     title: Portal za roditelje

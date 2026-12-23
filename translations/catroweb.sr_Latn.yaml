@@ -288,7 +288,7 @@ parent:
       text: 'Prema propisima EU o zaštiti dece (GDPR) i COPPA imaš pravo da: pregledaš podatke koje čuvamo o tvom detetu, zatražiš kopiju tih podataka, u bilo kom trenutku povučeš saglasnost (čime se nalog ograničava) i zatražiš trajno brisanje naloga tvog deteta i svih povezanih podataka.'
     minorRestrictions:
       title: 'Koja ograničenja važe za naloge maloletnika?'
-      text: 'Korisnici mlađi od 16 godina ne mogu da objavljuju ni čitaju komentare, prate druge korisnike niti gledaju sadržaj označen kao neprikladan za decu. I dalje mogu da prave i otpremaju projekte, pregledaju javne projekte i reaguju na projekte sviđanjima. Ova ograničenja postoje da bi se obezbedilo bezbedno okruženje za učenje.'
+      text: 'Korisnici mlađi od 14 godina ne mogu da objavljuju ni čitaju komentare, prate druge korisnike niti gledaju sadržaj označen kao neprikladan za decu. I dalje mogu da prave i otpremaju projekte, pregledaju javne projekte i reaguju na projekte sviđanjima. Ova ograničenja postoje da bi se obezbedilo bezbedno okruženje za učenje.'
     manageButton: 'Upravljaj nalogom svog deteta'
   portal:
     title: 'Portal za roditelje'

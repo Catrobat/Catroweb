@@ -288,7 +288,7 @@ parent:
       text: 'Pagal ES vaikų apsaugos taisykles (BDAR) ir COPPA turi teisę: peržiūrėti duomenis, kuriuos turime apie tavo vaiką, gauti tų duomenų kopiją, bet kada atšaukti savo sutikimą (tai apriboja paskyrą) ir paprašyti visam laikui ištrinti tavo vaiko paskyrą bei visus susijusius duomenis.'
     minorRestrictions:
       title: 'Kokie apribojimai taikomi nepilnamečių paskyroms?'
-      text: 'Jaunesni nei 16 metų naudotojai negali rašyti ar skaityti komentarų, sekti kitų naudotojų ar matyti turinio, pažymėto kaip netinkamas vaikams. Jie vis tiek gali kurti ir įkelti projektus, naršyti viešus projektus ir reaguoti į projektus. Šie apribojimai taikomi siekiant užtikrinti saugią mokymosi aplinką.'
+      text: 'Jaunesni nei 14 metų naudotojai negali rašyti ar skaityti komentarų, sekti kitų naudotojų ar matyti turinio, pažymėto kaip netinkamas vaikams. Jie vis tiek gali kurti ir įkelti projektus, naršyti viešus projektus ir reaguoti į projektus. Šie apribojimai taikomi siekiant užtikrinti saugią mokymosi aplinką.'
     manageButton: 'Tvarkyti vaiko paskyrą'
   portal:
     title: 'Tėvų portalas'

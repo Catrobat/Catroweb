@@ -288,7 +288,7 @@ parent:
       text: 'Volgens de EU-regels voor kinderbescherming (AVG/GDPR) en COPPA heb je het recht om: de gegevens die we over je kind hebben in te zien, een kopie van die gegevens aan te vragen, je toestemming op elk moment in te trekken (waardoor het account wordt beperkt) en het account van je kind en alle bijbehorende gegevens definitief te laten verwijderen.'
     minorRestrictions:
       title: 'Welke beperkingen gelden voor accounts van minderjarigen?'
-      text: 'Gebruikers jonger dan 16 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
+      text: 'Gebruikers jonger dan 14 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
     manageButton: 'Account van je kind beheren'
   portal:
     title: 'Ouderportaal'

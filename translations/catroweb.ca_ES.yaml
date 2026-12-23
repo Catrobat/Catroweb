@@ -288,7 +288,7 @@ parent:
       text: "D'acord amb la normativa de la UE de protecció de menors (RGPD) i la COPPA, tens dret a: revisar les dades que tenim del teu fill o filla, demanar-ne una còpia, retirar el teu consentiment en qualsevol moment (cosa que restringeix el compte) i demanar l'eliminació definitiva del compte del teu fill o filla i de totes les dades associades."
     minorRestrictions:
       title: "Quines restriccions tenen els comptes de menors?"
-      text: "Els usuaris de menys de 16 anys no poden publicar ni llegir comentaris, seguir altres usuaris ni veure contingut marcat com a no adequat per a infants. Sí que poden crear i pujar projectes, explorar projectes públics i reaccionar-hi amb m'agrades. Aquestes restriccions existeixen per oferir un entorn d'aprenentatge segur."
+      text: "Els usuaris de menys de 14 anys no poden publicar ni llegir comentaris, seguir altres usuaris ni veure contingut marcat com a no adequat per a infants. Sí que poden crear i pujar projectes, explorar projectes públics i reaccionar-hi amb m'agrades. Aquestes restriccions existeixen per oferir un entorn d'aprenentatge segur."
     manageButton: "Gestiona el compte del teu fill o filla"
   portal:
     title: "Portal per a famílies"

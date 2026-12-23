@@ -288,7 +288,7 @@ parent:
       text: 'De acordo com as normas de proteção infantil da UE (GDPR) e a COPPA, você tem o direito de: consultar os dados que temos sobre seu filho, solicitar uma cópia desses dados, revogar seu consentimento a qualquer momento (o que restringe a conta) e solicitar a exclusão permanente da conta do seu filho e de todos os dados associados.'
     minorRestrictions:
       title: 'Quais restrições se aplicam às contas de menores?'
-      text: 'Usuários menores de 16 anos não podem publicar nem ler comentários, seguir outros usuários ou ver conteúdo marcado como não adequado para crianças. Eles ainda podem criar e enviar projetos, explorar projetos públicos e reagir a projetos com curtidas. Essas restrições existem para oferecer um ambiente de aprendizado seguro.'
+      text: 'Usuários menores de 14 anos não podem publicar nem ler comentários, seguir outros usuários ou ver conteúdo marcado como não adequado para crianças. Eles ainda podem criar e enviar projetos, explorar projetos públicos e reagir a projetos com curtidas. Essas restrições existem para oferecer um ambiente de aprendizado seguro.'
     manageButton: 'Gerenciar a conta do seu filho'
   portal:
     title: 'Portal dos Pais'

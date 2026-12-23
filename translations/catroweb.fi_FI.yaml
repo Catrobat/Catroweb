@@ -288,7 +288,7 @@ parent:
       text: "EU:n lastensuojelusäännösten (GDPR) ja COPPA:n mukaan sinulla on oikeus: tarkastella lapsestasi säilyttämiämme tietoja, pyytää niistä kopio, peruuttaa suostumuksesi milloin tahansa (mikä rajoittaa tiliä) sekä pyytää lapsesi tilin ja kaikkien siihen liittyvien tietojen pysyvää poistamista."
     minorRestrictions:
       title: "Mitä rajoituksia alaikäisten tileillä on?"
-      text: "Alle 16-vuotiaat käyttäjät eivät voi kirjoittaa tai lukea kommentteja, seurata muita käyttäjiä eivätkä nähdä lapsille sopimattomaksi merkittyä sisältöä. He voivat silti luoda ja lähettää projekteja, selata julkisia projekteja ja reagoida projekteihin tykkäyksillä. Rajoitusten tarkoitus on tarjota turvallinen oppimisympäristö."
+      text: "Alle 14-vuotiaat käyttäjät eivät voi kirjoittaa tai lukea kommentteja, seurata muita käyttäjiä eivätkä nähdä lapsille sopimattomaksi merkittyä sisältöä. He voivat silti luoda ja lähettää projekteja, selata julkisia projekteja ja reagoida projekteihin tykkäyksillä. Rajoitusten tarkoitus on tarjota turvallinen oppimisympäristö."
     manageButton: "Hallitse lapsesi tiliä"
   portal:
     title: "Huoltajaportaali"

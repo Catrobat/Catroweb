@@ -289,7 +289,7 @@ parent:
       text: "Podľa predpisov EÚ o ochrane detí (GDPR) a COPPA máš právo: nahliadnuť do údajov, ktoré o tvojom dieťati uchovávame, požiadať o ich kópiu, kedykoľvek odvolať svoj súhlas (čím sa účet obmedzí) a požiadať o trvalé vymazanie účtu tvojho dieťaťa a všetkých súvisiacich údajov."
     minorRestrictions:
       title: "Aké obmedzenia platia pre účty maloletých?"
-      text: "Používatelia mladší ako 16 rokov nemôžu písať ani čítať komentáre, sledovať iných používateľov ani zobrazovať obsah označený ako nevhodný pre deti. Stále môžu vytvárať a nahrávať projekty, prehliadať verejné projekty a reagovať na projekty lajkami. Tieto obmedzenia vytvárajú bezpečné prostredie na učenie."
+      text: "Používatelia mladší ako 14 rokov nemôžu písať ani čítať komentáre, sledovať iných používateľov ani zobrazovať obsah označený ako nevhodný pre deti. Stále môžu vytvárať a nahrávať projekty, prehliadať verejné projekty a reagovať na projekty lajkami. Tieto obmedzenia vytvárajú bezpečné prostredie na učenie."
     manageButton: "Spravovať účet tvojho dieťaťa"
   portal:
     title: "Rodičovský portál"
