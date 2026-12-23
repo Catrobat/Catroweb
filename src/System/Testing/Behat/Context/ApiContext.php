@@ -1813,13 +1813,14 @@ class ApiContext implements Context
   }
 
   #[\Behat\Step\Given('I add the file :fileName from path :fixturePath as :key')]
-  public function iSendAValidFileWithKey(string $fileName, string $fixturePath, string $key): void
+  #[\Behat\Step\Given('I add the file :fileName from path :fixturePath as :key with the client name :clientName')]
+  public function iSendAValidFileWithKey(string $fileName, string $fixturePath, string $key, ?string $clientName = null): void
   {
     $filepath = $this->FIXTURES_DIR.$fixturePath.'/'.$fileName;
     Assert::assertTrue(file_exists($filepath), 'File not found: '.$filepath);
     $tempFilePath = sys_get_temp_dir().'/'.uniqid('upload_', true).'_'.$fileName;
     copy($filepath, $tempFilePath);
-    $this->request_files[$key] = new UploadedFile($tempFilePath, $fileName);
+    $this->request_files[$key] = new UploadedFile($tempFilePath, $clientName ?? $fileName);
   }
 
   #[\Behat\Step\Given('I have a broken Catrobat file')]
