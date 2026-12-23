@@ -20,10 +20,13 @@ class NoDevPackagesInSourceTest extends TestCase
   public function testSourceUsesNoClassOfADevPackage(): void
   {
     $lock = json_decode((string) file_get_contents(self::ROOT.'/composer.lock'), true, 512, JSON_THROW_ON_ERROR);
+    $dev_namespaces = $this->namespaces($lock['packages-dev']);
+    $this->assertNotEmpty($dev_namespaces);
     // Namespace prefix => is it a dev package? A prefix that both kinds share counts as production.
     $prefixes = array_fill_keys($this->namespaces($lock['packages']), false)
-      + array_fill_keys($this->namespaces($lock['packages-dev']), true);
-    $this->assertContains(true, $prefixes);
+      + array_fill_keys($dev_namespaces, true)
+      // PHPUnit's packages use a classmap, so the lock file doesn't name their namespaces.
+      + ['PHPUnit\\' => true, 'SebastianBergmann\\' => true];
 
     $found = [];
     /** @var \SplFileInfo $file */

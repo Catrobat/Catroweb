@@ -11,7 +11,13 @@ return static function (ContainerConfigurator $containerConfigurator): void {
       Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class,
       Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException::class,
     ],
-    // The PHP session holds the serialized security token, password hash included.
-    'redacted_keys' => ['session'],
+    // Reports carry the session, headers, query and body of the request. Bugsnag itself only filters password, cookie
+    // and authorization. Secrets inside URLs and exception messages: App\System\Log\MaskPersonalData.
+    'redacted_keys' => [
+      // The PHP session holds the serialized security token, password hash included.
+      '/session|token|refresh|key|code|signature|credential|e-?mail|birth|(user|first|last)_?name/i',
+      // WebAuthn (id, rawId, response), OAuth callbacks (state, user), search terms, and texts that users write.
+      '/^(id|rawId|response|state|user|q|query|search|about|currently_working_on|picture|message|note|reason|text)$/i',
+    ],
   ]);
 };
