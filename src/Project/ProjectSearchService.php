@@ -31,6 +31,19 @@ class ProjectSearchService
     return ElasticsearchPagination::find($this->program_finder, $project_query, $limit, $offset);
   }
 
+  /**
+   * @return array{items: list<mixed>, has_more: bool}
+   */
+  public function searchPage(string $query, int $limit = 20, int $offset = 0, string $max_version = '', ?string $flavor = null, bool $is_debug_request = false): array
+  {
+    $project_query = $this->projectSearchQuery($query, $max_version, $flavor, $is_debug_request);
+    if (null === $project_query) {
+      return ['items' => [], 'has_more' => false];
+    }
+
+    return ElasticsearchPagination::findPage($this->program_finder, $project_query, $limit, $offset);
+  }
+
   public function searchCount(string $query, string $max_version = '', ?string $flavor = null, bool $is_debug_request = false): int
   {
     $project_query = $this->projectSearchQuery($query, $max_version, $flavor, $is_debug_request);

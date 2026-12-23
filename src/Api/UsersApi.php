@@ -349,12 +349,9 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     $limit = min(max($limit, 1), self::MAX_LIMIT);
     $offset = $this->decodeCursorToOffset($cursor);
 
-    $users = $this->facade->getLoader()->searchUsers(implode(' ', $words), $limit + 1, $offset);
-
-    $has_more = count($users) > $limit;
-    if ($has_more) {
-      array_pop($users);
-    }
+    $page = $this->facade->getLoader()->searchUsersPage(implode(' ', $words), $limit, $offset);
+    $users = $page['items'];
+    $has_more = $page['has_more'];
 
     $next_cursor = $has_more ? base64_encode((string) ($offset + $limit)) : null;
 
@@ -453,12 +450,9 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       }
 
       $offset = $this->decodeCursorToOffset($cursor);
-      $users = $this->facade->getLoader()->getAllUsers(implode(' ', $words), $limit + 1, $offset);
-
-      $has_more = count($users) > $limit;
-      if ($has_more) {
-        array_pop($users);
-      }
+      $page = $this->facade->getLoader()->searchUsersPage(implode(' ', $words), $limit, $offset);
+      $users = $page['items'];
+      $has_more = $page['has_more'];
 
       $next_cursor = $has_more ? base64_encode((string) ($offset + $limit)) : null;
 

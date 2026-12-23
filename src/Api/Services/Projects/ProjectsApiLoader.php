@@ -62,10 +62,12 @@ class ProjectsApiLoader extends AbstractApiLoader
 
   /**
    * Not filtered for minors here: createProjectsListResponse() does that after it has seen whether there is a next page.
+   *
+   * @return array{items: list<mixed>, has_more: bool}
    */
-  public function searchProjects(string $query, int $limit, int $offset, string $max_version, string $flavor): array
+  public function searchProjectsPage(string $query, int $limit, int $offset, string $max_version, string $flavor): array
   {
-    return $this->project_search_service->search($query, $limit, $offset, $max_version, $flavor);
+    return $this->project_search_service->searchPage($query, $limit, $offset, $max_version, $flavor);
   }
 
   public function getProjectsFromCategory(string $category, string $max_version, int $limit, int $offset, string $flavor, ?User $user = null): array

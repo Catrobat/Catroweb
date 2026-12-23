@@ -777,6 +777,10 @@ final class ProjectsApiTest extends KernelTestCase
   #[Group('unit')]
   public function testProjectsSearchGet(): void
   {
+    $loader = $this->createStub(ProjectsApiLoader::class);
+    $loader->method('searchProjectsPage')->willReturn(['items' => [], 'has_more' => false]);
+    $this->facade->method('getLoader')->willReturn($loader);
+
     $response_code = 200;
     $response_headers = [];
 
@@ -790,7 +794,7 @@ final class ProjectsApiTest extends KernelTestCase
   public function testProjectsSearchGetRejectsOversizedQueriesBeforeSearching(string $query): void
   {
     $loader = $this->createMock(ProjectsApiLoader::class);
-    $loader->expects($this->never())->method('searchProjects');
+    $loader->expects($this->never())->method('searchProjectsPage');
     $this->facade->method('getLoader')->willReturn($loader);
     $response_code = 200;
     $response_headers = [];
@@ -812,7 +816,11 @@ final class ProjectsApiTest extends KernelTestCase
   public function testProjectsSearchGetSearchesForTheNormalizedQuery(): void
   {
     $loader = $this->createMock(ProjectsApiLoader::class);
-    $loader->expects($this->once())->method('searchProjects')->with('cat jump', 21, 0, '', '')->willReturn([]);
+    $loader->expects($this->once())
+      ->method('searchProjectsPage')
+      ->with('cat jump', 20, 0, '', '')
+      ->willReturn(['items' => [], 'has_more' => false])
+    ;
     $this->facade->method('getLoader')->willReturn($loader);
     $response_code = 200;
     $response_headers = [];

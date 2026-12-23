@@ -513,10 +513,10 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
 
     // Elasticsearch only supports offset-based pagination (from/size), not keyset cursors
     $offset = $this->decodeCursorToOffset($cursor);
-    $projects = $this->facade->getLoader()->searchProjects(implode(' ', $words), $limit + 1, $offset, $max_version, $flavor);
+    $page = $this->facade->getLoader()->searchProjectsPage(implode(' ', $words), $limit, $offset, $max_version, $flavor);
 
     $responseCode = Response::HTTP_OK;
-    $response = $this->facade->getResponseManager()->createProjectsListResponse($projects, $limit, $attributes, $offset);
+    $response = $this->facade->getResponseManager()->createProjectsListResponse($page['items'], $limit, $attributes, $offset, $page['has_more']);
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
 
