@@ -10,6 +10,7 @@ use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\Notification\NotificationRepository;
 use App\Moderation\ContentVisibilityManager;
 use App\Moderation\ReportProcessor;
+use App\Moderation\ScanContentImagesHandler;
 use App\User\UserAvatarService;
 use OpenAPI\Server\Service\SerializerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -76,6 +77,11 @@ class ModerationWarningNotificationResponseTest extends TestCase
       .' catro-notifications.moderation-reason.text.description',
       $this->renderMessage('auto_hidden', 'Text', reason: $reason),
     );
+  }
+
+  public function testARemovedProfilePictureIsExplained(): void
+  {
+    self::assertSame('catro-notifications.moderation-avatar-removed.message', $this->renderMessage(ScanContentImagesHandler::NOTIFICATION_AVATAR_REMOVED, ''));
   }
 
   public function testAnUnknownCategoryAddsNothing(): void
