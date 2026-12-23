@@ -271,7 +271,7 @@ parent:
       text: 'Berdasarkan peraturan perlindungan anak Uni Eropa (GDPR) dan COPPA, kamu berhak untuk: meninjau data yang kami simpan tentang anakmu, meminta salinan data tersebut, mencabut izinmu kapan saja (yang akan membatasi akun), dan meminta penghapusan permanen akun anakmu beserta semua data terkait.'
     minorRestrictions:
       title: 'Pembatasan apa yang berlaku untuk akun anak di bawah umur?'
-      text: 'Pengguna di bawah 16 tahun tidak bisa menulis atau membaca komentar, mengikuti pengguna lain, atau melihat konten yang ditandai tidak cocok untuk anak-anak. Mereka tetap bisa membuat dan mengunggah proyek, menjelajahi proyek publik, dan bereaksi pada proyek dengan suka. Pembatasan ini ada untuk menyediakan lingkungan belajar yang aman.'
+      text: 'Pengguna di bawah 14 tahun tidak bisa menulis atau membaca komentar, mengikuti pengguna lain, atau melihat konten yang ditandai tidak cocok untuk anak-anak. Mereka tetap bisa membuat dan mengunggah proyek, menjelajahi proyek publik, dan bereaksi pada proyek dengan suka. Pembatasan ini ada untuk menyediakan lingkungan belajar yang aman.'
     manageButton: 'Kelola Akun Anakmu'
   portal:
     title: 'Portal Orang Tua'

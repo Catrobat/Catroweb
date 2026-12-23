@@ -288,7 +288,7 @@ parent:
       text: 'Ayon sa mga regulasyon ng EU para sa proteksyon ng mga bata (GDPR) at COPPA, may karapatan kang: suriin ang datos na hawak namin tungkol sa iyong anak, humingi ng kopya ng datos na iyon, bawiin ang iyong pahintulot anumang oras (na maglilimita sa account), at hilingin ang permanenteng pagbura ng account ng iyong anak at lahat ng kaugnay na datos.'
     minorRestrictions:
       title: 'Anong mga limitasyon ang nalalapat sa account ng menor de edad?'
-      text: 'Ang mga user na wala pang 16 taong gulang ay hindi maaaring mag-post o magbasa ng mga komento, sumunod sa ibang user, o tumingin ng nilalamang minarkahang hindi angkop para sa mga bata. Maaari pa rin silang gumawa at mag-upload ng mga proyekto, mag-browse ng mga pampublikong proyekto, at mag-react sa mga proyekto gamit ang likes. Nandito ang mga limitasyong ito para magbigay ng ligtas na kapaligiran sa pag-aaral.'
+      text: 'Ang mga user na wala pang 14 taong gulang ay hindi maaaring mag-post o magbasa ng mga komento, sumunod sa ibang user, o tumingin ng nilalamang minarkahang hindi angkop para sa mga bata. Maaari pa rin silang gumawa at mag-upload ng mga proyekto, mag-browse ng mga pampublikong proyekto, at mag-react sa mga proyekto gamit ang likes. Nandito ang mga limitasyong ito para magbigay ng ligtas na kapaligiran sa pag-aaral.'
     manageButton: 'Pamahalaan ang account ng iyong anak'
   portal:
     title: 'Portal ng magulang'

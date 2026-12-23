@@ -288,7 +288,7 @@ parent:
       text: 'Aİ-nin uşaqların müdafiəsi qaydalarına (GDPR) və COPPA-ya görə sənin bu hüquqların var: uşağın haqqında saxladığımız məlumatlara baxmaq, həmin məlumatların surətini istəmək, razılığını istənilən vaxt geri götürmək (bu, hesabı məhdudlaşdırır) və uşağının hesabının və bütün əlaqəli məlumatların birdəfəlik silinməsini tələb etmək.'
     minorRestrictions:
       title: 'Azyaşlı hesablarına hansı məhdudiyyətlər tətbiq olunur?'
-      text: '16 yaşdan kiçik istifadəçilər rəy yaza və oxuya, digər istifadəçiləri izləyə və ya uşaqlar üçün uyğun olmayan kimi işarələnmiş məzmuna baxa bilməz. Onlar yenə də layihələr yarada və yükləyə, açıq layihələrə baxa və layihələrə bəyənmə ilə reaksiya verə bilərlər. Bu məhdudiyyətlər təhlükəsiz öyrənmə mühiti yaratmaq üçündür.'
+      text: '14 yaşdan kiçik istifadəçilər rəy yaza və oxuya, digər istifadəçiləri izləyə və ya uşaqlar üçün uyğun olmayan kimi işarələnmiş məzmuna baxa bilməz. Onlar yenə də layihələr yarada və yükləyə, açıq layihələrə baxa və layihələrə bəyənmə ilə reaksiya verə bilərlər. Bu məhdudiyyətlər təhlükəsiz öyrənmə mühiti yaratmaq üçündür.'
     manageButton: 'Uşağının hesabını idarə et'
   portal:
     title: 'Valideyn Portalı'

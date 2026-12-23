@@ -288,7 +288,7 @@ parent:
       text: "Zgodnie z unijnymi przepisami o ochronie dzieci (RODO) oraz COPPA masz prawo: wglądu w dane, które przechowujemy o Twoim dziecku, otrzymania kopii tych danych, wycofania zgody w dowolnym momencie (co ogranicza konto) oraz żądania trwałego usunięcia konta Twojego dziecka i wszystkich powiązanych danych."
     minorRestrictions:
       title: "Jakie ograniczenia dotyczą kont osób niepełnoletnich?"
-      text: "Użytkownicy poniżej 16 lat nie mogą pisać ani czytać komentarzy, obserwować innych użytkowników ani oglądać treści oznaczonych jako nieodpowiednie dla dzieci. Nadal mogą tworzyć i przesyłać projekty, przeglądać publiczne projekty i reagować na projekty polubieniami. Te ograniczenia mają zapewnić bezpieczne środowisko nauki."
+      text: "Użytkownicy poniżej 14 lat nie mogą pisać ani czytać komentarzy, obserwować innych użytkowników ani oglądać treści oznaczonych jako nieodpowiednie dla dzieci. Nadal mogą tworzyć i przesyłać projekty, przeglądać publiczne projekty i reagować na projekty polubieniami. Te ograniczenia mają zapewnić bezpieczne środowisko nauki."
     manageButton: "Zarządzaj kontem dziecka"
   portal:
     title: "Portal dla rodziców"
