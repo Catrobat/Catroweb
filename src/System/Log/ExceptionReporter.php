@@ -20,6 +20,8 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 #[Autoconfigure(public: true)]
 final readonly class ExceptionReporter
 {
+  private const string LOG_MESSAGE = 'Caught {class}: {error} at {file}:{line}';
+
   public function __construct(
     private LoggerInterface $logger,
     #[Autowire(service: 'bugsnag')]
@@ -29,20 +31,29 @@ final readonly class ExceptionReporter
 
   public function report(\Throwable $exception): void
   {
-    if ($exception instanceof HttpExceptionInterface && $exception->getStatusCode() < 500) {
-      return;
-    }
-
-    $this->logger->error('Caught {class}: {error} at {file}:{line}', [
+    $context = [
       'class' => $exception::class,
       'error' => $exception->getMessage(),
       'file' => $exception->getFile(),
       'line' => $exception->getLine(),
       'exception' => $exception,
-    ]);
+    ];
 
-    $report = Report::fromPHPThrowable($this->bugsnag->getConfig(), $exception);
-    $report->setSeverity('error');
-    $this->bugsnag->notify($report);
+    if ($exception instanceof HttpExceptionInterface && $exception->getStatusCode() < 500) {
+      $this->logger->warning(self::LOG_MESSAGE, $context);
+
+      return;
+    }
+
+    $this->logger->error(self::LOG_MESSAGE, $context);
+
+    try {
+      $report = Report::fromPHPThrowable($this->bugsnag->getConfig(), $exception);
+      $report->setSeverity('error');
+      $this->bugsnag->notify($report);
+    } catch (\Throwable $failure) {
+      // The caller still has to answer the request.
+      $this->logger->error('Reporting to Bugsnag failed: {error}', ['error' => $failure->getMessage(), 'exception' => $failure]);
+    }
   }
 }

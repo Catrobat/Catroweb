@@ -16,7 +16,8 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     'redacted_keys' => [
       // The PHP session holds the serialized security token, password hash included.
       '/session|token|refresh|key|code|signature|credential|e-?mail|birth|(user|first|last)_?name/i',
-      // WebAuthn (id, rawId, response), OAuth callbacks (state, user), search terms, and texts that users write.
+      // WebAuthn (id, rawId, response), OAuth callbacks (state, user), search terms, profile fields, and the texts of
+      // comments, reports, appeals and custom translations. Names, descriptions and credits of projects and studios stay.
       '/^(id|rawId|response|state|user|q|query|search|about|currently_working_on|picture|message|note|reason|text)$/i',
     ],
   ]);

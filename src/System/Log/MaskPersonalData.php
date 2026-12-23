@@ -31,7 +31,7 @@ final readonly class MaskPersonalData
     // Doctrine repeats the message of the PDOException it wraps; Report has no getter for the previous exceptions.
     $previous = new \ReflectionProperty(Report::class, 'previous');
     for ($current = $report; $current instanceof Report; $current = $previous->getValue($current)) {
-      $current->setMessage($this->maskEmails((string) $current->getMessage()));
+      $current->setMessage($this->maskMessage((string) $current->getMessage()));
     }
   }
 
@@ -42,14 +42,26 @@ final readonly class MaskPersonalData
   {
     $url = explode('?', $url, 2)[0];
 
-    // Routes with a secret in the path: app_reset_password, studio_join_with_code, hwi_oauth_connect_registration
-    return preg_replace('~(/reset-password/reset/|/studio/join/|/connect/registration/)[^/]+~', '$1'.self::MASK, $url) ?? self::MASK;
+    // Routes with a secret in the path: app_reset_password, studio_join_with_code, hwi_oauth_connect_registration;
+    // and the search term, which may contain slashes.
+    $url = preg_replace('~(/search/).+|(/reset-password/reset/|/studio/join/|/connect/registration/)[^/]+~s', '$1$2'.self::MASK, $url) ?? self::MASK;
+
+    return $this->maskEmails($url);
   }
 
-  private function maskEmails(string $message): string
+  private function maskMessage(string $message): string
+  {
+    // URLs and paths, up to the next space or quote
+    $message = preg_replace_callback('~(?:https?:/)?/[^\s"\'<>]+~', fn (array $match): string => $this->maskUrl($match[0]), $message) ?? self::MASK;
+
+    return $this->maskEmails($message);
+  }
+
+  private function maskEmails(string $text): string
   {
     $part = '[^\s@\'"<>()\[\],;:=&?/]';
 
-    return preg_replace("~{$part}{1,64}(?:@|%40){$part}{1,255}~", self::MASK, $message) ?? self::MASK;
+    // %40 is an encoded @, %2540 one that was encoded twice
+    return preg_replace("~{$part}{1,64}(?:@|%(?:25)*40){$part}{1,255}~", self::MASK, $text) ?? self::MASK;
   }
 }

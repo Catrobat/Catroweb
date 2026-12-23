@@ -10,13 +10,14 @@ use Bugsnag\Report;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\Logger;
+use Monolog\LogRecord;
 use OpenAPI\Server\Controller\Controller;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 /**
  * Goes through the base class of the generated API controllers and the real container, so it also proves that they
@@ -32,18 +33,23 @@ class ExceptionReporterTest extends KernelTestCase
   /** @var list<Report> */
   private array $reports = [];
 
+  private bool $bugsnag_fails = false;
+
   #[\Override]
   protected function setUp(): void
   {
     $logger = self::getContainer()->get(LoggerInterface::class);
     $this->assertInstanceOf(Logger::class, $logger);
-    $this->log = new TestHandler(Level::Error);
+    $this->log = new TestHandler(Level::Warning);
     $logger->pushHandler($this->log);
 
     $bugsnag = self::getContainer()->get('bugsnag');
     $this->assertInstanceOf(Client::class, $bugsnag);
     // Returning false keeps the report from being sent.
     $bugsnag->registerCallback(function (Report $report): bool {
+      if ($this->bugsnag_fails) {
+        throw new \LogicException('callback failed');
+      }
       $this->reports[] = $report;
 
       return false;
@@ -71,12 +77,30 @@ class ExceptionReporterTest extends KernelTestCase
     $this->assertSame('error', $this->reports[0]->getSeverity());
   }
 
-  public function testClientErrorIsNeitherLoggedNorReported(): void
+  public function testClientErrorIsLoggedAsAWarningButNotReported(): void
   {
-    $this->respondToCaught(new NotFoundHttpException());
+    $exception = new UnauthorizedHttpException('');
 
-    $this->assertSame([], $this->log->getRecords());
+    $this->respondToCaught($exception);
+
+    $records = $this->log->getRecords();
+    $this->assertCount(1, $records);
+    $this->assertSame(Level::Warning, $records[0]->level);
+    $this->assertSame($exception, $records[0]->context['exception']);
     $this->assertSame([], $this->reports);
+  }
+
+  public function testFailingBugsnagCallbackDoesNotReplaceTheResponse(): void
+  {
+    $this->bugsnag_fails = true;
+
+    $response = $this->respondToCaught(new \Error('Class not found'));
+
+    $this->assertSame(500, $response->getStatusCode());
+    $this->assertSame(['Class not found', 'callback failed'], array_map(
+      static fn (LogRecord $record): string => $record->context['error'],
+      $this->log->getRecords()
+    ));
   }
 
   /** The same call the generated actions make in their catch block. */
