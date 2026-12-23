@@ -37,7 +37,7 @@ Feature: Admin moderation queue guards
     Given there are moderation reports:
       | id                                   | reporter | content_type | content_id | category | state    | created_at           |
       | 00000000-0000-0000-0000-000000000402 | Reporter | project      | 1          | spam     | accepted | 2024-01-01 10:00:00 |
-      | 00000000-0000-0000-0000-000000000412 | Reporter | project      | 1          | spam     | new      | 2024-01-01 10:00:00 |
+      | 00000000-0000-0000-0000-000000000412 | Owner    | project      | 1          | spam     | new      | 2024-01-01 10:00:00 |
     And I am a logged in as super admin
     When I GET "/admin/moderation/report/list"
     And I submit the admin action "/admin/moderation/report/00000000-0000-0000-0000-000000000402/acceptReport"
@@ -48,7 +48,7 @@ Feature: Admin moderation queue guards
     Given there are moderation appeals:
       | id                                   | appellant | content_type | content_id | reason | state    | created_at           |
       | 00000000-0000-0000-0000-000000000502 | Owner     | project      | 1          | review | rejected | 2024-01-01 10:00:00 |
-      | 00000000-0000-0000-0000-000000000512 | Owner     | project      | 1          | review | pending  | 2024-01-01 10:00:00 |
+      | 00000000-0000-0000-0000-000000000512 | Reporter  | project      | 1          | review | pending  | 2024-01-01 10:00:00 |
     And I am a logged in as super admin
     When I GET "/admin/moderation/appeal/list"
     And I submit the admin action "/admin/moderation/appeal/00000000-0000-0000-0000-000000000502/approveAppeal"
