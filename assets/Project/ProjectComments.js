@@ -304,15 +304,14 @@ export function ProjectComments(config) {
         if (commentsWrapper) {
           const newComment = buildCommentElement(data, Boolean(parentCommentId))
 
+          // Comments and replies are both listed newest first.
+          commentsWrapper.prepend(newComment)
           if (parentCommentId) {
-            commentsWrapper.appendChild(newComment)
             try {
               updateReplyCount(parentCommentId, 1)
             } catch (e) {
               console.warn('Failed to update reply count in UI', e)
             }
-          } else {
-            commentsWrapper.prepend(newComment)
           }
         }
 

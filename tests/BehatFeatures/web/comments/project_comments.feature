@@ -333,6 +333,21 @@ Feature: As a visitor I want to write, see and report comments.
     And I should not see "my reply"
     And one of the "#comment-00000000-0000-0000-0000-000000000001 .comment-replies-count span" elements should contain "1"
 
+  Scenario: A new reply on the comment detail page should be listed first, like after a reload
+    Given I log in as "Catrobat"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#comment-00000000-0000-0000-0000-000000000013 .comment-reply-button"
+    And I write "newest reply" in textbox
+    And I click "#comment-post-button"
+    And I wait for AJAX to finish
+    Then the "#comments-wrapper > .single-reply:first-child" element should contain "newest reply"
+    When I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the "#comments-wrapper > .single-reply:first-child" element should contain "newest reply"
+
   Scenario: A reply to a reply on the comment detail page should stay under the comment of the page
     Given I log in as "Catrobat"
     And I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
