@@ -288,21 +288,23 @@ class UserNotifications {
       const safeFrom = encodeURIComponent(fetched.from)
       msg = msg.replace(
         '%user_link%',
-        `<a href="${this.profilePath}/${safeFrom}">${escapeHtml(fetched.from_name)}</a>`,
+        () => `<a href="${this.profilePath}/${safeFrom}">${escapeHtml(fetched.from_name)}</a>`,
       )
     }
     if (msg.includes('%program_link%')) {
       const safeProject = encodeURIComponent(fetched.project)
       msg = msg.replace(
         '%program_link%',
-        `<a href="${this.projectPath}/${safeProject}">${escapeHtml(fetched.project_name)}</a>`,
+        () =>
+          `<a href="${this.projectPath}/${safeProject}">${escapeHtml(fetched.project_name)}</a>`,
       )
     }
     if (msg.includes('%remix_program_link%')) {
       const safeRemixed = encodeURIComponent(fetched.remixed_project)
       msg = msg.replace(
         '%remix_program_link%',
-        `<a href="${this.projectPath}/${safeRemixed}">${escapeHtml(fetched.remixed_project_name)}</a>`,
+        () =>
+          `<a href="${this.projectPath}/${safeRemixed}">${escapeHtml(fetched.remixed_project_name)}</a>`,
       )
     }
     if (fetched.prize) {

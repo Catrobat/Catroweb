@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "이메일 주소를 인증해 주세요"
   welcome: "Catrobat에 오신 걸 환영해요!"
   greeting: "가입해 줘서 고마워요! 시작하려면 이메일 주소를 인증해 주세요."
-  message: "아래 버튼을 눌러 이메일을 확인해 주세요. 이 링크는 %time%까지 유효하고 한 번만 쓸 수 있어요."
+  message: "아래 버튼을 눌러 이메일을 확인해 주세요. 이 링크는 24시간 동안 유효하고 한 번만 쓸 수 있어요."
   button: "이메일 주소 인증"
   ignore: "Catrobat 계정을 만든 적이 없다면 이 이메일은 무시해도 괜찮아요."
   autoDelete: "인증되지 않은 계정은 30일 후에 자동으로 삭제돼요."

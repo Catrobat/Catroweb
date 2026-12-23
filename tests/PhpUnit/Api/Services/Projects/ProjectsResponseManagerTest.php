@@ -198,6 +198,47 @@ class ProjectsResponseManagerTest extends TestCase
     $this->assertSame('project-1', $response[0]->getId());
   }
 
+  public function testRetentionExpiryUsesLifecycleExpiryDateForOlderProject(): void
+  {
+    $uploaded_at = new \DateTime('-45 days');
+    $expected_expiry = (clone $uploaded_at)->modify('+90 days');
+
+    $project = $this->createProject('project-45-days');
+    $project->setUploadedAt($uploaded_at);
+
+    $storage_lifecycle = $this->createMock(StorageLifecycleService::class);
+    $storage_lifecycle
+      ->expects($this->once())
+      ->method('getRetentionInfo')
+      ->with($project)
+      ->willReturn(['remaining' => 45, 'tier' => StorageLifecycleService::STANDARD_DAYS, 'expiry' => $expected_expiry])
+    ;
+
+    $url_generator = $this->createStub(UrlGeneratorInterface::class);
+    $url_generator->method('generate')->willReturn('https://share.test/pocketcode/project/project-45-days');
+    $parameter_bag = $this->createStub(ParameterBagInterface::class);
+    $parameter_bag->method('get')->willReturn('pocketcode');
+
+    $manager = new ProjectsResponseManager(
+      $this->createStub(ElapsedTimeStringFormatter::class),
+      $url_generator,
+      $parameter_bag,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(SerializerInterface::class),
+      $this->createStub(ProjectManager::class),
+      $this->createStub(CacheItemPoolInterface::class),
+      $this->createStub(ImageRepository::class),
+      $storage_lifecycle,
+      $this->createStub(ProjectLikeRepository::class),
+      $this->createStub(ProjectRepository::class),
+    );
+
+    $response = $manager->createProjectDataResponse($project, 'retention_days,retention_expiry');
+
+    $this->assertSame(45, $response->getRetentionDays());
+    $this->assertEquals($expected_expiry, $response->getRetentionExpiry());
+  }
+
   private function createResponseManager(ProjectManager $project_manager): ProjectsResponseManager
   {
     $url_generator = $this->createStub(UrlGeneratorInterface::class);

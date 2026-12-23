@@ -149,7 +149,7 @@ test('a permanent unavailable response does not cause another request on reopeni
   const view = createView(t, async () => new Response(null, { status: 422 }))
 
   await view.toggle()
-  assert.match(view.panel.innerHTML, /code can't be shown/)
+  assert.match(view.panel.innerHTML, /code can&#39;t be shown/)
   await view.toggle()
   await view.toggle()
   assert.equal(view.fetch.mock.callCount(), 1)

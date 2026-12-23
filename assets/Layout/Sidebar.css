@@ -23,6 +23,11 @@
   background-size: contain;
 }
 #sidebar .nav-link {
+  width: 100%;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
   display: flex;
   flex-direction: row;
   align-items: flex-start;

@@ -92,6 +92,39 @@ test('compression still resizes and encodes a valid image', async (t) => {
   assert.deepEqual(drawImage.mock.calls[0].arguments.slice(1), [0, 0, 1200, 600])
 })
 
+test('large recompressed photos reduce JPEG quality until they fit the upload limit', async (t) => {
+  const bitmapClose = t.mock.fn()
+  const qualities = []
+  const canvas = {
+    getContext: () => ({ drawImage() {} }),
+    toBlob(callback, type, quality) {
+      assert.equal(bitmapClose.mock.callCount(), 1)
+      qualities.push(quality)
+      const size = quality > 0.65 ? 1_100_000 : 900_000
+      callback(new Blob([new Uint8Array(size)], { type }))
+    },
+  }
+  const result = await withCanvas(t, canvas, { bitmapClose })
+  assert.equal(result.file.size, 900_000)
+  assert.deepEqual(qualities, [0.85, 0.75, 0.65])
+})
+
+test('stops at the minimum JPEG quality when the image still exceeds the limit', async (t) => {
+  const bitmapClose = t.mock.fn()
+  const qualities = []
+  const canvas = {
+    getContext: () => ({ drawImage() {} }),
+    toBlob(callback, type, quality) {
+      assert.equal(bitmapClose.mock.callCount(), 1)
+      qualities.push(quality)
+      callback(new Blob([new Uint8Array(1_100_000)], { type }))
+    },
+  }
+  const result = await withCanvas(t, canvas, { bitmapClose })
+  assert.equal(result.file.size, 1_100_000)
+  assert.equal(qualities.at(-1), 0.5)
+})
+
 for (const [width, height, expectedWidth, expectedHeight] of [
   [26410, 11, 1200, 1],
   [11, 26410, 1, 1200],

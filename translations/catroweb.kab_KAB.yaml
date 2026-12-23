@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "Senqed tansa-ik imayl"
   welcome: "Ansuf ɣer Catrobat!"
   greeting: "Tanemmirt ɣef ujerred! Ttxil-k senqed tansa-ik imayl akken ad tebduḍ."
-  message: "Sit ɣef tqeffalt ddaw-a akken ad tsentmeḍ imayl-ik. Aseɣwen-a ameɣtu alamma %time% u yettwaseqdac yiwet n tikkelt kan."
+  message: "Sit ɣef tqeffalt ddaw-a akken ad tsentmeḍ imayl-ik. Aseɣwen-a ameɣtu i 24 n yisragen u yettwaseqdac yiwet n tikkelt kan."
   button: "Senqed tansa imayl"
   ignore: "Ma ur d-texleqḍ ara amiḍan n Catrobat, tzemreḍ ad tzegleḍ imayl-a war ugur."
   autoDelete: "Imiḍanen ur nettwasenqed ara ttwakksen s wudem awurman deffir 30 n wussan."

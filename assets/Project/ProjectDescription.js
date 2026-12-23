@@ -21,11 +21,7 @@ export function ProjectDescription(
   }
 
   if (!myProgram) {
-    customTranslationApi.getCustomTranslation(
-      programId,
-      usersLanguage.substring(0, 2),
-      setDescription,
-    )
+    customTranslationApi.getCustomTranslationForLocale(programId, usersLanguage, setDescription)
 
     function setDescription(value) {
       description.textContent = value

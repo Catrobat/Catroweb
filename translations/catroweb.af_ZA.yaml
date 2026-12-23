@@ -253,7 +253,7 @@ newAccountConfirmation:
   subject: "Verifieer jou e-posadres"
   welcome: "Welkom by Catrobat!"
   greeting: "Dankie dat jy aangesluit het! Verifieer asseblief jou e-posadres om te begin."
-  message: "Klik op die knoppie hieronder om jou e-pos te bevestig. Hierdie skakel is geldig tot %time% en kan net een keer gebruik word."
+  message: "Klik op die knoppie hieronder om jou e-pos te bevestig. Hierdie skakel is geldig vir 24 uur en kan net een keer gebruik word."
   button: "Verifieer e-posadres"
   ignore: "As jy nie 'n Catrobat-rekening geskep het nie, kan jy hierdie e-pos veilig ignoreer."
   autoDelete: "Ongeverifieerde rekeninge word ná 30 dae outomaties geskrap."

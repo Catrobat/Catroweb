@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: Potvrdi svoju e-mail adresu
   welcome: Dobro došao/la na Catrobat!
   greeting: Hvala na registraciji! Potvrdi svoju e-mail adresu da započneš.
-  message: Klikni na dugme ispod da potvrdiš svoj e-mail. Ovaj link važi do %time% i može se iskoristiti samo jednom.
+  message: Klikni na dugme ispod da potvrdiš svoj e-mail. Ovaj link važi 24 sata i može se iskoristiti samo jednom.
   button: Potvrdi e-mail adresu
   ignore: Ako nisi kreirao/la Catrobat račun, slobodno zanemari ovaj e-mail.
   autoDelete: Nepotvrđeni računi se automatski brišu nakon 30 dana.

@@ -11,6 +11,7 @@ export default class extends Controller {
 
   cursor = null
   hasMore = false
+  generation = 0
 
   /**
    * Initializing the activity list of a studio
@@ -21,13 +22,14 @@ export default class extends Controller {
    */
   async loadActivities() {
     const listElement = document.getElementById(this.listElementIdValue)
+    const generation = ++this.generation
     listElement.innerHTML = ''
     this.cursor = null
 
-    await this._fetchActivities(listElement)
+    await this._fetchActivities(listElement, generation)
   }
 
-  async _fetchActivities(listElement) {
+  async _fetchActivities(listElement, generation) {
     const url = new URL(this.activitiesUrlValue, window.location.origin)
     url.searchParams.set('limit', '50')
     if (this.cursor) {
@@ -36,11 +38,14 @@ export default class extends Controller {
 
     try {
       const response = await fetch(url, { credentials: 'same-origin' })
-      if (!response.ok) {
+      if (generation !== this.generation || !response.ok) {
         return
       }
 
       const data = await response.json()
+      if (generation !== this.generation) {
+        return
+      }
       this.hasMore = data.has_more
       this.cursor = data.next_cursor
 
@@ -70,11 +75,11 @@ export default class extends Controller {
 
           let text = ''
           if (activity.type === 'user') {
-            text = transJoin.replace('%user%', userLink)
+            text = transJoin.replace('%user%', () => userLink)
           } else if (activity.type === 'project') {
-            text = transAddProject.replace('%user%', userLink)
+            text = transAddProject.replace('%user%', () => userLink)
           } else if (activity.type === 'comment') {
-            text = transAddComment.replace('%user%', userLink)
+            text = transAddComment.replace('%user%', () => userLink)
           }
 
           li.innerHTML =

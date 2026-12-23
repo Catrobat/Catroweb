@@ -2,7 +2,6 @@
 /* global projectConfiguration */
 
 import '@material/web/textfield/filled-text-field.js'
-import '@material/web/fab/fab.js'
 import '../Components/FullscreenListModal'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
@@ -478,6 +477,7 @@ function initComponents(data, earlyInits) {
       projectId,
       projectEditor,
     )
+    projectEditorModel.setOnTranslationsChanged(editorNavigation.getTranslations)
   }
 
   // Report project button

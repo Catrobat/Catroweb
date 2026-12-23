@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Patvirtink savo el. pašto adresą'
   welcome: 'Sveiki atvykę į Catrobat!'
   greeting: 'Ačiū, kad užsiregistravai! Patvirtink savo el. pašto adresą ir pradėk.'
-  message: 'Spustelėk žemiau esantį mygtuką, kad patvirtintum savo el. paštą. Ši nuoroda galioja iki %time% ir ja galima pasinaudoti tik vieną kartą.'
+  message: 'Spustelėk žemiau esantį mygtuką, kad patvirtintum savo el. paštą. Ši nuoroda galioja 24 valandas ir ja galima pasinaudoti tik vieną kartą.'
   button: 'Patvirtinti el. pašto adresą'
   ignore: 'Jei nekūrei Catrobat paskyros, šį laišką gali drąsiai ignoruoti.'
   autoDelete: 'Nepatvirtintos paskyros automatiškai ištrinamos po 30 dienų.'

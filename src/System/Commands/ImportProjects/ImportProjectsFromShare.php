@@ -38,7 +38,7 @@ class ImportProjectsFromShare extends Command
         'Downloading projects of a specific category of GET /api/projects (e.g. recent, random, most_downloaded)',
         'recent')
       ->addOption('user', 'u', InputOption::VALUE_REQUIRED,
-        'User who should be the owner of the projects',
+        'User (or comma-separated list of users) who should own the imported projects',
         'catroweb')
       ->addOption('remix-layout', null, InputOption::VALUE_REQUIRED,
         'Generates remix graph based on given layout',
@@ -54,7 +54,13 @@ class ImportProjectsFromShare extends Command
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
     $number_of_projects_to_download = intval($input->getOption('limit'));
-    $project_owner = $input->getOption('user');
+    $project_owners = array_values(array_filter(
+      array_map('trim', explode(',', $input->getOption('user'))),
+      static fn (string $username): bool => '' !== $username,
+    ));
+    if ([] === $project_owners) {
+      $project_owners = ['catroweb'];
+    }
     $category = $input->getOption('category');
     $remix_layout = intval($input->getOption('remix-layout'));
 
@@ -64,7 +70,7 @@ class ImportProjectsFromShare extends Command
     $filesystem->mkdir($temp_dir);
 
     $this->downloadProjects($temp_dir, $number_of_projects_to_download, $category, $output);
-    $this->importProjects($temp_dir, $project_owner, $remix_layout, $output);
+    $this->importProjects($temp_dir, $project_owners, $remix_layout, $output);
 
     return 0;
   }
@@ -139,17 +145,57 @@ class ImportProjectsFromShare extends Command
   }
 
   /**
+   * @param non-empty-array<string> $usernames
+   *
    * @throws ExceptionInterface
    */
-  private function importProjects(string $import_dir, string $username, int $remix_layout, OutputInterface $output): void
+  private function importProjects(string $import_dir, array $usernames, int $remix_layout, OutputInterface $output): void
   {
-    CommandHelper::executeSymfonyCommand('catrobat:import', $this->getApplication(),
-      [
-        'directory' => $import_dir,
-        'user' => $username,
-        '--remix-layout' => $remix_layout,
-      ],
-      $output);
+    $application = $this->getApplication();
+    if (null === $application) {
+      throw new \RuntimeException('Console application is not available.');
+    }
+
+    if (1 === count($usernames)) {
+      CommandHelper::executeSymfonyCommand('catrobat:import', $application,
+        [
+          'directory' => $import_dir,
+          'user' => $usernames[0],
+          '--remix-layout' => $remix_layout,
+        ],
+        $output);
+
+      FileHelper::removeDirectory($import_dir);
+
+      return;
+    }
+
+    $files = glob($import_dir.'*.catrobat') ?: [];
+    /** @var array<string, list<string>> $batches */
+    $batches = [];
+    $max_index = count($usernames) - 1;
+    foreach ($files as $file) {
+      $owner = $usernames[random_int(0, $max_index)];
+      $batches[$owner][] = $file;
+    }
+
+    $filesystem = new Filesystem();
+    $batch_index = 0;
+    foreach ($batches as $owner => $owner_files) {
+      $batch_dir = $import_dir.'batch_'.$batch_index++.'/';
+      $filesystem->mkdir($batch_dir);
+      foreach ($owner_files as $file) {
+        $filesystem->rename($file, $batch_dir.basename($file));
+      }
+
+      CommandHelper::executeSymfonyCommand('catrobat:import', $application,
+        [
+          'directory' => $batch_dir,
+          'user' => $owner,
+          '--remix-layout' => $remix_layout,
+        ],
+        $output);
+    }
 
     FileHelper::removeDirectory($import_dir);
   }

@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "Jẹ́rìí àdírẹ́sì ímeèlì rẹ"
   welcome: "Káàbọ̀ sí Catrobat!"
   greeting: "O ṣé fún ìforúkọsílẹ̀! Jọ̀wọ́ jẹ́rìí àdírẹ́sì ímeèlì rẹ láti bẹ̀rẹ̀."
-  message: "Tẹ bọ́tìnnì ìsàlẹ̀ yìí láti jẹ́rìí ímeèlì rẹ. Ìjápọ̀ yìí wúlò títí di %time%, ó sì ṣeé lò lẹ́ẹ̀kan ṣoṣo."
+  message: "Tẹ bọ́tìnnì ìsàlẹ̀ yìí láti jẹ́rìí ímeèlì rẹ. Ìjápọ̀ yìí wúlò fún wákàtí 24, ó sì ṣeé lò lẹ́ẹ̀kan ṣoṣo."
   button: "Jẹ́rìí Àdírẹ́sì Ímeèlì"
   ignore: "Tí kì í bá ṣe ìwọ ló ṣẹ̀dá àkáǹtì Catrobat, o lè fojú fo ímeèlì yìí láìléwu."
   autoDelete: "A máa ń pa àwọn àkáǹtì tí a kò jẹ́rìí rẹ́ fúnra rẹ̀ lẹ́yìn ọgbọ̀n ọjọ́."

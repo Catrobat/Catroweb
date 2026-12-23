@@ -58,9 +58,17 @@ class ProjectController extends AbstractController
     ]);
   }
 
-  #[Route(path: '/project/{id}', name: 'project', defaults: ['id' => 0])]
   #[Route(path: '/program/{id}', name: 'project_deprecated')]
   #[Route(path: '/details/{id}', name: 'catrobat_web_detail', methods: ['GET'])]
+  public function legacyProject(Request $request, string $id): RedirectResponse
+  {
+    return $this->redirectToRoute('project', [
+      'id' => $id,
+      'theme' => $request->attributes->get('theme'),
+    ], Response::HTTP_MOVED_PERMANENTLY);
+  }
+
+  #[Route(path: '/project/{id}', name: 'project', defaults: ['id' => 0])]
   public function project(Request $request, string $id): Response
   {
     // {id} is a project id or its custom slug; slugs are never UUID-shaped, so the two can't collide
@@ -106,10 +114,16 @@ class ProjectController extends AbstractController
   #[Route(path: 'project/comment/{id}', name: 'project_comment', methods: ['GET'])]
   public function projectCommentDetail(string $id): Response
   {
-    // A comment on a docs page (linked from the moderation queue) is shown on that page.
-    $doc_path = $this->comment_repository->find($id)?->getDocPath();
+    // A comment on a docs page or in a studio (linked from the moderation queue) is shown there.
+    $comment = $this->comment_repository->find($id);
+    $doc_path = $comment?->getDocPath();
     if (null !== $doc_path) {
       return $this->redirect($this->generateUrl('docs', ['path' => 'index' === $doc_path ? '' : $doc_path]).'#comments');
+    }
+
+    $studio = $comment?->getStudio();
+    if (null !== $studio) {
+      return $this->redirectToRoute('studio_details', ['id' => $studio->getId()]);
     }
 
     $arr_comment = $this->comment_repository->getProjectCommentDetailViewData($id);

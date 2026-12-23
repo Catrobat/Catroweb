@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Bevestig je e-mailadres'
   welcome: 'Welkom bij Catrobat!'
   greeting: 'Bedankt voor je aanmelding! Bevestig je e-mailadres om te beginnen.'
-  message: 'Klik op de knop hieronder om je e-mailadres te bevestigen. Deze link is geldig tot %time% en kan maar één keer worden gebruikt.'
+  message: 'Klik op de knop hieronder om je e-mailadres te bevestigen. Deze link is 24 uur geldig en kan maar één keer worden gebruikt.'
   button: 'E-mailadres bevestigen'
   ignore: 'Als je geen Catrobat-account hebt aangemaakt, kun je deze e-mail gewoon negeren.'
   autoDelete: 'Niet-bevestigde accounts worden na 30 dagen automatisch verwijderd.'

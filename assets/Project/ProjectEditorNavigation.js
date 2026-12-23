@@ -16,6 +16,7 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
 
   const navBaseUrl = document.getElementById('js-api-routing')?.dataset?.baseUrl || ''
   this.customTranslationApi = new CustomTranslationApi('', navBaseUrl)
+  let translationsRequest = 0
 
   this.translationsText = projectDescriptionCredits.dataset.transTranslations
   this.defaultText = projectDescriptionCredits.dataset.transDefault
@@ -134,9 +135,12 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
   }
 
   this.getTranslations = () => {
-    this.customTranslationApi
+    const request = ++translationsRequest
+    return this.customTranslationApi
       .getCustomTranslationLanguages(this.programId)
-      .then(this.showTranslations)
+      .then((languages) => {
+        if (request === translationsRequest) this.showTranslations(languages)
+      })
       .catch((error) => {
         console.error('Error fetching translations:', error)
       })

@@ -2,17 +2,20 @@ import { getCookie, setCookie } from '../Security/CookieHelper'
 import './LanguageMenu.css'
 
 document.addEventListener('DOMContentLoaded', () => {
+  const languageMenu = document.querySelector('.language-body')
   const cancelButton = document.querySelector('#language_button_cancel')
 
   cancelButton.addEventListener('click', hideLanguageMenu)
+  // Also fires for Escape, which closes the native dialog without the cancel button
+  languageMenu.addEventListener('close', resetLanguageMenu)
 })
 
 function hideLanguageMenu() {
-  const languageMenu = document.querySelector('.language-body')
-  const languageMenuOverlay = document.querySelector('.language-body-overlay')
-  languageMenu.style.display = 'none'
-  languageMenuOverlay.style.display = 'none'
-  document.body.style.overflow = 'auto'
+  document.querySelector('.language-body').close()
+}
+
+function resetLanguageMenu() {
+  document.body.style.overflow = ''
 
   const lang = getCookie('hl')
   const radioButtons = document.querySelectorAll('.language-option-radio')
@@ -21,6 +24,7 @@ function hideLanguageMenu() {
       radio.checked = true
     }
   })
+  updateLanguageSelection()
 }
 
 document.addEventListener('DOMContentLoaded', () => {

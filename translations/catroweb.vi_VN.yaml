@@ -253,7 +253,7 @@ newAccountConfirmation:
   subject: 'Xác minh địa chỉ email của bạn'
   welcome: 'Chào mừng bạn đến với Catrobat!'
   greeting: 'Cảm ơn bạn đã đăng ký! Hãy xác minh địa chỉ email để bắt đầu.'
-  message: 'Nhấn nút bên dưới để xác nhận email của bạn. Liên kết này có hiệu lực đến %time% và chỉ dùng được một lần.'
+  message: 'Nhấn nút bên dưới để xác nhận email của bạn. Liên kết này có hiệu lực trong 24 giờ và chỉ dùng được một lần.'
   button: 'Xác minh địa chỉ email'
   ignore: 'Nếu bạn không tạo tài khoản Catrobat, bạn có thể bỏ qua email này.'
   autoDelete: 'Tài khoản chưa xác minh sẽ tự động bị xóa sau 30 ngày.'

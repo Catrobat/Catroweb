@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "Tabbatar da adireshin imel ɗinka"
   welcome: "Barka da zuwa Catrobat!"
   greeting: "Na gode da yin rajista! Don Allah tabbatar da adireshin imel ɗinka don farawa."
-  message: "Danna maɓallin da ke ƙasa don tabbatar da imel ɗinka. Wannan hanyar haɗi tana aiki har zuwa %time% kuma za a iya amfani da ita sau ɗaya kawai."
+  message: "Danna maɓallin da ke ƙasa don tabbatar da imel ɗinka. Wannan hanyar haɗi tana aiki na awanni 24 kuma za a iya amfani da ita sau ɗaya kawai."
   button: "Tabbatar da Adireshin Imel"
   ignore: "Idan ba kai ka ƙirƙiri asusun Catrobat ba, za ka iya watsi da wannan imel."
   autoDelete: "Ana goge asusun da ba a tabbatar ba ta atomatik bayan kwanaki 30."

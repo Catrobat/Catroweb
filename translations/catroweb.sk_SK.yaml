@@ -253,7 +253,7 @@ newAccountConfirmation:
   subject: "Over svoju e-mailovú adresu"
   welcome: "Vitaj v Catrobate!"
   greeting: "Ďakujeme za registráciu! Over svoju e-mailovú adresu a môžeš začať."
-  message: "Klikni na tlačidlo nižšie a potvrď svoj e-mail. Tento odkaz platí do %time% a dá sa použiť iba raz."
+  message: "Klikni na tlačidlo nižšie a potvrď svoj e-mail. Tento odkaz platí 24 hodín a dá sa použiť iba raz."
   button: "Overiť e-mailovú adresu"
   ignore: "Ak si si nevytvoril účet Catrobat, tento e-mail môžeš pokojne ignorovať."
   autoDelete: "Neoverené účty sa po 30 dňoch automaticky vymažú."
