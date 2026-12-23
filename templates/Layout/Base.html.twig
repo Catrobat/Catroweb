@@ -139,7 +139,8 @@
 <div id="app-version" data-app-version="{{ app_version }}" style="display: none;">{{ app_version }}</div>
 <div id="app-language" data-app-language="{{ app.request.locale }}"></div>
 <div class="js-app-env" data-app-env="{{ app_env }}"></div>
-<div class="js-user-state" data-is-user-logged-in="{% if app.user != null %}true{% else %}false{% endif %}"></div>
+<div class="js-user-state" data-is-user-logged-in="{% if app.user != null %}true{% else %}false{% endif %}"
+     data-user-id="{{ app.user ? app.user.id : '' }}"></div>
 <div id="cookie-consent-config" style="display: none;"
      data-trans-message="{{ 'cookie-consent.message'|trans({}, 'catroweb')|escape('html_attr') }}"
      data-trans-accept="{{ 'cookie-consent.accept'|trans({}, 'catroweb')|escape('html_attr') }}"
