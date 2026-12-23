@@ -35,6 +35,10 @@
     data-trans-cancel-request="{{ 'studio.overview.cancel_request'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-cancel-request-confirm-title="{{ 'studio.overview.cancel_request_confirm_title'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-admin="{{ 'studio.overview.admin'|trans({}, 'catroweb')|e('html_attr') }}"
+    data-trans-banned="{{ 'studio.join_with_code.banned'|trans({}, 'catroweb')|e('html_attr') }}"
+    data-trans-error="{{ 'somethingWentWrong'|trans({}, 'catroweb')|e('html_attr') }}"
+    data-trans-account-not-verified="{{ 'accountNotVerified'|trans({}, 'catroweb')|e('html_attr') }}"
+    data-trans-account-suspended="{{ 'accountSuspended'|trans({}, 'catroweb')|e('html_attr') }}"
   >
     {% if is_logged_in %}
       <section class="studios-section">

@@ -1,6 +1,7 @@
 import { shareOrCopy } from '../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { buildPictureHTML } from '../Layout/ImageVariants'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import './ProfileStudios.css'
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -31,6 +32,19 @@ document.addEventListener('DOMContentLoaded', () => {
     somethingWentWrong:
       container.dataset.transSomethingWentWrong ||
       'Oops, something did not work. Please try again!',
+  }
+
+  async function showRequestError(response) {
+    if (response.status === 403) {
+      await handleAccountState403(response, {
+        unverified: container.dataset.transAccountNotVerified,
+        suspended: container.dataset.transAccountSuspended,
+        error: trans.somethingWentWrong,
+      })
+      return
+    }
+    const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
+    showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
   }
 
   function truncate(text, maxLength) {
@@ -232,6 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const current = parseInt(studiosCount.textContent, 10) || 0
                 studiosCount.textContent = Math.max(0, current - 1)
               }
+            } else {
+              await showRequestError(resp)
             }
           } catch (err) {
             console.error('Failed to leave studio:', err)
@@ -248,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: trans.cancelRequestConfirmTitle,
           icon: 'question',
           showCancelButton: true,
-          confirmButtonText: trans.cancel,
+          confirmButtonText: trans.cancelRequest,
           cancelButtonText: trans.cancel,
           customClass: {
             confirmButton: 'btn btn-primary',
@@ -270,6 +286,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const current = parseInt(studiosCount.textContent, 10) || 0
                 studiosCount.textContent = Math.max(0, current - 1)
               }
+            } else {
+              await showRequestError(resp)
             }
           } catch (err) {
             console.error('Failed to cancel request:', err)

@@ -4,6 +4,7 @@ import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleAccountState403 } from '../../Security/AccountStateErrorHandler'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -92,6 +93,10 @@ export default class extends Controller {
       cancelRequestConfirmTitle:
         this.element.dataset.transCancelRequestConfirmTitle || 'Cancel join request?',
       admin: this.element.dataset.transAdmin || 'Admin',
+      banned: this.element.dataset.transBanned || 'You have been banned from this studio.',
+      error: this.element.dataset.transError || 'Oops, something did not work. Please try again!',
+      unverified: this.element.dataset.transAccountNotVerified,
+      suspended: this.element.dataset.transAccountSuspended,
     }
   }
 
@@ -588,11 +593,15 @@ export default class extends Controller {
         this._showEmptyExploreIfNeeded()
       } else if (response.status === 409) {
         // Already a member
+      } else if (response.status === 403) {
+        await handleAccountState403(response, this.translations, this.translations.banned)
       } else {
         console.error('Join failed:', response.status)
+        showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
       }
     } catch (error) {
       console.error('Join error:', error)
+      showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
     }
   }
 
