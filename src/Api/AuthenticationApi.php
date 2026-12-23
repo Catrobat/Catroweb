@@ -112,7 +112,16 @@ class AuthenticationApi extends AbstractApiController implements AuthenticationA
 
       return null;
     }
-    $user = $this->facade->getProcessor()->connectUserToAccount($payload, $resource_owner);
+
+    try {
+      $user = $this->facade->getProcessor()->connectUserToAccount($payload, $resource_owner);
+    } catch (HttpExceptionInterface $exception) {
+      // The generated controller would answer 500.
+      $responseCode = $exception->getStatusCode();
+
+      return ApiErrorResponse::createModel($responseCode, ApiErrorResponse::httpStatusToErrorType($responseCode), $exception->getMessage());
+    }
+
     if (!$user->isEnabled()) {
       $responseCode = Response::HTTP_UNAUTHORIZED;
 
