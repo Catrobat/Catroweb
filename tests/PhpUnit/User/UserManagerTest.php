@@ -7,6 +7,7 @@ namespace Tests\PhpUnit\User;
 use App\DB\Entity\RefreshToken;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
+use App\Moderation\SuspendedEmails;
 use App\Project\ProjectManager;
 use App\User\UserManager;
 use App\Utils\CanonicalFieldsUpdater;
@@ -111,6 +112,7 @@ final class UserManagerTest extends TestCase
       $this->createStub(ProjectManager::class),
       new UrlHelper(new RequestStack()),
       $this->createStub(UserRepository::class),
+      $this->createStub(SuspendedEmails::class),
     );
   }
 }
