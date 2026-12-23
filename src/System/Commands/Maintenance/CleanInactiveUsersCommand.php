@@ -20,6 +20,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\TransportInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeExceptionInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -108,10 +110,11 @@ class CleanInactiveUsersCommand extends Command
       $this->entityManager()->clear();
     }
 
+    $max_warnings = max(0, (int) $input->getOption('max-warnings'));
     $warned = 0;
     $undelivered = 0;
-    foreach (array_slice($to_warn, 0, max(0, (int) $input->getOption('max-warnings'))) as $id) {
-      if (!$this->budget->canSendBulk($this->queuedMails()) || $undelivered >= self::MAX_UNDELIVERED) {
+    foreach ($to_warn as $id) {
+      if ($warned >= $max_warnings || !$this->budget->canSendBulk($this->queuedMails()) || $undelivered >= self::MAX_UNDELIVERED) {
         break; // the rest wait for the next run
       }
 
@@ -120,8 +123,13 @@ class CleanInactiveUsersCommand extends Command
         continue;
       }
 
+      $email = (string) $user->getEmail();
+      if (!self::hasDeliverableAddress($email)) {
+        continue;
+      }
+
       // Recorded only once a provider took the mail: no deletion without a warning that went out.
-      if (!$this->warn($user)) {
+      if (!$this->warn($user, $email)) {
         ++$undelivered;
         continue;
       }
@@ -137,11 +145,24 @@ class CleanInactiveUsersCommand extends Command
     return Command::SUCCESS;
   }
 
-  private function warn(User $user): bool
+  private static function hasDeliverableAddress(string $email): bool
   {
-    $email = (string) $user->getEmail();
+    if ('' === $email || str_ends_with(strtolower($email), '@localhost')) {
+      return false;
+    }
 
-    return '' !== $email && $this->mailer->sendNow(
+    try {
+      new Address($email);
+
+      return true;
+    } catch (MimeExceptionInterface) {
+      return false;
+    }
+  }
+
+  private function warn(User $user, string $email): bool
+  {
+    return $this->mailer->sendNow(
       $email,
       $this->translator->trans('inactiveAccount.subject', [], 'catroweb'),
       'Security/InactiveAccount/InactiveAccountEmail.html.twig',
