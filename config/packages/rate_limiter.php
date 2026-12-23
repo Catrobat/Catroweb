@@ -96,15 +96,16 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         'interval' => '1 minute',
       ],
       // POST /api/users per IP: every attempt, dry runs included. Validation tells taken usernames and emails apart.
+      // Room for a school class behind one address: a dry run, the registration and a few typos each.
       'registration_attempt_burst' => [
         'policy' => 'sliding_window',
-        'limit' => 20,
+        'limit' => 200,
         'interval' => '1 hour',
       ],
       // POST /api/users per IP: only attempts that pass validation. Failed captchas count, dry runs don't.
       'registration_burst' => [
         'policy' => 'sliding_window',
-        'limit' => 3,
+        'limit' => 30,
         'interval' => '1 hour',
       ],
       'password_reset_burst' => [
