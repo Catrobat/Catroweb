@@ -99,6 +99,23 @@ jobs:
       - run: node --test tests/js/
 
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  # ** Bundle size **
+  #
+  #  - Warns when the base layout or the project page grows past its gzip limit (vite/check-bundle-size.mjs)
+  #
+  bundle-size:
+    name: Bundle size [Vite]
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: 'Setup Node and yarn dependencies'
+        uses: ./.github/actions/setup-yarn-node-modules
+      - run: npx vite build
+      - run: node vite/check-bundle-size.mjs
+
+  # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # ** MD,YAML **
   #
   # Prettier:
@@ -321,6 +338,7 @@ jobs:
     needs:
       - changes
       - biome
+      - bundle-size
       - prettier
       - php-cs-fixer
       - phpstan
@@ -338,6 +356,7 @@ jobs:
           RESULTS: |
             changes ${{ needs.changes.result }}
             biome ${{ needs.biome.result }}
+            bundle-size ${{ needs.bundle-size.result }}
             prettier ${{ needs.prettier.result }}
             php-cs-fixer ${{ needs.php-cs-fixer.result }}
             phpstan ${{ needs.phpstan.result }}
