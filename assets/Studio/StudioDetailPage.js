@@ -5,6 +5,7 @@ import '../Components/TextArea'
 import '../Components/TextField'
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { app } from '../bootstrap'
+import { copyToClipboard } from '../Components/ClipboardHelper'
 import { escapeHtml } from '../Components/HtmlEscape'
 import { withDisabledButton } from '../Components/PendingButton'
 import ActivityListController from '../controllers/studio/activity-list_controller'
@@ -783,10 +784,9 @@ function renderInvite(invite) {
   copy.className = 'btn btn-sm btn-outline-primary me-2 studio-invite__copy'
   copy.textContent = ds.transCopy
   copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(invite.url)
+    if (await copyToClipboard(invite.url, copy.closest('.modal'))) {
       showSnackbar('#share-snackbar', ds.transCopied, SnackbarDuration.short)
-    } catch {
+    } else {
       inviteError()
     }
   })
