@@ -79,6 +79,7 @@ final class UserApiTest extends TestCase
 
     $this->object = new UsersApi(
       $this->facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_attempt'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_registration'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset'),
       $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
@@ -175,6 +176,100 @@ final class UserApiTest extends TestCase
     $this->assertEquals(Response::HTTP_CREATED, $response_code);
 
     $this->assertInstanceOf(JWTResponse::class, $response);
+  }
+
+  /**
+   * @throws \Exception|Exception
+   */
+  #[Group('unit')]
+  public function testUserPostCountsOnlyValidAttemptsTowardsTheRegistrationLimit(): void
+  {
+    // Invalid, dry run, created, over the limit.
+    $object = $this->createRegistrationApi(attempts: 10, registrations: 1, errors: [true, false, false, false]);
+
+    $this->assertSame([
+      Response::HTTP_UNPROCESSABLE_ENTITY,
+      Response::HTTP_NO_CONTENT,
+      Response::HTTP_CREATED,
+      Response::HTTP_TOO_MANY_REQUESTS,
+    ], $this->register($object, [false, true, false, false]));
+  }
+
+  /**
+   * @throws \Exception|Exception
+   */
+  #[Group('unit')]
+  public function testUserPostLimitsAttemptsBeforeValidation(): void
+  {
+    $object = $this->createRegistrationApi(attempts: 2, registrations: 10, errors: [true, false]);
+
+    $this->assertSame([
+      Response::HTTP_UNPROCESSABLE_ENTITY,
+      Response::HTTP_NO_CONTENT,
+      Response::HTTP_TOO_MANY_REQUESTS,
+      Response::HTTP_TOO_MANY_REQUESTS,
+    ], $this->register($object, [false, true, false, true]));
+  }
+
+  /**
+   * @throws \Exception|Exception
+   */
+  #[Group('unit')]
+  public function testUserPostCountsFailedCaptchasTowardsTheRegistrationLimit(): void
+  {
+    $object = $this->createRegistrationApi(attempts: 10, registrations: 1, errors: [false, false], captcha_success: false);
+
+    $this->assertSame([Response::HTTP_FORBIDDEN, Response::HTTP_TOO_MANY_REQUESTS], $this->register($object, [false, false]));
+  }
+
+  /**
+   * @param list<bool> $errors whether validation fails, one entry per expected validation
+   */
+  private function createRegistrationApi(int $attempts, int $registrations, array $errors, bool $captcha_success = true): UsersApi
+  {
+    $wrappers = array_map(static fn (bool $error): ValidationWrapper => $error ? (new ValidationWrapper())->addError('taken', 'username') : new ValidationWrapper(), $errors);
+    $request_validator = $this->createMock(UserRequestValidator::class);
+    $request_validator->expects($this->exactly(\count($errors)))->method('validateRegistration')->willReturnOnConsecutiveCalls(...$wrappers);
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $captcha_verifier = $this->createStub(CaptchaVerifier::class);
+    $captcha_verifier->method('verify')->willReturn(['success' => $captcha_success, 'result' => 'test']);
+
+    $limiter = static fn (string $id, int $limit): RateLimiterFactory => new RateLimiterFactory(['id' => $id, 'policy' => 'fixed_window', 'limit' => $limit, 'interval' => '1 day'], new InMemoryStorage());
+
+    return new UsersApi(
+      $this->facade,
+      $limiter('phpunit_registration_attempt', $attempts),
+      $limiter('phpunit_registration', $registrations),
+      $this->createNoLimitRateLimiterFactory('phpunit_password_reset'),
+      $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
+      $this->createNoLimitRateLimiterFactory('phpunit_account_change_burst'),
+      $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily'),
+      new RequestStack(),
+      $captcha_verifier,
+      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(StudioApiLoader::class),
+      $this->createStub(StudioResponseManager::class),
+      $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
+    );
+  }
+
+  /**
+   * @param list<bool> $dry_runs one request per entry
+   *
+   * @return list<int> the status codes
+   */
+  private function register(UsersApi $object, array $dry_runs): array
+  {
+    $statuses = [];
+    foreach ($dry_runs as $dry_run) {
+      $response_code = 200;
+      $response_headers = [];
+      $object->usersPost(new RegisterRequest(['dry_run' => $dry_run]), 'en', $response_code, $response_headers);
+      $statuses[] = $response_code;
+    }
+
+    return $statuses;
   }
 
   /**
@@ -410,6 +505,7 @@ final class UserApiTest extends TestCase
 
     $object = new UsersApi(
       $facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_attempt'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_registration'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset'),
       $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
@@ -462,6 +558,7 @@ final class UserApiTest extends TestCase
 
     $object = new UsersApi(
       $facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_attempt'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_registration'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset'),
       $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
@@ -516,6 +613,7 @@ final class UserApiTest extends TestCase
 
     $object = new UsersApi(
       $this->facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_attempt'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_registration'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset'),
       $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
@@ -558,6 +656,7 @@ final class UserApiTest extends TestCase
 
     $object = new UsersApi(
       $facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_attempt_unauth'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_registration_unauth'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset_unauth'),
       $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily_unauth'),
@@ -601,6 +700,7 @@ final class UserApiTest extends TestCase
 
     $object = new UsersApi(
       $this->facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_attempt_reset'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_registration_reset'),
       $this->createNoLimitRateLimiterFactory('phpunit_user_password_reset_null'),
       $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily_reset'),
