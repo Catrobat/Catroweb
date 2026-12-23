@@ -45,6 +45,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
 
   public function __construct(
     private readonly UserApiFacade $facade,
+    private readonly RateLimiterFactory $registrationAttemptBurstLimiter,
     private readonly RateLimiterFactory $registrationBurstLimiter,
     private readonly RateLimiterFactory $passwordResetBurstLimiter,
     private readonly RateLimiterFactory $dataExportDailyLimiter,
@@ -88,7 +89,8 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   public function usersPost(RegisterRequest $register_request, string $accept_language, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $ip = $this->request_stack->getCurrentRequest()?->getClientIp() ?? 'unknown';
-    if (null === $this->checkIpRateLimit($ip, $this->registrationBurstLimiter)) {
+    // Validation says whether a username or email is taken: limit every attempt, dry runs included.
+    if (null === $this->checkIpRateLimit($ip, $this->registrationAttemptBurstLimiter)) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
@@ -108,6 +110,13 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
 
     if (true === $register_request->isDryRun()) {
       $responseCode = Response::HTTP_NO_CONTENT;
+
+      return null;
+    }
+
+    // Consume the token only once the input is valid, but before the captcha, so failed captchas stay limited.
+    if (null === $this->checkIpRateLimit($ip, $this->registrationBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
