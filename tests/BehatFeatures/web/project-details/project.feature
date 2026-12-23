@@ -6,8 +6,15 @@ Feature: As a visitor I want to see a project page
       | id | name     |
       | 1  | Catrobat |
     And there are projects:
-      | id | name      | description    | owned by |
-      | 1  | project 1 | my description | Catrobat |
+      | id | name      | description    | owned by | private |
+      | 1  | project 1 | my description | Catrobat | false   |
+      | 2  | project 2 | my description | Catrobat | true    |
+
+  Scenario: Search engines may index a public project, but not a private one
+    Given I am on "/app/project/1"
+    Then the element "meta[name='robots']" should not exist
+    When I am on "/app/project/2"
+    Then the element "meta[name='robots']" should exist
 
   Scenario: Viewing project page
     Given I am on "/app/project/1"

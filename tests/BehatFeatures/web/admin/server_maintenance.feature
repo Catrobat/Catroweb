@@ -24,6 +24,6 @@ Feature: Admin Server Maintenance
     And there is a file "1.catrobat" with size "4096" bytes in the compressed-folder
     When I GET "/admin/system/maintenance/list"
     Then the client response should contain "Compressed Catrobatfiles (4.00 KiB)"
-    When I GET "/admin/system/maintenance/compressed"
+    When I submit the admin action "/admin/system/maintenance/compressed"
     Then the client response should contain "Compressed Catrobatfiles (0.00 B)"
 

@@ -66,6 +66,10 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
 
     /** @var User|null $user */
     $user = $this->user_manager->findUserByEmail($email);
+    if ($user && ($user->getProfileHidden() || !$user->isEnabled())) {
+      return $user; // refused by the caller, so nothing is linked
+    }
+
     if ($user) {
       // User already exists but is not connected to this service
       try {

@@ -47,9 +47,16 @@ function adminMail() {
     const title = titleInput?.value || ''
     const message = messageInput?.value || ''
     const template = templateSelect.value
-    const url = `send?username=${encodeURIComponent(username)}&template=${encodeURIComponent(template)}&subject=${encodeURIComponent(subject)}&title=${encodeURIComponent(title)}&message=${encodeURIComponent(message)}`
+    const body = new URLSearchParams({
+      username,
+      template,
+      subject,
+      title,
+      message,
+      _sonata_csrf_token: document.querySelector('.send-mail-page').dataset.csrfToken,
+    })
 
-    fetch(url)
+    fetch('send', { method: 'POST', body })
       .then((response) => {
         if (response.ok || response.status === 404 || response.status === 400) {
           return response.text()

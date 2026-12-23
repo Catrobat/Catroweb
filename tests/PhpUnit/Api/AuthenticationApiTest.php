@@ -7,8 +7,13 @@ namespace Tests\PhpUnit\Api;
 use App\Api\AuthenticationApi;
 use App\Api\Services\Authentication\AuthenticationApiFacade;
 use App\Api\Services\Authentication\AuthenticationApiProcessor;
+use App\Api\Services\Authentication\AuthenticationRequestValidator;
+use App\Api\Services\Authentication\AuthenticationResponseManager;
+use App\DB\Entity\User\User;
 use App\Security\Authentication\RestoreCredentials\RestoreCredentialService;
+use OpenAPI\Server\Model\JWTResponse;
 use OpenAPI\Server\Model\LoginRequest;
+use OpenAPI\Server\Model\OAuthLoginRequest;
 use OpenAPI\Server\Model\RefreshRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -88,6 +93,39 @@ final class AuthenticationApiTest extends TestCase
     $this->authentication_api->authenticationDelete('', $response_code, $response_headers);
 
     $this->assertEquals(Response::HTTP_OK, $response_code);
+  }
+
+  /**
+   * @throws Exception
+   */
+  #[Group('unit')]
+  public function testOauthLoginRefusesASuspendedAccount(): void
+  {
+    $user = new User();
+    $user->setEnabled(true);
+    $validator = $this->createStub(AuthenticationRequestValidator::class);
+    $validator->method('verify')->willReturn(['id' => '1']);
+    $processor = $this->createStub(AuthenticationApiProcessor::class);
+    $processor->method('connectUserToAccount')->willReturn($user);
+    $response_manager = $this->createStub(AuthenticationResponseManager::class);
+    $response_manager->method('createOAuthPostResponse')->willReturn(new JWTResponse());
+    $this->facade->method('getRequestValidator')->willReturn($validator);
+    $this->facade->method('getProcessor')->willReturn($processor);
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    $response_code = 0;
+    $response_headers = [];
+    $request = new OAuthLoginRequest(['id_token' => 'token', 'resource_owner' => 'google']);
+
+    $this->assertInstanceOf(JWTResponse::class, $this->authentication_api->authenticationOauthPost($request, $response_code, $response_headers));
+    $this->assertSame(Response::HTTP_OK, $response_code);
+
+    $user->setProfileHidden(true);
+    $this->assertSame(
+      ['code' => 401, 'message' => 'Account suspended.', 'error_code' => 'account_suspended'],
+      $this->authentication_api->authenticationOauthPost($request, $response_code, $response_headers)
+    );
+    $this->assertSame(Response::HTTP_UNAUTHORIZED, $response_code);
   }
 
   /**

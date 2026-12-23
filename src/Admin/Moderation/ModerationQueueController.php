@@ -21,36 +21,35 @@ class ModerationQueueController extends CRUDController
   ) {
   }
 
-  public function acceptReportAction(): RedirectResponse
+  public function acceptReportAction(Request $request): RedirectResponse
   {
-    return $this->resolveReport(ReportProcessor::ACTION_ACCEPT);
+    return $this->resolveReport($request, ReportProcessor::ACTION_ACCEPT);
   }
 
-  public function rejectReportAction(): RedirectResponse
+  public function rejectReportAction(Request $request): RedirectResponse
   {
-    return $this->resolveReport(ReportProcessor::ACTION_REJECT);
+    return $this->resolveReport($request, ReportProcessor::ACTION_REJECT);
   }
 
   public function rejectNotForKidsReportAction(Request $request): RedirectResponse
   {
-    $this->validateCsrfToken($request, 'reject_not_for_kids_'.$request->attributes->getString($this->admin->getIdParameter()));
-
-    return $this->resolveReport(ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
+    return $this->resolveReport($request, ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
   }
 
   public function hideWarnReportAction(Request $request): RedirectResponse
   {
-    return $this->resolveReport(ReportProcessor::ACTION_HIDE_WARN, $request->request->getString('message'));
+    return $this->resolveReport($request, ReportProcessor::ACTION_HIDE_WARN, $request->request->getString('message'));
   }
 
   public function warnReportAction(Request $request): RedirectResponse
   {
-    return $this->resolveReport(ReportProcessor::ACTION_WARN, $request->request->getString('message'));
+    return $this->resolveReport($request, ReportProcessor::ACTION_WARN, $request->request->getString('message'));
   }
 
-  private function resolveReport(string $action, ?string $message = null): RedirectResponse
+  private function resolveReport(Request $request, string $action, ?string $message = null): RedirectResponse
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     /** @var ContentReport|null $report */
     $report = $this->admin->getSubject();
@@ -72,7 +71,7 @@ class ModerationQueueController extends CRUDController
     try {
       $this->report_processor->resolveReport($report, $admin, $action, $message);
     } catch (\InvalidArgumentException $e) {
-      $this->addFlash('sonata_flash_error', 'Report #'.$report->getId().' not resolved: '.$e->getMessage());
+      $this->addFlash('sonata_flash_error', 'Report #'.$report->getId().' not resolved: '.$this->escapeHtml($e->getMessage()));
 
       return new RedirectResponse($this->admin->generateUrl('list'));
     }

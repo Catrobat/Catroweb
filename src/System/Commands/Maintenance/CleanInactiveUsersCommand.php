@@ -25,7 +25,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * An account nobody logged in to for two years that has nothing in it (no projects, comments or studio
  * memberships) is mailed a warning, and deleted 30 days later unless someone logged in since.
- * Staff (any stored role) and Scratch placeholders are never touched.
+ * Staff (any stored role), Scratch placeholders and suspended or disabled accounts are never touched.
  */
 #[AsCommand(
   name: 'catrobat:clean:inactive-users',
@@ -156,11 +156,13 @@ class CleanInactiveUsersCommand extends Command
   }
 
   /**
-   * SQL condition on fos_user u: an ordinary account with nothing in it, and no login since $since (an SQL expression).
+   * SQL condition on fos_user u: an ordinary account in good standing with nothing in it, and no login since $since (an SQL expression).
    */
   private static function idleSince(string $since): string
   {
     return "(u.scratch_user_id IS NULL
+      AND u.profile_hidden = 0
+      AND u.enabled = 1
       AND u.roles NOT LIKE '%ROLE%'
       AND COALESCE(u.last_login, u.created_at) < {$since}
       AND NOT EXISTS (SELECT 1 FROM program p WHERE p.user_id = u.id)

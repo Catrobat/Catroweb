@@ -190,10 +190,11 @@ class ProjectRepository extends ServiceEntityRepository
     return $qb->getQuery()->getResult();
   }
 
-  public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = ''): int
+  public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = '', ?string $minor_id = null): int
   {
     $qb = $this->createQueryCountBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
     $qb
       ->andWhere($qb->expr()->eq('e.user', ':user_id'))
       ->setParameter('user_id', $user_id)

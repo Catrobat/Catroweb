@@ -9,6 +9,7 @@ use Sonata\AdminBundle\Controller\CRUDController;
 use Sonata\AdminBundle\Exception\LockException;
 use Sonata\AdminBundle\Exception\ModelManagerThrowable;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * @phpstan-extends CRUDController<Project>
@@ -19,9 +20,10 @@ class ApproveProjectsController extends CRUDController
    * @throws LockException
    * @throws ModelManagerThrowable
    */
-  public function approveAction(): RedirectResponse
+  public function approveAction(Request $request): RedirectResponse
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     /** @var Project|null $object */
     $object = $this->admin->getSubject();
@@ -37,7 +39,7 @@ class ApproveProjectsController extends CRUDController
     $object->setVisible(true);
 
     $this->admin->update($object);
-    $this->addFlash('sonata_flash_success', $object->getName().' approved. '.$this->getRemainingProjectCount().' remaining.');
+    $this->addFlash('sonata_flash_success', $this->escapeHtml($object->getName()).' approved. '.$this->getRemainingProjectCount().' remaining.');
 
     return new RedirectResponse($this->getRedirectionUrl());
   }
@@ -47,7 +49,7 @@ class ApproveProjectsController extends CRUDController
     $this->admin->checkAccess('edit');
 
     $object = $this->admin->getSubject();
-    $this->addFlash('sonata_flash_warning', $object->getName().' skipped');
+    $this->addFlash('sonata_flash_warning', $this->escapeHtml($object->getName()).' skipped');
 
     return new RedirectResponse($this->getRedirectionUrl());
   }
@@ -56,9 +58,10 @@ class ApproveProjectsController extends CRUDController
    * @throws LockException
    * @throws ModelManagerThrowable
    */
-  public function invisibleAction(): RedirectResponse
+  public function invisibleAction(Request $request): RedirectResponse
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     /** @var Project $project */
     $project = $this->admin->getSubject();
@@ -71,7 +74,7 @@ class ApproveProjectsController extends CRUDController
 
     $this->admin->update($project);
 
-    $this->addFlash('sonata_flash_success', $project->getName().' set to invisible'.$this->getRemainingProjectCount().' remaining.');
+    $this->addFlash('sonata_flash_success', $this->escapeHtml($project->getName()).' set to invisible'.$this->getRemainingProjectCount().' remaining.');
 
     return new RedirectResponse($this->getRedirectionUrl());
   }

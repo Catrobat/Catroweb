@@ -300,8 +300,8 @@ class ModerationQueueAdmin extends AbstractAdmin
   #[\Override]
   protected function configureRoutes(RouteCollectionInterface $collection): void
   {
-    $collection->add('acceptReport', $this->getRouterIdParameter().'/acceptReport');
-    $collection->add('rejectReport', $this->getRouterIdParameter().'/rejectReport');
+    $collection->add('acceptReport', $this->getRouterIdParameter().'/acceptReport', methods: ['POST']);
+    $collection->add('rejectReport', $this->getRouterIdParameter().'/rejectReport', methods: ['POST']);
     $collection->add('rejectNotForKidsReport', $this->getRouterIdParameter().'/rejectNotForKidsReport', methods: ['POST']);
     $collection->add('hideWarnReport', $this->getRouterIdParameter().'/hideWarnReport', methods: ['POST']);
     $collection->add('warnReport', $this->getRouterIdParameter().'/warnReport', methods: ['POST']);

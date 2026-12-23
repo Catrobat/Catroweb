@@ -6,7 +6,9 @@ namespace App\Security\ContentSafety;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class ContentSafetyScanner
@@ -52,11 +54,15 @@ class ContentSafetyScanner
         label: $data['label'] ?? 'unknown',
         exposedScore: isset($data['exposed_score']) ? (float) $data['exposed_score'] : null,
       );
-    } catch (ClientExceptionInterface $e) {
-      $this->logger->info('Content safety scanner refused the image: '.$e->getMessage());
-
-      return ContentSafetyResult::invalid();
     } catch (\Throwable $e) {
+      // 500: the scanner failed on this image. While it loads or is overloaded it does not answer (timeout).
+      if ($e instanceof ClientExceptionInterface
+        || ($e instanceof ServerExceptionInterface && Response::HTTP_INTERNAL_SERVER_ERROR === $e->getResponse()->getStatusCode())) {
+        $this->logger->info('Content safety scanner could not read the image: '.$e->getMessage());
+
+        return ContentSafetyResult::invalid();
+      }
+
       $this->logger->warning('Content safety scanner unavailable: '.$e->getMessage());
 
       return ContentSafetyResult::unavailable();

@@ -8,10 +8,12 @@ use App\DB\Entity\User\User;
 use App\Security\SuspendedUserChecker;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
+use Symfony\Component\Security\Core\Exception\DisabledException;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
@@ -38,6 +40,7 @@ final class SuspendedUserCheckerTest extends TestCase
     $this->request_stack->push($request);
 
     $user = $this->createStub(User::class);
+    $user->method('isEnabled')->willReturn(true);
     $user->method('getProfileHidden')->willReturn(true);
 
     $this->expectException(CustomUserMessageAccountStatusException::class);
@@ -56,9 +59,24 @@ final class SuspendedUserCheckerTest extends TestCase
     $this->request_stack->push($request);
 
     $user = $this->createStub(User::class);
+    $user->method('isEnabled')->willReturn(true);
     $user->method('getProfileHidden')->willReturn(true);
 
     $this->checker->checkPreAuth($user);
+  }
+
+  #[Group('unit')]
+  #[TestWith(['cookie'])]
+  #[TestWith([null])]
+  public function testDisabledUserCannotSignIn(?string $auth_mode): void
+  {
+    $request = Request::create('/api/authentication', 'POST');
+    $request->headers->set('X-Auth-Mode', $auth_mode);
+    $this->request_stack->push($request);
+
+    $this->expectException(DisabledException::class);
+
+    $this->checker->checkPreAuth(new User());
   }
 
   #[Group('unit')]
@@ -67,6 +85,7 @@ final class SuspendedUserCheckerTest extends TestCase
     $this->expectNotToPerformAssertions();
 
     $user = $this->createStub(User::class);
+    $user->method('isEnabled')->willReturn(true);
     $user->method('getProfileHidden')->willReturn(false);
 
     $this->checker->checkPreAuth($user);
@@ -88,6 +107,7 @@ final class SuspendedUserCheckerTest extends TestCase
     $this->expectNotToPerformAssertions();
 
     $user = $this->createStub(User::class);
+    $user->method('isEnabled')->willReturn(true);
     $user->method('getProfileHidden')->willReturn(true);
 
     $this->checker->checkPostAuth($user);
