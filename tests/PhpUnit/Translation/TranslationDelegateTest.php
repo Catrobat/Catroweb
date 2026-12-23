@@ -9,6 +9,7 @@ use App\DB\EntityRepository\Translation\ProjectCustomTranslationRepository;
 use App\DB\EntityRepository\Translation\ProjectMachineTranslationRepository;
 use App\Translation\LibreTranslateApi;
 use App\Translation\ProjectTranslationJob;
+use App\Translation\TextSplitter;
 use App\Translation\TranslateProject;
 use App\Translation\TranslationDelegate;
 use App\Translation\TranslationResult;
@@ -293,6 +294,86 @@ class TranslationDelegateTest extends TestCase
     $this->assertTrue($translation_delegate->addProjectNameCustomTranslation($project, 'fr', 'test'));
     $this->assertTrue($translation_delegate->addProjectDescriptionCustomTranslation($project, 'fr', 'test'));
     $this->assertTrue($translation_delegate->addProjectCreditCustomTranslation($project, 'fr', 'test'));
+  }
+
+  public function testTranslateProjectSplitsLongDescriptionAndPreservesParagraphs(): void
+  {
+    $p1 = trim(str_repeat('First paragraph sentence. ', 25));
+    $p2 = trim(str_repeat('Second paragraph sentence. ', 25));
+    $p3 = trim(str_repeat('Third paragraph sentence. ', 25));
+    $description = $p1."\n\n".$p2."\n".$p3;
+    $project = $this->project('Title', $description);
+
+    $repository = $this->createMock(ProjectMachineTranslationRepository::class);
+    $repository->expects($this->once())->method('cacheTranslation')
+      ->with(
+        $project,
+        'en',
+        'de',
+        false,
+        'DE:Title',
+        'DE:'.$p1."\n\n".'DE:'.$p2."\n".'DE:'.$p3,
+        null,
+      )
+    ;
+
+    $api = $this->createMock(LibreTranslateApi::class);
+    $api->expects($this->exactly(4))->method('translate')
+      ->willReturnCallback(function (string $text): TranslationResult {
+        $this->assertLessThanOrEqual(TextSplitter::MAX_CHUNK_BYTES, strlen($text));
+
+        return $this->translationResult('DE:'.$text);
+      })
+    ;
+
+    $this->delegate($api, $repository)->translateProject($project, 'en', 'de');
+  }
+
+  public function testTranslateProjectCachesPiecesAndRetriesOnlyMissingOnes(): void
+  {
+    $p1 = trim(str_repeat('First paragraph. ', 40));
+    $p2 = trim(str_repeat('Second paragraph. ', 40));
+    $description = $p1."\n\n".$p2;
+    $project = $this->project('Title', $description, 'Credits');
+
+    $calls = [];
+    $fail_second_piece = true;
+    $api = $this->createMock(LibreTranslateApi::class);
+    $api->expects($this->exactly(5))->method('translate')
+      ->willReturnCallback(function (string $text) use (&$calls, &$fail_second_piece, $p2): ?TranslationResult {
+        $calls[] = $text;
+        if ($fail_second_piece && $text === $p2) {
+          return null;
+        }
+
+        return $this->translationResult('DE:'.$text);
+      })
+    ;
+
+    $repository = $this->createMock(ProjectMachineTranslationRepository::class);
+    $repository->expects($this->once())->method('cacheTranslation')
+      ->with($project, 'en', 'de', false, 'DE:Title', 'DE:'.$p1."\n\n".'DE:'.$p2, 'DE:Credits')
+    ;
+
+    $cache = new ArrayAdapter();
+    $delegate = new TranslationDelegate(
+      $this->createStub(ProjectCustomTranslationRepository::class),
+      $repository,
+      $api,
+      $cache,
+      $this->createStub(MessageBusInterface::class),
+      new NullLogger(),
+    );
+
+    // First run: 'Title' and $p1 succeed and are cached; $p2 fails.
+    $delegate->translateProject($project, 'en', 'de');
+    $this->assertSame(['Title', $p1, $p2], $calls);
+
+    // Second run: 'Title' and $p1 come from cache; only $p2 and 'Credits' are sent.
+    $calls = [];
+    $fail_second_piece = false;
+    $delegate->translateProject($project, 'en', 'de');
+    $this->assertSame([$p2, 'Credits'], $calls);
   }
 
   private function delegate(?LibreTranslateApi $api = null, ?ProjectMachineTranslationRepository $repository = null, ?MessageBusInterface $bus = null): TranslationDelegate

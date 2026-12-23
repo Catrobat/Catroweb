@@ -24,6 +24,8 @@ class TranslationDelegate
   private const int JOB_QUEUED_TTL = 3 * self::JOB_CALL_TIMEOUT + 60;
   // A failure is reported to the next request within this time.
   private const int JOB_FAILED_TTL = 180;
+  // Finished pieces of a project translation stay cached so a retry only translates missing pieces.
+  private const int PIECE_CACHE_TTL = 86_400;
 
   public function __construct(
     private readonly ProjectCustomTranslationRepository $project_custom_translation_repository,
@@ -238,13 +240,12 @@ class TranslationDelegate
         continue;
       }
 
-      // LibreTranslateApi logs the failure.
-      $result = $this->api->translate($text, $source, $target_language, self::JOB_CALL_TIMEOUT);
-      if (!$result instanceof TranslationResult) {
+      $field_translation = $this->translateField($text, $source, $target_language);
+      if (null === $field_translation) {
         return false;
       }
 
-      $translated[$field] = $result->translation;
+      $translated[$field] = $field_translation;
     }
 
     $name = $translated['name'] ?? null;
@@ -255,6 +256,36 @@ class TranslationDelegate
     $this->project_machine_translation_repository->cacheTranslation($project, $source, $target_language, null === $source_language, $name, $translated['description'] ?? null, $translated['credits'] ?? null);
 
     return true;
+  }
+
+  private function translateField(string $text, string $source, string $target_language): ?string
+  {
+    $assembled = '';
+    foreach (TextSplitter::split($text) as [$piece, $separator]) {
+      if ('' === trim($piece)) {
+        $assembled .= $piece.$separator;
+        continue;
+      }
+
+      $piece_key = 'project_translation_piece.'.hash('sha256', $source."\0".$target_language."\0".$piece);
+      $item = $this->cache->getItem($piece_key);
+      $cached = $item->get();
+      if ($item->isHit() && is_string($cached)) {
+        $assembled .= $cached.$separator;
+        continue;
+      }
+
+      // LibreTranslateApi logs the failure.
+      $result = $this->api->translate($piece, $source, $target_language, self::JOB_CALL_TIMEOUT);
+      if (!$result instanceof TranslationResult) {
+        return null;
+      }
+
+      $this->cache->save($item->set($result->translation)->expiresAfter(self::PIECE_CACHE_TTL));
+      $assembled .= $result->translation.$separator;
+    }
+
+    return $assembled;
   }
 
   /**
