@@ -341,8 +341,7 @@ Feature: As a visitor I want to write, see and report comments.
     When I click "#comment-00000000-0000-0000-0000-000000000013 .comment-reply-button"
     And I write "newest reply" in textbox
     And I click "#comment-post-button"
-    And I wait for AJAX to finish
-    Then the "#comments-wrapper > .single-reply:first-child" element should contain "newest reply"
+    Then I wait for the element "#comments-wrapper > .single-reply:first-child" to contain "newest reply"
     When I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
