@@ -234,6 +234,12 @@
     calc(var(--color-primary-l) - 10%)
   );
 }
+#project-like .like-counter,
+#project-like-small .like-counter {
+  padding: 0;
+  background: none;
+  border: 0;
+}
 #project-like #project-like-counter,
 #project-like-small #project-like-counter {
   font-size: 1.4rem;
@@ -888,6 +894,8 @@ input[type='number'] {
   }
 }
 .upload-project-image {
+  padding: 0;
+  border: 0;
   position: absolute;
   right: -20px;
   bottom: 0;

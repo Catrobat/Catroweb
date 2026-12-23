@@ -236,6 +236,8 @@ Feature: As a visitor I want to write, see and report comments.
     And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
+    Then the element "button#comment-report-button-00000000-0000-0000-0000-000000000001[type='button'][aria-label]" should exist
+    And the element "button.comment-reply-button[type='button'][aria-label]" should exist
     When I click "#comment-report-button-00000000-0000-0000-0000-000000000001"
     And I wait 500 milliseconds
     Then I should see "Report"

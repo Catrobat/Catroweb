@@ -139,6 +139,8 @@
   }
 }
 .profile__basic-info__avatar__btn-change {
+  padding: 0;
+  border: 0;
   right: 0;
   width: 3rem;
   height: 3rem;
