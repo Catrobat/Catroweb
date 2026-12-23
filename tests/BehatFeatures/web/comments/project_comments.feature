@@ -316,6 +316,39 @@ Feature: As a visitor I want to write, see and report comments.
     When I am on "/app/notifications"
     Then the element "#catro-notification-1" should not exist
 
+  Scenario: A reply written on the comment detail page should be saved under its parent comment
+    Given I log in as "OtherUser"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000001"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click ".add-reply-button"
+    And I write "my reply" in textbox
+    And I click "#comment-post-button"
+    And I wait for AJAX to finish
+    Then I should see "my reply"
+    When I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "c1"
+    And I should not see "my reply"
+    And one of the "#comment-00000000-0000-0000-0000-000000000001 .comment-replies-count span" elements should contain "1"
+
+  Scenario: A reply to a reply on the comment detail page should stay under the comment of the page
+    Given I log in as "Catrobat"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#comment-00000000-0000-0000-0000-000000000013 .comment-reply-button"
+    And I write "reply to a reply" in textbox
+    And I click "#comment-post-button"
+    And I wait for AJAX to finish
+    Then I should see "reply to a reply"
+    When I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "c13"
+    And I should see "reply to a reply"
+
   Scenario: Comment detail offers reply controls without project actions
     Given I log in as "Catrobat"
     And I go to "/app/project/comment/00000000-0000-0000-0000-000000000001"
