@@ -14,6 +14,7 @@ import MemberListController from '../controllers/studio/member-list_controller'
 import ProjectListController from '../controllers/studio/project-list_controller'
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import { compressImageIfNeeded, exceedsMaxSize, isAllowedImageType } from './ImageCompressor'
 
 import '../Project/ProjectList.css'
@@ -139,12 +140,22 @@ async function uploadCoverImage(url, file) {
         )
       }
     })
-  }
-
-  if (response.status === 422) {
+  } else if (response.status === 422) {
     response.text().then((text) => {
       showSnackbar('#share-snackbar', text, SnackbarDuration.error)
     })
+  } else if (response.status === 403) {
+    handleAccountState403(response, {
+      unverified: header?.dataset.transAccountNotVerified,
+      suspended: header?.dataset.transAccountSuspended,
+      error: header?.dataset.transError,
+    })
+  } else {
+    showSnackbar(
+      '#share-snackbar',
+      header?.dataset.transError || 'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
   }
 }
 

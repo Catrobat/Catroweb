@@ -5,7 +5,7 @@ import test from 'node:test'
 // Resolve the editor's extensionless API imports as Vite does.
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    const path = specifier.startsWith('../Api/') ? `${specifier}.js` : specifier
+    const path = /^\.\.\/(Api|Security)\//.test(specifier) ? `${specifier}.js` : specifier
     return { ...next(path, context), format: 'module' }
   },
 })

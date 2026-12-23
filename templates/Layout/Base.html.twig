@@ -51,6 +51,8 @@
         authenticationErrorText: '{{ 'errors.authentication.webview'|trans({}, 'catroweb')|replace({'\r': '', '\n': ' '})|trim|escape('js')|raw }}',
         unspecifiedErrorText: '{{ 'errors.unspecified'|trans({}, 'catroweb')|escape('js')|raw }}',
         retryButtonText: '{{ 'tryAgainButton'|trans({}, 'catroweb')|escape('js')|raw }}',
+        completeRegistrationText: '{{ 'register.completeRegistration.title'|trans({}, 'catroweb')|escape('js')|raw }}',
+        parentalConsentText: '{{ 'registration.consentPending.title'|trans({}, 'catroweb')|escape('js')|raw }}',
       },
       environment: '{{ app.environment }}',
     }</script>

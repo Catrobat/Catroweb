@@ -1,5 +1,6 @@
 import { withDisabledButton } from '../Components/PendingButton'
 import { createPictureElement } from '../Layout/ImageVariants'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 
 export function ProjectComments(config) {
   const {
@@ -718,7 +719,14 @@ export function ProjectComments(config) {
         } else if (response.status === 401) {
           redirectToLogin()
         } else if (response.status === 403) {
-          showErrorPopUp(noAdminRightsMessage)
+          return handleAccountState403(
+            response,
+            {
+              unverified: projectComments?.dataset.transAccountNotVerified,
+              suspended: projectComments?.dataset.transAccountSuspended,
+            },
+            noAdminRightsMessage,
+          )
         } else {
           throw new Error('Network response was not ok')
         }

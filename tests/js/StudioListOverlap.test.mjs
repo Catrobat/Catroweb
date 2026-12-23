@@ -14,6 +14,7 @@ const modules = new Map([
     '../../Layout/Snackbar',
     'export const SnackbarDuration = { error: 5000 }; export function showSnackbar() {}',
   ],
+  ['../../Security/AccountStateErrorHandler', 'export async function handleAccountState403() {}'],
   ['../../Api/AcceptLanguage', 'export default class { get() { return "en" } }'],
 ])
 
