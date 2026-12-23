@@ -1019,7 +1019,7 @@ final class BlockConverter
       null => Formula::false(),
       '_mouse_' => Formula::op('LOGICAL_OR', Formula::sensor('COLLIDES_WITH_FINGER'), Formula::op('EQUAL', Formula::variable($this->model->helper('finger on me')), self::position())),
       '_edge_' => Formula::sensor('COLLIDES_WITH_EDGE'),
-      default => Formula::collision($what),
+      default => Formula::collision($this->model->spriteObjectName($what) ?? $what),
     };
   }
 
