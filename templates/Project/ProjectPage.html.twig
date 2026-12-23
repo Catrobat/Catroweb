@@ -477,9 +477,9 @@
   const projectConfiguration = {
     id: '{{ project_id }}',
     messages: {
-      forbidden: '{{ 'api.updateProject.forbidden'|trans({}, 'catroweb') }}',
-      notFound: '{{ 'api.updateProject.notFound'|trans({}, 'catroweb') }}',
-      screenshotInvalid: '{{ 'api.project.screenshotInvalid'|trans({}, 'catroweb') }}',
+      forbidden: '{{ 'api.updateProject.forbidden'|trans({}, 'catroweb')|escape('js')|raw }}',
+      notFound: '{{ 'api.updateProject.notFound'|trans({}, 'catroweb')|escape('js')|raw }}',
+      screenshotInvalid: '{{ 'api.project.screenshotInvalid'|trans({}, 'catroweb')|escape('js')|raw }}',
       imageUploadSuccess: '{{ 'success.imgUpload'|trans({}, 'catroweb')|escape('js')|raw }}',
     }
   }
