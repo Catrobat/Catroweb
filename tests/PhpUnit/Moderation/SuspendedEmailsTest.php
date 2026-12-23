@@ -29,7 +29,7 @@ final class SuspendedEmailsTest extends KernelTestCase
     $this->assertInstanceOf(Connection::class, $connection);
     $this->connection = $connection;
     $this->connection->beginTransaction();
-    $this->emails = new SuspendedEmails($connection, new CanonicalFieldsUpdater(), 'secret');
+    $this->emails = new SuspendedEmails($connection, new CanonicalFieldsUpdater(), bin2hex(random_bytes(16)));
   }
 
   #[\Override]
