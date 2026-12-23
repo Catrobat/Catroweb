@@ -6,6 +6,7 @@ namespace App\Moderation;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportCategory;
@@ -35,6 +36,9 @@ use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 #[AsMessageHandler]
 final readonly class ScanContentImagesHandler
 {
+  /** ModerationNotification::moderation_action telling users that their profile picture was removed. */
+  public const string NOTIFICATION_AVATAR_REMOVED = 'avatar_removed';
+
   /** ponytail: only the largest images of big projects are scanned; raise it if nudity hides in small looks. */
   public const int MAX_IMAGES = 20;
 
@@ -123,6 +127,7 @@ final readonly class ScanContentImagesHandler
     if ($user->getAvatar() === $avatar) { // not replaced during the scan
       $user->setAvatar(null);
       $this->user_avatar_service->clearStoredAvatar($user);
+      $this->entity_manager->persist(new ModerationNotification($user, ContentType::User->value, $user_id, self::NOTIFICATION_AVATAR_REMOVED));
       $this->entity_manager->flush();
       $this->logger->warning('Avatar of user {id} removed: NSFW score {score}', ['id' => $user_id, 'score' => $result->nsfwScore]);
     }

@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'Agbur yettwaffren ad yettwakkes %days% n wussan seld mi yettwaffer, ma yella ur t-tesseɣtiḍ ara neɣ ur tessutreḍ ara aɛiwed.'
   moderation-hidden:
     message: 'Ameɣyad yesenqed aneqqis ɣef ugbur-ik yerna yeffer-it acku yerreẓ ilugan n temɣiwant-nneɣ.'
+  moderation-avatar-removed:
+    message: 'Tettwakkes tugna n umaɣnu-ik acku tettban-d am ugbur n imeqqranen. Tzemreḍ ad tsaliḍ tayeḍ.'
   moderation-reason:
     image: '{1}Tugna (%names%) tettban-d am ugbur n imeqqranen.|]1,Inf]Kra n tugniwin (%names%) ttbanent-d am ugbur n imeqqranen.'
     screenshot: 'Tuṭṭfa n wegdil tettban-d am ugbur n imeqqranen.'

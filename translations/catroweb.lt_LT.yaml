@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Paslėptas turinys bus ištrintas praėjus %days% d. nuo jo paslėpimo, nebent jį pataisysi arba pateiksi apeliaciją.'
   moderation-hidden:
     message: 'Moderatorius peržiūrėjo pranešimą apie tavo turinį ir jį paslėpė, nes jis pažeidžia mūsų bendruomenės taisykles.'
+  moderation-avatar-removed:
+    message: 'Tavo profilio paveikslėlis pašalintas, nes atrodė kaip turinys suaugusiesiems. Gali įkelti kitą.'
   moderation-reason:
     image: '{1}Paveikslėlis (%names%) atrodė kaip turinys suaugusiesiems.|]1,Inf]Kai kurie paveikslėliai (%names%) atrodė kaip turinys suaugusiesiems.'
     screenshot: 'Ekrano kopija atrodė kaip turinys suaugusiesiems.'

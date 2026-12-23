@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Përmbajtja e fshehur do të fshihet %days% ditë pasi u fsheh, përveç nëse e rregullon ose e apelon.'
   moderation-hidden:
     message: 'Një moderator shqyrtoi një raportim për përmbajtjen tënde dhe e fshehu sepse shkel rregullat e komunitetit.'
+  moderation-avatar-removed:
+    message: 'Fotoja jote e profilit u hoq sepse dukej si përmbajtje për të rritur. Mund të ngarkosh një tjetër.'
   moderation-reason:
     image: '{1}Një imazh (%names%) dukej si përmbajtje për të rritur.|]1,Inf]Disa imazhe (%names%) dukeshin si përmbajtje për të rritur.'
     screenshot: 'Pamja e ekranit dukej si përmbajtje për të rritur.'

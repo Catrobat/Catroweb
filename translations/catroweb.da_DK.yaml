@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Det skjulte indhold bliver slettet %days% dage efter, at det blev skjult, medmindre du retter det eller klager.'
   moderation-hidden:
     message: 'En moderator har gennemgået en anmeldelse af dit indhold og skjult det, fordi det bryder vores fællesskabsregler.'
+  moderation-avatar-removed:
+    message: 'Dit profilbillede blev fjernet, fordi det lignede indhold for voksne. Du kan uploade et andet.'
   moderation-reason:
     image: '{1}Et billede (%names%) lignede indhold for voksne.|]1,Inf]Nogle billeder (%names%) lignede indhold for voksne.'
     screenshot: 'Skærmbilledet lignede indhold for voksne.'

@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'A ga-ehichapụ ihe ezoro ezo ụbọchị %days% mgbe e zoro ya, ma ọ bụrụ na ị meziteghị ya ma ọ bụ rịọ ka e lebaghachi anya.'
   moderation-hidden:
     message: 'Onye nlekọta lebara anya n''akụkọ gbasara ihe gị ma zoo ya n''ihi na ọ na-emebi iwu obodo anyị.'
+  moderation-avatar-removed:
+    message: 'E wepụrụ foto profaịlụ gị n''ihi na o yiri ihe e mere maka ndị okenye. Ị nwere ike ibugo foto ọzọ.'
   moderation-reason:
     image: '{1}Otu foto (%names%) yiri ihe e mere maka ndị okenye.|]1,Inf]Ụfọdụ foto (%names%) yiri ihe e mere maka ndị okenye.'
     screenshot: 'Foto ihuenyo ahụ yiri ihe e mere maka ndị okenye.'

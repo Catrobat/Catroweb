@@ -707,6 +707,8 @@ catro-notifications:
     deletion: 'Die versteekte inhoud sal %days% dae nadat dit versteek is, geskrap word, tensy jy dit regmaak of appelleer.'
   moderation-hidden:
     message: '''n Moderator het ''n verslag oor jou inhoud nagegaan en dit versteek omdat dit ons gemeenskapsreëls oortree.'
+  moderation-avatar-removed:
+    message: 'Jou profielprent is verwyder omdat dit na volwasse inhoud gelyk het. Jy kan ''n ander een oplaai.'
   moderation-reason:
     image: '{1}''n Prent (%names%) het na volwasse inhoud gelyk.|]1,Inf]Sommige prente (%names%) het na volwasse inhoud gelyk.'
     screenshot: 'Die skermskoot het na volwasse inhoud gelyk.'

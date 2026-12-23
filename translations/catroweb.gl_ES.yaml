@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'O contido oculto eliminarase %days% días despois de ocultarse, a non ser que o corrixas ou o recorras.'
   moderation-hidden:
     message: 'Un moderador revisou unha denuncia sobre o teu contido e ocultouno porque incumpre as nosas normas da comunidade.'
+  moderation-avatar-removed:
+    message: 'Eliminouse a túa imaxe de perfil porque parecía contido para adultos. Podes subir outra.'
   moderation-reason:
     image: '{1}Unha imaxe (%names%) parecía contido para adultos.|]1,Inf]Algunhas imaxes (%names%) parecían contido para adultos.'
     screenshot: 'A captura de pantalla parecía contido para adultos.'

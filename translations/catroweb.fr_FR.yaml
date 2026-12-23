@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Le contenu masqué sera supprimé %days% jours après avoir été masqué, sauf si vous le corrigez ou contestez la décision.'
   moderation-hidden:
     message: 'Un modérateur a examiné un signalement concernant votre contenu et l''a masqué, car il enfreint nos règles de la communauté.'
+  moderation-avatar-removed:
+    message: 'Ta photo de profil a été supprimée, car elle semblait être du contenu pour adultes. Tu peux en envoyer une autre.'
   moderation-reason:
     image: '{1}Une image (%names%) semblait être du contenu pour adultes.|]1,Inf]Certaines images (%names%) semblaient être du contenu pour adultes.'
     screenshot: 'La capture d''écran semblait être du contenu pour adultes.'

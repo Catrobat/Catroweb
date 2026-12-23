@@ -684,6 +684,8 @@ catro-notifications:
     deletion: 'Maudhui yaliyofichwa yatafutwa siku %days% baada ya kufichwa, usipoyarekebisha au kukata rufaa.'
   moderation-hidden:
     message: 'Msimamizi amekagua ripoti kuhusu maudhui yako na kuyaficha kwa sababu yanavunja sheria za jumuiya yetu.'
+  moderation-avatar-removed:
+    message: 'Picha yako ya wasifu iliondolewa kwa sababu ilionekana kuwa maudhui ya watu wazima. Unaweza kupakia nyingine.'
   moderation-reason:
     image: '{1}Picha (%names%) ilionekana kuwa maudhui ya watu wazima.|]1,Inf]Baadhi ya picha (%names%) zilionekana kuwa maudhui ya watu wazima.'
     screenshot: 'Picha ya skrini ilionekana kuwa maudhui ya watu wazima.'

@@ -30,6 +30,7 @@ use App\Docs\DocsLibrary;
 use App\Moderation\AutoModerationService;
 use App\Moderation\ContentVisibilityManager;
 use App\Moderation\ReportProcessor;
+use App\Moderation\ScanContentImagesHandler;
 use App\System\Commands\Maintenance\PurgeHiddenContentCommand;
 use App\User\UserAvatarService;
 use OpenAPI\Server\Model\NotificationListResponse;
@@ -260,6 +261,8 @@ class NotificationsResponseManager extends AbstractResponseManager
         $message = $this->trans('catro-notifications.moderation-warning.message');
       } elseif ('' === $message && ReportProcessor::NOTIFICATION_ADMIN_HIDDEN === $action) {
         $message = $this->trans('catro-notifications.moderation-hidden.message');
+      } elseif ('' === $message && ScanContentImagesHandler::NOTIFICATION_AVATAR_REMOVED === $action) {
+        $message = $this->trans('catro-notifications.moderation-avatar-removed.message');
       }
 
       $reason = $this->moderationReason($notification->getModerationReason());

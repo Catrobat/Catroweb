@@ -706,6 +706,8 @@ catro-notifications:
     deletion: 'Der ausgeblendete Inhalt wird %days% Tage nach dem Ausblenden gelöscht, wenn du ihn nicht korrigierst oder Einspruch einlegst.'
   moderation-hidden:
     message: 'Ein Moderator hat eine Meldung zu deinem Inhalt geprüft und ihn ausgeblendet, weil er gegen unsere Community-Regeln verstößt.'
+  moderation-avatar-removed:
+    message: 'Dein Profilbild wurde entfernt, weil es nach Inhalten für Erwachsene aussah. Du kannst ein anderes hochladen.'
   moderation-reason:
     image: '{1}Ein Bild (%names%) sah nach Inhalten für Erwachsene aus.|]1,Inf]Einige Bilder (%names%) sahen nach Inhalten für Erwachsene aus.'
     screenshot: 'Der Screenshot sah nach Inhalten für Erwachsene aus.'

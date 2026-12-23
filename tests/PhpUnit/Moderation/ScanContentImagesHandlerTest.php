@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportCategory;
@@ -421,9 +422,19 @@ class ScanContentImagesHandlerTest extends TestCase
       $auto_moderation = $this->createMock(AutoModerationService::class);
       $auto_moderation->expects($this->never())->method('queueImageScan');
 
-      $this->handler($scanner, $auto_moderation, user: $user)(new ScanContentImages('user', 'u1'));
+      $persisted = [];
+      $this->handler($scanner, $auto_moderation, user: $user, on_persist: static function (object $entity) use (&$persisted): void {
+        $persisted[] = $entity;
+      })(new ScanContentImages('user', 'u1'));
 
       $this->assertSame($avatar, $user->getAvatar());
+      // Only the user whose picture was removed is told.
+      $this->assertCount(null === $avatar ? 1 : 0, $persisted);
+      foreach ($persisted as $notification) {
+        $this->assertInstanceOf(ModerationNotification::class, $notification);
+        $this->assertSame($user, $notification->getUser());
+        $this->assertSame(ScanContentImagesHandler::NOTIFICATION_AVATAR_REMOVED, $notification->getModerationAction());
+      }
     }
   }
 
@@ -455,12 +466,16 @@ class ScanContentImagesHandlerTest extends TestCase
     $this->assertNotNull($user->getAvatar());
   }
 
-  private function handler(ContentSafetyScanner $scanner, AutoModerationService $auto_moderation, float $threshold = 0.9, float $hide_threshold = 0.995, int $hide_min_images = 2, ?LoggerInterface $logger = null, ?User $user = null, ?\Closure $on_refresh = null): ScanContentImagesHandler
+  private function handler(ContentSafetyScanner $scanner, AutoModerationService $auto_moderation, float $threshold = 0.9, float $hide_threshold = 0.995, int $hide_min_images = 2, ?LoggerInterface $logger = null, ?User $user = null, ?\Closure $on_refresh = null, ?\Closure $on_persist = null): ScanContentImagesHandler
   {
     $entity_manager = $this->createStub(EntityManagerInterface::class);
     $entity_manager->method('find')->willReturn($user ?? new Project());
     if (null !== $on_refresh) {
       $entity_manager->method('refresh')->willReturnCallback($on_refresh);
+    }
+
+    if (null !== $on_persist) {
+      $entity_manager->method('persist')->willReturnCallback($on_persist);
     }
 
     $extracted_file_repository = $this->createStub(ExtractedFileRepository::class);
