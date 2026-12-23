@@ -70,11 +70,11 @@ export default class extends Controller {
 
           let text = ''
           if (activity.type === 'user') {
-            text = transJoin.replace('%user%', userLink)
+            text = transJoin.replace('%user%', () => userLink)
           } else if (activity.type === 'project') {
-            text = transAddProject.replace('%user%', userLink)
+            text = transAddProject.replace('%user%', () => userLink)
           } else if (activity.type === 'comment') {
-            text = transAddComment.replace('%user%', userLink)
+            text = transAddComment.replace('%user%', () => userLink)
           }
 
           li.innerHTML =

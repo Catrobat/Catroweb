@@ -46,19 +46,19 @@ export class MaintenanceHandler {
     if (featureName) {
       message = message.replace(
         'featureName',
-        `<span class="maintenance-feature-name bold-text">${featureName}</span>`,
+        () => `<span class="maintenance-feature-name bold-text">${featureName}</span>`,
       )
     }
     if (startDate) {
       message = message.replace(
         'maintenanceStart',
-        `<span class="maintenanceStart-start-date bold-text">${escapeHtml(startDate)}</span>`,
+        () => `<span class="maintenanceStart-start-date bold-text">${escapeHtml(startDate)}</span>`,
       )
     }
     if (endDate) {
       message = message.replace(
         'maintenanceEnd',
-        `<span class="maintenanceStart-end-date bold-text">${escapeHtml(endDate)}</span>`,
+        () => `<span class="maintenanceStart-end-date bold-text">${escapeHtml(endDate)}</span>`,
       )
     }
 

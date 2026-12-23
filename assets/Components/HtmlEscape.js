@@ -1,11 +1,8 @@
-const _escapeDiv = document.createElement('div')
+const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
+/** Safe as HTML text and inside a quoted attribute. */
 export function escapeHtml(str) {
-  _escapeDiv.textContent = str
-  return _escapeDiv.innerHTML
+  return String(str ?? '').replace(/[&<>"']/g, (char) => ENTITIES[char])
 }
 
-export function escapeAttr(str) {
-  _escapeDiv.textContent = str
-  return _escapeDiv.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-}
+export const escapeAttr = escapeHtml

@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
       icon: 'question',
       showCancelButton: true,
       allowOutsideClick: false,
-      confirmButtonText: trans.unfollowButton.replace('%username%', username),
+      confirmButtonText: trans.unfollowButton.replace('%username%', () => escapeHtml(username)),
       cancelButtonText: trans.cancelButton,
       customClass: {
         confirmButton: 'btn btn-primary',
