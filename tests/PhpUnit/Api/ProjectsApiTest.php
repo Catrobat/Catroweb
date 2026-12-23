@@ -14,6 +14,7 @@ use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Api\Services\Projects\ProjectsResponseManager;
 use App\Api\Services\Reactions\ReactionsApiFacade;
 use App\Api\Services\ValidationWrapper;
+use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\System\BackgroundJobRepository;
@@ -36,6 +37,8 @@ use Monolog\Logger;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\ProjectResponse;
 use OpenAPI\Server\Model\ProjectsListResponse;
+use OpenAPI\Server\Model\ProjectUploadSessionRequest;
+use OpenAPI\Server\Model\ProjectUploadSessionResponse;
 use OpenAPI\Server\Model\UpdateProjectRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -1123,5 +1126,49 @@ final class ProjectsApiTest extends KernelTestCase
     $this->assertStringNotContainsString('/', $disposition);
 
     unlink($tmp);
+  }
+
+  public function testProjectsUploadsPostFallsBackToPocketcodeForUnknownFlavor(): void
+  {
+    $root = sys_get_temp_dir().'/projects-api-flavor-'.bin2hex(random_bytes(4));
+    $this->upload_root = $root;
+    $store = new ResumableUploadStore($root, 1000);
+
+    $authentication = $this->createStub(AuthenticationManager::class);
+    $authentication->method('getAuthenticatedUser')->willReturn($this->uploader());
+    $facade = $this->createStub(ProjectsApiFacade::class);
+    $facade->method('getAuthenticationManager')->willReturn($authentication);
+
+    $api = new ProjectsApi(
+      $facade,
+      $this->reactions_facade,
+      $this->createStub(CodeTreeBuilder::class),
+      $this->createStub(RemixManager::class),
+      $this->createStub(ScreenshotRepository::class),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_upload_daily_flavor'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_reaction_burst_flavor'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_download_burst_flavor'),
+      new RequestStack(),
+      new \Psr\Log\NullLogger(),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_open_burst_flavor'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_burst_flavor'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_daily_flavor'),
+      $this->createStub(ScratchManager::class),
+      $store,
+    );
+
+    $responseCode = 0;
+    $responseHeaders = [];
+    $invalidRequest = new ProjectUploadSessionRequest(['file_size' => 10, 'flavor' => 'foo']);
+    $invalidResponse = $api->projectsUploadsPost($invalidRequest, $responseCode, $responseHeaders);
+    $this->assertSame(Response::HTTP_CREATED, $responseCode);
+    $this->assertInstanceOf(ProjectUploadSessionResponse::class, $invalidResponse);
+    $this->assertSame(Flavor::POCKETCODE, $store->find((string) $invalidResponse->getId(), $this->uploader())?->flavor);
+
+    $validRequest = new ProjectUploadSessionRequest(['file_size' => 10, 'flavor' => Flavor::LUNA]);
+    $validResponse = $api->projectsUploadsPost($validRequest, $responseCode, $responseHeaders);
+    $this->assertSame(Response::HTTP_CREATED, $responseCode);
+    $this->assertInstanceOf(ProjectUploadSessionResponse::class, $validResponse);
+    $this->assertSame(Flavor::LUNA, $store->find((string) $validResponse->getId(), $this->uploader())?->flavor);
   }
 }

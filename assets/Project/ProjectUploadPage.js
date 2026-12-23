@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!container) return
 
   const apiUrl = container.dataset.apiUrl
+  const flavor = container.dataset.flavor || 'pocketcode'
   const projectUrlTemplate = container.dataset.projectUrl
 
   const trans = {
@@ -127,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const upload = await requestJson('POST', `${apiUrl}/uploads`, {
         file_size: file.size,
-        flavor: 'pocketcode',
+        flavor,
         private: false,
       })
       uploadId = upload.id
