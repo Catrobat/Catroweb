@@ -376,6 +376,31 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertCount(1, $table);
   }
 
+  public function testGetRetentionInfoReturnsRealExpiryDateForOlderProject(): void
+  {
+    $table = [];
+    $service = $this->buildServiceOverTable($table, false);
+
+    $uploaded_at = new \DateTime('-45 days');
+    $user = $this->createStub(User::class);
+    $user->method('isVerified')->willReturn(true);
+
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('older-project');
+    $project->method('getVisible')->willReturn(true);
+    $project->method('getDownloads')->willReturn(0);
+    $project->method('getUser')->willReturn($user);
+    $project->method('getUploadedAt')->willReturn($uploaded_at);
+
+    $info = $service->getRetentionInfo($project);
+    $expected_expiry = $service->getExpiryDate($project, $info['tier']);
+
+    self::assertSame(StorageLifecycleService::STANDARD_DAYS, $info['tier']);
+    self::assertEquals($expected_expiry, $info['expiry']);
+    self::assertGreaterThanOrEqual(44, $info['remaining']);
+    self::assertLessThanOrEqual(45, $info['remaining']);
+  }
+
   /**
    * An active project that normal retention keeps for a year.
    */
