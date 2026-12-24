@@ -17,6 +17,7 @@ use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -114,7 +115,11 @@ class StudioApiProcessor extends AbstractApiProcessor
       }
       $this->studio_manager->addUserToStudio($admin->getUser(), $studio, $user);
     } else {
-      $this->studio_manager->setJoinRequest($user, $studio, StudioJoinRequest::STATUS_PENDING);
+      try {
+        $this->studio_manager->setJoinRequest($user, $studio, StudioJoinRequest::STATUS_PENDING);
+      } catch (UniqueConstraintViolationException) {
+        // A parallel request (a double click) stored the join request first: it is requested, which is what was asked.
+      }
     }
 
     return true;
@@ -166,8 +171,20 @@ class StudioApiProcessor extends AbstractApiProcessor
     $added = [];
     $failed = [];
 
-    foreach ($project_ids as $project_id) {
-      $result = $this->addProject($user, $studio, $project_id);
+    $project_ids = array_values($project_ids);
+    foreach ($project_ids as $index => $project_id) {
+      try {
+        $result = $this->addProject($user, $studio, $project_id);
+      } catch (UniqueConstraintViolationException) {
+        // A parallel request (a double click) is adding the same projects, and the closed entity manager can store no
+        // more: this project and the rest of the batch are what that request adds.
+        foreach (array_slice($project_ids, $index) as $rest_id) {
+          $failed[] = ['project_id' => $rest_id, 'reason' => 'conflict'];
+        }
+
+        break;
+      }
+
       if ('ok' === $result) {
         $added[] = $project_id;
       } else {
@@ -180,6 +197,8 @@ class StudioApiProcessor extends AbstractApiProcessor
 
   /**
    * @return string 'ok'|'not_found'|'conflict'
+   *
+   * @throws UniqueConstraintViolationException if a parallel request added the project first; the entity manager is closed then
    */
   public function addProject(User $user, Studio $studio, string $project_id): string
   {

@@ -267,13 +267,16 @@ class StudioManager
     return $comment;
   }
 
+  /**
+   * @throws UniqueConstraintViolationException if a parallel request added the project first; the entity manager is closed then
+   */
   public function addProjectToStudio(User $user, Studio $studio, Project $project): ?StudioProject
   {
     if (!$this->isUserInStudio($user, $studio)) {
       return null;
     }
 
-    $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_PROJECT);
+    $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_PROJECT, false);
     $studioProgram = $this->createStudioProgram($user, $studio, $activity, $project);
 
     // The notification shows the project's name: the members must not hear about one they can't open.
@@ -687,6 +690,7 @@ class StudioManager
    * earlier membership (a lifted ban ends it), so it is pending again.
    *
    * @throws ORMException
+   * @throws UniqueConstraintViolationException if a parallel request added the join request first; the entity manager is closed then
    */
   public function setJoinRequest(User $user, Studio $studio, string $status): ?StudioJoinRequest
   {

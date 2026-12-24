@@ -6,10 +6,15 @@ namespace Tests\PhpUnit\Api\Services\Studio;
 
 use App\Api\Services\Studio\StudioApiProcessor;
 use App\Api\Services\Studio\StudioRequestValidator;
+use App\DB\Entity\Project\Project;
+use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\Studio\StudioProject;
+use App\DB\Entity\User\User;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -91,6 +96,53 @@ final class StudioApiProcessorTest extends TestCase
     $name = str_repeat('a', 2 * StudioRequestValidator::MAX_NAME_LENGTH - 7).' x@y.io';
 
     $this->assertStringEndsWith('[contact removed]', (string) $this->createProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH));
+  }
+
+  /**
+   * The entity manager is closed once an insert is rejected: this request can store no more of the batch.
+   */
+  #[Group('unit')]
+  public function testBatchAddStopsWhereAParallelRequestAddedAProject(): void
+  {
+    $user = new User();
+    $user->setId('user');
+    $project = new Project();
+    $project->setUser($user);
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('find')->willReturn($project);
+
+    $calls = 0;
+    $studio_manager = $this->createStub(StudioManager::class);
+    $studio_manager->method('findStudioProject')->willReturn(null);
+    $studio_manager->method('addProjectToStudio')->willReturnCallback(
+      function () use (&$calls): StudioProject {
+        if (2 === ++$calls) {
+          throw $this->createStub(UniqueConstraintViolationException::class);
+        }
+
+        return new StudioProject();
+      },
+    );
+
+    $result = new StudioApiProcessor($studio_manager, $project_manager, $this->createStub(TextSanitizer::class), $this->createStub(AutoModerationService::class))
+      ->addProjects($user, new Studio(), ['p1', 'p2', 'p3'])
+    ;
+
+    $this->assertSame(['p1'], $result['added']);
+    $this->assertSame([['project_id' => 'p2', 'reason' => 'conflict'], ['project_id' => 'p3', 'reason' => 'conflict']], $result['failed']);
+  }
+
+  #[Group('unit')]
+  public function testJoinRequestStoredByAParallelRequestIsRequested(): void
+  {
+    $studio_manager = $this->createStub(StudioManager::class);
+    $studio_manager->method('setJoinRequest')->willThrowException($this->createStub(UniqueConstraintViolationException::class));
+    $studio = new Studio();
+    $studio->setIsPublic(false);
+
+    $processor = new StudioApiProcessor($studio_manager, $this->createStub(ProjectManager::class), $this->createStub(TextSanitizer::class), $this->createStub(AutoModerationService::class));
+
+    $this->assertTrue($processor->joinStudio(new User(), $studio));
   }
 
   private function createProcessor(): StudioApiProcessor

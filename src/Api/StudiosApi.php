@@ -397,7 +397,15 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $result = $this->facade->getProcessor()->addProject($user, $studio, $project_id);
+    try {
+      $result = $this->facade->getProcessor()->addProject($user, $studio, $project_id);
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the project between the check and the insert.
+      $responseCode = Response::HTTP_CONFLICT;
+
+      return;
+    }
+
     if ('not_found' === $result) {
       $responseCode = Response::HTTP_NOT_FOUND;
 

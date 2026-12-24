@@ -323,6 +323,25 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testAddProjectLosingARaceReturnsConflict(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($this->createStub(Studio::class));
+    $this->loader->method('loadStudioUser')->willReturn($this->createStub(StudioUser::class));
+    $this->processor->method('addProject')->willThrowException($this->createStub(UniqueConstraintViolationException::class));
+
+    $request = $this->createStub(StudioAddProjectRequest::class);
+    $request->method('getProjectId')->willReturn('project-1');
+
+    $this->api->studiosIdProjectsPost('some-id', $request, 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_CONFLICT, $response_code);
+  }
+
+  #[Group('unit')]
   public function testAddProjectNotMemberReturnsForbidden(): void
   {
     $response_code = 200;

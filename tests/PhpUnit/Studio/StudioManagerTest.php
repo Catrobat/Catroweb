@@ -78,7 +78,7 @@ class StudioManagerTest extends KernelTestCase
     $this->studio = $this->object->createStudio($this->user, $studio_name, 'test description');
   }
 
-  private function createManager(StudioUserRepository $studio_user_repository): StudioManager
+  private function createManager(StudioUserRepository $studio_user_repository, ?StudioJoinRequestRepository $join_request_repository = null): StudioManager
   {
     /** @var StudioRepository $studio_repository */
     $studio_repository = $this->entity_manager->getRepository(Studio::class);
@@ -106,7 +106,7 @@ class StudioManagerTest extends KernelTestCase
       $studio_project_repository,
       $studio_user_repository,
       $user_comment_repository,
-      $studio_join_request_repository,
+      $join_request_repository ?? $studio_join_request_repository,
       $studio_program_repository,
       $parameter_bag,
       $notification_manager,
@@ -202,6 +202,62 @@ class StudioManagerTest extends KernelTestCase
     $this->assertInstanceOf(Studio::class, $this->studio);
     $this->assertSame(2, $this->object->countStudioUsers($this->studio));
     $this->assertSame($activities, $this->object->countStudioActivities($this->studio), 'The activity of the rejected join must not stay');
+  }
+
+  #[Group('integration')]
+  public function testDatabaseRejectsAProjectAddedTwiceByParallelRequests(): void
+  {
+    $this->assertInstanceOf(User::class, $this->user);
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $project = $this->project_fixture->insertProject(['owned by' => 'catroweb', 'name' => 'twice '.uniqid()]);
+    $this->assertInstanceOf(StudioProject::class, $this->object->addProjectToStudio($this->user, $this->studio, $project));
+    $activities = $this->object->countStudioActivities($this->studio);
+
+    try {
+      $this->object->addProjectToStudio($this->user, $this->studio, $project);
+      $this->fail('The second row of the project must be rejected');
+    } catch (UniqueConstraintViolationException) {
+    }
+
+    $this->reopenEntityManager();
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertSame(1, $this->object->countStudioProjects($this->studio, $this->user));
+    $this->assertSame($activities, $this->object->countStudioActivities($this->studio), 'The activity of the rejected add must not stay');
+  }
+
+  #[Group('integration')]
+  public function testDatabaseRejectsASecondJoinRequestOfAParallelRequest(): void
+  {
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $requester = $this->service(UserDataFixtures::class)->insertUser(['name' => 'requester_'.uniqid(), 'password' => '123456']);
+    $this->assertInstanceOf(StudioJoinRequest::class, $this->object->setJoinRequest($requester, $this->studio, StudioJoinRequest::STATUS_PENDING));
+
+    $repository = $this->entity_manager->getRepository(StudioJoinRequest::class);
+    $stale = true;
+    $stub = $this->createStub(StudioJoinRequestRepository::class);
+    $stub->method('findJoinRequestByUserAndStudio')->willReturnCallback(
+      static function (User $looked_up, Studio $studio) use ($repository, &$stale): ?StudioJoinRequest {
+        if ($stale) {
+          $stale = false;
+
+          return null;
+        }
+
+        return $repository->findOneBy(['user' => $looked_up, 'studio' => $studio]);
+      },
+    );
+    /** @var StudioUserRepository $studio_user_repository */
+    $studio_user_repository = $this->entity_manager->getRepository(StudioUser::class);
+
+    try {
+      $this->createManager($studio_user_repository, $stub)->setJoinRequest($requester, $this->studio, StudioJoinRequest::STATUS_PENDING);
+      $this->fail('The second join request must be rejected');
+    } catch (UniqueConstraintViolationException) {
+    }
+
+    $this->reopenEntityManager();
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertCount(1, $this->object->findPendingJoinRequests($this->studio));
   }
 
   #[Group('integration')]
