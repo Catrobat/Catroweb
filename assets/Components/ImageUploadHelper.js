@@ -31,6 +31,7 @@ export function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new window.FileReader()
     reader.onerror = () => reject(new Error('Failed to read image file'))
+    reader.onabort = () => reject(new Error('Image file reading was cancelled'))
     reader.onload = (event) => resolve(event.currentTarget.result)
     reader.readAsDataURL(file)
   })
