@@ -38,7 +38,7 @@ final class ParentalConsentMailTest extends TestCase
     $manager->expects($sent ? $this->once() : $this->never())->method('persist')->with($this->callback(static fn (ConsentLog $log): bool => $log->getUser() === $user && 'consent_requested' === $log->getAction() && 'parent@example.org' === $log->getParentEmail()));
     $manager->expects($sent ? $this->once() : $this->never())->method('flush');
 
-    $this->service($mailer, $manager)->sendConsentRequest($user);
+    $this->assertSame($sent, $this->service($mailer, $manager)->sendConsentRequest($user));
   }
 
   /** @return iterable<string, array{bool}> */

@@ -27,11 +27,11 @@ class ParentalConsentService
   ) {
   }
 
-  public function sendConsentRequest(User $user): void
+  public function sendConsentRequest(User $user): bool
   {
     $parent_email = $user->getParentEmail();
     if (null === $parent_email || '' === $parent_email) {
-      return;
+      return false;
     }
 
     $theme = $this->parameter_bag->get('umbrellaTheme');
@@ -56,10 +56,12 @@ class ParentalConsentService
     );
 
     if (!$sent) {
-      return;
+      return false;
     }
 
     $this->logAction($user, 'consent_requested', $parent_email);
+
+    return true;
   }
 
   public function sendManagementLink(string $parent_email): void
