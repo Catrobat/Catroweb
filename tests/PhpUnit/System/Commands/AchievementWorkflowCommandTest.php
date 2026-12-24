@@ -52,7 +52,7 @@ final class AchievementWorkflowCommandTest extends TestCase
   }
 
   /**
-   * @return iterable<string, array{string, string, ?int}>
+   * @return iterable<string, array{string, non-empty-string, ?int}>
    */
   public static function provideAchievements(): iterable
   {
