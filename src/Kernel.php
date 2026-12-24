@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App;
 
 use App\System\Log\IgnoreLoginRequiredAccessDenied;
+use App\System\Log\IgnoreRetriedJobFailure;
 use App\System\Log\MaskPersonalData;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -22,6 +23,7 @@ class Kernel extends BaseKernel implements CompilerPassInterface
     // The Bugsnag bundle has no config option for custom callbacks.
     $container->getDefinition('bugsnag')
       ->addMethodCall('registerCallback', [new Reference(IgnoreLoginRequiredAccessDenied::class)])
+      ->addMethodCall('registerCallback', [new Reference(IgnoreRetriedJobFailure::class)])
       ->addMethodCall('registerCallback', [new Reference(MaskPersonalData::class)])
     ;
   }

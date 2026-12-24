@@ -21,7 +21,8 @@ return static function (ContainerConfigurator $containerConfigurator): void {
       'transports' => [
         'mail' => $queue('mail'),
         'default' => $queue('default'),
-        'scratch' => $queue('scratch', ['max_retries' => 2, 'delay' => 60_000]),
+        // Retries after 1, 2 and 4 minutes: longer than a short outage of Scratch, shorter than the 10 minutes the search page waits.
+        'scratch' => $queue('scratch', ['delay' => 60_000, 'multiplier' => 2]),
         'uploads' => $queue('uploads', ['max_retries' => 1]),
         // Bulk clean-ups that chain one batch after the next for as long as there is work; their own worker.
         'cleanup' => $queue('cleanup'),
