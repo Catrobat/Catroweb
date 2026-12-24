@@ -97,9 +97,9 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
     $user->setPassword(PasswordGenerator::generateRandomPassword());
     $user->setOauthUser(true);
     $user->setVerified(true);
-    $this->achievement_manager->unlockAchievementAccountVerification($user);
-
     $this->user_manager->updateUser($user);
+    // The user only has an id once it is saved
+    $this->achievement_manager->unlockAchievementAccountVerification($user);
 
     return $user;
   }
