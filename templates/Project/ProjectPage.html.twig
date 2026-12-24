@@ -115,8 +115,10 @@
 
     <div class="col-7 col-sm-8 col-md-8 col-lg-5">
       <div class="name-wrapper">
-        <span id="name" class="h2 project-name">{{ project_name }}</span>
-        <span id="name-translation" class="h2 project-name" style="display: none;" lang=""></span>
+        <h1 class="project-title h2 m-0 no-textfill">
+          <span id="name" class="h2 project-name">{{ project_name }}</span>
+          <span id="name-translation" class="h2 project-name" style="display: none;" lang=""></span>
+        </h1>
 
         {% if app.user and my_project %}
           <span>

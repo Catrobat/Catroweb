@@ -337,6 +337,11 @@ table td:nth-child(1) {
   max-width: 100%;
 }
 
+.project-title {
+  display: flex;
+  min-width: 0;
+}
+
 .project-name {
   min-width: 30px;
   overflow: hidden;

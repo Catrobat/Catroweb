@@ -26,13 +26,14 @@ Feature: Project title, description and credits should be translatable via a but
   Scenario: Translate button should translate only title when description and credits not available
     Given I am on "/app/project/1"
     And I wait for the page to be loaded
+    Then the "h1 > #name" element should contain "project1"
     When I click "#project-translation-button"
     And I wait for AJAX to finish
     Then the element "#remove-project-translation-button" should be visible
     And the element "#remove-project-translation-button" should have a attribute "aria-label" with value "Hide translation"
     And the element "#remove-project-translation-button [data-bs-toggle]" should not exist
     And the element "#name-translation" should be visible
-    And the "#name-translation" element should contain "translated project1"
+    And the "h1 > #name-translation" element should contain "translated project1"
     And the element "#description" should be visible
     And the "#description" element should contain "No description available."
     And the element "#credits" should be visible
