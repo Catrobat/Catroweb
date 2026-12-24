@@ -18,6 +18,7 @@ final class CronTasks
   /** @return list<CronTask> */
   public static function all(): array
   {
+    /** @param string|list<string> $command */
     $task = static fn (string $name, string|array $command, string $interval, int $timeout, bool $slow = false): CronTask => new CronTask($name, ['bin/console', ...(array) $command], $interval, $timeout, $slow);
 
     return [

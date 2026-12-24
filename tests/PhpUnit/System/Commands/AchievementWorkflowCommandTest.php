@@ -25,6 +25,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[Group('unit')]
 final class AchievementWorkflowCommandTest extends TestCase
 {
+  /**
+   * @param non-empty-string $method
+   */
   #[DataProvider('provideAchievements')]
   public function testUsesTheOriginalEligibilityAndSkipsAwardedAndMissingUsers(string $title, string $method, ?int $years): void
   {
