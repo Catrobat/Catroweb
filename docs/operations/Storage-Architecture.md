@@ -30,7 +30,7 @@ The avatar files (`public/resources/images/users/{avatar_key}-*`) are deleted wi
 
 ## Disk pressure
 
-`StorageLifecycleService` shortens project retention as the disk holding the projects fills: halved at 70%, quartered at 85%, uploads paused above 95%. `catrobat:storage:lifecycle` deletes expired projects daily. `/admin/system/maintenance/list` shows disk usage and the pressure level (it follows the symlinks to the real disk).
+`StorageLifecycleService` shortens project retention as the disk holding the projects fills: halved at 70%, quartered at 85%. Uploads are not paused; one that no longer fits on the disk fails. `catrobat:storage:lifecycle` deletes expired projects daily. `/admin/system/maintenance/list` shows disk usage and the pressure level (it follows the symlinks to the real disk).
 
 ## Projects with lost files
 

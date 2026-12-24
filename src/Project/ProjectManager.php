@@ -242,18 +242,22 @@ class ProjectManager
     }
 
     $extracted_file = $this->file_extractor->extract($file);
+    $staged_zip = null;
     try {
-      return $this->addExtractedProject($request, $extracted_file);
+      // Before the database changes: a full disk must fail the upload while the project is still as it was.
+      $staged_zip = $this->file_repository->stageProjectZipFile($file);
+
+      return $this->addExtractedProject($request, $extracted_file, $staged_zip);
     } finally {
-      // On success the extraction has already moved to the project's extract dir; a rejected upload leaves nothing.
-      new Filesystem()->remove($extracted_file->getPath());
+      // On success both have already moved to the project's own place; a rejected upload leaves nothing.
+      new Filesystem()->remove(array_filter([$extracted_file->getPath(), $staged_zip]));
     }
   }
 
   /**
    * @throws ORMException
    */
-  private function addExtractedProject(AddProjectRequest $request, ExtractedCatrobatFile $extracted_file): ?Project
+  private function addExtractedProject(AddProjectRequest $request, ExtractedCatrobatFile $extracted_file, string $staged_zip): ?Project
   {
     $file = $request->getProjectFile();
     $this->file_sanitizer->sanitize($extracted_file);
@@ -350,38 +354,12 @@ class ProjectManager
       return null;
     }
 
-    // Safe file replacement: rename old zip before saving new one, restore on failure
     $project_id = $project->getId() ?? throw new \RuntimeException('Project ID must not be null after persist');
     $filesystem = new Filesystem();
     $lock = $this->locks->createLock(ProjectZipReconstructor::lockName($project_id));
     $lock->acquire(true);
     try {
-      $has_old_zip = $this->file_repository->checkIfProjectZipFileExists($project_id);
-      $backup_path = $this->file_repository->zip_dir.$project_id.'.catrobat.bak';
-
-      if ($has_old_zip) {
-        $filesystem->rename(
-          $this->file_repository->zip_dir.$project_id.'.catrobat',
-          $backup_path,
-          true,
-        );
-      }
-
-      try {
-        $this->file_repository->saveProjectZipFile($file, $project_id);
-      } catch (\Exception $e) {
-        $this->logger->error('UploadError -> saveProjectZipFile failed, restoring backup', ['exception' => $e]);
-        if ($has_old_zip && file_exists($backup_path)) {
-          $filesystem->rename($backup_path, $this->file_repository->zip_dir.$project_id.'.catrobat', true);
-        }
-
-        throw $e;
-      }
-
-      // New zip saved successfully, remove backup
-      if (file_exists($backup_path)) {
-        $filesystem->remove($backup_path);
-      }
+      $this->file_repository->publishStagedZipFile($staged_zip, $project_id);
 
       // A re-upload restores a project whose files were lost: show it again right away. The flush updates the
       // search index; the DQL update covers the detector flagging the row after this request loaded the entity.
