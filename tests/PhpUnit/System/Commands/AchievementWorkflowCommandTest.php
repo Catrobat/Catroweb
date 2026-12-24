@@ -10,6 +10,7 @@ use App\System\Commands\DBUpdater\CronJobs\AchievementWorkflowCommand;
 use App\System\Cron\CronTasks;
 use App\User\Achievements\AchievementManager;
 use App\User\UserManager;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -43,7 +44,7 @@ final class AchievementWorkflowCommandTest extends TestCase
     $achievements->expects($this->once())->method('findUserAchievementsOfAchievement')->with($title)->willReturn([new UserAchievement()->setUser($awarded)]);
     $achievements->expects($this->once())->method($method)->with($eligible);
 
-    $tester = new CommandTester(new AchievementWorkflowCommand($users, $achievements));
+    $tester = new CommandTester(new AchievementWorkflowCommand($users, $achievements, $this->createStub(EntityManagerInterface::class)));
     $this->assertSame(Command::SUCCESS, $tester->execute(['achievement' => $title]));
 
     $task = CronTasks::find('Add '.$title.' UserAchievements');
@@ -71,7 +72,7 @@ final class AchievementWorkflowCommandTest extends TestCase
     $achievements = $this->createMock(AchievementManager::class);
     $achievements->expects($this->never())->method('findUserAchievementsOfAchievement');
 
-    $tester = new CommandTester(new AchievementWorkflowCommand($users, $achievements));
+    $tester = new CommandTester(new AchievementWorkflowCommand($users, $achievements, $this->createStub(EntityManagerInterface::class)));
     $this->assertSame(Command::INVALID, $tester->execute(['achievement' => 'unknown']));
   }
 
@@ -94,8 +95,26 @@ final class AchievementWorkflowCommandTest extends TestCase
       return null;
     });
 
-    $tester = new CommandTester(new AchievementWorkflowCommand($users, $achievements));
+    $tester = new CommandTester(new AchievementWorkflowCommand($users, $achievements, $this->createStub(EntityManagerInterface::class)));
     $this->assertSame(Command::SUCCESS, $tester->execute(['achievement' => 'bronze_user']));
     $this->assertStringContainsString('Unlock failed', $tester->getDisplay());
   }
+  public function testStopsWhenUnlockFailureClosesEntityManager(): void
+  {
+    $user = new User();
+    $user->setId('first');
+    $users = $this->createMock(UserManager::class);
+    $users->method('getUserIDList')->willReturn(['first', 'second']);
+    $users->expects($this->once())->method('find')->with('first')->willReturn($user);
+    $achievements = $this->createMock(AchievementManager::class);
+    $achievements->method('findUserAchievementsOfAchievement')->willReturn([]);
+    $achievements->method('unlockAchievementBronzeUser')->willThrowException(new \RuntimeException('Database closed'));
+    $entityManager = $this->createStub(EntityManagerInterface::class);
+    $entityManager->method('isOpen')->willReturn(false);
+
+    $tester = new CommandTester(new AchievementWorkflowCommand($users, $achievements, $entityManager));
+    $this->assertSame(Command::FAILURE, $tester->execute(['achievement' => 'bronze_user']));
+    $this->assertStringContainsString('Database closed', $tester->getDisplay());
+  }
+
 }

@@ -9,6 +9,7 @@ use App\DB\Entity\User\Achievements\UserAchievement;
 use App\DB\Entity\User\User;
 use App\User\Achievements\AchievementManager;
 use App\User\UserManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -18,7 +19,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'catrobat:workflow:achievement', description: 'Unlock bronze_user, silver_user, gold_user, diamond_user or perfect_profile achievements')]
 class AchievementWorkflowCommand extends Command
 {
-  public function __construct(private readonly UserManager $user_manager, private readonly AchievementManager $achievement_manager)
+  public function __construct(private readonly UserManager $user_manager, private readonly AchievementManager $achievement_manager, private readonly EntityManagerInterface $entity_manager)
   {
     parent::__construct();
   }
@@ -66,7 +67,10 @@ class AchievementWorkflowCommand extends Command
       try {
         $unlock($user);
       } catch (\Exception $exception) {
-        $output->writeln($exception->getMessage());
+        $output->writeln('<error>'.$exception->getMessage().'</error>');
+        if (!$this->entity_manager->isOpen()) {
+          return Command::FAILURE;
+        }
       }
     }
 
