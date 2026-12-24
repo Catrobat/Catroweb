@@ -38,9 +38,6 @@
     "catrobat/capi": {
         "version": "v1.0.43"
     },
-    "codercat/jwk-to-pem": {
-        "version": "0.0.3"
-    },
     "composer/package-versions-deprecated": {
         "version": "1.11.99.5"
     },
@@ -207,24 +204,6 @@
     },
     "gesdinet/jwt-refresh-token-bundle": {
         "version": "v0.12.0"
-    },
-    "google/apiclient": {
-        "version": "2.0",
-        "recipe": {
-            "repo": "github.com/symfony/recipes-contrib",
-            "branch": "master",
-            "version": "2.0",
-            "ref": "49c5d7a66d863d28513979bf0666dc77599100c0"
-        },
-        "files": [
-            "config/packages/google_apiclient.yaml"
-        ]
-    },
-    "google/apiclient-services": {
-        "version": "v0.127"
-    },
-    "google/auth": {
-        "version": "v1.7.1"
     },
     "guzzlehttp/guzzle": {
         "version": "6.5.2"
