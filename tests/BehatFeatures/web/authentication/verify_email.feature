@@ -52,6 +52,16 @@ Feature: Verify the email address
     And I wait for the page to be loaded
     Then the "verify-pending-email" field should contain "Alice@catrobat.at"
 
+  Scenario: Submitting the unchanged email address does not claim that a mail was sent
+    Given I log in as "Alice"
+    And I am on "/app/verify-pending"
+    And I wait for the page to be loaded
+    When I click "summary"
+    And I fill in "verify-pending-password" with "123456"
+    And I click "[data-security--verify-pending-target='submit']"
+    And I wait for AJAX to finish
+    Then the element "[data-security--verify-pending-target='feedback']" should not be visible
+
   Scenario: An unverified user can open the password reset page
     Given I log in as "Alice"
     And I am on "/app/reset-password"
