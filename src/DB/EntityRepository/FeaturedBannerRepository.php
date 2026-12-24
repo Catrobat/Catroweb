@@ -29,7 +29,7 @@ class FeaturedBannerRepository extends ServiceEntityRepository
       ->select('fb')
       ->leftJoin('fb.project', 'p')
       ->where('fb.active = true')
-      ->andWhere('p.id IS NULL OR p.has_missing_files = false')
+      ->andWhere('p.id IS NULL OR (p.has_missing_files = false AND p.auto_hidden = false)')
       ->orderBy('fb.priority', \SortDirection::Descending)
       ->addOrderBy('fb.id', \SortDirection::Descending)
       ->setMaxResults($limit)
