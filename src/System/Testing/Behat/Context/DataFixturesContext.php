@@ -38,6 +38,7 @@ use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\Notifications\NewProjectNotification;
 use App\DB\Entity\User\Notifications\RemixNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\MediaLibrary\MediaAssetRepository;
 use App\DB\Enum\AppealState;
 use App\DB\Enum\ReportState;
 use App\DB\Generator\MyUuidGenerator;
@@ -870,7 +871,20 @@ class DataFixturesContext implements Context
 
       $em->persist($asset);
       $em->flush();
+
+      if (!empty($row['file'])) {
+        $this->service(MediaAssetRepository::class)->saveFile(new File($this->FIXTURES_DIR.$row['file']), $asset->getId(), $asset->getExtension());
+      }
     }
+  }
+
+  #[\Behat\Step\Then('the media asset :id should have :downloads downloads')]
+  public function theMediaAssetShouldHaveDownloads(string $id, string $downloads): void
+  {
+    $asset = $this->service(MediaAssetRepository::class)->find($id);
+    Assert::assertNotNull($asset, 'Media asset not found: '.$id);
+    $this->getManager()->refresh($asset);
+    Assert::assertEquals($downloads, $asset->getDownloads());
   }
 
   #[\Behat\Step\Given('/^there are flavors:$/')]
