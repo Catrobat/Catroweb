@@ -535,6 +535,38 @@ Feature: Update user
     And the user "Catrobat" should have a verification status of "false"
     And the user "Catrobat" should have a verification email requested at "1406901600"
 
+  Scenario: Changing only the case of the email keeps the account verified
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "catrobat@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+    And user "Catrobat" with email "catrobat@catrobat.at" should exist
+    And the user "Catrobat" should have a verification status of "true"
+    And the user "Catrobat" should have a verification email requested at "null"
+
+  Scenario: Changing only the case of the email sends an unverified user a new verification email
+    Given I use a valid JWT Bearer token for "User1"
+    And the current time is "01.08.2014 14:00"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "user1@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+    And the user "User1" should have a verification status of "false"
+    And the user "User1" should have a verification email requested at "1406901600"
+
   Scenario: An unverified user can still fix the email
     Given I use a valid JWT Bearer token for "User1"
     And I have a request header "HTTP_ACCEPT" with value "application/json"
