@@ -132,27 +132,33 @@ async function uploadCoverImage(url, file) {
   }
 
   if (response.status === 200) {
-    response.json().then((data) => {
-      const uploadedImg = document.querySelector('#studio-img-container img')
-      if (uploadedImg) {
-        updatePictureSources(
-          uploadedImg,
-          data.cover,
-          'detail',
-          '/images/default/thumbnail-card@1x.webp',
-        )
-      }
-    })
-  } else if (response.status === 422) {
-    response.json().then((data) => {
+    const data = await response.json().catch(() => null)
+    if (!data?.cover) {
       showSnackbar(
         '#share-snackbar',
-        extractFieldErrors(data).image_file ||
-          header?.dataset.transError ||
-          'Oops, something did not work. Please try again!',
+        header?.dataset.transError || 'Oops, something did not work. Please try again!',
         SnackbarDuration.error,
       )
-    })
+      return
+    }
+    const uploadedImg = document.querySelector('#studio-img-container img')
+    if (uploadedImg) {
+      updatePictureSources(
+        uploadedImg,
+        data.cover,
+        'detail',
+        '/images/default/thumbnail-card@1x.webp',
+      )
+    }
+  } else if (response.status === 422) {
+    const data = await response.json().catch(() => null)
+    showSnackbar(
+      '#share-snackbar',
+      extractFieldErrors(data)?.image_file ||
+        header?.dataset.transError ||
+        'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
   } else if (response.status === 403) {
     handleAccountState403(response, {
       unverified: header?.dataset.transAccountNotVerified,
@@ -720,22 +726,23 @@ function inviteError() {
 }
 
 async function loadInvites() {
-  let response
+  let data
   try {
-    response = await fetch(invitesUrl(), {
+    const response = await fetch(invitesUrl(), {
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     })
+    if (!response.ok) {
+      inviteError()
+      return
+    }
+    ;({ data } = await response.json())
+    if (!Array.isArray(data)) throw new TypeError('The answer contains no list of invites')
   } catch (error) {
     console.error('Loading studio invites failed:', error)
     inviteError()
     return
   }
-  if (!response.ok) {
-    inviteError()
-    return
-  }
-  const { data } = await response.json()
   const list = document.getElementById('studio-invite-list')
   list.replaceChildren(...data.map(renderInvite))
   if (data.length === 0) {
