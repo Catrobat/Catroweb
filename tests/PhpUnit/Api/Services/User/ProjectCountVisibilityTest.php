@@ -9,9 +9,12 @@ use App\Api\Services\Search\SearchResponseManager;
 use App\Api\Services\User\UserResponseManager;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
+use App\Project\ProjectManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
@@ -58,6 +61,35 @@ final class ProjectCountVisibilityTest extends KernelTestCase
       $owner_id = (string) $owner->getId();
       $this->assertSame([$owner_id => 2], $followers->getProjectCountsForUsers([$owner_id]));
       $this->assertSame([$owner_id => 1], $followers->getProjectCountsForUsers([$owner_id], $minor->getId()));
+    } finally {
+      $entity_manager->rollback();
+      $entity_manager->clear();
+    }
+  }
+
+  public function testDebugBuildsCountOnlyForDebugClients(): void
+  {
+    $entity_manager = $this->service(EntityManagerInterface::class);
+    $entity_manager->beginTransaction();
+    $request_stack = $this->service(RequestStack::class);
+
+    try {
+      $owner = $this->createUser($entity_manager);
+      $this->createProject($entity_manager, $owner);
+      $this->createProject($entity_manager, $owner)->setDebugBuild(true);
+      $entity_manager->flush();
+      $owner_id = (string) $owner->getId();
+
+      foreach (['release client' => ['Catrobat/1.0', 1], 'debug client' => ['Catrobat/1.0 BuildType/debug', 2]] as $name => [$user_agent, $count]) {
+        $request_stack->push(new Request(server: ['HTTP_USER_AGENT' => $user_agent]));
+
+        try {
+          $this->assertSame($count, $this->service(ProjectManager::class)->countUserProjectsVisibleToCurrentUser($owner_id), $name.', single count');
+          $this->assertSame([$owner_id => $count], $this->service(FollowersApiLoader::class)->getProjectCountsForUsers([$owner_id]), $name.', batch count');
+        } finally {
+          $request_stack->pop();
+        }
+      }
     } finally {
       $entity_manager->rollback();
       $entity_manager->clear();

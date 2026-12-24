@@ -7,6 +7,7 @@ namespace App\Api\Services\Followers;
 use App\Api\Services\Base\AbstractApiLoader;
 use App\DB\Entity\User\User;
 use App\User\UserManager;
+use App\Utils\RequestHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
@@ -14,6 +15,7 @@ class FollowersApiLoader extends AbstractApiLoader
 {
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
+    private readonly ?RequestHelper $request_helper = null,
   ) {
   }
 
@@ -198,7 +200,41 @@ class FollowersApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Batch-count the users followed by multiple users in a single query.
+   *
+   * @param string[] $user_ids
+   *
+   * @return array<string, int> user_id => following count
+   */
+  public function getFollowingCountsForUsers(array $user_ids): array
+  {
+    if ([] === $user_ids) {
+      return [];
+    }
+
+    $qb = $this->entity_manager->createQueryBuilder();
+    $rows = $qb->select('u.id AS user_id, COUNT(f.id) AS cnt')
+      ->from(User::class, 'u')
+      ->leftJoin('u.following', 'f')
+      ->where('u.id IN (:userIds)')
+      ->setParameter('userIds', $user_ids)
+      ->groupBy('u.id')
+      ->getQuery()
+      ->getArrayResult()
+    ;
+
+    $map = [];
+    foreach ($rows as $row) {
+      $map[(string) $row['user_id']] = (int) $row['cnt'];
+    }
+
+    return $map;
+  }
+
+  /**
    * Batch-count public projects for multiple users in a single query.
+   *
+   * Debug builds only count for debug clients and in dev, like ProjectRepository::excludeDebugProjects().
    *
    * @param string[]    $user_ids
    * @param string|null $minor_id the current user if they are a minor: other users' not-for-kids projects don't count
@@ -219,10 +255,13 @@ class FollowersApiLoader extends AbstractApiLoader
       ->andWhere('p.auto_hidden = false')
       ->andWhere('p.private = false')
       ->andWhere('p.has_missing_files = false')
-      ->andWhere('p.debug_build = false')
       ->setParameter('userIds', $user_ids)
       ->groupBy('p.user')
     ;
+    if (!$this->includesDebugBuilds()) {
+      $qb->andWhere('p.debug_build = false');
+    }
+
     if (null !== $minor_id) {
       $qb->andWhere('p.not_for_kids = 0 OR p.user = :minor_id')->setParameter('minor_id', $minor_id);
     }
@@ -234,5 +273,10 @@ class FollowersApiLoader extends AbstractApiLoader
     }
 
     return $map;
+  }
+
+  private function includesDebugBuilds(): bool
+  {
+    return true === $this->request_helper?->isDebugBuildRequest() || 'dev' === ($_ENV['APP_ENV'] ?? null);
   }
 }

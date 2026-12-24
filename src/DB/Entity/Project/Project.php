@@ -228,7 +228,7 @@ class Project implements \Stringable
   /**
    * @var Collection<int, ProjectLike>
    */
-  #[ORM\OneToMany(targetEntity: ProjectLike::class, mappedBy: 'project', cascade: ['persist', 'remove'], orphanRemoval: true)]
+  #[ORM\OneToMany(targetEntity: ProjectLike::class, mappedBy: 'project', cascade: ['persist', 'remove'], fetch: 'EXTRA_LAZY', orphanRemoval: true)]
   protected Collection $likes;
 
   #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]

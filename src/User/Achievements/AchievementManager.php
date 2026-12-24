@@ -152,7 +152,8 @@ class AchievementManager
    */
   public function unlockAchievementPerfectProfile(User $user): ?UserAchievement
   {
-    if (is_null($user->getAvatar())) {
+    // A legacy base64 avatar counts until the backfill (catro:migrate:avatars) has given it a key.
+    if (is_null($user->getAvatarKey()) && is_null($user->getAvatar())) {
       return null;
     }
 

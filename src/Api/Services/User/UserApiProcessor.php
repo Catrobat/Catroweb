@@ -45,7 +45,7 @@ class UserApiProcessor extends AbstractApiProcessor
     $picture = $request->getPicture();
     if (null !== $picture && '' !== $picture && '0' !== $picture) {
       // Resize + safety scan happen once in UserRequestValidator::validateAndResizePicture.
-      $user->setAvatar($picture);
+      // The picture lives in the variant files (avatar_key) only: the legacy fos_user.avatar column is no longer written.
       $this->user_avatar_service->storeFromDataUri($user, $picture);
     }
 
@@ -117,8 +117,10 @@ class UserApiProcessor extends AbstractApiProcessor
         $this->user_avatar_service->clearStoredAvatar($user);
       } else {
         // Resize + safety scan happen once in UserRequestValidator::validateAndResizePicture.
-        $user->setAvatar($picture);
-        $this->user_avatar_service->storeFromDataUri($user, $picture);
+        // Only the variant files (avatar_key) are written; a legacy base64 value is dropped, it is stale from now on.
+        if (null !== $this->user_avatar_service->storeFromDataUri($user, $picture)) {
+          $user->setAvatar(null);
+        }
       }
     }
 

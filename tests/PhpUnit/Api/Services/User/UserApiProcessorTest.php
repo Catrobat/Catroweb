@@ -114,12 +114,37 @@ class UserApiProcessorTest extends TestCase
     $processor->updateUser($user, new UpdateUserRequest(['picture' => 'data:image/png;base64,AAAA']));
   }
 
-  private function createProcessor(?TextSanitizer $text_sanitizer = null, ?AutoModerationService $auto_moderation = null): UserApiProcessor
+  public function testANewPictureIsStoredAsVariantsOnlyAndDropsTheLegacyColumn(): void
+  {
+    $user = new User();
+    $user->setAvatar('data:image/png;base64,OLD');
+    $avatar_service = $this->createMock(UserAvatarService::class);
+    $avatar_service->expects($this->once())->method('storeFromDataUri')->with($user, 'data:image/png;base64,AAAA')->willReturn('key');
+    $processor = $this->createProcessor(avatar_service: $avatar_service);
+
+    $processor->updateUser($user, new UpdateUserRequest(['picture' => 'data:image/png;base64,AAAA']));
+
+    $this->assertNull($user->getAvatar());
+  }
+
+  public function testAPictureThatCouldNotBeStoredKeepsTheLegacyColumn(): void
+  {
+    $user = new User();
+    $user->setAvatar('data:image/png;base64,OLD');
+    $avatar_service = $this->createStub(UserAvatarService::class);
+    $avatar_service->method('storeFromDataUri')->willReturn(null);
+
+    $this->createProcessor(avatar_service: $avatar_service)->updateUser($user, new UpdateUserRequest(['picture' => 'not-a-data-uri']));
+
+    $this->assertSame('data:image/png;base64,OLD', $user->getAvatar());
+  }
+
+  private function createProcessor(?TextSanitizer $text_sanitizer = null, ?AutoModerationService $auto_moderation = null, ?UserAvatarService $avatar_service = null): UserApiProcessor
   {
     return new UserApiProcessor(
       $this->createStub(UserManager::class),
       $text_sanitizer ?? new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
-      $this->createStub(UserAvatarService::class),
+      $avatar_service ?? $this->createStub(UserAvatarService::class),
       $auto_moderation ?? $this->createStub(AutoModerationService::class),
       $this->createStub(MailerAdapter::class),
       $this->createStub(TranslatorInterface::class),
