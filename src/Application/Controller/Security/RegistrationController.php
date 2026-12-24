@@ -124,13 +124,6 @@ class RegistrationController extends AbstractController
       return $this->redirectToRoute('consent_pending');
     }
 
-    $limiter = $this->parentPortalDailyLimiter->create('change_parent_'.$user->getId());
-    if (!$limiter->consume()->isAccepted()) {
-      $this->addFlash('error', 'You can only change the parent email once per day. Please try again tomorrow.');
-
-      return $this->redirectToRoute('consent_pending');
-    }
-
     $newEmail = trim($request->request->getString('parent_email'));
     if ('' === $newEmail || !filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
       $this->addFlash('error', 'Please enter a valid email address.');
@@ -147,6 +140,13 @@ class RegistrationController extends AbstractController
     $currentParentEmail = $user->getParentEmail();
     if (null !== $currentParentEmail && mb_strtolower($newEmail) === mb_strtolower($currentParentEmail)) {
       $this->addFlash('error', 'This is already the current parent email. Use the resend button instead.');
+
+      return $this->redirectToRoute('consent_pending');
+    }
+
+    $limiter = $this->parentPortalDailyLimiter->create('change_parent_'.$user->getId());
+    if (!$limiter->consume()->isAccepted()) {
+      $this->addFlash('error', 'You can only change the parent email once per day. Please try again tomorrow.');
 
       return $this->redirectToRoute('consent_pending');
     }

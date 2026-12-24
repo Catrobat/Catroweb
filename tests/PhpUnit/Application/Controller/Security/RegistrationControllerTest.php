@@ -16,9 +16,16 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -61,6 +68,66 @@ final class RegistrationControllerTest extends TestCase
 
     $this->assertSame(['child-1', 'child-2'], $asked);
     $this->assertTrue($children['child-1']->isVerified());
+  }
+
+  #[Group('unit')]
+  public function testChangeParentEmailDoesNotConsumeQuotaOnInvalidOrOwnEmail(): void
+  {
+    $child = $this->createChild('child-1');
+    $entity_manager = $this->createStub(EntityManagerInterface::class);
+    $consent_service = $this->createMock(ParentalConsentService::class);
+    $consent_service->expects($this->once())->method('sendConsentRequest')->with($child);
+
+    $controller = new RegistrationController(
+      $this->createVerifyEmailHelper(),
+      $entity_manager,
+      new NullLogger(),
+      $this->createStub(AchievementManager::class),
+      $this->createStub(VerifyEmail::class),
+      $consent_service,
+      new RateLimiterFactory(['id' => 'test', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '24 hours'], new InMemoryStorage()),
+    );
+
+    $token = $this->createStub(TokenInterface::class);
+    $token->method('getUser')->willReturn($child);
+    $token_storage = $this->createStub(TokenStorageInterface::class);
+    $token_storage->method('getToken')->willReturn($token);
+    $csrf = $this->createStub(CsrfTokenManagerInterface::class);
+    $csrf->method('isTokenValid')->willReturn(true);
+    $router = $this->createStub(UrlGeneratorInterface::class);
+    $router->method('generate')->willReturn('/app/consent-pending');
+
+    $request_stack = new RequestStack();
+    $container = new Container();
+    $container->set('security.token_storage', $token_storage);
+    $container->set('security.csrf.token_manager', $csrf);
+    $container->set('router', $router);
+    $container->set('request_stack', $request_stack);
+    $controller->setContainer($container);
+
+    $submit = static function (string $parent_email) use ($request_stack): Request {
+      $request = Request::create('/app/consent-pending/change-email', 'POST', [
+        '_csrf_token' => 'token',
+        'parent_email' => $parent_email,
+      ]);
+      $request->setSession(new Session(new MockArraySessionStorage()));
+      $request_stack->push($request);
+
+      return $request;
+    };
+
+    // Invalid email, own email, and current parent email must not consume the daily quota.
+    $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($submit('not-an-email'))->getStatusCode());
+    $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($submit('child-1@example.org'))->getStatusCode());
+    $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($submit('parent@example.org'))->getStatusCode());
+
+    // Valid new parent email still succeeds once, and a second change on the same day is blocked.
+    $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($submit('new-parent@example.org'))->getStatusCode());
+    $this->assertSame('new-parent@example.org', $child->getParentEmail());
+
+    $blocked_request = $submit('another-parent@example.org');
+    $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($blocked_request)->getStatusCode());
+    $this->assertSame('new-parent@example.org', $child->getParentEmail());
   }
 
   /** The interface declares validateEmailConfirmationFromRequest() only as an annotation, so a stub does not have it. */

@@ -130,6 +130,11 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         'limit' => 1,
         'interval' => '24 hours',
       ],
+      'parent_portal_ip_daily' => [
+        'policy' => 'sliding_window',
+        'limit' => 10,
+        'interval' => '24 hours',
+      ],
       'search_burst' => [
         'policy' => 'sliding_window',
         'limit' => 30,
