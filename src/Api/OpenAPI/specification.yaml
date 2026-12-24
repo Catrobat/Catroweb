@@ -5469,6 +5469,18 @@ components:
             created_at:
               type: string
               format: date-time
+            date_of_birth:
+              type: string
+              nullable: true
+              example: '2000-01-15'
+              description: 'Format: YYYY-MM-DD'
+            parent_email:
+              type: string
+              nullable: true
+              description: 'Email address of the parent or guardian, if there is one'
+            consent_status:
+              type: string
+              description: 'State of the parental consent'
         projects:
           type: array
           description: 'Projects uploaded by the user'
@@ -5507,6 +5519,14 @@ components:
               parent_id:
                 type: string
                 nullable: true
+              project_id:
+                type: string
+                nullable: true
+                description: 'The project the comment is on, if any'
+              studio_id:
+                type: string
+                nullable: true
+                description: 'The studio the comment is on, if any'
         reactions:
           type: array
           description: 'Reactions (likes) given by the user'
@@ -5541,6 +5561,69 @@ components:
                 type: string
               username:
                 type: string
+        reports:
+          type: array
+          description: 'Reports the user has sent'
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              content_type:
+                type: string
+              content_id:
+                type: string
+              category:
+                type: string
+              note:
+                type: string
+                nullable: true
+              state:
+                type: string
+                enum: ['new', 'accepted', 'rejected']
+              created_at:
+                type: string
+                format: date-time
+              resolved_at:
+                type: string
+                format: date-time
+                nullable: true
+        notifications:
+          type: array
+          description: 'Notifications the user has received'
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+              title:
+                type: string
+              message:
+                type: string
+              seen:
+                type: boolean
+              created_at:
+                type: string
+                format: date-time
+        studios:
+          type: array
+          description: 'Studios the user is a member of, has asked to join or is banned from'
+          items:
+            type: object
+            properties:
+              studio_id:
+                type: string
+              studio_name:
+                type: string
+              role:
+                type: string
+              status:
+                type: string
+              joined_at:
+                type: string
+                format: date-time
 
     BackgroundJobResponse:
       type: object
