@@ -44,6 +44,7 @@ doesNotExist: "リクエストされたリソースは存在しません。"
 pleaseTryAgain: 'もう一度やり直してください。'
 tryAgainButton: "もう一度試す"
 more: '詳細'
+moreOptions: 'その他のオプション'
 show-more: '詳細を表示'
 more-information: '詳細情報'
 less-information: '情報を減らす'

@@ -44,6 +44,7 @@ doesNotExist: "Resursa solicitată nu există."
 pleaseTryAgain: 'Încearcă din nou!'
 tryAgainButton: "Încearcă din nou"
 more: 'Mai mult'
+moreOptions: 'Mai multe opțiuni'
 show-more: "Mai multe informații"
 more-information: "Mai multe informații"
 less-information: "Mai puține informații"

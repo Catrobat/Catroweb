@@ -85,6 +85,7 @@ export default class extends Controller {
       noJoined: this.element.dataset.transNoJoined || "You haven't joined any studios yet",
       joined: this.element.dataset.transJoined || 'Joined',
       open: this.element.dataset.transOpen || 'Open',
+      moreOptions: this.element.dataset.transMoreOptions || 'More options',
       share: this.element.dataset.transShare || 'Share',
       shareSuccess: this.element.dataset.transShareSuccess || 'Link copied to clipboard!',
       leaveConfirmTitle: this.element.dataset.transLeaveConfirmTitle || 'Leave this studio?',
@@ -428,10 +429,12 @@ export default class extends Controller {
     return (
       '<div class="studios-list-item--buttons">' +
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-studio-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(this.translations.moreOptions) +
+      '" data-studio-id="' +
       escapeAttr(studioId) +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +

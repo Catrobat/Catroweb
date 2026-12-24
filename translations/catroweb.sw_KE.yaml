@@ -44,6 +44,7 @@ doesNotExist: "Rasilimali uliyoomba haipo."
 pleaseTryAgain: 'Tafadhali jaribu tena!'
 tryAgainButton: "Jaribu tena"
 more: 'zaidi'
+moreOptions: 'Chaguo zaidi'
 show-more: 'More information'
 more-information: "Maelezo zaidi"
 less-information: "Maelezo machache"

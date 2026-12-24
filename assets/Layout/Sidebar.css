@@ -8,10 +8,19 @@
   overflow-y: auto;
   background: var(--theme-background, #fff);
   box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s;
+  /* Closed: out of the tab order and the accessibility tree once the slide-out ended */
+  visibility: hidden;
+  transition:
+    left 0.3s,
+    visibility 0s linear 0.3s;
 }
 #sidebar.active {
   left: 0;
+  visibility: visible;
+  /* No delay on open: the sidebar moves focus into itself right away */
+  transition:
+    left 0.3s,
+    visibility 0s;
 }
 #sidebar .logo {
   display: block;
@@ -60,6 +69,10 @@
 @media (min-width: 768px) {
   #sidebar:not(.inactive) {
     left: 0;
+    visibility: visible;
+    transition:
+      left 0.3s,
+      visibility 0s;
   }
 }
 

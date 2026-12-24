@@ -44,6 +44,7 @@ doesNotExist: 'Сұралған ресурс жоқ.'
 pleaseTryAgain: 'Қайталап көр!'
 tryAgainButton: "Қайталап көру"
 more: 'Көбірек'
+moreOptions: 'Қосымша опциялар'
 show-more: 'Көбірек көрсет'
 more-information: 'Көбірек ақпарат'
 less-information: 'Аз ақпарат'

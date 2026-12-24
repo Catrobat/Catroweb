@@ -44,6 +44,7 @@ doesNotExist: "المورد المطلوب غير موجود."
 pleaseTryAgain: 'الرجاء المحاولة مرة أخرى!'
 tryAgainButton: "حاول مرة أخرى"
 more: 'المزيد'
+moreOptions: 'المزيد من الخيارات'
 show-more: 'إظهار المزيد'
 more-information: 'مزيد من المعلومات'
 less-information: 'معلومات أقل'

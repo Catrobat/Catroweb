@@ -44,6 +44,7 @@ doesNotExist: '请求的资源不存在。'
 pleaseTryAgain: '再试一次吧！'
 tryAgainButton: "重试"
 more: '更多'
+moreOptions: '更多选项'
 show-more: '显示更多'
 more-information: '详细信息'
 less-information: '隐藏'

@@ -44,6 +44,7 @@ doesNotExist: "要求的資源不存在。"
 pleaseTryAgain: '請再試一次！'
 tryAgainButton: "再試一次"
 more: '更多'
+moreOptions: '更多選項'
 show-more: 'More information'
 more-information: '更多資訊'
 less-information: '資訊少'

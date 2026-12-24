@@ -24,10 +24,10 @@
         {{ include('Security/OauthRegistration.html.twig') }}
 
         <!-- Error Message -->
-        <div id="login-alert" class="alert alert-danger col-sm-12">
+        <div id="login-alert" class="alert alert-danger col-sm-12" role="alert">
           {{ 'login.passOrUser'|trans({}, 'catroweb') }}
         </div>
-        <div id="login-alert-suspended" class="alert alert-warning col-sm-12">
+        <div id="login-alert-suspended" class="alert alert-warning col-sm-12" role="alert">
           {{ 'login.accountSuspended'|trans({}, 'catroweb') }}
         </div>
         {% if error is defined and error %}
