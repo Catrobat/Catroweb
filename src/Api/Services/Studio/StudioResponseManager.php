@@ -71,10 +71,10 @@ class StudioResponseManager extends AbstractResponseManager
       ->setIsPublic($studio->isIsPublic())
       ->setEnableComments($studio->isAllowComments())
       ->setCover($this->studio_manager->getCoverVariants($studio))
-      ->setMembersCount($preloaded_counts['users'][$id] ?? $this->studio_manager->countStudioUsers($studio))
-      ->setProjectsCount($preloaded_counts['projects'][$id] ?? $this->studio_manager->countStudioProjects($studio, $viewer))
-      ->setActivitiesCount($preloaded_counts['activities'][$id] ?? $this->studio_manager->countStudioActivities($studio))
-      ->setCommentsCount($preloaded_counts['comments'][$id] ?? $this->studio_manager->countStudioComments($studio))
+      ->setMembersCount(null === $preloaded_counts ? $this->studio_manager->countStudioUsers($studio) : ($preloaded_counts['users'][$id] ?? 0))
+      ->setProjectsCount(null === $preloaded_counts ? $this->studio_manager->countStudioProjects($studio, $viewer) : ($preloaded_counts['projects'][$id] ?? 0))
+      ->setActivitiesCount(null === $preloaded_counts ? $this->studio_manager->countStudioActivities($studio) : ($preloaded_counts['activities'][$id] ?? 0))
+      ->setCommentsCount(null === $preloaded_counts ? $this->studio_manager->countStudioComments($studio) : ($preloaded_counts['comments'][$id] ?? 0))
     ;
   }
 
@@ -107,8 +107,10 @@ class StudioResponseManager extends AbstractResponseManager
 
   /**
    * @param Studio[] $studios
+   *
+   * @return list<StudioResponse>
    */
-  public function createStudioListResponse(array $studios, bool $has_more, ?User $user = null, ?int $current_offset = null): StudioListResponse
+  public function createStudioResponses(array $studios, ?User $user = null): array
   {
     $studioIds = array_filter(array_map(static fn (Studio $s) => $s->getId(), $studios));
     $preloaded_counts = $this->studio_manager->countStudioStatsBatch($studioIds, $user);
@@ -118,6 +120,14 @@ class StudioResponseManager extends AbstractResponseManager
       $data[] = $this->createStudioResponseWithUserContext($studio, $user, $preloaded_counts);
     }
 
+    return $data;
+  }
+
+  /**
+   * @param Studio[] $studios
+   */
+  public function createStudioListResponse(array $studios, bool $has_more, ?User $user = null, ?int $current_offset = null): StudioListResponse
+  {
     $next_cursor = null;
     if ($has_more && [] !== $studios) {
       $offset = ($current_offset ?? 0) + count($studios);
@@ -125,7 +135,7 @@ class StudioResponseManager extends AbstractResponseManager
     }
 
     return (new StudioListResponse())
-      ->setData($data)
+      ->setData($this->createStudioResponses($studios, $user))
       ->setHasMore($has_more)
       ->setNextCursor($next_cursor)
     ;
