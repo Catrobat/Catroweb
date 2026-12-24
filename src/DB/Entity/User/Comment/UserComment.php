@@ -176,9 +176,12 @@ class UserComment implements \Stringable
     return $this;
   }
 
+  /**
+   * The author's current name: the column keeps the name from when the comment was posted.
+   */
   public function getUsername(): ?string
   {
-    return $this->username;
+    return $this->user?->getUsername() ?? $this->username;
   }
 
   public function setUsername(string $username): UserComment
