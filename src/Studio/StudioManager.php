@@ -554,6 +554,40 @@ class StudioManager
     ];
   }
 
+  /**
+   * @param string[] $studio_ids
+   *
+   * @return array{memberships: array<string, StudioUser>, requests: array<string, StudioJoinRequest>, pending_counts: array<string, int>}
+   */
+  public function findStudioUserContextBatch(array $studio_ids, User $user): array
+  {
+    $context = ['memberships' => [], 'requests' => [], 'pending_counts' => []];
+    if ([] === $studio_ids) {
+      return $context;
+    }
+
+    $admin_studio_ids = [];
+    foreach ($this->studio_user_repository->findBy(['studio' => $studio_ids, 'user' => $user]) as $membership) {
+      $id = $membership->getStudio()->getId() ?? '';
+      $context['memberships'][$id] = $membership;
+      if ($membership->isActive() && StudioUser::ROLE_ADMIN === $membership->getRole()) {
+        $admin_studio_ids[] = $id;
+      }
+    }
+    foreach ($this->studio_join_request_repository->findBy(['studio' => $studio_ids, 'user' => $user]) as $request) {
+      $id = $request->getStudio()?->getId() ?? '';
+      $context['requests'][$id] = $request;
+    }
+    $context['pending_counts'] = $this->studio_join_request_repository->countPendingJoinRequestsBatch($admin_studio_ids);
+
+    return $context;
+  }
+
+  public function countPendingJoinRequests(Studio $studio): int
+  {
+    return $this->studio_join_request_repository->count(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_PENDING]);
+  }
+
   public function getStudioAdmin(Studio $studio): ?StudioUser
   {
     return $this->studio_user_repository->findStudioAdmin($studio);
