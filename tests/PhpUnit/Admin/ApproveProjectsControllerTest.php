@@ -45,41 +45,48 @@ final class ApproveProjectsControllerTest extends TestCase
 
   public function testNextRandomIdExcludesCurrentProject(): void
   {
-    $query = $this->createMock(Query::class);
-    $query->expects($this->once())
-      ->method('getScalarResult')
-      ->willReturn([['id' => 'proj-2']])
-    ;
+  $query = $this->createMock(Query::class);
+  $query->expects($this->once())
+    ->method('getScalarResult')
+    ->willReturn([['id' => 'proj-2']])
+  ;
 
-    $queryBuilder = $this->createMock(QueryBuilder::class);
-    $queryBuilder->method('select')->willReturnSelf();
-    $queryBuilder->method('from')->willReturnSelf();
-    $queryBuilder->method('where')->willReturnSelf();
+  $queryBuilder = $this->createMock(QueryBuilder::class);
+  $queryBuilder->method('select')->willReturnSelf();
+  $queryBuilder->method('from')->willReturnSelf();
+  $queryBuilder->method('where')->willReturnSelf();
 
-    $queryBuilder->expects($this->exactly(2))
-      ->method('andWhere')
-      ->willReturnSelf()
-    ;
+  $andWhereCalls = [];
 
-    $queryBuilder->expects($this->once())
-      ->method('setParameter')
-      ->with('exclude_id', 'proj-1')
-      ->willReturnSelf()
-    ;
+  $queryBuilder->expects($this->exactly(2))
+    ->method('andWhere')
+    ->willReturnCallback(function (string $predicate) use ($queryBuilder, &$andWhereCalls) {
+      $andWhereCalls[] = $predicate;
 
-    $queryBuilder->method('getQuery')->willReturn($query);
+      return $queryBuilder;
+    })
+  ;
 
-    $entityManager = $this->createStub(EntityManagerInterface::class);
-    $entityManager->method('createQueryBuilder')->willReturn($queryBuilder);
+  $queryBuilder->expects($this->once())
+    ->method('setParameter')
+    ->with('exclude_id', 'proj-1')
+    ->willReturnSelf()
+  ;
 
-    $controller = new ApproveProjectsController($entityManager);
-    $method = new \ReflectionMethod(
-      ApproveProjectsController::class,
-      'getNextRandomApproveProjectId'
-    );
+  $queryBuilder->method('getQuery')->willReturn($query);
 
-    $this->assertSame('proj-2', $method->invoke($controller, 'proj-1'));
-  }
+  $entityManager = $this->createStub(EntityManagerInterface::class);
+  $entityManager->method('createQueryBuilder')->willReturn($queryBuilder);
+
+  $controller = new ApproveProjectsController($entityManager);
+  $method = new \ReflectionMethod(
+    ApproveProjectsController::class,
+    'getNextRandomApproveProjectId'
+  );
+
+  $this->assertSame('proj-2', $method->invoke($controller, 'proj-1'));
+
+  $this->assertContains('p.id != :exclude_id', $andWhereCalls);}
 
   public function testNextRandomIdReturnsNullWhenQueueIsEmpty(): void
   {
