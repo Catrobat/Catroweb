@@ -254,84 +254,94 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function handleUnfollow(button) {
-    const { userId: targetUserId, userName: username } = button.dataset
-    const { default: Swal } = await import('sweetalert2')
+    let dialogClosed = false
     let dismissed = false
-    return Swal.fire({
-      title: trans.unfollowQuestion,
-      icon: 'question',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      returnFocus: false,
-      didClose: () => {
-        // The trigger is disabled when SweetAlert opens, so restore focus after the guard releases it.
-        if (dismissed && button.isConnected) button.focus()
-      },
-      confirmButtonText: trans.unfollowButton.replace('%username%', () => escapeHtml(username)),
-      cancelButtonText: trans.cancelButton,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-    }).then((result) => {
+    const restoreFocus = () => {
+      if (dialogClosed && dismissed && !button.disabled && button.isConnected) button.focus()
+    }
+
+    await withDisabledButton(button, async () => {
+      const { userId, userName } = button.dataset
+      const { default: Swal } = await import('sweetalert2')
+      const result = await Swal.fire({
+        title: trans.unfollowQuestion,
+        icon: 'question',
+        showCancelButton: true,
+        allowOutsideClick: false,
+        returnFocus: false,
+        didClose: () => {
+          dialogClosed = true
+          restoreFocus()
+        },
+        confirmButtonText: trans.unfollowButton.replace('%username%', () => escapeHtml(userName)),
+        cancelButtonText: trans.cancelButton,
+        customClass: {
+          confirmButton: 'btn btn-primary',
+          cancelButton: 'btn btn-outline-primary',
+        },
+        buttonsStyling: false,
+      })
       dismissed = result.isDismissed
-      if (result.value) {
-        const url = `${baseUrl}/api/users/${targetUserId}/unfollow`
-        return fetch(url, {
-          method: 'DELETE',
-          credentials: 'same-origin',
-          headers: { Accept: 'application/json' },
-        })
-          .then((response) => {
-            if (response.ok || response.status === 204) {
-              updateProfileHeaderButtons(false)
-              return loadFollowData()
-            } else if (response.status === 401) {
-              window.location.href = loginUrl
-            } else if (response.status === 429) {
+      if (result.value) await requestUnfollow(userId)
+    })
+
+    // The close callback and the button guard can finish in either order.
+    restoreFocus()
+  }
+
+  function requestUnfollow(targetUserId) {
+    const url = `${baseUrl}/api/users/${targetUserId}/unfollow`
+    return fetch(url, {
+      method: 'DELETE',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    })
+      .then((response) => {
+        if (response.ok || response.status === 204) {
+          updateProfileHeaderButtons(false)
+          return loadFollowData()
+        } else if (response.status === 401) {
+          window.location.href = loginUrl
+        } else if (response.status === 429) {
+          showSnackbar(
+            '#share-snackbar',
+            trans.rateLimited || "You're following/unfollowing too quickly. Please wait a moment.",
+          )
+        } else if (response.status === 403) {
+          return response
+            .json()
+            .then((body) => {
+              if (body?.error?.message === 'Email verification required.') {
+                showVerificationAlert(trans.accountNotVerified)
+              } else if (body?.error?.message === 'Your account has been suspended.') {
+                showVerificationAlert(trans.accountSuspended)
+              } else {
+                showSnackbar(
+                  '#share-snackbar',
+                  trans.somethingWentWrong + trans.unfollowError,
+                  SnackbarDuration.error,
+                )
+              }
+            })
+            .catch(() =>
               showSnackbar(
                 '#share-snackbar',
-                trans.rateLimited ||
-                  "You're following/unfollowing too quickly. Please wait a moment.",
-              )
-            } else if (response.status === 403) {
-              return response
-                .json()
-                .then((body) => {
-                  if (body?.error?.message === 'Email verification required.') {
-                    showVerificationAlert(trans.accountNotVerified)
-                  } else if (body?.error?.message === 'Your account has been suspended.') {
-                    showVerificationAlert(trans.accountSuspended)
-                  } else {
-                    showSnackbar(
-                      '#share-snackbar',
-                      trans.somethingWentWrong + trans.unfollowError,
-                      SnackbarDuration.error,
-                    )
-                  }
-                })
-                .catch(() =>
-                  showSnackbar(
-                    '#share-snackbar',
-                    trans.somethingWentWrong + trans.unfollowError,
-                    SnackbarDuration.error,
-                  ),
-                )
-            } else {
-              throw new Error(`Request failed with status:${response.status}`)
-            }
-          })
-          .catch((error) => {
-            showSnackbar(
-              '#share-snackbar',
-              trans.somethingWentWrong + trans.unfollowError,
-              SnackbarDuration.error,
+                trans.somethingWentWrong + trans.unfollowError,
+                SnackbarDuration.error,
+              ),
             )
-            console.error('Unfollow failed:', error)
-          })
-      }
-    })
+        } else {
+          throw new Error(`Request failed with status:${response.status}`)
+        }
+      })
+      .catch((error) => {
+        showSnackbar(
+          '#share-snackbar',
+          trans.somethingWentWrong + trans.unfollowError,
+          SnackbarDuration.error,
+        )
+        console.error('Unfollow failed:', error)
+      })
   }
 
   // Event delegation for follow/unfollow buttons
@@ -348,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unfollowBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      withDisabledButton(unfollowBtn, () => handleUnfollow(unfollowBtn))
+      handleUnfollow(unfollowBtn)
     }
   })
 
@@ -367,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unfollowBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      withDisabledButton(unfollowBtn, () => handleUnfollow(unfollowBtn))
+      handleUnfollow(unfollowBtn)
     }
   })
 

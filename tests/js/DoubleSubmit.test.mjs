@@ -235,6 +235,27 @@ for (const header of [false, true]) {
   })
 }
 
+test('cancelling unfollow restores focus when the dialog closes before its result settles', async () => {
+  const { button, click, requests, confirmation, calls } = await makeFollowerPage('unfollow')
+  let focusCalls = 0
+  button.focus = () => {
+    assert.equal(button.disabled, false)
+    focusCalls++
+  }
+
+  click()
+  await setImmediate()
+  calls[0].didClose()
+  assert.equal(button.disabled, true)
+  assert.equal(focusCalls, 0)
+
+  confirmation.resolve({ isDismissed: true })
+  await setImmediate()
+  assert.equal(requests.length, 0)
+  assert.equal(button.disabled, false)
+  assert.equal(focusCalls, 1)
+})
+
 test('a changed password cannot be saved again before the success message is closed', async () => {
   const saveButton = makeButton()
   const form = { reportValidity: () => true, reset() {} }
