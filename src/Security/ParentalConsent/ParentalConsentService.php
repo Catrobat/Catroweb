@@ -42,7 +42,7 @@ class ParentalConsentService
       ['theme' => $theme, 'id' => (string) $user->getId()]
     );
 
-    $this->mailer->send(
+    $sent = $this->mailer->send(
       $parent_email,
       $this->translator->trans('consent.email.subject', [], 'catroweb'),
       'Email/ParentalConsentEmail.html.twig',
@@ -51,8 +51,13 @@ class ParentalConsentService
         'username' => $user->getUsername(),
         'parentPortalUrl' => $this->url_generator->generate('parent_portal', [], UrlGeneratorInterface::ABSOLUTE_URL),
         'parentInfoUrl' => $this->url_generator->generate('parent_info', [], UrlGeneratorInterface::ABSOLUTE_URL),
-      ]
+      ],
+      'consent'
     );
+
+    if (!$sent) {
+      return;
+    }
 
     $this->logAction($user, 'consent_requested', $parent_email);
   }
@@ -90,7 +95,8 @@ class ParentalConsentService
         'signedUrl' => $signature->getSignedUrl(),
         'childCount' => count($users),
         'usernames' => $usernames,
-      ]
+      ],
+      'management'
     );
   }
 
