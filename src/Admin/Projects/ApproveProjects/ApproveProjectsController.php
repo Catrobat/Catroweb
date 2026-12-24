@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 class ApproveProjectsController extends CRUDController
 {
   public function __construct(
-    private readonly EntityManagerInterface $entity_manager
+    private readonly EntityManagerInterface $entity_manager,
   ) {
   }
 
