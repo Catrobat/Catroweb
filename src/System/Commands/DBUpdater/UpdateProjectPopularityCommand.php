@@ -64,16 +64,17 @@ class UpdateProjectPopularityCommand extends Command
       $offset += self::BATCH_SIZE;
     }
 
-    // Finish reading before changing scores that may determine the page order.
+    // Save every score before indexing, so an index outage cannot leave later pages stale.
+    foreach ($scores as [$project, $popularity]) {
+      $connection->update($table, ['popularity' => $popularity], ['id' => $project->getId()]);
+    }
+
     foreach (array_chunk($scores, self::BATCH_SIZE) as $batch) {
       $changed_projects = [];
-      foreach ($batch as [$project, $popularity]) {
-        // Derived scores must not trigger Project's PreUpdate edit timestamp hook.
-        $connection->update($table, ['popularity' => $popularity], ['id' => $project->getId()]);
+      foreach ($batch as [$project]) {
         $this->entity_manager->refresh($project);
         $changed_projects[] = $project;
       }
-
       $this->program_persister->replaceMany($changed_projects);
     }
 

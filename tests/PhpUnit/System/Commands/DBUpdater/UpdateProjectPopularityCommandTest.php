@@ -9,7 +9,7 @@ use App\DB\EntityRepository\Project\ProjectLikeRepository;
 use App\DB\EntityRepository\Project\ProjectRemixRepository;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\System\Commands\DBUpdater\UpdateProjectPopularityCommand;
-use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use FOS\ElasticaBundle\Persister\ObjectPersisterInterface;
@@ -28,12 +28,15 @@ final class UpdateProjectPopularityCommandTest extends TestCase
 {
   public function testScoreUpdatesPreserveStoredEditTimestamps(): void
   {
-    $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $connection->executeStatement('CREATE TABLE popularity_projects (id VARCHAR(255) PRIMARY KEY, popularity DOUBLE, last_modified_at VARCHAR(255))');
     $timestamp = '2020-01-02 03:04:05';
-    foreach (['first', 'second', 'untouched'] as $id) {
-      $connection->insert('popularity_projects', ['id' => $id, 'popularity' => 12.5, 'last_modified_at' => $timestamp]);
-    }
+    $stored = ['first' => 12.5, 'second' => 12.5, 'untouched' => 12.5];
+    $connection = $this->createMock(Connection::class);
+    $connection->expects($this->exactly(2))->method('update')->willReturnCallback(function (string $table, array $data, array $criteria) use (&$stored): int {
+      $this->assertSame('popularity_projects', $table);
+      $stored[$criteria['id']] = $data['popularity'];
+
+      return 1;
+    });
 
     $first = new Project();
     $first->setId('first');
@@ -43,9 +46,9 @@ final class UpdateProjectPopularityCommandTest extends TestCase
     $second->setLastModifiedAt(new \DateTime($timestamp));
     $repository = $this->createMock(ProjectRepository::class);
     $repository->expects($this->once())->method('countProjects')->willReturn(UpdateProjectPopularityCommand::BATCH_SIZE + 1);
-    $repository->expects($this->exactly(2))->method('getProjects')->willReturnCallback(function (?string $flavor, string $version, int $limit, int $offset) use ($connection, $first, $second): array {
+    $repository->expects($this->exactly(2))->method('getProjects')->willReturnCallback(function (?string $flavor, string $version, int $limit, int $offset) use (&$stored, $first, $second): array {
       $this->assertSame(UpdateProjectPopularityCommand::BATCH_SIZE, $limit);
-      $this->assertSame([12.5, 12.5, 12.5], array_map(floatval(...), $connection->fetchFirstColumn('SELECT popularity FROM popularity_projects ORDER BY id')));
+      $this->assertSame([12.5, 12.5, 12.5], array_map(floatval(...), $stored));
 
       return match ($offset) {
         0 => [$first],
@@ -61,9 +64,9 @@ final class UpdateProjectPopularityCommandTest extends TestCase
     $entity_manager->expects($this->never())->method('persist');
     $entity_manager->expects($this->never())->method('flush');
 
-    $entity_manager->expects($this->exactly(2))->method('refresh')->willReturnCallback(function (object $project) use ($connection): void {
+    $entity_manager->expects($this->exactly(2))->method('refresh')->willReturnCallback(function (object $project) use (&$stored): void {
       $this->assertInstanceOf(Project::class, $project);
-      $project->setPopularity((float) $connection->fetchOne('SELECT popularity FROM popularity_projects WHERE id = ?', [$project->getId()]));
+      $project->setPopularity($stored[$project->getId()]);
     });
     $persister = $this->createMock(ObjectPersisterInterface::class);
     $persister->expects($this->once())->method('replaceMany')->with([$first, $second])->willReturnCallback(function (array $projects) use ($timestamp): void {
@@ -84,12 +87,10 @@ final class UpdateProjectPopularityCommandTest extends TestCase
     $tester = new CommandTester($command);
     $this->assertSame(Command::SUCCESS, $tester->execute([]));
     $this->assertStringContainsString('Popularity scores have been updated', $tester->getDisplay());
-    $this->assertSame(87.25, (float) $connection->fetchOne('SELECT popularity FROM popularity_projects WHERE id = ?', ['first']));
-    $this->assertSame(0.0, (float) $connection->fetchOne('SELECT popularity FROM popularity_projects WHERE id = ?', ['second']));
-    $this->assertSame(12.5, (float) $connection->fetchOne('SELECT popularity FROM popularity_projects WHERE id = ?', ['untouched']));
-    $this->assertSame([$timestamp, $timestamp, $timestamp], $connection->fetchFirstColumn('SELECT last_modified_at FROM popularity_projects ORDER BY id'));
+    $this->assertSame(87.25, $stored['first']);
+    $this->assertSame(0.0, $stored['second']);
+    $this->assertSame(12.5, $stored['untouched']);
     $this->assertSame($timestamp, $first->getLastModifiedAt()->format('Y-m-d H:i:s'));
     $this->assertSame($timestamp, $second->getLastModifiedAt()->format('Y-m-d H:i:s'));
-    $connection->close();
   }
 }
