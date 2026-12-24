@@ -1400,4 +1400,40 @@ class RemixManagerTest extends TestCase
     $this->assertFalse($graph['nodes'][0]['_hidden']);
     $this->assertTrue($graph['nodes'][1]['_hidden']);
   }
+
+  /**
+   * @throws \Exception
+   */
+  public function testGetRenderableRemixGraphKeepsRequestedProjectWhenNoRootAncestorIsFound(): void
+  {
+    $this->program_remix_repository
+      ->expects($this->once())
+      ->method('getGraphDescendantIds')
+      ->with(['1'])
+      ->willReturn([])
+    ;
+    $this->program_repository
+      ->expects($this->once())
+      ->method('getProjectDataByIdsUnfiltered')
+      ->with(['1'])
+      ->willReturn([
+        [
+          'id' => '1',
+          'name' => 'Orphaned remix',
+          'uploaded_at' => new \DateTime(),
+          'not_for_kids' => 0,
+          'username' => 'alice',
+          'ownerId' => 'u1',
+          'visible' => true,
+          'auto_hidden' => false,
+          'has_missing_files' => false,
+        ],
+      ])
+    ;
+
+    $graph = $this->remix_manager->getRenderableRemixGraph('1');
+
+    $this->assertCount(1, $graph['nodes']);
+    $this->assertSame('1', $graph['nodes'][0]['projectId']);
+  }
 }
