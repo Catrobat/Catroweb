@@ -118,6 +118,10 @@ class ProjectFileRepositoryTest extends TestCase
 
   public function testAZipThatCannotBeCopiedCompletelyLeavesNoPartialCopy(): void
   {
+    if (!is_file('/proc/self/status')) {
+      $this->markTestSkipped('Needs the proc file system.');
+    }
+
     try {
       // The file reports a size of 0, so the copy counts as incomplete, like on a full disk.
       $this->program_file_repository->stageProjectZipFile(new File('/proc/self/status'));
