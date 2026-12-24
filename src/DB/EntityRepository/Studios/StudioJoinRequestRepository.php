@@ -55,4 +55,63 @@ class StudioJoinRequestRepository extends ServiceEntityRepository
       $entityManager->flush();
     }
   }
+
+  /**
+   * @param string[] $studioIds
+   *
+   * @return array<string, string> studio ID => status of the user's join request
+   */
+  public function findJoinRequestStatusesBatch(User $user, array $studioIds): array
+  {
+    if ([] === $studioIds) {
+      return [];
+    }
+
+    $rows = $this->createQueryBuilder('jr')
+      ->select('IDENTITY(jr.studio) AS studio_id, jr.status AS status')
+      ->where('jr.user = :user')
+      ->andWhere('jr.studio IN (:ids)')
+      ->setParameter('user', $user)
+      ->setParameter('ids', $studioIds)
+      ->getQuery()
+      ->getArrayResult()
+    ;
+
+    $map = [];
+    foreach ($rows as $row) {
+      $map[$row['studio_id']] = $row['status'];
+    }
+
+    return $map;
+  }
+
+  /**
+   * @param string[] $studioIds
+   *
+   * @return array<string, int> studio ID => number of pending join requests
+   */
+  public function countPendingJoinRequestsBatch(array $studioIds): array
+  {
+    if ([] === $studioIds) {
+      return [];
+    }
+
+    $rows = $this->createQueryBuilder('jr')
+      ->select('IDENTITY(jr.studio) AS studio_id, COUNT(jr.id) AS cnt')
+      ->where('jr.studio IN (:ids)')
+      ->andWhere('jr.status = :status')
+      ->setParameter('ids', $studioIds)
+      ->setParameter('status', StudioJoinRequest::STATUS_PENDING)
+      ->groupBy('jr.studio')
+      ->getQuery()
+      ->getArrayResult()
+    ;
+
+    $map = [];
+    foreach ($rows as $row) {
+      $map[$row['studio_id']] = (int) $row['cnt'];
+    }
+
+    return $map;
+  }
 }

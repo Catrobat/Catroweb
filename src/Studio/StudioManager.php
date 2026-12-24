@@ -554,6 +554,32 @@ class StudioManager
     ];
   }
 
+  /**
+   * Batch-load what a signed-in viewer sees on each studio of a list (membership, own join request, pending join
+   * request count for studios they administer) in at most 3 queries, regardless of the number of studios.
+   *
+   * @param string[] $studioIds
+   *
+   * @return array{memberships: array<string, array{role: string, status: string}>, join_requests: array<string, string>, pending_counts: array<string, int>}
+   */
+  public function loadViewerStudioContextBatch(array $studioIds, User $viewer): array
+  {
+    $memberships = $this->studio_user_repository->findMembershipsBatch($viewer, $studioIds);
+
+    $admin_ids = [];
+    foreach ($memberships as $studio_id => $membership) {
+      if (StudioUser::ROLE_ADMIN === $membership['role'] && StudioUser::STATUS_ACTIVE === $membership['status']) {
+        $admin_ids[] = $studio_id;
+      }
+    }
+
+    return [
+      'memberships' => $memberships,
+      'join_requests' => $this->studio_join_request_repository->findJoinRequestStatusesBatch($viewer, $studioIds),
+      'pending_counts' => $this->studio_join_request_repository->countPendingJoinRequestsBatch($admin_ids),
+    ];
+  }
+
   public function getStudioAdmin(Studio $studio): ?StudioUser
   {
     return $this->studio_user_repository->findStudioAdmin($studio);

@@ -234,10 +234,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     $is_own_profile = $viewer instanceof User && $viewer->getId() === $user->getId();
     $page = $this->studio_api_loader->loadUserStudiosPage($user, $limit, $cursor_id, $is_own_profile);
 
-    $studio_responses = [];
-    foreach ($page['studios'] as $studio) {
-      $studio_responses[] = $this->studio_response_manager->createStudioResponseWithUserContext($studio, $viewer);
-    }
+    $studio_responses = $this->studio_response_manager->createStudioResponses($page['studios'], $viewer);
 
     $next_cursor = null;
     if ($page['has_more'] && [] !== $page['studios']) {

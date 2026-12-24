@@ -6,6 +6,7 @@ namespace App\DB\EntityRepository\Studios;
 
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioUser;
+use App\DB\Entity\User\User;
 use App\User\UserManager;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -123,6 +124,36 @@ class StudioUserRepository extends ServiceEntityRepository
     $map = [];
     foreach ($rows as $row) {
       $map[$row['studio_id']] = (int) $row['cnt'];
+    }
+
+    return $map;
+  }
+
+  /**
+   * @param string[] $studioIds
+   *
+   * @return array<string, array{role: string, status: string}> studio ID => the user's membership
+   */
+  public function findMembershipsBatch(User $user, array $studioIds): array
+  {
+    if ([] === $studioIds) {
+      return [];
+    }
+
+    $rows = $this->getEntityManager()->createQueryBuilder()
+      ->select('IDENTITY(su.studio) AS studio_id, su.role AS role, su.status AS status')
+      ->from(StudioUser::class, 'su')
+      ->where('su.user = :user')
+      ->andWhere('su.studio IN (:ids)')
+      ->setParameter('user', $user)
+      ->setParameter('ids', $studioIds)
+      ->getQuery()
+      ->getArrayResult()
+    ;
+
+    $map = [];
+    foreach ($rows as $row) {
+      $map[$row['studio_id']] = ['role' => $row['role'], 'status' => $row['status']];
     }
 
     return $map;

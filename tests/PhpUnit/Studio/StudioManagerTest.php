@@ -306,6 +306,31 @@ class StudioManagerTest extends KernelTestCase
   }
 
   #[Group('integration')]
+  public function testViewerStudioContextBatch(): void
+  {
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $studio_id = $this->studio->getId();
+    $this->assertNotNull($studio_id);
+    $requester = $this->user_fixture->insertUser(['name' => 'requester_'.uniqid(), 'password' => '123456']);
+    $this->assertInstanceOf(StudioJoinRequest::class, $this->object->setJoinRequest($requester, $this->studio, StudioJoinRequest::STATUS_PENDING));
+
+    $admin_context = $this->object->loadViewerStudioContextBatch([$studio_id], $this->user);
+    $this->assertSame([$studio_id => ['role' => StudioUser::ROLE_ADMIN, 'status' => StudioUser::STATUS_ACTIVE]], $admin_context['memberships']);
+    $this->assertSame([], $admin_context['join_requests']);
+    $this->assertSame([$studio_id => 1], $admin_context['pending_counts']);
+
+    $requester_context = $this->object->loadViewerStudioContextBatch([$studio_id], $requester);
+    $this->assertSame([], $requester_context['memberships']);
+    $this->assertSame([$studio_id => StudioJoinRequest::STATUS_PENDING], $requester_context['join_requests']);
+    $this->assertSame([], $requester_context['pending_counts']);
+
+    $this->assertSame(
+      ['memberships' => [], 'join_requests' => [], 'pending_counts' => []],
+      $this->object->loadViewerStudioContextBatch([], $this->user)
+    );
+  }
+
+  #[Group('integration')]
   public function testAddEditRemoveStudioComment(): void
   {
     $adminComment = $this->object->addCommentToStudio($this->user, $this->studio, 'test comment');
