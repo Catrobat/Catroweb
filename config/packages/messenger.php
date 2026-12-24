@@ -40,6 +40,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         App\Project\CodeView\TranslateCodeView::class => 'translation',
         App\User\Notification\NotifyFollowersOfNewProject::class => 'default',
         App\Moderation\ScanContentImages::class => 'default',
+        App\User\ReindexUserProjects::class => 'default',
         App\Project\GarbageCollectOrphanedAssets::class => 'cleanup',
       ],
     ],
