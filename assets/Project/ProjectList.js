@@ -539,7 +539,10 @@ export class ProjectList {
                 : ds.transSetPrivate || 'Set private'
             }
             // Update lock badge on thumbnail
-            const lockBadge = wrapper.querySelector('.projects-list-item--lock-badge')
+            // The not-for-kids badge shares the lock badge's class
+            const lockBadge = wrapper.querySelector(
+              '.projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)',
+            )
             if (!currentlyPrivate) {
               // Now private — add badge if missing
               if (!lockBadge) {

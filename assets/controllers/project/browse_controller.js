@@ -574,7 +574,10 @@ export default class extends Controller {
                 : this.element.dataset.transSetPrivate || 'Set private'
             }
             // Update lock badge
-            const lockBadge = wrapper?.querySelector('.projects-list-item--lock-badge')
+            // The not-for-kids badge shares the lock badge's class
+            const lockBadge = wrapper?.querySelector(
+              '.projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)',
+            )
             if (!currentlyPrivate) {
               if (!lockBadge) {
                 const imgWrap = wrapper?.querySelector('.projects-list-item--image-wrap')
@@ -605,6 +608,16 @@ export default class extends Controller {
         const projectId = btn.dataset.projectId
         const project = this._findProject(projectId)
         const currentNfk = project?.not_for_kids || 0
+        if (currentNfk === 2) {
+          // A moderator's mark: the API ignores the change, so don't pretend it worked.
+          const { showSnackbar, SnackbarDuration } = await import('../../Layout/Snackbar')
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transNfkModeratorLocked || 'Locked by moderator',
+            SnackbarDuration.error,
+          )
+          return
+        }
         const newValue = currentNfk === 0
         const transConfirm = this.element.dataset.transConfirm || 'Confirm'
         const transCancel = this.element.dataset.transCancel || 'Cancel'
