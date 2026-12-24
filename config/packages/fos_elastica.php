@@ -21,6 +21,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           ],
         ],
       ],
+      // No stop word filter in any index: names such as "Will" or "It" are English stop words and could not be found.
       'indexes' => [
         'app_program' => [
           'settings' => [
@@ -32,16 +33,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                   'filter' => [
                     'lowercase',
                     'elision',
-                    'language_stop',
-                  ],
-                ],
-              ],
-              'filter' => [
-                'language_stop' => [
-                  'type' => 'stop',
-                  'ignore_case' => true,
-                  'stopwords' => [
-                    '_english_',
                   ],
                 ],
               ],
@@ -103,16 +94,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                   'filter' => [
                     'lowercase',
                     'elision',
-                    'language_stop',
-                  ],
-                ],
-              ],
-              'filter' => [
-                'language_stop' => [
-                  'type' => 'stop',
-                  'ignore_case' => true,
-                  'stopwords' => [
-                    '_english_',
                   ],
                 ],
               ],
@@ -168,16 +149,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                   'filter' => [
                     'lowercase',
                     'elision',
-                    'language_stop',
-                  ],
-                ],
-              ],
-              'filter' => [
-                'language_stop' => [
-                  'type' => 'stop',
-                  'ignore_case' => true,
-                  'stopwords' => [
-                    '_english_',
                   ],
                 ],
               ],
