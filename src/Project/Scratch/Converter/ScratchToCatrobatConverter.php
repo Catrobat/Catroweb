@@ -525,7 +525,8 @@ class ScratchToCatrobatConverter
   {
     $author = (string) ($metadata['author']['username'] ?? '');
     $description = trim(implode("\n\n", array_filter([(string) ($metadata['instructions'] ?? ''), (string) ($metadata['description'] ?? '')])));
-    $credits = 'Converted from Scratch project https://scratch.mit.edu/projects/'.$scratch_id.('' !== $author ? ' by '.$author : '').'.';
+    $scratch_url = 'https://scratch.mit.edu/projects/'.$scratch_id;
+    $credits = 'Converted from Scratch project '.$scratch_url.('' !== $author ? ' by '.$author : '').'.';
     $unsupported = array_sum($model->unsupportedOpcodes());
     if ($unsupported > 0) {
       $credits .= ' '.$unsupported.' Scratch blocks have no Pocket Code equivalent and are marked with notes.';
@@ -539,9 +540,9 @@ class ScratchToCatrobatConverter
       'mediaLicense' => 'https://developer.catrobat.org/ccbysa_v4', 'notesAndCredits' => mb_strcut($credits, 0, self::MAX_CREDITS_BYTES),
       'platform' => 'Android', 'platformVersion' => '33', 'programLicense' => 'https://developer.catrobat.org/agpl_v3',
       'programName' => '' !== trim((string) ($metadata['title'] ?? '')) ? (string) $metadata['title'] : 'Scratch project '.$scratch_id,
-      'remixOf' => 'https://scratch.mit.edu/projects/'.$scratch_id, 'scenesEnabled' => 'true',
+      'remixOf' => $scratch_url, 'scenesEnabled' => 'true',
       'screenHeight' => '360', 'screenMode' => 'MAXIMIZE', 'screenWidth' => '480',
-      'tags' => '', 'url' => '', 'userHandle' => $author,
+      'tags' => '', 'url' => $scratch_url, 'userHandle' => $author,
     ];
 
     $header = $doc->createElement('header');

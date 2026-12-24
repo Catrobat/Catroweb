@@ -116,6 +116,7 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('360', $header('screenHeight'));
     $this->assertSame('Fixture', $header('programName'));
     $this->assertSame('https://scratch.mit.edu/projects/42', $header('remixOf'));
+    $this->assertSame($header('remixOf'), $header('url'));
   }
 
   public function testScriptsAndBricksAreTranslated(): void
