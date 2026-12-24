@@ -42,6 +42,9 @@
        data-is-guest="{{ app.user ? '0' : '1' }}"
        data-is-webview="{{ isWebview() ? '1' : '0' }}"
        data-trans-featured="{{ 'project.featured'|trans({}, 'catroweb') }}"
+       data-trans-slide-of="{{ 'a11y.slide_of'|trans({}, 'catroweb') }}"
+       data-trans-pause="{{ 'a11y.pause_slideshow'|trans({}, 'catroweb') }}"
+       data-trans-play="{{ 'a11y.play_slideshow'|trans({}, 'catroweb') }}"
   >
     {% if first_banner is defined and first_banner %}
       <div class="featured-slider__ssr featured-banner mb-2" style="grid-area: 1/1;">

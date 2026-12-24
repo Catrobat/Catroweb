@@ -11,6 +11,9 @@ export default class extends AjaxController {
     baseUrl: String,
     apiPath: String,
     captchaEndpoint: String,
+    rateLimitedMessage: String,
+    captchaFailedMessage: String,
+    errorMessage: String,
   }
 
   captchaWidget = null
@@ -74,20 +77,12 @@ export default class extends AjaxController {
     this.resetRegistrationButton()
 
     if (response.status === 429) {
-      showSnackbar(
-        '#share-snackbar',
-        'Too many registration attempts. Please wait a while and try again.',
-        SnackbarDuration.error,
-      )
+      showSnackbar('#share-snackbar', this.rateLimitedMessageValue, SnackbarDuration.error)
       return
     }
 
     if (response.status === 403) {
-      showSnackbar(
-        '#share-snackbar',
-        'CAPTCHA check did not pass. Please try again!',
-        SnackbarDuration.error,
-      )
+      showSnackbar('#share-snackbar', this.captchaFailedMessageValue, SnackbarDuration.error)
       return
     }
 
@@ -107,11 +102,7 @@ export default class extends AjaxController {
     response.text().then((text) => {
       console.error(`Registration error: ${response.status}${text}`)
     })
-    showSnackbar(
-      '#share-snackbar',
-      'Oops, that did not work. Please try again!',
-      SnackbarDuration.error,
-    )
+    showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
   }
 
   registrationButton = null

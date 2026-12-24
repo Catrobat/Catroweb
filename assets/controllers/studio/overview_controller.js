@@ -89,6 +89,8 @@ export default class extends Controller {
       shareSuccess: this.element.dataset.transShareSuccess || 'Link copied to clipboard!',
       leaveConfirmTitle: this.element.dataset.transLeaveConfirmTitle || 'Leave this studio?',
       cancel: this.element.dataset.transCancel || 'Cancel',
+      adminsCannotLeave:
+        this.element.dataset.transAdminsCannotLeave || 'Admins cannot leave the studio',
       cancelRequest: this.element.dataset.transCancelRequest || 'Cancel Request',
       cancelRequestConfirmTitle:
         this.element.dataset.transCancelRequestConfirmTitle || 'Cancel join request?',
@@ -629,7 +631,7 @@ export default class extends Controller {
         this._removeCardFromMyStudios(studioId)
         await this._resetAndRefetchExplore()
       } else if (isLeave && response.status === 422) {
-        showSnackbar('#share-snackbar', 'Admins cannot leave the studio', SnackbarDuration.error)
+        showSnackbar('#share-snackbar', this.translations.adminsCannotLeave, SnackbarDuration.error)
       } else {
         console.error(isLeave ? 'Leave failed:' : 'Cancel request failed:', response.status)
       }

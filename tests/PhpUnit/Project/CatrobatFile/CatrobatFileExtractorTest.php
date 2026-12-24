@@ -121,6 +121,7 @@ class CatrobatFileExtractorTest extends TestCase
       new CatrobatFileExtractor($extract_dir, '/webpath', new NullLogger(), 16 * 1024)->extract(new File($catrobat_file));
       self::fail('The archive was extracted');
     } catch (InvalidCatrobatFileException $exception) {
+      self::assertSame('errors.file.too_large_unpacked', $exception->getMessage());
       self::assertSame('Uncompressed size exceeds limit', $exception->getDebugMessage());
       self::assertSame([], array_diff((array) scandir($extract_dir), ['.', '..']));
     } finally {
