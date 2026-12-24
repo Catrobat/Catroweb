@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: Izgleda da nemaš obavještenja o projektima.
   studio-deletion-warning:
     message: 'Tvoj studio "%studio_name%" nema projekata i u njemu se ništa nije dešavalo 90 dana. Bit će obrisan za %days% dana ako ne dodaš projekat.'
+    requester: 'Studio "%studio_name%" za koji je poslan tvoj zahtjev za pridruživanje nema projekata i u njemu se ništa nije dešavalo 90 dana. Bit će obrisan za %days% dana, zajedno s tvojim zahtjevom.'
   project-files-lost:
     message: 'Zbog greške na serveru izgubljeni su fajlovi %count% tvojih projekata: %projects%. Sakriveni su dok ih ponovo ne otpremiš iz Pocket Code. Projekti koji ne budu ponovo otpremljeni u roku od 14 dana bit će obrisani.'
     more: 'i još %count%'

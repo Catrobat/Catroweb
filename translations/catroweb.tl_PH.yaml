@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Mukhang wala kang mga abiso tungkol sa proyekto.'
   studio-deletion-warning:
     message: 'Walang proyekto ang iyong studio na "%studio_name%" at walang nangyari rito sa loob ng 90 araw. Buburahin ito sa loob ng %days% araw maliban kung magdagdag ka ng proyekto.'
+    requester: 'Walang proyekto ang studio na "%studio_name%" na hiniling mong salihan at walang nangyari rito sa loob ng 90 araw. Buburahin ito sa loob ng %days% araw, kasama ang iyong hiling.'
   project-files-lost:
     message: 'Dahil sa isang error sa server, nawala ang mga file ng %count% sa iyong mga proyekto: %projects%. Nakatago ang mga ito hanggang i-upload mo ulit mula sa Pocket Code. Buburahin ang mga proyektong hindi na-upload ulit sa loob ng 14 na araw.'
     more: 'at %count% pa'

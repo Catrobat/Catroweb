@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Se pare că nu ai nicio notificare despre proiecte."
   studio-deletion-warning:
     message: 'Studioul tău „%studio_name%” nu are proiecte și nu s-a întâmplat nimic în el timp de 90 de zile. Va fi șters în %days% zile dacă nu adaugi un proiect.'
+    requester: 'Studioul „%studio_name%”, căruia ai cerut să te alături, nu are proiecte și nu s-a întâmplat nimic în el timp de 90 de zile. Va fi șters în %days% zile, împreună cu cererea ta.'
   project-files-lost:
     message: 'O eroare de server a pierdut fișierele a %count% dintre proiectele tale: %projects%. Sunt ascunse până când le încarci din nou din Pocket Code. Proiectele care nu sunt încărcate din nou în 14 zile vor fi șterse.'
     more: 'și încă %count%'

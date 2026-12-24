@@ -699,6 +699,7 @@ catro-notifications:
   noProjects: 'Có vẻ bạn chưa có thông báo nào về dự án.'
   studio-deletion-warning:
     message: 'Studio “%studio_name%” của bạn không có dự án nào và không có hoạt động gì trong 90 ngày. Nó sẽ bị xóa sau %days% ngày nếu bạn không thêm một dự án.'
+    requester: 'Studio “%studio_name%” mà bạn đã yêu cầu tham gia không có dự án nào và không có hoạt động gì trong 90 ngày. Nó sẽ bị xóa sau %days% ngày, cùng với yêu cầu của bạn.'
   project-files-lost:
     message: 'Một lỗi máy chủ đã làm mất tệp của %count% dự án của bạn: %projects%. Chúng bị ẩn cho đến khi bạn tải lên lại từ Pocket Code. Các dự án không được tải lên lại trong vòng 14 ngày sẽ bị xóa.'
     more: 'và %count% dự án khác'

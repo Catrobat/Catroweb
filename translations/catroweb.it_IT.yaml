@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Sembra che tu non abbia notifiche dei progetti.'
   studio-deletion-warning:
     message: 'Il tuo studio "%studio_name%" non ha progetti e non è successo nulla per 90 giorni. Verrà eliminato tra %days% giorni a meno che tu non aggiunga un progetto.'
+    requester: 'Lo studio "%studio_name%" a cui hai chiesto di unirti non ha progetti e non è successo nulla per 90 giorni. Verrà eliminato tra %days% giorni, insieme alla tua richiesta.'
   project-files-lost:
     message: 'Un errore del server ha fatto perdere i file di %count% dei tuoi progetti: %projects%. Rimangono nascosti finché non li carichi di nuovo da Pocket Code. I progetti non ricaricati entro 14 giorni verranno eliminati.'
     more: 'e altri %count%'

@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     notificationsElement.dataset.profilePath,
     notificationsElement.dataset.projectPath,
     notificationsElement.dataset.imgAsset,
+    notificationsElement.dataset.unknownUser,
   )
 
   userNotifications.markAllRead()
@@ -91,6 +92,7 @@ class UserNotifications {
     profilePath,
     projectPath,
     imgAsset,
+    unknownUser,
   ) {
     this.activeTab = 'all'
     this.baseUrl = baseUrl
@@ -102,6 +104,7 @@ class UserNotifications {
     this.profilePath = profilePath
     this.projectPath = projectPath
     this.imgAsset = imgAsset
+    this.unknownUser = unknownUser
 
     this.cursors = {
       all: null,
@@ -268,7 +271,7 @@ class UserNotifications {
     if (fetched.type === 'project' && !fetched.from) {
       return '<span class="material-icons notification-broadcast-icon">auto_delete</span>'
     }
-    if (fetched.type !== 'other') {
+    if (fetched.from) {
       const safeFrom = encodeURIComponent(fetched.from)
       const safeName = escapeAttr(fetched.from_name || '')
       return `<a href="${this.profilePath}/${safeFrom}">
@@ -287,9 +290,10 @@ class UserNotifications {
     let msg = escapeHtml(fetched.message)
     if (msg.includes('%user_link%')) {
       const safeFrom = encodeURIComponent(fetched.from)
-      msg = msg.replace(
-        '%user_link%',
-        () => `<a href="${this.profilePath}/${safeFrom}">${escapeHtml(fetched.from_name)}</a>`,
+      msg = msg.replace('%user_link%', () =>
+        fetched.from
+          ? `<a href="${this.profilePath}/${safeFrom}">${escapeHtml(fetched.from_name)}</a>`
+          : escapeHtml(this.unknownUser),
       )
     }
     if (msg.includes('%program_link%')) {

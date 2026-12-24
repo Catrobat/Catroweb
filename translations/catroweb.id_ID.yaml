@@ -678,6 +678,7 @@ catro-notifications:
   noProjects: 'Sepertinya kamu tidak punya notifikasi proyek.'
   studio-deletion-warning:
     message: 'Studiomu "%studio_name%" tidak punya proyek dan tidak ada aktivitas selama 90 hari. Studio ini akan dihapus dalam %days% hari kecuali kamu menambahkan proyek.'
+    requester: 'Studio "%studio_name%" yang ingin kamu ikuti tidak punya proyek dan tidak ada aktivitas selama 90 hari. Studio ini akan dihapus dalam %days% hari, bersama permintaanmu.'
   project-files-lost:
     message: 'Kesalahan server menghilangkan file dari %count% proyekmu: %projects%. Proyek-proyek itu disembunyikan sampai kamu mengunggahnya lagi dari Pocket Code. Proyek yang tidak diunggah lagi dalam 14 hari akan dihapus.'
     more: 'dan %count% lainnya'

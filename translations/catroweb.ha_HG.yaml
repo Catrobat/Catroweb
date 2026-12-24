@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Da alama ba ka da sanarwar ayyuka."
   studio-deletion-warning:
     message: 'Situdiyonka "%studio_name%" ba shi da ayyuka kuma babu abin da ya faru a cikinsa tsawon kwanaki 90. Za a goge shi cikin kwanaki %days% sai dai idan ka ƙara aiki.'
+    requester: 'Situdiyon "%studio_name%" da ka nemi shiga ba shi da ayyuka kuma babu abin da ya faru a cikinsa tsawon kwanaki 90. Za a goge shi cikin kwanaki %days% tare da buƙatarka.'
   project-files-lost:
     message: 'Kuskuren sabar ya sa fayilolin %count% daga cikin ayyukanka sun ɓace: %projects%. An ɓoye su har sai ka sake ɗora su daga Pocket Code. Ayyukan da ba a sake ɗora su ba cikin kwanaki 14 za a goge su.'
     more: 'da ƙarin %count%'

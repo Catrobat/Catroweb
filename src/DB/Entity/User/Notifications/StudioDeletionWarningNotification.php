@@ -9,21 +9,29 @@ use App\DB\Entity\User\User;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Tells a studio admin that their empty, inactive studio will be deleted. The studio name is kept in the inherited
- * message column, so the notice still reads right after the studio is gone.
+ * Tells a studio admin, or someone waiting on a join request, that the empty, inactive studio will be deleted. The
+ * studio name is kept in the inherited message column, so the notice still reads right after the studio is gone.
  */
 #[ORM\Entity]
 class StudioDeletionWarningNotification extends CatroNotification
 {
   public const int DAYS_UNTIL_DELETION = 30;
 
+  private const string TYPE_REQUESTER = 'studio_deletion_warning_requester';
+
   public function __construct(
     User $user,
     #[ORM\JoinColumn(name: 'studio_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: Studio::class)]
     private ?Studio $studio = null,
+    bool $for_requester = false,
   ) {
-    parent::__construct($user, '', $studio?->getName() ?? '', 'studio_deletion_warning');
+    parent::__construct($user, '', $studio?->getName() ?? '', $for_requester ? self::TYPE_REQUESTER : 'studio_deletion_warning');
+  }
+
+  public function isForRequester(): bool
+  {
+    return self::TYPE_REQUESTER === $this->getType();
   }
 
   public function getStudio(): ?Studio

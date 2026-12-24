@@ -681,6 +681,7 @@ catro-notifications:
   noProjects: "看起来你没有任何项目通知。"
   studio-deletion-warning:
     message: '你的工作室“%studio_name%”没有项目，并且 90 天内没有任何动态。除非你添加一个项目，否则它将在 %days% 天后被删除。'
+    requester: '你申请加入的工作室“%studio_name%”没有项目，并且 90 天内没有任何动态。它将在 %days% 天后被删除，你的请求也会一并删除。'
   project-files-lost:
     message: '一次服务器错误导致你的 %count% 个项目的文件丢失：%projects%。在你从 Pocket Code 重新上传之前，它们会被隐藏。14 天内没有重新上传的项目将被删除。'
     more: '以及另外 %count% 个'
