@@ -181,22 +181,23 @@ export default class extends Controller {
     this.element.querySelector('.docs-comments__title').after(this.formTarget)
   }
 
-  async showReplies(comment, toggle) {
-    toggle.remove()
-    const container = comment.querySelector('.docs-comments__replies')
-    let cursor = null
-    do {
-      const data = await this.fetchPage(
-        `${this.commentsUrlValue}/${comment.dataset.commentId}/replies`,
-        cursor,
-      )
-      if (!data) return
-      // The API lists newest first; a thread reads oldest first.
-      for (const reply of data.data) {
-        container.prepend(this.render(reply))
-      }
-      cursor = data.has_more ? data.next_cursor : null
-    } while (cursor)
+  showReplies(comment, toggle) {
+    return withDisabledButton(toggle, async () => {
+      const container = comment.querySelector('.docs-comments__replies')
+      const url = `${this.commentsUrlValue}/${comment.dataset.commentId}/replies`
+      let cursor = toggle.dataset.nextCursor || null
+      do {
+        const data = await this.fetchPage(url, cursor)
+        if (!data) return
+        // The API lists newest first; a thread reads oldest first.
+        for (const reply of data.data) {
+          container.prepend(this.render(reply))
+        }
+        cursor = data.has_more ? data.next_cursor : null
+        toggle.dataset.nextCursor = cursor ?? ''
+      } while (cursor)
+      toggle.remove()
+    })
   }
 
   post(event) {
