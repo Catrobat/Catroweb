@@ -123,7 +123,7 @@ test('a profile picture is uploaded before the next one can be chosen', async ()
   await assertOneUploadAtATime(avatar, page)
 })
 
-function openStudioPage() {
+function openStudioPage(elements = {}) {
   const input = { files: ['large'], disabled: false }
   let change
   const page = makePage({
@@ -135,8 +135,12 @@ function openStudioPage() {
     },
     'studio-id': { value: '1' },
     'js-api-routing': { dataset: { baseUrl: '' } },
+    ...elements,
   })
+  const covers = []
   const messages = []
+  page.context.document.querySelector = (selector) =>
+    selector === '#studio-img-container img' ? {} : null
   runInNewContext(read('Studio/StudioDetailPage.js'), {
     ...page.context,
     app: { register() {} },
@@ -154,8 +158,9 @@ function openStudioPage() {
     exceedsMaxSize: () => false,
     extractFieldErrors,
     showSnackbar: (_id, message) => messages.push(message),
+    updatePictureSources: (_image, cover) => covers.push(cover),
   })
-  return { input, messages, page, upload: () => change({ preventDefault() {} }) }
+  return { covers, input, messages, page, upload: () => change({ preventDefault() {} }) }
 }
 
 test('a studio cover is uploaded before the next one can be chosen', async () => {
@@ -182,3 +187,52 @@ test('a studio cover the server refuses shows its message, not the raw response'
   await setImmediate()
   assert.deepEqual(messages, ['Image file type invalid'])
 })
+
+test('an uploaded studio cover replaces the old one', async () => {
+  const { covers, messages, page, upload } = openStudioPage()
+
+  upload()
+  await setImmediate()
+  page.uploads[0].resolve(Response.json({ cover: 'new' }))
+  await setImmediate()
+  await setImmediate()
+  assert.deepEqual(covers, ['new'])
+  assert.deepEqual(messages, [])
+})
+
+for (const status of [200, 422]) {
+  for (const body of ['<html>Bad gateway</html>', 'null']) {
+    test(`a studio cover upload answered with ${status} and ${body} shows an error`, async () => {
+      const { input, messages, page, upload } = openStudioPage()
+
+      upload()
+      await setImmediate()
+      page.uploads[0].resolve(new Response(body, { status }))
+      await setImmediate()
+      await setImmediate()
+      assert.deepEqual(messages, ['Oops, something did not work. Please try again!'])
+      assert.equal(input.disabled, false)
+    })
+  }
+}
+
+for (const body of ['<html>Bad gateway</html>', 'null', '{}']) {
+  test(`studio invites answered with ${body} show an error`, async () => {
+    let open
+    const { messages, page } = openStudioPage({
+      'studio-invites': { dataset: { transError: 'Error' } },
+      'studio-admin-settings-modal': {
+        dataset: { studioId: '1' },
+        addEventListener: (_type, listener) => {
+          open = listener
+        },
+      },
+    })
+
+    open()
+    page.uploads[0].resolve(new Response(body))
+    await setImmediate()
+    await setImmediate()
+    assert.deepEqual(messages, ['Error'])
+  })
+}
