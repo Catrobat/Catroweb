@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api\Services\Search;
 
 use App\Api\Services\Base\AbstractResponseManager;
+use App\Api\Services\Followers\FollowersApiLoader;
 use App\Api\Services\Projects\ProjectsResponseManager;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
@@ -30,6 +31,7 @@ class SearchResponseManager extends AbstractResponseManager
     protected StudioManager $studioManager,
     private readonly UserAvatarService $user_avatar_service,
     private readonly ProjectManager $project_manager,
+    private readonly FollowersApiLoader $followers_api_loader,
   ) {
     parent::__construct($translator, $serializer, $cache);
   }
@@ -69,8 +71,8 @@ class SearchResponseManager extends AbstractResponseManager
       'username' => $user->getUsername(),
       'avatar' => $this->user_avatar_service->getVariants($user),
       'projects' => $this->project_manager->countUserProjectsVisibleToCurrentUser((string) $user->getId()),
-      'followers' => $user->getFollowers()->count(),
-      'following' => $user->getFollowing()->count(),
+      'followers' => $this->followers_api_loader->countFollowers($user),
+      'following' => $this->followers_api_loader->countFollowing($user),
     ]);
   }
 
