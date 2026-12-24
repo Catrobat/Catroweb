@@ -7,7 +7,7 @@
 
 {% block body %}
   <div {{ stimulus_controller('project--browse', {
-    apiBaseUrl: app.request.schemeAndHttpHost ~ '/api',
+    apiBaseUrl: app.request.getBaseURL() ~ '/api',
     projectDetailPath: path('project', {id: '__ID__'}),
     uploadPath: is_logged_in ? path('project_upload') : path('login'),
     loginPath: path('login'),
@@ -55,6 +55,7 @@
     data-trans-mark-safe-for-kids="{{ 'MarkSafeForKids'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-mark-nfk-confirm="{{ 'notForKids.confirmMark'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-unmark-nfk-confirm="{{ 'notForKids.confirmUnmark'|trans({}, 'catroweb')|e('html_attr') }}"
+    data-trans-nfk-moderator-locked="{{ 'project.nfkModeratorLocked'|trans({}, 'catroweb')|e('html_attr') }}"
     data-login-url="{{ path('login') }}"
   >
     {% if is_logged_in %}
