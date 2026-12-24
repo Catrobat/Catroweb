@@ -18,6 +18,7 @@ use App\Project\CatrobatFile\CatrobatFileSanitizer;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
 use App\Project\CatrobatFile\ProjectFileRepository;
+use App\Project\CatrobatFile\ProjectZipReconstructor;
 use App\Project\Event\ProjectAfterInsertEvent;
 use App\Project\Event\ProjectBeforeInsertEvent;
 use App\Project\Event\ProjectBeforePersistEvent;
@@ -38,6 +39,8 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 class ProjectManager
@@ -61,6 +64,7 @@ class ProjectManager
     private readonly MalwareScanner $malware_scanner,
     private readonly ProjectDeduplicationService $deduplication_service,
     private readonly ImageVariantUrlBuilder $image_variant_url_builder,
+    private readonly LockFactory $locks = new LockFactory(new InMemoryStore()),
   ) {
   }
 
@@ -348,75 +352,81 @@ class ProjectManager
 
     // Safe file replacement: rename old zip before saving new one, restore on failure
     $project_id = $project->getId() ?? throw new \RuntimeException('Project ID must not be null after persist');
-    $has_old_zip = $this->file_repository->checkIfProjectZipFileExists($project_id);
-    $backup_path = $this->file_repository->zip_dir.$project_id.'.catrobat.bak';
     $filesystem = new Filesystem();
-
-    if ($has_old_zip) {
-      $filesystem->rename(
-        $this->file_repository->zip_dir.$project_id.'.catrobat',
-        $backup_path,
-        true,
-      );
-    }
-
+    $lock = $this->locks->createLock(ProjectZipReconstructor::lockName($project_id));
+    $lock->acquire(true);
     try {
-      $this->file_repository->saveProjectZipFile($file, $project_id);
-    } catch (\Exception $e) {
-      $this->logger->error('UploadError -> saveProjectZipFile failed, restoring backup', ['exception' => $e]);
-      if ($has_old_zip && file_exists($backup_path)) {
-        $filesystem->rename($backup_path, $this->file_repository->zip_dir.$project_id.'.catrobat', true);
+      $has_old_zip = $this->file_repository->checkIfProjectZipFileExists($project_id);
+      $backup_path = $this->file_repository->zip_dir.$project_id.'.catrobat.bak';
+
+      if ($has_old_zip) {
+        $filesystem->rename(
+          $this->file_repository->zip_dir.$project_id.'.catrobat',
+          $backup_path,
+          true,
+        );
       }
 
-      throw $e;
-    }
+      try {
+        $this->file_repository->saveProjectZipFile($file, $project_id);
+      } catch (\Exception $e) {
+        $this->logger->error('UploadError -> saveProjectZipFile failed, restoring backup', ['exception' => $e]);
+        if ($has_old_zip && file_exists($backup_path)) {
+          $filesystem->rename($backup_path, $this->file_repository->zip_dir.$project_id.'.catrobat', true);
+        }
 
-    // New zip saved successfully, remove backup
-    if (file_exists($backup_path)) {
-      $filesystem->remove($backup_path);
-    }
-
-    // A re-upload restores a project whose files were lost: show it again right away. The flush updates the
-    // search index; the DQL update covers the detector flagging the row after this request loaded the entity.
-    $project->setHasMissingFiles(false);
-    $this->entity_manager->flush();
-    $this->entity_manager->createQueryBuilder()
-      ->update(Project::class, 'p')
-      ->set('p.has_missing_files', ':false')
-      ->where('p.id = :id')
-      ->setParameter('false', false)
-      ->setParameter('id', $project_id)
-      ->getQuery()
-      ->execute()
-    ;
-
-    $this->event_dispatcher->dispatch(new ProjectAfterInsertEvent($extracted_file, $project, $request->isRestore()));
-    if (null === $old_project && !$request->isRestore()) {
-      $this->notification_service->queueNewProjectNotifications($project);
-    }
-    // Deduplicate from this request's own extraction, before it moves into the shared extract dir: there, a
-    // concurrent request finding the dir missing re-extracts the zip and swaps the dir under the running loop.
-    try {
-      if (null !== $old_project) {
-        $this->deduplication_service->removeProjectMappings($project_id);
+        throw $e;
       }
 
-      $this->deduplication_service->deduplicateProject($project, $extracted_file->getPath());
-    } catch (\Throwable $e) {
-      $this->logger->error('Asset deduplication failed (non-fatal)', [
-        'project_id' => $project_id,
-        'error' => $e->getMessage(),
-        'exception' => $e,
-      ]);
-    }
+      // New zip saved successfully, remove backup
+      if (file_exists($backup_path)) {
+        $filesystem->remove($backup_path);
+      }
 
-    $compressed_file_directory = $this->file_extractor->getExtractDir().$project_id;
-    if (is_dir($compressed_file_directory)) {
-      $filesystem->remove($compressed_file_directory);
-    }
+      // A re-upload restores a project whose files were lost: show it again right away. The flush updates the
+      // search index; the DQL update covers the detector flagging the row after this request loaded the entity.
+      $project->setHasMissingFiles(false);
+      $this->entity_manager->flush();
+      $this->entity_manager->createQueryBuilder()
+        ->update(Project::class, 'p')
+        ->set('p.has_missing_files', ':false')
+        ->where('p.id = :id')
+        ->setParameter('false', false)
+        ->setParameter('id', $project_id)
+        ->getQuery()
+        ->execute()
+      ;
 
-    if (is_dir($extracted_file->getPath())) {
-      $filesystem->rename($extracted_file->getPath(), $compressed_file_directory);
+      $this->event_dispatcher->dispatch(new ProjectAfterInsertEvent($extracted_file, $project, $request->isRestore()));
+      if (null === $old_project && !$request->isRestore()) {
+        $this->notification_service->queueNewProjectNotifications($project);
+      }
+      // Deduplicate from this request's own extraction, before it moves into the shared extract dir: there, a
+      // concurrent request finding the dir missing re-extracts the zip and swaps the dir under the running loop.
+      try {
+        if (null !== $old_project) {
+          $this->deduplication_service->removeProjectMappings($project_id);
+        }
+
+        $this->deduplication_service->deduplicateProject($project, $extracted_file->getPath());
+      } catch (\Throwable $e) {
+        $this->logger->error('Asset deduplication failed (non-fatal)', [
+          'project_id' => $project_id,
+          'error' => $e->getMessage(),
+          'exception' => $e,
+        ]);
+      }
+
+      $compressed_file_directory = $this->file_extractor->getExtractDir().$project_id;
+      if (is_dir($compressed_file_directory)) {
+        $filesystem->remove($compressed_file_directory);
+      }
+
+      if (is_dir($extracted_file->getPath())) {
+        $filesystem->rename($extracted_file->getPath(), $compressed_file_directory);
+      }
+    } finally {
+      $lock->release();
     }
 
     $this->event_dispatcher->dispatch(new ProjectFilesStoredEvent($project));
