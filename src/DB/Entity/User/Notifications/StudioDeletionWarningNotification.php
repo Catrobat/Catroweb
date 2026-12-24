@@ -19,7 +19,8 @@ class StudioDeletionWarningNotification extends CatroNotification
 
   public function __construct(
     User $user,
-    #[ORM\JoinColumn(name: 'studio_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    // Not the studio_id of the other studio notifications: those are deleted with the studio.
+    #[ORM\JoinColumn(name: 'warned_studio_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: Studio::class)]
     private ?Studio $studio = null,
   ) {
