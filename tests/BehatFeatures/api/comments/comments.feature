@@ -41,6 +41,24 @@ Feature: Comments API
     And the JSON response field "data.0.message" should be '"painted"'
     And the client response should contain "thumb"
 
+  Scenario: Listed comments show the current name of an author who renamed the account
+    Given I use a valid JWT Bearer token for "User2"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "username": "Renamed"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response status code should be "204"
+    Given I use a valid JWT Bearer token for "Renamed"
+    When I request "GET" "/api/projects/1/comments?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.message" should be '"third comment"'
+    And the JSON response field "data.0.user.username" should be '"Renamed"'
+
   Scenario: The reply count leaves out auto-hidden replies
     Given the comments are auto-hidden:
       | id                                   |
