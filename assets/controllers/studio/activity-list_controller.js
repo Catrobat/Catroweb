@@ -1,9 +1,12 @@
 import { Controller } from '@hotwired/stimulus'
 import { escapeHtml } from '../../Components/HtmlEscape'
 import { getPageLocales } from '../../Components/PageLocale'
+import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
+  static targets = ['loadMore']
+
   static values = {
     activitiesUrl: String,
     studioId: String,
@@ -11,7 +14,6 @@ export default class extends Controller {
   }
 
   cursor = null
-  hasMore = false
   generation = 0
 
   /**
@@ -26,8 +28,24 @@ export default class extends Controller {
     const generation = ++this.generation
     listElement.innerHTML = ''
     this.cursor = null
+    this.loadMoreTarget.hidden = true
+    this.loadMoreTarget.disabled = false
 
     await this._fetchActivities(listElement, generation)
+  }
+
+  async loadMoreActivities() {
+    const button = this.loadMoreTarget
+    if (button.disabled || !this.cursor) return
+
+    const generation = this.generation
+    const listElement = document.getElementById(this.listElementIdValue)
+    button.disabled = true
+    try {
+      await this._fetchActivities(listElement, generation)
+    } finally {
+      if (generation === this.generation) button.disabled = false
+    }
   }
 
   async _fetchActivities(listElement, generation) {
@@ -39,17 +57,13 @@ export default class extends Controller {
 
     try {
       const response = await fetch(url, { credentials: 'same-origin' })
-      if (generation !== this.generation || !response.ok) {
-        return
-      }
+      if (generation !== this.generation) return
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const data = await response.json()
       if (generation !== this.generation) {
         return
       }
-      this.hasMore = data.has_more
-      this.cursor = data.next_cursor
-
       const transJoin = this.element.dataset.transJoinStudio || '%user% joined the studio'
       const transAddProject = this.element.dataset.transAddProject || '%user% added a project'
       const transAddComment = this.element.dataset.transAddComment || '%user% added a comment'
@@ -93,8 +107,13 @@ export default class extends Controller {
           listElement.appendChild(li)
         })
       }
+      this.cursor = data.has_more ? data.next_cursor : null
+      this.loadMoreTarget.hidden = !this.cursor
     } catch (e) {
-      console.error('Failed to load activities:', e)
+      if (generation === this.generation) {
+        console.error('Failed to load activities:', e)
+        showSnackbar('#share-snackbar', this.element.dataset.transError, SnackbarDuration.error)
+      }
     }
   }
 }
