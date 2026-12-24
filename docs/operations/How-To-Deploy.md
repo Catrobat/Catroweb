@@ -26,7 +26,7 @@ A release does not contain the test front controller `public/index_test.php`: De
 
 A release built from an older ref (a branch or tag without that entry, or a rollback to a release deployed before it) still contains the file. Remove it on the server with `rm -f /var/www/share/releases/*/public/index_test.php`; neither the workflow nor `bin/dep rollback share` does.
 
-Deployer's `smoke_test` task checks health on the server after the release is live; a failure fails the deploy but does not roll back (`bin/dep rollback share` does). After a passing smoke test, `deploy:cleanup` keeps the newest 5 releases (`keep_releases`) and deletes older ones.
+Deployer's `smoke_test` task checks health on the server after the release is live; a failure rolls back to the previous release (Deployer's `rollback`, which marks the failed release `BAD_RELEASE`), restarts nginx, PHP-FPM and the workers, and still fails the deploy. If the rollback itself fails (for example, there is no previous release), the broken release stays live: run `bin/dep rollback share` by hand. Migrations, `update:docs` and the `update:*` tasks have already run and are not undone, so migrations must stay compatible with the previous release; after the rollback run `bin/console catrobat:docs:sync` ([User docs](User-Docs.md)). After a passing smoke test, `deploy:cleanup` keeps the newest 5 releases (`keep_releases`) and deletes older ones.
 
 ## User docs
 

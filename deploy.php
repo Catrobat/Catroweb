@@ -358,7 +358,25 @@ task('smoke_test', function () {
     }
   }
 
-  throw new \RuntimeException("Health check failed after {$maxRetries} attempts (Final HTTP Code: {$result})");
+  $message = "Health check failed after {$maxRetries} attempts (Final HTTP Code: {$result})";
+  // The release is already live: put the previous one back instead of leaving a broken release behind.
+  try {
+    invoke('smoke_test:rollback');
+    $message .= '; rolled back to the previous release';
+  } catch (\Throwable $e) {
+    warning("Rollback failed: {$e->getMessage()}");
+    $message .= "; rollback failed ({$e->getMessage()}), the broken release is still live";
+  }
+
+  throw new \RuntimeException($message);
+});
+
+// Migrations and the update:* tasks already ran and are not undone: migrations must stay compatible with the previous release.
+task('smoke_test:rollback', function () {
+  invoke('rollback'); // also marks the failed release BAD_RELEASE, so a later rollback skips it
+  invoke('restart:nginx');
+  invoke('restart:php-fpm');
+  invoke('restart:workers');
 });
 
 // ---------------------------------------------------
