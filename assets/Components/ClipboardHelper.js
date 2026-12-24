@@ -50,7 +50,11 @@ function fallbackCopy(text, container) {
     return false
   } finally {
     textarea.remove()
-    focused?.focus({ preventScroll: true })
+    try {
+      focused?.focus({ preventScroll: true })
+    } catch {
+      // The previous element may have been removed while copying.
+    }
   }
 }
 

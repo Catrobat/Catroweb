@@ -246,3 +246,19 @@ test('the legacy copy uses the given container and gives the focus back', async 
     },
   )
 })
+
+test('a removed previous element cannot turn a successful copy into a failure', async () => {
+  await withBrowser(
+    {},
+    () => true,
+    async (textareas) => {
+      globalThis.document.activeElement = {
+        focus() {
+          throw new Error('Element was removed')
+        },
+      }
+      assert.equal(await copyToClipboard(URL), true)
+      assert.equal(textareas.length, 0)
+    },
+  )
+})
