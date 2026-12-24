@@ -207,8 +207,8 @@ class ScratchToCatrobatConverter
 
     XStreamReferences::resolve($doc);
 
-    // Scratch allows control characters in names and texts; XML 1.0 does not, and Pocket Code would reject the file.
-    $xml = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', (string) $doc->saveXML());
+    // Scratch allows control characters (and U+FFFE, U+FFFF) in names and texts; XML 1.0 does not, and Pocket Code would reject the file.
+    $xml = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]/u', '', (string) $doc->saveXML());
     $this->writeArchive($archive_path, $xml, $files, $thumbnail);
 
     return $model->unsupportedOpcodes();

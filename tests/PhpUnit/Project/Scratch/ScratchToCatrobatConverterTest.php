@@ -671,6 +671,14 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame(0.0, $xpath->evaluate('count(//object[@name="Sprite"]//brick[@type="SetLookBrick"])'));
   }
 
+  public function testCharactersXmlForbidsAreRemovedFromNames(): void
+  {
+    // U+FFFE and U+FFFF are valid in Scratch but not in XML 1.0, so Pocket Code would reject the code.xml
+    $xml = self::convertBlocks([], ['name' => "Ca\x01t\u{FFFE}\u{FFFF} 🐱"]);
+
+    $this->assertSame(1.0, (new \DOMXPath($xml))->evaluate('count(//object[@name="Cat 🐱"])'));
+  }
+
   /** @return int the number of references */
   private static function assertReferencesPointBack(\DOMDocument $xml): int
   {
