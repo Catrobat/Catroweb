@@ -289,13 +289,18 @@ export function MediaLib(
       imageContainer.appendChild(buildImageFromFile(file))
     } else if (file.file_type === 'sound') {
       imageContainer.setAttribute('data-filetype', 'audio')
-      audio = new Audio(file.download_url)
+      // Every request to the download URL counts as a download, so nothing is loaded before the sound is played.
+      audio = new Audio()
+      audio.preload = 'none'
+      audio.src = file.download_url
 
       previewBtn = document.createElement('i')
       previewBtn.classList.add('audio-control', 'material-icons')
       previewBtn.textContent = 'play_arrow'
 
-      previewBtn.addEventListener('click', () => {
+      previewBtn.addEventListener('click', (event) => {
+        // The file around the button is selected by a click.
+        event.stopPropagation()
         if (audio.paused) {
           previewBtn.textContent = 'pause'
           audio.play()
@@ -303,7 +308,6 @@ export function MediaLib(
           previewBtn.textContent = 'play_arrow'
           audio.pause()
         }
-        return false
       })
 
       audio.onended = () => {
