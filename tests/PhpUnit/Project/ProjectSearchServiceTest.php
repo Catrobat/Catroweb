@@ -30,6 +30,7 @@ final class ProjectSearchServiceTest extends TestCase
 
     $this->assertSame([], $service->search($query));
     $this->assertSame(0, $service->searchCount($query));
+    $this->assertSame(['items' => [], 'has_more' => false], $service->searchPage($query));
   }
 
   /**
@@ -37,6 +38,9 @@ final class ProjectSearchServiceTest extends TestCase
    */
   public static function blankQueriesProvider(): iterable
   {
+    yield 'less than' => ['<'];
+    yield 'greater than' => ['>'];
+    yield 'removed characters and whitespace' => [" < \t >> \n"];
     yield 'empty string' => [''];
     yield 'spaces only' => ['   '];
     yield 'tabs and newlines' => ["\t\n "];
@@ -54,7 +58,7 @@ final class ProjectSearchServiceTest extends TestCase
     });
 
     $service = new ProjectSearchService($finder);
-    $this->assertSame([], $service->search('  cat   jump  '));
+    $this->assertSame([], $service->search("  < cat \t > jump \n <>  "));
 
     $this->assertTrue($captured->offsetExists('query'));
     $query = $captured->offsetGet('query');

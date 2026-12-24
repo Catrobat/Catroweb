@@ -90,6 +90,42 @@ final class UserManagerTest extends TestCase
     }, false];
   }
 
+  #[DataProvider('provideEmptySearchQueries')]
+  public function testEmptySearchTermsDoNotQueryElasticsearch(string $query): void
+  {
+    $finder = $this->createMock(TransformedFinder::class);
+    $finder->expects($this->never())->method('find');
+    $finder->expects($this->never())->method('findPaginated');
+    $manager = $this->createManager(user_finder: $finder);
+
+    $this->assertSame([], $manager->search($query));
+    $this->assertSame(0, $manager->searchCount($query));
+    $this->assertSame(['items' => [], 'has_more' => false], $manager->searchPage($query));
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function provideEmptySearchQueries(): iterable
+  {
+    yield 'empty' => [''];
+    yield 'whitespace' => [" \t\n "];
+    yield 'less than' => ['<'];
+    yield 'greater than' => ['>'];
+    yield 'removed characters and whitespace' => [" < \t >> \n"];
+  }
+
+  public function testSearchSkipsRemovedTermsAndPreservesRealTerms(): void
+  {
+    $finder = $this->createMock(TransformedFinder::class);
+    $finder->expects($this->once())->method('find')->with($this->callback(static function (mixed $query): bool {
+      return $query instanceof \Elastica\Query\BoolQuery
+        && 'cat* jump*' === $query->toArray()['bool']['must'][0]['query_string']['query'];
+    }), 10, ['from' => 0])->willReturn([]);
+
+    $this->assertSame([], $this->createManager(user_finder: $finder)->search(" < cat \t > jump \n <> "));
+  }
+
   private static function createUser(string $id, ?string $role = null): User
   {
     $user = new User();
@@ -102,13 +138,13 @@ final class UserManagerTest extends TestCase
     return $user;
   }
 
-  private function createManager(?EntityManagerInterface $entity_manager = null): UserManager
+  private function createManager(?EntityManagerInterface $entity_manager = null, ?TransformedFinder $user_finder = null): UserManager
   {
     return new UserManager(
       $this->createStub(CanonicalFieldsUpdater::class),
       $this->createStub(UserPasswordHasherInterface::class),
       $entity_manager ?? $this->createStub(EntityManagerInterface::class),
-      $this->createStub(TransformedFinder::class),
+      $user_finder ?? $this->createStub(TransformedFinder::class),
       $this->createStub(ProjectManager::class),
       new UrlHelper(new RequestStack()),
       $this->createStub(UserRepository::class),
