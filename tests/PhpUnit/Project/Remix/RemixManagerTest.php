@@ -1354,4 +1354,50 @@ class RemixManagerTest extends TestCase
 
     return $array;
   }
+
+  /**
+   * @throws \Exception
+   */
+  public function testGetRenderableRemixGraphMarksProjectsWithMissingFilesAsHidden(): void
+  {
+    $this->program_remix_repository
+      ->expects($this->exactly(2))
+      ->method('getGraphDescendantIds')
+      ->willReturn(['1', '2'])
+    ;
+    $this->program_repository
+      ->expects($this->once())
+      ->method('getProjectDataByIdsUnfiltered')
+      ->with(['1', '2'])
+      ->willReturn([
+        [
+          'id' => '1',
+          'name' => 'Healthy',
+          'uploaded_at' => new \DateTime(),
+          'not_for_kids' => 0,
+          'username' => 'alice',
+          'ownerId' => 'u1',
+          'visible' => true,
+          'auto_hidden' => false,
+          'has_missing_files' => false,
+        ],
+        [
+          'id' => '2',
+          'name' => 'Broken',
+          'uploaded_at' => new \DateTime(),
+          'not_for_kids' => 0,
+          'username' => 'bob',
+          'ownerId' => 'u2',
+          'visible' => true,
+          'auto_hidden' => false,
+          'has_missing_files' => true,
+        ],
+      ])
+    ;
+
+    $graph = $this->remix_manager->getRenderableRemixGraph('1');
+
+    $this->assertFalse($graph['nodes'][0]['_hidden']);
+    $this->assertTrue($graph['nodes'][1]['_hidden']);
+  }
 }

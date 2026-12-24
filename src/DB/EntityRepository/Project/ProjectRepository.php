@@ -543,7 +543,7 @@ class ProjectRepository extends ServiceEntityRepository
     }
 
     return $this->createQueryBuilder('e')
-      ->select(['e.id', 'e.name', 'e.uploaded_at', 'e.not_for_kids', 'u.username', 'u.id as ownerId', 'e.visible', 'e.auto_hidden'])
+      ->select(['e.id', 'e.name', 'e.uploaded_at', 'e.not_for_kids', 'u.username', 'u.id as ownerId', 'e.visible', 'e.auto_hidden', 'e.has_missing_files'])
       ->innerJoin('e.user', 'u')
       ->andWhere('e.id IN (:program_ids)')
       ->setParameter('program_ids', $program_ids)
