@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Inaonekana huna arifa zozote za miradi."
   studio-deletion-warning:
     message: 'Studio yako "%studio_name%" haina miradi na hakuna kilichotokea ndani yake kwa siku 90. Itafutwa baada ya siku %days% usipoongeza mradi.'
+    requester: 'Studio "%studio_name%" uliyoomba kujiunga nayo haina miradi na hakuna kilichotokea ndani yake kwa siku 90. Itafutwa baada ya siku %days%, pamoja na ombi lako.'
   project-files-lost:
     message: 'Hitilafu ya seva imepoteza faili za miradi yako %count%: %projects%. Imefichwa hadi uipakie tena kutoka Pocket Code. Miradi isiyopakiwa tena ndani ya siku 14 itafutwa.'
     more: 'na mingine %count%'

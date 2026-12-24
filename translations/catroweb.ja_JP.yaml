@@ -685,6 +685,7 @@ catro-notifications:
   noProjects: "プロジェクトの通知はないようです。"
   studio-deletion-warning:
     message: 'あなたのスタジオ「%studio_name%」にはプロジェクトがなく、90日間何も動きがありません。プロジェクトを追加しない場合、%days% 日後に削除されます。'
+    requester: 'あなたが参加をリクエストしたスタジオ「%studio_name%」にはプロジェクトがなく、90日間何も動きがありません。%days% 日後に、あなたのリクエストとともに削除されます。'
   project-files-lost:
     message: 'サーバーエラーにより、あなたのプロジェクトのうち %count% 件のファイルが失われました: %projects%。Pocket Code からもう一度アップロードするまで非表示になります。14日以内に再アップロードされなかったプロジェクトは削除されます。'
     more: 'ほか %count% 件'

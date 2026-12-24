@@ -401,6 +401,11 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     $file_type = str_starts_with($file_mime_type, 'audio/') ? DbMediaFileType::SOUND : DbMediaFileType::IMAGE;
 
     $flavor_entities = $this->loadFlavors($flavors);
+    if (null === $flavor_entities) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return null;
+    }
     $asset = $this->facade->getProcessor()->createAsset(
       $name,
       $description,
@@ -511,8 +516,13 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
 
     $flavors = null;
     $flavor_names = $media_asset_update_request->getFlavors();
-    if (null !== $flavor_names && [] !== $flavor_names) {
+    if (null !== $flavor_names) {
       $flavors = $this->loadFlavors($flavor_names);
+      if (null === $flavors) {
+        $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+        return null;
+      }
     }
 
     $this->facade->getProcessor()->updateAsset(
@@ -579,16 +589,17 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
   /**
    * @param array<string> $flavor_names
    *
-   * @return array<Flavor>
+   * @return array<Flavor>|null null when any flavor name does not exist
    */
-  private function loadFlavors(array $flavor_names): array
+  private function loadFlavors(array $flavor_names): ?array
   {
     $flavors = [];
     foreach ($flavor_names as $name) {
       $flavor = $this->flavor_repository->findOneBy(['name' => $name]);
-      if ($flavor instanceof Flavor) {
-        $flavors[] = $flavor;
+      if (!$flavor instanceof Flavor) {
+        return null;
       }
+      $flavors[] = $flavor;
     }
 
     return $flavors;

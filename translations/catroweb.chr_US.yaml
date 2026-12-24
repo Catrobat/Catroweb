@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: 'ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏗᎦᏃᎮᎵᏍᎩ ᏱᏣᎭ.'
   studio-deletion-warning:
     message: 'ᏣᏤᎵ ᏗᎦᎸᏫᏍᏓᏁᏗᏱ "%studio_name%" ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏱᏓᏁᎭ ᎠᎴ 90 ᏧᏒᎯᏛ ᎥᏝ ᎪᎱᏍᏗ ᏱᏄᎵᏍᏔᏅ. %days% ᏧᏒᎯᏛ ᎣᏂ ᏛᎦᏛᏔᏂ ᎢᏳᏃ ᏚᎸᏫᏍᏓᏁᎸ ᏂᏣᏟᏌᏅᎾ ᎢᎨᏎᏍᏗ.'
+    requester: 'ᏗᎦᎸᏫᏍᏓᏁᏗᏱ "%studio_name%" ᏣᏴᏍᏗ ᏣᏔᏲᏒ ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏱᏓᏁᎭ ᎠᎴ 90 ᏧᏒᎯᏛ ᎥᏝ ᎪᎱᏍᏗ ᏱᏄᎵᏍᏔᏅ. %days% ᏧᏒᎯᏛ ᎣᏂ ᏛᎦᏛᏔᏂ, ᎠᎴ ᏣᏔᏲᏒ ᎾᏍᏉ.'
   project-files-lost:
     message: 'server ᎤᏲ ᏄᎵᏍᏔᏅ ᎠᎴ %count% ᏕᏣᎸᏫᏍᏓᏁᎸᎯ ᏧᏤᎵ ᎪᏪᎵ ᏚᏲᏒ: %projects%. ᎦᏍᎦᎳ ᎨᏎᏍᏗ Pocket Code ᏅᏓᏳᏓᎴᏅᎯ ᏔᎵᏁ ᏤᏅᏍᏔᏅ ᎢᏯᏍᏗ. ᏚᎸᏫᏍᏓᏁᎸᎯ 14 ᏧᏒᎯᏛ ᎭᏫᏂ ᏔᎵᏁ ᏂᎦᏅᏍᏔᏅᎾ ᏛᎦᏛᏔᏂ.'
     more: 'ᎠᎴ %count% ᎤᏟ'

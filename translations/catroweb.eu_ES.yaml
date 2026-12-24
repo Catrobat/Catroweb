@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Badirudi ez duzula proiektuen jakinarazpenik.'
   studio-deletion-warning:
     message: 'Zure "%studio_name%" estudioak ez du proiekturik eta 90 egunetan ez da ezer gertatu bertan. %days% egun barru ezabatuko da, proiektu bat gehitzen ez baduzu.'
+    requester: 'Batzeko eskatu duzun "%studio_name%" estudioak ez du proiekturik eta 90 egunetan ez da ezer gertatu bertan. %days% egun barru ezabatuko da, zure eskaerarekin batera.'
   project-files-lost:
     message: 'Zerbitzariko errore baten ondorioz, zure %count% proiekturen fitxategiak galdu dira: %projects%. Ezkutatuta egongo dira Pocket Code-tik berriro igotzen dituzun arte. 14 egunen buruan berriro igotzen ez diren proiektuak ezabatu egingo dira.'
     more: 'eta beste %count%'

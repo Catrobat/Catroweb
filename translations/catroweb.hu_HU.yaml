@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Úgy tűnik, nincsenek projektekkel kapcsolatos értesítéseid.'
   studio-deletion-warning:
     message: 'A(z) "%studio_name%" stúdiódban nincsenek projektek, és 90 napja nem történt benne semmi. %days% nap múlva törlődik, hacsak nem adsz hozzá egy projektet.'
+    requester: 'A(z) "%studio_name%" stúdióban, amelyhez csatlakozni szeretnél, nincsenek projektek, és 90 napja nem történt benne semmi. %days% nap múlva törlődik, a kérelmeddel együtt.'
   project-files-lost:
     message: 'Egy szerverhiba miatt elvesztek %count% projekted fájljai: %projects%. Rejtve maradnak, amíg újra fel nem töltöd őket a Pocket Code-ból. Azokat a projekteket, amelyeket 14 napon belül nem töltesz fel újra, töröljük.'
     more: 'és még %count%'

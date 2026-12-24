@@ -64,6 +64,7 @@ final class CleanEmptyStudiosCommandTest extends KernelTestCase
     $this->assertInstanceOf(Studio::class, $requested_studio);
     $asking = $users->insertUser(['name' => 'asking'.uniqid()]);
     $this->studios->setJoinRequest($asking, $requested_studio, StudioJoinRequest::STATUS_PENDING);
+    $this->studios->setJoinRequest($this->admin, $requested_studio, StudioJoinRequest::STATUS_PENDING);
     $projects = self::getContainer()->get(ProjectDataFixtures::class);
     $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
     $project = $projects->insertProject(['name' => 'studio '.uniqid(), 'owned by' => $this->admin->getUsername()]);
@@ -89,10 +90,13 @@ final class CleanEmptyStudiosCommandTest extends KernelTestCase
     $warned_studios = static fn (array $warnings): array => array_map(static fn (StudioDeletionWarningNotification $n): ?string => $n->getStudio()?->getId(), $warnings);
     $this->assertNotNull($this->find($recently_warned)?->getDeletionWarnedAt(), 'warned 10 days ago: neither deleted nor reset');
     $this->assertNotNull($this->find($requested)?->getDeletionWarnedAt(), 'an unanswered join request is not activity');
-    $this->assertSame([$requested], $warned_studios($this->em->getRepository(StudioDeletionWarningNotification::class)->findBy(['user' => $asking->getId()])), 'the one waiting on a join request is told too');
+    $asking_warnings = $this->em->getRepository(StudioDeletionWarningNotification::class)->findBy(['user' => $asking->getId()]);
+    $this->assertSame([$requested], $warned_studios($asking_warnings), 'the one waiting on a join request is told too');
+    $this->assertTrue($asking_warnings[0]->isForRequester(), 'it is not their studio');
     $this->assertNull($this->find($nobody)?->getDeletionWarnedAt(), 'no one to warn: never warned, so never deleted');
     $warnings = $this->em->getRepository(StudioDeletionWarningNotification::class)->findBy(['user' => $this->admin->getId()]);
     $this->assertEqualsCanonicalizing([$inactive, $adminless, $requested], $warned_studios($warnings), 'without an admin the members are warned');
+    $this->assertFalse(array_any($warnings, static fn (StudioDeletionWarningNotification $n): bool => $n->isForRequester()), 'staff get the text for staff, even with an open join request');
 
     new CommandTester($command)->execute([]);
     $this->assertCount(3, $this->em->getRepository(StudioDeletionWarningNotification::class)->findBy(['user' => $this->admin->getId()]), 'warned once');

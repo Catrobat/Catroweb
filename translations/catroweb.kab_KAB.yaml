@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Yettban-d ulac ɣur-k ilɣa n yisenfaren."
   studio-deletion-warning:
     message: 'Asudyu-ik "%studio_name%" ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan ma yella ur ternuḍ ara asenfar.'
+    requester: 'Asudyu "%studio_name%" i tessutreḍ ad ternuḍ ɣer-s ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan, akked usuter-ik.'
   project-files-lost:
     message: 'Tuccḍa n uqeddac tesṛuḥ ifuyla n %count% seg yisenfaren-ik: %projects%. Ffren alamma tessaliḍ-ten tikkelt-nniḍen seg Pocket Code. Isenfaren ur nettwasali ara tikkelt-nniḍen deg 14 n wussan ad ttwakksen.'
     more: 'd %count% nniḍen'

@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: 'Ɛte sɛ wonni adwuma nkaebɔ biara.'
   studio-deletion-warning:
     message: 'Wo studio "%studio_name%" nni adwuma biara, na biribiara nkɔɔ so wɔ mu nna 90. Gye sɛ wode adwuma bi bɛka ho, anyɛ saa a wɔbɛyi afi hɔ nna %days% mu.'
+    requester: 'Studio "%studio_name%" a wobisaa sɛ wobɛka ho no nni adwuma biara, na biribiara nkɔɔ so wɔ mu nna 90. Wɔbɛyi afi hɔ nna %days% mu, ne w''abisadeɛ no ka ho.'
   project-files-lost:
     message: 'Server mfomsoɔ bi ama wo nnwuma %count% fael ayera: %projects%. Wɔde besie kosi sɛ wobɛsan de afiri Pocket Code mu ato so. Nnwuma a wɔnsan mfa nto so nna 14 mu no, wɔbɛyi afi hɔ.'
     more: 'ne %count% bio'

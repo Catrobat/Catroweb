@@ -35,7 +35,6 @@
   <file src="src/Api/Services/Projects/ProjectsApiProcessor.php">
     <PossiblyNullArgument>
       <code><![CDATA[$project->getId()]]></code>
-      <code><![CDATA[$project->getId()]]></code>
       <code><![CDATA[$request->getScreenshot()]]></code>
       <code><![CDATA[$request->isPrivate()]]></code>
     </PossiblyNullArgument>

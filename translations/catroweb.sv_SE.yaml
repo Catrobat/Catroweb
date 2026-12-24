@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Det verkar som att du inte har några aviseringar om projekt.'
   studio-deletion-warning:
     message: 'Din studio ”%studio_name%” har inga projekt och inget har hänt i den på 90 dagar. Den tas bort om %days% dagar om du inte lägger till ett projekt.'
+    requester: 'Studion ”%studio_name%” som du har bett att få gå med i har inga projekt och inget har hänt i den på 90 dagar. Den tas bort om %days% dagar, tillsammans med din förfrågan.'
   project-files-lost:
     message: 'Ett serverfel gjorde att filerna för %count% av dina projekt försvann: %projects%. De är dolda tills du laddar upp dem igen från Pocket Code. Projekt som inte laddas upp igen inom 14 dagar tas bort.'
     more: 'och %count% till'

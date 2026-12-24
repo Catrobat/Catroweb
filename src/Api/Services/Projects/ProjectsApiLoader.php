@@ -22,6 +22,8 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 class ProjectsApiLoader extends AbstractApiLoader
 {
@@ -37,6 +39,7 @@ class ProjectsApiLoader extends AbstractApiLoader
     protected ExtractedFileRepository $extracted_file_repository,
     protected LoggerInterface $logger,
     private readonly ProjectZipReconstructor $zip_reconstructor,
+    private readonly LockFactory $locks = new LockFactory(new InMemoryStore()),
   ) {
   }
 
@@ -217,8 +220,23 @@ class ProjectsApiLoader extends AbstractApiLoader
         // Try reconstructing from content-addressable store first
         $reconstructed = $this->zip_reconstructor->reconstruct($id);
         if (null === $reconstructed) {
-          // Fall back to existing behavior: zip from extracted files
-          $this->file_repository->zipProject($extracted_dir, $id);
+          $lock = $this->locks->createLock(ProjectZipReconstructor::lockName($id));
+          $lock->acquire(true);
+          try {
+            if (!$this->file_repository->checkIfProjectZipFileExists($id)) {
+              $code_xml = $extracted_dir.'/code.xml';
+              if (!is_file($code_xml) || 0 === (int) filesize($code_xml)) {
+                $this->logger->warning('Project code.xml missing, cannot provide .catrobat download', ['project_id' => $id]);
+
+                return null;
+              }
+
+              // Fall back to existing behavior: zip from extracted files
+              $this->file_repository->zipProject($extracted_dir, $id);
+            }
+          } finally {
+            $lock->release();
+          }
         }
       }
 
