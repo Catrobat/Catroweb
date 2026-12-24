@@ -285,15 +285,19 @@ class ProjectsResponseManager extends AbstractResponseManager
     return new ProjectResponse($data);
   }
 
-  public function createProjectsListResponse(array $projects, int $limit, ?string $attributes = null, int $offset = 0): ProjectsListResponse
+  public function createProjectsListResponse(array $projects, int $limit, ?string $attributes = null, int $offset = 0, ?bool $has_more = null): ProjectsListResponse
   {
-    $has_more = count($projects) > $limit;
-    if ($has_more) {
-      array_pop($projects);
+    if (null === $has_more) {
+      $has_more = count($projects) > $limit;
+      if ($has_more) {
+        array_pop($projects);
+      }
+      // The offset advances by the rows fetched, also those skipped below, or the next page would repeat rows.
+      $cursor_step = count($projects);
+    } else {
+      $cursor_step = $limit;
     }
 
-    // The offset advances by the rows fetched, also those skipped below, or the next page would repeat rows.
-    $fetched_count = count($projects);
     $projects = $this->withoutProjectsHiddenFromCurrentMinor($this->withoutOrphanedExamples($projects));
 
     $preloaded_counts = $this->preloadProjectListCounts($projects);
@@ -303,7 +307,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $data[] = $this->createProjectDataResponse($project, $attributes, $preloaded_counts);
     }
 
-    $next_cursor = ($has_more && $fetched_count > 0) ? $this->encodeCursorFromOffset($offset, $fetched_count) : null;
+    $next_cursor = ($has_more && $cursor_step > 0) ? $this->encodeCursorFromOffset($offset, $cursor_step) : null;
 
     return new ProjectsListResponse([
       'data' => $data,

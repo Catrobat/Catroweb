@@ -167,6 +167,16 @@ class UserManager
     return ElasticsearchPagination::find($this->user_finder, $project_query, $limit, $offset);
   }
 
+  /**
+   * @return array{items: list<mixed>, has_more: bool}
+   */
+  public function searchPage(string $query, int $limit = 10, int $offset = 0): array
+  {
+    $project_query = $this->userSearchQuery($query);
+
+    return ElasticsearchPagination::findPage($this->user_finder, $project_query, $limit, $offset);
+  }
+
   public function searchCount(string $query): int
   {
     $project_query = $this->userSearchQuery($query);

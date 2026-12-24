@@ -25,4 +25,28 @@ final class ElasticsearchPagination
 
     return $finder->find($query, $size, ['from' => $offset]);
   }
+
+  /**
+   * Offset-paginated find that loads at most $limit hits and uses the total hit count for has_more,
+   * so skipped missing Doctrine models never cause duplicate items on the next page.
+   *
+   * @return array{items: list<mixed>, has_more: bool}
+   */
+  public static function findPage(TransformedFinder $finder, mixed $query, int $limit, int $offset): array
+  {
+    $offset = max(0, $offset);
+    $size = min($limit, self::MAX_RESULT_WINDOW - $offset);
+    if ($size <= 0) {
+      return ['items' => [], 'has_more' => false];
+    }
+
+    $results = $finder->createPaginatorAdapter($query)->getResults($offset, $size);
+    $items = $results->toArray();
+    $total = $results->getTotalHits();
+
+    return [
+      'items' => $items,
+      'has_more' => ($offset + $size) < self::MAX_RESULT_WINDOW && $total > ($offset + $size),
+    ];
+  }
 }

@@ -358,7 +358,7 @@ final class UserApiTest extends TestCase
     $response_headers = [];
 
     $loader = $this->createStub(UserApiLoader::class);
-    $loader->method('searchUsers')->willReturn([]);
+    $loader->method('searchUsersPage')->willReturn(['items' => [], 'has_more' => false]);
     $this->facade->method('getLoader')->willReturn($loader);
 
     $this->object->usersSearchGet('query', 20, null, '', $response_code, $response_headers);
@@ -371,7 +371,7 @@ final class UserApiTest extends TestCase
   public function testUsersSearchGetRejectsOversizedQueriesBeforeSearching(string $query): void
   {
     $loader = $this->createMock(UserApiLoader::class);
-    $loader->expects($this->never())->method('searchUsers');
+    $loader->expects($this->never())->method('searchUsersPage');
     $this->facade->method('getLoader')->willReturn($loader);
     $response_code = 200;
     $response_headers = [];
@@ -393,7 +393,11 @@ final class UserApiTest extends TestCase
   public function testUsersSearchGetSearchesForTheNormalizedQuery(): void
   {
     $loader = $this->createMock(UserApiLoader::class);
-    $loader->expects($this->once())->method('searchUsers')->with('cat jump', 21, 0)->willReturn([]);
+    $loader->expects($this->once())
+      ->method('searchUsersPage')
+      ->with('cat jump', 20, 0)
+      ->willReturn(['items' => [], 'has_more' => false])
+    ;
     $this->facade->method('getLoader')->willReturn($loader);
     $response_code = 200;
     $response_headers = [];
