@@ -43,6 +43,42 @@ Feature: Update user
       | User2 |
     And the user "NewUser" should not exist
 
+  Scenario: The projects of a renamed user are found under the new username only
+    Given there are projects:
+      | id        | name     | owned by |
+      | qysm-rhwt | Galaxies | NewUser  |
+    And I wait for the search index to be updated
+    And I use a valid JWT Bearer token for "NewUser"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "dry_run": false,
+        "username": "Renamed"
+      }
+    """
+    When I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+    When I wait for the search index to be updated
+    And I use a valid JWT Bearer token for "Renamed"
+    And I have a parameter "query" with value "Renamed"
+    And I request "GET" "/api/projects/search"
+    Then the response status code should be "200"
+    And the response should contain projects in the following order:
+      | Name     |
+      | Galaxies |
+    When I have a parameter "query" with value "NewUser"
+    And I request "GET" "/api/projects/search"
+    Then the response status code should be "200"
+    And I should get the json object:
+    """
+      {
+        "data": [],
+        "has_more": false
+      }
+    """
+
   Scenario: Update user username with an existing username
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "HTTP_ACCEPT" with value "application/json"

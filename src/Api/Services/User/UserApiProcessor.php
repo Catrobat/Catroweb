@@ -10,10 +10,12 @@ use App\DB\Enum\ContentType;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\System\Mail\MailerAdapter;
+use App\User\ReindexUserProjects;
 use App\User\UserAvatarService;
 use App\User\UserManager;
 use OpenAPI\Server\Model\RegisterRequest;
 use OpenAPI\Server\Model\UpdateUserRequest;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class UserApiProcessor extends AbstractApiProcessor
@@ -25,6 +27,7 @@ class UserApiProcessor extends AbstractApiProcessor
     private readonly AutoModerationService $auto_moderation,
     private readonly MailerAdapter $mailer,
     private readonly TranslatorInterface $translator,
+    private readonly MessageBusInterface $bus,
   ) {
   }
 
@@ -132,6 +135,11 @@ class UserApiProcessor extends AbstractApiProcessor
     }
 
     $this->user_manager->updateUser($user);
+    if ($previous_username !== $user->getUsername()) {
+      // The search index of each project carries the owner's username.
+      $this->bus->dispatch(new ReindexUserProjects((string) $user->getId()));
+    }
+
     if (null !== $request->getUsername() || null !== $request->getAbout() || null !== $request->getCurrentlyWorkingOn()) {
       $this->auto_moderation->flagUserProfile($user);
     }

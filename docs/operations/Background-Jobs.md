@@ -7,7 +7,7 @@ Slow work runs outside web requests, on workers that each consume one queue, so 
 | `scratch`                    | Scratch imports (`ConvertScratchProject`), one at a time                                                              |
 | `uploads`                    | Completing resumable uploads that asked for it (`CompleteProjectUpload`)                                              |
 | `mail`                       | Mail delivery (`SendMail`), so a verification mail never waits behind other jobs                                      |
-| `default`                    | Follower notifications for a new project, code view exports, NSFW image scans (`ScanContentImages`)                   |
+| `default`                    | Follower notifications, code view exports, NSFW scans, search re-index after a rename (`ReindexUserProjects`)         |
 | `translation`                | Project machine translations (`TranslateProject`), no retries: a visitor waits on them                                |
 | `cleanup`                    | Bulk clean-ups that queue one batch after the next while work is left (`GarbageCollectOrphanedAssets`)                |
 | `scheduler_maintenance`      | Fast periodic tasks (popularity, rankings, achievements, small clean-ups)                                             |
