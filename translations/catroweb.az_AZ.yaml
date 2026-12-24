@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: 'Bəli, davam et!'
 moderation:
   report:
-    title: 'Bu %content_type% barədə şikayət et'
+    title_project: "Bu layihə barədə şikayət et"
+    title_comment: "Bu şərh barədə şikayət et"
+    title_user: "Bu istifadəçi barədə şikayət et"
+    title_studio: "Bu studiya barədə şikayət et"
+    note_label: "Əlavə təfərrüatlar"
+    select_category: "Zəhmət olmasa, kateqoriya seç"
+    category:
+      copyright: "Müəllif hüququ"
+      sexual_content: "Cinsi məzmun"
+      graphic_violence: "Qrafik zorakılıq"
+      hateful_content: "Nifrət məzmunu"
+      improper_rating: "Yanlış reytinq"
+      spam: "Spam"
+      other: "Digər"
+      inappropriate: "Uyğunsuz"
+      harassment: "Təqib"
+      impersonation: "Başqasının adından çıxış etmə"
+      inappropriate_profile: "Uyğunsuz profil"
+      spam_account: "Spam hesab"
+      inappropriate_content: "Uyğunsuz məzmun"
     reason_placeholder: 'Niyə şikayət etdiyini izah et...'
     submit: 'Şikayəti göndər'
     success: 'Şikayətin göndərildi. Təşəkkürlər.'
@@ -1049,6 +1068,22 @@ moderation:
     unverified: 'Daxil olduğuna və hesabının e-poçtunun təsdiqləndiyinə əmin ol.'
     rate_limited: 'Şikayətləri çox tez göndərirsən. Bir az gözlə və yenidən cəhd et.'
     suspended: 'Hesabın dayandırılıb.'
+  my_reports:
+    title: "Şikayətlərim"
+    all: "Hamısı"
+    pending: "Gözləyir"
+    accepted: "Qəbul edilib"
+    rejected: "Rədd edilib"
+    empty_all: "Hələ heç bir şikayət göndərməmisən."
+    empty_pending: "Gözləyən şikayət yoxdur."
+    empty_accepted: "Qəbul edilmiş şikayət yoxdur."
+    empty_rejected: "Rədd edilmiş şikayət yoxdur."
+    report_project: "Layihə şikayəti"
+    report_comment: "Şərh şikayəti"
+    report_user: "İstifadəçi şikayəti"
+    report_studio: "Studiya şikayəti"
+    category: "Kateqoriya: %category%"
+    resolved: "Həll edilib: %date%"
   appeal:
     button: 'Etiraz et'
     title: 'Bu qərara etiraz et'

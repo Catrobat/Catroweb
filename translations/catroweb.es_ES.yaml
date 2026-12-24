@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: '¡Sí, continuar!'
 moderation:
   report:
-    title: 'Denunciar este %content_type%'
+    title_project: "Denunciar este proyecto"
+    title_comment: "Denunciar este comentario"
+    title_user: "Denunciar a este usuario"
+    title_studio: "Denunciar este estudio"
+    note_label: "Detalles adicionales"
+    select_category: "Selecciona una categoría"
+    category:
+      copyright: "Derechos de autor"
+      sexual_content: "Contenido sexual"
+      graphic_violence: "Violencia explícita"
+      hateful_content: "Contenido de odio"
+      improper_rating: "Calificación incorrecta"
+      spam: "Spam"
+      other: "Otro"
+      inappropriate: "Inapropiado"
+      harassment: "Acoso"
+      impersonation: "Suplantación de identidad"
+      inappropriate_profile: "Perfil inapropiado"
+      spam_account: "Cuenta de spam"
+      inappropriate_content: "Contenido inapropiado"
     reason_placeholder: 'Describe por qué lo denuncias...'
     submit: 'Enviar denuncia'
     success: 'Tu denuncia se ha enviado. Gracias.'
@@ -1049,6 +1068,22 @@ moderation:
     unverified: 'Asegúrate de haber iniciado sesión y de que el correo electrónico de tu cuenta esté verificado.'
     rate_limited: 'Estás enviando denuncias demasiado rápido. Espera un poco e inténtalo de nuevo.'
     suspended: 'Tu cuenta está suspendida.'
+  my_reports:
+    title: "Mis denuncias"
+    all: "Todas"
+    pending: "Pendientes"
+    accepted: "Aceptadas"
+    rejected: "Rechazadas"
+    empty_all: "Todavía no has enviado ninguna denuncia."
+    empty_pending: "No hay denuncias pendientes."
+    empty_accepted: "No hay denuncias aceptadas."
+    empty_rejected: "No hay denuncias rechazadas."
+    report_project: "Denuncia de proyecto"
+    report_comment: "Denuncia de comentario"
+    report_user: "Denuncia de usuario"
+    report_studio: "Denuncia de estudio"
+    category: "Categoría: %category%"
+    resolved: "Resuelta: %date%"
   appeal:
     button: 'Apelar'
     title: 'Apelar esta decisión'

@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: 'Ja, doorgaan!'
 moderation:
   report:
-    title: 'Deze %content_type% rapporteren'
+    title_project: "Dit project rapporteren"
+    title_comment: "Deze reactie rapporteren"
+    title_user: "Deze gebruiker rapporteren"
+    title_studio: "Deze studio rapporteren"
+    note_label: "Extra details"
+    select_category: "Kies een categorie"
+    category:
+      copyright: "Auteursrecht"
+      sexual_content: "Seksuele inhoud"
+      graphic_violence: "Grof geweld"
+      hateful_content: "Haatdragende inhoud"
+      improper_rating: "Onjuiste beoordeling"
+      spam: "Spam"
+      other: "Anders"
+      inappropriate: "Ongepast"
+      harassment: "Pesterijen"
+      impersonation: "Zich voordoen als iemand anders"
+      inappropriate_profile: "Ongepast profiel"
+      spam_account: "Spamaccount"
+      inappropriate_content: "Ongepaste inhoud"
     reason_placeholder: 'Beschrijf waarom je dit rapporteert...'
     submit: 'Melding versturen'
     success: 'Je melding is verstuurd. Bedankt.'
@@ -1049,6 +1068,22 @@ moderation:
     unverified: 'Zorg ervoor dat je bent ingelogd en dat het e-mailadres van je account is geverifieerd.'
     rate_limited: 'Je verstuurt te snel meldingen. Wacht even en probeer het opnieuw.'
     suspended: 'Je account is geschorst.'
+  my_reports:
+    title: "Mijn meldingen"
+    all: "Alle"
+    pending: "In behandeling"
+    accepted: "Geaccepteerd"
+    rejected: "Afgewezen"
+    empty_all: "Je hebt nog geen meldingen gedaan."
+    empty_pending: "Geen meldingen in behandeling."
+    empty_accepted: "Geen geaccepteerde meldingen."
+    empty_rejected: "Geen afgewezen meldingen."
+    report_project: "Projectmelding"
+    report_comment: "Reactiemelding"
+    report_user: "Gebruikersmelding"
+    report_studio: "Studiomelding"
+    category: "Categorie: %category%"
+    resolved: "Afgehandeld op: %date%"
   appeal:
     button: 'Bezwaar maken'
     title: 'Bezwaar maken tegen deze beslissing'

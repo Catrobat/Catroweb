@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: 'Igen, folytatom!'
 moderation:
   report:
-    title: '%content_type% jelentése'
+    title_project: "Projekt jelentése"
+    title_comment: "Hozzászólás jelentése"
+    title_user: "Felhasználó jelentése"
+    title_studio: "Stúdió jelentése"
+    note_label: "További részletek"
+    select_category: "Válassz egy kategóriát"
+    category:
+      copyright: "Szerzői jog"
+      sexual_content: "Szexuális tartalom"
+      graphic_violence: "Brutális erőszak"
+      hateful_content: "Gyűlöletkeltő tartalom"
+      improper_rating: "Helytelen besorolás"
+      spam: "Spam"
+      other: "Egyéb"
+      inappropriate: "Nem megfelelő"
+      harassment: "Zaklatás"
+      impersonation: "Megszemélyesítés"
+      inappropriate_profile: "Nem megfelelő profil"
+      spam_account: "Spam fiók"
+      inappropriate_content: "Nem megfelelő tartalom"
     reason_placeholder: 'Írd le, miért jelented ezt...'
     submit: 'Jelentés beküldése'
     success: 'A jelentésedet beküldtük. Köszönjük!'
@@ -1049,6 +1068,22 @@ moderation:
     unverified: 'Győződj meg róla, hogy be vagy jelentkezve, és a fiókod e-mail-címe meg van erősítve.'
     rate_limited: 'Túl gyorsan küldöd a jelentéseket. Várj egy kicsit, és próbáld újra.'
     suspended: 'A fiókod fel van függesztve.'
+  my_reports:
+    title: "Jelentéseim"
+    all: "Mind"
+    pending: "Függőben"
+    accepted: "Elfogadva"
+    rejected: "Elutasítva"
+    empty_all: "Még nem küldtél be jelentést."
+    empty_pending: "Nincs függőben lévő jelentés."
+    empty_accepted: "Nincs elfogadott jelentés."
+    empty_rejected: "Nincs elutasított jelentés."
+    report_project: "Projektjelentés"
+    report_comment: "Hozzászólás-jelentés"
+    report_user: "Felhasználójelentés"
+    report_studio: "Stúdiójelentés"
+    category: "Kategória: %category%"
+    resolved: "Elbírálva: %date%"
   appeal:
     button: 'Fellebbezés'
     title: 'Fellebbezés a döntés ellen'

@@ -1040,7 +1040,26 @@ notForKids:
   confirmYes: 'Đúng, tiếp tục!'
 moderation:
   report:
-    title: 'Báo cáo %content_type% này'
+    title_project: "Báo cáo dự án này"
+    title_comment: "Báo cáo bình luận này"
+    title_user: "Báo cáo người dùng này"
+    title_studio: "Báo cáo studio này"
+    note_label: "Chi tiết bổ sung"
+    select_category: "Vui lòng chọn một danh mục"
+    category:
+      copyright: "Bản quyền"
+      sexual_content: "Nội dung tình dục"
+      graphic_violence: "Bạo lực ghê rợn"
+      hateful_content: "Nội dung thù ghét"
+      improper_rating: "Xếp hạng không phù hợp"
+      spam: "Spam"
+      other: "Khác"
+      inappropriate: "Không phù hợp"
+      harassment: "Quấy rối"
+      impersonation: "Mạo danh"
+      inappropriate_profile: "Hồ sơ không phù hợp"
+      spam_account: "Tài khoản spam"
+      inappropriate_content: "Nội dung không phù hợp"
     reason_placeholder: 'Hãy mô tả lý do bạn báo cáo nội dung này...'
     submit: 'Gửi báo cáo'
     success: 'Báo cáo của bạn đã được gửi. Cảm ơn bạn.'
@@ -1050,6 +1069,22 @@ moderation:
     unverified: 'Hãy đảm bảo bạn đã đăng nhập và email tài khoản của bạn đã được xác minh.'
     rate_limited: 'Bạn đang gửi báo cáo quá nhanh. Hãy chờ một chút rồi thử lại.'
     suspended: 'Tài khoản của bạn đã bị tạm khóa.'
+  my_reports:
+    title: "Báo cáo của tôi"
+    all: "Tất cả"
+    pending: "Đang chờ"
+    accepted: "Đã chấp nhận"
+    rejected: "Đã từ chối"
+    empty_all: "Bạn chưa gửi báo cáo nào."
+    empty_pending: "Không có báo cáo đang chờ."
+    empty_accepted: "Không có báo cáo đã chấp nhận."
+    empty_rejected: "Không có báo cáo đã từ chối."
+    report_project: "Báo cáo dự án"
+    report_comment: "Báo cáo bình luận"
+    report_user: "Báo cáo người dùng"
+    report_studio: "Báo cáo studio"
+    category: "Danh mục: %category%"
+    resolved: "Đã xử lý: %date%"
   appeal:
     button: 'Kháng nghị'
     title: 'Kháng nghị quyết định này'

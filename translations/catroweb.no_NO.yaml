@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: 'Ja, fortsett!'
 moderation:
   report:
-    title: 'Rapporter denne %content_type%'
+    title_project: "Rapporter dette prosjektet"
+    title_comment: "Rapporter denne kommentaren"
+    title_user: "Rapporter denne brukeren"
+    title_studio: "Rapporter dette studioet"
+    note_label: "Flere detaljer"
+    select_category: "Velg en kategori"
+    category:
+      copyright: "Opphavsrett"
+      sexual_content: "Seksuelt innhold"
+      graphic_violence: "Grov vold"
+      hateful_content: "Hatefullt innhold"
+      improper_rating: "Feil vurdering"
+      spam: "Spam"
+      other: "Annet"
+      inappropriate: "Upassende"
+      harassment: "Trakassering"
+      impersonation: "Utgir seg for å være noen andre"
+      inappropriate_profile: "Upassende profil"
+      spam_account: "Spam-konto"
+      inappropriate_content: "Upassende innhold"
     reason_placeholder: 'Beskriv hvorfor du rapporterer dette ...'
     submit: 'Send rapport'
     success: 'Rapporten din er sendt. Takk.'
@@ -1049,6 +1068,22 @@ moderation:
     unverified: 'Sørg for at du er logget inn og at e-postadressen til kontoen din er bekreftet.'
     rate_limited: 'Du sender rapporter for raskt. Vent litt og prøv igjen.'
     suspended: 'Kontoen din er suspendert.'
+  my_reports:
+    title: "Mine rapporter"
+    all: "Alle"
+    pending: "Venter"
+    accepted: "Godkjent"
+    rejected: "Avvist"
+    empty_all: "Du har ikke sendt inn noen rapporter ennå."
+    empty_pending: "Ingen ventende rapporter."
+    empty_accepted: "Ingen godkjente rapporter."
+    empty_rejected: "Ingen avviste rapporter."
+    report_project: "Prosjektrapport"
+    report_comment: "Kommentarrapport"
+    report_user: "Brukerrapport"
+    report_studio: "Studiorapport"
+    category: "Kategori: %category%"
+    resolved: "Avgjort: %date%"
   appeal:
     button: 'Klag'
     title: 'Klag på denne avgjørelsen'

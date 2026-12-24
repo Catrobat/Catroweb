@@ -51,3 +51,13 @@ Feature: Report dialog uses category buttons for selecting report reason
     And the element ".report-dialog" should be visible
     And the element ".report-dialog__option" should be visible
     And the element "#report-category-value" should exist
+
+  Scenario: Report dialog texts come from the translations
+    Given I log in as "User2"
+    And I am on "/app/project/1"
+    And I wait for the page to be loaded
+    When I click "#top-app-bar__btn-report-project"
+    And I wait 500 milliseconds
+    Then I should see "Report this project"
+    And I should see "Sexual content"
+    And I should see "Additional details"

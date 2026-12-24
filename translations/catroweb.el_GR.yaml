@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: 'Ναι, συνέχεια!'
 moderation:
   report:
-    title: 'Αναφορά: %content_type%'
+    title_project: "Αναφορά αυτού του έργου"
+    title_comment: "Αναφορά αυτού του σχολίου"
+    title_user: "Αναφορά αυτού του χρήστη"
+    title_studio: "Αναφορά αυτού του στούντιο"
+    note_label: "Επιπλέον λεπτομέρειες"
+    select_category: "Διάλεξε μια κατηγορία"
+    category:
+      copyright: "Πνευματικά δικαιώματα"
+      sexual_content: "Σεξουαλικό περιεχόμενο"
+      graphic_violence: "Έντονη βία"
+      hateful_content: "Περιεχόμενο μίσους"
+      improper_rating: "Ακατάλληλη βαθμολογία"
+      spam: "Ανεπιθύμητο περιεχόμενο"
+      other: "Άλλο"
+      inappropriate: "Ακατάλληλο"
+      harassment: "Παρενόχληση"
+      impersonation: "Πλαστοπροσωπία"
+      inappropriate_profile: "Ακατάλληλο προφίλ"
+      spam_account: "Λογαριασμός ανεπιθύμητου περιεχομένου"
+      inappropriate_content: "Ακατάλληλο περιεχόμενο"
     reason_placeholder: 'Περίγραψε γιατί το αναφέρεις...'
     submit: 'Υποβολή αναφοράς'
     success: 'Η αναφορά σου υποβλήθηκε. Ευχαριστούμε.'
@@ -1049,6 +1068,22 @@ moderation:
     unverified: 'Βεβαιώσου ότι έχεις συνδεθεί και ότι το email του λογαριασμού σου έχει επαληθευτεί.'
     rate_limited: 'Υποβάλλεις αναφορές πολύ γρήγορα. Περίμενε λίγο και δοκίμασε ξανά.'
     suspended: 'Ο λογαριασμός σου έχει ανασταλεί.'
+  my_reports:
+    title: "Οι αναφορές μου"
+    all: "Όλες"
+    pending: "Σε εκκρεμότητα"
+    accepted: "Αποδεκτές"
+    rejected: "Απορριφθείσες"
+    empty_all: "Δεν έχεις υποβάλει ακόμα καμία αναφορά."
+    empty_pending: "Καμία αναφορά σε εκκρεμότητα."
+    empty_accepted: "Καμία αποδεκτή αναφορά."
+    empty_rejected: "Καμία απορριφθείσα αναφορά."
+    report_project: "Αναφορά έργου"
+    report_comment: "Αναφορά σχολίου"
+    report_user: "Αναφορά χρήστη"
+    report_studio: "Αναφορά στούντιο"
+    category: "Κατηγορία: %category%"
+    resolved: "Επιλύθηκε: %date%"
   appeal:
     button: 'Προσφυγή'
     title: 'Προσφυγή κατά αυτής της απόφασης'

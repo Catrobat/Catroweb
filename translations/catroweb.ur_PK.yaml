@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: ہاں، آگے بڑھو!
 moderation:
   report:
-    title: اس %content_type% کو رپورٹ کرو
+    title_project: "اس پروجیکٹ کو رپورٹ کریں"
+    title_comment: "اس تبصرے کو رپورٹ کریں"
+    title_user: "اس صارف کو رپورٹ کریں"
+    title_studio: "اس اسٹوڈیو کو رپورٹ کریں"
+    note_label: "اضافی تفصیلات"
+    select_category: "براہ کرم ایک زمرہ منتخب کریں"
+    category:
+      copyright: "کاپی رائٹ"
+      sexual_content: "جنسی مواد"
+      graphic_violence: "شدید تشدد"
+      hateful_content: "نفرت انگیز مواد"
+      improper_rating: "غلط درجہ بندی"
+      spam: "سپیم"
+      other: "دیگر"
+      inappropriate: "نامناسب"
+      harassment: "ہراسانی"
+      impersonation: "جعل سازی"
+      inappropriate_profile: "نامناسب پروفائل"
+      spam_account: "سپیم اکاؤنٹ"
+      inappropriate_content: "نامناسب مواد"
     reason_placeholder: براہ کرم بتاؤ کہ تم اسے کیوں رپورٹ کر رہے ہو...
     submit: رپورٹ جمع کرو
     success: تمہاری رپورٹ جمع ہو گئی ہے۔ شکریہ۔
@@ -1049,6 +1068,22 @@ moderation:
     unverified: براہ کرم یقینی بناؤ کہ تم لاگ اِن ہو اور تمہارے اکاؤنٹ کی ای میل کی تصدیق ہو چکی ہے۔
     rate_limited: تم بہت جلدی جلدی رپورٹس بھیج رہے ہو۔ براہ کرم تھوڑا انتظار کرو اور دوبارہ کوشش کرو۔
     suspended: تمہارا اکاؤنٹ معطل ہے۔
+  my_reports:
+    title: "میری رپورٹس"
+    all: "سب"
+    pending: "زیرِ التوا"
+    accepted: "منظور شدہ"
+    rejected: "مسترد شدہ"
+    empty_all: "آپ نے ابھی تک کوئی رپورٹ جمع نہیں کرائی۔"
+    empty_pending: "کوئی زیرِ التوا رپورٹ نہیں۔"
+    empty_accepted: "کوئی منظور شدہ رپورٹ نہیں۔"
+    empty_rejected: "کوئی مسترد شدہ رپورٹ نہیں۔"
+    report_project: "پروجیکٹ رپورٹ"
+    report_comment: "تبصرے کی رپورٹ"
+    report_user: "صارف رپورٹ"
+    report_studio: "اسٹوڈیو رپورٹ"
+    category: "زمرہ: %category%"
+    resolved: "نمٹائی گئی: %date%"
   appeal:
     button: اپیل
     title: اس فیصلے کے خلاف اپیل کرو

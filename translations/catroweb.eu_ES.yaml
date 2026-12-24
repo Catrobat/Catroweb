@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: 'Bai, aurrera!'
 moderation:
   report:
-    title: 'Salatu %content_type% hau'
+    title_project: "Salatu proiektu hau"
+    title_comment: "Salatu iruzkin hau"
+    title_user: "Salatu erabiltzaile hau"
+    title_studio: "Salatu estudio hau"
+    note_label: "Xehetasun gehigarriak"
+    select_category: "Hautatu kategoria bat"
+    category:
+      copyright: "Egile-eskubideak"
+      sexual_content: "Eduki sexuala"
+      graphic_violence: "Indarkeria bortitza"
+      hateful_content: "Gorroto-edukia"
+      improper_rating: "Sailkapen okerra"
+      spam: "Spama"
+      other: "Beste bat"
+      inappropriate: "Desegokia"
+      harassment: "Jazarpena"
+      impersonation: "Nortasun faltsua"
+      inappropriate_profile: "Profil desegokia"
+      spam_account: "Spam kontua"
+      inappropriate_content: "Eduki desegokia"
     reason_placeholder: 'Azaldu zergatik salatzen duzun hau...'
     submit: 'Bidali salaketa'
     success: 'Zure salaketa bidali da. Eskerrik asko.'
@@ -1049,6 +1068,22 @@ moderation:
     unverified: 'Ziurtatu saioa hasita duzula eta zure kontuaren helbide elektronikoa egiaztatuta dagoela.'
     rate_limited: 'Salaketak azkarregi bidaltzen ari zara. Itxaron eta saiatu berriro.'
     suspended: 'Zure kontua etenda dago.'
+  my_reports:
+    title: "Nire salaketak"
+    all: "Denak"
+    pending: "Zain"
+    accepted: "Onartuta"
+    rejected: "Baztertuta"
+    empty_all: "Oraindik ez duzu salaketarik bidali."
+    empty_pending: "Ez dago zain dagoen salaketarik."
+    empty_accepted: "Ez dago onartutako salaketarik."
+    empty_rejected: "Ez dago baztertutako salaketarik."
+    report_project: "Proiektuaren salaketa"
+    report_comment: "Iruzkinaren salaketa"
+    report_user: "Erabiltzailearen salaketa"
+    report_studio: "Estudioaren salaketa"
+    category: "Kategoria: %category%"
+    resolved: "Ebatzita: %date%"
   appeal:
     button: 'Errekurritu'
     title: 'Errekurritu erabaki hau'

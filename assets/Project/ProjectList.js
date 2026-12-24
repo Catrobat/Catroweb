@@ -476,7 +476,7 @@ export class ProjectList {
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
 
-        const { showReportDialog } = await import('../Moderation/ReportDialog')
+        const { showReportDialog, reportDialogTexts } = await import('../Moderation/ReportDialog')
         showReportDialog({
           contentType: 'project',
           contentId: projectId,
@@ -495,6 +495,7 @@ export class ProjectList {
             suspended: ds.transReportSuspended || 'Account suspended',
             rateLimited: ds.transReportRateLimited || 'Too many reports',
             notePlaceholder: ds.transReportPlaceholder || 'Please describe the issue...',
+            ...reportDialogTexts(ds),
           },
         })
       })

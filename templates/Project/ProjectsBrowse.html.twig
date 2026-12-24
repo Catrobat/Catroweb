@@ -40,6 +40,7 @@
     data-trans-report-unverified="{{ 'moderation.report.unverified'|trans({}, 'catroweb')|default('Email verification required')|e('html_attr') }}"
     data-trans-report-suspended="{{ 'moderation.report.suspended'|trans({}, 'catroweb')|default('Account suspended')|e('html_attr') }}"
     data-trans-report-rate-limited="{{ 'moderation.report.rate_limited'|trans({}, 'catroweb')|default('Too many reports')|e('html_attr') }}"
+    {{ include('Moderation/ReportDialogAttributes.html.twig') }}
     data-trans-report-placeholder="{{ 'moderation.report.reason_placeholder'|trans({}, 'catroweb')|default('Please describe the issue...')|e('html_attr') }}"
     data-trans-retention-protected="{{ 'project.retention.protected'|trans({}, 'catroweb')|default('Protected')|e('html_attr') }}"
     data-trans-retention-day="{{ 'project.retention.day_left'|trans({}, 'catroweb')|default('1 day left')|e('html_attr') }}"

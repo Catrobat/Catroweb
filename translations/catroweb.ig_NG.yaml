@@ -1017,7 +1017,26 @@ notForKids:
   confirmYes: "Ee, gaa n'ihu!"
 moderation:
   report:
-    title: 'Kọọ %content_type% a'
+    title_project: "Kọọ ọrụ a"
+    title_comment: "Kọọ nkwupụta a"
+    title_user: "Kọọ onye ọrụ a"
+    title_studio: "Kọọ studio a"
+    note_label: "Ozi ndị ọzọ"
+    select_category: "Biko họrọ otu ụdị"
+    category:
+      copyright: "Ikike nwebisiinka"
+      sexual_content: "Ọdịnaya mmekọahụ"
+      graphic_violence: "Ime ihe ike dị egwu"
+      hateful_content: "Ọdịnaya ịkpọasị"
+      improper_rating: "Nkọwa ọkwa na-ezighi ezi"
+      spam: "Spam"
+      other: "Ndị ọzọ"
+      inappropriate: "Adịghị mma"
+      harassment: "Mkpagbu"
+      impersonation: "Ịmanye onwe gị dị ka onye ọzọ"
+      inappropriate_profile: "Profaịlụ adịghị mma"
+      spam_account: "Akaụntụ spam"
+      inappropriate_content: "Ọdịnaya adịghị mma"
     reason_placeholder: 'Biko kọwaa ihe kpatara i ji akọ nke a...'
     submit: 'Zipu akụkọ'
     success: 'E zipụla akụkọ gị. Daalụ.'
@@ -1027,6 +1046,22 @@ moderation:
     unverified: 'Biko hụ na i banyela nakwa na e nyochala ozi-e akaụntụ gị.'
     rate_limited: 'Ị na-ezipu akụkọ ngwa ngwa nke ukwuu. Biko chere ma nwaa ọzọ.'
     suspended: 'E kwụsịtụla akaụntụ gị.'
+  my_reports:
+    title: "Akụkọ m kọrọ"
+    all: "Ha niile"
+    pending: "Na-eche"
+    accepted: "A nabatara"
+    rejected: "A jụrụ"
+    empty_all: "Ị kọbeghị akụkọ ọ bụla."
+    empty_pending: "Enweghị akụkọ na-eche."
+    empty_accepted: "Enweghị akụkọ a nabatara."
+    empty_rejected: "Enweghị akụkọ a jụrụ."
+    report_project: "Akụkọ banyere ọrụ"
+    report_comment: "Akụkọ banyere nkwupụta"
+    report_user: "Akụkọ banyere onye ọrụ"
+    report_studio: "Akụkọ banyere studio"
+    category: "Ụdị: %category%"
+    resolved: "Edoziri: %date%"
   appeal:
     button: 'Rịọ ka e leghachi anya'
     title: 'Rịọ ka e leghachi anya na mkpebi a'

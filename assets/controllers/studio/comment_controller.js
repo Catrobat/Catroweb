@@ -276,7 +276,7 @@ export default class extends Controller {
 
     const apiUrl = `/api/comments/${encodeURIComponent(commentId)}/report`
 
-    import('../../Moderation/ReportDialog').then(({ showReportDialog }) =>
+    import('../../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) =>
       showReportDialog({
         contentType: 'comment',
         contentId: commentId,
@@ -304,6 +304,7 @@ export default class extends Controller {
           notePlaceholder:
             this.element.dataset.transReportPlaceholder ||
             'Please describe why you are reporting this...',
+          ...reportDialogTexts(this.element.dataset),
         },
       }),
     )

@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: 'Sim, continuar!'
 moderation:
   report:
-    title: 'Denunciar este %content_type%'
+    title_project: "Denunciar este projeto"
+    title_comment: "Denunciar este comentário"
+    title_user: "Denunciar este utilizador"
+    title_studio: "Denunciar este estúdio"
+    note_label: "Detalhes adicionais"
+    select_category: "Seleciona uma categoria"
+    category:
+      copyright: "Direitos de autor"
+      sexual_content: "Conteúdo sexual"
+      graphic_violence: "Violência explícita"
+      hateful_content: "Conteúdo de ódio"
+      improper_rating: "Classificação indevida"
+      spam: "Spam"
+      other: "Outro"
+      inappropriate: "Inapropriado"
+      harassment: "Assédio"
+      impersonation: "Usurpação de identidade"
+      inappropriate_profile: "Perfil inapropriado"
+      spam_account: "Conta de spam"
+      inappropriate_content: "Conteúdo inapropriado"
     reason_placeholder: 'Descreve porque estás a fazer esta denúncia...'
     submit: 'Enviar denúncia'
     success: 'A tua denúncia foi enviada. Obrigado.'
@@ -1049,6 +1068,22 @@ moderation:
     unverified: 'Certifica-te de que tens sessão iniciada e de que o email da tua conta está verificado.'
     rate_limited: 'Estás a enviar denúncias demasiado depressa. Espera um pouco e tenta novamente.'
     suspended: 'A tua conta está suspensa.'
+  my_reports:
+    title: "As minhas denúncias"
+    all: "Todas"
+    pending: "Pendentes"
+    accepted: "Aceites"
+    rejected: "Rejeitadas"
+    empty_all: "Ainda não fizeste nenhuma denúncia."
+    empty_pending: "Nenhuma denúncia pendente."
+    empty_accepted: "Nenhuma denúncia aceite."
+    empty_rejected: "Nenhuma denúncia rejeitada."
+    report_project: "Denúncia de projeto"
+    report_comment: "Denúncia de comentário"
+    report_user: "Denúncia de utilizador"
+    report_studio: "Denúncia de estúdio"
+    category: "Categoria: %category%"
+    resolved: "Resolvida em: %date%"
   appeal:
     button: 'Recorrer'
     title: 'Recorrer desta decisão'

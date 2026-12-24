@@ -36,6 +36,7 @@
            data-trans-report-trust-too-low="{{ 'moderation.report.trust_too_low'|trans({}, 'catroweb')|e('html_attr') }}"
            data-trans-report-unverified="{{ 'moderation.report.unverified'|trans({}, 'catroweb')|e('html_attr') }}"
            data-trans-report-rate-limited="{{ 'moderation.report.rate_limited'|trans({}, 'catroweb')|e('html_attr') }}"
+           {{ include('Moderation/ReportDialogAttributes.html.twig') }}
            data-trans-report-placeholder="{{ 'moderation.report.reason_placeholder'|trans({}, 'catroweb')|e('html_attr') }}">
     <h2 class="docs-comments__title">{{ 'docs.comments'|trans({}, 'catroweb') }}</h2>
 

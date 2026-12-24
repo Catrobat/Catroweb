@@ -1042,7 +1042,26 @@ notForKids:
   confirmYes: 'بله، ادامه بده!'
 moderation:
   report:
-    title: 'گزارش این %content_type%'
+    title_project: "گزارش این پروژه"
+    title_comment: "گزارش این نظر"
+    title_user: "گزارش این کاربر"
+    title_studio: "گزارش این استودیو"
+    note_label: "جزئیات بیشتر"
+    select_category: "لطفاً یک دسته‌بندی انتخاب کن"
+    category:
+      copyright: "حق نشر"
+      sexual_content: "محتوای جنسی"
+      graphic_violence: "خشونت شدید"
+      hateful_content: "محتوای نفرت‌پراکن"
+      improper_rating: "امتیازدهی نادرست"
+      spam: "هرزنامه"
+      other: "سایر"
+      inappropriate: "نامناسب"
+      harassment: "آزار و اذیت"
+      impersonation: "جعل هویت"
+      inappropriate_profile: "نمایه نامناسب"
+      spam_account: "حساب هرزنامه"
+      inappropriate_content: "محتوای نامناسب"
     reason_placeholder: 'لطفاً توضیح بده چرا این را گزارش می‌کنی...'
     submit: 'ارسال گزارش'
     success: 'گزارشت ارسال شد. تشکر.'
@@ -1052,6 +1071,22 @@ moderation:
     unverified: 'لطفاً مطمئن شو که وارد شده‌ای و ایمیل حسابت تأیید شده است.'
     rate_limited: 'خیلی سریع گزارش می‌فرستی. لطفاً کمی صبر کن و دوباره امتحان کن.'
     suspended: 'حسابت تعلیق شده است.'
+  my_reports:
+    title: "گزارش‌های من"
+    all: "همه"
+    pending: "در انتظار"
+    accepted: "پذیرفته‌شده"
+    rejected: "ردشده"
+    empty_all: "هنوز هیچ گزارشی ثبت نکرده‌ای."
+    empty_pending: "گزارش در انتظاری وجود ندارد."
+    empty_accepted: "گزارش پذیرفته‌شده‌ای وجود ندارد."
+    empty_rejected: "گزارش ردشده‌ای وجود ندارد."
+    report_project: "گزارش پروژه"
+    report_comment: "گزارش نظر"
+    report_user: "گزارش کاربر"
+    report_studio: "گزارش استودیو"
+    category: "دسته‌بندی: %category%"
+    resolved: "رسیدگی‌شده در: %date%"
   appeal:
     button: 'اعتراض'
     title: 'به این تصمیم اعتراض کن'

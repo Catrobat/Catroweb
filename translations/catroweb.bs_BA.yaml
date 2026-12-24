@@ -1039,7 +1039,26 @@ notForKids:
   confirmYes: Da, nastavi!
 moderation:
   report:
-    title: 'Prijavi ovo: %content_type%'
+    title_project: "Prijavi ovaj projekt"
+    title_comment: "Prijavi ovaj komentar"
+    title_user: "Prijavi ovog korisnika"
+    title_studio: "Prijavi ovaj studio"
+    note_label: "Dodatni detalji"
+    select_category: "Odaberi kategoriju"
+    category:
+      copyright: "Autorska prava"
+      sexual_content: "Seksualni sadržaj"
+      graphic_violence: "Grafičko nasilje"
+      hateful_content: "Sadržaj koji potiče mržnju"
+      improper_rating: "Neispravna ocjena"
+      spam: "Spam"
+      other: "Ostalo"
+      inappropriate: "Neprimjereno"
+      harassment: "Uznemiravanje"
+      impersonation: "Lažno predstavljanje"
+      inappropriate_profile: "Neprimjeren profil"
+      spam_account: "Spam račun"
+      inappropriate_content: "Neprimjeren sadržaj"
     reason_placeholder: Opiši zašto ovo prijavljuješ...
     submit: Pošalji prijavu
     success: Tvoja prijava je poslana. Hvala ti.
@@ -1049,6 +1068,22 @@ moderation:
     unverified: Provjeri jesi li prijavljen/a i je li e-mail adresa tvog računa potvrđena.
     rate_limited: Prebrzo šalješ prijave. Sačekaj malo i pokušaj ponovo.
     suspended: Tvoj račun je suspendovan.
+  my_reports:
+    title: "Moje prijave"
+    all: "Sve"
+    pending: "Na čekanju"
+    accepted: "Prihvaćene"
+    rejected: "Odbijene"
+    empty_all: "Još nisi podnio/la nijednu prijavu."
+    empty_pending: "Nema prijava na čekanju."
+    empty_accepted: "Nema prihvaćenih prijava."
+    empty_rejected: "Nema odbijenih prijava."
+    report_project: "Prijava projekta"
+    report_comment: "Prijava komentara"
+    report_user: "Prijava korisnika"
+    report_studio: "Prijava studija"
+    category: "Kategorija: %category%"
+    resolved: "Riješeno: %date%"
   appeal:
     button: Žalba
     title: Žali se na ovu odluku

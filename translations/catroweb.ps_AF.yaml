@@ -1041,7 +1041,26 @@ notForKids:
   confirmYes: 'هو، دوام ورکړه!'
 moderation:
   report:
-    title: 'پر دې %content_type% راپور ورکړه'
+    title_project: "پر دې پروژې راپور ورکړه"
+    title_comment: "پر دې تبصرې راپور ورکړه"
+    title_user: "پر دې کاروونکي راپور ورکړه"
+    title_studio: "پر دې سټوډیو راپور ورکړه"
+    note_label: "نور توضیحات"
+    select_category: "مهرباني وکړه یو کټګوري وټاکه"
+    category:
+      copyright: "د کاپي حق"
+      sexual_content: "جنسي منځپانګه"
+      graphic_violence: "سخت تاوتریخوالی"
+      hateful_content: "د کرکې منځپانګه"
+      improper_rating: "ناسمه کچه"
+      spam: "سپیم"
+      other: "نور"
+      inappropriate: "ناوړه"
+      harassment: "ځورول"
+      impersonation: "د بل چا نقل"
+      inappropriate_profile: "ناوړه پروفایل"
+      spam_account: "د سپیم حساب"
+      inappropriate_content: "ناوړه منځپانګه"
     reason_placeholder: 'مهرباني وکړه ووایه چې ولې پر دې راپور ورکوې...'
     submit: 'راپور وسپاره'
     success: 'ستا راپور وسپارل شو. مننه.'
@@ -1051,6 +1070,22 @@ moderation:
     unverified: 'مهرباني وکړه ډاډ ترلاسه کړه چې ننوتلی یې او د حساب ایمیل دې تایید شوی دی.'
     rate_limited: 'ته ډېر ژر ژر راپورونه سپارې. مهرباني وکړه لږ صبر وکړه او بیا هڅه وکړه.'
     suspended: 'ستا حساب ځنډول شوی دی.'
+  my_reports:
+    title: "زما راپورونه"
+    all: "ټول"
+    pending: "په تمه"
+    accepted: "منل شوي"
+    rejected: "رد شوي"
+    empty_all: "تاسو تر اوسه هیڅ راپور نه دی ورکړی."
+    empty_pending: "هیڅ په تمه راپور نشته."
+    empty_accepted: "هیڅ منل شوی راپور نشته."
+    empty_rejected: "هیڅ رد شوی راپور نشته."
+    report_project: "د پروژې راپور"
+    report_comment: "د تبصرې راپور"
+    report_user: "د کاروونکي راپور"
+    report_studio: "د سټوډیو راپور"
+    category: "کټګوري: %category%"
+    resolved: "حل شو: %date%"
   appeal:
     button: 'اعتراض'
     title: 'پر دې پرېکړې اعتراض وکړه'

@@ -1019,7 +1019,26 @@ notForKids:
   confirmYes: 'ஆம், தொடர்!'
 moderation:
   report:
-    title: 'இந்த %content_type%-ஐப் புகாரளி'
+    title_project: "இந்தத் திட்டத்தைப் புகாரளி"
+    title_comment: "இந்தக் கருத்தைப் புகாரளி"
+    title_user: "இந்தப் பயனரைப் புகாரளி"
+    title_studio: "இந்த ஸ்டுடியோவைப் புகாரளி"
+    note_label: "கூடுதல் விவரங்கள்"
+    select_category: "ஒரு வகையைத் தேர்ந்தெடு"
+    category:
+      copyright: "பதிப்புரிமை"
+      sexual_content: "பாலியல் உள்ளடக்கம்"
+      graphic_violence: "கடுமையான வன்முறை"
+      hateful_content: "வெறுப்பூட்டும் உள்ளடக்கம்"
+      improper_rating: "தவறான மதிப்பீடு"
+      spam: "ஸ்பேம்"
+      other: "மற்றவை"
+      inappropriate: "பொருத்தமற்றது"
+      harassment: "தொந்தரவு"
+      impersonation: "ஆள்மாறாட்டம்"
+      inappropriate_profile: "பொருத்தமற்ற சுயவிவரம்"
+      spam_account: "ஸ்பேம் கணக்கு"
+      inappropriate_content: "பொருத்தமற்ற உள்ளடக்கம்"
     reason_placeholder: 'இதை ஏன் புகாரளிக்கிறாய் என்று விவரி...'
     submit: 'புகாரைச் சமர்ப்பி'
     success: 'உன் புகார் சமர்ப்பிக்கப்பட்டது. நன்றி.'
@@ -1029,6 +1048,22 @@ moderation:
     unverified: 'நீ உள்நுழைந்திருப்பதையும் உன் கணக்கின் மின்னஞ்சல் சரிபார்க்கப்பட்டிருப்பதையும் உறுதிசெய்.'
     rate_limited: 'நீ மிக விரைவாகப் புகாரளிக்கிறாய். சிறிது காத்திருந்து மீண்டும் முயற்சி செய்.'
     suspended: 'உன் கணக்கு இடைநிறுத்தப்பட்டுள்ளது.'
+  my_reports:
+    title: "என் புகார்கள்"
+    all: "அனைத்தும்"
+    pending: "நிலுவையில்"
+    accepted: "ஏற்கப்பட்டவை"
+    rejected: "நிராகரிக்கப்பட்டவை"
+    empty_all: "நீ இன்னும் எந்தப் புகாரும் அளிக்கவில்லை."
+    empty_pending: "நிலுவையில் உள்ள புகார்கள் இல்லை."
+    empty_accepted: "ஏற்கப்பட்ட புகார்கள் இல்லை."
+    empty_rejected: "நிராகரிக்கப்பட்ட புகார்கள் இல்லை."
+    report_project: "திட்டப் புகார்"
+    report_comment: "கருத்துப் புகார்"
+    report_user: "பயனர் புகார்"
+    report_studio: "ஸ்டுடியோ புகார்"
+    category: "வகை: %category%"
+    resolved: "தீர்க்கப்பட்டது: %date%"
   appeal:
     button: 'மேல்முறையீடு'
     title: 'இந்த முடிவுக்கு மேல்முறையீடு செய்'
