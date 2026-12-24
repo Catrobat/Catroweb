@@ -73,6 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function handleFile(file) {
     if (uploading) return
     if (!file.name.endsWith('.catrobat')) {
+      selectedFile = null
+      fileInfo.style.display = 'none'
+      submitBtn.disabled = true
+      submitBtn.style.display = 'none'
       showError(trans.invalidFile)
       return
     }
