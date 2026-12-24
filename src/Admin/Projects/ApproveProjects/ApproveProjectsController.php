@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Admin\Projects\ApproveProjects;
 
 use App\DB\Entity\Project\Project;
+use Doctrine\ORM\EntityManagerInterface;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Sonata\AdminBundle\Exception\LockException;
 use Sonata\AdminBundle\Exception\ModelManagerThrowable;
@@ -16,6 +17,10 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class ApproveProjectsController extends CRUDController
 {
+  public function __construct(private readonly EntityManagerInterface $entity_manager)
+  {
+  }
+
   /**
    * @throws LockException
    * @throws ModelManagerThrowable
@@ -41,17 +46,18 @@ class ApproveProjectsController extends CRUDController
     $this->admin->update($object);
     $this->addFlash('sonata_flash_success', $this->escapeHtml($object->getName()).' approved. '.$this->getRemainingProjectCount().' remaining.');
 
-    return new RedirectResponse($this->getRedirectionUrl());
+    return new RedirectResponse($this->getRedirectionUrl($object->getId()));
   }
 
   public function skipAction(): RedirectResponse
   {
     $this->admin->checkAccess('edit');
 
+    /** @var Project $object */
     $object = $this->admin->getSubject();
     $this->addFlash('sonata_flash_warning', $this->escapeHtml($object->getName()).' skipped');
 
-    return new RedirectResponse($this->getRedirectionUrl());
+    return new RedirectResponse($this->getRedirectionUrl($object->getId()));
   }
 
   /**
@@ -74,9 +80,9 @@ class ApproveProjectsController extends CRUDController
 
     $this->admin->update($project);
 
-    $this->addFlash('sonata_flash_success', $this->escapeHtml($project->getName()).' set to invisible'.$this->getRemainingProjectCount().' remaining.');
+    $this->addFlash('sonata_flash_success', $this->escapeHtml($project->getName()).' set to invisible. '.$this->getRemainingProjectCount().' remaining.');
 
-    return new RedirectResponse($this->getRedirectionUrl());
+    return new RedirectResponse($this->getRedirectionUrl($project->getId()));
   }
 
   private function redirectHeldProject(): RedirectResponse
@@ -86,9 +92,9 @@ class ApproveProjectsController extends CRUDController
     return new RedirectResponse($this->admin->generateUrl('list'));
   }
 
-  private function getRedirectionUrl(): string
+  private function getRedirectionUrl(?string $excludeId = null): string
   {
-    $nextId = $this->getNextRandomApproveProjectId();
+    $nextId = $this->getNextRandomApproveProjectId($excludeId);
     if (null === $nextId) {
       return $this->admin->generateUrl('list');
     }
@@ -96,47 +102,32 @@ class ApproveProjectsController extends CRUDController
     return $this->admin->generateUrl('show', ['id' => $nextId]);
   }
 
-  private function getNextRandomApproveProjectId(): ?string
+  private function getNextRandomApproveProjectId(?string $excludeId = null): ?string
   {
-    $data_grid = $this->admin->getDatagrid();
-    $objects = $data_grid->getResults();
-    $objectsArray = $this->getObjectsArrayByObjects($objects);
+    $qb = $this->entity_manager->createQueryBuilder()
+      ->select('p.id')
+      ->from(Project::class, 'p')
+      ->where('p.approved = false')
+      ->andWhere('p.auto_hidden = false')
+    ;
+    if (null !== $excludeId && '' !== $excludeId) {
+      $qb->andWhere('p.id != :exclude_id')->setParameter('exclude_id', $excludeId);
+    }
 
-    if ([] === $objectsArray) {
+    /** @var list<array{id: string}> $rows */
+    $rows = $qb->getQuery()->getScalarResult();
+    if ([] === $rows) {
       return null;
     }
 
-    $object_key = array_rand($objectsArray);
-    $object = $objectsArray[$object_key];
-
-    if (!$object instanceof Project) {
-      return null;
-    }
-
-    return $object->getId();
+    return $rows[array_rand($rows)]['id'];
   }
 
   private function getRemainingProjectCount(): int
   {
-    $datagrid = $this->admin->getDatagrid();
-    $objects = $datagrid->getResults();
-    $objectsArray = $this->getObjectsArrayByObjects($objects);
-
-    return count($objectsArray);
-  }
-
-  /**
-   * @param iterable<mixed> $objects
-   *
-   * @return list<mixed>
-   */
-  private function getObjectsArrayByObjects(iterable $objects): array
-  {
-    $objectsArray = [];
-    foreach ($objects as $object) {
-      $objectsArray[] = $object;
-    }
-
-    return $objectsArray;
+    return (int) $this->entity_manager
+      ->createQuery('SELECT COUNT(p.id) FROM App\DB\Entity\Project\Project p WHERE p.approved = false AND p.auto_hidden = false')
+      ->getSingleScalarResult()
+    ;
   }
 }
