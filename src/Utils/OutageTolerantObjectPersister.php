@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Utils;
 
+use Elastic\Elasticsearch\Exception\ClientResponseException;
 use Elastic\Elasticsearch\Exception\ServerResponseException;
 use Elastic\Transport\Exception\NoNodeAvailableException;
+use Elastica\Exception\Bulk\ResponseException as BulkResponseException;
 use FOS\ElasticaBundle\Persister\ObjectPersisterInterface;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Log\LoggerInterface;
@@ -17,8 +19,9 @@ use Symfony\Component\DependencyInjection\Attribute\Exclude;
  * exception here would end a login, a registration or an upload that already succeeded. The failure is logged and the
  * index is out of date until `fos:elastica:populate` rebuilds it (docs/operations/Search-Index.md).
  *
- * Only outages are swallowed: an unreachable cluster, a timeout or a 5xx answer. A 4xx answer (a mapping or a query
- * that is wrong) is a bug and still surfaces.
+ * Only outages are swallowed: an unreachable cluster, a timeout, a 5xx answer or a 429 (too many requests). Elasticsearch
+ * can also answer 200 and fail single entries, e.g. with a 503 while a shard is not ready: that is swallowed when every
+ * failed entry is a 429 or 5xx. Any other 4xx answer (a mapping or a query that is wrong) is a bug and still surfaces.
  */
 #[Exclude]
 final readonly class OutageTolerantObjectPersister implements ObjectPersisterInterface
@@ -87,11 +90,43 @@ final readonly class OutageTolerantObjectPersister implements ObjectPersisterInt
   {
     try {
       $write();
-    } catch (NoNodeAvailableException|ServerResponseException|ClientExceptionInterface $exception) {
+    } catch (\Throwable $exception) {
+      if (!$this->isOutage($exception)) {
+        throw $exception;
+      }
+
       $this->logger->error(
         'The search index could not be updated (Elasticsearch is unavailable); run fos:elastica:populate to rebuild it.',
         ['operation' => $operation, 'exception' => $exception]
       );
     }
+  }
+
+  private function isOutage(\Throwable $exception): bool
+  {
+    if ($exception instanceof NoNodeAvailableException || $exception instanceof ServerResponseException || $exception instanceof ClientExceptionInterface) {
+      return true;
+    }
+
+    if ($exception instanceof ClientResponseException) {
+      return self::isRetryableStatus($exception->getCode());
+    }
+
+    if ($exception instanceof BulkResponseException) {
+      $failures = $exception->getActionExceptions();
+
+      return [] !== $failures && array_all(
+        $failures,
+        static fn ($failure): bool => self::isRetryableStatus((int) ($failure->getResponse()->getData()['status'] ?? 0))
+      );
+    }
+
+    return false;
+  }
+
+  /** Too many requests, or the server's own trouble: both pass with time, so the index only needs a rebuild. */
+  private static function isRetryableStatus(int $status): bool
+  {
+    return 429 === $status || $status >= 500;
   }
 }
