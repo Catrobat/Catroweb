@@ -35,7 +35,8 @@ class UserPostUpdateEntityListener
     $unit_of_work = $entity_manager->getUnitOfWork();
     $changes = $unit_of_work->getEntityChangeSet($user);
 
-    if (isset($changes['email'])) {
+    // A new spelling of the same address is no change (as in UserRequestValidator and UserApiProcessor).
+    if (isset($changes['email']) && mb_strtolower((string) $changes['email'][0]) !== mb_strtolower((string) $changes['email'][1])) {
       $user->setVerified(false);
       $user->setUnverifiedSince(new \DateTime());
       $entity_manager->persist($user);
