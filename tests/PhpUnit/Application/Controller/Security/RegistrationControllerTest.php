@@ -127,8 +127,10 @@ final class RegistrationControllerTest extends TestCase
     $valid_request = $submit('new-parent@example.org');
     $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($valid_request)->getStatusCode());
     $this->assertSame('new-parent@example.org', $child->getParentEmail());
-    $this->assertSame(['Consent request could not be sent. Please try again later.'], $valid_request->getSession()->getFlashBag()->get('error'));
-    $this->assertSame([], $valid_request->getSession()->getFlashBag()->get('success'));
+    $session = $valid_request->getSession();
+    $this->assertInstanceOf(Session::class, $session);
+    $this->assertSame(['Consent request could not be sent. Please try again later.'], $session->getFlashBag()->get('error'));
+    $this->assertSame([], $session->getFlashBag()->get('success'));
 
     $blocked_request = $submit('another-parent@example.org');
     $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($blocked_request)->getStatusCode());
@@ -138,8 +140,10 @@ final class RegistrationControllerTest extends TestCase
     $resend_request->setSession(new Session(new MockArraySessionStorage()));
     $request_stack->push($resend_request);
     $this->assertSame(Response::HTTP_FOUND, $controller->resendConsentEmail($resend_request)->getStatusCode());
-    $this->assertSame(['Consent email could not be sent. Please try again later.'], $resend_request->getSession()->getFlashBag()->get('error'));
-    $this->assertSame([], $resend_request->getSession()->getFlashBag()->get('success'));
+    $session = $resend_request->getSession();
+    $this->assertInstanceOf(Session::class, $session);
+    $this->assertSame(['Consent email could not be sent. Please try again later.'], $session->getFlashBag()->get('error'));
+    $this->assertSame([], $session->getFlashBag()->get('success'));
   }
 
   /** The interface declares validateEmailConfirmationFromRequest() only as an annotation, so a stub does not have it. */

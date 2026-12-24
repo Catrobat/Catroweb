@@ -64,7 +64,7 @@ class ParentalConsentService
     return true;
   }
 
-  public function sendManagementLink(string $parent_email): void
+  public function sendManagementLink(string $parent_email): bool
   {
     $users = $this->entity_manager->createQueryBuilder()
       ->select('u')
@@ -76,7 +76,7 @@ class ParentalConsentService
     ;
 
     if ([] === $users) {
-      return;
+      return false;
     }
 
     $theme = $this->parameter_bag->get('umbrellaTheme');
@@ -89,7 +89,7 @@ class ParentalConsentService
 
     $usernames = array_map(static fn (User $u) => $u->getUsername(), $users);
 
-    $this->mailer->send(
+    return $this->mailer->send(
       $parent_email,
       $this->translator->trans('parent.management.email.subject', [], 'catroweb'),
       'Email/ParentManagementEmail.html.twig',

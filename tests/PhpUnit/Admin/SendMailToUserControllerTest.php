@@ -59,6 +59,25 @@ final class SendMailToUserControllerTest extends TestCase
     $this->assertStringContainsString('was not sent', (string) $response->getContent());
   }
 
+  public function testParentMailActionsReportRefusedDelivery(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getParentEmail')->willReturn('parent@example.org');
+    $userManager = $this->createStub(UserManager::class);
+    $userManager->method('findUserByUsername')->willReturn($user);
+    $consent = $this->createMock(ParentalConsentService::class);
+    $consent->expects($this->once())->method('sendConsentRequest')->with($user)->willReturn(false);
+    $consent->expects($this->once())->method('sendManagementLink')->with('parent@example.org')->willReturn(false);
+    $controller = $this->controller($this->createStub(MailerAdapter::class), $userManager, null, $consent);
+
+    foreach (['consent', 'management'] as $template) {
+      $request = new Request([], ['username' => 'alice', 'template' => $template, '_sonata_csrf_token' => 'token']);
+      $response = $controller->sendAction($request);
+      $this->assertSame(Response::HTTP_SERVICE_UNAVAILABLE, $response->getStatusCode());
+      $this->assertStringContainsString('was not sent', (string) $response->getContent());
+    }
+  }
+
   public function testRenderBasicEmailPassesOriginalMessageWithoutBrTags(): void
   {
     $user = $this->createStub(User::class);
@@ -99,6 +118,7 @@ final class SendMailToUserControllerTest extends TestCase
     MailerAdapter $mailer,
     UserManager $userManager,
     ?Environment $twig = null,
+    ?ParentalConsentService $consent = null,
   ): SendMailToUserController {
     $controller = new SendMailToUserController(
       $mailer,
@@ -108,7 +128,7 @@ final class SendMailToUserControllerTest extends TestCase
       $this->createStub(ParameterBagInterface::class),
       $this->createStub(VerifyEmail::class),
       $this->createStub(ResetPasswordEmail::class),
-      $this->createStub(ParentalConsentService::class),
+      $consent ?? $this->createStub(ParentalConsentService::class),
     );
 
     $admin = $this->createStub(AdminInterface::class);
