@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Bete itzulpen automatikoarekin'
   machineTranslationFailed: 'Itzulpen automatikoa ez dago erabilgarri une honetan. Saiatu berriro geroago.'
   machineTranslationUnsupported: 'Itzulpen automatikoa ez dago erabilgarri hizkuntza honetarako.'
-  signApp:
-    generate_key: Sortu gakoa
-    help: Laguntza
 remixGraph:
   showRemixGraph: 'Remix grafikoa'
   by: 'by'

@@ -231,10 +231,6 @@ project:
   createTranslation: Create translation
   deletedComment: '**Deleted**'
   notForKids: Not safe for kids
-  signApp:
-    generate_key: Generate key
-    help: Help
-
 remixGraph:
   showRemixGraph: 'Remix graph'
   by: 'by'

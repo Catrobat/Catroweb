@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'املأ بالترجمة الآلية'
   machineTranslationFailed: 'الترجمة الآلية غير متاحة حاليًا. يرجى المحاولة مرة أخرى لاحقًا.'
   machineTranslationUnsupported: 'الترجمة الآلية غير متاحة لهذه اللغة.'
-  signApp:
-    generate_key: إنشاء مفتاح
-    help: مساعدة
 remixGraph:
   showRemixGraph: 'إظهار مخطط الدمج المُعدل'
   by: 'بمقدار'

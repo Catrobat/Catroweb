@@ -215,9 +215,6 @@ project:
   prefillMachineTranslation: '機械翻訳で入力'
   machineTranslationFailed: '機械翻訳は現在利用できません。しばらくしてからもう一度お試しください。'
   machineTranslationUnsupported: 'この言語では機械翻訳を利用できません。'
-  signApp:
-    generate_key: キーを生成
-    help: ヘルプ
 remixGraph:
   showRemixGraph: 'リミックスのグラフを表示'
   by: 'によって'

@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'ਮਸ਼ੀਨੀ ਅਨੁਵਾਦ ਭਰ'
   machineTranslationFailed: 'ਮਸ਼ੀਨੀ ਅਨੁਵਾਦ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰ।'
   machineTranslationUnsupported: 'ਇਸ ਭਾਸ਼ਾ ਲਈ ਮਸ਼ੀਨੀ ਅਨੁਵਾਦ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।'
-  signApp:
-    generate_key: ਕੁੰਜੀ ਬਣਾਓ
-    help: ਮਦਦ
 remixGraph:
   showRemixGraph: 'ਰੀਮਿਕਸ ਗ੍ਰਾਫ'
   by: 'ਨਾਲ'

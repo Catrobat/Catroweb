@@ -40,9 +40,4 @@ class AchievementRepository extends ServiceEntityRepository
       return $this->findBy(['enabled' => true], ['priority' => 'ASC']);
     });
   }
-
-  public function countAllEnabledAchievements(): int
-  {
-    return $this->count(['enabled' => true]);
-  }
 }

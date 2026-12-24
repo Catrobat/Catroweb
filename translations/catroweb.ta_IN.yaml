@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'இயந்திர மொழிபெயர்ப்பால் நிரப்பு'
   machineTranslationFailed: 'இயந்திர மொழிபெயர்ப்பு இப்போது கிடைக்கவில்லை. பிறகு மீண்டும் முயற்சி செய்.'
   machineTranslationUnsupported: 'இந்த மொழிக்கு இயந்திர மொழிபெயர்ப்பு கிடைக்கவில்லை.'
-  signApp:
-    generate_key: விசையை உருவாக்கு
-    help: உதவி
 remixGraph:
   showRemixGraph: 'ரீமிக்ஸ் வரைபடத்தைக் காட்டு'
   by: 'மூலம்'

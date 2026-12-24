@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Điền bản dịch máy'
   machineTranslationFailed: 'Dịch máy hiện không khả dụng. Hãy thử lại sau.'
   machineTranslationUnsupported: 'Dịch máy không khả dụng cho ngôn ngữ này.'
-  signApp:
-    generate_key: Tạo khóa
-    help: Trợ giúp
 remixGraph:
   showRemixGraph: 'Sơ đồ remix'
   by: 'bởi'

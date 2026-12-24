@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Isi dengan terjemahan mesin'
   machineTranslationFailed: 'Terjemahan mesin tidak tersedia sekarang. Sila cuba lagi nanti.'
   machineTranslationUnsupported: 'Terjemahan mesin tidak tersedia untuk bahasa ini.'
-  signApp:
-    generate_key: Jana kunci
-    help: Bantuan
 remixGraph:
   showRemixGraph: "Graf remix"
   by: "oleh"

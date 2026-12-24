@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Kitöltés gépi fordítással'
   machineTranslationFailed: 'A gépi fordítás most nem érhető el. Próbáld újra később.'
   machineTranslationUnsupported: 'Ehhez a nyelvhez nem érhető el gépi fordítás.'
-  signApp:
-    generate_key: Kulcs létrehozása
-    help: Súgó
 remixGraph:
   showRemixGraph: 'Remixgráf'
   by: 'készítette:'

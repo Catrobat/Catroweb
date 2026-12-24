@@ -196,19 +196,6 @@ class RemixManager
     ];
   }
 
-  public function removeAllRelations(): void
-  {
-    $this->project_remix_repository->removeAllRelations();
-    $this->project_remix_backward_repository->removeAllRelations();
-    $this->scratch_project_remix_repository->removeAllRelations();
-  }
-
-  public function markAllUnseenRemixRelationsAsSeen(\DateTime $seen_at): void
-  {
-    $this->project_remix_repository->markAllUnseenRelationsAsSeen($seen_at);
-    $this->project_remix_backward_repository->markAllUnseenRelationsAsSeen($seen_at);
-  }
-
   public function getProjectRepository(): ProjectRepository
   {
     return $this->project_repository;

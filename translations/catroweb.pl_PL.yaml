@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Wypełnij tłumaczeniem maszynowym'
   machineTranslationFailed: 'Tłumaczenie maszynowe jest teraz niedostępne. Spróbuj ponownie później.'
   machineTranslationUnsupported: 'Tłumaczenie maszynowe jest niedostępne dla tego języka.'
-  signApp:
-    generate_key: Wygeneruj klucz
-    help: Pomoc
 remixGraph:
   showRemixGraph: 'Pokaż Drzewo Remiksów'
   by: 'o'

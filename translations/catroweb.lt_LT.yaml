@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Užpildyti mašininiu vertimu'
   machineTranslationFailed: 'Mašininis vertimas šiuo metu nepasiekiamas. Bandyk dar kartą vėliau.'
   machineTranslationUnsupported: 'Mašininis vertimas šiai kalbai nepasiekiamas.'
-  signApp:
-    generate_key: Generuoti raktą
-    help: Pagalba
 remixGraph:
   showRemixGraph: 'Remiksų grafas'
   by: 'autorius'

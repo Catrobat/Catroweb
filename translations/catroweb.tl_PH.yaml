@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Punan ng salin ng makina'
   machineTranslationFailed: 'Hindi available ang salin ng makina ngayon. Pakisubukan ulit mamaya.'
   machineTranslationUnsupported: 'Hindi available ang salin ng makina para sa wikang ito.'
-  signApp:
-    generate_key: Gumawa ng key
-    help: Tulong
 remixGraph:
   showRemixGraph: 'Graph ng remix'
   by: 'ni'

@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Preencher com tradução automática'
   machineTranslationFailed: 'A tradução automática não está disponível agora. Tente de novo mais tarde.'
   machineTranslationUnsupported: 'A tradução automática não está disponível para este idioma.'
-  signApp:
-    generate_key: Gerar chave
-    help: Ajuda
 remixGraph:
   showRemixGraph: 'Mostrar gráfico de remistura'
   by: 'por'

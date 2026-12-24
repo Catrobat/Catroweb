@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Automatische vertaling invullen'
   machineTranslationFailed: 'Automatische vertaling is nu niet beschikbaar. Probeer het later opnieuw.'
   machineTranslationUnsupported: 'Automatische vertaling is niet beschikbaar voor deze taal.'
-  signApp:
-    generate_key: Sleutel genereren
-    help: Help
 remixGraph:
   showRemixGraph: 'Remixdiagram'
   by: 'met'

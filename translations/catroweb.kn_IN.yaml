@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'ಯಂತ್ರ ಅನುವಾದದಿಂದ ತುಂಬು'
   machineTranslationFailed: 'ಯಂತ್ರ ಅನುವಾದ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು.'
   machineTranslationUnsupported: 'ಈ ಭಾಷೆಗೆ ಯಂತ್ರ ಅನುವಾದ ಲಭ್ಯವಿಲ್ಲ.'
-  signApp:
-    generate_key: ಕೀ ರಚಿಸಿ
-    help: ಸಹಾಯ
 remixGraph:
   showRemixGraph: 'ರಿಮಿಕ್ಸ್ ಗ್ರಾಫ್ ತೋರಿಸು'
   by: 'ರಚಿಸಿದವರು'

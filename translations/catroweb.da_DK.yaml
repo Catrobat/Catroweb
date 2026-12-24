@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Udfyld med maskinoversættelse'
   machineTranslationFailed: 'Maskinoversættelse er ikke tilgængelig lige nu. Prøv igen senere.'
   machineTranslationUnsupported: 'Maskinoversættelse er ikke tilgængelig for dette sprog.'
-  signApp:
-    generate_key: Generér nøgle
-    help: Hjælp
 remixGraph:
   showRemixGraph: 'Remix-graf'
   by: 'af'

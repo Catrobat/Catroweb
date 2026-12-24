@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Jaza tafsiri ya mashine'
   machineTranslationFailed: 'Tafsiri ya mashine haipatikani kwa sasa. Tafadhali jaribu tena baadaye.'
   machineTranslationUnsupported: 'Tafsiri ya mashine haipatikani kwa lugha hii.'
-  signApp:
-    generate_key: Tengeneza ufunguo
-    help: Msaada
 remixGraph:
   showRemixGraph: "Grafu ya remix"
   by: 'na'

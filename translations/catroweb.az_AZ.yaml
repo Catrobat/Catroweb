@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Maşın tərcüməsi ilə doldur'
   machineTranslationFailed: 'Maşın tərcüməsi hazırda əlçatan deyil. Bir az sonra yenidən cəhd et.'
   machineTranslationUnsupported: 'Bu dil üçün maşın tərcüməsi əlçatan deyil.'
-  signApp:
-    generate_key: Açar yarat
-    help: Kömək
 remixGraph:
   showRemixGraph: 'Remiks qrafiki'
   by: 'müəllif:'

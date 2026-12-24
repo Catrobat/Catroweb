@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'යන්ත්‍ර පරිවර්තනයෙන් පුරවන්න'
   machineTranslationFailed: 'යන්ත්‍ර පරිවර්තනය දැනට ලබාගන්න බැහැ. කරුණාකර පස්සේ ආයෙත් උත්සාහ කරන්න.'
   machineTranslationUnsupported: 'මේ භාෂාවට යන්ත්‍ර පරිවර්තනය ලබාගන්න බැහැ.'
-  signApp:
-    generate_key: යතුර සාදන්න
-    help: උදව්
 remixGraph:
   showRemixGraph: රීමික්ස් ප්‍රස්තාරය
   by: 'by'

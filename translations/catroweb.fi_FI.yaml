@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Täytä konekäännöksellä'
   machineTranslationFailed: 'Konekäännös ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen.'
   machineTranslationUnsupported: 'Konekäännös ei ole käytettävissä tälle kielelle.'
-  signApp:
-    generate_key: Luo avain
-    help: Ohje
 remixGraph:
   showRemixGraph: 'Remiksikaavio'
   by: 'tekijältä'

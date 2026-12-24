@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎯᎧᎲᏓ'
   machineTranslationFailed: 'ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎪᎯ ᎥᏝ ᏰᎭ. ᎣᏂ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
   machineTranslationUnsupported: 'ᎯᎠ ᎦᏬᏂᎯᏍᏗ ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎥᏝ ᏰᎭ.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: 'ᎢᏤ ᏂᏛᏁᎸ ᏗᏟᎶᏍᏔᏅ'
   by: 'by'

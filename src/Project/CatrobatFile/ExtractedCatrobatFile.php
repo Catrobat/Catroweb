@@ -219,11 +219,6 @@ class ExtractedCatrobatFile
     return trim((string) $this->getHeader()->url);
   }
 
-  public function getRemixMigrationUrlsString(): string
-  {
-    return trim((string) $this->getHeader()->remixOf);
-  }
-
   public function getPath(): string
   {
     return $this->path;
@@ -268,9 +263,9 @@ class ExtractedCatrobatFile
   /**
    * based on: http://stackoverflow.com/a/27295688.
    */
-  public function getRemixesData(string $project_id, bool $is_initial_version, ProjectRepository $project_repository, bool $migration_mode = false): array
+  public function getRemixesData(string $project_id, bool $is_initial_version, ProjectRepository $project_repository): array
   {
-    $remixes_string = $migration_mode ? $this->getRemixMigrationUrlsString() : $this->getRemixUrlsString();
+    $remixes_string = $this->getRemixUrlsString();
     $state = RemixUrlParsingState::STARTING;
     $extracted_remixes = [];
     $temp = '';

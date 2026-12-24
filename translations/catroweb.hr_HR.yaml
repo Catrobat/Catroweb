@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Popuni strojnim prijevodom'
   machineTranslationFailed: 'Strojni prijevod trenutačno nije dostupan. Pokušaj ponovno kasnije.'
   machineTranslationUnsupported: 'Strojni prijevod nije dostupan za ovaj jezik.'
-  signApp:
-    generate_key: Generiraj ključ
-    help: Pomoć
 remixGraph:
   showRemixGraph: 'Prikaži graf remiksa'
   by: 'od'

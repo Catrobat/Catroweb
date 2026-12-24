@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Plotëso me përkthim automatik'
   machineTranslationFailed: 'Përkthimi automatik nuk është i disponueshëm tani. Provo përsëri më vonë.'
   machineTranslationUnsupported: 'Përkthimi automatik nuk është i disponueshëm për këtë gjuhë.'
-  signApp:
-    generate_key: Gjenero çelës
-    help: Ndihmë
 remixGraph:
   showRemixGraph: 'Ripërziej grafikun'
   by: 'nga'

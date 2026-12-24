@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Isi dengan terjemahan mesin'
   machineTranslationFailed: 'Terjemahan mesin sedang tidak tersedia. Silakan coba lagi nanti.'
   machineTranslationUnsupported: 'Terjemahan mesin tidak tersedia untuk bahasa ini.'
-  signApp:
-    generate_key: Buat kunci
-    help: Bantuan
 remixGraph:
   showRemixGraph: 'Tampilkan Grafik Remix'
   by: 'oleh'

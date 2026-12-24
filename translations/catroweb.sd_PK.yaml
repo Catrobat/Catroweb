@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'مشيني ترجمو ڀر'
   machineTranslationFailed: 'مشيني ترجمو هن وقت موجود ناهي. مهرباني ڪري پوءِ ٻيهر ڪوشش ڪر.'
   machineTranslationUnsupported: 'هن ٻولي لاءِ مشيني ترجمو موجود ناهي.'
-  signApp:
-    generate_key: ڪيئي ٺاهيو
-    help: مدد
 remixGraph:
   showRemixGraph: 'ريمڪس گراف ڏيکار'
   by: 'طرفان'

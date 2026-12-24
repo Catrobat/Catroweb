@@ -226,9 +226,6 @@ project:
   prefillMachineTranslation: 'ใส่คำแปลด้วยเครื่อง'
   machineTranslationFailed: 'การแปลด้วยเครื่องยังใช้ไม่ได้ในตอนนี้ ลองใหม่อีกครั้งภายหลังนะ'
   machineTranslationUnsupported: 'ภาษานี้ไม่รองรับการแปลด้วยเครื่อง'
-  signApp:
-    generate_key: สร้างคีย์
-    help: ช่วยเหลือ
 remixGraph:
   showRemixGraph: 'แสดงกราฟรีมิกซ์'
   by: 'โดย'
