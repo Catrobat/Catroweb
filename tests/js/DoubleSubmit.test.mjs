@@ -105,7 +105,7 @@ test('a double click posts a project comment once', async () => {
 
 async function makeFollowerPage(action, header = false) {
   let click
-  const button = makeButton({ dataset: { userId: '7', userName: 'Ada' } })
+  const button = makeButton({ dataset: { userId: '7', userName: 'Ada' }, isConnected: true })
   const overview = {
     dataset: { userId: '1', userRole: 'user', unfollowButton: 'Unfollow %username%' },
   }
@@ -207,18 +207,33 @@ test('unfollow prevents duplicate confirmations and waits for both lists to relo
   assert.equal(button.disabled, false)
 })
 
-test('cancelling unfollow on the profile header re-enables the button without a request', async () => {
-  const { button, click, requests, confirmation, calls } = await makeFollowerPage('unfollow', true)
-  click()
-  click()
-  await setImmediate()
-  assert.equal(calls.length, 1)
-  assert.equal(button.disabled, true)
-  confirmation.resolve({ isDismissed: true })
-  await setImmediate()
-  assert.equal(requests.length, 0)
-  assert.equal(button.disabled, false)
-})
+for (const header of [false, true]) {
+  const location = header ? 'profile header' : 'follower list'
+  test(`cancelling unfollow returns focus to the enabled button in the ${location}`, async () => {
+    const { button, click, requests, confirmation, calls } = await makeFollowerPage(
+      'unfollow',
+      header,
+    )
+    let focusCalls = 0
+    button.focus = () => {
+      assert.equal(button.disabled, false)
+      focusCalls++
+    }
+    click()
+    click()
+    await setImmediate()
+    assert.equal(calls.length, 1)
+    assert.equal(button.disabled, true)
+    confirmation.resolve({ isDismissed: true })
+    await setImmediate()
+    assert.equal(requests.length, 0)
+    assert.equal(button.disabled, false)
+    assert.equal(focusCalls, 0)
+    assert.equal(calls[0].returnFocus, false)
+    calls[0].didClose()
+    assert.equal(focusCalls, 1)
+  })
+}
 
 test('a changed password cannot be saved again before the success message is closed', async () => {
   const saveButton = makeButton()

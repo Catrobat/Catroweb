@@ -253,13 +253,20 @@ document.addEventListener('DOMContentLoaded', () => {
       })
   }
 
-  async function handleUnfollow(targetUserId, username) {
+  async function handleUnfollow(button) {
+    const { userId: targetUserId, userName: username } = button.dataset
     const { default: Swal } = await import('sweetalert2')
+    let dismissed = false
     return Swal.fire({
       title: trans.unfollowQuestion,
       icon: 'question',
       showCancelButton: true,
       allowOutsideClick: false,
+      returnFocus: false,
+      didClose: () => {
+        // The trigger is disabled when SweetAlert opens, so restore focus after the guard releases it.
+        if (dismissed && button.isConnected) button.focus()
+      },
       confirmButtonText: trans.unfollowButton.replace('%username%', () => escapeHtml(username)),
       cancelButtonText: trans.cancelButton,
       customClass: {
@@ -268,6 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       buttonsStyling: false,
     }).then((result) => {
+      dismissed = result.isDismissed
       if (result.value) {
         const url = `${baseUrl}/api/users/${targetUserId}/unfollow`
         return fetch(url, {
@@ -340,9 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unfollowBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      withDisabledButton(unfollowBtn, () =>
-        handleUnfollow(unfollowBtn.dataset.userId, unfollowBtn.dataset.userName),
-      )
+      withDisabledButton(unfollowBtn, () => handleUnfollow(unfollowBtn))
     }
   })
 
@@ -361,9 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unfollowBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      withDisabledButton(unfollowBtn, () =>
-        handleUnfollow(unfollowBtn.dataset.userId, unfollowBtn.dataset.userName),
-      )
+      withDisabledButton(unfollowBtn, () => handleUnfollow(unfollowBtn))
     }
   })
 
