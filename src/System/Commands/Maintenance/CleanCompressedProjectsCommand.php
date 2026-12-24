@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\System\Commands\Maintenance;
 
+use App\Project\CatrobatFile\ProjectFileRepository;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -59,7 +60,12 @@ class CleanCompressedProjectsCommand extends Command
         continue;
       }
 
-      // Also matches the backup of the old zip that an upload makes while it replaces it.
+      // An upload that is still running. What an interrupted one left behind goes with a later run.
+      if (str_ends_with($file, ProjectFileRepository::STAGED_SUFFIX) && filectime($file) > time() - 86_400) {
+        continue;
+      }
+
+      // Also matches the backup of the old zip that uploads made in earlier versions.
       $project_id = preg_replace('/\.catrobat(\.bak)?$/', '', basename($file)) ?? '';
       if (isset($project_ids[$project_id]) && !$this->canBeRebuilt($project_id)) {
         ++$kept;

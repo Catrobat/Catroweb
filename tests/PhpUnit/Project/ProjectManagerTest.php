@@ -13,6 +13,7 @@ use App\DB\EntityRepository\Project\Special\ExampleRepository;
 use App\DB\EntityRepository\Project\Special\FeaturedRepository;
 use App\DB\EntityRepository\Project\TagRepository;
 use App\Project\AddProjectRequest;
+use App\Project\CatrobatFile\CatrobatFileCompressor;
 use App\Project\CatrobatFile\CatrobatFileExtractor;
 use App\Project\CatrobatFile\CatrobatFileSanitizer;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\HttpFoundation\File\File;
 
 /**
@@ -318,6 +320,53 @@ class ProjectManagerTest extends TestCase
     }
   }
 
+  #[DataProvider('provideNewUploadAndUpdate')]
+  public function testAnUploadWhoseZipCannotBeStoredChangesNothing(bool $is_update): void
+  {
+    $old_project = new Project();
+    $old_project->setId('1');
+    $old_project->setName('TestProject');
+    $old_project->setDescription('old description');
+    $repository = $this->createStub(ProjectRepository::class);
+    $repository->method('findBy')->willReturn($is_update ? [$old_project] : []);
+    $committed = false;
+    $entity_manager = $this->createStub(EntityManager::class);
+    $entity_manager->method('persist')->willReturnCallback(static fn (Project $project) => $project->setId('1'));
+    $entity_manager->method('commit')->willReturnCallback(static function () use (&$committed): void {
+      $committed = true;
+    });
+    $event_dispatcher = $this->createStub(EventDispatcherInterface::class);
+    $event_dispatcher->method('dispatch')->willReturn($this->programBeforeInsertEvent);
+
+    $zip_dir = sys_get_temp_dir().'/catroweb_no_zip_'.uniqid();
+    mkdir($zip_dir);
+    $file_repository = new ProjectFileRepository($zip_dir.'/', $zip_dir.'/', new CatrobatFileCompressor());
+    // A file in place of the directory: nothing can be stored there.
+    rmdir($zip_dir);
+    touch($zip_dir);
+
+    try {
+      $this->createProjectManagerWithMocks(
+        file_repository: $file_repository,
+        entity_manager: $entity_manager,
+        event_dispatcher: $event_dispatcher,
+        program_repository: $repository,
+      )->addProject($this->request);
+      $this->fail('The upload was accepted');
+    } catch (IOException) {
+      $this->assertFalse($committed, 'The project was saved without its files');
+      $this->assertSame('old description', $old_project->getDescription());
+    } finally {
+      unlink($zip_dir);
+    }
+  }
+
+  public static function provideNewUploadAndUpdate(): \Generator
+  {
+    yield 'new upload' => [false];
+    yield 'update' => [true];
+  }
+
   public function testARejectedUploadLeavesNoExtractionBehind(): void
   {
     $private = sys_get_temp_dir().'/catroweb_rejected_'.uniqid().'/';
@@ -440,7 +489,8 @@ class ProjectManagerTest extends TestCase
 
     $file_repository = $this->createMock(ProjectFileRepository::class);
     $file_repository->zip_dir = sys_get_temp_dir().'/catroweb_test_zips/';
-    $file_repository->expects($this->atLeastOnce())->method('saveProjectZipFile')->with($file, 1);
+    $file_repository->expects($this->once())->method('stageProjectZipFile')->with($file)->willReturn('/tmp/staged-zip');
+    $file_repository->expects($this->once())->method('publishStagedZipFile')->with('/tmp/staged-zip', '1');
 
     $event_dispatcher = $this->createMock(EventDispatcherInterface::class);
     $event_dispatcher->expects($this->atLeastOnce())->method('dispatch')->willReturn($this->programBeforeInsertEvent);
@@ -543,7 +593,9 @@ class ProjectManagerTest extends TestCase
     $event_dispatcher->method('dispatch')->willReturn($this->programBeforeInsertEvent);
 
     $file_repository = $this->createMock(ProjectFileRepository::class);
-    $file_repository->expects($this->never())->method('saveProjectZipFile');
+    $staged_zip = (string) tempnam(sys_get_temp_dir(), 'staged');
+    $file_repository->expects($this->once())->method('stageProjectZipFile')->willReturn($staged_zip);
+    $file_repository->expects($this->never())->method('publishStagedZipFile');
 
     $result = $this->createProjectManagerWithMocks(
       file_repository: $file_repository,
@@ -555,6 +607,7 @@ class ProjectManagerTest extends TestCase
     )->addProject($this->request);
 
     $this->assertNull($result);
+    $this->assertFileDoesNotExist($staged_zip);
   }
 
   public static function provideScreenshotFailures(): \Generator

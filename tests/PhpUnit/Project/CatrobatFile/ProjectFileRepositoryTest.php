@@ -12,6 +12,7 @@ use App\System\Testing\PhpUnit\Extension\BootstrapExtension;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\File\File;
@@ -76,6 +77,19 @@ class ProjectFileRepositoryTest extends TestCase
     Assert::assertEquals(1, $finder->files()->in($this->storage_dir)->count());
   }
 
+  public function testAPublishedZipReplacesTheOldOne(): void
+  {
+    $file = new File(BootstrapExtension::$FIXTURES_DIR.'test.catrobat');
+    file_put_contents($this->storage_dir.'test.catrobat', 'old zip');
+
+    $staged_path = $this->program_file_repository->stageProjectZipFile($file);
+    Assert::assertStringEqualsFile($this->storage_dir.'test.catrobat', 'old zip');
+
+    $this->program_file_repository->publishStagedZipFile($staged_path, 'test');
+    Assert::assertFileEquals($file->getPathname(), $this->storage_dir.'test.catrobat');
+    Assert::assertFileDoesNotExist($staged_path);
+  }
+
   public function testSavesAGivenProgramDirectory(): void
   {
     $extracted_program = new ExtractedCatrobatFile(BootstrapExtension::$GENERATED_FIXTURES_DIR.'base/', '/webpath', 'hash');
@@ -100,5 +114,16 @@ class ProjectFileRepositoryTest extends TestCase
     $returned_file_md5_sum = md5_file($returned_file->getRealPath());
 
     Assert::assertEquals($returned_file_md5_sum, $original_md5_sum);
+  }
+
+  public function testAZipThatCannotBeCopiedCompletelyLeavesNoPartialCopy(): void
+  {
+    try {
+      // The file reports a size of 0, so the copy counts as incomplete, like on a full disk.
+      $this->program_file_repository->stageProjectZipFile(new File('/proc/self/status'));
+      $this->fail('An incomplete copy was accepted');
+    } catch (IOException) {
+      Assert::assertSame([], glob($this->storage_dir.'*.upload'));
+    }
   }
 }
