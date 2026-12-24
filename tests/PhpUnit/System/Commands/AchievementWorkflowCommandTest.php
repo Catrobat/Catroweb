@@ -96,9 +96,10 @@ final class AchievementWorkflowCommandTest extends TestCase
     });
 
     $tester = new CommandTester(new AchievementWorkflowCommand($users, $achievements, $this->createStub(EntityManagerInterface::class)));
-    $this->assertSame(Command::SUCCESS, $tester->execute(['achievement' => 'bronze_user']));
+    $this->assertSame(Command::FAILURE, $tester->execute(['achievement' => 'bronze_user']));
     $this->assertStringContainsString('Unlock failed', $tester->getDisplay());
   }
+
   public function testStopsWhenUnlockFailureClosesEntityManager(): void
   {
     $user = new User();
@@ -116,5 +117,4 @@ final class AchievementWorkflowCommandTest extends TestCase
     $this->assertSame(Command::FAILURE, $tester->execute(['achievement' => 'bronze_user']));
     $this->assertStringContainsString('Database closed', $tester->getDisplay());
   }
-
 }

@@ -57,6 +57,7 @@ class AchievementWorkflowCommand extends Command
     $awarded = $this->achievement_manager->findUserAchievementsOfAchievement($achievement);
     $excluded_ids = array_map(static fn (UserAchievement $award): ?string => $award->getUser()->getId(), $awarded);
     $candidate_ids = null === $years ? $this->user_manager->getUserIDList() : $this->user_manager->getActiveUserIDList($years);
+    $had_failures = false;
 
     foreach (array_diff($candidate_ids, $excluded_ids) as $id) {
       $user = $this->user_manager->find($id);
@@ -67,6 +68,7 @@ class AchievementWorkflowCommand extends Command
       try {
         $unlock($user);
       } catch (\Exception $exception) {
+        $had_failures = true;
         $output->writeln('<error>'.$exception->getMessage().'</error>');
         if (!$this->entity_manager->isOpen()) {
           return Command::FAILURE;
@@ -74,6 +76,6 @@ class AchievementWorkflowCommand extends Command
       }
     }
 
-    return Command::SUCCESS;
+    return $had_failures ? Command::FAILURE : Command::SUCCESS;
   }
 }
