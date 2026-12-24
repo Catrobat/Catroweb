@@ -78,8 +78,10 @@ class StudioManagerTest extends KernelTestCase
     $this->studio = $this->object->createStudio($this->user, $studio_name, 'test description');
   }
 
-  private function createManager(StudioUserRepository $studio_user_repository): StudioManager
-  {
+  private function createManager(
+    StudioUserRepository $studio_user_repository,
+    ?StudioJoinRequestRepository $studio_join_request_repository = null,
+  ): StudioManager {
     /** @var StudioRepository $studio_repository */
     $studio_repository = $this->entity_manager->getRepository(Studio::class);
     /** @var StudioActivityRepository $studio_activity_repository */
@@ -88,8 +90,9 @@ class StudioManagerTest extends KernelTestCase
     $studio_project_repository = $this->entity_manager->getRepository(StudioProject::class);
     /** @var UserCommentRepository $user_comment_repository */
     $user_comment_repository = $this->entity_manager->getRepository(UserComment::class);
-    /** @var StudioJoinRequestRepository $studio_join_request_repository */
-    $studio_join_request_repository = $this->entity_manager->getRepository(StudioJoinRequest::class);
+    /** @var StudioJoinRequestRepository $default_join_request_repository */
+    $default_join_request_repository = $this->entity_manager->getRepository(StudioJoinRequest::class);
+    $studio_join_request_repository ??= $default_join_request_repository;
     /** @var ProjectRepository $studio_program_repository */
     $studio_program_repository = $this->entity_manager->getRepository(Project::class);
     /** @var StudioInviteRepository $studio_invite_repository */
@@ -426,5 +429,59 @@ class StudioManagerTest extends KernelTestCase
     $this->object->deleteCommentFromStudio($this->user, $commentId);
 
     $this->assertNull($this->object->findStudioCommentById($commentId));
+  }
+
+  #[Group('integration')]
+  public function testDatabaseRejectsAProjectAddedByAParallelRequest(): void
+  {
+    $this->assertInstanceOf(User::class, $this->user);
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertInstanceOf(ProjectDataFixtures::class, $this->project_fixture);
+
+    $project = $this->project_fixture->insertProject([
+      'owned by' => $this->user->getUsername(),
+      'name' => 'race-project '.uniqid(),
+    ]);
+    $this->assertInstanceOf(StudioProject::class, $this->object->addProjectToStudio($this->user, $this->studio, $project));
+    $activities = $this->object->countStudioActivities($this->studio);
+
+    try {
+      $this->object->addProjectToStudio($this->user, $this->studio, $project);
+      $this->fail('The second studio project row must be rejected');
+    } catch (UniqueConstraintViolationException) {
+    }
+
+    $this->reopenEntityManager();
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertSame(1, $this->object->countStudioProjects($this->studio));
+    $this->assertSame($activities, $this->object->countStudioActivities($this->studio), 'The activity of the rejected project add must not stay');
+  }
+
+  #[Group('integration')]
+  public function testDatabaseRejectsAJoinRequestAddedByAParallelRequest(): void
+  {
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $newUser = $this->service(UserDataFixtures::class)->insertUser(['name' => 'join_racer_'.uniqid(), 'password' => '123456']);
+    $this->assertInstanceOf(StudioJoinRequest::class, $this->object->setJoinRequest($newUser, $this->studio, StudioJoinRequest::STATUS_PENDING));
+
+    /** @var StudioUserRepository $studio_user_repository */
+    $studio_user_repository = $this->entity_manager->getRepository(StudioUser::class);
+    $stale_join_requests = $this->createStub(StudioJoinRequestRepository::class);
+    $stale_join_requests->method('findJoinRequestByUserAndStudio')->willReturn(null);
+
+    try {
+      $this->createManager($studio_user_repository, $stale_join_requests)
+        ->setJoinRequest($newUser, $this->studio, StudioJoinRequest::STATUS_PENDING)
+      ;
+      $this->fail('The second join request row must be rejected');
+    } catch (UniqueConstraintViolationException) {
+    }
+
+    $this->reopenEntityManager();
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertSame(1, (int) $this->entity_manager->getConnection()->fetchOne(
+      'SELECT COUNT(*) FROM studio_join_requests WHERE studio = ? AND user = ?',
+      [$this->studio->getId(), $newUser->getId()],
+    ));
   }
 }

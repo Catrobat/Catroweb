@@ -11,6 +11,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'studio_program')]
+#[ORM\UniqueConstraint(name: 'unique_studio_program', columns: ['studio', 'program'])]
 #[ORM\Entity(repositoryClass: StudioProjectRepository::class)]
 class StudioProject
 {
