@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Storage;
 
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\Notifications\ProjectDeletedNotification;
 use App\DB\Entity\User\Notifications\ProjectFilesLostNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
@@ -306,6 +307,42 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame(['checked' => 1, 'deleted' => 0, 'errors' => 1], $result);
   }
 
+  public function testNotifiesTheOwnerWhenAVisibleProjectExpires(): void
+  {
+    $table = [$this->createProjectStub()];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertCount(1, $persisted);
+    self::assertInstanceOf(ProjectDeletedNotification::class, $persisted[0]);
+  }
+
+  public function testDoesNotNotifyTheOwnerOfAnInvisibleProject(): void
+  {
+    // Deleted by the owner or hidden by an admin: "removed due to inactivity" would be wrong.
+    $table = [$this->createProjectStub(visible: false)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+    self::assertSame([], $persisted);
+  }
+
+  public function testDoesNotNotifyTheOwnerWhenTheDeletionFails(): void
+  {
+    $table = [$this->createProjectStub()];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: true, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(['checked' => 1, 'deleted' => 0, 'errors' => 1], $result);
+    self::assertSame([], $persisted);
+  }
+
   public function testDeletesProjectWithLostFilesFifteenDaysAfterTheNotice(): void
   {
     $table = [$this->createLostFilesProjectStub('lost', hasMissingFiles: true)];
@@ -452,8 +489,9 @@ class StorageLifecycleServiceTest extends TestCase
    * @param list<Project>                      $table       rows; removed projects are dropped from it on flush
    * @param list<ProjectFilesLostNotification> $notices
    * @param list<string>                       $restoredIds ids whose zip or extracted code.xml is on disk again
+   * @param list<object>                       $persisted   receives every entity the service persists
    */
-  private function buildServiceOverTable(array &$table, bool $flushFails, array $notices = [], array $restoredIds = []): StorageLifecycleService
+  private function buildServiceOverTable(array &$table, bool $flushFails, array $notices = [], array $restoredIds = [], array &$persisted = []): StorageLifecycleService
   {
     $offset = 0;
     $removed = null;
@@ -484,6 +522,9 @@ class StorageLifecycleServiceTest extends TestCase
     $em->method('getRepository')->willReturn($notice_repository);
     $em->method('isOpen')->willReturnCallback(static function () use (&$open): bool {
       return $open;
+    });
+    $em->method('persist')->willReturnCallback(static function (object $entity) use (&$persisted): void {
+      $persisted[] = $entity;
     });
     $em->method('remove')->willReturnCallback(static function (object $project) use (&$removed): void {
       $removed = $project;

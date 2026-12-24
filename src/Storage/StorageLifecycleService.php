@@ -348,12 +348,9 @@ class StorageLifecycleService
 
         try {
           $user = $project->getUser();
-          // The lost-files notice already told the owner; "removed due to inactivity" would be wrong.
-          if ($user instanceof User && !$lost_files_due) {
-            $notification = new ProjectDeletedNotification($user, $projectName);
-            $this->entity_manager->persist($notification);
-            $this->entity_manager->flush();
-          }
+          // Only a project that was still visible expired from inactivity. An invisible one was deleted by its owner
+          // or hidden by an admin, and the lost-files notice already told the owner about the other case.
+          $notify_user = $user instanceof User && $project->getVisible() && !$lost_files_due ? $user : null;
           $this->hardDeleteProject($project);
           ++$deleted;
           ++$deleted_in_batch;
@@ -361,6 +358,11 @@ class StorageLifecycleService
             'id' => $projectId,
             'name' => $projectName,
           ]);
+          // After the deletion: a failed deletion must not leave a notice behind that every later run adds again.
+          if (null !== $notify_user) {
+            $this->entity_manager->persist(new ProjectDeletedNotification($notify_user, $projectName));
+            $this->entity_manager->flush();
+          }
         } catch (\Throwable $e) {
           ++$errors;
           $this->logger->error('Storage lifecycle: failed to delete project {id}: {error}', [
