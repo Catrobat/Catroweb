@@ -103,10 +103,15 @@ test('a double click posts a project comment once', async () => {
   assert.equal(button.disabled, false)
 })
 
-test('a follow button stays disabled until the lists are reloaded', async () => {
+async function makeFollowerPage(action, header = false) {
   let click
-  const followButton = makeButton({ dataset: { userId: '7' } })
-  const overview = { dataset: { userId: '1', userRole: 'user' } }
+  const button = makeButton({ dataset: { userId: '7', userName: 'Ada' } })
+  const overview = {
+    dataset: { userId: '1', userRole: 'user', unfollowButton: 'Unfollow %username%' },
+  }
+  const confirmation = Promise.withResolvers()
+  const calls = []
+  const buttonSelector = header ? '.profile-follows.unfollow-btn' : `.${action}-btn`
   const list = {
     after() {},
     classList: { toggle() {} },
@@ -115,37 +120,53 @@ test('a follow button stays disabled until the lists are reloaded', async () => 
     querySelectorAll: () => [],
   }
   const { fetch, requests } = makeFetch()
-  runInNewContext(read('User/FollowerOverview.js'), {
-    withDisabledButton,
-    fetch,
-    console,
-    AbortController,
-    URLSearchParams,
-    window: { location: {} },
-    document: {
-      addEventListener: (_type, listener) => listener(),
-      createElement: () => makeButton({ setAttribute() {}, append() {} }),
-      getElementById: (id) => (id.includes('count') ? null : list),
-      querySelector: (selector) =>
-        ({
-          '.js-follower-overview': overview,
-          '.tab-content': {
-            addEventListener: (_type, listener) => {
-              click = () =>
-                listener({
-                  target: { closest: (name) => (name === '.follow-btn' ? followButton : null) },
-                  preventDefault() {},
-                  stopImmediatePropagation() {},
-                })
-            },
+  runInNewContext(
+    read('User/FollowerOverview.js').replaceAll("await import('sweetalert2')", 'sweetalert'),
+    {
+      sweetalert: {
+        default: {
+          fire: (options) => {
+            calls.push(options)
+            return confirmation.promise
           },
-        })[selector] ?? null,
+        },
+      },
+      escapeHtml: (text) => text,
+      withDisabledButton,
+      fetch,
+      console,
+      AbortController,
+      URLSearchParams,
+      window: { location: {} },
+      document: {
+        addEventListener: (_type, listener) => listener(),
+        createElement: () => makeButton({ setAttribute() {}, append() {} }),
+        getElementById: (id) => (id.includes('count') ? null : list),
+        querySelector: (selector) =>
+          ({
+            '.js-follower-overview': overview,
+            [header ? '.profile' : '.tab-content']: {
+              addEventListener: (_type, listener) => {
+                click = () =>
+                  listener({
+                    target: { closest: (name) => (name === buttonSelector ? button : null) },
+                    preventDefault() {},
+                    stopImmediatePropagation() {},
+                  })
+              },
+            },
+          })[selector] ?? null,
+      },
     },
-  })
+  )
   const page = () => Response.json({ data: [], total_followers: 0, total_following: 1 })
   for (const request of requests.splice(0)) request.resolve(page())
   await setImmediate()
+  return { button, click, requests, page, confirmation, calls }
+}
 
+test('a follow button stays disabled until the lists are reloaded', async () => {
+  const { button: followButton, click, requests, page } = await makeFollowerPage('follow')
   click()
   click()
   assert.equal(requests.length, 1)
@@ -161,6 +182,42 @@ test('a follow button stays disabled until the lists are reloaded', async () => 
   for (const request of requests) request.resolve(page())
   await setImmediate()
   assert.equal(followButton.disabled, false)
+})
+
+test('unfollow prevents duplicate confirmations and waits for both lists to reload', async () => {
+  const { button, click, requests, page, confirmation, calls } = await makeFollowerPage('unfollow')
+  click()
+  click()
+  await setImmediate()
+  assert.equal(calls.length, 1)
+  assert.equal(button.disabled, true)
+  confirmation.resolve({ value: true })
+  await setImmediate()
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0].method, 'DELETE')
+  assert.equal(button.disabled, true)
+  requests.shift().resolve(new Response(null, { status: 204 }))
+  await setImmediate()
+  assert.equal(requests.length, 2)
+  requests.shift().resolve(page())
+  await setImmediate()
+  assert.equal(button.disabled, true)
+  requests.shift().resolve(page())
+  await setImmediate()
+  assert.equal(button.disabled, false)
+})
+
+test('cancelling unfollow on the profile header re-enables the button without a request', async () => {
+  const { button, click, requests, confirmation, calls } = await makeFollowerPage('unfollow', true)
+  click()
+  click()
+  await setImmediate()
+  assert.equal(calls.length, 1)
+  assert.equal(button.disabled, true)
+  confirmation.resolve({ isDismissed: true })
+  await setImmediate()
+  assert.equal(requests.length, 0)
+  assert.equal(button.disabled, false)
 })
 
 test('a changed password cannot be saved again before the success message is closed', async () => {

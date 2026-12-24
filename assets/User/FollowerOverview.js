@@ -255,7 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function handleUnfollow(targetUserId, username) {
     const { default: Swal } = await import('sweetalert2')
-    Swal.fire({
+    return Swal.fire({
       title: trans.unfollowQuestion,
       icon: 'question',
       showCancelButton: true,
@@ -270,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }).then((result) => {
       if (result.value) {
         const url = `${baseUrl}/api/users/${targetUserId}/unfollow`
-        fetch(url, {
+        return fetch(url, {
           method: 'DELETE',
           credentials: 'same-origin',
           headers: { Accept: 'application/json' },
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
           .then((response) => {
             if (response.ok || response.status === 204) {
               updateProfileHeaderButtons(false)
-              loadFollowData()
+              return loadFollowData()
             } else if (response.status === 401) {
               window.location.href = loginUrl
             } else if (response.status === 429) {
@@ -340,7 +340,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unfollowBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      handleUnfollow(unfollowBtn.dataset.userId, unfollowBtn.dataset.userName)
+      withDisabledButton(unfollowBtn, () =>
+        handleUnfollow(unfollowBtn.dataset.userId, unfollowBtn.dataset.userName),
+      )
     }
   })
 
@@ -359,7 +361,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unfollowBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      handleUnfollow(unfollowBtn.dataset.userId, unfollowBtn.dataset.userName)
+      withDisabledButton(unfollowBtn, () =>
+        handleUnfollow(unfollowBtn.dataset.userId, unfollowBtn.dataset.userName),
+      )
     }
   })
 
