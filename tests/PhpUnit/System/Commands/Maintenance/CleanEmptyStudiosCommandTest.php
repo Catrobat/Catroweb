@@ -98,6 +98,37 @@ final class CleanEmptyStudiosCommandTest extends KernelTestCase
     $this->assertCount(3, $this->em->getRepository(StudioDeletionWarningNotification::class)->findBy(['user' => $this->admin->getId()]), 'warned once');
   }
 
+  public function testAnEditProtectsAnEmptyStudioFromDeletion(): void
+  {
+    $edited = $this->studio('-200 days', '-31 days');
+    $unchanged = $this->studio('-200 days', '-31 days');
+    $edited_studio = $this->find($edited);
+    $unchanged_studio = $this->find($unchanged);
+    $this->assertInstanceOf(Studio::class, $edited_studio);
+    $this->assertInstanceOf(Studio::class, $unchanged_studio);
+
+    $this->studios->updateStudio($edited_studio, 'renamed '.uniqid(), null, null, null, null);
+    $this->studios->updateStudio(
+      $unchanged_studio,
+      $unchanged_studio->getName(),
+      $unchanged_studio->getDescription(),
+      $unchanged_studio->isIsPublic(),
+      $unchanged_studio->isAllowComments(),
+      null,
+    );
+    $this->assertNotNull($edited_studio->getUpdatedOn());
+    $this->assertNull($unchanged_studio->getUpdatedOn());
+
+    $command = new CleanEmptyStudiosCommand($this->em, $this->studios, new NullLogger());
+    new CommandTester($command)->execute([]);
+    $this->em->clear();
+
+    $kept = $this->find($edited);
+    $this->assertInstanceOf(Studio::class, $kept);
+    $this->assertNull($kept->getDeletionWarnedAt());
+    $this->assertNull($this->find($unchanged));
+  }
+
   /** A studio whose creation and activities all lie $age back, optionally warned $warned ago. */
   private function studio(string $age, ?string $warned = null): string
   {

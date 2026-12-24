@@ -124,19 +124,19 @@ class StudioManager
   public function updateStudio(Studio $studio, ?string $name, ?string $description, ?bool $is_public, ?bool $enable_comments, ?UploadedFile $image_file): Studio
   {
     $somethingChanged = false;
-    if (null !== $name) {
+    if (null !== $name && $name !== $studio->getName()) {
       $studio->setName($name);
       $somethingChanged = true;
     }
-    if (null !== $description) {
+    if (null !== $description && $description !== $studio->getDescription()) {
       $studio->setDescription($description);
       $somethingChanged = true;
     }
-    if (null !== $is_public) {
+    if (null !== $is_public && $is_public !== $studio->isIsPublic()) {
       $studio->setIsPublic($is_public);
       $somethingChanged = true;
     }
-    if (null !== $enable_comments) {
+    if (null !== $enable_comments && $enable_comments !== $studio->isAllowComments()) {
       $studio->setAllowComments($enable_comments);
       $somethingChanged = true;
     }
@@ -148,7 +148,7 @@ class StudioManager
       $somethingChanged = true;
     }
 
-    return $somethingChanged ? $this->saveStudio($studio) : $studio;
+    return $somethingChanged ? $this->saveStudio($studio->setUpdatedOn(new \DateTime())) : $studio;
   }
 
   /**
