@@ -24,7 +24,7 @@ class ExampleRepository extends ServiceEntityRepository
   }
 
   /**
-   * @return Project[]
+   * @return ExampleProject[]
    */
   public function getExampleProjects(bool $debug_build, ?string $flavor, ?int $limit = 20, ?int $offset = 0, ?string $platform = null, ?string $max_version = null): array
   {
@@ -38,7 +38,9 @@ class ExampleRepository extends ServiceEntityRepository
       ->setFirstResult($offset)
       ->setMaxResults($limit)
     ;
+    // The id is only a tie-breaker, so rows with the same priority keep a stable order between pages.
     $qb->orderBy('e.priority', \SortDirection::Descending);
+    $qb->addOrderBy('e.id', \SortDirection::Ascending);
     $qb->leftJoin('e.project', 'project');
     $qb->andWhere('project.has_missing_files = false');
     $qb = $this->addMaxVersionCondition($qb, $max_version);
@@ -113,8 +115,6 @@ class ExampleRepository extends ServiceEntityRepository
           $query_builder->expr()->eq('e.project', 'p')->__toString())
         ->andWhere($query_builder->expr()->lte('p.language_version', ':max_version'))
         ->setParameter('max_version', $max_version)
-        ->addOrderBy('e.id', \SortDirection::Ascending)
-        ->addOrderBy('e.priority', \SortDirection::Descending)
       ;
     }
 

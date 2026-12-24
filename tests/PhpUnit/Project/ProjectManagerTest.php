@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Project;
 
 use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\Project\Special\ExampleProject;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ExtensionRepository;
 use App\DB\EntityRepository\Project\ProjectRepository;
@@ -132,13 +133,14 @@ class ProjectManagerTest extends TestCase
     ?ProjectDeduplicationService $deduplication_service = null,
     string $extract_dir = '',
     ?Security $security = null,
+    ?ExampleRepository $example_repository = null,
   ): ProjectManager {
     $file_extractor = $this->createStub(CatrobatFileExtractor::class);
     $file_extractor->method('getExtractDir')->willReturn($extract_dir);
     $program_repository ??= $this->createStub(ProjectRepository::class);
     $tag_repository = $this->createStub(TagRepository::class);
     $featured_repository = $this->createStub(FeaturedRepository::class);
-    $example_repository = $this->createStub(ExampleRepository::class);
+    $example_repository ??= $this->createStub(ExampleRepository::class);
     $logger = $this->createStub(LoggerInterface::class);
     $app_request = $this->createStub(RequestHelper::class);
     $extension_repository = $this->createStub(ExtensionRepository::class);
@@ -177,6 +179,41 @@ class ProjectManagerTest extends TestCase
       $malware_scanner,
       $deduplication_service ?? $this->createStub(ProjectDeduplicationService::class),
       $this->createStub(\App\Storage\Images\ImageVariantUrlBuilder::class),
+    );
+  }
+
+  public function testTheMaxVersionOfTheExampleCategoryIsNotPassedAsThePlatform(): void
+  {
+    $example = new ExampleProject();
+
+    $example_repository = $this->createMock(ExampleRepository::class);
+    $example_repository->expects($this->once())
+      ->method('getExampleProjects')
+      ->with(false, 'pocketcode', 10, 5, null, '0.999')
+      ->willReturn([$example])
+    ;
+
+    $manager = $this->createProjectManagerWithMocks(example_repository: $example_repository);
+
+    $this->assertSame([$example], $manager->getProjects('example', '0.999', 10, 5, 'pocketcode'));
+  }
+
+  public function testTheMinorFilterKeepsExampleProjectsAndHidesNotForKidsProjects(): void
+  {
+    $minor = $this->createStub(User::class);
+    $minor->method('isMinor')->willReturn(true);
+    $security = $this->createStub(Security::class);
+    $security->method('getUser')->willReturn($minor);
+
+    $example = new ExampleProject();
+    $kids_project = new Project();
+    $not_for_kids_project = (new Project())->setNotForKids(1);
+
+    $manager = $this->createProjectManagerWithMocks(security: $security);
+
+    $this->assertSame(
+      [$example, $kids_project],
+      $manager->filterNotSafeForMinors([$example, $kids_project, $not_for_kids_project])
     );
   }
 

@@ -6,6 +6,7 @@ namespace App\Project;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectDownloads;
+use App\DB\Entity\Project\Special\SpecialProject;
 use App\DB\Entity\Project\Tag;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ExtensionRepository;
@@ -137,13 +138,17 @@ class ProjectManager
   }
 
   /**
-   * @param array<Project> $projects
+   * Special projects (e.g. the curated example projects) are not filtered, like in the API response manager.
    *
-   * @return array<Project>
+   * @template T
+   *
+   * @param array<T> $projects
+   *
+   * @return array<T>
    */
   public function filterNotSafeForMinors(array $projects): array
   {
-    return array_values(array_filter($projects, fn (Project $p): bool => !$this->isHiddenFromCurrentMinor($p)));
+    return array_values(array_filter($projects, fn (Project|SpecialProject $p): bool => !$p instanceof Project || !$this->isHiddenFromCurrentMinor($p)));
   }
 
   /**
@@ -699,7 +704,7 @@ class ProjectManager
   public function getExampleProjects(?string $flavor = null, ?int $limit = null, int $offset = 0, string $max_version = ''): array
   {
     return $this->example_repository->getExampleProjects(
-      $this->request_helper->isDebugBuildRequest(), $flavor, $limit, $offset, $max_version
+      $this->request_helper->isDebugBuildRequest(), $flavor, $limit, $offset, null, $max_version
     );
   }
 
