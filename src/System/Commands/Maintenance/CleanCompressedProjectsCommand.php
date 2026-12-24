@@ -61,7 +61,7 @@ class CleanCompressedProjectsCommand extends Command
       }
 
       // An upload that is still running. What an interrupted one left behind goes with a later run.
-      if (str_ends_with($file, ProjectFileRepository::STAGED_SUFFIX) && filectime($file) > time() - 86_400) {
+      if (str_ends_with($file, ProjectFileRepository::STAGED_SUFFIX) && @filectime($file) > time() - 86_400) {
         continue;
       }
 
