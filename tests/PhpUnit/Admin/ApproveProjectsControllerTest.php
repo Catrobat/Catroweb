@@ -51,7 +51,7 @@ final class ApproveProjectsControllerTest extends TestCase
       ->willReturn([['id' => 'proj-2']])
     ;
 
-    $queryBuilder = $this->createMock(QueryBuilder::class);
+    $queryBuilder = $this->createStub(QueryBuilder::class);
     $queryBuilder->method('select')->willReturnSelf();
     $queryBuilder->method('from')->willReturnSelf();
     $queryBuilder->method('where')->willReturnSelf();
