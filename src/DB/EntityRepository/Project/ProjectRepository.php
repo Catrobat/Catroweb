@@ -269,11 +269,23 @@ class ProjectRepository extends ServiceEntityRepository
   /**
    * @return Project[]
    */
-  public function getProjectsKeyset(?string $flavor, string $max_version, int $limit, string $order_by, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?string $minor_id = null): array
+  public function getProjectsKeyset(?string $flavor, string $max_version, int $limit, string $order_by, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?string $minor_id = null, ?string $tag = null, ?string $extension = null): array
   {
     $qb = $this->createQueryAllBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
     $this->excludeNotForKidsOfOthers($qb, $minor_id);
+
+    if (null !== $tag && '' !== $tag) {
+      $qb->innerJoin('e.tags', 'tag_filter', Join::WITH, 'tag_filter.internal_title = :tag')
+        ->setParameter('tag', $tag)
+      ;
+    }
+
+    if (null !== $extension && '' !== $extension) {
+      $qb->innerJoin('e.extensions', 'ext_filter', Join::WITH, 'ext_filter.internal_title = :filter_extension')
+        ->setParameter('filter_extension', $extension)
+      ;
+    }
 
     $sort_field = match ($order_by) {
       'views' => 'e.views',

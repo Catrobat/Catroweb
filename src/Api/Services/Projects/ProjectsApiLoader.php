@@ -109,7 +109,7 @@ class ProjectsApiLoader extends AbstractApiLoader
   /**
    * @return array<Project>
    */
-  public function getProjectsKeyset(string $category, string $max_version, int $limit, string $flavor, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?User $user = null): array
+  public function getProjectsKeyset(string $category, string $max_version, int $limit, string $flavor, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?User $user = null, ?string $tag = null, ?string $extension = null): array
   {
     if ('following' === $category) {
       $user_id = $user instanceof User ? $user->getId() : null;
@@ -129,7 +129,7 @@ class ProjectsApiLoader extends AbstractApiLoader
     };
 
     return $this->project_manager->filterNotSafeForMinors(
-      $this->project_manager->getProjectsKeyset($order_by, $flavor, $max_version, $limit, $cursor_date, $cursor_value, $cursor_id)
+      $this->project_manager->getProjectsKeyset($order_by, $flavor, $max_version, $limit, $cursor_date, $cursor_value, $cursor_id, $tag, $extension)
     );
   }
 

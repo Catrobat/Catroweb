@@ -895,6 +895,18 @@ paths:
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Attributes'
         - $ref: '#/components/parameters/Flavor'
+        - in: query
+          name: tag
+          required: false
+          description: 'Filter projects by tag internal title.'
+          schema:
+            type: string
+        - in: query
+          name: extension
+          required: false
+          description: 'Filter projects by extension internal title.'
+          schema:
+            type: string
       responses:
         '200':
           description: OK

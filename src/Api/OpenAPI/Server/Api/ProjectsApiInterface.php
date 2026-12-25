@@ -158,6 +158,8 @@ interface ProjectsApiInterface
     string $flavor,
     int &$responseCode,
     array &$responseHeaders,
+    ?string $tag = null,
+    ?string $extension = null,
   ): array|object|null;
 
   /**
