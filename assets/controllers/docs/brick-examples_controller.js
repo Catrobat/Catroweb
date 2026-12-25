@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { isUnmodifiedPrimaryClick } from '../../Components/LinkActivation'
 import { ProjectList } from '../../Project/ProjectList'
 
 /**
@@ -24,17 +25,7 @@ export default class extends Controller {
   }
 
   play(event) {
-    if (
-      !this.canPlay ||
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return
-    }
+    if (!this.canPlay || !isUnmodifiedPrimaryClick(event)) return
 
     const card = event.target.closest('.project-list__project')
     if (!card?.dataset.id) return
