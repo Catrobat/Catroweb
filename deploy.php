@@ -359,24 +359,49 @@ task('smoke_test', function () {
   }
 
   $message = "Health check failed after {$maxRetries} attempts (Final HTTP Code: {$result})";
-  // The release is already live: put the previous one back instead of leaving a broken release behind.
+  // The release is already live: put the release that was live before this deploy back.
   try {
     invoke('smoke_test:rollback');
-    $message .= '; rolled back to the previous release';
   } catch (\Throwable $e) {
     warning("Rollback failed: {$e->getMessage()}");
-    $message .= "; rollback failed ({$e->getMessage()}), the broken release is still live";
+
+    throw new \RuntimeException("{$message}; rollback failed ({$e->getMessage()}), the broken release is still live");
+  }
+  $message .= '; rolled back to release '.get('live_release_before_deploy');
+  try {
+    invoke('smoke_test:restart');
+  } catch (\Throwable $e) {
+    warning("Restart after the rollback failed: {$e->getMessage()}");
+    $message .= "; restarting nginx, PHP-FPM and the workers failed ({$e->getMessage()}), restart them by hand";
   }
 
   throw new \RuntimeException($message);
 });
 
+// Not the next older release: that can be a deploy that failed half way. Read before deploy:symlink; empty on a first deploy.
+task('deploy:remember_live', function () {
+  set('live_release_before_deploy', basename(trim(run('readlink {{current_path}} || true'))));
+});
+
 // Migrations and the update:* tasks already ran and are not undone: migrations must stay compatible with the previous release.
 task('smoke_test:rollback', function () {
+  $live = get('live_release_before_deploy');
+  if ('' === $live) {
+    throw new \RuntimeException('no release was live before this deploy');
+  }
+  set('rollback_candidate', $live);
   invoke('rollback'); // also marks the failed release BAD_RELEASE, so a later rollback skips it
-  invoke('restart:nginx');
-  invoke('restart:php-fpm');
-  invoke('restart:workers');
+  // rollback aborts without an error when it is not confirmed (non-interactive): check where current points
+  if (basename(trim(run('readlink {{current_path}}'))) !== $live) {
+    throw new \RuntimeException("current does not point to release {$live}");
+  }
+});
+
+task('smoke_test:restart', function () {
+  run('sudo /usr/sbin/service nginx restart');
+  run('sudo /usr/sbin/service php{{php_fpm_version}}-fpm restart');
+  // The console of current (the release rolled back to), not of the failed release.
+  run('cd {{current_path}} && {{bin/php}} bin/console messenger:stop-workers');
 });
 
 // ---------------------------------------------------
@@ -400,6 +425,7 @@ task('deploy', [
   'deploy:cache:clear',
   'database:migrate',
   'update:docs',
+  'deploy:remember_live',
   'deploy:symlink',
   'restart:nginx',
   'restart:php-fpm',
