@@ -24,7 +24,9 @@ use Symfony\Component\HttpFoundation\File\File;
  * One-off: the sanitizer used to delete the folder of every scene whose name has a special character (the folder holds
  * the encoded name, "Level 1%3A Start"), with all its images and sounds. The uploaded zip still has them until
  * catrobat:clean:compressed removes it, so run this before. It extracts the zip again, sanitizes it and replaces the
- * extracted files and asset mappings; nothing else of the project changes. What the cleanup already deleted is gone.
+ * extracted files and asset mappings; nothing else of the project changes (the project keeps its extracted code.xml: the
+ * one in the zip lacks what the upload changed, such as cleaned texts, the licence and remix links). A project whose zip
+ * changes meanwhile is skipped, its new upload has the files. What the cleanup already deleted is gone.
  */
 #[AsCommand(
   name: 'catrobat:projects:repair-scene-files',
@@ -65,6 +67,7 @@ class RepairSceneFilesCommand extends Command
     $dry_run = true === $input->getOption('dry-run');
 
     $repaired = 0;
+    $skipped = 0;
     $failed = 0;
     foreach ($this->connection->fetchFirstColumn('SELECT id FROM program') as $project_id) {
       $project_id = (string) $project_id;
@@ -82,13 +85,16 @@ class RepairSceneFilesCommand extends Command
         $this->repair($project_id);
         ++$repaired;
         $io->writeln($project_id.': repaired');
+      } catch (ProjectZipChangedException) {
+        ++$skipped;
+        $io->writeln($project_id.': skipped, its zip changed meanwhile');
       } catch (\Throwable $throwable) {
         ++$failed;
         $io->warning($project_id.': '.$throwable->getMessage());
       }
     }
 
-    $summary = sprintf('%s %d project(s), %d failed.', $dry_run ? 'Would repair' : 'Repaired', $repaired, $failed);
+    $summary = sprintf('%s %d project(s), %d skipped, %d failed.', $dry_run ? 'Would repair' : 'Repaired', $repaired, $skipped, $failed);
     if ($failed > 0) {
       $io->warning($summary);
 
@@ -116,9 +122,8 @@ class RepairSceneFilesCommand extends Command
     }
 
     try {
-      for ($i = 0; $i < $zip->numFiles; ++$i) {
-        $parts = explode('/', (string) $zip->getNameIndex($i));
-        if (count($parts) > 1 && str_contains($parts[0], '%') && !is_dir($this->extract_dir.$project_id.DIRECTORY_SEPARATOR.$parts[0])) {
+      foreach ($this->sceneFolders($zip) as $folder) {
+        if (str_contains($folder, '%') && !is_dir($this->extract_dir.$project_id.DIRECTORY_SEPARATOR.$folder)) {
           return true;
         }
       }
@@ -129,27 +134,92 @@ class RepairSceneFilesCommand extends Command
     return false;
   }
 
+  /**
+   * The folders in the project's root, as CatrobatFileExtractor finds them: some apps wrap all files in one folder,
+   * which then is the root.
+   *
+   * @return list<string>
+   */
+  private function sceneFolders(\ZipArchive $zip): array
+  {
+    $names = [];
+    for ($i = 0; $i < $zip->numFiles; ++$i) {
+      $names[] = (string) $zip->getNameIndex($i);
+    }
+
+    $top_level = array_unique(array_map(static fn (string $name): string => explode('/', $name)[0], $names));
+    $prefix = '';
+    if (!in_array('code.xml', $names, true) && 1 === count($top_level) && in_array($top_level[array_key_first($top_level)].'/code.xml', $names, true)) {
+      $prefix = $top_level[array_key_first($top_level)].'/';
+    }
+
+    $folders = [];
+    foreach ($names as $name) {
+      if ('' === $prefix || str_starts_with($name, $prefix)) {
+        $parts = explode('/', substr($name, strlen($prefix)));
+        if (count($parts) > 1) {
+          $folders[$parts[0]] = true;
+        }
+      }
+    }
+
+    return array_map(strval(...), array_keys($folders));
+  }
+
+  /**
+   * @throws ProjectZipChangedException
+   */
   private function repair(string $project_id): void
   {
     $project = $this->entity_manager->find(Project::class, $project_id) ?? throw new \RuntimeException('Project not found');
+    $zip_path = $this->zip_dir.$project_id.'.catrobat';
+    $target = $this->extract_dir.$project_id;
+    $zip_signature = $this->signature($zip_path);
 
-    $extracted_file = $this->file_extractor->extract(new File($this->zip_dir.$project_id.'.catrobat'));
+    $extracted_file = $this->file_extractor->extract(new File($zip_path));
     $filesystem = new Filesystem();
+    $aside = $target.'.old-'.bin2hex(random_bytes(4));
     try {
       $this->file_sanitizer->sanitize($extracted_file);
 
+      // The zip's code.xml is the upload as it came: the project's own has what the upload changed.
+      if (!is_file($target.'/code.xml')) {
+        throw new \RuntimeException('The extracted files have no code.xml');
+      }
+      $filesystem->copy($target.'/code.xml', $extracted_file->getPath().'code.xml', true);
+
       // One transaction, so a failure keeps the old mappings: without them the zip cannot be rebuilt.
-      $this->connection->transactional(function () use ($project_id, $project, $extracted_file): void {
+      $this->connection->transactional(function () use ($project_id, $project, $extracted_file, $zip_path, $zip_signature): void {
         $this->deduplication_service->removeProjectMappings($project_id);
         $this->deduplication_service->deduplicateProject($project, $extracted_file->getPath());
+        // A new upload replaces the zip, then the mappings and the files: its own are right, so keep them.
+        if ($this->signature($zip_path) !== $zip_signature) {
+          throw new ProjectZipChangedException();
+        }
       });
 
-      $target = $this->extract_dir.$project_id;
-      $filesystem->remove($target);
-      $filesystem->rename($extracted_file->getPath(), $target);
+      // The old files stay until the new ones are in place.
+      $filesystem->rename($target, $aside);
+      try {
+        $filesystem->rename($extracted_file->getPath(), $target);
+      } catch (\Throwable $throwable) {
+        $filesystem->rename($aside, $target);
+        throw $throwable;
+      }
     } finally {
-      $filesystem->remove($extracted_file->getPath());
+      $filesystem->remove([$extracted_file->getPath(), $aside]);
       $this->entity_manager->clear();
     }
+  }
+
+  /**
+   * @return list<int>|null null when there is no zip
+   */
+  private function signature(string $zip_path): ?array
+  {
+    clearstatcache(true, $zip_path);
+    $stat = @stat($zip_path);
+
+    return false === $stat ? null : [$stat['mtime'], $stat['size'], $stat['ino']];
   }
 }
