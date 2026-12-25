@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: 'ᎤᏙᎯᏳᏍᎪ ᎯᎠ ᎧᏃᎮᏛ ᎯᏍᏆᏓ ᏣᏚᎵ?'
   deleteAccountConfirmation: "ᏕᏣᏙᎥ ᎯᏍᏆᏓᏍᎪ?\nᎤᏙᎯᏳᏍᎪ ᏕᏣᏙᎥ ᎯᏍᏆᏓ ᏣᏚᎵ? ᎾᏍᏉ ᏕᏣᏅᏍᏔᏅ ᏚᎸᏫᏍᏓᏁᎸᎯ ᎠᎴ ᎧᏃᎮᏛ ᏛᎦᏛᏔᏂ!\nᎥᏝ ᏰᎵ ᏔᎵᏁ ᏱᏗᎬᏁᏗ ᏂᏣᏛᏁᎸᎢ!\nᎥᎥ, ᎯᏍᏆᏓ!\nᎯᏲᏍᏓ\n"
   my_projects: 'ᏕᏥᏁᎳᏅ ᏓᎩᎸᏫᏍᏓᏁᎸᎯ'
+  following: 'ᎢᏤ ᏗᎦᎶᎩᏍᏗ ᎯᏍᏓᏩᏗᏙᎲᎢ'
   trending: 'ᎪᎯ ᎤᎾᏓᏂᎸᏨ ᏚᎸᏫᏍᏓᏁᎸᎯ'
   popular: 'ᎤᎾᏓᏂᎸᏨ ᏚᎸᏫᏍᏓᏁᎸᎯ'
   random: 'ᎪᎱᏍᏗ ᏚᎸᏫᏍᏓᏁᎸᎯ'

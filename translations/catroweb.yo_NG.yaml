@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Ṣé o dájú pé o fẹ́ pa àsọyé yìí rẹ́?"
   deleteAccountConfirmation: "Pípa àkáǹtì rẹ́?\nṢé o dájú pé o fẹ́ pa àkáǹtì rẹ rẹ́? Èyí yóò tún pa àwọn iṣẹ́ tí o gbé sókè àti àwọn àsọyé rẹ rẹ́!\nKò sí ọ̀nà láti mú ìgbésẹ̀ rẹ padà!\nBẹ́ẹ̀ ni, pa á rẹ́!\nFagilé\n"
   my_projects: "Àwọn iṣẹ́ tí mo pín"
+  following: 'Tuntun láti ọ̀dọ̀ àwọn tí o ń tẹ̀lé'
   trending: "Àwọn iṣẹ́ tí ń gbajúmọ̀"
   popular: "Àwọn iṣẹ́ olókìkí"
   random: "Àwọn iṣẹ́ àìròtẹ́lẹ̀"

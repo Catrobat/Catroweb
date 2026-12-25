@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Ka tabbata kana son goge wannan sharhi?"
   deleteAccountConfirmation: "Goge asusu?\nKa tabbata kana son goge asusunka? Wannan zai goge ayyukan da ka ɗora da sharhinka ma!\nBabu hanyar dawo da abin da ka yi!\nEh, goge shi!\nSoke\n"
   my_projects: "Ayyukana da na raba"
+  following: 'Sabbi daga mutanen da kuke bi'
   trending: "Ayyuka masu tasowa"
   popular: "Shahararrun ayyuka"
   random: "Ayyukan bazuwar"

@@ -153,6 +153,7 @@ project:
     Ja, slet den!
     Annuller
   my_projects: Mine delte projekter
+  following: 'Nyt fra personer, du følger'
   trending: Populære projekter lige nu
   popular: Populære projekter
   random: Tilfældige projekter

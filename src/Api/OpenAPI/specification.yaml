@@ -4656,6 +4656,7 @@ components:
         type: string
         enum:
           - 'recent'
+          - 'following'
           - 'random'
           - 'most_viewed'
           - 'most_downloaded'

@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Ești sigur că vrei să ștergi acest comentariu?"
   deleteAccountConfirmation: "Ștergi contul?\nEști sigur că vrei să-ți ștergi contul? Asta va șterge și proiectele și comentariile tale încărcate!\nAcțiunile tale nu pot fi anulate!\nDa, șterge!\nAnulare\n"
   my_projects: "Proiectele mele distribuite"
+  following: 'Noutăți de la persoanele pe care le urmărești'
   trending: "Proiecte în tendințe"
   popular: "Proiecte populare"
   random: "Proiecte aleatorii"

@@ -153,6 +153,7 @@ project:
     Evet, sil!
     İptal
   my_projects: Projelerim
+  following: 'Takip ettiğiniz kişilerden yeniler'
   trending: Trend projeler
   popular: Popüler projeler
   random: Rastgele projeler

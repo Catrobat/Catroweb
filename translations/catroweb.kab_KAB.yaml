@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Tetḥeqqeḍ tebɣiḍ ad tekkseḍ awennit-a?"
   deleteAccountConfirmation: "Tukksa n umiḍan?\nTetḥeqqeḍ tebɣiḍ ad tekkseḍ amiḍan-ik? Aya ad yekkes daɣen isenfaren d yiwenniten-ik!\nUlac abrid ad d-terreḍ tigawin-ik!\nIh, kkes-it!\nSefsex\n"
   my_projects: "Isenfaren-iw yettwabḍan"
+  following: 'Amaynut seg yimdanen i tḍefreḍ'
   trending: "Isenfaren n tura"
   popular: "Isenfaren yettwassnen"
   random: "Isenfaren igacuranen"

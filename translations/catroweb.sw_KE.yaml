@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Una uhakika unataka kufuta maoni haya?"
   deleteAccountConfirmation: "Kufuta akaunti?\nUna uhakika unataka kufuta akaunti yako? Hii itafuta pia miradi na maoni uliyopakia!\nHakuna njia ya kurejesha vitendo vyako!\nNdiyo, ifute!\nSitisha\n"
   my_projects: "Miradi yangu niliyoshiriki"
+  following: 'Mpya kutoka kwa watu unaowafuata'
   trending: "Miradi inayovuma"
   popular: "Miradi maarufu"
   random: "Miradi ya nasibu"

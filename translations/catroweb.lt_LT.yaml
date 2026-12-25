@@ -153,6 +153,7 @@ project:
     Taip, ištrink!
     Atšaukti
   my_projects: 'Mano bendrinami projektai'
+  following: 'Naujienos iš žmonių, kuriuos sekate'
   trending: 'Populiarėjantys projektai'
   popular: 'Populiarūs projektai'
   random: 'Atsitiktiniai projektai'

@@ -278,6 +278,30 @@ class ProjectRepository extends ServiceEntityRepository
   }
 
   /**
+   * @return Project[]
+   */
+  public function getFollowingProjectsKeyset(string $follower_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null, ?string $minor_id = null): array
+  {
+    $qb = $this->createQueryAllBuilder();
+    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
+
+    $qb->innerJoin('u.followers', 'follower', Join::WITH, 'follower.id = :follower_id')
+      ->andWhere('(u.enabled = true OR u.scratch_user_id IS NOT NULL)')
+      ->andWhere('u.profile_hidden = false')
+      ->andWhere('u.consent_status NOT IN (:blocked_consent)')
+      ->setParameter('follower_id', $follower_id)
+      ->setParameter('blocked_consent', \App\User\UserManager::BLOCKED_CONSENT)
+      ->orderBy('e.uploaded_at', \SortDirection::Descending)
+      ->addOrderBy('e.id', \SortDirection::Descending)
+    ;
+    $this->applyKeysetCursor($qb, 'e.uploaded_at', $cursor_date, $cursor_id);
+    $qb->setMaxResults($limit);
+
+    return $qb->getQuery()->getResult();
+  }
+
+  /**
    * Public projects whose code uses the brick and the browser player can run, most downloaded first.
    *
    * @return Project[]

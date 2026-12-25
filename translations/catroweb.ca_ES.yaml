@@ -153,6 +153,7 @@ project:
     Sí, elimina-ho!
     Cancel·la
   my_projects: Els meus projectes compartits
+  following: 'Novetats de les persones que segueixes'
   trending: Projectes en tendència
   popular: Projectes populars
   random: Projectes aleatoris

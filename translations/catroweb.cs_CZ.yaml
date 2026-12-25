@@ -153,6 +153,7 @@ project:
     Ano, smazat!
     Zrušit
   my_projects: Moje sdílené projekty
+  following: 'Novinky od lidí, které sledujete'
   trending: Populární teď
   popular: Oblíbené projekty
   random: Náhodné projekty

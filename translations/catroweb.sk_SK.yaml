@@ -153,6 +153,7 @@ project:
     Áno, vymazať!
     Zrušiť
   my_projects: Moje zdieľané projekty
+  following: 'Novinky od ľudí, ktorých sledujete'
   trending: Populárne práve teraz
   popular: Populárne projekty
   random: Náhodné projekty

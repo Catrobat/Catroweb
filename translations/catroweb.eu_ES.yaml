@@ -153,6 +153,7 @@ project:
     Bai, ezabatu!
     Utzi
   my_projects: Nire proiektuak
+  following: 'Jarraitzen duzun jendearen berriak'
   trending: 'Joerako proiektuak'
   popular: 'Proiektu ezagunak'
   random: 'Ausazko proiektuak'

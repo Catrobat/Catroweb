@@ -153,6 +153,7 @@ project:
     Igen, töröld!
     Mégse
   my_projects: 'Megosztott projektjeim'
+  following: 'Újdonságok azoktól, akiket követsz'
   trending: 'Felkapott projektek'
   popular: 'Népszerű projektek'
   random: 'Véletlenszerű projektek'

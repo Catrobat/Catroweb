@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "您确定要删除这条评论吗？"
   deleteAccountConfirmation: "删除帐户？\n您确定要删除您的帐户吗？这也会删除您上传的项目和评论！\n此操作无法撤销！\n是的，删除！\n取消\n"
   my_projects: 我的项目
+  following: '来自你关注的人的新作品'
   trending: "热门趋势项目"
   popular: "热门项目"
   random: 随机项目
