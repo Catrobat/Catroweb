@@ -22,7 +22,6 @@ runs:
           bin/phpunit
           bin/phpstan
           bin/php-cs-fixer
-          bin/phpdd
           bin/psalm
           bin/dep
         key: ${{ runner.os }}-php--${{ hashFiles('**/composer.lock') }}
