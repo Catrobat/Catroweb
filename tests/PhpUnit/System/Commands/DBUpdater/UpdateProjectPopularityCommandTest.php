@@ -11,6 +11,8 @@ use App\DB\Entity\User\User;
 use App\System\Commands\DBUpdater\UpdateProjectPopularityCommand;
 use App\System\Testing\DataFixtures\ProjectDataFixtures;
 use App\System\Testing\DataFixtures\UserDataFixtures;
+use Doctrine\DBAL\Connection;
+use Doctrine\ORM\Decorator\EntityManagerDecorator;
 use Doctrine\ORM\EntityManagerInterface;
 use FOS\ElasticaBundle\Persister\ObjectPersisterInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -78,6 +80,41 @@ final class UpdateProjectPopularityCommandTest extends KernelTestCase
     $this->assertSame([], $this->updatePopularity());
   }
 
+  public function testReindexesSavedScoresWhenALaterPageFails(): void
+  {
+    $this->insertProject(['views' => 100]);
+    $this->insertProject(['views' => 100]);
+    $this->insertProject([]);
+
+    // Only writing the scores uses the connection directly.
+    $failing_entity_manager = new class($this->entity_manager) extends EntityManagerDecorator {
+      private int $writes = 0;
+
+      #[\Override]
+      public function getConnection(): Connection
+      {
+        if (++$this->writes > 1) {
+          throw new \RuntimeException('Second page failed');
+        }
+
+        return parent::getConnection();
+      }
+    };
+
+    $reindexed = [];
+    $command = new UpdateProjectPopularityCommand($failing_entity_manager, $this->createPersister($reindexed), 1);
+    try {
+      new CommandTester($command)->execute([]);
+      $this->fail('The failure must not be hidden.');
+    } catch (\RuntimeException $exception) {
+      $this->assertSame('Second page failed', $exception->getMessage());
+    }
+
+    $saved = $this->entity_manager->createQuery('SELECT p.id FROM '.Project::class.' p WHERE p.popularity > 0')->getSingleColumnResult();
+    $this->assertCount(1, $saved);
+    $this->assertSame($saved, $reindexed);
+  }
+
   /**
    * @param array<string, mixed> $config
    */
@@ -94,6 +131,18 @@ final class UpdateProjectPopularityCommandTest extends KernelTestCase
   private function updatePopularity(int $batch_size = UpdateProjectPopularityCommand::BATCH_SIZE): array
   {
     $reindexed = [];
+    $tester = new CommandTester(new UpdateProjectPopularityCommand($this->entity_manager, $this->createPersister($reindexed), $batch_size));
+    $tester->execute([]);
+    $tester->assertCommandIsSuccessful();
+
+    return $reindexed;
+  }
+
+  /**
+   * @param list<string|null> $reindexed collects the ids of the re-indexed projects
+   */
+  private function createPersister(array &$reindexed): ObjectPersisterInterface
+  {
     $persister = $this->createStub(ObjectPersisterInterface::class);
     $persister->method('replaceMany')->willReturnCallback(static function (array $projects) use (&$reindexed): void {
       foreach ($projects as $project) {
@@ -101,11 +150,7 @@ final class UpdateProjectPopularityCommandTest extends KernelTestCase
       }
     });
 
-    $tester = new CommandTester(new UpdateProjectPopularityCommand($this->entity_manager, $persister, $batch_size));
-    $tester->execute([]);
-    $tester->assertCommandIsSuccessful();
-
-    return $reindexed;
+    return $persister;
   }
 
   private function backdateAllProjects(): void

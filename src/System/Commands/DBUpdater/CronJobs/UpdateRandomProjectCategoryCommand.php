@@ -46,24 +46,27 @@ class UpdateRandomProjectCategoryCommand extends Command
     ;
 
     // DQL updates bypass the PreUpdate hook, which would mark the projects as modified.
-    $this->entity_manager->createQueryBuilder()
-      ->update(Project::class, 'p')
-      ->set('p.rand', 0)
-      ->where('p.rand <> 0')
-      ->getQuery()
-      ->execute()
-    ;
-    foreach ($random_ids as $index => $id) {
-      $this->entity_manager->createQueryBuilder()
+    // One transaction, so a failed run keeps the old category and the next run still knows which projects to re-index.
+    $this->entity_manager->wrapInTransaction(static function (EntityManagerInterface $entity_manager) use ($random_ids): void {
+      $entity_manager->createQueryBuilder()
         ->update(Project::class, 'p')
-        ->set('p.rand', ':rand')
-        ->where('p.id = :id')
-        ->setParameter('rand', $index + 1)
-        ->setParameter('id', $id)
+        ->set('p.rand', 0)
+        ->where('p.rand <> 0')
         ->getQuery()
         ->execute()
       ;
-    }
+      foreach ($random_ids as $index => $id) {
+        $entity_manager->createQueryBuilder()
+          ->update(Project::class, 'p')
+          ->set('p.rand', ':rand')
+          ->where('p.id = :id')
+          ->setParameter('rand', $index + 1)
+          ->setParameter('id', $id)
+          ->getQuery()
+          ->execute()
+        ;
+      }
+    });
 
     // They also bypass the FOS Elastica listeners, so projects that left the category are re-indexed too.
     $changed_ids = array_values(array_unique([...$previous_ids, ...$random_ids]));

@@ -49,30 +49,33 @@ class UpdateProjectPopularityCommand extends Command
     $min_max_values = $this->getMinMaxValues();
     $changed_ids = [];
     $last_id = '';
-    // Paging by id keeps the pages stable while projects are added, removed or updated.
-    while ([] !== $projects = $this->fetchProjectsAfter($last_id)) {
-      $ids = array_column($projects, 'id');
-      $remixes = $this->countByProject(ProjectRemixRelation::class, 'ancestor_id', $ids);
-      $reactions = $this->countByProject(ProjectLike::class, 'program_id', $ids);
+    try {
+      // Paging by id keeps the pages stable while projects are added, removed or updated.
+      while ([] !== $projects = $this->fetchProjectsAfter($last_id)) {
+        $ids = array_column($projects, 'id');
+        $remixes = $this->countByProject(ProjectRemixRelation::class, 'ancestor_id', $ids);
+        $reactions = $this->countByProject(ProjectLike::class, 'program_id', $ids);
 
-      $scores = [];
-      foreach ($projects as $project) {
-        $id = $project['id'];
-        $popularity = $this->computePopularity($project['views'], $project['downloads'], $remixes[$id] ?? 0, $reactions[$id] ?? 0, $min_max_values);
-        if ($popularity !== round($project['popularity'], 2)) {
-          $scores[$id] = $popularity;
-          $changed_ids[] = $id;
+        $scores = [];
+        foreach ($projects as $project) {
+          $id = $project['id'];
+          $popularity = $this->computePopularity($project['views'], $project['downloads'], $remixes[$id] ?? 0, $reactions[$id] ?? 0, $min_max_values);
+          if ($popularity !== round($project['popularity'], 2)) {
+            $scores[$id] = $popularity;
+          }
         }
+
+        $this->writeScores($scores);
+        array_push($changed_ids, ...array_map(strval(...), array_keys($scores)));
+        $last_id = $ids[count($ids) - 1];
       }
-
-      $this->writeScores($scores);
-      $last_id = $ids[count($ids) - 1];
-    }
-
-    // Save every score before indexing, so an index outage cannot leave later pages stale.
-    foreach (array_chunk($changed_ids, $this->batch_size) as $ids) {
-      $this->entity_manager->clear();
-      $this->program_persister->replaceMany($this->entity_manager->getRepository(Project::class)->findBy(['id' => $ids]));
+    } finally {
+      // Save every score before indexing, so an index outage cannot leave later pages stale.
+      // Saved scores are indexed even if a later page failed: the next run would see them as unchanged and skip them.
+      foreach (array_chunk($changed_ids, $this->batch_size) as $ids) {
+        $this->entity_manager->clear();
+        $this->program_persister->replaceMany($this->entity_manager->getRepository(Project::class)->findBy(['id' => $ids]));
+      }
     }
 
     $output->writeln('Popularity scores have been updated');
