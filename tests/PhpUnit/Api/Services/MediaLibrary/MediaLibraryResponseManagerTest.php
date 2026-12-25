@@ -42,6 +42,7 @@ final class MediaLibraryResponseManagerTest extends TestCase
     $this->assertNotNull($data);
     $this->assertCount(1, $data);
     $this->assertSame($translated_name, $data[0]->getName());
+    $this->assertTrue($data[0]->isCategoryMatched());
   }
 
   public static function provideCategoryNamesAndSearches(): \Generator
@@ -51,6 +52,19 @@ final class MediaLibraryResponseManagerTest extends TestCase
     yield 'Greek' => ['Ζώα', 'ζώα'];
     yield 'Greek prefix ending in sigma' => ['Μουσική', 'ΜΟΥΣ'];
     yield 'German umlaut' => ['Äpfel und Bäume', 'äpfel'];
+  }
+
+  #[Group('unit')]
+  public function testOverviewWithoutSearchDoesNotFlagTheCategoryAsMatched(): void
+  {
+    $response = $this->createResponseManager('Animals')
+      ->createLibraryOverviewResponse([$this->createCategory()], 10, null, 4, null, null)
+    ;
+
+    $data = $response->getData();
+    $this->assertNotNull($data);
+    $this->assertCount(1, $data);
+    $this->assertFalse($data[0]->isCategoryMatched());
   }
 
   #[Group('unit')]
