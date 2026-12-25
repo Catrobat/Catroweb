@@ -70,20 +70,11 @@ document.addEventListener('DOMContentLoaded', () => {
   )
 
   // Event delegation for click handling on API-rendered notifications
-  const tabContent = document.querySelector('.tab-content')
-  tabContent.addEventListener('click', (event) => {
+  document.querySelector('.tab-content').addEventListener('click', (event) => {
+    // The row's own link navigates natively (new tab, Ctrl+Enter, ...).
+    if (event.target.closest('.notification-open')) return
     const item = event.target.closest('.notification-item')
     if (item) {
-      userNotifications.redirectUser(
-        item.getAttribute('data-notification-instance'),
-        item.getAttribute('data-notification-redirect'),
-      )
-    }
-  })
-  // Rows that are focusable (see generateNotificationBody) open with Enter like a link.
-  tabContent.addEventListener('keydown', (event) => {
-    const item = event.target.closest('.notification-item')
-    if (item && event.target === item && event.key === 'Enter') {
       userNotifications.redirectUser(
         item.getAttribute('data-notification-instance'),
         item.getAttribute('data-notification-redirect'),
@@ -241,22 +232,42 @@ class UserNotifications {
     const instanceType = escapeAttr(this.getInstanceType(fetched))
     const rawRedirectTarget = String(this.getRedirectTarget(fetched))
     const redirectTarget = escapeAttr(rawRedirectTarget)
-    // A row that opens something but holds no link of its own would need a mouse.
-    const needsKeyboardAccess =
-      this.getRedirectUrl(this.getInstanceType(fetched), rawRedirectTarget) !== null &&
-      !/<a[\s>]/.test(imgLeft + msg)
-    const keyboardAttrs = needsKeyboardAccess ? ' role="link" tabindex="0"' : ''
+    const openLink = this.generateOpenLink(fetched, rawRedirectTarget, imgLeft + msg)
 
-    const notificationBody = `<div id="${notificationId}" class="notification-item"${keyboardAttrs}
+    const notificationBody = `<div id="${notificationId}" class="notification-item"
           data-notification-instance="${instanceType}"
           data-notification-redirect="${redirectTarget}">
-        <div class="notification-card${unreadClass}">
+        <div class="notification-card${unreadClass}">${openLink}
           <div class="notification-avatar">${imgLeft}</div>
           <div class="notification-content">${msg}</div>
           <div class="notification-indicator">${notificationDot}</div>
         </div>
       </div>`
     container.insertAdjacentHTML('beforeend', notificationBody)
+  }
+
+  // A real link to what the row opens, for rows that have no link to it yet (a mouse click on the row already works).
+  generateOpenLink(fetched, redirectTarget, contentHtml) {
+    const url = this.getRedirectUrl(this.getInstanceType(fetched), redirectTarget)
+    if (url === null) return ''
+
+    const target = new URL(url, document.baseURI).href
+    const template = document.createElement('template')
+    template.innerHTML = contentHtml
+    const linksToTarget = Array.from(template.content.querySelectorAll('a[href]')).some(
+      (a) => new URL(a.getAttribute('href'), document.baseURI).href === target,
+    )
+    if (linksToTarget) return ''
+
+    return `<a class="notification-open" href="${escapeAttr(url)}" aria-label="${escapeAttr(this.getPlainMessage(fetched))}"></a>`
+  }
+
+  getPlainMessage(fetched) {
+    const message = String(fetched.message ?? '')
+      .replace('%user_link%', () => fetched.from_name ?? '')
+      .replace('%program_link%', () => fetched.project_name ?? '')
+      .replace('%remix_program_link%', () => fetched.remixed_project_name ?? '')
+    return fetched.prize ? `${message} ${fetched.prize}` : message
   }
 
   getInstanceType(fetched) {
@@ -285,10 +296,17 @@ class UserNotifications {
       return '<span class="material-icons notification-broadcast-icon" aria-hidden="true">auto_delete</span>'
     }
     if (fetched.type !== 'other') {
-      const safeFrom = encodeURIComponent(fetched.from)
       const safeName = escapeAttr(fetched.from_name || '')
-      return `<a href="${this.profilePath}/${safeFrom}">
-        ${buildPictureHTML(fetched.avatar, 'thumb', this.imgAsset, `class="notification-avatar-img" alt="${safeName}"`)}
+      const avatar = buildPictureHTML(
+        fetched.avatar,
+        'thumb',
+        this.imgAsset,
+        `class="notification-avatar-img" alt="${safeName}"`,
+      )
+      // Notifications without a sender (e.g. a studio about to be deleted) have no profile to link to.
+      if (!fetched.from) return avatar
+      return `<a href="${this.profilePath}/${encodeURIComponent(fetched.from)}">
+        ${avatar}
       </a>`
     } else {
       let iconName = 'notifications_active'

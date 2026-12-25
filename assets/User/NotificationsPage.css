@@ -235,11 +235,14 @@
   border-radius: 50% !important;
 }
 
-/* Rows without a link of their own are focusable and open on Enter */
-.notification-item:focus-visible {
-  outline: none;
+/* Keyboard/screen reader link to what the row opens. Pointer clicks go to the row itself. */
+.notification-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
 }
-.notification-item:focus-visible .notification-card {
+.notification-open:focus-visible {
   outline: 2px solid var(--primary, #007bff);
   outline-offset: 2px;
 }

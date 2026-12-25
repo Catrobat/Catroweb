@@ -30,6 +30,17 @@ Feature: User gets notifications when their content is auto-hidden by community 
     And I wait for AJAX to finish
     Then the element ".notification-broadcast-icon" should be visible
 
+  Scenario: Moderation notification has a link to the project for keyboard users
+    Given there are catro notifications:
+      | id | user     | type       | content_type | content_id | action      | message                                                                                        |
+      | 1  | Catrobat | moderation | project      | 1          | auto_hidden | Your project "program 1" has been hidden due to community reports. You may appeal this decision. |
+    When I log in as "Catrobat"
+    And I am on "/app/notifications"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element "#catro-notification-1 a.notification-open" should have a attribute "href" with value "project/1"
+    And the element "#catro-notification-1 a.notification-open" should have a attribute "aria-label" with value "has been hidden due to community reports"
+
   Scenario: Clicking moderation notification redirects to project page
     Given there are catro notifications:
       | id | user     | type       | content_type | content_id | action      | message                                                                                        |
