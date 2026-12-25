@@ -49,7 +49,7 @@ class ExtractedFileRepositoryTest extends TestCase
 
     $xml = simplexml_load_file($this->base_dir.'extract/project/code.xml');
     $this->assertNotFalse($xml);
-    $this->assertSame('new description', (string) $xml->header->description);
+    $this->assertSame('new description', (string) $xml->header?->description);
   }
 
   public function testAFailedSaveLeavesCodeXmlUnchanged(): void
