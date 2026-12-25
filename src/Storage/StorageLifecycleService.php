@@ -37,6 +37,9 @@ class StorageLifecycleService
   /** Days between the expiry warning and the deletion. */
   public const int EXPIRY_WARNING_DAYS = 7;
 
+  /** Days a warning counts for a project that disk pressure made overdue. An older one is stale: the pressure was gone. */
+  public const int EXPIRY_WARNING_VALID_DAYS = 14;
+
   /** Days an owner has to re-upload a project whose files were lost, counted from the lost-files notice. */
   public const int LOST_FILES_GRACE_DAYS = 14;
 
@@ -108,6 +111,18 @@ class StorageLifecycleService
     return $disk_ratio >= self::DISK_PRESSURE_THRESHOLD
       && $this->getExpiryDate($project, $tier, $disk_ratio) < $now
       && $this->getExpiryDate($project, $tier) >= $now;
+  }
+
+  /**
+   * The earliest creation time of a warning that is about the current, pressured deadline.
+   */
+  private function getPressureWarningSince(Project $project, \DateTime $expiry, \DateTime $now): \DateTime
+  {
+    return max(
+      (clone $expiry)->modify('-'.self::EXPIRY_WARNING_DAYS.' days'),
+      (clone $now)->modify('-'.self::EXPIRY_WARNING_VALID_DAYS.' days'),
+      $project->getUploadedAt(),
+    );
   }
 
   /**
@@ -375,7 +390,7 @@ class StorageLifecycleService
           // Disk pressure moved the deadline into the past: the owner has the warning period first, as promised.
           $owner = $project->getUser();
           if ($owner instanceof User && $this->isOverdueByDiskPressure($project, $tier, $disk_ratio, $now)) {
-            $since = max((clone $expiry)->modify('-'.self::EXPIRY_WARNING_DAYS.' days'), $project->getUploadedAt());
+            $since = $this->getPressureWarningSince($project, $expiry, $now);
             $warned_until = (clone $now)->modify('-'.self::EXPIRY_WARNING_DAYS.' days');
             if (!$this->hasExpiryWarning($project, $owner, $since, $warned_until)) {
               continue;
@@ -538,7 +553,7 @@ class StorageLifecycleService
 
         // One warning per deadline. An older one is about a deadline that a login or re-upload has moved since.
         $window_start = $overdue_by_pressure
-          ? max((clone $expiry)->modify('-'.$warning_days.' days'), $project->getUploadedAt())
+          ? $this->getPressureWarningSince($project, $expiry, $now)
           : max((clone $now)->modify('-'.($warning_days + 1).' days'), $project->getUploadedAt());
 
         if ($this->hasExpiryWarning($project, $user, $window_start)) {

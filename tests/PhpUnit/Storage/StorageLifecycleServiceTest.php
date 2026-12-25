@@ -474,6 +474,27 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertCount(1, $table);
   }
 
+  /** The pressure went and came back: the owner is warned again instead of losing the project to an old warning. */
+  public function testIgnoresWarningThatIsOlderThanTwoWeeks(): void
+  {
+    $table = [$this->createPressuredProjectStub()];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86, warnings: [new \DateTime('-15 days')])->deleteExpiredProjects(false, '/storage');
+
+    self::assertSame(0, $result['deleted']);
+    self::assertCount(1, $table);
+  }
+
+  public function testWarnsAgainWhenTheWarningIsOlderThanTwoWeeks(): void
+  {
+    $table = [$this->createPressuredProjectStub()];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, disk_ratio: 0.86, warnings: [new \DateTime('-15 days')], persisted: $persisted)->sendExpiryWarnings(7, '/storage');
+
+    self::assertSame(['warned' => 1], $result);
+  }
+
   public function testStillDeletesAProjectThatIsOverdueWithoutDiskPressure(): void
   {
     $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
@@ -541,7 +562,7 @@ class StorageLifecycleServiceTest extends TestCase
   private function createPressuredProjectStub(int $loginDaysAgo = 200): Project
   {
     $user = $this->createStub(User::class);
-    $user->method('getLastLogin')->willReturn(new \DateTime('-'.$loginDaysAgo.' days +1 hour'));
+    $user->method('getLastLogin')->willReturn(new \DateTime('-'.$loginDaysAgo.' days'));
     $user->method('isVerified')->willReturn(true);
 
     $project = $this->createStub(Project::class);
