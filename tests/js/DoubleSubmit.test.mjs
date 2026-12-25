@@ -19,7 +19,7 @@ function makeButton(properties = {}) {
     addEventListener: (_type, listener) => listeners.push(listener),
     // Like a browser: a disabled button gets no click events
     click() {
-      if (!this.disabled) for (const listener of listeners) listener()
+      if (!this.disabled) for (const listener of listeners) listener({ currentTarget: this })
     },
     ...properties,
   }
@@ -60,6 +60,71 @@ const makeSpinnerElement = () => ({
   classList: { add() {} },
   setAttribute() {},
   appendChild() {},
+})
+
+test('a pending studio join request blocks both actions even after its row is rendered again', async () => {
+  const { fetch, requests } = makeFetch()
+  const badge = { textContent: '1', style: {} }
+  let row
+  const controller = runInNewContext(
+    `${read('controllers/studio/join-requests_controller.js').replace('default class', 'class JoinRequestsController')}\nnew JoinRequestsController()`,
+    {
+      Controller: class {},
+      fetch,
+      escapeHtml: String,
+      escapeAttr: String,
+      buildPictureHTML: () => '',
+      SnackbarDuration: {},
+      showSnackbar() {},
+      document: {
+        createElement() {
+          const accept = makeButton()
+          const decline = makeButton()
+          return {
+            accept,
+            decline,
+            querySelector: (selector) =>
+              selector === '.join-request-accept-btn' ? accept : decline,
+            querySelectorAll: () => [accept, decline],
+            remove() {
+              row = null
+            },
+          }
+        },
+        getElementById: (id) =>
+          id === 'join-request-42' ? row : id === 'join-requests-badge' ? badge : null,
+      },
+    },
+  )
+  controller.element = { dataset: {} }
+  controller.joinRequestsUrlValue = '/api/studios/1/join-requests'
+  const request = { id: 42, username: 'Ada' }
+  row = controller._renderJoinRequest(request)
+  row.accept.click()
+  row.decline.click()
+  assert.equal(requests.length, 1)
+  assert.match(requests[0].url, /\/42\/accept$/)
+  assert.equal(row.accept.disabled, true)
+  assert.equal(row.decline.disabled, true)
+
+  row = controller._renderJoinRequest(request)
+  assert.equal(row.accept.disabled, true)
+  assert.equal(row.decline.disabled, true)
+  row.decline.click()
+  assert.equal(requests.length, 1)
+
+  requests[0].resolve(new Response(null, { status: 500 }))
+  await setImmediate()
+  assert.equal(row.accept.disabled, false)
+  assert.equal(row.decline.disabled, false)
+
+  row.decline.click()
+  assert.equal(requests.length, 2)
+  assert.match(requests[1].url, /\/42\/decline$/)
+  requests[1].resolve(new Response(null, { status: 204 }))
+  await setImmediate()
+  assert.equal(row, null)
+  assert.equal(badge.textContent, '0')
 })
 
 test('a double click posts a project comment once', async () => {
