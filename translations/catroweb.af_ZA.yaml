@@ -1148,6 +1148,8 @@ docs:
   video: "Speel video (laai van YouTube)"
   comments: "Kommentaar en wenke"
   comments_empty: "Nog geen kommentaar nie. Is iets onduidelik, of het jy 'n wenk? Skryf dit hier."
+  show_replies: "Wys antwoorde (%count%)"
+  loading_replies: "Antwoorde word gelaai…"
   reference_jump:
     start: "Begin"
     move: "Beweeg"

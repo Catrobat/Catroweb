@@ -1147,6 +1147,8 @@ docs:
   video: "Videó lejátszása (a YouTube-ról töltődik be)"
   comments: "Hozzászólások és tippek"
   comments_empty: "Még nincs hozzászólás. Valami nem világos, vagy van egy tipped? Írd ide."
+  show_replies: "Válaszok megjelenítése (%count%)"
+  loading_replies: "Válaszok betöltése…"
   reference_jump:
     start: "Indítás"
     move: "Mozgás"

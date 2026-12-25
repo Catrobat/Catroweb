@@ -1125,6 +1125,8 @@ docs:
   video: "Videoni ijro etish (YouTube'dan yuklanadi)"
   comments: "Izohlar va maslahatlar"
   comments_empty: "Hali izohlar yo‘q. Biror narsa tushunarsizmi yoki maslahatingiz bormi? Shu yerga yozing."
+  show_replies: "Javoblarni ko‘rsatish (%count%)"
+  loading_replies: "Javoblar yuklanmoqda…"
   reference_jump:
     start: "Boshla"
     move: "Harakatlantir"

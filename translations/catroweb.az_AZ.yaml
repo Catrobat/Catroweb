@@ -1147,6 +1147,8 @@ docs:
   video: "Videonu oynat (YouTube-dan yüklənir)"
   comments: "Şərhlər və məsləhətlər"
   comments_empty: "Hələ şərh yoxdur. Nəsə aydın deyil, yoxsa məsləhətin var? Buraya yaz."
+  show_replies: "Cavabları göstər (%count%)"
+  loading_replies: "Cavablar yüklənir…"
   reference_jump:
     start: "Başla"
     move: "Hərəkət et"

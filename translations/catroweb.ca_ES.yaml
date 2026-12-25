@@ -1147,6 +1147,8 @@ docs:
   video: "Reprodueix el vídeo (es carrega des de YouTube)"
   comments: "Comentaris i consells"
   comments_empty: "Encara no hi ha comentaris. Hi ha alguna cosa que no és clara o tens un consell? Escriu-lo aquí."
+  show_replies: "Mostra les respostes (%count%)"
+  loading_replies: "S'estan carregant les respostes…"
   reference_jump:
     start: "Comença"
     move: "Mou"

@@ -1147,6 +1147,8 @@ docs:
   video: "Pokreni video (učitava se s YouTubea)"
   comments: "Komentari i savjeti"
   comments_empty: "Još nema komentara. Je li nešto nejasno ili imaš savjet? Napiši ga ovdje."
+  show_replies: "Prikaži odgovore (%count%)"
+  loading_replies: "Učitavanje odgovora…"
   reference_jump:
     start: "Počni"
     move: "Pomjeri"

@@ -1147,6 +1147,8 @@ docs:
   video: "ভিডিও চালাও (YouTube থেকে লোড হয়)"
   comments: "মন্তব্য ও পরামর্শ"
   comments_empty: "এখনও কোনো মন্তব্য নেই। কিছু অস্পষ্ট, নাকি তোমার কোনো পরামর্শ আছে? এখানে লেখো।"
+  show_replies: "উত্তরগুলো দেখাও (%count%)"
+  loading_replies: "উত্তরগুলো লোড হচ্ছে…"
   reference_jump:
     start: "শুরু করো"
     move: "নড়াচড়া করো"

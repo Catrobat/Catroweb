@@ -1127,6 +1127,8 @@ docs:
   video: "播放影片（從 YouTube 載入）"
   comments: "留言與小技巧"
   comments_empty: "還沒有留言。有不清楚的地方，或是有小技巧嗎？寫在這裡吧。"
+  show_replies: "顯示回覆（%count%）"
+  loading_replies: "正在載入回覆…"
   reference_jump:
     start: "開始"
     move: "移動"

@@ -1148,6 +1148,8 @@ docs:
   video: "Пусни видеото (зарежда се от YouTube)"
   comments: "Коментари и съвети"
   comments_empty: "Все още няма коментари. Нещо не е ясно или имаш съвет? Напиши го тук."
+  show_replies: "Покажи отговорите (%count%)"
+  loading_replies: "Зареждане на отговорите…"
   reference_jump:
     start: "Започни"
     move: "Движи се"

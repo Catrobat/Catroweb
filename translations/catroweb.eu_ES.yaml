@@ -1147,6 +1147,8 @@ docs:
   video: "Erreproduzitu bideoa (YouTubetik kargatzen da)"
   comments: "Iruzkinak eta aholkuak"
   comments_empty: "Oraindik ez dago iruzkinik. Zerbait ez dago argi, ala aholkuren bat duzu? Idatzi hemen."
+  show_replies: "Erakutsi erantzunak (%count%)"
+  loading_replies: "Erantzunak kargatzen…"
   reference_jump:
     start: "Hasi"
     move: "Mugitu"

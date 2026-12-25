@@ -1125,6 +1125,8 @@ docs:
   video: "Play video (loads from YouTube)"
   comments: "Comments and tips"
   comments_empty: "No comments yet. Is something unclear, or do you have a tip? Write it here."
+  show_replies: "ᏗᏁᏤᎢ ᎯᎪᏩᏛᎭ (%count%)"
+  loading_replies: "ᏗᏁᏤᎢ ᎦᎷᎯᏍᏗᎭ…"
   reference_jump:
     start: "ᎠᎴᏂᏍᏗ"
     move: "ᎠᏂᎩᏍᏗ"

@@ -1147,6 +1147,8 @@ docs:
   video: "Luaj videon (ngarkohet nga YouTube)"
   comments: "Komente dhe këshilla"
   comments_empty: "Ende nuk ka komente. A ka diçka të paqartë, apo ke një këshillë? Shkruaje këtu."
+  show_replies: "Shfaq përgjigjet (%count%)"
+  loading_replies: "Po ngarkohen përgjigjet…"
   reference_jump:
     start: "Fillo"
     move: "Lëviz"

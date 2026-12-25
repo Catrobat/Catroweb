@@ -1125,6 +1125,8 @@ docs:
   video: "Redă videoclipul (se încarcă de pe YouTube)"
   comments: "Comentarii și sfaturi"
   comments_empty: "Încă nu există comentarii. E ceva neclar sau ai un sfat? Scrie-l aici."
+  show_replies: "Arată răspunsurile (%count%)"
+  loading_replies: "Se încarcă răspunsurile…"
   reference_jump:
     start: "Începe"
     move: "Mișcă"

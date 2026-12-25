@@ -1147,6 +1147,8 @@ docs:
   video: "Воспроизвести видео (загружается с YouTube)"
   comments: "Комментарии и советы"
   comments_empty: "Пока нет комментариев. Что-то непонятно или есть совет? Напиши его здесь."
+  show_replies: "Показать ответы (%count%)"
+  loading_replies: "Загрузка ответов…"
   reference_jump:
     start: "Начни"
     move: "Двигай"

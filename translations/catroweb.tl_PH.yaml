@@ -1147,6 +1147,8 @@ docs:
   video: "I-play ang video (naglo-load mula sa YouTube)"
   comments: "Mga komento at tip"
   comments_empty: "Wala pang komento. May hindi ba malinaw, o may tip ka? Isulat mo rito."
+  show_replies: "Ipakita ang mga tugon (%count%)"
+  loading_replies: "Nilo-load ang mga tugon…"
   reference_jump:
     start: "Magsimula"
     move: "Gumalaw"

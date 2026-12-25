@@ -1129,6 +1129,8 @@ docs:
   video: "वीडियो चलाओ (YouTube से लोड होता है)"
   comments: "टिप्पणियाँ और सुझाव"
   comments_empty: "अभी तक कोई टिप्पणी नहीं। कुछ स्पष्ट नहीं है, या आपके पास कोई सुझाव है? यहाँ लिखें।"
+  show_replies: "जवाब दिखाएँ (%count%)"
+  loading_replies: "जवाब लोड हो रहे हैं…"
   reference_jump:
     start: "शुरू करो"
     move: "चलाओ"

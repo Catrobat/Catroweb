@@ -129,7 +129,13 @@ export default class extends Controller {
       replies.className = 'docs-comments__replies'
       if (comment.reply_count > 0) {
         const toggle = this.button('replies', 'forum', '')
-        toggle.append(String(comment.reply_count))
+        const label = document.createElement('span')
+        label.className = 'docs-comments__replies-label'
+        label.textContent = this.element.dataset.transShowReplies.replace(
+          '%count%',
+          String(comment.reply_count),
+        )
+        toggle.append(label)
         replies.append(toggle)
       }
       body.append(replies)
@@ -185,18 +191,27 @@ export default class extends Controller {
     return withDisabledButton(toggle, async () => {
       const container = comment.querySelector('.docs-comments__replies')
       const url = `${this.commentsUrlValue}/${comment.dataset.commentId}/replies`
+      const label = toggle.querySelector('.docs-comments__replies-label')
+      const idleLabel = label.textContent
+      label.textContent = this.element.dataset.transLoadingReplies
+      toggle.setAttribute('aria-busy', 'true')
       let cursor = toggle.dataset.nextCursor || null
-      do {
-        const data = await this.fetchPage(url, cursor)
-        if (!data) return
-        // The API lists newest first; a thread reads oldest first.
-        for (const reply of data.data) {
-          container.prepend(this.render(reply))
-        }
-        cursor = data.has_more ? data.next_cursor : null
-        toggle.dataset.nextCursor = cursor ?? ''
-      } while (cursor)
-      toggle.remove()
+      try {
+        do {
+          const data = await this.fetchPage(url, cursor)
+          if (!data) return
+          // The API lists newest first; a thread reads oldest first.
+          for (const reply of data.data) {
+            container.prepend(this.render(reply))
+          }
+          cursor = data.has_more ? data.next_cursor : null
+          toggle.dataset.nextCursor = cursor ?? ''
+        } while (cursor)
+        toggle.remove()
+      } finally {
+        label.textContent = idleLabel
+        toggle.removeAttribute('aria-busy')
+      }
     })
   }
 

@@ -1125,6 +1125,8 @@ docs:
   video: "Urar tavidyut (tettali-d seg YouTube)"
   comments: "Iwenniten d iwellihen"
   comments_empty: "Ulac iwenniten ar tura. Yella kra ur nban ara, neɣ tesɛiḍ awellih? Aru-t da."
+  show_replies: "Zken tiririyin (%count%)"
+  loading_replies: "Asali n tiririyin…"
   reference_jump:
     start: "Bdu"
     move: "Smutti"

@@ -1125,6 +1125,8 @@ docs:
   video: "Kunna bidiyo (yana lodawa daga YouTube)"
   comments: "Sharhi da shawarwari"
   comments_empty: "Babu sharhi tukuna. Akwai abin da bai fito fili ba, ko kana da shawara? Rubuta shi a nan."
+  show_replies: "Nuna amsoshi (%count%)"
+  loading_replies: "Ana loda amsoshi…"
   reference_jump:
     start: "Fara"
     move: "Motsa"

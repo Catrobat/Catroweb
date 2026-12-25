@@ -1147,6 +1147,8 @@ docs:
   video: "Paleisti vaizdo įrašą (įkeliamas iš YouTube)"
   comments: "Komentarai ir patarimai"
   comments_empty: "Komentarų dar nėra. Kažkas neaišku, ar turi patarimą? Parašyk jį čia."
+  show_replies: "Rodyti atsakymus (%count%)"
+  loading_replies: "Įkeliami atsakymai…"
   reference_jump:
     start: "Pradėk"
     move: "Judėk"

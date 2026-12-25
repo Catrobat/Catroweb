@@ -1125,6 +1125,8 @@ docs:
   video: "Cheza video (inapakiwa kutoka YouTube)"
   comments: "Maoni na vidokezo"
   comments_empty: "Bado hakuna maoni. Kuna kitu kisicho wazi, au una kidokezo? Kiandike hapa."
+  show_replies: "Onyesha majibu (%count%)"
+  loading_replies: "Inapakia majibu…"
   reference_jump:
     start: "Anza"
     move: "Sogeza"
