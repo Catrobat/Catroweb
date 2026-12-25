@@ -65,6 +65,21 @@ Feature: There is a page to create new studios and also see a list of all availa
     When I click ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn"
     Then I wait for the element "[data-action='join'][data-studio-id='2']" to be visible
 
+  Scenario: Joining a private studio moves it to a pending request that can be cancelled
+    Given I log in as "NewUser"
+    And I am on "/app/studios"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn" to be visible
+    When I click ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn"
+    And I wait for the element "[data-action='join'][data-studio-id='2']" to be visible
+    And I click "[data-action='join'][data-studio-id='2']"
+    And I wait for AJAX to finish
+    And I wait 2000 milliseconds
+    And I wait for the element ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn" to be visible
+    When I click ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn"
+    Then I wait for the element "[data-action='cancel-request'][data-studio-id='2']" to be visible
+
   Scenario: Catrobat is logged in and tries to leave a studio
     Given I log in as "Catrobat"
     And I am on "/app/studios"

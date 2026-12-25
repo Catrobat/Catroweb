@@ -591,8 +591,8 @@ export default class extends Controller {
 
         // Re-fetch to get the card with correct user_role and membership state
         await this._fetchMyStudios({ reset: true })
-
-        this._showEmptyExploreIfNeeded()
+        // A private studio now has a pending request and belongs in Explore, not in My Studios
+        await this._resetAndRefetchExplore()
       } else if (response.status === 409) {
         // Already a member
       } else if (response.status === 403) {
@@ -663,17 +663,6 @@ export default class extends Controller {
 
   async _resetAndRefetchExplore() {
     await this._fetchExploreStudios({ reset: true })
-  }
-
-  _showEmptyExploreIfNeeded() {
-    if (!this.isLoggedInValue || !this.hasExploreStudiosTarget) return
-
-    if (this.exploreStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0) {
-      this.exploreStudiosTarget.insertAdjacentHTML(
-        'beforeend',
-        this._emptyMessageHtml(this.translations.noStudios),
-      )
-    }
   }
 
   _updateLoadMoreButton() {
