@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Fa mfidie nkyerɛaseɛ hyɛ mu'
   machineTranslationFailed: 'Mfidie nkyerɛaseɛ nni hɔ seesei. Mesrɛ wo, akyiri yi san bɔ mmɔden.'
   machineTranslationUnsupported: 'Mfidie nkyerɛaseɛ nni hɔ mma saa kasa yi.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: 'Remix mfonini'
   by: 'by'

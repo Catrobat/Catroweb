@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Vyplnit strojovým překladem'
   machineTranslationFailed: 'Strojový překlad teď není k dispozici. Zkus to prosím později.'
   machineTranslationUnsupported: 'Strojový překlad není pro tento jazyk k dispozici.'
-  signApp:
-    generate_key: Vygenerovat klíč
-    help: Nápověda
 remixGraph:
   showRemixGraph: 'Zobrazit graf Remixů'
   by: 'o'

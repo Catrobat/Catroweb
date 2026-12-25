@@ -208,9 +208,6 @@ project:
   createTranslation: "\nअनुवाद करो"
   deletedComment: "**हटाया गया**"
   notForKids: "बच्चों के लिए सुरक्षित नहीं"
-  signApp:
-    generate_key: कुंजी बनाएँ
-    help: सहायता
 remixGraph:
   showRemixGraph: 'रीमिक्स ग्राफ'
   by: 'द्वारा द्वारा'

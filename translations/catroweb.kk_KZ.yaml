@@ -226,9 +226,6 @@ project:
   prefillMachineTranslation: 'Машиналық аудармамен толтыру'
   machineTranslationFailed: 'Машиналық аударма қазір қолжетімсіз. Кейінірек қайталап көр.'
   machineTranslationUnsupported: 'Бұл тіл үшін машиналық аударма қолжетімсіз.'
-  signApp:
-    generate_key: Кілт жасау
-    help: Анықтама
 remixGraph:
   showRemixGraph: 'Ремикс графигі'
   by: 'арқылы'

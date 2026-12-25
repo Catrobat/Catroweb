@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Συμπλήρωση με αυτόματη μετάφραση'
   machineTranslationFailed: 'Η αυτόματη μετάφραση δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκίμασε ξανά αργότερα.'
   machineTranslationUnsupported: 'Η αυτόματη μετάφραση δεν είναι διαθέσιμη για αυτή τη γλώσσα.'
-  signApp:
-    generate_key: Δημιουργία κλειδιού
-    help: Βοήθεια
 remixGraph:
   showRemixGraph: 'Γράφημα ανακατασκευών'
   by: 'από'

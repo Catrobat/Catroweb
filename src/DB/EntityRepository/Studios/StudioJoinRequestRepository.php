@@ -55,16 +55,6 @@ class StudioJoinRequestRepository extends ServiceEntityRepository
     return $counts;
   }
 
-  public function findApprovedJoinRequests(Studio $studio): array
-  {
-    return $this->findBy(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_APPROVED]);
-  }
-
-  public function findDeclinedJoinRequests(Studio $studio): array
-  {
-    return $this->findBy(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_DECLINED]);
-  }
-
   public function findJoinRequestById(string $joinRequestId): ?StudioJoinRequest
   {
     return $this->findOneBy(['id' => $joinRequestId]);

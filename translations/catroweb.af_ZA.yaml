@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Vul masjienvertaling in'
   machineTranslationFailed: 'Masjienvertaling is nou nie beskikbaar nie. Probeer asseblief later weer.'
   machineTranslationUnsupported: 'Masjienvertaling is nie vir hierdie taal beskikbaar nie.'
-  signApp:
-    generate_key: Genereer sleutel
-    help: Hulp
 remixGraph:
   showRemixGraph: 'Remix-grafiek'
   by: 'deur'

@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'യന്ത്രവിവർത്തനം പൂരിപ്പിക്കുക'
   machineTranslationFailed: 'യന്ത്രവിവർത്തനം ഇപ്പോൾ ലഭ്യമല്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.'
   machineTranslationUnsupported: 'ഈ ഭാഷയ്ക്ക് യന്ത്രവിവർത്തനം ലഭ്യമല്ല.'
-  signApp:
-    generate_key: കീ സൃഷ്ടിക്കുക
-    help: സഹായം
 remixGraph:
   showRemixGraph: 'റീമിക്സ് ഗ്രാഫ്'
   by: 'സൃഷ്ടിച്ചത്'

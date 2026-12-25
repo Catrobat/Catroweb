@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Mashina tarjimasi bilan toʻldirish'
   machineTranslationFailed: 'Mashina tarjimasi hozir mavjud emas. Iltimos, keyinroq qayta urinib koʻr.'
   machineTranslationUnsupported: 'Bu til uchun mashina tarjimasi mavjud emas.'
-  signApp:
-    generate_key: Kalit yaratish
-    help: Yordam
 remixGraph:
   showRemixGraph: "Remiks grafigi"
   by: 'by'

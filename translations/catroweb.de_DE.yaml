@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Maschinelle Übersetzung einfügen'
   machineTranslationFailed: 'Die maschinelle Übersetzung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.'
   machineTranslationUnsupported: 'Für diese Sprache ist keine maschinelle Übersetzung verfügbar.'
-  signApp:
-    generate_key: Schlüssel erzeugen
-    help: Hilfe
 remixGraph:
   showRemixGraph: 'Remix Graph'
   by: 'um'

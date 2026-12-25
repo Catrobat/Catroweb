@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Omple amb traducció automàtica'
   machineTranslationFailed: 'Ara mateix la traducció automàtica no està disponible. Torna-ho a provar més tard.'
   machineTranslationUnsupported: 'La traducció automàtica no està disponible per a aquest idioma.'
-  signApp:
-    generate_key: Genera una clau
-    help: Ajuda
 remixGraph:
   showRemixGraph: 'Mostra el gràfic de remixos'
   by: 'de'

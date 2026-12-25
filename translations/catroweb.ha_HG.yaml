@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Cika da fassarar na''ura'
   machineTranslationFailed: 'Fassarar na''ura ba ta samuwa a yanzu. Don Allah sake gwadawa daga baya.'
   machineTranslationUnsupported: 'Fassarar na''ura ba ta samuwa don wannan harshe.'
-  signApp:
-    generate_key: Samar da maɓalli
-    help: Taimako
 remixGraph:
   showRemixGraph: "Jadawalin remix"
   by: 'by'

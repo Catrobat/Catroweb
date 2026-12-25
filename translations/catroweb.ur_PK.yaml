@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'مشینی ترجمہ بھرو'
   machineTranslationFailed: 'مشینی ترجمہ ابھی دستیاب نہیں ہے۔ براہ کرم بعد میں دوبارہ کوشش کرو۔'
   machineTranslationUnsupported: 'اس زبان کے لیے مشینی ترجمہ دستیاب نہیں ہے۔'
-  signApp:
-    generate_key: کلید بنائیں
-    help: مدد
 remixGraph:
   showRemixGraph: 'ریمکس گراف'
   by: از

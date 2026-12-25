@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Ččar s tsuqilt tawurmant'
   machineTranslationFailed: 'Tasuqilt tawurmant ulac-itt akka tura. Ttxil-k ɛreḍ ticki.'
   machineTranslationUnsupported: 'Tasuqilt tawurmant ulac-itt i tutlayt-a.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: "Udlif n yiremixen"
   by: 'by'

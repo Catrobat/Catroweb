@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: '填入机器翻译'
   machineTranslationFailed: '机器翻译暂时不可用，请稍后再试。'
   machineTranslationUnsupported: '这种语言不支持机器翻译。'
-  signApp:
-    generate_key: 生成密钥
-    help: 帮助
 remixGraph:
   showRemixGraph: '显示调制关系图'
   by: 'bởi'

@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Попълни машинен превод'
   machineTranslationFailed: 'Машинният превод в момента не е достъпен. Опитай отново по-късно.'
   machineTranslationUnsupported: 'Машинният превод не е достъпен за този език.'
-  signApp:
-    generate_key: Генерирай ключ
-    help: Помощ
 remixGraph:
   showRemixGraph: 'Графика на ремиксите'
   by: 'от'

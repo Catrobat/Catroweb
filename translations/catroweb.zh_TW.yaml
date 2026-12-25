@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: '填入機器翻譯'
   machineTranslationFailed: '機器翻譯目前無法使用，請稍後再試。'
   machineTranslationUnsupported: '這個語言不支援機器翻譯。'
-  signApp:
-    generate_key: 產生金鑰
-    help: 說明
 remixGraph:
   showRemixGraph: '混音圖'
   by: '為'

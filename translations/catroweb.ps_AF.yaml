@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'ماشیني ژباړه ډکه کړه'
   machineTranslationFailed: 'ماشیني ژباړه اوس شتون نه لري. مهرباني وکړه وروسته بیا هڅه وکړه.'
   machineTranslationUnsupported: 'د دې ژبې لپاره ماشیني ژباړه شتون نه لري.'
-  signApp:
-    generate_key: کیلي جوړه کړئ
-    help: مرسته
 remixGraph:
   showRemixGraph: 'د ریمکس ګراف'
   by: 'لخوا'

@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Makine çevirisini doldur'
   machineTranslationFailed: 'Makine çevirisi şu anda kullanılamıyor. Lütfen daha sonra tekrar dene.'
   machineTranslationUnsupported: 'Bu dil için makine çevirisi kullanılamıyor.'
-  signApp:
-    generate_key: Anahtar oluştur
-    help: Yardım
 remixGraph:
   showRemixGraph: 'Remixleri'
   by: 'değiştir'

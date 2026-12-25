@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Jupụta ya na ntụgharị igwe'
   machineTranslationFailed: 'Ntụgharị igwe adịghị ugbu a. Biko nwaa ọzọ ma emechaa.'
   machineTranslationUnsupported: 'Ntụgharị igwe adịghị maka asụsụ a.'
-  signApp:
-    generate_key: Mepụta igodo
-    help: Enyemaka
 remixGraph:
   showRemixGraph: 'Eserese remix'
   by: 'by'

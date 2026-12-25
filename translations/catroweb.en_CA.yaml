@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Fill in machine translation'
   machineTranslationFailed: 'Machine translation is not available right now. Please try again later.'
   machineTranslationUnsupported: 'Machine translation is not available for this language.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: 'Remix graph'
   by: 'by'

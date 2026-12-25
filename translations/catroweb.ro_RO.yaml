@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Completează cu traducerea automată'
   machineTranslationFailed: 'Traducerea automată nu este disponibilă acum. Încearcă din nou mai târziu.'
   machineTranslationUnsupported: 'Traducerea automată nu este disponibilă pentru această limbă.'
-  signApp:
-    generate_key: Generează cheie
-    help: Ajutor
 remixGraph:
   showRemixGraph: 'Arată graficul remixului'
   by: 'cu'

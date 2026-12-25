@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'მანქანური თარგმანით შევსება'
   machineTranslationFailed: 'მანქანური თარგმანი ახლა მიუწვდომელია. გთხოვ, სცადე მოგვიანებით.'
   machineTranslationUnsupported: 'ამ ენისთვის მანქანური თარგმანი მიუწვდომელია.'
-  signApp:
-    generate_key: გასაღების გენერირება
-    help: დახმარება
 remixGraph:
   showRemixGraph: "რემიქსების გრაფი"
   by: 'by'

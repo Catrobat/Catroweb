@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'پر کردن با ترجمهٔ ماشینی'
   machineTranslationFailed: 'ترجمهٔ ماشینی الان در دسترس نیست. لطفاً بعداً دوباره امتحان کن.'
   machineTranslationUnsupported: 'ترجمهٔ ماشینی برای این زبان در دسترس نیست.'
-  signApp:
-    generate_key: ساخت کلید
-    help: راهنما
 remixGraph:
   showRemixGraph: 'گراف ریمیکس'
   by: 'به وسیله'

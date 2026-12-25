@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'מלא בתרגום מכונה'
   machineTranslationFailed: 'תרגום מכונה לא זמין כרגע. נסה שוב מאוחר יותר.'
   machineTranslationUnsupported: 'תרגום מכונה לא זמין עבור השפה הזו.'
-  signApp:
-    generate_key: יצירת מפתח
-    help: עזרה
 remixGraph:
   showRemixGraph: "גרף רמיקסים"
   by: 'by'

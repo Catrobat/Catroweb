@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: '기계 번역으로 채우기'
   machineTranslationFailed: '지금은 기계 번역을 사용할 수 없어요. 나중에 다시 시도해 주세요.'
   machineTranslationUnsupported: '이 언어는 기계 번역을 지원하지 않아요.'
-  signApp:
-    generate_key: 키 생성
-    help: 도움말
 remixGraph:
   showRemixGraph: '리믹스 그래프 표시'
   by: '만큼'

@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Пополни со машински превод'
   machineTranslationFailed: 'Машинскиот превод моментално не е достапен. Обиди се повторно подоцна.'
   machineTranslationUnsupported: 'Машинскиот превод не е достапен за овој јазик.'
-  signApp:
-    generate_key: Генерирај клуч
-    help: Помош
 remixGraph:
   showRemixGraph: 'Граф на ремикси'
   by: 'од'

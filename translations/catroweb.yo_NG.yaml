@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Fi ìtumọ̀ ẹ̀rọ kún un'
   machineTranslationFailed: 'Ìtumọ̀ ẹ̀rọ kò sí lọ́wọ́lọ́wọ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i nígbà míì.'
   machineTranslationUnsupported: 'Ìtumọ̀ ẹ̀rọ kò sí fún èdè yìí.'
-  signApp:
-    generate_key: Ṣẹ̀dá kọ́kọ́rọ́
-    help: Ìrànlọ́wọ́
 remixGraph:
   showRemixGraph: "Àwòrán àtúnṣe"
   by: 'by'

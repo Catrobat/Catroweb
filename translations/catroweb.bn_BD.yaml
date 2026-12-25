@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'মেশিন অনুবাদ দিয়ে পূরণ করো'
   machineTranslationFailed: 'মেশিন অনুবাদ এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো।'
   machineTranslationUnsupported: 'এই ভাষার জন্য মেশিন অনুবাদ পাওয়া যায় না।'
-  signApp:
-    generate_key: কী তৈরি করুন
-    help: সাহায্য
 remixGraph:
   showRemixGraph: 'রিমিক্স গ্রাফ'
   by: 'নির্মাতা'
