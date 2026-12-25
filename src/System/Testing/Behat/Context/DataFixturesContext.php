@@ -1653,7 +1653,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddBronzeUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:bronze_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'bronze_user'],
       [],
       'Updating user achievements'
     );
@@ -1663,7 +1663,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddSilverUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:silver_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'silver_user'],
       [],
       'Updating user achievements'
     );
@@ -1673,7 +1673,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddGoldUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:gold_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'gold_user'],
       [],
       'Updating user achievements'
     );
@@ -1683,7 +1683,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddDiamondUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:diamond_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'diamond_user'],
       [],
       'Updating user achievements'
     );
@@ -1713,7 +1713,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddPerfectProfileAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:perfect_profile'],
+      ['bin/console', 'catrobat:workflow:achievement', 'perfect_profile'],
       [],
       'Updating user achievements'
     );
