@@ -309,9 +309,10 @@ class StudioManagerTest extends KernelTestCase
   public function testViewerStudioContextBatch(): void
   {
     $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertInstanceOf(User::class, $this->user);
     $studio_id = $this->studio->getId();
     $this->assertNotNull($studio_id);
-    $requester = $this->user_fixture->insertUser(['name' => 'requester_'.uniqid(), 'password' => '123456']);
+    $requester = $this->service(UserDataFixtures::class)->insertUser(['name' => 'requester_'.uniqid(), 'password' => '123456']);
     $this->assertInstanceOf(StudioJoinRequest::class, $this->object->setJoinRequest($requester, $this->studio, StudioJoinRequest::STATUS_PENDING));
 
     $admin_context = $this->object->loadViewerStudioContextBatch([$studio_id], $this->user);
