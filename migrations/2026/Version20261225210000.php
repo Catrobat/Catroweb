@@ -32,6 +32,12 @@ final class Version20261225210000 extends AbstractMigration
   #[\Override]
   public function up(Schema $schema): void
   {
+    $this->abortIf(
+      $schema->hasTable('ProgramInappropriateReport') && false !== $this->connection->fetchOne('SELECT 1 FROM ProgramInappropriateReport LIMIT 1'),
+      'ProgramInappropriateReport still has rows. Save or delete them first, this migration drops the table.',
+    );
+
+    $this->limitLockWait();
     // Empty on production, and no code has used them since the user similarity and old report code was removed.
     $this->addSql('DROP TABLE IF EXISTS ProgramInappropriateReport');
     $this->addSql('DROP TABLE IF EXISTS user_like_similarity_relation');
@@ -51,11 +57,13 @@ final class Version20261225210000 extends AbstractMigration
     foreach (self::RENAMED_INDEXES as $table => $indexes) {
       $this->renameIndexes($table, $indexes);
     }
+    $this->addSql('SET SESSION lock_wait_timeout = DEFAULT');
   }
 
   #[\Override]
   public function down(Schema $schema): void
   {
+    $this->limitLockWait();
     foreach (self::RENAMED_INDEXES as $table => $indexes) {
       $this->renameIndexes($table, array_flip($indexes));
     }
@@ -72,10 +80,20 @@ final class Version20261225210000 extends AbstractMigration
     ]);
 
     foreach (['user_like_similarity_relation' => ['FK_132DCA08B4E2BF69', 'FK_132DCA08B02C53F8'], 'user_remix_similarity_relation' => ['FK_143F09C7B4E2BF69', 'FK_143F09C7B02C53F8']] as $table => [$first, $second]) {
-      $this->addSql(sprintf('CREATE TABLE %s (first_user_id CHAR(36) NOT NULL, second_user_id CHAR(36) NOT NULL, similarity NUMERIC(4, 3) DEFAULT 0.000 NOT NULL, created_at DATETIME NOT NULL, INDEX %s (first_user_id), INDEX %s (second_user_id), PRIMARY KEY (first_user_id, second_user_id), CONSTRAINT %s FOREIGN KEY (first_user_id) REFERENCES fos_user (id) ON DELETE CASCADE, CONSTRAINT %s FOREIGN KEY (second_user_id) REFERENCES fos_user (id) ON DELETE CASCADE) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB', $table, str_replace('FK_', 'IDX_', $first), str_replace('FK_', 'IDX_', $second), $first, $second));
+      $this->addSql(sprintf('CREATE TABLE IF NOT EXISTS %s (first_user_id CHAR(36) NOT NULL, second_user_id CHAR(36) NOT NULL, similarity NUMERIC(4, 3) DEFAULT 0.000 NOT NULL, created_at DATETIME NOT NULL, INDEX %s (first_user_id), INDEX %s (second_user_id), PRIMARY KEY (first_user_id, second_user_id), CONSTRAINT %s FOREIGN KEY (first_user_id) REFERENCES fos_user (id) ON DELETE CASCADE, CONSTRAINT %s FOREIGN KEY (second_user_id) REFERENCES fos_user (id) ON DELETE CASCADE) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB', $table, str_replace('FK_', 'IDX_', $first), str_replace('FK_', 'IDX_', $second), $first, $second));
     }
 
-    $this->addSql('CREATE TABLE ProgramInappropriateReport (id INT AUTO_INCREMENT NOT NULL, user_id CHAR(36) DEFAULT NULL, program_id CHAR(36) DEFAULT NULL, user_id_rep CHAR(36) DEFAULT NULL, note LONGTEXT NOT NULL, time DATETIME NOT NULL, state INT NOT NULL, projectVersion INT NOT NULL, category TEXT NOT NULL, INDEX IDX_ED2222483EB8070A (program_id), INDEX IDX_ED2222481B4D7895 (user_id_rep), INDEX IDX_ED222248A76ED395 (user_id), PRIMARY KEY (id), CONSTRAINT FK_ED2222481B4D7895 FOREIGN KEY (user_id_rep) REFERENCES fos_user (id) ON DELETE SET NULL, CONSTRAINT FK_ED2222483EB8070A FOREIGN KEY (program_id) REFERENCES program (id) ON DELETE SET NULL, CONSTRAINT FK_ED222248A76ED395 FOREIGN KEY (user_id) REFERENCES fos_user (id) ON DELETE SET NULL) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
+    $this->addSql('CREATE TABLE IF NOT EXISTS ProgramInappropriateReport (id INT AUTO_INCREMENT NOT NULL, user_id CHAR(36) DEFAULT NULL, program_id CHAR(36) DEFAULT NULL, user_id_rep CHAR(36) DEFAULT NULL, note LONGTEXT NOT NULL, time DATETIME NOT NULL, state INT NOT NULL, projectVersion INT NOT NULL, category TEXT NOT NULL, INDEX IDX_ED2222483EB8070A (program_id), INDEX IDX_ED2222481B4D7895 (user_id_rep), INDEX IDX_ED222248A76ED395 (user_id), PRIMARY KEY (id), CONSTRAINT FK_ED2222481B4D7895 FOREIGN KEY (user_id_rep) REFERENCES fos_user (id) ON DELETE SET NULL, CONSTRAINT FK_ED2222483EB8070A FOREIGN KEY (program_id) REFERENCES program (id) ON DELETE SET NULL, CONSTRAINT FK_ED222248A76ED395 FOREIGN KEY (user_id) REFERENCES fos_user (id) ON DELETE SET NULL) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
+    $this->addSql('SET SESSION lock_wait_timeout = DEFAULT');
+  }
+
+  /**
+   * While an ALTER waits for a long transaction, every new query on that table waits behind it. Fail soon instead of
+   * after a day (the default); up() can be started again.
+   */
+  private function limitLockWait(): void
+  {
+    $this->addSql('SET SESSION lock_wait_timeout = 10');
   }
 
   /**

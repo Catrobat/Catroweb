@@ -48,9 +48,16 @@ final class FeaturedContentForeignKeysTest extends KernelTestCase
     $this->assertNull($em->find(Studio::class, $studio->getId()));
     $this->assertNull($em->find(Project::class, $project->getId()));
     $this->assertNull($em->find(FeaturedStudio::class, $featured_studio->getId()));
-    $this->assertInstanceOf(FeaturedBanner::class, $kept = $em->find(FeaturedBanner::class, $studio_banner->getId()));
-    $this->assertNull($kept->getStudio());
-    $this->assertInstanceOf(FeaturedBanner::class, $kept = $em->find(FeaturedBanner::class, $project_banner->getId()));
-    $this->assertNull($kept->getProject());
+    $kept_studio_banner = $em->find(FeaturedBanner::class, $studio_banner->getId());
+    $kept_project_banner = $em->find(FeaturedBanner::class, $project_banner->getId());
+    $this->assertInstanceOf(FeaturedBanner::class, $kept_studio_banner);
+    $this->assertInstanceOf(FeaturedBanner::class, $kept_project_banner);
+    $this->assertNull($kept_studio_banner->getStudio());
+    $this->assertNull($kept_project_banner->getProject());
+
+    // Active banners would show up in other tests.
+    $em->remove($kept_studio_banner);
+    $em->remove($kept_project_banner);
+    $em->flush();
   }
 }
