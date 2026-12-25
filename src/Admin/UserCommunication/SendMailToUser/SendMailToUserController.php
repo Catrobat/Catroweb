@@ -82,7 +82,9 @@ class SendMailToUserController extends CRUDController
       return new Response('User has no parent email set', Response::HTTP_BAD_REQUEST);
     }
 
-    $this->parental_consent_service->sendConsentRequest($user);
+    if (!$this->parental_consent_service->sendConsentRequest($user)) {
+      return new Response('Consent email was not sent (mailer error or daily budget used up)', Response::HTTP_SERVICE_UNAVAILABLE);
+    }
 
     return new Response('OK - consent email sent to '.htmlspecialchars($parentEmail), Response::HTTP_OK);
   }
@@ -94,7 +96,9 @@ class SendMailToUserController extends CRUDController
       return new Response('User has no parent email set', Response::HTTP_BAD_REQUEST);
     }
 
-    $this->parental_consent_service->sendManagementLink($parentEmail);
+    if (!$this->parental_consent_service->sendManagementLink($parentEmail)) {
+      return new Response('Management email was not sent (mailer error, no matching parent, or daily budget used up)', Response::HTTP_SERVICE_UNAVAILABLE);
+    }
 
     return new Response('OK - management email sent to '.htmlspecialchars($parentEmail), Response::HTTP_OK);
   }
