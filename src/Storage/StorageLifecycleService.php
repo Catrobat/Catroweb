@@ -348,9 +348,9 @@ class StorageLifecycleService
 
         try {
           $user = $project->getUser();
-          // Only a project that was still visible expired from inactivity. An invisible one was deleted by its owner
-          // or hidden by an admin, and the lost-files notice already told the owner about the other case.
-          $notify_user = $user instanceof User && $project->getVisible() && !$lost_files_due ? $user : null;
+          // Only a visible project that moderation did not hide expired from inactivity. An invisible one was deleted
+          // by its owner or hidden by an admin, and the lost-files notice already told the owner about the other case.
+          $notify_user = $user instanceof User && $project->getVisible() && !$project->getAutoHidden() && !$lost_files_due ? $user : null;
           $this->hardDeleteProject($project);
           ++$deleted;
           ++$deleted_in_batch;

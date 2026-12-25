@@ -332,6 +332,19 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame([], $persisted);
   }
 
+  public function testDoesNotNotifyTheOwnerOfAProjectHiddenByModeration(): void
+  {
+    // Still visible, but hidden by moderation: the notice invites the owner to upload the rejected content again.
+    $table = [$this->createProjectStub(autoHidden: true)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+    self::assertSame([], $persisted);
+  }
+
   public function testDoesNotNotifyTheOwnerWhenTheDeletionFails(): void
   {
     $table = [$this->createProjectStub()];
