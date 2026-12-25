@@ -109,7 +109,7 @@ final class AchievementWorkflowCommandTest extends TestCase
     $users = $this->createMock(UserManager::class);
     $users->method('getUserIDList')->willReturn(['first', 'second']);
     $users->expects($this->once())->method('find')->with('first')->willReturn($user);
-    $achievements = $this->createMock(AchievementManager::class);
+    $achievements = $this->createStub(AchievementManager::class);
     $achievements->method('findUserAchievementsOfAchievement')->willReturn([]);
     $achievements->method('unlockAchievementBronzeUser')->willThrowException(new \RuntimeException('Database closed'));
     $entityManager = $this->createStub(EntityManagerInterface::class);
