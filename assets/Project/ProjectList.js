@@ -421,8 +421,9 @@ export class ProjectList {
       btn.addEventListener('click', (e) => {
         e.preventDefault()
         e.stopPropagation()
-        btn.closest('.projects-list-item--dropdown').style.display = 'none'
-        const url = `${window.location.origin}/app/project/${btn.dataset.projectId}`
+        const dropdown = btn.closest('.projects-list-item--dropdown')
+        dropdown.style.display = 'none'
+        const url = dropdown.querySelector('a[href]').href
         shareOrCopy(url, () => {
           import('../Layout/Snackbar').then(({ showSnackbar }) => {
             showSnackbar('#share-snackbar', ds.transShareSuccess || 'Link copied!')
