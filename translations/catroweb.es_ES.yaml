@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Rellenar con traducción automática'
   machineTranslationFailed: 'La traducción automática no está disponible ahora mismo. Inténtalo de nuevo más tarde.'
   machineTranslationUnsupported: 'La traducción automática no está disponible para este idioma.'
-  signApp:
-    generate_key: Generar clave
-    help: Ayuda
 remixGraph:
   showRemixGraph: 'Mostrar gráfico de remixes'
   by: 'por'
@@ -469,6 +466,10 @@ registration:
     helpTitle: '¿No te ha llegado el correo?'
     hint: 'Revisa tu carpeta de spam. El enlace es válido durante 24 horas.'
     resendButton: 'Reenviar correo de verificación'
+    wrongEmail: '¿Has escrito una dirección de correo incorrecta?'
+    changeButton: 'Cambiar la dirección de correo'
+    changed: '¡Listo! Hemos enviado un nuevo correo de verificación a la dirección corregida.'
+    rateLimited: 'Hoy has cambiado tu dirección de correo demasiadas veces. Inténtalo de nuevo mañana.'
   consentPending:
     title: 'Esperando el consentimiento parental'
     message: '¡Tu correo electrónico está verificado! Antes de que puedas usar la plataforma por completo, tu padre, madre o tutor tiene que dar su consentimiento.'
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: '¡Sí, continuar!'
 moderation:
   report:
-    title: 'Denunciar este %content_type%'
+    title_project: "Denunciar este proyecto"
+    title_comment: "Denunciar este comentario"
+    title_user: "Denunciar a este usuario"
+    title_studio: "Denunciar este estudio"
+    note_label: "Detalles adicionales"
+    select_category: "Selecciona una categoría"
+    category:
+      copyright: "Derechos de autor"
+      sexual_content: "Contenido sexual"
+      graphic_violence: "Violencia explícita"
+      hateful_content: "Contenido de odio"
+      improper_rating: "Calificación incorrecta"
+      spam: "Spam"
+      other: "Otro"
+      inappropriate: "Inapropiado"
+      harassment: "Acoso"
+      impersonation: "Suplantación de identidad"
+      inappropriate_profile: "Perfil inapropiado"
+      spam_account: "Cuenta de spam"
+      inappropriate_content: "Contenido inapropiado"
     reason_placeholder: 'Describe por qué lo denuncias...'
     submit: 'Enviar denuncia'
     success: 'Tu denuncia se ha enviado. Gracias.'
@@ -1050,6 +1070,22 @@ moderation:
     unverified: 'Asegúrate de haber iniciado sesión y de que el correo electrónico de tu cuenta esté verificado.'
     rate_limited: 'Estás enviando denuncias demasiado rápido. Espera un poco e inténtalo de nuevo.'
     suspended: 'Tu cuenta está suspendida.'
+  my_reports:
+    title: "Mis denuncias"
+    all: "Todas"
+    pending: "Pendientes"
+    accepted: "Aceptadas"
+    rejected: "Rechazadas"
+    empty_all: "Todavía no has enviado ninguna denuncia."
+    empty_pending: "No hay denuncias pendientes."
+    empty_accepted: "No hay denuncias aceptadas."
+    empty_rejected: "No hay denuncias rechazadas."
+    report_project: "Denuncia de proyecto"
+    report_comment: "Denuncia de comentario"
+    report_user: "Denuncia de usuario"
+    report_studio: "Denuncia de estudio"
+    category: "Categoría: %category%"
+    resolved: "Resuelta: %date%"
   appeal:
     button: 'Apelar'
     title: 'Apelar esta decisión'
@@ -1111,6 +1147,8 @@ docs:
   video: "Reproducir vídeo (se carga desde YouTube)"
   comments: "Comentarios y consejos"
   comments_empty: "Todavía no hay comentarios. ¿Hay algo que no está claro o tienes un consejo? Escríbelo aquí."
+  show_replies: "Mostrar respuestas (%count%)"
+  loading_replies: "Cargando respuestas…"
   reference_jump:
     start: "Empieza"
     move: "Mueve"

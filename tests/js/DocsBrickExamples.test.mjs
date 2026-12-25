@@ -15,7 +15,10 @@ const hooks = registerHooks({
         shortCircuit: true,
       }
     }
-    return next(specifier, context)
+    return next(
+      specifier === '../../Components/LinkActivation' ? `${specifier}.js` : specifier,
+      context,
+    )
   },
 })
 const { default: BrickExamplesController } = await import(

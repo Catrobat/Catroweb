@@ -8,11 +8,22 @@ const source = readFileSync(
   new URL('../../assets/controllers/docs/comments_controller.js', import.meta.url),
   'utf8',
 ).replace(/^import .*\n/gm, '')
-const context = { Controller: class {}, withDisabledButton, CSS: { escape: (s) => s } }
+const context = {
+  Controller: class {},
+  withDisabledButton,
+  CSS: { escape: (s) => s },
+  createPictureElement: () => createElement('picture'),
+  document: { createElement },
+  getPageLocales: () => ['en'],
+}
 const CommentsController = runInNewContext(
   `${source.replace('export default class', 'class CommentsController')}\nCommentsController`,
   context,
 )
+const translations = {
+  transShowReplies: 'Show replies (%count%)',
+  transLoadingReplies: 'Loading replies…',
+}
 
 // Like a DOMStringMap, which stores every value as a string.
 function dataset(values = {}) {
@@ -48,11 +59,19 @@ const byCursor = (pages) => (cursor) => {
 // A comment with `replyCount` replies that are not opened yet; its replies container holds the toggle.
 function setup(t, respond, replyCount = 2) {
   const children = []
+  const label = { textContent: `Show replies (${replyCount})` }
+  const attributes = new Map()
   const toggle = {
     dataset: dataset({ commentAction: 'replies', replyCount }),
     disabled: false,
     removed: false,
-    lastChild: { textContent: String(replyCount) },
+    querySelector(selector) {
+      assert.equal(selector, '.docs-comments__replies-label')
+      return label
+    },
+    setAttribute: (name, value) => attributes.set(name, String(value)),
+    removeAttribute: (name) => attributes.delete(name),
+    hasAttribute: (name) => attributes.has(name),
     remove() {
       this.removed = true
       children.splice(children.indexOf(this), 1)
@@ -90,7 +109,7 @@ function setup(t, respond, replyCount = 2) {
     commentsUrlValue: '/api/comments',
     listUrlValue: '/api/docs/pages/tutorials/jump/comments',
     isLoggedInValue: true,
-    element: { querySelector: () => ({ after() {} }) },
+    element: { dataset: translations, querySelector: () => ({ after() {} }) },
     inputTarget: { value: '' },
     emptyTarget: {},
     cancelTarget: {},
@@ -119,13 +138,30 @@ function setup(t, respond, replyCount = 2) {
     },
     fetchPage,
     toggle,
-    count: () => {
-      assert.equal(toggle.lastChild.textContent, toggle.dataset.replyCount)
-      return toggle.lastChild.textContent
-    },
+    label,
+    attributes,
+    count: () => toggle.dataset.replyCount,
     shown: () => children.filter((el) => el !== toggle).map((el) => el.dataset.commentId),
   }
 }
+
+test('the replies button displays its translated label and reply count', () => {
+  const controller = new CommentsController()
+  controller.currentUserIdValue = '1'
+  controller.profileUrlValue = '/user/__USER_ID__'
+  controller.element = { dataset: { transShowReplies: 'Antworten anzeigen (%count%)' } }
+  const comment = controller.render({
+    id: 'thread',
+    user: { id: '1' },
+    created_at: '2026-12-24T00:00:00Z',
+    reply_count: 4,
+  })
+  const body = comment.children[1]
+  const toggle = body.children.find(({ className }) => className === 'docs-comments__replies')
+    .children[0]
+  assert.equal(toggle.tagName, 'button')
+  assert.equal(toggle.children[1].textContent, 'Antworten anzeigen (4)')
+})
 
 test('a failed first reply request leaves the button available to retry', async (t) => {
   const { showReplies, fetchPage, shown, toggle } = setup(
@@ -147,7 +183,7 @@ test('a failed first reply request leaves the button available to retry', async 
 
 test('a failed later page resumes at its cursor without repeating loaded replies', async (t) => {
   const firstPage = Promise.withResolvers()
-  const { showReplies, fetchPage, shown, toggle } = setup(
+  const { showReplies, fetchPage, shown, toggle, label, attributes } = setup(
     t,
     inOrder(
       firstPage.promise,
@@ -157,12 +193,15 @@ test('a failed later page resumes at its cursor without repeating loaded replies
         reply('oldest', '2026-12-01T10:00:00+00:00'),
       ]),
     ),
+    4,
   )
 
   const loading = showReplies()
   await showReplies()
   assert.equal(fetchPage.mock.callCount(), 1)
   assert.equal(toggle.disabled, true)
+  assert.equal(label.textContent, 'Loading replies…')
+  assert.equal(attributes.get('aria-busy'), 'true')
   firstPage.resolve(
     page(
       [reply('newest', '2026-12-04T10:00:00+00:00'), reply('newer', '2026-12-03T10:00:00+00:00')],
@@ -173,6 +212,8 @@ test('a failed later page resumes at its cursor without repeating loaded replies
   assert.deepEqual(shown(), ['newer', 'newest'])
   assert.equal(toggle.removed, false)
   assert.equal(toggle.disabled, false)
+  assert.equal(label.textContent, 'Show replies (4)')
+  assert.equal(attributes.has('aria-busy'), false)
 
   await showReplies()
   assert.deepEqual(
@@ -184,7 +225,7 @@ test('a failed later page resumes at its cursor without repeating loaded replies
 })
 
 test('a reply posted before the replies are opened is counted, and shown once after opening them', async (t) => {
-  const { showReplies, post, count, shown, toggle } = setup(
+  const { showReplies, post, count, label, shown, toggle } = setup(
     t,
     byCursor(
       new Map([
@@ -207,6 +248,7 @@ test('a reply posted before the replies are opened is counted, and shown once af
 
   await post(reply('mine', '2026-12-03T10:00:00+00:00'))
   assert.equal(count(), '3')
+  assert.equal(label.textContent, 'Show replies (3)')
   assert.deepEqual(shown(), ['mine'])
 
   await showReplies()
@@ -221,7 +263,7 @@ test('a reply posted while the replies are loading is counted and shown once, in
   const later = 'e3a3c1a8-2d8e-4b6a-8f3e-5d1c9b7a6f40'
   const firstPage = Promise.withResolvers()
   const secondPage = Promise.withResolvers()
-  const { showReplies, post, count, shown, toggle } = setup(
+  const { showReplies, post, count, label, shown, toggle } = setup(
     t,
     byCursor(
       new Map([
@@ -234,6 +276,7 @@ test('a reply posted while the replies are loading is counted and shown once, in
   const loading = showReplies()
   await post(reply(mine, '2026-12-03T10:00:00+00:00'))
   assert.equal(count(), '3')
+  assert.equal(label.textContent, 'Loading replies…')
   assert.deepEqual(shown(), [mine])
 
   firstPage.resolve(
@@ -276,7 +319,7 @@ test('a reply loaded with the others before its post answered is shown once', as
 })
 
 test('a reply posted before opening the replies stays counted after a failed page and the retry shows it once', async (t) => {
-  const { showReplies, post, count, shown, toggle } = setup(
+  const { showReplies, post, count, label, shown, toggle } = setup(
     t,
     inOrder(
       page(
@@ -292,11 +335,48 @@ test('a reply posted before opening the replies stays counted after a failed pag
   await showReplies()
   assert.equal(toggle.removed, false)
   assert.equal(count(), '3')
+  assert.equal(label.textContent, 'Show replies (3)')
   assert.deepEqual(shown(), ['r2', 'mine'])
 
   await showReplies()
   assert.deepEqual(shown(), ['r1', 'r2', 'mine'])
   assert.equal(toggle.removed, true)
+})
+
+test('a reply posted while loading is counted in the label restored after a failed page', async (t) => {
+  const firstPage = Promise.withResolvers()
+  const { showReplies, post, fetchPage, count, label, attributes, shown, toggle } = setup(
+    t,
+    inOrder(firstPage.promise, null, page([reply('r1', '2026-12-02T10:00:00+00:00')])),
+  )
+
+  const loading = showReplies()
+  await post(reply('mine', '2026-12-03T10:00:00+00:00'))
+  assert.equal(count(), '3')
+  assert.equal(label.textContent, 'Loading replies…')
+  assert.equal(attributes.get('aria-busy'), 'true')
+
+  firstPage.resolve(
+    page(
+      [reply('mine', '2026-12-03T10:00:00+00:00'), reply('r2', '2026-12-02T12:00:00+00:00')],
+      'c2',
+    ),
+  )
+  await loading
+  assert.equal(label.textContent, 'Show replies (3)')
+  assert.equal(attributes.has('aria-busy'), false)
+  assert.equal(toggle.removed, false)
+  assert.equal(toggle.disabled, false)
+  assert.deepEqual(shown(), ['r2', 'mine'])
+
+  await showReplies()
+  assert.deepEqual(
+    fetchPage.mock.calls.map(({ arguments: [, cursor] }) => cursor),
+    [null, 'c2', 'c2'],
+  )
+  assert.deepEqual(shown(), ['r1', 'r2', 'mine'])
+  assert.equal(toggle.removed, true)
+  assert.equal(attributes.has('aria-busy'), false)
 })
 
 test('a reply posted to opened replies goes to the end', async (t) => {
@@ -323,14 +403,12 @@ function createElement(tagName) {
     classList: { add: (name) => (el.className = `${el.className} ${name}`.trim()) },
     setAttribute: (name, value) => attributes.set(name, String(value)),
     getAttribute: (name) => attributes.get(name) ?? null,
+    hasAttribute: (name) => attributes.has(name),
     get attributeNames() {
       return [...attributes.keys()]
     },
     get children() {
       return el.childNodes.filter((child) => child.tagName)
-    },
-    get lastChild() {
-      return el.childNodes.at(-1) ?? null
     },
     get textContent() {
       return el.childNodes.map((child) => child.textContent).join('')
@@ -368,11 +446,7 @@ function createElement(tagName) {
   return el
 }
 
-test('counting a posted reply changes only the number on the replies button', async () => {
-  Object.assign(context, {
-    createPictureElement: () => createElement('picture'),
-    getPageLocales: () => ['en'],
-  })
+test('counting a posted reply changes only the count in the replies label', async () => {
   const controller = new CommentsController()
   Object.assign(controller, {
     commentsUrlValue: '/api/comments',
@@ -380,7 +454,7 @@ test('counting a posted reply changes only the number on the replies button', as
     profileUrlValue: '/app/user/__USER_ID__',
     currentUserIdValue: 'me',
     isLoggedInValue: true,
-    element: { dataset: {}, querySelector: () => ({ after() {} }) },
+    element: { dataset: translations, querySelector: () => ({ after() {} }) },
     inputTarget: { value: 'mine' },
     emptyTarget: {},
     cancelTarget: {},
@@ -397,18 +471,19 @@ test('counting a posted reply changes only the number on the replies button', as
   const replies = comment.querySelector('.docs-comments__replies')
   context.document.querySelector = () => replies
   const toggle = replies.querySelector('[data-comment-action="replies"]')
-  const [icon] = toggle.children
+  const [icon, label] = toggle.children
   const markup = () => ({
     type: toggle.type,
     className: toggle.className,
     title: toggle.title,
     attributes: toggle.attributeNames,
     icon: [icon.className, icon.textContent, icon.getAttribute('aria-hidden')],
+    label: label.className,
     nodes: toggle.childNodes.length,
   })
   const before = markup()
   assert.equal(toggle.dataset.replyCount, '2')
-  assert.equal(toggle.textContent, 'forum2')
+  assert.equal(label.textContent, 'Show replies (2)')
 
   controller.parentId = 'thread'
   context.fetch = async () => ({
@@ -424,10 +499,11 @@ test('counting a posted reply changes only the number on the replies button', as
   await controller.sendComment()
 
   assert.equal(toggle.dataset.replyCount, '3')
-  assert.equal(toggle.textContent, 'forum3')
-  assert.equal(toggle.children[0], icon)
+  assert.equal(label.textContent, 'Show replies (3)')
+  assert.deepEqual(toggle.children, [icon, label])
   assert.deepEqual(markup(), before)
   assert.deepEqual(before.icon, ['material-icons', 'forum', 'true'])
+  assert.equal(before.label, 'docs-comments__replies-label')
   assert.deepEqual(
     replies.children.map((el) => el.dataset.commentAction ?? el.dataset.commentId),
     ['replies', 'mine'],

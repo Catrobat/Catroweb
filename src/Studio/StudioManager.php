@@ -510,24 +510,9 @@ class StudioManager
     return $this->studio_repository->findStudioByName($studio_name);
   }
 
-  public function findAllStudiosWithUsersAndProjectsCount(): array
-  {
-    return $this->studio_repository->findAllStudiosWithUsersAndProjectsCount();
-  }
-
-  public function findStudiosWithUserContext(?User $user): array
-  {
-    return $this->studio_repository->findStudiosWithUserContext($user);
-  }
-
   public function findAllStudioActivities(Studio $studio): array
   {
     return $this->studio_activity_repository->findAllStudioActivities($studio);
-  }
-
-  public function findAllStudioActivitiesCombined(Studio $studio): array
-  {
-    return $this->studio_activity_repository->findAllStudioActivitiesCombined($studio);
   }
 
   public function countStudioActivities(?Studio $studio): int
@@ -752,16 +737,6 @@ class StudioManager
   public function findPendingJoinRequests(Studio $studio): array
   {
     return $this->studio_join_request_repository->findPendingJoinRequests($studio);
-  }
-
-  public function findApprovedJoinRequests(Studio $studio): array
-  {
-    return $this->studio_join_request_repository->findApprovedJoinRequests($studio);
-  }
-
-  public function findDeclinedJoinRequests(Studio $studio): array
-  {
-    return $this->studio_join_request_repository->findDeclinedJoinRequests($studio);
   }
 
   public function findJoinRequestById(string $joinRequestId): ?StudioJoinRequest

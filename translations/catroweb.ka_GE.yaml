@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'მანქანური თარგმანით შევსება'
   machineTranslationFailed: 'მანქანური თარგმანი ახლა მიუწვდომელია. გთხოვ, სცადე მოგვიანებით.'
   machineTranslationUnsupported: 'ამ ენისთვის მანქანური თარგმანი მიუწვდომელია.'
-  signApp:
-    generate_key: გასაღების გენერირება
-    help: დახმარება
 remixGraph:
   showRemixGraph: "რემიქსების გრაფი"
   by: 'by'
@@ -449,6 +446,10 @@ registration:
     helpTitle: "წერილი არ მიგიღია?"
     hint: "შეამოწმე სპამის საქაღალდე. ბმული 24 საათის განმავლობაში მოქმედებს."
     resendButton: "დადასტურების წერილის ხელახლა გაგზავნა"
+    wrongEmail: 'არასწორი ელფოსტის მისამართი შეიყვანე?'
+    changeButton: 'ელფოსტის მისამართის შეცვლა'
+    changed: 'მზადაა! გამოსწორებულ მისამართზე ახალი დადასტურების წერილი გავგზავნეთ.'
+    rateLimited: 'დღეს ელფოსტის მისამართი ძალიან ბევრჯერ შეცვალე. სცადე ხვალ თავიდან.'
   consentPending:
     title: "მშობლის თანხმობის მოლოდინში"
     message: "შენი ელფოსტა დადასტურებულია! სანამ პლატფორმას სრულად გამოიყენებ, მშობელმა ან მეურვემ თანხმობა უნდა მისცეს."
@@ -1018,7 +1019,26 @@ notForKids:
   confirmYes: "დიახ, გავაგრძელოთ!"
 moderation:
   report:
-    title: "დაჩივლე ამ %content_type%-ზე"
+    title_project: "დაასაჩივრე ეს პროექტი"
+    title_comment: "დაასაჩივრე ეს კომენტარი"
+    title_user: "დაასაჩივრე ეს მომხმარებელი"
+    title_studio: "დაასაჩივრე ეს სტუდია"
+    note_label: "დამატებითი ინფორმაცია"
+    select_category: "აირჩიე კატეგორია"
+    category:
+      copyright: "საავტორო უფლებები"
+      sexual_content: "სექსუალური შინაარსი"
+      graphic_violence: "გრაფიკული ძალადობა"
+      hateful_content: "სიძულვილის შემცველი კონტენტი"
+      improper_rating: "არასწორი შეფასება"
+      spam: "სპამი"
+      other: "სხვა"
+      inappropriate: "შეუსაბამო"
+      harassment: "შევიწროება"
+      impersonation: "სხვა პირის სახელით მოქმედება"
+      inappropriate_profile: "შეუსაბამო პროფილი"
+      spam_account: "სპამ-ანგარიში"
+      inappropriate_content: "შეუსაბამო კონტენტი"
     reason_placeholder: "გთხოვ, აღწერე, რატომ ჩივი ამაზე..."
     submit: "საჩივრის გაგზავნა"
     success: "შენი საჩივარი გაიგზავნა. გმადლობ."
@@ -1028,6 +1048,22 @@ moderation:
     unverified: "გთხოვ, დარწმუნდი, რომ შესული ხარ და შენი ანგარიშის ელფოსტა დადასტურებულია."
     rate_limited: "საჩივრებს ძალიან სწრაფად აგზავნი. გთხოვ, მოიცადე და სცადე ხელახლა."
     suspended: "შენი ანგარიში შეჩერებულია."
+  my_reports:
+    title: "ჩემი საჩივრები"
+    all: "ყველა"
+    pending: "მოლოდინში"
+    accepted: "მიღებული"
+    rejected: "უარყოფილი"
+    empty_all: "ჯერ არცერთი საჩივარი არ გაგიგზავნია."
+    empty_pending: "მოლოდინში მყოფი საჩივრები არ არის."
+    empty_accepted: "მიღებული საჩივრები არ არის."
+    empty_rejected: "უარყოფილი საჩივრები არ არის."
+    report_project: "პროექტის საჩივარი"
+    report_comment: "კომენტარის საჩივარი"
+    report_user: "მომხმარებლის საჩივარი"
+    report_studio: "სტუდიის საჩივარი"
+    category: "კატეგორია: %category%"
+    resolved: "განხილულია: %date%"
   appeal:
     button: "გასაჩივრება"
     title: "გაასაჩივრე ეს გადაწყვეტილება"
@@ -1089,6 +1125,8 @@ docs:
   video: "ვიდეოს ჩართვა (იტვირთება YouTube-დან)"
   comments: "კომენტარები და რჩევები"
   comments_empty: "კომენტარები ჯერ არ არის. რამე გაუგებარია, ან გაქვს რჩევა? დაწერე აქ."
+  show_replies: "პასუხების ჩვენება (%count%)"
+  loading_replies: "პასუხები იტვირთება…"
   reference_jump:
     start: "დაიწყე"
     move: "ამოძრავე"

@@ -32,8 +32,6 @@ use App\Utils\RequestHelper;
 use App\Utils\TimeUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
-use Doctrine\ORM\NonUniqueResultException;
-use Doctrine\ORM\NoResultException;
 use OpenAPI\Server\Model\ImageVariants;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -479,15 +477,6 @@ class ProjectManager
   /**
    * @internal
    * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function markAllProjectsAsNotYetMigrated(): void
-  {
-    $this->project_repository->markAllProjectsAsNotYetMigrated();
-  }
-
-  /**
-   * @internal
-   * ATTENTION! Internal use only! (no visible/private/debug check)
    *
    * Only the exact name: to the database, "Game" and "game", "Résumé" and "Resume", and any two emoji are the same
    */
@@ -535,17 +524,6 @@ class ProjectManager
   }
 
   /**
-   * @throws NoResultException
-   * @throws NonUniqueResultException
-   *
-   * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function findNext(string $previous_project_id): mixed
-  {
-    return $this->project_repository->findNext($previous_project_id);
-  }
-
-  /**
    * @internal
    * ATTENTION! Internal use only! (no visible/private/debug check)
    */
@@ -582,15 +560,6 @@ class ProjectManager
     }
 
     return null;
-  }
-
-  /**
-   * @internal
-   * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function findOneByRemixMigratedAt(?\DateTime $remix_migrated_at): ?Project
-  {
-    return $this->project_repository->findOneBy(['remix_migrated_at' => $remix_migrated_at]);
   }
 
   public function getUserProjects(string $user_id, ?int $limit = 20, ?int $offset = 0, ?string $flavor = null, string $max_version = ''): array
@@ -669,11 +638,6 @@ class ProjectManager
       : $this->project_repository->countPublicUserProjects($user_id, minor_id: $this->getCurrentMinorId());
   }
 
-  public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = ''): int
-  {
-    return $this->project_repository->countPublicUserProjects($user_id, $flavor, $max_version);
-  }
-
   public function getRecentProjects(?string $flavor = null, int $limit = 20, int $offset = 0, string $max_version = ''): array
   {
     return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'uploaded_at');
@@ -736,33 +700,6 @@ class ProjectManager
     }
 
     $this->entity_manager->flush();
-  }
-
-  public function getProjectsByTagInternalTitle(string $name, ?int $limit, int $offset): array
-  {
-    return $this->project_repository->getProjectsByTagInternalTitle($name, $limit, $offset);
-  }
-
-  public function getProjectsByExtensionInternalTitle(string $name, ?int $limit, int $offset): array
-  {
-    return $this->project_repository->getProjectsByExtensionInternalTitle($name, $limit, $offset);
-  }
-
-  public function searchTagCount(string $tag_name): int
-  {
-    return $this->project_repository->searchTagCount($tag_name);
-  }
-
-  public function searchExtensionCount(string $query): int
-  {
-    return $this->project_repository->searchExtensionCount($query);
-  }
-
-  public function getOtherMostDownloadedProjectsOfUsersThatAlsoDownloadedGivenProject(string $flavor, Project $project, ?int $limit, int $offset): array
-  {
-    return $this->project_repository->getOtherMostDownloadedProjectsOfUsersThatAlsoDownloadedGivenProject(
-      $flavor, $project, $limit, $offset
-    );
   }
 
   /**

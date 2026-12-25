@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Maschinelle Übersetzung einfügen'
   machineTranslationFailed: 'Die maschinelle Übersetzung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.'
   machineTranslationUnsupported: 'Für diese Sprache ist keine maschinelle Übersetzung verfügbar.'
-  signApp:
-    generate_key: Schlüssel erzeugen
-    help: Hilfe
 remixGraph:
   showRemixGraph: 'Remix Graph'
   by: 'um'
@@ -469,6 +466,10 @@ registration:
     helpTitle: "Keine E-Mail bekommen?"
     hint: "Schau in deinem Spam-Ordner nach. Der Link ist 24 Stunden gültig."
     resendButton: "Bestätigungs-E-Mail erneut senden"
+    wrongEmail: 'Falsche E-Mail-Adresse eingegeben?'
+    changeButton: 'E-Mail-Adresse ändern'
+    changed: 'Fertig! Wir haben eine neue Bestätigungs-E-Mail an die korrigierte Adresse geschickt.'
+    rateLimited: 'Du hast deine E-Mail-Adresse heute zu oft geändert. Versuch es morgen noch einmal.'
   consentPending:
     title: "Warten auf die Zustimmung der Eltern"
     message: "Deine E-Mail-Adresse ist bestätigt! Bevor du die Plattform voll nutzen kannst, muss ein Elternteil oder Erziehungsberechtigter zustimmen."
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: 'Ja, weiter!'
 moderation:
   report:
-    title: "Diesen Inhalt melden (%content_type%)"
+    title_project: "Dieses Projekt melden"
+    title_comment: "Diesen Kommentar melden"
+    title_user: "Diesen Nutzer melden"
+    title_studio: "Dieses Studio melden"
+    note_label: "Weitere Angaben"
+    select_category: "Bitte wähle eine Kategorie aus"
+    category:
+      copyright: "Urheberrecht"
+      sexual_content: "Sexuelle Inhalte"
+      graphic_violence: "Drastische Gewalt"
+      hateful_content: "Hasserfüllte Inhalte"
+      improper_rating: "Unpassende Bewertung"
+      spam: "Spam"
+      other: "Sonstiges"
+      inappropriate: "Unangemessen"
+      harassment: "Belästigung"
+      impersonation: "Identitätsvortäuschung"
+      inappropriate_profile: "Unangemessenes Profil"
+      spam_account: "Spam-Konto"
+      inappropriate_content: "Unangemessener Inhalt"
     reason_placeholder: "Bitte beschreibe, warum du das meldest..."
     submit: "Meldung absenden"
     success: "Deine Meldung wurde abgeschickt. Danke!"
@@ -1050,6 +1070,22 @@ moderation:
     unverified: "Bitte stelle sicher, dass du angemeldet bist und die E-Mail-Adresse deines Kontos bestätigt ist."
     rate_limited: "Du sendest Meldungen zu schnell. Bitte warte kurz und versuche es dann noch einmal."
     suspended: "Dein Konto ist gesperrt."
+  my_reports:
+    title: "Meine Meldungen"
+    all: "Alle"
+    pending: "Offen"
+    accepted: "Angenommen"
+    rejected: "Abgelehnt"
+    empty_all: "Du hast noch keine Meldungen abgegeben."
+    empty_pending: "Keine offenen Meldungen."
+    empty_accepted: "Keine angenommenen Meldungen."
+    empty_rejected: "Keine abgelehnten Meldungen."
+    report_project: "Projektmeldung"
+    report_comment: "Kommentarmeldung"
+    report_user: "Nutzermeldung"
+    report_studio: "Studiomeldung"
+    category: "Kategorie: %category%"
+    resolved: "Bearbeitet am: %date%"
   appeal:
     button: "Einspruch"
     title: "Einspruch gegen diese Entscheidung einlegen"
@@ -1111,6 +1147,8 @@ docs:
   video: "Video abspielen (lädt von YouTube)"
   comments: "Kommentare und Tipps"
   comments_empty: "Noch keine Kommentare. Ist etwas unklar, oder hast du einen Tipp? Schreib ihn hier."
+  show_replies: "Antworten anzeigen (%count%)"
+  loading_replies: "Antworten werden geladen …"
   reference_jump:
     start: "Starten"
     move: "Bewegen"

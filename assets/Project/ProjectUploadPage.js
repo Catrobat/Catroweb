@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function handleFile(file) {
     if (uploading) return
-    if (!file.name.endsWith('.catrobat')) {
+    if (!file.name.toLowerCase().endsWith('.catrobat')) {
       selectedFile = null
       fileInfo.style.display = 'none'
       submitBtn.disabled = true

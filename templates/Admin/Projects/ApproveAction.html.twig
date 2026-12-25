@@ -18,7 +18,10 @@
   <div class="btn-group">
     <form method="post" action="{{ admin.generateObjectUrl('invisible', object) }}" style="display: inline-block;">
       <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
-      <button type="submit" class="btn btn-sm btn-danger" title="Disapprove">
+      <button type="submit"
+              class="btn btn-sm btn-danger"
+              title="Disapprove"
+              onclick="return confirm('Hide project \'{{ object.name|e('js') }}\'? It will be pending deletion.')">
         <i class="fa fa-ban"></i>
         Set invisible
       </button>

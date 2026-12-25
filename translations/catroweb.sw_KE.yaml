@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Jaza tafsiri ya mashine'
   machineTranslationFailed: 'Tafsiri ya mashine haipatikani kwa sasa. Tafadhali jaribu tena baadaye.'
   machineTranslationUnsupported: 'Tafsiri ya mashine haipatikani kwa lugha hii.'
-  signApp:
-    generate_key: Tengeneza ufunguo
-    help: Msaada
 remixGraph:
   showRemixGraph: "Grafu ya remix"
   by: 'na'
@@ -449,6 +446,10 @@ registration:
     helpTitle: "Hukupata barua pepe?"
     hint: "Angalia folda yako ya barua taka. Kiungo ni halali kwa saa 24."
     resendButton: "Tuma tena barua pepe ya uthibitisho"
+    wrongEmail: 'Uliingiza anwani ya barua pepe isiyo sahihi?'
+    changeButton: 'Badilisha anwani ya barua pepe'
+    changed: 'Imekamilika! Tumetuma barua pepe mpya ya uthibitisho kwa anwani iliyorekebishwa.'
+    rateLimited: 'Umebadilisha anwani yako ya barua pepe mara nyingi mno leo. Tafadhali jaribu tena kesho.'
   consentPending:
     title: "Inasubiri idhini ya mzazi"
     message: "Barua pepe yako imethibitishwa! Kabla hujaweza kutumia jukwaa kikamilifu, mzazi au mlezi anahitaji kutoa idhini."
@@ -1018,7 +1019,26 @@ notForKids:
   confirmYes: "Ndiyo, endelea!"
 moderation:
   report:
-    title: "Ripoti %content_type% hii"
+    title_project: "Ripoti mradi huu"
+    title_comment: "Ripoti maoni haya"
+    title_user: "Ripoti mtumiaji huyu"
+    title_studio: "Ripoti studio hii"
+    note_label: "Maelezo ya ziada"
+    select_category: "Tafadhali chagua kategoria"
+    category:
+      copyright: "Hakimiliki"
+      sexual_content: "Maudhui ya ngono"
+      graphic_violence: "Vurugu za kutisha"
+      hateful_content: "Maudhui ya chuki"
+      improper_rating: "Ukadiriaji usiofaa"
+      spam: "Barua taka"
+      other: "Nyingine"
+      inappropriate: "Haifai"
+      harassment: "Unyanyasaji"
+      impersonation: "Kujifanya mtu mwingine"
+      inappropriate_profile: "Wasifu usiofaa"
+      spam_account: "Akaunti ya barua taka"
+      inappropriate_content: "Maudhui yasiyofaa"
     reason_placeholder: "Tafadhali eleza kwa nini unaripoti hili..."
     submit: "Tuma Ripoti"
     success: "Ripoti yako imetumwa. Asante."
@@ -1028,6 +1048,22 @@ moderation:
     unverified: "Tafadhali hakikisha umeingia na barua pepe ya akaunti yako imethibitishwa."
     rate_limited: "Unatuma ripoti haraka mno. Tafadhali subiri kisha ujaribu tena."
     suspended: "Akaunti yako imesimamishwa."
+  my_reports:
+    title: "Ripoti zangu"
+    all: "Zote"
+    pending: "Zinazosubiri"
+    accepted: "Zilizokubaliwa"
+    rejected: "Zilizokataliwa"
+    empty_all: "Bado hujawasilisha ripoti yoyote."
+    empty_pending: "Hakuna ripoti zinazosubiri."
+    empty_accepted: "Hakuna ripoti zilizokubaliwa."
+    empty_rejected: "Hakuna ripoti zilizokataliwa."
+    report_project: "Ripoti ya mradi"
+    report_comment: "Ripoti ya maoni"
+    report_user: "Ripoti ya mtumiaji"
+    report_studio: "Ripoti ya studio"
+    category: "Kategoria: %category%"
+    resolved: "Imeshughulikiwa: %date%"
   appeal:
     button: "Kata rufaa"
     title: "Kata rufaa dhidi ya uamuzi huu"
@@ -1089,6 +1125,8 @@ docs:
   video: "Cheza video (inapakiwa kutoka YouTube)"
   comments: "Maoni na vidokezo"
   comments_empty: "Bado hakuna maoni. Kuna kitu kisicho wazi, au una kidokezo? Kiandike hapa."
+  show_replies: "Onyesha majibu (%count%)"
+  loading_replies: "Inapakia majibu…"
   reference_jump:
     start: "Anza"
     move: "Sogeza"

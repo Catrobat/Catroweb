@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'مشینی ترجمہ بھرو'
   machineTranslationFailed: 'مشینی ترجمہ ابھی دستیاب نہیں ہے۔ براہ کرم بعد میں دوبارہ کوشش کرو۔'
   machineTranslationUnsupported: 'اس زبان کے لیے مشینی ترجمہ دستیاب نہیں ہے۔'
-  signApp:
-    generate_key: کلید بنائیں
-    help: مدد
 remixGraph:
   showRemixGraph: 'ریمکس گراف'
   by: از
@@ -469,6 +466,10 @@ registration:
     helpTitle: ای میل نہیں ملی؟
     hint: اپنا اسپام فولڈر دیکھو۔ لنک 24 گھنٹوں کے لیے کارآمد ہے۔
     resendButton: تصدیقی ای میل دوبارہ بھیجو
+    wrongEmail: 'غلط ای میل ایڈریس درج کر دیا؟'
+    changeButton: 'ای میل ایڈریس تبدیل کریں'
+    changed: 'ہو گیا! ہم نے درست کیے گئے ایڈریس پر نئی تصدیقی ای میل بھیج دی ہے۔'
+    rateLimited: 'آپ نے آج اپنا ای میل ایڈریس بہت زیادہ بار تبدیل کیا ہے۔ براہِ کرم کل دوبارہ کوشش کریں۔'
   consentPending:
     title: والدین کی رضامندی کا انتظار
     message: تمہاری ای میل کی تصدیق ہو گئی! پلیٹ فارم پوری طرح استعمال کرنے سے پہلے والدین یا سرپرست کو رضامندی دینی ہوگی۔
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: ہاں، آگے بڑھو!
 moderation:
   report:
-    title: اس %content_type% کو رپورٹ کرو
+    title_project: "اس پروجیکٹ کو رپورٹ کریں"
+    title_comment: "اس تبصرے کو رپورٹ کریں"
+    title_user: "اس صارف کو رپورٹ کریں"
+    title_studio: "اس اسٹوڈیو کو رپورٹ کریں"
+    note_label: "اضافی تفصیلات"
+    select_category: "براہ کرم ایک زمرہ منتخب کریں"
+    category:
+      copyright: "کاپی رائٹ"
+      sexual_content: "جنسی مواد"
+      graphic_violence: "شدید تشدد"
+      hateful_content: "نفرت انگیز مواد"
+      improper_rating: "غلط درجہ بندی"
+      spam: "سپیم"
+      other: "دیگر"
+      inappropriate: "نامناسب"
+      harassment: "ہراسانی"
+      impersonation: "جعل سازی"
+      inappropriate_profile: "نامناسب پروفائل"
+      spam_account: "سپیم اکاؤنٹ"
+      inappropriate_content: "نامناسب مواد"
     reason_placeholder: براہ کرم بتاؤ کہ تم اسے کیوں رپورٹ کر رہے ہو...
     submit: رپورٹ جمع کرو
     success: تمہاری رپورٹ جمع ہو گئی ہے۔ شکریہ۔
@@ -1050,6 +1070,22 @@ moderation:
     unverified: براہ کرم یقینی بناؤ کہ تم لاگ اِن ہو اور تمہارے اکاؤنٹ کی ای میل کی تصدیق ہو چکی ہے۔
     rate_limited: تم بہت جلدی جلدی رپورٹس بھیج رہے ہو۔ براہ کرم تھوڑا انتظار کرو اور دوبارہ کوشش کرو۔
     suspended: تمہارا اکاؤنٹ معطل ہے۔
+  my_reports:
+    title: "میری رپورٹس"
+    all: "سب"
+    pending: "زیرِ التوا"
+    accepted: "منظور شدہ"
+    rejected: "مسترد شدہ"
+    empty_all: "آپ نے ابھی تک کوئی رپورٹ جمع نہیں کرائی۔"
+    empty_pending: "کوئی زیرِ التوا رپورٹ نہیں۔"
+    empty_accepted: "کوئی منظور شدہ رپورٹ نہیں۔"
+    empty_rejected: "کوئی مسترد شدہ رپورٹ نہیں۔"
+    report_project: "پروجیکٹ رپورٹ"
+    report_comment: "تبصرے کی رپورٹ"
+    report_user: "صارف رپورٹ"
+    report_studio: "اسٹوڈیو رپورٹ"
+    category: "زمرہ: %category%"
+    resolved: "نمٹائی گئی: %date%"
   appeal:
     button: اپیل
     title: اس فیصلے کے خلاف اپیل کرو
@@ -1111,6 +1147,8 @@ docs:
   video: "ویڈیو چلائیں (YouTube سے لوڈ ہوتی ہے)"
   comments: "تبصرے اور مشورے"
   comments_empty: "ابھی تک کوئی تبصرہ نہیں۔ کچھ واضح نہیں ہے، یا آپ کے پاس کوئی مشورہ ہے؟ یہاں لکھیں۔"
+  show_replies: "جوابات دکھائیں (%count%)"
+  loading_replies: "جوابات لوڈ ہو رہے ہیں…"
   reference_jump:
     start: "شروع کرو"
     move: "حرکت دو"

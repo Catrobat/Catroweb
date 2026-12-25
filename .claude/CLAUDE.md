@@ -108,6 +108,7 @@ Before committing (all must pass): `bin/php-cs-fixer fix <file>` → `bin/phpsta
 
 - Section access comes from `ROLE_<ADMIN_SERVICE_ID>_ALL` (dots → `_`); a role naming a missing admin grants nothing, silently. Scoped roles get these plus `ROLE_SONATA_ADMIN`, never `ROLE_ADMIN`.
 - `ROLE_SONATA_ADMIN` only passes `^/admin/`: every custom admin controller action must call `$this->admin->checkAccess()` itself.
+- No select box over users, projects or studios (an `EntityType`, or a filter on the association itself): it loads the whole table on every visit. Filter by `user.username`; in forms use `ModelAutocompleteType`, which checks `list` on the searched admin. Scoped roles lack that, so pass `'target_admin_access_action' => UserAdmin::AUTOCOMPLETE` (`AutocompleteAccessTrait`) and grant the role `ROLE_<SEARCHED_ADMIN_ID>_AUTOCOMPLETE`.
 
 ## Moderation
 

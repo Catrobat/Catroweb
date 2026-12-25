@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'מלא בתרגום מכונה'
   machineTranslationFailed: 'תרגום מכונה לא זמין כרגע. נסה שוב מאוחר יותר.'
   machineTranslationUnsupported: 'תרגום מכונה לא זמין עבור השפה הזו.'
-  signApp:
-    generate_key: יצירת מפתח
-    help: עזרה
 remixGraph:
   showRemixGraph: "גרף רמיקסים"
   by: 'by'
@@ -469,6 +466,10 @@ registration:
     helpTitle: "לא קיבלת את הדוא\"ל?"
     hint: "בדוק את תיקיית הספאם. הקישור תקף ל-24 שעות."
     resendButton: "שלח שוב דוא\"ל אימות"
+    wrongEmail: 'הזנת כתובת דוא"ל שגויה?'
+    changeButton: 'שנה כתובת דוא"ל'
+    changed: 'מוכן! שלחנו דוא"ל אימות חדש לכתובת המתוקנת.'
+    rateLimited: 'שינית את כתובת הדוא"ל שלך יותר מדי פעמים היום. נסה שוב מחר.'
   consentPending:
     title: "ממתין להסכמת הורים"
     message: "הדוא\"ל שלך אומת! לפני שתוכל להשתמש בפלטפורמה במלואה, הורה או אפוטרופוס צריך לתת הסכמה."
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: "כן, המשך!"
 moderation:
   report:
-    title: "דווח על %content_type% זה"
+    title_project: "דווח על הפרויקט הזה"
+    title_comment: "דווח על התגובה הזו"
+    title_user: "דווח על המשתמש הזה"
+    title_studio: "דווח על הסטודיו הזה"
+    note_label: "פרטים נוספים"
+    select_category: "בחר קטגוריה"
+    category:
+      copyright: "זכויות יוצרים"
+      sexual_content: "תוכן מיני"
+      graphic_violence: "אלימות גרפית"
+      hateful_content: "תוכן שנאה"
+      improper_rating: "דירוג לא הולם"
+      spam: "ספאם"
+      other: "אחר"
+      inappropriate: "לא הולם"
+      harassment: "הטרדה"
+      impersonation: "התחזות"
+      inappropriate_profile: "פרופיל לא הולם"
+      spam_account: "חשבון ספאם"
+      inappropriate_content: "תוכן לא הולם"
     reason_placeholder: "תאר למה אתה מדווח על זה..."
     submit: "שלח דיווח"
     success: "הדיווח שלך נשלח. תודה."
@@ -1050,6 +1070,22 @@ moderation:
     unverified: "ודא שאתה מחובר ושכתובת הדוא\"ל של החשבון שלך אומתה."
     rate_limited: "אתה שולח דיווחים מהר מדי. המתן ונסה שוב."
     suspended: "החשבון שלך מושעה."
+  my_reports:
+    title: "הדיווחים שלי"
+    all: "הכול"
+    pending: "ממתינים"
+    accepted: "אושרו"
+    rejected: "נדחו"
+    empty_all: "עדיין לא שלחת דיווחים."
+    empty_pending: "אין דיווחים ממתינים."
+    empty_accepted: "אין דיווחים שאושרו."
+    empty_rejected: "אין דיווחים שנדחו."
+    report_project: "דיווח על פרויקט"
+    report_comment: "דיווח על תגובה"
+    report_user: "דיווח על משתמש"
+    report_studio: "דיווח על סטודיו"
+    category: "קטגוריה: %category%"
+    resolved: "טופל ב: %date%"
   appeal:
     button: "ערער"
     title: "ערער על ההחלטה הזו"
@@ -1111,6 +1147,8 @@ docs:
   video: "הפעל וידאו (נטען מ-YouTube)"
   comments: "תגובות וטיפים"
   comments_empty: "עדיין אין תגובות. משהו לא ברור, או שיש לך טיפ? כתבו אותו כאן."
+  show_replies: "הצגת תשובות (%count%)"
+  loading_replies: "טוען תשובות…"
   reference_jump:
     start: "להתחיל"
     move: "לזוז"

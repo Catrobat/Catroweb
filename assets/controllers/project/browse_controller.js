@@ -505,7 +505,9 @@ export default class extends Controller {
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
 
-        const { showReportDialog } = await import('../../Moderation/ReportDialog')
+        const { showReportDialog, reportDialogTexts } = await import(
+          '../../Moderation/ReportDialog'
+        )
         showReportDialog({
           contentType: 'project',
           contentId: projectId,
@@ -525,6 +527,7 @@ export default class extends Controller {
             rateLimited: this.element.dataset.transReportRateLimited || 'Too many reports',
             notePlaceholder:
               this.element.dataset.transReportPlaceholder || 'Please describe the issue...',
+            ...reportDialogTexts(this.element.dataset),
           },
         })
       })

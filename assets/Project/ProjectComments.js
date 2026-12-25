@@ -104,7 +104,7 @@ export function ProjectComments(config) {
     const reportButton = event.target.closest('.comment-report-button')
     if (reportButton) {
       event.stopPropagation()
-      import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+      import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
         showReportDialog({
           contentType: reportButton.dataset.contentType || 'comment',
           contentId: reportButton.dataset.contentId,
@@ -123,6 +123,7 @@ export function ProjectComments(config) {
             suspended: projectComments?.dataset.transReportSuspended,
             rateLimited: projectComments?.dataset.transReportRateLimited,
             notePlaceholder: projectComments?.dataset.transReportPlaceholder,
+            ...reportDialogTexts(projectComments?.dataset ?? {}),
           },
         })
       })

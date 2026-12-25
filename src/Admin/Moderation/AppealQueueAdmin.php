@@ -53,7 +53,7 @@ class AppealQueueAdmin extends AbstractAdmin
       ->add('created_at', DateTimeRangeFilter::class, [
         'field_type' => DateTimeRangePickerType::class,
       ])
-      ->add('appellant', null, ['label' => 'Appellant'])
+      ->add('appellant.username', null, ['label' => 'Appellant'])
     ;
   }
 

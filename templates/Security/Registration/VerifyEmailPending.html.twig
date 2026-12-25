@@ -37,6 +37,39 @@
               {{ 'registration.verifyPending.resendButton'|trans({}, 'catroweb') }}
             </button>
           </form>
+
+          <hr class="my-3">
+
+          <p class="text-muted small mb-2">{{ 'registration.verifyPending.wrongEmail'|trans({}, 'catroweb') }}</p>
+
+          {# Uses PATCH /api/users/me: it also sends the verification mail to the new address. #}
+          <form novalidate class="d-flex flex-column gap-2" style="max-width: 320px;"
+                {{ stimulus_controller('security--verify-pending', {
+                  apiPath: path('open_api_server_users_usersmepatch'),
+                  changedText: 'registration.verifyPending.changed'|trans({}, 'catroweb'),
+                  rateLimitedText: 'registration.verifyPending.rateLimited'|trans({}, 'catroweb'),
+                  errorText: 'errors.unspecified'|trans({}, 'catroweb'),
+                }) }}
+                data-security--verify-pending-target="form"
+                data-action="submit->security--verify-pending#change">
+            <label class="visually-hidden" for="verify-pending-email">{{ 'login.email'|trans({}, 'catroweb') }}</label>
+            <input type="email" id="verify-pending-email" class="form-control form-control-sm" autocomplete="email"
+                   maxlength="180" required value="{{ app.user.email }}"
+                   placeholder="{{ 'login.email'|trans({}, 'catroweb') }}"
+                   data-security--verify-pending-target="email">
+            {# Accounts that sign in only with OAuth have no password to confirm with. #}
+            {% if not app.user.hasOnlyOAuthSignIn() %}
+              <label class="visually-hidden" for="verify-pending-password">{{ 'profile.oldPass'|trans({}, 'catroweb') }}</label>
+              <input type="password" id="verify-pending-password" class="form-control form-control-sm" autocomplete="current-password"
+                     required placeholder="{{ 'profile.oldPass'|trans({}, 'catroweb') }}"
+                     data-security--verify-pending-target="password">
+            {% endif %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary align-self-start"
+                    data-security--verify-pending-target="submit">
+              {{ 'registration.verifyPending.changeButton'|trans({}, 'catroweb') }}
+            </button>
+            <div class="d-none" role="status" data-security--verify-pending-target="feedback"></div>
+          </form>
         </div>
       </details>
 
@@ -44,4 +77,8 @@
   </div>
 </div>
 
+{% endblock %}
+
+{% block javascript %}
+  {{ vite_entry_script_tags('verify_email_pending_page') }}
 {% endblock %}

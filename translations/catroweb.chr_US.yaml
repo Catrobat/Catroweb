@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎯᎧᎲᏓ'
   machineTranslationFailed: 'ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎪᎯ ᎥᏝ ᏰᎭ. ᎣᏂ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
   machineTranslationUnsupported: 'ᎯᎠ ᎦᏬᏂᎯᏍᏗ ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎥᏝ ᏰᎭ.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: 'ᎢᏤ ᏂᏛᏁᎸ ᏗᏟᎶᏍᏔᏅ'
   by: 'by'
@@ -449,6 +446,10 @@ registration:
     helpTitle: 'Email ᎥᏝ ᏱᏣᏩᏛ?'
     hint: 'Spam ᎾᎿᎢ ᎯᎦᏔ. ᎤᏯᏅᏗ 24 ᏧᏒᎯᏛ ᎢᏳᏟᎶᏛ ᎣᏏᏳ.'
     resendButton: 'ᏔᎵᏁ ᎤᏙᎯᏳ ᏂᎬᏁᏗ email ᎯᏅᏍᏓ'
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: 'ᎤᏂᏙᏓ ᎤᏂᎵᏍᎨᏓ ᎠᎦᏘᏍᎪ'
     message: 'ᏣᏤᎵ email ᎤᏙᎯᏳ! ᎠᏏᏉ ᏂᎦᎥ ᏣᏁᏗ, ᏣᏙᏓ ᎠᎴᏱᎩ ᏣᎦᏘᏯ ᎤᎵᏍᎨᏓ ᎤᏁᏗ ᎤᏚᎵ.'
@@ -1018,7 +1019,26 @@ notForKids:
   confirmYes: 'ᎥᎥ, ᎮᎾ!'
 moderation:
   report:
-    title: 'ᎯᎠ %content_type% ᎯᏃᎲᏏ'
+    title_project: "Report this project"
+    title_comment: "Report this comment"
+    title_user: "Report this user"
+    title_studio: "Report this studio"
+    note_label: "Additional details"
+    select_category: "Please select a category"
+    category:
+      copyright: "Copyright"
+      sexual_content: "Sexual content"
+      graphic_violence: "Graphic violence"
+      hateful_content: "Hateful content"
+      improper_rating: "Improper rating"
+      spam: "Spam"
+      other: "Other"
+      inappropriate: "Inappropriate"
+      harassment: "Harassment"
+      impersonation: "Impersonation"
+      inappropriate_profile: "Inappropriate profile"
+      spam_account: "Spam account"
+      inappropriate_content: "Inappropriate content"
     reason_placeholder: 'ᎦᏙᏃ ᎯᎠ ᎯᏃᎲᏏ ᎪᏪᎳ...'
     submit: 'ᏣᏃᎲᏎᎸ ᎯᏅᏍᏓ'
     success: 'ᏣᏃᎲᏎᎸ ᎦᏅᏍᏔᏅ. ᏩᏙ.'
@@ -1028,6 +1048,22 @@ moderation:
     unverified: 'ᏫᏴᎭ ᎠᎴ ᏣᏓᏍᏆᏂᎪᏗ ᏕᏣᏙᎥ email ᎤᏙᎯᏳ ᎨᏎᏍᏗ.'
     rate_limited: 'ᎤᏣᏘ ᏂᏣᎦᏲᎾ ᏕᎯᏃᎲᏍᎦ. ᎯᎦᏘᏓ ᎠᎴ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
     suspended: 'ᏕᏣᏙᎥ ᎠᎦᏘᏴᏒ.'
+  my_reports:
+    title: "My Reports"
+    all: "All"
+    pending: "Pending"
+    accepted: "Accepted"
+    rejected: "Rejected"
+    empty_all: "You haven't filed any reports yet."
+    empty_pending: "No pending reports."
+    empty_accepted: "No accepted reports."
+    empty_rejected: "No rejected reports."
+    report_project: "Project report"
+    report_comment: "Comment report"
+    report_user: "User report"
+    report_studio: "Studio report"
+    category: "Category: %category%"
+    resolved: "Resolved: %date%"
   appeal:
     button: 'ᎯᏬᏂᏏ'
     title: 'ᎯᎠ ᎤᏁᏨ ᎯᏬᏂᏏ'
@@ -1089,6 +1125,8 @@ docs:
   video: "Play video (loads from YouTube)"
   comments: "Comments and tips"
   comments_empty: "No comments yet. Is something unclear, or do you have a tip? Write it here."
+  show_replies: "ᏗᏁᏤᎢ ᎯᎪᏩᏛᎭ (%count%)"
+  loading_replies: "ᏗᏁᏤᎢ ᎦᎷᎯᏍᏗᎭ…"
   reference_jump:
     start: "ᎠᎴᏂᏍᏗ"
     move: "ᎠᏂᎩᏍᏗ"

@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Попълни машинен превод'
   machineTranslationFailed: 'Машинният превод в момента не е достъпен. Опитай отново по-късно.'
   machineTranslationUnsupported: 'Машинният превод не е достъпен за този език.'
-  signApp:
-    generate_key: Генерирай ключ
-    help: Помощ
 remixGraph:
   showRemixGraph: 'Графика на ремиксите'
   by: 'от'
@@ -470,6 +467,10 @@ registration:
     helpTitle: "Не получи имейла?"
     hint: "Провери папката за спам. Линкът е валиден 24 часа."
     resendButton: "Изпрати отново имейла за потвърждение"
+    wrongEmail: 'Въвел си грешен имейл адрес?'
+    changeButton: 'Промени имейл адреса'
+    changed: 'Готово! Изпратихме нов имейл за потвърждение на поправения адрес.'
+    rateLimited: 'Днес си променял имейл адреса си твърде често. Опитай отново утре.'
   consentPending:
     title: "Изчакване на родителско съгласие"
     message: "Имейлът ти е потвърден! Преди да можеш да използваш платформата напълно, родител или настойник трябва да даде съгласие."
@@ -1041,7 +1042,26 @@ notForKids:
   confirmYes: 'Да, продължи!'
 moderation:
   report:
-    title: "Докладвай: %content_type%"
+    title_project: "Докладвай този проект"
+    title_comment: "Докладвай този коментар"
+    title_user: "Докладвай този потребител"
+    title_studio: "Докладвай това студио"
+    note_label: "Допълнителни подробности"
+    select_category: "Избери категория"
+    category:
+      copyright: "Авторски права"
+      sexual_content: "Сексуално съдържание"
+      graphic_violence: "Графично насилие"
+      hateful_content: "Съдържание, предизвикващо омраза"
+      improper_rating: "Неправилна оценка"
+      spam: "Спам"
+      other: "Друго"
+      inappropriate: "Неподходящо"
+      harassment: "Тормоз"
+      impersonation: "Представяне за друг"
+      inappropriate_profile: "Неподходящ профил"
+      spam_account: "Спам акаунт"
+      inappropriate_content: "Неподходящо съдържание"
     reason_placeholder: "Опиши защо докладваш това..."
     submit: "Изпрати сигнала"
     success: "Сигналът ти е изпратен. Благодарим ти."
@@ -1051,6 +1071,22 @@ moderation:
     unverified: "Увери се, че си влязъл и имейлът на акаунта ти е потвърден."
     rate_limited: "Изпращаш сигнали твърде бързо. Изчакай и опитай отново."
     suspended: "Акаунтът ти е спрян."
+  my_reports:
+    title: "Моите доклади"
+    all: "Всички"
+    pending: "Чакащи"
+    accepted: "Приети"
+    rejected: "Отхвърлени"
+    empty_all: "Все още не си подавал(а) доклади."
+    empty_pending: "Няма чакащи доклади."
+    empty_accepted: "Няма приети доклади."
+    empty_rejected: "Няма отхвърлени доклади."
+    report_project: "Доклад за проект"
+    report_comment: "Доклад за коментар"
+    report_user: "Доклад за потребител"
+    report_studio: "Доклад за студио"
+    category: "Категория: %category%"
+    resolved: "Разгледан на: %date%"
   appeal:
     button: "Обжалвай"
     title: "Обжалвай това решение"
@@ -1112,6 +1148,8 @@ docs:
   video: "Пусни видеото (зарежда се от YouTube)"
   comments: "Коментари и съвети"
   comments_empty: "Все още няма коментари. Нещо не е ясно или имаш съвет? Напиши го тук."
+  show_replies: "Покажи отговорите (%count%)"
+  loading_replies: "Зареждане на отговорите…"
   reference_jump:
     start: "Започни"
     move: "Движи се"

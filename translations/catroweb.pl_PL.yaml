@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Wypełnij tłumaczeniem maszynowym'
   machineTranslationFailed: 'Tłumaczenie maszynowe jest teraz niedostępne. Spróbuj ponownie później.'
   machineTranslationUnsupported: 'Tłumaczenie maszynowe jest niedostępne dla tego języka.'
-  signApp:
-    generate_key: Wygeneruj klucz
-    help: Pomoc
 remixGraph:
   showRemixGraph: 'Pokaż Drzewo Remiksów'
   by: 'o'
@@ -469,6 +466,10 @@ registration:
     helpTitle: "Nie dostałeś e-maila?"
     hint: "Sprawdź folder spam. Link jest ważny przez 24 godziny."
     resendButton: "Wyślij ponownie e-mail weryfikacyjny"
+    wrongEmail: 'Wpisałeś zły adres e-mail?'
+    changeButton: 'Zmień adres e-mail'
+    changed: 'Gotowe! Wysłaliśmy nowy e-mail weryfikacyjny na poprawiony adres.'
+    rateLimited: 'Zmieniałeś dzisiaj adres e-mail zbyt często. Spróbuj ponownie jutro.'
   consentPending:
     title: "Czekamy na zgodę rodzica"
     message: "Twój e-mail jest zweryfikowany! Zanim zaczniesz w pełni korzystać z platformy, rodzic lub opiekun musi wyrazić zgodę."
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: 'Tak, kontynuuj!'
 moderation:
   report:
-    title: "Zgłoś: %content_type%"
+    title_project: "Zgłoś ten projekt"
+    title_comment: "Zgłoś ten komentarz"
+    title_user: "Zgłoś tego użytkownika"
+    title_studio: "Zgłoś to studio"
+    note_label: "Dodatkowe szczegóły"
+    select_category: "Wybierz kategorię"
+    category:
+      copyright: "Prawa autorskie"
+      sexual_content: "Treści seksualne"
+      graphic_violence: "Drastyczna przemoc"
+      hateful_content: "Treści szerzące nienawiść"
+      improper_rating: "Nieprawidłowa ocena"
+      spam: "Spam"
+      other: "Inne"
+      inappropriate: "Niewłaściwe"
+      harassment: "Nękanie"
+      impersonation: "Podszywanie się pod kogoś"
+      inappropriate_profile: "Niewłaściwy profil"
+      spam_account: "Konto spamowe"
+      inappropriate_content: "Niewłaściwa treść"
     reason_placeholder: "Opisz, dlaczego to zgłaszasz..."
     submit: "Wyślij zgłoszenie"
     success: "Twoje zgłoszenie zostało wysłane. Dziękujemy."
@@ -1050,6 +1070,22 @@ moderation:
     unverified: "Upewnij się, że jesteś zalogowany i adres e-mail Twojego konta jest zweryfikowany."
     rate_limited: "Wysyłasz zgłoszenia zbyt szybko. Poczekaj chwilę i spróbuj ponownie."
     suspended: "Twoje konto jest zawieszone."
+  my_reports:
+    title: "Moje zgłoszenia"
+    all: "Wszystkie"
+    pending: "Oczekujące"
+    accepted: "Przyjęte"
+    rejected: "Odrzucone"
+    empty_all: "Nie wysłano jeszcze żadnych zgłoszeń."
+    empty_pending: "Brak oczekujących zgłoszeń."
+    empty_accepted: "Brak przyjętych zgłoszeń."
+    empty_rejected: "Brak odrzuconych zgłoszeń."
+    report_project: "Zgłoszenie projektu"
+    report_comment: "Zgłoszenie komentarza"
+    report_user: "Zgłoszenie użytkownika"
+    report_studio: "Zgłoszenie studia"
+    category: "Kategoria: %category%"
+    resolved: "Rozpatrzono: %date%"
   appeal:
     button: "Odwołaj się"
     title: "Odwołaj się od tej decyzji"
@@ -1111,6 +1147,8 @@ docs:
   video: "Odtwórz wideo (ładuje się z YouTube)"
   comments: "Komentarze i wskazówki"
   comments_empty: "Nie ma jeszcze komentarzy. Coś jest niejasne albo masz wskazówkę? Napisz ją tutaj."
+  show_replies: "Pokaż odpowiedzi (%count%)"
+  loading_replies: "Wczytywanie odpowiedzi…"
   reference_jump:
     start: "Zacznij"
     move: "Ruszaj"
