@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Bevestig je e-mailadres'
   welcome: 'Welkom bij Catrobat!'
   greeting: 'Bedankt voor je aanmelding! Bevestig je e-mailadres om te beginnen.'
-  message: 'Klik op de knop hieronder om je e-mailadres te bevestigen. Deze link is geldig tot %time% en kan maar één keer worden gebruikt.'
+  message: 'Klik op de knop hieronder om je e-mailadres te bevestigen. Deze link is 24 uur geldig en kan maar één keer worden gebruikt.'
   button: 'E-mailadres bevestigen'
   ignore: 'Als je geen Catrobat-account hebt aangemaakt, kun je deze e-mail gewoon negeren.'
   autoDelete: 'Niet-bevestigde accounts worden na 30 dagen automatisch verwijderd.'
@@ -288,7 +288,7 @@ parent:
       text: 'Volgens de EU-regels voor kinderbescherming (AVG/GDPR) en COPPA heb je het recht om: de gegevens die we over je kind hebben in te zien, een kopie van die gegevens aan te vragen, je toestemming op elk moment in te trekken (waardoor het account wordt beperkt) en het account van je kind en alle bijbehorende gegevens definitief te laten verwijderen.'
     minorRestrictions:
       title: 'Welke beperkingen gelden voor accounts van minderjarigen?'
-      text: 'Gebruikers jonger dan 16 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
+      text: 'Gebruikers jonger dan 14 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
     manageButton: 'Account van je kind beheren'
   portal:
     title: 'Ouderportaal'
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Het lijkt erop dat je geen meldingen over projecten hebt.'
   studio-deletion-warning:
     message: 'Je studio "%studio_name%" heeft geen projecten en er is 90 dagen niets in gebeurd. Hij wordt over %days% dagen verwijderd, tenzij je een project toevoegt.'
+    requester: 'De studio "%studio_name%" waarvan je lid wilt worden heeft geen projecten en er is 90 dagen niets in gebeurd. Hij wordt over %days% dagen verwijderd, samen met je verzoek.'
   project-files-lost:
     message: 'Door een serverfout zijn de bestanden van %count% van je projecten verloren gegaan: %projects%. Ze zijn verborgen tot je ze opnieuw uploadt vanuit Pocket Code. Projecten die niet binnen 14 dagen opnieuw worden geüpload, worden verwijderd.'
     more: 'en nog %count%'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'De verborgen inhoud wordt %days% dagen nadat hij verborgen is verwijderd, tenzij je het oplost of bezwaar maakt.'
   moderation-hidden:
     message: 'Een moderator heeft een melding over je inhoud bekeken en hem verborgen omdat hij onze communityregels overtreedt.'
+  moderation-avatar-removed:
+    message: 'Je profielfoto is verwijderd omdat die op inhoud voor volwassenen leek. Je kunt een andere uploaden.'
   moderation-reason:
     image: '{1}Een afbeelding (%names%) leek inhoud voor volwassenen.|]1,Inf]Enkele afbeeldingen (%names%) leken inhoud voor volwassenen.'
     screenshot: 'De schermafbeelding leek inhoud voor volwassenen.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Aanvullende informatie: additionalInfo'
     feature_1: 'De functie featureName is niet beschikbaar van maintenanceStart tot maintenanceEnd'
-    feature_2: 'De functie'
-    feature_3: 'De functie'
+    feature_2: 'De functie featureName is momenteel niet beschikbaar'
 MarkNotForKids: 'Markeren als niet geschikt voor kinderen'
 MarkSafeForKids: 'Markeren als geschikt voor kinderen'
 notForKids:

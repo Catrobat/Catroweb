@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Zweryfikuj swój adres e-mail"
   welcome: "Witaj w Catrobat!"
   greeting: "Dzięki za rejestrację! Zweryfikuj swój adres e-mail, aby zacząć."
-  message: "Kliknij przycisk poniżej, aby potwierdzić swój adres e-mail. Ten link jest ważny do %time% i można go użyć tylko raz."
+  message: "Kliknij przycisk poniżej, aby potwierdzić swój adres e-mail. Ten link jest ważny przez 24 godziny i można go użyć tylko raz."
   button: "Zweryfikuj adres e-mail"
   ignore: "Jeśli nie zakładałeś konta Catrobat, możesz zignorować tę wiadomość."
   autoDelete: "Niezweryfikowane konta są automatycznie usuwane po 30 dniach."
@@ -288,7 +288,7 @@ parent:
       text: "Zgodnie z unijnymi przepisami o ochronie dzieci (RODO) oraz COPPA masz prawo: wglądu w dane, które przechowujemy o Twoim dziecku, otrzymania kopii tych danych, wycofania zgody w dowolnym momencie (co ogranicza konto) oraz żądania trwałego usunięcia konta Twojego dziecka i wszystkich powiązanych danych."
     minorRestrictions:
       title: "Jakie ograniczenia dotyczą kont osób niepełnoletnich?"
-      text: "Użytkownicy poniżej 16 lat nie mogą pisać ani czytać komentarzy, obserwować innych użytkowników ani oglądać treści oznaczonych jako nieodpowiednie dla dzieci. Nadal mogą tworzyć i przesyłać projekty, przeglądać publiczne projekty i reagować na projekty polubieniami. Te ograniczenia mają zapewnić bezpieczne środowisko nauki."
+      text: "Użytkownicy poniżej 14 lat nie mogą pisać ani czytać komentarzy, obserwować innych użytkowników ani oglądać treści oznaczonych jako nieodpowiednie dla dzieci. Nadal mogą tworzyć i przesyłać projekty, przeglądać publiczne projekty i reagować na projekty polubieniami. Te ograniczenia mają zapewnić bezpieczne środowisko nauki."
     manageButton: "Zarządzaj kontem dziecka"
   portal:
     title: "Portal dla rodziców"
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: "Wygląda na to, że nie masz żadnych powiadomień o projektach."
   studio-deletion-warning:
     message: 'Twoje studio „%studio_name%” nie ma projektów i od 90 dni nic się w nim nie działo. Zostanie usunięte za %days% dni, chyba że dodasz projekt.'
+    requester: 'Studio „%studio_name%”, do którego chcesz dołączyć, nie ma projektów i od 90 dni nic się w nim nie działo. Zostanie usunięte za %days% dni razem z twoją prośbą.'
   project-files-lost:
     message: 'Przez błąd serwera utracono pliki %count% Twoich projektów: %projects%. Są ukryte, dopóki nie prześlesz ich ponownie z Pocket Code. Projekty, które nie zostaną ponownie przesłane w ciągu 14 dni, zostaną usunięte.'
     more: 'i %count% więcej'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Ukryta treść zostanie usunięta %days% dni po ukryciu, chyba że ją poprawisz lub się odwołasz.'
   moderation-hidden:
     message: 'Moderator sprawdził zgłoszenie dotyczące Twojej treści i ukrył ją, ponieważ łamie zasady naszej społeczności.'
+  moderation-avatar-removed:
+    message: 'Twoje zdjęcie profilowe zostało usunięte, ponieważ wyglądało na treść dla dorosłych. Możesz przesłać inne.'
   moderation-reason:
     image: '{1}Obraz (%names%) wyglądał na treść dla dorosłych.|]1,Inf]Niektóre obrazy (%names%) wyglądały na treści dla dorosłych.'
     screenshot: 'Zrzut ekranu wyglądał na treść dla dorosłych.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Dodatkowe informacje: additionalInfo'
     feature_1: 'Funkcja featureName jest niedostępna od maintenanceStart do maintenanceEnd'
-    feature_2: 'Funkcja'
-    feature_3: 'Funkcja'
+    feature_2: 'Funkcja featureName jest obecnie niedostępna'
 MarkNotForKids: Oznacz jako niezabezpieczone dla dzieci
 MarkSafeForKids: Oznacz jako bezpieczne dla dzieci
 notForKids:

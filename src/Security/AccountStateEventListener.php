@@ -33,7 +33,8 @@ class AccountStateEventListener
   public function __invoke(RequestEvent $event): void
   {
     $request = $event->getRequest();
-    $path = $request->getPathInfo();
+    // Same normalised path as the router.
+    $path = rawurldecode($request->getPathInfo());
 
     if (!str_starts_with($path, '/api/')) {
       return;

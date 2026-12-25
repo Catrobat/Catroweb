@@ -101,6 +101,9 @@ class SecurityHeadersSubscriber
       'worker-src '.implode(' ', $worker_src),
       'frame-src '.implode(' ', $frame_src),
       "frame-ancestors 'self'",
+      // No page has a <base>, and every form posts to this site.
+      "base-uri 'none'",
+      "form-action 'self'",
     ]);
   }
 

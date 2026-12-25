@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "E-pochta manzilingni tasdiqla"
   welcome: "Catrobat'ga xush kelibsan!"
   greeting: "Roʻyxatdan oʻtganing uchun rahmat! Boshlash uchun e-pochta manzilingni tasdiqla."
-  message: "E-pochtangni tasdiqlash uchun quyidagi tugmani bos. Bu havola %time% gacha amal qiladi va faqat bir marta ishlatilishi mumkin."
+  message: "E-pochtangni tasdiqlash uchun quyidagi tugmani bos. Bu havola 24 soat amal qiladi va faqat bir marta ishlatilishi mumkin."
   button: "E-pochta manzilini tasdiqlash"
   ignore: "Agar Catrobat hisobini yaratmagan boʻlsang, bu xatga eʼtibor bermasang ham boʻladi."
   autoDelete: "Tasdiqlanmagan hisoblar 30 kundan soʻng avtomatik oʻchiriladi."
@@ -271,7 +271,7 @@ parent:
       text: "YeI bolalarni himoya qilish qoidalari (GDPR) va COPPA'ga koʻra, siz quyidagi huquqlarga egasiz: farzandingiz haqida saqlanayotgan maʼlumotlarni koʻrish, ularning nusxasini soʻrash, roziligingizni istalgan vaqtda qaytarib olish (bu hisobni cheklaydi) va farzandingiz hisobi hamda unga bogʻliq barcha maʼlumotlarni butunlay oʻchirishni soʻrash."
     minorRestrictions:
       title: "Voyaga yetmaganlar hisoblariga qanday cheklovlar qoʻllaniladi?"
-      text: "16 yoshgacha boʻlgan foydalanuvchilar izoh yoza olmaydi va oʻqiy olmaydi, boshqa foydalanuvchilarga obuna boʻla olmaydi yoki bolalar uchun mos emas deb belgilangan kontentni koʻra olmaydi. Ular baribir loyihalar yaratib yuklashi, ommaviy loyihalarni koʻrishi va loyihalarga layk bilan reaksiya bildirishi mumkin. Bu cheklovlar xavfsiz oʻquv muhitini taʼminlash uchun joriy qilingan."
+      text: "14 yoshgacha boʻlgan foydalanuvchilar izoh yoza olmaydi va oʻqiy olmaydi, boshqa foydalanuvchilarga obuna boʻla olmaydi yoki bolalar uchun mos emas deb belgilangan kontentni koʻra olmaydi. Ular baribir loyihalar yaratib yuklashi, ommaviy loyihalarni koʻrishi va loyihalarga layk bilan reaksiya bildirishi mumkin. Bu cheklovlar xavfsiz oʻquv muhitini taʼminlash uchun joriy qilingan."
     manageButton: "Farzandingiz hisobini boshqarish"
   portal:
     title: "Ota-onalar portali"
@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Koʻrinishidan, loyihalar haqida bildirishnomalaring yoʻq."
   studio-deletion-warning:
     message: '“%studio_name%” studiyangda loyihalar yoʻq va 90 kun davomida unda hech narsa sodir boʻlmadi. Agar loyiha qoʻshmasang, u %days% kundan keyin oʻchiriladi.'
+    requester: 'Qoʻshilishni soʻragan “%studio_name%” studiyasida loyihalar yoʻq va 90 kun davomida unda hech narsa sodir boʻlmadi. U %days% kundan keyin soʻroving bilan birga oʻchiriladi.'
   project-files-lost:
     message: 'Server xatosi tufayli %count% ta loyihangning fayllari yoʻqoldi: %projects%. Ularni Pocket Code''dan qayta yuklamaguningcha ular yashirin boʻladi. 14 kun ichida qayta yuklanmagan loyihalar oʻchiriladi.'
     more: 'va yana %count% ta'
@@ -684,6 +685,8 @@ catro-notifications:
     deletion: 'Yashirilgan kontent, agar uni tuzatmasang yoki eʼtiroz bildirmasang, yashirilganidan %days% kun oʻtib oʻchiriladi.'
   moderation-hidden:
     message: 'Moderator kontenting haqidagi shikoyatni koʻrib chiqdi va u hamjamiyat qoidalarimizni buzgani uchun uni yashirdi.'
+  moderation-avatar-removed:
+    message: 'Profil rasming olib tashlandi, chunki u kattalar uchun kontentga oʻxshardi. Boshqa rasm yuklashing mumkin.'
   moderation-reason:
     image: '{1}Rasm (%names%) kattalar uchun kontentga oʻxshardi.|]1,Inf]Baʼzi rasmlar (%names%) kattalar uchun kontentga oʻxshardi.'
     screenshot: 'Skrinshot kattalar uchun kontentga oʻxshardi.'
@@ -1005,8 +1008,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Qoʻshimcha maʼlumot: additionalInfo"
     feature_1: "featureName funksiyasi maintenanceStart dan maintenanceEnd gacha mavjud emas"
-    feature_2: "Funksiya"
-    feature_3: "Funksiya"
+    feature_2: 'featureName funksiyasi hozircha mavjud emas'
 MarkNotForKids: "Bolalar uchun xavfsiz emas deb belgilash"
 MarkSafeForKids: "Bolalar uchun xavfsiz deb belgilash"
 notForKids:

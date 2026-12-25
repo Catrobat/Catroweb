@@ -11,7 +11,9 @@ const hooks = registerHooks({
   },
 })
 globalThis.document = { createElement: () => ({}) }
-const { refreshPictureUrls } = await import('../../assets/Layout/ImageVariants.js')
+const { refreshPictureUrls, updatePictureSources } = await import(
+  '../../assets/Layout/ImageVariants.js'
+)
 delete globalThis.document
 hooks.deregister()
 
@@ -36,4 +38,26 @@ test('refreshes a standalone image', () => {
   const image = { getAttribute: () => '/image.webp', parentElement: null }
   refreshPictureUrls(image, 123)
   assert.equal(image.src, '/image.webp?x=123')
+})
+
+test('uploaded preview replaces placeholder and existing screenshot sources', () => {
+  const preview = 'data:image/png;base64,dXBsb2Fk'
+  for (const original of [
+    '/images/default/screenshot-detail@1x.webp',
+    '/screenshots/project.webp',
+  ]) {
+    const sources = ['image/avif', 'image/webp'].map((type) => ({
+      type,
+      remove() {
+        sources.splice(sources.indexOf(this), 1)
+      },
+    }))
+    const image = {
+      src: original,
+      parentElement: { tagName: 'PICTURE', querySelectorAll: () => [...sources] },
+    }
+    updatePictureSources(image, null, 'detail', preview)
+    assert.equal(image.src, preview)
+    assert.equal(sources.length, 0)
+  }
 })

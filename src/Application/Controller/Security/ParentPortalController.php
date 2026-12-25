@@ -35,6 +35,7 @@ class ParentPortalController extends AbstractController
     private readonly CaptchaVerifier $captcha_verifier,
     private readonly LoggerInterface $logger,
     private readonly RateLimiterFactory $parentPortalDailyLimiter,
+    private readonly RateLimiterFactory $parentPortalIpDailyLimiter,
   ) {
   }
 
@@ -62,14 +63,19 @@ class ParentPortalController extends AbstractController
 
     $ip = $request->getClientIp() ?? 'unknown';
 
-    $limiter = $this->parentPortalDailyLimiter->create(RateLimitKey::forIp($ip));
-    if (!$limiter->consume()->isAccepted()) {
-      return new Response(null, Response::HTTP_TOO_MANY_REQUESTS);
-    }
-
     $captchaResult = $this->captcha_verifier->verify($data['captcha_token'] ?? '', $ip);
     if (!$captchaResult['success']) {
       return new Response(null, Response::HTTP_FORBIDDEN);
+    }
+
+    $ipKey = RateLimitKey::forIp($ip);
+    if (!$this->parentPortalIpDailyLimiter->create($ipKey)->consume()->isAccepted()) {
+      return new Response(null, Response::HTTP_TOO_MANY_REQUESTS);
+    }
+
+    $limiter = $this->parentPortalDailyLimiter->create($ipKey.'_'.hash('sha256', mb_strtolower($email)));
+    if (!$limiter->consume()->isAccepted()) {
+      return new Response(null, Response::HTTP_TOO_MANY_REQUESTS);
     }
 
     // Always return success to avoid email enumeration

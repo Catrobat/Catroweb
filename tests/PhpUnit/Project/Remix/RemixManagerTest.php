@@ -383,6 +383,47 @@ class RemixManagerTest extends TestCase
   }
 
   /**
+   * Project ids are UUIDs: the unique key must not collapse ids starting with a letter (they used to all become 0).
+   *
+   * @throws \Exception
+   */
+  public function testAddRemixRelationsForExistingParentsWithUuidsStartingWithLetters(): void
+  {
+    $program_entities = $this->getProgramEntityAndParents(
+      'b7e2c1d4-0f5a-4c3e-9a1b-2d3e4f5a6b7c',
+      'a3f1c2d3-1111-4222-8333-444455556666',
+      'c9d8e7f6-aaaa-4bbb-8ccc-ddddeeeeffff'
+    );
+    $program_entity = $program_entities[0];
+    $first_parent_entity = $program_entities[1];
+    $second_parent_entity = $program_entities[2];
+
+    $parent_data = [
+      $first_parent_entity->getId() => [
+        'isScratch' => false,
+        'entity' => $first_parent_entity,
+        'exists' => true,
+        'existingRelations' => [],
+      ],
+      $second_parent_entity->getId() => [
+        'isScratch' => false,
+        'entity' => $second_parent_entity,
+        'exists' => true,
+        'existingRelations' => [],
+      ],
+    ];
+    $expected_relations = [
+      new ProjectRemixRelation($program_entity, $program_entity, 0),
+      new ProjectRemixRelation($first_parent_entity, $program_entity, 1),
+      new ProjectRemixRelation($second_parent_entity, $program_entity, 1),
+    ];
+
+    $this->assertNotSame($expected_relations[1]->getUniqueKey(), $expected_relations[2]->getUniqueKey());
+    $this->checkRemixRelations($program_entity, $parent_data, $expected_relations);
+    $this->assertFalse($program_entity->isRemixRoot());
+  }
+
+  /**
    * @throws \Exception
    * @throws Exception
    */
@@ -1312,5 +1353,51 @@ class RemixManagerTest extends TestCase
     $array[] = $second_parent_entity;
 
     return $array;
+  }
+
+  /**
+   * @throws \Exception
+   */
+  public function testGetRenderableRemixGraphMarksProjectsWithMissingFilesAsHidden(): void
+  {
+    $this->program_remix_repository
+      ->expects($this->exactly(2))
+      ->method('getGraphDescendantIds')
+      ->willReturn(['1', '2'])
+    ;
+    $this->program_repository
+      ->expects($this->once())
+      ->method('getProjectDataByIdsUnfiltered')
+      ->with(['1', '2'])
+      ->willReturn([
+        [
+          'id' => '1',
+          'name' => 'Healthy',
+          'uploaded_at' => new \DateTime(),
+          'not_for_kids' => 0,
+          'username' => 'alice',
+          'ownerId' => 'u1',
+          'visible' => true,
+          'auto_hidden' => false,
+          'has_missing_files' => false,
+        ],
+        [
+          'id' => '2',
+          'name' => 'Broken',
+          'uploaded_at' => new \DateTime(),
+          'not_for_kids' => 0,
+          'username' => 'bob',
+          'ownerId' => 'u2',
+          'visible' => true,
+          'auto_hidden' => false,
+          'has_missing_files' => true,
+        ],
+      ])
+    ;
+
+    $graph = $this->remix_manager->getRenderableRemixGraph('1');
+
+    $this->assertFalse($graph['nodes'][0]['_hidden']);
+    $this->assertTrue($graph['nodes'][1]['_hidden']);
   }
 }

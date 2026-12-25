@@ -253,7 +253,7 @@ newAccountConfirmation:
   subject: 'Xác minh địa chỉ email của bạn'
   welcome: 'Chào mừng bạn đến với Catrobat!'
   greeting: 'Cảm ơn bạn đã đăng ký! Hãy xác minh địa chỉ email để bắt đầu.'
-  message: 'Nhấn nút bên dưới để xác nhận email của bạn. Liên kết này có hiệu lực đến %time% và chỉ dùng được một lần.'
+  message: 'Nhấn nút bên dưới để xác nhận email của bạn. Liên kết này có hiệu lực trong 24 giờ và chỉ dùng được một lần.'
   button: 'Xác minh địa chỉ email'
   ignore: 'Nếu bạn không tạo tài khoản Catrobat, bạn có thể bỏ qua email này.'
   autoDelete: 'Tài khoản chưa xác minh sẽ tự động bị xóa sau 30 ngày.'
@@ -289,7 +289,7 @@ parent:
       text: 'Theo quy định bảo vệ trẻ em của EU (GDPR) và COPPA, bạn có quyền: xem dữ liệu chúng mình lưu về con bạn, yêu cầu bản sao dữ liệu đó, rút lại sự đồng ý bất cứ lúc nào (khi đó tài khoản sẽ bị giới hạn) và yêu cầu xóa vĩnh viễn tài khoản của con bạn cùng mọi dữ liệu liên quan.'
     minorRestrictions:
       title: 'Tài khoản của trẻ vị thành niên có những giới hạn nào?'
-      text: 'Người dùng dưới 16 tuổi không thể đăng hoặc đọc bình luận, theo dõi người dùng khác hay xem nội dung được đánh dấu là không phù hợp với trẻ em. Các bạn vẫn có thể tạo và tải lên dự án, duyệt các dự án công khai và bày tỏ cảm xúc với dự án bằng lượt thích. Những giới hạn này nhằm tạo ra một môi trường học tập an toàn.'
+      text: 'Người dùng dưới 14 tuổi không thể đăng hoặc đọc bình luận, theo dõi người dùng khác hay xem nội dung được đánh dấu là không phù hợp với trẻ em. Các bạn vẫn có thể tạo và tải lên dự án, duyệt các dự án công khai và bày tỏ cảm xúc với dự án bằng lượt thích. Những giới hạn này nhằm tạo ra một môi trường học tập an toàn.'
     manageButton: 'Quản lý tài khoản của con bạn'
   portal:
     title: 'Cổng phụ huynh'
@@ -699,6 +699,7 @@ catro-notifications:
   noProjects: 'Có vẻ bạn chưa có thông báo nào về dự án.'
   studio-deletion-warning:
     message: 'Studio “%studio_name%” của bạn không có dự án nào và không có hoạt động gì trong 90 ngày. Nó sẽ bị xóa sau %days% ngày nếu bạn không thêm một dự án.'
+    requester: 'Studio “%studio_name%” mà bạn đã yêu cầu tham gia không có dự án nào và không có hoạt động gì trong 90 ngày. Nó sẽ bị xóa sau %days% ngày, cùng với yêu cầu của bạn.'
   project-files-lost:
     message: 'Một lỗi máy chủ đã làm mất tệp của %count% dự án của bạn: %projects%. Chúng bị ẩn cho đến khi bạn tải lên lại từ Pocket Code. Các dự án không được tải lên lại trong vòng 14 ngày sẽ bị xóa.'
     more: 'và %count% dự án khác'
@@ -707,6 +708,8 @@ catro-notifications:
     deletion: 'Nội dung bị ẩn sẽ bị xóa sau %days% ngày kể từ khi bị ẩn, trừ khi bạn sửa nó hoặc kháng nghị.'
   moderation-hidden:
     message: 'Một người kiểm duyệt đã xem xét báo cáo về nội dung của bạn và đã ẩn nó vì nó vi phạm quy tắc cộng đồng.'
+  moderation-avatar-removed:
+    message: 'Ảnh hồ sơ của bạn đã bị gỡ vì trông giống nội dung người lớn. Bạn có thể tải lên ảnh khác.'
   moderation-reason:
     image: '{1}Một hình ảnh (%names%) trông giống nội dung người lớn.|]1,Inf]Một số hình ảnh (%names%) trông giống nội dung người lớn.'
     screenshot: 'Ảnh chụp màn hình trông giống nội dung người lớn.'
@@ -1028,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Thông tin thêm: additionalInfo'
     feature_1: 'Tính năng featureName sẽ không khả dụng từ maintenanceStart đến maintenanceEnd'
-    feature_2: 'Tính năng'
-    feature_3: 'Tính năng'
+    feature_2: 'Tính năng featureName hiện không khả dụng'
 MarkNotForKids: 'Đánh dấu là không phù hợp với trẻ em'
 MarkSafeForKids: 'Đánh dấu là phù hợp với trẻ em'
 notForKids:

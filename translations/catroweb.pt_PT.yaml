@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Verifica o teu endereço de email'
   welcome: 'Bem-vindo ao Catrobat!'
   greeting: 'Obrigado por te registares! Verifica o teu endereço de email para começar.'
-  message: 'Clica no botão abaixo para confirmares o teu email. Esta ligação é válida até %time% e só pode ser usada uma vez.'
+  message: 'Clica no botão abaixo para confirmares o teu email. Esta ligação é válida durante 24 horas e só pode ser usada uma vez.'
   button: 'Verificar endereço de email'
   ignore: 'Se não criaste uma conta Catrobat, podes ignorar este email com segurança.'
   autoDelete: 'As contas não verificadas são eliminadas automaticamente após 30 dias.'
@@ -288,7 +288,7 @@ parent:
       text: 'Segundo as regras da UE de proteção de crianças (RGPD) e a COPPA, tens o direito de: consultar os dados que temos sobre o teu filho, pedir uma cópia desses dados, revogar o teu consentimento a qualquer momento (o que restringe a conta) e pedir a eliminação permanente da conta do teu filho e de todos os dados associados.'
     minorRestrictions:
       title: 'Que restrições se aplicam às contas de menores?'
-      text: 'Os utilizadores com menos de 16 anos não podem publicar nem ler comentários, seguir outros utilizadores ou ver conteúdos marcados como não adequados para crianças. Podem continuar a criar e carregar projetos, explorar projetos públicos e reagir a projetos com gostos. Estas restrições existem para proporcionar um ambiente de aprendizagem seguro.'
+      text: 'Os utilizadores com menos de 14 anos não podem publicar nem ler comentários, seguir outros utilizadores ou ver conteúdos marcados como não adequados para crianças. Podem continuar a criar e carregar projetos, explorar projetos públicos e reagir a projetos com gostos. Estas restrições existem para proporcionar um ambiente de aprendizagem seguro.'
     manageButton: 'Gerir a conta do teu filho'
   portal:
     title: 'Portal para Pais'
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Parece que não tens notificações de projetos.'
   studio-deletion-warning:
     message: 'O teu estúdio "%studio_name%" não tem projetos e não aconteceu nada nele durante 90 dias. Vai ser eliminado daqui a %days% dias, a não ser que adiciones um projeto.'
+    requester: 'O estúdio "%studio_name%" a que pediste para aderir não tem projetos e não aconteceu nada nele durante 90 dias. Vai ser eliminado daqui a %days% dias, juntamente com o teu pedido.'
   project-files-lost:
     message: 'Um erro no servidor fez perder os ficheiros de %count% dos teus projetos: %projects%. Ficam ocultos até os carregares novamente a partir do Pocket Code. Os projetos que não forem carregados novamente no prazo de 14 dias serão eliminados.'
     more: 'e mais %count%'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'O conteúdo oculto será eliminado %days% dias depois de ter sido ocultado, a não ser que o corrijas ou recorras.'
   moderation-hidden:
     message: 'Um moderador analisou uma denúncia sobre o teu conteúdo e ocultou-o porque viola as regras da nossa comunidade.'
+  moderation-avatar-removed:
+    message: 'A tua fotografia de perfil foi removida porque parecia conteúdo para adultos. Podes carregar outra.'
   moderation-reason:
     image: '{1}Uma imagem (%names%) parecia conteúdo para adultos.|]1,Inf]Algumas imagens (%names%) pareciam conteúdo para adultos.'
     screenshot: 'A captura de ecrã parecia conteúdo para adultos.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informações adicionais: additionalInfo'
     feature_1: 'A funcionalidade featureName não está disponível de maintenanceStart até maintenanceEnd'
-    feature_2: 'A funcionalidade'
-    feature_3: 'A funcionalidade'
+    feature_2: 'A funcionalidade featureName não está disponível de momento'
 MarkNotForKids: 'Marcar como não adequado para crianças'
 MarkSafeForKids: 'Marcar como adequado para crianças'
 notForKids:

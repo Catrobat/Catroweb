@@ -11,7 +11,7 @@
 {% block meta_description %}{{ page.description }}{% endblock %}
 
 {% block docs_article %}
-  <article class="docs-article" lang="{{ page.locale|replace({_: '-'}) }}">
+  <article class="docs-article" lang="{{ page.locale|language_tag }}">
     {{ translation_note(page, fallback, docs_ui_locale) }}
 
     <h1 class="docs-article__title">{{ page.title }}</h1>

@@ -3,7 +3,7 @@ import '../Components/Switch'
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { showValidationMessage } from '../Components/TextField'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
-import { compressImageIfNeeded, exceedsMaxSize, isAllowedImageType } from './ImageCompressor'
+import { compressImageIfNeeded, exceedsMaxSize, isAllowedCoverType } from './ImageCompressor'
 
 import './CreateStudio.css'
 
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
-    if (!isAllowedImageType(file)) {
+    if (!isAllowedCoverType(file)) {
       fileName.textContent =
         createForm.dataset.transInvalidType || 'Invalid image type. Please use JPEG, PNG, or GIF.'
       fileName.classList.add('error-text')

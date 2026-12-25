@@ -144,7 +144,7 @@ class RemixManager
         'username' => $catrobat_nodes_data[$node_id]['username'] ?? null,
         '_ownerId' => $catrobat_nodes_data[$node_id]['ownerId'] ?? null,
         'notForKids' => ($catrobat_nodes_data[$node_id]['not_for_kids'] ?? 0) > 0,
-        '_hidden' => isset($catrobat_nodes_data[$node_id]) && (!$catrobat_nodes_data[$node_id]['visible'] || $catrobat_nodes_data[$node_id]['auto_hidden']),
+        '_hidden' => isset($catrobat_nodes_data[$node_id]) && (!$catrobat_nodes_data[$node_id]['visible'] || $catrobat_nodes_data[$node_id]['auto_hidden'] || ($catrobat_nodes_data[$node_id]['has_missing_files'] ?? false)),
       ];
     }
 
@@ -275,13 +275,15 @@ class RemixManager
         continue;
       }
 
-      $remix_notification = new RemixNotification(
-        $parent_project->getUser(),
-        $project->getUser(),
-        $parent_project,
-        $project
-      );
-      $this->catro_notification_service->addNotification($remix_notification);
+      if ($parent_project->getUser()?->getId() !== $project->getUser()?->getId() && $project->isVisible() && !$project->getAutoHidden() && !$project->getPrivate()) {
+        $remix_notification = new RemixNotification(
+          $parent_project->getUser(),
+          $project->getUser(),
+          $parent_project,
+          $project
+        );
+        $this->catro_notification_service->addNotification($remix_notification);
+      }
 
       $this->createNewCatrobatRemixRelations($project, $parent_project, $all_project_remix_relations);
     }

@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Patvirtink savo el. pašto adresą'
   welcome: 'Sveiki atvykę į Catrobat!'
   greeting: 'Ačiū, kad užsiregistravai! Patvirtink savo el. pašto adresą ir pradėk.'
-  message: 'Spustelėk žemiau esantį mygtuką, kad patvirtintum savo el. paštą. Ši nuoroda galioja iki %time% ir ja galima pasinaudoti tik vieną kartą.'
+  message: 'Spustelėk žemiau esantį mygtuką, kad patvirtintum savo el. paštą. Ši nuoroda galioja 24 valandas ir ja galima pasinaudoti tik vieną kartą.'
   button: 'Patvirtinti el. pašto adresą'
   ignore: 'Jei nekūrei Catrobat paskyros, šį laišką gali drąsiai ignoruoti.'
   autoDelete: 'Nepatvirtintos paskyros automatiškai ištrinamos po 30 dienų.'
@@ -288,7 +288,7 @@ parent:
       text: 'Pagal ES vaikų apsaugos taisykles (BDAR) ir COPPA turi teisę: peržiūrėti duomenis, kuriuos turime apie tavo vaiką, gauti tų duomenų kopiją, bet kada atšaukti savo sutikimą (tai apriboja paskyrą) ir paprašyti visam laikui ištrinti tavo vaiko paskyrą bei visus susijusius duomenis.'
     minorRestrictions:
       title: 'Kokie apribojimai taikomi nepilnamečių paskyroms?'
-      text: 'Jaunesni nei 16 metų naudotojai negali rašyti ar skaityti komentarų, sekti kitų naudotojų ar matyti turinio, pažymėto kaip netinkamas vaikams. Jie vis tiek gali kurti ir įkelti projektus, naršyti viešus projektus ir reaguoti į projektus. Šie apribojimai taikomi siekiant užtikrinti saugią mokymosi aplinką.'
+      text: 'Jaunesni nei 14 metų naudotojai negali rašyti ar skaityti komentarų, sekti kitų naudotojų ar matyti turinio, pažymėto kaip netinkamas vaikams. Jie vis tiek gali kurti ir įkelti projektus, naršyti viešus projektus ir reaguoti į projektus. Šie apribojimai taikomi siekiant užtikrinti saugią mokymosi aplinką.'
     manageButton: 'Tvarkyti vaiko paskyrą'
   portal:
     title: 'Tėvų portalas'
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Panašu, kad neturi jokių pranešimų apie projektus.'
   studio-deletion-warning:
     message: 'Tavo studijoje „%studio_name%“ nėra projektų ir 90 dienų joje nieko nevyko. Ji bus ištrinta po %days% d., nebent pridėsi projektą.'
+    requester: 'Studijoje „%studio_name%“, prie kurios paprašei prisijungti, nėra projektų ir 90 dienų joje nieko nevyko. Ji bus ištrinta po %days% d. kartu su tavo prašymu.'
   project-files-lost:
     message: 'Dėl serverio klaidos prarasti %count% tavo projektų failai: %projects%. Jie paslėpti, kol iš naujo juos įkelsi iš Pocket Code. Projektai, kurie nebus įkelti iš naujo per 14 dienų, bus ištrinti.'
     more: 'ir dar %count%'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Paslėptas turinys bus ištrintas praėjus %days% d. nuo jo paslėpimo, nebent jį pataisysi arba pateiksi apeliaciją.'
   moderation-hidden:
     message: 'Moderatorius peržiūrėjo pranešimą apie tavo turinį ir jį paslėpė, nes jis pažeidžia mūsų bendruomenės taisykles.'
+  moderation-avatar-removed:
+    message: 'Tavo profilio paveikslėlis pašalintas, nes atrodė kaip turinys suaugusiesiems. Gali įkelti kitą.'
   moderation-reason:
     image: '{1}Paveikslėlis (%names%) atrodė kaip turinys suaugusiesiems.|]1,Inf]Kai kurie paveikslėliai (%names%) atrodė kaip turinys suaugusiesiems.'
     screenshot: 'Ekrano kopija atrodė kaip turinys suaugusiesiems.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Papildoma informacija: additionalInfo'
     feature_1: 'Funkcija featureName nepasiekiama nuo maintenanceStart iki maintenanceEnd'
-    feature_2: 'Funkcija'
-    feature_3: 'Funkcija'
+    feature_2: 'Funkcija featureName šiuo metu nepasiekiama'
 MarkNotForKids: 'Pažymėti kaip netinkamą vaikams'
 MarkSafeForKids: 'Pažymėti kaip tinkamą vaikams'
 notForKids:

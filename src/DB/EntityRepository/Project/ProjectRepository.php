@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\DB\EntityRepository\Project;
 
 use App\Admin\System\FeatureFlag\FeatureFlagManager;
+use App\DB\Entity\Project\Extension;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectBrickUsage;
 use App\DB\Entity\Project\Scratch\ScratchProjectRemixRelation;
@@ -156,10 +157,7 @@ class ProjectRepository extends ServiceEntityRepository
     $this->excludeNotForKidsOfOthers($qb, $minor_id);
     $qb = $this->setPagination($qb, $limit, $offset);
     $qb = $this->setOrderBy($qb, 'views');
-    $qb
-      ->innerJoin(ScratchProjectRemixRelation::class, 'rp')
-      ->andWhere($qb->expr()->eq('e.id', 'rp.catrobat_child'))
-    ;
+    $this->onlyScratchRemixes($qb);
 
     return $qb->getQuery()->getResult();
   }
@@ -168,12 +166,17 @@ class ProjectRepository extends ServiceEntityRepository
   {
     $qb = $this->createQueryCountBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
-    $qb
-      ->innerJoin(ScratchProjectRemixRelation::class, 'rp')
-      ->where($qb->expr()->eq('e.id', 'rp.catrobat_child'))
-    ;
+    $this->onlyScratchRemixes($qb);
 
     return $this->getQueryCount($qb);
+  }
+
+  /**
+   * EXISTS instead of a join: a remix with several Scratch originals would fill several rows of a page.
+   */
+  private function onlyScratchRemixes(QueryBuilder $qb): void
+  {
+    $qb->andWhere($qb->expr()->exists('SELECT 1 FROM '.ScratchProjectRemixRelation::class.' rp WHERE rp.catrobat_child = e'));
   }
 
   public function getPublicUserProjects(string $user_id, ?string $flavor, string $max_version, ?int $limit, ?int $offset): array
@@ -190,10 +193,11 @@ class ProjectRepository extends ServiceEntityRepository
     return $qb->getQuery()->getResult();
   }
 
-  public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = ''): int
+  public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = '', ?string $minor_id = null): int
   {
     $qb = $this->createQueryCountBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
     $qb
       ->andWhere($qb->expr()->eq('e.user', ':user_id'))
       ->setParameter('user_id', $user_id)
@@ -539,7 +543,7 @@ class ProjectRepository extends ServiceEntityRepository
     }
 
     return $this->createQueryBuilder('e')
-      ->select(['e.id', 'e.name', 'e.uploaded_at', 'e.not_for_kids', 'u.username', 'u.id as ownerId', 'e.visible', 'e.auto_hidden'])
+      ->select(['e.id', 'e.name', 'e.uploaded_at', 'e.not_for_kids', 'u.username', 'u.id as ownerId', 'e.visible', 'e.auto_hidden', 'e.has_missing_files'])
       ->innerJoin('e.user', 'u')
       ->andWhere('e.id IN (:program_ids)')
       ->setParameter('program_ids', $program_ids)
@@ -638,10 +642,11 @@ class ProjectRepository extends ServiceEntityRepository
     }
 
     // Extensions are very similar to Flavors. (E.g. it does not care if a project has embroidery flavor or extension)
-    return $query_builder->leftJoin($alias.'.extensions', 'ext')
+    // EXISTS instead of a join: a project with several extensions would fill several rows of a page.
+    return $query_builder
       ->andWhere($query_builder->expr()->orX()->addMultiple([
         $query_builder->expr()->like('lower('.$alias.'.flavor)', ':flavor'),
-        $query_builder->expr()->like('lower(ext.internal_title)', ':extension'),
+        $query_builder->expr()->exists('SELECT 1 FROM '.Extension::class.' ext WHERE ext MEMBER OF '.$alias.'.extensions AND lower(ext.internal_title) LIKE :extension'),
       ]))
       ->setParameter('flavor', strtolower($flavor))
       ->setParameter('extension', strtolower($flavor))

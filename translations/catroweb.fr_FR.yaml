@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Vérifiez votre adresse e-mail"
   welcome: "Bienvenue sur Catrobat !"
   greeting: "Merci pour votre inscription ! Veuillez vérifier votre adresse e-mail pour commencer."
-  message: "Cliquez sur le bouton ci-dessous pour confirmer votre adresse e-mail. Ce lien est valable jusqu'à %time% et ne peut être utilisé qu'une seule fois."
+  message: "Cliquez sur le bouton ci-dessous pour confirmer votre adresse e-mail. Ce lien est valable 24 heures et ne peut être utilisé qu'une seule fois."
   button: "Vérifier l'adresse e-mail"
   ignore: "Si vous n'avez pas créé de compte Catrobat, vous pouvez ignorer cet e-mail."
   autoDelete: "Les comptes non vérifiés sont supprimés automatiquement après 30 jours."
@@ -288,7 +288,7 @@ parent:
       text: "Conformément à la réglementation européenne sur la protection des enfants (RGPD) et à la COPPA, vous avez le droit de : consulter les données que nous détenons sur votre enfant, en demander une copie, retirer votre consentement à tout moment (ce qui restreint le compte) et demander la suppression définitive du compte de votre enfant et de toutes les données associées."
     minorRestrictions:
       title: "Quelles restrictions s'appliquent aux comptes de mineurs ?"
-      text: "Les utilisateurs de moins de 16 ans ne peuvent pas publier ni lire de commentaires, suivre d'autres utilisateurs ou voir les contenus marqués comme inadaptés aux enfants. Ils peuvent toujours créer et publier des projets, parcourir les projets publics et réagir aux projets avec des « j'aime ». Ces restrictions visent à offrir un environnement d'apprentissage sûr."
+      text: "Les utilisateurs de moins de 14 ans ne peuvent pas publier ni lire de commentaires, suivre d'autres utilisateurs ou voir les contenus marqués comme inadaptés aux enfants. Ils peuvent toujours créer et publier des projets, parcourir les projets publics et réagir aux projets avec des « j'aime ». Ces restrictions visent à offrir un environnement d'apprentissage sûr."
     manageButton: "Gérer le compte de votre enfant"
   portal:
     title: "Espace parents"
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: "Il semble que vous n'ayez aucune notification de projet."
   studio-deletion-warning:
     message: 'Votre studio « %studio_name% » ne contient aucun projet et rien ne s''y est passé depuis 90 jours. Il sera supprimé dans %days% jours si vous n''y ajoutez pas de projet.'
+    requester: 'Le studio « %studio_name% » que vous avez demandé à rejoindre ne contient aucun projet et rien ne s''y est passé depuis 90 jours. Il sera supprimé dans %days% jours, et votre demande avec lui.'
   project-files-lost:
     message: 'Une erreur du serveur a fait perdre les fichiers de %count% de vos projets : %projects%. Ils restent masqués jusqu''à ce que vous les publiiez à nouveau depuis Pocket Code. Les projets qui ne sont pas republiés dans les 14 jours seront supprimés.'
     more: 'et %count% de plus'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Le contenu masqué sera supprimé %days% jours après avoir été masqué, sauf si vous le corrigez ou contestez la décision.'
   moderation-hidden:
     message: 'Un modérateur a examiné un signalement concernant votre contenu et l''a masqué, car il enfreint nos règles de la communauté.'
+  moderation-avatar-removed:
+    message: 'Ta photo de profil a été supprimée, car elle semblait être du contenu pour adultes. Tu peux en envoyer une autre.'
   moderation-reason:
     image: '{1}Une image (%names%) semblait être du contenu pour adultes.|]1,Inf]Certaines images (%names%) semblaient être du contenu pour adultes.'
     screenshot: 'La capture d''écran semblait être du contenu pour adultes.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informations complémentaires : additionalInfo'
     feature_1: 'La fonctionnalité featureName n''est pas disponible de maintenanceStart à maintenanceEnd'
-    feature_2: 'La fonctionnalité'
-    feature_3: 'La fonctionnalité'
+    feature_2: 'La fonctionnalité featureName est actuellement indisponible'
 MarkNotForKids: Marquer comme inadapté aux enfants
 MarkSafeForKids: Marquer comme adapté aux enfants
 notForKids:

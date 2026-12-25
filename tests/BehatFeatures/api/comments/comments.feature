@@ -29,6 +29,36 @@ Feature: Comments API
     And the client response should contain "third comment"
     And the client response should contain "second comment"
 
+  Scenario: Listed comments include the avatar of an author with a profile picture
+    Given there are users:
+      | id | name    | avatar_key |
+      | 3  | Painter | painter-1  |
+    And there are comments:
+      | id                                   | project_id | user_id | text           | upload_date         |
+      | 00000000-0000-0000-0000-000000000030 | 1          | 3       | painted        | 2013-01-06 12:00:00 |
+    When I request "GET" "/api/projects/1/comments?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.message" should be '"painted"'
+    And the client response should contain "thumb"
+
+  Scenario: Listed comments show the current name of an author who renamed the account
+    Given I use a valid JWT Bearer token for "User2"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "username": "Renamed"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response status code should be "204"
+    Given I use a valid JWT Bearer token for "Renamed"
+    When I request "GET" "/api/projects/1/comments?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.message" should be '"third comment"'
+    And the JSON response field "data.0.user.username" should be '"Renamed"'
+
   Scenario: The reply count leaves out auto-hidden replies
     Given the comments are auto-hidden:
       | id                                   |
@@ -226,6 +256,19 @@ Feature: Comments API
     When I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000010"
     Then the response status code should be "204"
     And the response content must be empty
+
+  Scenario: Deleting a comment removes its notification, but not those of other comments
+    Given there are catro notifications:
+      | user     | type    | commentID                            |
+      | Catrobat | comment | 00000000-0000-0000-0000-000000000011 |
+      | Catrobat | comment | 00000000-0000-0000-0000-000000000012 |
+    And I use a valid JWT Bearer token for "User2"
+    When I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000011"
+    Then the response status code should be "204"
+    Given I use a valid JWT Bearer token for "Catrobat"
+    When I request "GET" "/api/notifications/count"
+    Then the response status code should be "200"
+    And the JSON response field "comment" should be '1'
 
   Scenario: Delete a comment requires authentication
     When I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000010"

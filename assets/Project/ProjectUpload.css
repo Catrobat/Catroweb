@@ -57,6 +57,7 @@
 }
 
 .project-upload__drop-zone {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -75,6 +76,18 @@
   border-color: var(--primary, #00acc1);
   background: light-dark(rgba(0, 172, 193, 0.05), rgba(0, 172, 193, 0.1));
 }
+.project-upload__drop-zone:has(.project-upload__file-input:focus-visible) {
+  border-color: var(--primary, #00acc1);
+  background: light-dark(rgba(0, 172, 193, 0.05), rgba(0, 172, 193, 0.1));
+  outline: 3px solid var(--primary, #00acc1);
+  outline-offset: 2px;
+}
+.project-upload__drop-zone:has(.project-upload__file-input:disabled) {
+  border-color: light-dark(#ccc, #555);
+  background: none;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
 
 .project-upload__icon {
   font-size: 3rem;
@@ -86,6 +99,7 @@
 }
 
 .project-upload__drop-text {
+  display: block;
   font-size: 1.1rem;
   font-weight: 500;
   color: light-dark(#333, #ddd);
@@ -94,13 +108,23 @@
 }
 
 .project-upload__browse-text {
+  display: block;
   font-size: 0.875rem;
   color: light-dark(#777, #999);
   margin: 0;
 }
 
+/* Hidden only visually: the input stays focusable, so keyboard and screen reader users can choose a file. */
 .project-upload__file-input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .project-upload__file-info {

@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Potvrdi svoju e-adresu"
   welcome: "Dobrodošao/la u Catrobat!"
   greeting: "Hvala na registraciji! Za početak potvrdi svoju e-adresu."
-  message: "Klikni gumb ispod za potvrdu e-adrese. Ova poveznica vrijedi do %time% i može se iskoristiti samo jednom."
+  message: "Klikni gumb ispod za potvrdu e-adrese. Ova poveznica vrijedi 24 sata i može se iskoristiti samo jednom."
   button: "Potvrdi e-adresu"
   ignore: "Ako nisi izradio/la Catrobat račun, slobodno zanemari ovaj e-mail."
   autoDelete: "Nepotvrđeni računi automatski se brišu nakon 30 dana."
@@ -288,7 +288,7 @@ parent:
       text: "Prema propisima EU-a o zaštiti djece (GDPR) i COPPA-i imaš pravo: pregledati podatke koje imamo o tvom djetetu, zatražiti kopiju tih podataka, u bilo kojem trenutku povući suglasnost (čime se račun ograničava) te zatražiti trajno brisanje računa svog djeteta i svih povezanih podataka."
     minorRestrictions:
       title: "Koja ograničenja vrijede za račune maloljetnika?"
-      text: "Korisnici mlađi od 16 godina ne mogu objavljivati ni čitati komentare, pratiti druge korisnike niti gledati sadržaj označen kao neprikladan za djecu. I dalje mogu izrađivati i prenositi projekte, pregledavati javne projekte i reagirati na projekte sviđanjima. Ova ograničenja postoje kako bi okruženje za učenje bilo sigurno."
+      text: "Korisnici mlađi od 14 godina ne mogu objavljivati ni čitati komentare, pratiti druge korisnike niti gledati sadržaj označen kao neprikladan za djecu. I dalje mogu izrađivati i prenositi projekte, pregledavati javne projekte i reagirati na projekte sviđanjima. Ova ograničenja postoje kako bi okruženje za učenje bilo sigurno."
     manageButton: "Upravljaj računom svog djeteta"
   portal:
     title: "Roditeljski portal"
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: "Izgleda da nemaš obavijesti o projektima."
   studio-deletion-warning:
     message: 'Tvoj studio "%studio_name%" nema projekata i u njemu se ništa nije dogodilo 90 dana. Bit će izbrisan za %days% dana ako ne dodaš projekt.'
+    requester: 'Studio "%studio_name%" za koji je poslan tvoj zahtjev za pridruživanje nema projekata i u njemu se ništa nije dogodilo 90 dana. Bit će izbrisan za %days% dana, zajedno s tvojim zahtjevom.'
   project-files-lost:
     message: 'Zbog pogreške poslužitelja izgubljene su datoteke %count% tvojih projekata: %projects%. Skriveni su dok ih ponovno ne učitaš iz Pocket Codea. Projekti koji ne budu ponovno učitani u roku od 14 dana bit će izbrisani.'
     more: 'i još %count%'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Skriveni sadržaj bit će izbrisan %days% dana nakon što je skriven, osim ako ga ne ispraviš ili uložiš žalbu.'
   moderation-hidden:
     message: 'Moderator je pregledao prijavu tvog sadržaja i sakrio ga jer krši pravila naše zajednice.'
+  moderation-avatar-removed:
+    message: 'Tvoja profilna slika uklonjena je jer je izgledala kao sadržaj za odrasle. Možeš prenijeti drugu.'
   moderation-reason:
     image: '{1}Slika (%names%) izgledala je kao sadržaj za odrasle.|]1,Inf]Neke slike (%names%) izgledale su kao sadržaj za odrasle.'
     screenshot: 'Snimka zaslona izgledala je kao sadržaj za odrasle.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Dodatne informacije: additionalInfo'
     feature_1: 'Značajka featureName nije dostupna od maintenanceStart do maintenanceEnd'
-    feature_2: 'Značajka'
-    feature_3: 'Značajka'
+    feature_2: 'Značajka featureName trenutačno nije dostupna'
 MarkNotForKids: Označi kao neprikladno za djecu
 MarkSafeForKids: Označi kao prikladno za djecu
 notForKids:

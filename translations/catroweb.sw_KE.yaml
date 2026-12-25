@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "Thibitisha anwani yako ya barua pepe"
   welcome: "Karibu Catrobat!"
   greeting: "Asante kwa kujisajili! Tafadhali thibitisha anwani yako ya barua pepe ili kuanza."
-  message: "Bofya kitufe hapa chini kuthibitisha barua pepe yako. Kiungo hiki ni halali hadi %time% na kinaweza kutumika mara moja tu."
+  message: "Bofya kitufe hapa chini kuthibitisha barua pepe yako. Kiungo hiki ni halali kwa saa 24 na kinaweza kutumika mara moja tu."
   button: "Thibitisha Barua Pepe"
   ignore: "Kama hukufungua akaunti ya Catrobat, unaweza kupuuza barua pepe hii bila wasiwasi."
   autoDelete: "Akaunti ambazo hazijathibitishwa hufutwa kiotomatiki baada ya siku 30."
@@ -271,7 +271,7 @@ parent:
       text: "Chini ya kanuni za EU za ulinzi wa watoto (GDPR) na COPPA, una haki ya: kukagua data tuliyo nayo kuhusu mtoto wako, kuomba nakala ya data hiyo, kubatilisha idhini yako wakati wowote (jambo linalozuia akaunti), na kuomba kufutwa kwa kudumu kwa akaunti ya mtoto wako na data zote zinazohusiana."
     minorRestrictions:
       title: "Ni vikwazo gani vinavyotumika kwa akaunti za watoto?"
-      text: "Watumiaji walio chini ya miaka 16 hawawezi kuandika au kusoma maoni, kufuata watumiaji wengine, au kuona maudhui yaliyowekwa alama kuwa hayafai kwa watoto. Bado wanaweza kuunda na kupakia miradi, kuvinjari miradi ya umma, na kuitikia miradi kwa kupenda. Vikwazo hivi vipo ili kutoa mazingira salama ya kujifunza."
+      text: "Watumiaji walio chini ya miaka 14 hawawezi kuandika au kusoma maoni, kufuata watumiaji wengine, au kuona maudhui yaliyowekwa alama kuwa hayafai kwa watoto. Bado wanaweza kuunda na kupakia miradi, kuvinjari miradi ya umma, na kuitikia miradi kwa kupenda. Vikwazo hivi vipo ili kutoa mazingira salama ya kujifunza."
     manageButton: "Simamia Akaunti ya Mtoto Wako"
   portal:
     title: "Lango la Wazazi"
@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Inaonekana huna arifa zozote za miradi."
   studio-deletion-warning:
     message: 'Studio yako "%studio_name%" haina miradi na hakuna kilichotokea ndani yake kwa siku 90. Itafutwa baada ya siku %days% usipoongeza mradi.'
+    requester: 'Studio "%studio_name%" uliyoomba kujiunga nayo haina miradi na hakuna kilichotokea ndani yake kwa siku 90. Itafutwa baada ya siku %days%, pamoja na ombi lako.'
   project-files-lost:
     message: 'Hitilafu ya seva imepoteza faili za miradi yako %count%: %projects%. Imefichwa hadi uipakie tena kutoka Pocket Code. Miradi isiyopakiwa tena ndani ya siku 14 itafutwa.'
     more: 'na mingine %count%'
@@ -684,6 +685,8 @@ catro-notifications:
     deletion: 'Maudhui yaliyofichwa yatafutwa siku %days% baada ya kufichwa, usipoyarekebisha au kukata rufaa.'
   moderation-hidden:
     message: 'Msimamizi amekagua ripoti kuhusu maudhui yako na kuyaficha kwa sababu yanavunja sheria za jumuiya yetu.'
+  moderation-avatar-removed:
+    message: 'Picha yako ya wasifu iliondolewa kwa sababu ilionekana kuwa maudhui ya watu wazima. Unaweza kupakia nyingine.'
   moderation-reason:
     image: '{1}Picha (%names%) ilionekana kuwa maudhui ya watu wazima.|]1,Inf]Baadhi ya picha (%names%) zilionekana kuwa maudhui ya watu wazima.'
     screenshot: 'Picha ya skrini ilionekana kuwa maudhui ya watu wazima.'
@@ -1005,8 +1008,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Maelezo zaidi: additionalInfo"
     feature_1: "Kipengele featureName hakipatikani kuanzia maintenanceStart hadi maintenanceEnd"
-    feature_2: "Kipengele"
-    feature_3: "Kipengele"
+    feature_2: 'Kipengele cha featureName hakipatikani kwa sasa'
 MarkNotForKids: "Weka alama si salama kwa watoto"
 MarkSafeForKids: "Weka alama salama kwa watoto"
 notForKids:

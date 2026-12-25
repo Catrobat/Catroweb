@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "E-posta adresini doğrula"
   welcome: "Catrobat'a hoş geldin!"
   greeting: "Kaydolduğun için teşekkürler! Başlamak için lütfen e-posta adresini doğrula."
-  message: "E-postanı onaylamak için aşağıdaki düğmeye tıkla. Bu bağlantı %time% tarihine kadar geçerlidir ve yalnızca bir kez kullanılabilir."
+  message: "E-postanı onaylamak için aşağıdaki düğmeye tıkla. Bu bağlantı 24 saat geçerlidir ve yalnızca bir kez kullanılabilir."
   button: "E-posta adresini doğrula"
   ignore: "Bir Catrobat hesabı oluşturmadıysan bu e-postayı görmezden gelebilirsin."
   autoDelete: "Doğrulanmamış hesaplar 30 gün sonra otomatik olarak silinir."
@@ -288,7 +288,7 @@ parent:
       text: "AB çocuk koruma düzenlemeleri (GDPR) ve COPPA kapsamında şu haklara sahipsiniz: çocuğunuz hakkında tuttuğumuz verileri incelemek, bu verilerin bir kopyasını istemek, onayınızı istediğiniz zaman geri çekmek (bu hesabı kısıtlar) ve çocuğunuzun hesabının ve ilişkili tüm verilerin kalıcı olarak silinmesini istemek."
     minorRestrictions:
       title: "Reşit olmayanların hesaplarına hangi kısıtlamalar uygulanır?"
-      text: "16 yaşından küçük kullanıcılar yorum yazamaz veya okuyamaz, diğer kullanıcıları takip edemez ve çocuklar için uygun değil olarak işaretlenmiş içerikleri göremez. Yine de proje oluşturup yükleyebilir, herkese açık projelere göz atabilir ve projelere beğeniyle tepki verebilirler. Bu kısıtlamalar güvenli bir öğrenme ortamı sağlamak içindir."
+      text: "14 yaşından küçük kullanıcılar yorum yazamaz veya okuyamaz, diğer kullanıcıları takip edemez ve çocuklar için uygun değil olarak işaretlenmiş içerikleri göremez. Yine de proje oluşturup yükleyebilir, herkese açık projelere göz atabilir ve projelere beğeniyle tepki verebilirler. Bu kısıtlamalar güvenli bir öğrenme ortamı sağlamak içindir."
     manageButton: "Çocuğunuzun hesabını yönetin"
   portal:
     title: "Ebeveyn Portalı"
@@ -697,6 +697,7 @@ catro-notifications:
   noProjects: "Görünüşe göre hiç proje bildirimin yok."
   studio-deletion-warning:
     message: '“%studio_name%” stüdyonda hiç proje yok ve 90 gündür içinde hiçbir şey olmadı. Bir proje eklemezsen %days% gün içinde silinecek.'
+    requester: 'Katılmak istediğin “%studio_name%” stüdyosunda hiç proje yok ve 90 gündür içinde hiçbir şey olmadı. %days% gün içinde isteğinle birlikte silinecek.'
   project-files-lost:
     message: 'Bir sunucu hatası, %count% projenin dosyalarının kaybolmasına neden oldu: %projects%. Pocket Code''dan tekrar yükleyene kadar gizli kalacaklar. 14 gün içinde tekrar yüklenmeyen projeler silinecek.'
     more: 've %count% tane daha'
@@ -705,6 +706,8 @@ catro-notifications:
     deletion: 'Gizlenen içerik, düzeltmez veya itiraz etmezsen gizlendikten %days% gün sonra silinecek.'
   moderation-hidden:
     message: 'Bir moderatör içeriğinle ilgili bir bildirimi inceledi ve topluluk kurallarımızı çiğnediği için gizledi.'
+  moderation-avatar-removed:
+    message: 'Profil resmin yetişkin içeriği gibi göründüğü için kaldırıldı. Başka bir resim yükleyebilirsin.'
   moderation-reason:
     image: '{1}Bir görsel (%names%) yetişkin içeriği gibi görünüyordu.|]1,Inf]Bazı görseller (%names%) yetişkin içeriği gibi görünüyordu.'
     screenshot: 'Ekran görüntüsü yetişkin içeriği gibi görünüyordu.'
@@ -1026,8 +1029,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ek bilgi: additionalInfo'
     feature_1: 'featureName özelliği maintenanceStart ile maintenanceEnd arasında kullanılamaz'
-    feature_2: 'Özellik'
-    feature_3: 'Özellik'
+    feature_2: 'featureName özelliği şu anda kullanılamıyor'
 MarkNotForKids: Çocuklar için uygun değil olarak işaretle
 MarkSafeForKids: Çocuklar için uygun olarak işaretle
 notForKids:

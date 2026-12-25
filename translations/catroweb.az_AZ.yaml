@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'E-poçt ünvanını təsdiqlə'
   welcome: 'Catrobat-a xoş gəldin!'
   greeting: 'Qeydiyyatdan keçdiyin üçün təşəkkürlər! Başlamaq üçün e-poçt ünvanını təsdiqlə.'
-  message: 'E-poçtunu təsdiqləmək üçün aşağıdakı düyməyə klik et. Bu link %time% tarixinədək etibarlıdır və yalnız bir dəfə istifadə oluna bilər.'
+  message: 'E-poçtunu təsdiqləmək üçün aşağıdakı düyməyə klik et. Bu link 24 saat etibarlıdır və yalnız bir dəfə istifadə oluna bilər.'
   button: 'E-poçt ünvanını təsdiqlə'
   ignore: 'Əgər Catrobat hesabı yaratmamısansa, bu e-poçtu nəzərə almaya bilərsən.'
   autoDelete: 'Təsdiqlənməmiş hesablar 30 gündən sonra avtomatik silinir.'
@@ -288,7 +288,7 @@ parent:
       text: 'Aİ-nin uşaqların müdafiəsi qaydalarına (GDPR) və COPPA-ya görə sənin bu hüquqların var: uşağın haqqında saxladığımız məlumatlara baxmaq, həmin məlumatların surətini istəmək, razılığını istənilən vaxt geri götürmək (bu, hesabı məhdudlaşdırır) və uşağının hesabının və bütün əlaqəli məlumatların birdəfəlik silinməsini tələb etmək.'
     minorRestrictions:
       title: 'Azyaşlı hesablarına hansı məhdudiyyətlər tətbiq olunur?'
-      text: '16 yaşdan kiçik istifadəçilər rəy yaza və oxuya, digər istifadəçiləri izləyə və ya uşaqlar üçün uyğun olmayan kimi işarələnmiş məzmuna baxa bilməz. Onlar yenə də layihələr yarada və yükləyə, açıq layihələrə baxa və layihələrə bəyənmə ilə reaksiya verə bilərlər. Bu məhdudiyyətlər təhlükəsiz öyrənmə mühiti yaratmaq üçündür.'
+      text: '14 yaşdan kiçik istifadəçilər rəy yaza və oxuya, digər istifadəçiləri izləyə və ya uşaqlar üçün uyğun olmayan kimi işarələnmiş məzmuna baxa bilməz. Onlar yenə də layihələr yarada və yükləyə, açıq layihələrə baxa və layihələrə bəyənmə ilə reaksiya verə bilərlər. Bu məhdudiyyətlər təhlükəsiz öyrənmə mühiti yaratmaq üçündür.'
     manageButton: 'Uşağının hesabını idarə et'
   portal:
     title: 'Valideyn Portalı'
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Deyəsən layihə bildirişin yoxdur.'
   studio-deletion-warning:
     message: '"%studio_name%" studiyanda heç bir layihə yoxdur və 90 gündür orada heç nə baş verməyib. Layihə əlavə etməsən, %days% gün sonra silinəcək.'
+    requester: 'Qoşulmaq üçün sorğu göndərdiyin "%studio_name%" studiyasında heç bir layihə yoxdur və 90 gündür orada heç nə baş verməyib. Studiya %days% gün sonra sorğunla birlikdə silinəcək.'
   project-files-lost:
     message: 'Server xətası səbəbindən %count% layihənin faylları itdi: %projects%. Onları Pocket Code-dan yenidən yükləyənə qədər gizli qalacaqlar. 14 gün ərzində yenidən yüklənməyən layihələr silinəcək.'
     more: 'və daha %count%'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Gizlədilmiş məzmun, onu düzəltməsən və ya etiraz etməsən, gizlədildikdən %days% gün sonra silinəcək.'
   moderation-hidden:
     message: 'Moderator sənin məzmunun haqqında şikayəti yoxladı və cəmiyyət qaydalarımızı pozduğu üçün onu gizlətdi.'
+  moderation-avatar-removed:
+    message: 'Profil şəklin silindi, çünki böyüklər üçün məzmuna bənzəyirdi. Başqa bir şəkil yükləyə bilərsən.'
   moderation-reason:
     image: '{1}Bir şəkil (%names%) böyüklər üçün məzmuna bənzəyirdi.|]1,Inf]Bəzi şəkillər (%names%) böyüklər üçün məzmuna bənzəyirdi.'
     screenshot: 'Ekran görüntüsü böyüklər üçün məzmuna bənzəyirdi.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Əlavə məlumat: additionalInfo'
     feature_1: 'featureName funksiyası maintenanceStart - maintenanceEnd arasında mövcud deyil'
-    feature_2: 'Funksiya'
-    feature_3: 'Funksiya'
+    feature_2: 'featureName funksiyası hazırda mövcud deyil'
 MarkNotForKids: 'Uşaqlar üçün təhlükəsiz deyil kimi işarələ'
 MarkSafeForKids: 'Uşaqlar üçün təhlükəsiz kimi işarələ'
 notForKids:

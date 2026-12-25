@@ -1,3 +1,29 @@
+/* global globalConfiguration */
+
+/**
+ * The text for a 403 response: the account state that caused it (see AccountStateEventListener.php),
+ * or the fallback when the account is fine and only the permission is missing.
+ */
+export async function accountState403Message(response, translations, fallbackMsg) {
+  // A missing permission is often answered without a body
+  const body = await response.json().catch(() => null)
+  switch (body?.error?.message) {
+    case 'Please complete your registration.':
+      return globalConfiguration.messages.completeRegistrationText
+    case 'Email verification required.':
+      return (
+        translations.unverified ||
+        'Please make sure you are logged in and your account\u2019s email is verified.'
+      )
+    case 'Parental consent is required for users under 14.':
+      return globalConfiguration.messages.parentalConsentText
+    case 'Your account has been suspended.':
+      return translations.suspended || 'Your account has been suspended due to community reports.'
+    default:
+      return fallbackMsg || translations.error || 'Oops, something did not work. Please try again!'
+  }
+}
+
 /**
  * Handles 403 responses that indicate account-state issues (unverified email, suspended account).
  * Parses the JSON body and shows an appropriate SweetAlert2 dialog.
@@ -7,32 +33,14 @@
  * @param {string} fallbackMsg  - Default message when 403 is not an account-state error
  */
 export async function handleAccountState403(response, translations, fallbackMsg) {
-  const { default: Swal } = await import('sweetalert2')
-  return response
-    .json()
-    .then((body) => {
-      let msg =
-        fallbackMsg || translations.error || 'Oops, something did not work. Please try again!'
-      if (body?.error?.message === 'Email verification required.') {
-        msg =
-          translations.unverified ||
-          'Please make sure you are logged in and your account\u2019s email is verified.'
-      } else if (body?.error?.message === 'Your account has been suspended.') {
-        msg = translations.suspended || 'Your account has been suspended due to community reports.'
-      }
-      Swal.fire({
-        text: msg,
-        icon: 'warning',
-        customClass: { confirmButton: 'btn btn-primary' },
-        buttonsStyling: false,
-      })
-    })
-    .catch(() => {
-      Swal.fire({
-        text: translations.error || 'Oops, something did not work. Please try again!',
-        icon: 'warning',
-        customClass: { confirmButton: 'btn btn-primary' },
-        buttonsStyling: false,
-      })
-    })
+  const [{ default: Swal }, text] = await Promise.all([
+    import('sweetalert2'),
+    accountState403Message(response, translations, fallbackMsg),
+  ])
+  Swal.fire({
+    text,
+    icon: 'warning',
+    customClass: { confirmButton: 'btn btn-primary' },
+    buttonsStyling: false,
+  })
 }

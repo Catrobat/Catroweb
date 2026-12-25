@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: 'ᏣᏤᎵ email ᎤᏙᎯᏳ ᏂᎬᏁᎸ'
   welcome: 'ᎣᏏᏲ, Catrobat ᏩᏍᏆᎸᎾ!'
   greeting: 'ᏩᏙ ᏕᏣᏙᎥ ᏣᏁᏅ! ᏣᏤᎵ email ᎤᏙᎯᏳ ᏂᎬᏁᎸ ᏣᎴᏅᏗ.'
-  message: 'ᎡᎳᏗ ᎦᏁᏍᏛᏗ ᎯᏯᏁᏍᏛᏂ ᏣᏤᎵ email ᎤᏙᎯᏳ ᏂᎬᏁᏗ. ᎯᎠ ᎤᏯᏅᏗ %time% ᎢᏯᏍᏗ ᎣᏏᏳ ᎠᎴ ᏑᏓᎴᎩ ᎤᏩᏒ ᏰᎵ ᎬᏗ.'
+  message: 'ᎡᎳᏗ ᎦᏁᏍᏛᏗ ᎯᏯᏁᏍᏛᏂ ᏣᏤᎵ email ᎤᏙᎯᏳ ᏂᎬᏁᏗ. ᎯᎠ ᎤᏯᏅᏗ 24 ᏧᏒᎯᏛ ᎢᏳᏟᎶᏛ ᎣᏏᏳ ᎠᎴ ᏑᏓᎴᎩ ᎤᏩᏒ ᏰᎵ ᎬᏗ.'
   button: 'Email ᎤᏙᎯᏳ ᏂᎬᏁᎸ'
   ignore: 'ᎢᏳᏃ Catrobat ᏕᏣᏙᎥ ᎥᏝ ᏱᏣᏁᏅ, ᎯᎠ email ᎯᏁᎢ.'
   autoDelete: 'ᎤᏙᎯᏳ ᏂᎨᏒᎾ ᏕᎦᏙᎥ ᎤᏩᏒ ᏓᎦᏛᏔᏂ 30 ᏧᏒᎯᏛ ᎣᏂ.'
@@ -271,7 +271,7 @@ parent:
       text: 'EU ᏗᏂᏲᎵ ᏗᏍᏆᏂᎪᏗ ᏗᎧᎿᏩᏛᏍᏗ (GDPR) ᎠᎴ COPPA ᏅᏗᎦᎵᏍᏙᏗᏍᎬ, ᏰᎵ: ᏣᎪᏩᏛᏗ ᎧᏃᎮᏛ ᏣᏤᎵ ᎠᏲᎵ ᎤᏤᎵ, ᎾᏍᎩ ᎤᏠᏱ ᏣᏔᏲᎯᏍᏗ, ᏂᎪᎯᎸ ᏣᎵᏍᎨᏓ ᏣᏲᏍᏙᏗ (ᎾᏍᎩ ᏚᏙᎥ ᎤᏍᏗ ᏂᏓᏛᏁᎰ), ᎠᎴ ᏣᏔᏲᎯᏍᏗ ᏂᎪᎯᎸ ᎦᏛᏗ ᏣᏤᎵ ᎠᏲᎵ ᏚᏙᎥ ᎠᎴ ᏂᎦᏛ ᎤᏤᎵ ᎧᏃᎮᏛ.'
     minorRestrictions:
       title: 'ᎦᏙ ᏗᎧᎿᏩᏛᏍᏗ ᏗᏂᏲᎵ ᏕᎤᏂᏙᎥ ᎤᏂᏤᎵ?'
-      text: '16 ᎢᏴ ᎢᏯᏂᏛᎾ ᏴᏫ ᎥᏝ ᏰᎵ ᎧᏃᎮᏛ ᏱᏓᏃᏪᎳᏁ ᎠᎴᏱᎩ ᏱᏓᏃᎮᎵᏍᎨ, ᏅᏩᏓᎴ ᏴᏫ ᏱᏓᏂᏍᏓᏩᏗᏙᎮ, ᎠᎴᏱᎩ ᏗᏂᏲᎵ ᎥᏝ ᎣᏏᏳ ᏱᏓᏂᎪᏩᏘᏍᎨ. ᎠᏏᏉ ᏰᎵ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏓᏃᏢᏍᎨᏍᏗ ᎠᎴ ᏓᏅᏍᏗᏍᎨᏍᏗ, ᏂᎦᏛ ᎤᏂᎪᏩᏛᏗ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏓᏂᎪᏩᏘᏍᎨᏍᏗ, ᎠᎴ ᏄᏛᏁᎸ ᏓᏁᎨᏍᏗ. ᎯᎠ ᏗᎧᎿᏩᏛᏍᏗ ᏓᏍᏆᏂᎪᏗᏍᎪ ᏗᏕᎶᏆᏍᏗᏱ.'
+      text: '14 ᎢᏴ ᎢᏯᏂᏛᎾ ᏴᏫ ᎥᏝ ᏰᎵ ᎧᏃᎮᏛ ᏱᏓᏃᏪᎳᏁ ᎠᎴᏱᎩ ᏱᏓᏃᎮᎵᏍᎨ, ᏅᏩᏓᎴ ᏴᏫ ᏱᏓᏂᏍᏓᏩᏗᏙᎮ, ᎠᎴᏱᎩ ᏗᏂᏲᎵ ᎥᏝ ᎣᏏᏳ ᏱᏓᏂᎪᏩᏘᏍᎨ. ᎠᏏᏉ ᏰᎵ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏓᏃᏢᏍᎨᏍᏗ ᎠᎴ ᏓᏅᏍᏗᏍᎨᏍᏗ, ᏂᎦᏛ ᎤᏂᎪᏩᏛᏗ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏓᏂᎪᏩᏘᏍᎨᏍᏗ, ᎠᎴ ᏄᏛᏁᎸ ᏓᏁᎨᏍᏗ. ᎯᎠ ᏗᎧᎿᏩᏛᏍᏗ ᏓᏍᏆᏂᎪᏗᏍᎪ ᏗᏕᎶᏆᏍᏗᏱ.'
     manageButton: 'ᏣᏤᎵ ᎠᏲᎵ ᏚᏙᎥ ᎯᎦᏌᏯᏍᏓ'
   portal:
     title: 'ᎤᏂᏙᏓ ᎤᏂᏤᎵ ᎦᎶᎯᏍᏗ'
@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: 'ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏗᎦᏃᎮᎵᏍᎩ ᏱᏣᎭ.'
   studio-deletion-warning:
     message: 'ᏣᏤᎵ ᏗᎦᎸᏫᏍᏓᏁᏗᏱ "%studio_name%" ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏱᏓᏁᎭ ᎠᎴ 90 ᏧᏒᎯᏛ ᎥᏝ ᎪᎱᏍᏗ ᏱᏄᎵᏍᏔᏅ. %days% ᏧᏒᎯᏛ ᎣᏂ ᏛᎦᏛᏔᏂ ᎢᏳᏃ ᏚᎸᏫᏍᏓᏁᎸ ᏂᏣᏟᏌᏅᎾ ᎢᎨᏎᏍᏗ.'
+    requester: 'ᏗᎦᎸᏫᏍᏓᏁᏗᏱ "%studio_name%" ᏣᏴᏍᏗ ᏣᏔᏲᏒ ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏱᏓᏁᎭ ᎠᎴ 90 ᏧᏒᎯᏛ ᎥᏝ ᎪᎱᏍᏗ ᏱᏄᎵᏍᏔᏅ. %days% ᏧᏒᎯᏛ ᎣᏂ ᏛᎦᏛᏔᏂ, ᎠᎴ ᏣᏔᏲᏒ ᎾᏍᏉ.'
   project-files-lost:
     message: 'server ᎤᏲ ᏄᎵᏍᏔᏅ ᎠᎴ %count% ᏕᏣᎸᏫᏍᏓᏁᎸᎯ ᏧᏤᎵ ᎪᏪᎵ ᏚᏲᏒ: %projects%. ᎦᏍᎦᎳ ᎨᏎᏍᏗ Pocket Code ᏅᏓᏳᏓᎴᏅᎯ ᏔᎵᏁ ᏤᏅᏍᏔᏅ ᎢᏯᏍᏗ. ᏚᎸᏫᏍᏓᏁᎸᎯ 14 ᏧᏒᎯᏛ ᎭᏫᏂ ᏔᎵᏁ ᏂᎦᏅᏍᏔᏅᎾ ᏛᎦᏛᏔᏂ.'
     more: 'ᎠᎴ %count% ᎤᏟ'
@@ -684,6 +685,8 @@ catro-notifications:
     deletion: 'ᎦᏍᎦᎳ ᎪᎱᏍᏗ %days% ᏧᏒᎯᏛ ᎦᏍᎦᎸ ᎣᏂ ᏛᎦᏛᏔᏂ, ᎢᏳᏃ ᏂᏣᏚᏓᎳᎡᎸᎾ ᎠᎴᏱᎩ ᏂᏣᏬᏂᏒᎾ ᎢᎨᏎᏍᏗ.'
   moderation-hidden:
     message: 'ᎠᎦᏘᏯ ᏣᏤᎵ ᎪᎱᏍᏗ ᎦᏃᎲᏎᎸ ᎤᎦᏔᏅ ᎠᎴ ᎤᏍᎦᎳᏅ ᎦᏚᎲ ᏗᎧᎿᏩᏛᏍᏗ ᎤᏲᏍᏔᏅ ᏅᏗᎦᎵᏍᏙᏗᏍᎬ.'
+  moderation-avatar-removed:
+    message: 'Your profile picture was removed because it looked like adult content. You can upload a different one.'
   moderation-reason:
     image: '{1}ᏌᏉ ᏗᏟᎶᏍᏔᏅ (%names%) ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.|]1,Inf]ᎢᎦᏛ ᏗᏟᎶᏍᏔᏅ (%names%) ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.'
     screenshot: 'ᏚᎸᏫᏍᏓᏁᎸ ᏗᏟᎶᏍᏔᏅ ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.'
@@ -1005,8 +1008,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'ᎤᏟ ᎧᏃᎮᏛ: additionalInfo'
     feature_1: 'featureName ᎥᏝ ᏰᎭ maintenanceStart ᏅᏓᏳᏓᎴᏅᎯ maintenanceEnd ᎢᏯᏍᏗ'
-    feature_2: 'ᎪᎱᏍᏗ ᎢᏯᏛᏁᏗ'
-    feature_3: 'ᎪᎱᏍᏗ ᎢᏯᏛᏁᏗ'
+    feature_2: 'featureName ᎪᏘᏰ ᏂᎨᏒᎾ ᎢᏳᎵᏍᏙᏗ'
 MarkNotForKids: 'ᏗᏂᏲᎵ ᎥᏝ ᎣᏏᏳ ᏂᎬᏁᎸ'
 MarkSafeForKids: 'ᏗᏂᏲᎵ ᎣᏏᏳ ᏂᎬᏁᎸ'
 notForKids:

@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Bekræft din e-mailadresse"
   welcome: "Velkommen til Catrobat!"
   greeting: "Tak, fordi du har tilmeldt dig! Bekræft din e-mailadresse for at komme i gang."
-  message: "Klik på knappen nedenfor for at bekræfte din e-mail. Dette link er gyldigt indtil %time% og kan kun bruges én gang."
+  message: "Klik på knappen nedenfor for at bekræfte din e-mail. Dette link er gyldigt i 24 timer og kan kun bruges én gang."
   button: "Bekræft e-mailadresse"
   ignore: "Hvis du ikke har oprettet en Catrobat-konto, kan du roligt ignorere denne e-mail."
   autoDelete: "Ubekræftede konti slettes automatisk efter 30 dage."
@@ -288,7 +288,7 @@ parent:
       text: "Ifølge EU's regler om beskyttelse af børn (GDPR) og COPPA har du ret til at: se de data, vi har om dit barn, anmode om en kopi af disse data, trække dit samtykke tilbage når som helst (hvilket begrænser kontoen) og anmode om permanent sletning af dit barns konto og alle tilknyttede data."
     minorRestrictions:
       title: "Hvilke begrænsninger gælder for mindreåriges konti?"
-      text: "Brugere under 16 år kan ikke skrive eller læse kommentarer, følge andre brugere eller se indhold, der er markeret som uegnet for børn. De kan stadig lave og uploade projekter, gennemse offentlige projekter og reagere på projekter med likes. Disse begrænsninger findes for at give et trygt læringsmiljø."
+      text: "Brugere under 14 år kan ikke skrive eller læse kommentarer, følge andre brugere eller se indhold, der er markeret som uegnet for børn. De kan stadig lave og uploade projekter, gennemse offentlige projekter og reagere på projekter med likes. Disse begrænsninger findes for at give et trygt læringsmiljø."
     manageButton: "Administrer dit barns konto"
   portal:
     title: "Forældreportal"
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: "Det ser ud til, at du ikke har nogen notifikationer om projekter."
   studio-deletion-warning:
     message: 'Dit studie "%studio_name%" har ingen projekter, og der er ikke sket noget i det i 90 dage. Det bliver slettet om %days% dage, medmindre du tilføjer et projekt.'
+    requester: 'Studiet "%studio_name%", som du har anmodet om at blive medlem af, har ingen projekter, og der er ikke sket noget i det i 90 dage. Det bliver slettet om %days% dage sammen med din anmodning.'
   project-files-lost:
     message: 'En serverfejl har mistet filerne til %count% af dine projekter: %projects%. De er skjult, indtil du uploader dem igen fra Pocket Code. Projekter, der ikke bliver uploadet igen inden for 14 dage, bliver slettet.'
     more: 'og %count% mere'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Det skjulte indhold bliver slettet %days% dage efter, at det blev skjult, medmindre du retter det eller klager.'
   moderation-hidden:
     message: 'En moderator har gennemgået en anmeldelse af dit indhold og skjult det, fordi det bryder vores fællesskabsregler.'
+  moderation-avatar-removed:
+    message: 'Dit profilbillede blev fjernet, fordi det lignede indhold for voksne. Du kan uploade et andet.'
   moderation-reason:
     image: '{1}Et billede (%names%) lignede indhold for voksne.|]1,Inf]Nogle billeder (%names%) lignede indhold for voksne.'
     screenshot: 'Skærmbilledet lignede indhold for voksne.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Yderligere oplysninger: additionalInfo'
     feature_1: 'Funktionen featureName er ikke tilgængelig fra maintenanceStart til maintenanceEnd'
-    feature_2: 'Funktionen'
-    feature_3: 'Funktionen'
+    feature_2: 'Funktionen featureName er i øjeblikket ikke tilgængelig'
 MarkNotForKids: Markér som uegnet for børn
 MarkSafeForKids: Markér som egnet for børn
 notForKids:

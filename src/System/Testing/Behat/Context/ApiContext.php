@@ -344,6 +344,16 @@ class ApiContext implements Context
   }
 
   /**
+   * Posts an admin action with the CSRF token of the admin page that was requested last.
+   */
+  #[\Behat\Step\When('/^I submit the admin action "([^"]*)"$/')]
+  public function iSubmitTheAdminAction(string $url): void
+  {
+    $token = $this->getKernelBrowser()->getCrawler()->filter('input[name="_sonata_csrf_token"]')->attr('value');
+    $this->getKernelBrowser()->request('POST', $url, ['_sonata_csrf_token' => $token]);
+  }
+
+  /**
    * @throws \Exception
    */
   #[\Behat\Step\When('/^I DELETE "([^"]*)"$/')]
@@ -1803,13 +1813,14 @@ class ApiContext implements Context
   }
 
   #[\Behat\Step\Given('I add the file :fileName from path :fixturePath as :key')]
-  public function iSendAValidFileWithKey(string $fileName, string $fixturePath, string $key): void
+  #[\Behat\Step\Given('I add the file :fileName from path :fixturePath as :key with the client name :clientName')]
+  public function iSendAValidFileWithKey(string $fileName, string $fixturePath, string $key, ?string $clientName = null): void
   {
     $filepath = $this->FIXTURES_DIR.$fixturePath.'/'.$fileName;
     Assert::assertTrue(file_exists($filepath), 'File not found: '.$filepath);
     $tempFilePath = sys_get_temp_dir().'/'.uniqid('upload_', true).'_'.$fileName;
     copy($filepath, $tempFilePath);
-    $this->request_files[$key] = new UploadedFile($tempFilePath, $fileName);
+    $this->request_files[$key] = new UploadedFile($tempFilePath, $clientName ?? $fileName);
   }
 
   #[\Behat\Step\Given('I have a broken Catrobat file')]

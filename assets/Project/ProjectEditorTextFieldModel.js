@@ -44,27 +44,27 @@ export function ProjectEditorTextFieldModel(
     return { [this.programSection]: this.text }
   }
 
-  this.handleTranslations = async (language) => {
+  this.handleTranslations = async (language, isCurrent) => {
     if (this.areChangesSaved() || !this.enabled) {
       return null
     }
     const text = this.text
     const response =
       text === ''
-        ? await this.delete(language)
+        ? await this.delete(language, isCurrent)
         : await this.customTranslationApi.saveCustomTranslation(this.programId, text, language)
     // A retry only needs to submit the fields that failed or changed since this request.
-    if (response.ok) this.lastSavedText = text
+    if (response.ok && isCurrent()) this.lastSavedText = text
     return response
   }
 
   // The draft stays, so a later Save can restore a field whose delete went through.
-  this.delete = async (language) => {
+  this.delete = async (language, isCurrent) => {
     const response = await this.customTranslationApi.deleteCustomTranslation(
       this.programId,
       language,
     )
-    if (response.ok) this.lastSavedText = ''
+    if (response.ok && isCurrent()) this.lastSavedText = ''
     return response
   }
 

@@ -1,5 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { getPageLocales } from '../../Components/PageLocale'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 
@@ -30,6 +32,7 @@ export default class extends Controller {
 
   cursor = null
   hasMore = false
+  loading = false
 
   connect() {
     if (!this.commentsEnabledValue) {
@@ -45,6 +48,18 @@ export default class extends Controller {
   }
 
   async loadComments() {
+    if (this.loading) {
+      return
+    }
+
+    this.loading = true
+    const loadMoreButton = this.hasLoadMoreTarget
+      ? this.loadMoreTarget.querySelector('button')
+      : null
+    if (loadMoreButton) {
+      loadMoreButton.disabled = true
+    }
+
     const url = new URL(this.commentsUrlValue, window.location.origin)
     url.searchParams.set('limit', '20')
     if (this.cursor) {
@@ -79,6 +94,11 @@ export default class extends Controller {
       }
     } catch (e) {
       console.error('Failed to load comments:', e)
+    } finally {
+      this.loading = false
+      if (loadMoreButton) {
+        loadMoreButton.disabled = false
+      }
     }
   }
 
@@ -88,7 +108,7 @@ export default class extends Controller {
       (this.isLoggedInValue && comment.username === this.userNameValue)
 
     const rawDate = comment.created_at || comment.timestamp
-    const dateStr = rawDate ? new Date(rawDate).toLocaleString('en-GB') : ''
+    const dateStr = rawDate ? new Date(rawDate).toLocaleString(getPageLocales()) : ''
 
     const isOwnComment = this.isLoggedInValue && comment.username === this.userNameValue
     const showReport =
@@ -188,9 +208,12 @@ export default class extends Controller {
     }
   }
 
-  async postComment(event) {
+  postComment(event) {
     event.preventDefault()
+    return withDisabledButton(event.currentTarget, () => this.sendComment())
+  }
 
+  async sendComment() {
     if (!this.hasMessageInputTarget) {
       return
     }

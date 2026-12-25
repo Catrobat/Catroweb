@@ -38,6 +38,7 @@ use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\Notifications\NewProjectNotification;
 use App\DB\Entity\User\Notifications\RemixNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\MediaLibrary\MediaAssetRepository;
 use App\DB\Enum\AppealState;
 use App\DB\Enum\ReportState;
 use App\DB\Generator\MyUuidGenerator;
@@ -412,7 +413,7 @@ class DataFixturesContext implements Context
       $maintenanceInformation->setLtmAdditionalInformation($maintenanceinformation_config['Additional Information']);
       $maintenanceInformation->setLtmCode('maintenanceinformations.maintenance_information.feature_'.$maintenanceinformation_config['Id']);
       $maintenanceInformation->setIcon($maintenanceinformation_config['Icon']);
-      $maintenanceInformation->setActive((bool) $maintenanceinformation_config['Active']);
+      $maintenanceInformation->setActive('true' === $maintenanceinformation_config['Active']);
       $maintenanceInformation->setInternalTitle($maintenanceinformation_config['Title']);
       $em->persist($maintenanceInformation);
     }
@@ -870,7 +871,20 @@ class DataFixturesContext implements Context
 
       $em->persist($asset);
       $em->flush();
+
+      if (!empty($row['file'])) {
+        $this->service(MediaAssetRepository::class)->saveFile(new File($this->FIXTURES_DIR.$row['file']), $asset->getId(), $asset->getExtension());
+      }
     }
+  }
+
+  #[\Behat\Step\Then('the media asset :id should have :downloads downloads')]
+  public function theMediaAssetShouldHaveDownloads(string $id, string $downloads): void
+  {
+    $asset = $this->service(MediaAssetRepository::class)->find($id);
+    Assert::assertNotNull($asset, 'Media asset not found: '.$id);
+    $this->getManager()->refresh($asset);
+    Assert::assertEquals($downloads, $asset->getDownloads());
   }
 
   #[\Behat\Step\Given('/^there are flavors:$/')]
@@ -1369,7 +1383,33 @@ class DataFixturesContext implements Context
     }
 
     $this->thereAreUsers(new TableNode($users));
-    $this->thereAreStudioUsers(new TableNode(array_map(array_values(...), $members)));
+    /** @var list<list<string>> $member_rows */
+    $member_rows = $members;
+    $this->thereAreStudioUsers(new TableNode($member_rows));
+  }
+
+  /**
+   * Creates users Requester1 … RequesterN with pending join requests for the studio.
+   */
+  #[\Behat\Step\Given('/^there are (\d+) pending join requests for the studio "([^"]*)"$/')]
+  public function thereArePendingJoinRequestsForTheStudio(string $count, string $studio_name): void
+  {
+    $users = [['name']];
+    $requests = [['User', 'Studio', 'Status', 'created_at', 'id']];
+    $requested_at = new \DateTimeImmutable('2026-01-01 12:00', new \DateTimeZone('UTC'));
+    for ($i = 1; $i <= (int) $count; ++$i) {
+      $users[] = ['Requester'.$i];
+      $requests[] = [
+        'Requester'.$i,
+        $studio_name,
+        StudioJoinRequest::STATUS_PENDING,
+        $requested_at->modify(sprintf('+%d minutes', $i))->format('Y-m-d H:i:s'),
+        sprintf('00000000-0000-4000-8000-%012d', $i),
+      ];
+    }
+
+    $this->thereAreUsers(new TableNode($users));
+    $this->thereAreStudioJoinRequests(new TableNode($requests));
   }
 
   #[\Behat\Step\Given('/^there are studio projects:$/')]

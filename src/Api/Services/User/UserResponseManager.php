@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Api\Services\User;
 
 use App\Api\Services\Base\AbstractResponseManager;
+use App\Api\Services\Followers\FollowersApiLoader;
 use App\DB\Entity\User\User;
+use App\Project\ProjectManager;
 use App\Security\Authentication\CookieService;
 use App\User\UserAvatarService;
 use OpenAPI\Server\Model\BasicUserDataResponse;
@@ -23,6 +25,8 @@ class UserResponseManager extends AbstractResponseManager
     \Psr\Cache\CacheItemPoolInterface $cache,
     private readonly CookieService $cookie_service,
     private readonly UserAvatarService $user_avatar_service,
+    private readonly ProjectManager $project_manager,
+    private readonly FollowersApiLoader $followers_api_loader,
   ) {
     parent::__construct($translator, $serializer, $cache);
   }
@@ -82,15 +86,15 @@ class UserResponseManager extends AbstractResponseManager
     }
 
     if (in_array('projects', $attributes_list, true)) {
-      $data['projects'] = $user->getProjects()->count();
+      $data['projects'] = $this->project_manager->countUserProjectsVisibleToCurrentUser((string) $user->getId());
     }
 
     if (in_array('followers', $attributes_list, true)) {
-      $data['followers'] = $user->getFollowers()->count();
+      $data['followers'] = $this->followers_api_loader->countFollowers($user);
     }
 
     if (in_array('following', $attributes_list, true)) {
-      $data['following'] = $user->getFollowing()->count();
+      $data['following'] = $this->followers_api_loader->countFollowing($user);
     }
 
     if (in_array('ranking_score', $attributes_list, true)) {
@@ -108,13 +112,6 @@ class UserResponseManager extends AbstractResponseManager
   {
     $attributes_list = ['id', 'username', 'avatar', 'about', 'currently_working_on', 'projects', 'followers', 'following'];
     $data = $this->createBasicUserDataArray($user, $attributes_list);
-
-    $is_own_profile = $viewer instanceof User && $viewer->getId() === $user->getId();
-    if (!$is_own_profile) {
-      $data['projects'] = $user->getProjects()->filter(
-        static fn ($p) => !$p->getPrivate() && $p->isVisible()
-      )->count();
-    }
 
     $data['is_verified'] = $user->isVerified();
     $data['scratch_username'] = $user->isScratchUser() ? $user->getScratchUsername() : '';

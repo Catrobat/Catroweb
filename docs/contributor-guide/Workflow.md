@@ -13,19 +13,19 @@ git checkout main && git pull catroweb main
 composer install && yarn install
 bin/console catrobat:reset --hard
 yarn dev
-git checkout -b SHARE-XXX
+git checkout -b fix/issue-123-short-description
 ```
 
 ## Creating a Pull Request
 
 **Test everything!** When tests are failing the PR will not be accepted.
 
-Also, make sure that every commit has the **correct commit message layout** so it shows up on JIRA.
+Also, make sure that every commit has a clear, descriptive commit message:
 
 Must read: [How to Write a Git Commit Message, by Chris Beams](https://cbea.ms/git-commit/)
 
 ```
-Line 1: SHARE-XXX Fitting Title (< 50 chars)
+Line 1: type(scope): fitting summary (< 50 chars)
 Line 2: empty line
 Lines 3 - X: actual commit message; first focusing on WHY then focusing on WHAT you have changed.
 ```
@@ -45,9 +45,10 @@ git commit --amend
 
 Go to GitHub and **create a Pull-Request** from your forked repository into the official repository.
 
-- check that you create the PR from your correct ticket branch!
-- check that PR targets the _main_ branch!
-- "allow edits from maintainers" must be ticked off, this allows the Seniors to rebase your PR if needed
+- check that you create the PR from a dedicated feature/fix branch (not `main`)!
+- check that the PR targets the `main` branch!
+- link the related issue in the PR description (e.g., `Closes #123`)
+- "allow edits from maintainers" must be ticked, this allows the maintainers to rebase your PR if needed
 
 ## After creating the PR
 
@@ -56,7 +57,7 @@ Go to GitHub and **create a Pull-Request** from your forked repository into the 
 ```
 git checkout main
 git pull catroweb main
-git checkout SHARE-XXX
+git checkout fix/issue-123-short-description
 git rebase -i main
 ```
 

@@ -39,7 +39,7 @@ use App\DB\Entity\Project\ProjectCodeStatistics;
  */
 class CodeStatisticsParser
 {
-  final public const string CURRENT_SCORING_VERSION = 'rubric_2021_v3';
+  final public const string CURRENT_SCORING_VERSION = 'rubric_2021_v4';
 
   final public const string LEGACY_SCORING_VERSION = 'legacy_keyword_counts_v1';
 
@@ -173,7 +173,10 @@ class CodeStatisticsParser
     'COMPASS_DIRECTION',
   ];
 
+  // Current files write FACE_X and FACE_Y; older files have the _POSITION names.
   private const array ADVANCED_INTERACTIVITY_SENSOR_VALUES = [
+    'FACE_X',
+    'FACE_Y',
     'FACE_X_POSITION',
     'FACE_Y_POSITION',
     'FACE_DETECTED',
@@ -194,7 +197,15 @@ class CodeStatisticsParser
     'SetNfc',
     'WhenGamepad',
     'Gamepad',
-    'Embroidery',
+    // Embroidery bricks have no common prefix
+    'StitchBrick',
+    'RunningStitchBrick',
+    'StopRunningStitchBrick',
+    'ZigZagStitchBrick',
+    'TripleStitchBrick',
+    'SewUpBrick',
+    'SetThreadColorBrick',
+    'WriteEmbroideryToFileBrick',
   ];
 
   /**

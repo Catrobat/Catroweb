@@ -463,3 +463,29 @@ Feature: Reactions to projects "likes"
     And I wait for the page to be loaded
     Then the element ".notification-item" should not exist
     And I should not see "OtherUser reacted to otherPro."
+
+  Scenario: Double-clicking the counter opens the dialog once and leaves the page usable
+    Given I am on "/app/project/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I wait for the element "#project-like-counter-small" to contain "2"
+    When I click "#project-like-counter-small" twice in a row
+    And I wait for the element "#project-like-modal" to be visible
+    Then I should see 1 ".modal-backdrop"
+    When I click "#project-like-modal button.btn-close"
+    And I wait for AJAX to finish
+    Then the element "#project-like-modal" should not be visible
+    And I wait for the element ".modal-backdrop" to appear and if so to disappear again
+    And the element ".modal-backdrop" should not exist
+
+  Scenario: A failed request hides the spinner with its class, so the next click can show it again
+    Given the browser's requests to "*reactions/users*" fail
+    And I am on "/app/project/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I wait for the element "#project-like-counter-small" to contain "2"
+    When I click "#project-like-counter-small"
+    Then I wait for the element ".swal2-popup" to be visible
+    And the element "#project-reactions-spinner-small" should not be visible
+    And the element "#project-reactions-spinner-small.d-none" should exist
+    And the element "#project-reactions-spinner-small[style]" should not exist

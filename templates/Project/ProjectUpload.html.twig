@@ -8,6 +8,7 @@
 {% block body %}
   <div class="project-upload"
        data-api-url="{{ app.request.getBaseURL() }}/api/projects"
+       data-flavor="{{ flavor() }}"
        data-max-file-size="{{ max_file_size }}"
        data-project-url="{{ path('project', {id: '__ID__'}) }}"
        data-trans-drop-here="{{ 'project.upload.drop_here'|trans({}, 'catroweb')|default('Drag & drop your .catrobat file here')|e('html_attr') }}"
@@ -45,12 +46,12 @@
     </div>
 
     <div class="project-upload__card">
-      <div id="upload-drop-zone" class="project-upload__drop-zone">
-        <span class="material-icons project-upload__icon">cloud_upload</span>
-        <p class="project-upload__drop-text"></p>
-        <p class="project-upload__browse-text"></p>
+      <label id="upload-drop-zone" class="project-upload__drop-zone" for="upload-file-input">
+        <span class="material-icons project-upload__icon" aria-hidden="true">cloud_upload</span>
+        <span class="project-upload__drop-text"></span>
+        <span class="project-upload__browse-text"></span>
         <input type="file" id="upload-file-input" name="project-file" accept=".catrobat" class="project-upload__file-input" />
-      </div>
+      </label>
 
       <div id="upload-file-info" class="project-upload__file-info" style="display: none;">
         <span class="material-icons">description</span>
@@ -74,7 +75,7 @@
 
       <div id="upload-success" class="project-upload__success" style="display: none;">
         <span class="material-icons">check_circle</span>
-        <span id="upload-success-text"></span>
+        <span id="upload-success-text" role="status"></span>
         <div class="project-upload__success-actions">
           <a id="upload-view-project" href="#" class="btn btn-primary"></a>
           <button id="upload-another" class="btn btn-outline-primary" type="button"></button>

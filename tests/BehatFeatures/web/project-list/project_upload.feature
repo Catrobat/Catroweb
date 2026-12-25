@@ -17,6 +17,8 @@ Feature: Project upload page allows users to upload .catrobat files
     And I wait for the page to be loaded
     Then the element "#upload-drop-zone" should be visible
     And the element "#upload-file-input" should exist
+    And the element "label#upload-drop-zone[for='upload-file-input']" should exist
+    And the element "#upload-success-text[role='status']" should exist
     And the element "#upload-submit" should be visible
 
   Scenario: A logged-in user uploads a project through the page

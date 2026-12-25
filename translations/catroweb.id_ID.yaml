@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: 'Verifikasi alamat emailmu'
   welcome: 'Selamat datang di Catrobat!'
   greeting: 'Terima kasih sudah mendaftar! Verifikasi alamat emailmu untuk memulai.'
-  message: 'Klik tombol di bawah untuk mengonfirmasi emailmu. Tautan ini berlaku sampai %time% dan hanya bisa digunakan sekali.'
+  message: 'Klik tombol di bawah untuk mengonfirmasi emailmu. Tautan ini berlaku selama 24 jam dan hanya bisa digunakan sekali.'
   button: 'Verifikasi Alamat Email'
   ignore: 'Jika kamu tidak membuat akun Catrobat, kamu bisa mengabaikan email ini.'
   autoDelete: 'Akun yang belum diverifikasi akan dihapus otomatis setelah 30 hari.'
@@ -271,7 +271,7 @@ parent:
       text: 'Berdasarkan peraturan perlindungan anak Uni Eropa (GDPR) dan COPPA, kamu berhak untuk: meninjau data yang kami simpan tentang anakmu, meminta salinan data tersebut, mencabut izinmu kapan saja (yang akan membatasi akun), dan meminta penghapusan permanen akun anakmu beserta semua data terkait.'
     minorRestrictions:
       title: 'Pembatasan apa yang berlaku untuk akun anak di bawah umur?'
-      text: 'Pengguna di bawah 16 tahun tidak bisa menulis atau membaca komentar, mengikuti pengguna lain, atau melihat konten yang ditandai tidak cocok untuk anak-anak. Mereka tetap bisa membuat dan mengunggah proyek, menjelajahi proyek publik, dan bereaksi pada proyek dengan suka. Pembatasan ini ada untuk menyediakan lingkungan belajar yang aman.'
+      text: 'Pengguna di bawah 14 tahun tidak bisa menulis atau membaca komentar, mengikuti pengguna lain, atau melihat konten yang ditandai tidak cocok untuk anak-anak. Mereka tetap bisa membuat dan mengunggah proyek, menjelajahi proyek publik, dan bereaksi pada proyek dengan suka. Pembatasan ini ada untuk menyediakan lingkungan belajar yang aman.'
     manageButton: 'Kelola Akun Anakmu'
   portal:
     title: 'Portal Orang Tua'
@@ -678,6 +678,7 @@ catro-notifications:
   noProjects: 'Sepertinya kamu tidak punya notifikasi proyek.'
   studio-deletion-warning:
     message: 'Studiomu "%studio_name%" tidak punya proyek dan tidak ada aktivitas selama 90 hari. Studio ini akan dihapus dalam %days% hari kecuali kamu menambahkan proyek.'
+    requester: 'Studio "%studio_name%" yang ingin kamu ikuti tidak punya proyek dan tidak ada aktivitas selama 90 hari. Studio ini akan dihapus dalam %days% hari, bersama permintaanmu.'
   project-files-lost:
     message: 'Kesalahan server menghilangkan file dari %count% proyekmu: %projects%. Proyek-proyek itu disembunyikan sampai kamu mengunggahnya lagi dari Pocket Code. Proyek yang tidak diunggah lagi dalam 14 hari akan dihapus.'
     more: 'dan %count% lainnya'
@@ -686,6 +687,8 @@ catro-notifications:
     deletion: 'Konten yang disembunyikan akan dihapus %days% hari setelah disembunyikan kecuali kamu memperbaikinya atau mengajukan banding.'
   moderation-hidden:
     message: 'Seorang moderator memeriksa laporan tentang kontenmu dan menyembunyikannya karena melanggar aturan komunitas kami.'
+  moderation-avatar-removed:
+    message: 'Foto profilmu dihapus karena tampak seperti konten dewasa. Kamu bisa mengunggah foto lain.'
   moderation-reason:
     image: '{1}Sebuah gambar (%names%) tampak seperti konten dewasa.|]1,Inf]Beberapa gambar (%names%) tampak seperti konten dewasa.'
     screenshot: 'Tangkapan layar tampak seperti konten dewasa.'
@@ -1007,8 +1010,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informasi tambahan: additionalInfo'
     feature_1: 'Fitur featureName tidak tersedia dari maintenanceStart sampai maintenanceEnd'
-    feature_2: 'Fitur'
-    feature_3: 'Fitur'
+    feature_2: 'Fitur featureName saat ini tidak tersedia'
 MarkNotForKids: 'Tandai sebagai tidak aman untuk anak-anak'
 MarkSafeForKids: 'Tandai sebagai aman untuk anak-anak'
 notForKids:

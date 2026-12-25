@@ -2,6 +2,7 @@ import '@material/web/chips/chip-set.js'
 import '@material/web/chips/filter-chip.js'
 import { ApiFetch } from '../Api/ApiHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { getPageLocales } from '../Components/PageLocale'
 import { showSnackbar } from '../Layout/Snackbar'
 import './ReportsPage.css'
 
@@ -158,7 +159,7 @@ class UserReports {
   _formatDate(dateString) {
     if (!dateString) return ''
     try {
-      return new Intl.DateTimeFormat(undefined, {
+      return new Intl.DateTimeFormat(getPageLocales(), {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

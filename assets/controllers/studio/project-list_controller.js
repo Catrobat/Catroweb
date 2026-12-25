@@ -13,13 +13,15 @@ export default class extends Controller {
     batchAddProjectsUrl: String,
     removeProjectUrl: String,
     userRole: String,
-    isLoggedIn: Boolean,
+    userId: String,
   }
 
   static targets = ['container', 'loadMore', 'noProjects', 'description']
 
   cursor = null
   hasMore = false
+  loading = false
+  generation = 0
 
   connect() {
     this._boundContainerClick = this._handleContainerClick.bind(this)
@@ -36,9 +38,9 @@ export default class extends Controller {
   // When userRole value is updated dynamically (e.g., from StudioDetailPage.js after API),
   // show/hide pre-rendered remove buttons
   userRoleValueChanged() {
-    const show = this._canRemove()
     this.containerTarget.querySelectorAll('.js-remove-action').forEach((el) => {
-      el.style.display = show ? '' : 'none'
+      const { authorId } = el.closest('.projects-list-item-wrapper').dataset
+      el.style.display = this._canRemove(authorId) ? '' : 'none'
     })
   }
 
@@ -47,7 +49,26 @@ export default class extends Controller {
     document.removeEventListener('click', this._boundOutsideClick)
   }
 
+  reloadProjects() {
+    ++this.generation
+    this.containerTarget.innerHTML = ''
+    this.cursor = null
+    this.loading = false
+    return this.loadProjects()
+  }
+
   async loadProjects() {
+    if (this.loading) {
+      return
+    }
+
+    this.loading = true
+    const generation = this.generation
+    const loadMoreButton = this.loadMoreTarget.querySelector('button')
+    if (loadMoreButton) {
+      loadMoreButton.disabled = true
+    }
+
     const url = new URL(this.projectsUrlValue, window.location.origin)
     url.searchParams.set('limit', '20')
     if (this.cursor) {
@@ -56,15 +77,16 @@ export default class extends Controller {
 
     try {
       const response = await fetch(url, { credentials: 'same-origin' })
-      if (!response.ok) {
+      if (generation !== this.generation || !response.ok) {
         return
       }
 
       const data = await response.json()
+      if (generation !== this.generation) {
+        return
+      }
       this.hasMore = data.has_more
       this.cursor = data.next_cursor
-
-      this._clearSkeletons()
 
       if (data.data && data.data.length > 0) {
         this.noProjectsTarget.style.display = 'none'
@@ -77,19 +99,27 @@ export default class extends Controller {
 
       this.loadMoreTarget.style.display = this.hasMore ? 'block' : 'none'
     } catch (e) {
-      this._clearSkeletons()
-      console.error('Failed to load projects:', e)
+      if (generation === this.generation) {
+        console.error('Failed to load projects:', e)
+      }
+    } finally {
+      if (generation === this.generation) {
+        this.loading = false
+        if (loadMoreButton) {
+          loadMoreButton.disabled = false
+        }
+        this._clearSkeletons()
+      }
     }
   }
 
-  _canRemove() {
-    return (
-      this.userRoleValue === 'admin' || (this.isLoggedInValue && this.userRoleValue === 'member')
-    )
+  // Same rule as the API: studio admins, and the owner of the project (member or not)
+  _canRemove(authorId) {
+    return this.userRoleValue === 'admin' || (!!authorId && authorId === this.userIdValue)
   }
 
   renderProject(project) {
-    const canRemove = this._canRemove()
+    const canRemove = this._canRemove(project.author_id)
     const id = escapeAttr(String(project.id))
     const name = escapeHtml(project.name || '')
     const author = escapeHtml(project.author || project.added_by || '')
@@ -176,6 +206,7 @@ export default class extends Controller {
     const wrapper = document.createElement('div')
     wrapper.className = 'projects-list-item-wrapper'
     wrapper.dataset.projectId = project.id
+    wrapper.dataset.authorId = project.author_id || ''
     wrapper.innerHTML =
       '<a href="' +
       projectUrl +
@@ -404,9 +435,7 @@ export default class extends Controller {
 
       if (result.isConfirmed && result.value.length > 0) {
         await this.batchAddProjects(result.value)
-        this.containerTarget.innerHTML = ''
-        this.cursor = null
-        this.loadProjects()
+        this.reloadProjects()
       }
     } catch (e) {
       console.error('Failed to open add project modal:', e)

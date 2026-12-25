@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "이메일 주소를 인증해 주세요"
   welcome: "Catrobat에 오신 걸 환영해요!"
   greeting: "가입해 줘서 고마워요! 시작하려면 이메일 주소를 인증해 주세요."
-  message: "아래 버튼을 눌러 이메일을 확인해 주세요. 이 링크는 %time%까지 유효하고 한 번만 쓸 수 있어요."
+  message: "아래 버튼을 눌러 이메일을 확인해 주세요. 이 링크는 24시간 동안 유효하고 한 번만 쓸 수 있어요."
   button: "이메일 주소 인증"
   ignore: "Catrobat 계정을 만든 적이 없다면 이 이메일은 무시해도 괜찮아요."
   autoDelete: "인증되지 않은 계정은 30일 후에 자동으로 삭제돼요."
@@ -271,7 +271,7 @@ parent:
       text: "EU 아동 보호 규정(GDPR)과 COPPA에 따라 보호자는 다음 권리가 있어요: 자녀에 대해 보관 중인 데이터 열람, 그 데이터의 사본 요청, 언제든지 동의 철회(계정이 제한됨), 자녀의 계정과 관련된 모든 데이터의 영구 삭제 요청."
     minorRestrictions:
       title: "미성년자 계정에는 어떤 제한이 있나요?"
-      text: "16세 미만 사용자는 댓글을 쓰거나 읽을 수 없고, 다른 사용자를 팔로우하거나 어린이에게 적합하지 않은 콘텐츠를 볼 수 없어요. 프로젝트를 만들고 업로드하고, 공개 프로젝트를 둘러보고, 좋아요로 반응하는 건 그대로 할 수 있어요. 이런 제한은 안전한 학습 환경을 위한 거예요."
+      text: "14세 미만 사용자는 댓글을 쓰거나 읽을 수 없고, 다른 사용자를 팔로우하거나 어린이에게 적합하지 않은 콘텐츠를 볼 수 없어요. 프로젝트를 만들고 업로드하고, 공개 프로젝트를 둘러보고, 좋아요로 반응하는 건 그대로 할 수 있어요. 이런 제한은 안전한 학습 환경을 위한 거예요."
     manageButton: "자녀 계정 관리"
   portal:
     title: "보호자 포털"
@@ -678,6 +678,7 @@ catro-notifications:
   noProjects: "프로젝트 알림이 없는 것 같아요."
   studio-deletion-warning:
     message: '스튜디오 "%studio_name%"에 프로젝트가 없고 90일 동안 아무 활동도 없었어요. 프로젝트를 추가하지 않으면 %days%일 후에 삭제돼요.'
+    requester: '가입을 요청한 스튜디오 "%studio_name%"에 프로젝트가 없고 90일 동안 아무 활동도 없었어요. %days%일 후에 가입 요청과 함께 삭제돼요.'
   project-files-lost:
     message: '서버 오류로 프로젝트 %count%개의 파일이 사라졌어요: %projects%. Pocket Code에서 다시 업로드할 때까지 숨겨져요. 14일 안에 다시 업로드하지 않은 프로젝트는 삭제돼요.'
     more: '외 %count%개'
@@ -686,6 +687,8 @@ catro-notifications:
     deletion: '숨겨진 콘텐츠는 수정하거나 이의를 제기하지 않으면 숨겨진 지 %days%일 후에 삭제돼요.'
   moderation-hidden:
     message: '모더레이터가 내 콘텐츠에 대한 신고를 검토했고, 커뮤니티 규칙을 어겨서 숨겼어요.'
+  moderation-avatar-removed:
+    message: '프로필 사진이 성인용 콘텐츠처럼 보여서 삭제되었어요. 다른 사진을 업로드할 수 있어요.'
   moderation-reason:
     image: '{1}이미지(%names%)가 성인용 콘텐츠처럼 보였어요.|]1,Inf]몇몇 이미지(%names%)가 성인용 콘텐츠처럼 보였어요.'
     screenshot: '스크린샷이 성인용 콘텐츠처럼 보였어요.'
@@ -1007,8 +1010,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "추가 정보: additionalInfo"
     feature_1: "featureName 기능은 maintenanceStart부터 maintenanceEnd까지 사용할 수 없어요"
-    feature_2: "기능"
-    feature_3: "기능"
+    feature_2: 'featureName 기능은 현재 사용할 수 없습니다'
 MarkNotForKids: "어린이에게 적합하지 않음으로 표시"
 MarkSafeForKids: "어린이에게 안전함으로 표시"
 notForKids:

@@ -412,25 +412,45 @@ class TextSanitizerTest extends TestCase
 
   public function testCommonSeedSubdomainsAreAllowed(): void
   {
-    // de.wikipedia.org and m.youtube.com are explicitly in the seed list
+    // Selected subdomains explicitly included in the curated allowlist
     $sanitizer = $this->createSanitizerWithAllowlist();
     $this->assertSame(
       'https://de.wikipedia.org/wiki/Katze',
       $sanitizer->sanitizeWithLocale('https://de.wikipedia.org/wiki/Katze')
     );
     $this->assertSame(
+      'https://fr.wikipedia.org/wiki/PHP',
+      $sanitizer->sanitizeWithLocale('https://fr.wikipedia.org/wiki/PHP')
+    );
+    $this->assertSame(
+      'https://ja.m.wikipedia.org/wiki/Scratch',
+      $sanitizer->sanitizeWithLocale('https://ja.m.wikipedia.org/wiki/Scratch')
+    );
+    $this->assertSame(
+      'https://commons.wikimedia.org/wiki/File:Example.svg',
+      $sanitizer->sanitizeWithLocale('https://commons.wikimedia.org/wiki/File:Example.svg')
+    );
+    $this->assertSame(
       'https://m.youtube.com/watch?v=123',
       $sanitizer->sanitizeWithLocale('https://m.youtube.com/watch?v=123')
+    );
+    $this->assertSame(
+      'https://developer.catrobat.org/credits',
+      $sanitizer->sanitizeWithLocale('https://developer.catrobat.org/credits')
     );
   }
 
   public function testUnlistedSubdomainIsRedacted(): void
   {
-    // Exact host matching: unlisted language subdomain is not matched
+    // Exact host matching: unlisted subdomain is not matched even when parent/other subdomains are listed
     $sanitizer = $this->createSanitizerWithAllowlist();
     $this->assertSame(
       'Read [link removed] for details',
-      $sanitizer->sanitizeWithLocale('Read https://fr.wikipedia.org/wiki/PHP for details')
+      $sanitizer->sanitizeWithLocale('Read https://xx.wikipedia.org/wiki/PHP for details')
+    );
+    $this->assertSame(
+      'Code [link removed]',
+      $sanitizer->sanitizeWithLocale('Code https://gist.github.com/example')
     );
   }
 
@@ -620,5 +640,88 @@ class TextSanitizerTest extends TestCase
   {
     $this->assertFalse(TextSanitizer::isTooLongToSanitize(str_repeat('ж', 200), 100));
     $this->assertTrue(TextSanitizer::isTooLongToSanitize(str_repeat('ж', 201), 100));
+  }
+
+  public function testCuratedEducationalAndCreditDomainsAreKept(): void
+  {
+    $sanitizer = $this->createSanitizerWithAllowlist();
+    $this->assertSame(
+      'University: https://www.tugraz.at/en/home and license https://creativecommons.org/licenses/by-sa/4.0/',
+      $sanitizer->sanitizeWithLocale('University: https://www.tugraz.at/en/home and license https://creativecommons.org/licenses/by-sa/4.0/')
+    );
+    $this->assertSame(
+      'Image from https://icons8.com/icons/set/cat and https://openlibrary.org/works/OL1W',
+      $sanitizer->sanitizeWithLocale('Image from https://icons8.com/icons/set/cat and https://openlibrary.org/works/OL1W')
+    );
+  }
+
+  public function testExcludedCatroidAndContactDomainsAreRedacted(): void
+  {
+    // Dead herokuapp APIs, hijacked domains, blanket TLDs, xkcd, and contact/social sites must not pass
+    $sanitizer = $this->createSanitizerWithAllowlist();
+    $this->assertSame(
+      'Dead API [link removed] and dead host [link removed]',
+      $sanitizer->sanitizeWithLocale('Dead API https://cat-fact.herokuapp.com/facts and dead host https://github.net/x')
+    );
+    $this->assertSame(
+      'Hijacked [link removed], [link removed], and [link removed]',
+      $sanitizer->sanitizeWithLocale('Hijacked https://linguarobot.io/x, https://recipepuppy.com/y, and https://xkcd.com/327/')
+    );
+    $this->assertSame(
+      'Unlisted edu [link removed] and contact [link removed]',
+      $sanitizer->sanitizeWithLocale('Unlisted edu https://random-school.edu/page and contact https://discord.com/channels/1')
+    );
+  }
+
+  public function testAllowlistFileContainsOnlyValidUniqueExactHosts(): void
+  {
+    $hosts = require $this->allowlistPath;
+    $this->assertIsArray($hosts);
+    $this->assertNotEmpty($hosts);
+
+    $seen = [];
+    $desktopWikipedia = [];
+    $mobileWikipedia = [];
+    foreach ($hosts as $host) {
+      $this->assertIsString($host);
+      $this->assertArrayNotHasKey($host, $seen, sprintf('Duplicate allowlist host "%s"', $host));
+      $seen[$host] = true;
+      $this->assertSame(strtolower($host), $host, 'Allowlist entries must be lowercase');
+      $this->assertStringStartsNotWith('www.', $host, 'Allowlist must omit leading www.');
+      $this->assertMatchesRegularExpression('/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/', $host, 'Allowlist entry must be a plain hostname');
+
+      if (1 === preg_match('/^([a-z-]+)\.m\.wikipedia\.org$/', $host, $matches)) {
+        $mobileWikipedia[] = $matches[1];
+      } elseif (1 === preg_match('/^([a-z-]+)\.wikipedia\.org$/', $host, $matches)) {
+        $desktopWikipedia[] = $matches[1];
+      }
+    }
+
+    foreach ($desktopWikipedia as $lang) {
+      $this->assertContains($lang, $mobileWikipedia, sprintf('Missing mobile host %s.m.wikipedia.org', $lang));
+    }
+    foreach ($mobileWikipedia as $lang) {
+      $this->assertContains($lang, $desktopWikipedia, sprintf('Missing desktop host %s.wikipedia.org', $lang));
+    }
+
+    $blockedEntries = [
+      'catrob.at',
+      'edu',
+      'gov',
+      'ac.at',
+      'ac.uk',
+      'ac.jp',
+      'discord.com',
+      'twitter.com',
+      'instagram.com',
+      'vk.com',
+      'reddit.com',
+      'linguarobot.io',
+      'recipepuppy.com',
+      'xkcd.com',
+    ];
+    foreach ($blockedEntries as $blocked) {
+      $this->assertNotContains($blocked, $hosts);
+    }
   }
 }

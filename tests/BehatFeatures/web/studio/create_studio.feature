@@ -61,6 +61,21 @@ Feature: There is a dedicated page to create a new studio
     And I should see "My random studio"
     And I should see "with a specific description"
 
+  Scenario: The cover image of a new studio does not need a file extension
+    Given I log in as "Catrobat"
+    When I am on "/app/studio/create"
+    And I wait for the page to be loaded
+    And I fill in "name" with "My random studio"
+    And I fill in "description" with "with a specific description"
+    And I attach the avatar "logo_without_extension" to "studio-file-input"
+    Then the element "#studio-preview-image" should be visible
+    When I click "#top-app-bar__btn-save"
+    # Variant generation (12 AVIF+WebP files) takes ~1.5s in the container; wait long enough for the redirect + render.
+    And I wait 5000 milliseconds
+    Then the studio with the name "My random studio" should exist with following values:
+      | key        | value            |
+      | cover_path | My-random-studio |
+
   Scenario: Creating a new studio should allows me to fully configure my studio
     Given I log in as "Catrobat"
     When I am on "/app/studio/create"

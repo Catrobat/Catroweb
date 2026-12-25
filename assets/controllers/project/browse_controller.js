@@ -21,17 +21,22 @@ export default class extends Controller {
     'myProjects',
     'myProjectsHeader',
     'myProjectsEmpty',
+    'myProjectsLoadMore',
     'exploreProjects',
     'exploreProjectsHeader',
     'loadMore',
   ]
 
   connect() {
+    this.myProjectsCursor = null
+    this.hasMoreMyProjects = false
+    this.myProjectsLoading = false
     this.exploreCursor = null
     this.hasMoreExplore = true
     this.exploreLoading = false
     this.myProjectsLoaded = false
     this._projectsMap = {}
+    this._myProjectIds = new Set()
 
     this._readTranslations()
 
@@ -40,6 +45,22 @@ export default class extends Controller {
     }
 
     this._fetchExploreProjects()
+  }
+
+  async loadMoreMyProjects() {
+    if (this.myProjectsLoading || !this.hasMoreMyProjects || !this.myProjectsCursor) {
+      return
+    }
+
+    const button = this.hasMyProjectsLoadMoreTarget
+      ? this.myProjectsLoadMoreTarget.querySelector('button')
+      : null
+    if (button) button.disabled = true
+    try {
+      await this._fetchMyProjects(true)
+    } finally {
+      if (button) button.disabled = false
+    }
   }
 
   async loadMore() {
@@ -60,11 +81,23 @@ export default class extends Controller {
     }
   }
 
-  async _fetchMyProjects() {
-    const url =
-      this.apiBaseUrlValue +
-      '/projects/user' +
-      '?limit=50&attributes=id,name,project_url,screenshot,downloads,views,uploaded_string,retention_days,retention_expiry,private,not_for_kids'
+  async _fetchMyProjects(append = false) {
+    if (this.myProjectsLoading) {
+      return
+    }
+
+    this.myProjectsLoading = true
+
+    const params = new URLSearchParams({
+      limit: '50',
+      attributes:
+        'id,name,project_url,screenshot,downloads,views,uploaded_string,retention_days,retention_expiry,private,not_for_kids',
+    })
+    if (append && this.myProjectsCursor) {
+      params.set('cursor', this.myProjectsCursor)
+    }
+
+    const url = `${this.apiBaseUrlValue}/projects/user?${params.toString()}`
 
     try {
       const response = await fetch(url, {
@@ -83,11 +116,19 @@ export default class extends Controller {
       }
 
       const responseData = await response.json()
-      const projects = Array.isArray(responseData) ? responseData : responseData?.data || []
-      this._renderMyProjects(projects)
+      const envelope = normalizeApiResponse(responseData)
+      const projects = envelope.data || []
+
+      this.hasMoreMyProjects = Boolean(envelope.has_more && envelope.next_cursor)
+      this.myProjectsCursor = this.hasMoreMyProjects ? envelope.next_cursor : null
+
+      this._renderMyProjects(projects, append)
+      this._updateMyProjectsLoadMoreButton()
     } catch (error) {
       console.error('Error fetching my projects:', error)
       this._removeMyProjectsSkeletons()
+    } finally {
+      this.myProjectsLoading = false
     }
   }
 
@@ -153,23 +194,31 @@ export default class extends Controller {
     }
   }
 
-  _renderMyProjects(projects) {
+  _renderMyProjects(projects, append = false) {
     if (this.hasMyProjectsHeaderTarget) {
       this.myProjectsHeaderTarget.textContent = this.translations.myProjects
     }
 
     const container = this.myProjectsTarget
+    this._removeMyProjectsSkeletons()
 
-    if (!projects || projects.length === 0) {
-      container.innerHTML =
-        '<p class="text-muted text-center py-4">' +
-        escapeHtml(this.translations.noProjects) +
-        '</p>'
-      return
+    if (!append) {
+      this._myProjectIds.clear()
+      if (!projects || projects.length === 0) {
+        container.innerHTML =
+          '<p class="text-muted text-center py-4">' +
+          escapeHtml(this.translations.noProjects) +
+          '</p>'
+        this.myProjectsLoaded = true
+        return
+      }
+
+      container.innerHTML = ''
     }
 
-    container.innerHTML = ''
     for (const project of projects) {
+      if (this._myProjectIds.has(project.id)) continue
+      this._myProjectIds.add(project.id)
       this._projectsMap[project.id] = project
       container.insertAdjacentHTML('beforeend', this._buildProjectCard(project, true))
     }
@@ -420,14 +469,28 @@ export default class extends Controller {
           buttonsStyling: false,
         })
         if (result.isConfirmed) {
-          await fetch(`${this.apiBaseUrlValue}/projects/${projectId}`, {
-            method: 'DELETE',
-            credentials: 'same-origin',
-          })
-          const wrapper = container.querySelector(
-            `.projects-list-item-wrapper[data-project-id="${CSS.escape(projectId)}"]`,
+          try {
+            const delResp = await fetch(`${this.apiBaseUrlValue}/projects/${projectId}`, {
+              method: 'DELETE',
+              credentials: 'same-origin',
+            })
+            if (delResp.ok) {
+              const wrapper = container.querySelector(
+                `.projects-list-item-wrapper[data-project-id="${CSS.escape(projectId)}"]`,
+              )
+              if (wrapper) wrapper.remove()
+              return
+            }
+          } catch (error) {
+            console.error('Failed to delete project:', error)
+          }
+
+          const { showSnackbar, SnackbarDuration } = await import('../../Layout/Snackbar')
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transDeleteError || 'Failed to delete project.',
+            SnackbarDuration.error,
           )
-          if (wrapper) wrapper.remove()
         }
       })
     })
@@ -511,7 +574,10 @@ export default class extends Controller {
                 : this.element.dataset.transSetPrivate || 'Set private'
             }
             // Update lock badge
-            const lockBadge = wrapper?.querySelector('.projects-list-item--lock-badge')
+            // The not-for-kids badge shares the lock badge's class
+            const lockBadge = wrapper?.querySelector(
+              '.projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)',
+            )
             if (!currentlyPrivate) {
               if (!lockBadge) {
                 const imgWrap = wrapper?.querySelector('.projects-list-item--image-wrap')
@@ -542,6 +608,16 @@ export default class extends Controller {
         const projectId = btn.dataset.projectId
         const project = this._findProject(projectId)
         const currentNfk = project?.not_for_kids || 0
+        if (currentNfk === 2) {
+          // A moderator's mark: the API ignores the change, so don't pretend it worked.
+          const { showSnackbar, SnackbarDuration } = await import('../../Layout/Snackbar')
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transNfkModeratorLocked || 'Locked by moderator',
+            SnackbarDuration.error,
+          )
+          return
+        }
         const newValue = currentNfk === 0
         const transConfirm = this.element.dataset.transConfirm || 'Confirm'
         const transCancel = this.element.dataset.transCancel || 'Cancel'
@@ -593,12 +669,15 @@ export default class extends Controller {
       })
     })
 
-    // Close dropdown on outside click
-    document.addEventListener('click', () => {
-      container.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
-        d.style.display = 'none'
+    // Close dropdown on outside click (bind once per container)
+    if (!container.dataset.outsideClickBound) {
+      container.dataset.outsideClickBound = 'true'
+      document.addEventListener('click', () => {
+        container.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
+          d.style.display = 'none'
+        })
       })
-    })
+    }
   }
 
   _removeMyProjectsSkeletons() {
@@ -625,6 +704,12 @@ export default class extends Controller {
   _updateLoadMoreButton() {
     if (this.hasLoadMoreTarget) {
       this.loadMoreTarget.style.display = this.hasMoreExplore ? '' : 'none'
+    }
+  }
+
+  _updateMyProjectsLoadMoreButton() {
+    if (this.hasMyProjectsLoadMoreTarget) {
+      this.myProjectsLoadMoreTarget.style.display = this.hasMoreMyProjects ? '' : 'none'
     }
   }
 

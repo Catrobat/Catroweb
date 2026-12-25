@@ -56,6 +56,16 @@ class StudioProjectRepository extends ServiceEntityRepository
     }
   }
 
+  /**
+   * The rule of applyViewerVisibility() for a single project.
+   */
+  public static function isVisibleTo(Project $project, User $viewer): bool
+  {
+    return $project->getUser() === $viewer
+      || ($project->isVisible() && !$project->getAutoHidden() && !$project->getPrivate() && !$project->hasMissingFiles()
+        && !($viewer->isMinor() && $project->getNotForKids() > 0));
+  }
+
   public function countStudioProjects(?Studio $studio, ?User $viewer = null): int
   {
     $qb = $this->getEntityManager()->createQueryBuilder()

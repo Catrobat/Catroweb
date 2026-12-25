@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'I-verify ang iyong email address'
   welcome: 'Maligayang pagdating sa Catrobat!'
   greeting: 'Salamat sa pag-sign up! I-verify ang iyong email address para makapagsimula.'
-  message: 'I-click ang button sa ibaba para kumpirmahin ang iyong email. Valid ang link na ito hanggang %time% at isang beses lang magagamit.'
+  message: 'I-click ang button sa ibaba para kumpirmahin ang iyong email. Valid ang link na ito sa loob ng 24 oras at isang beses lang magagamit.'
   button: 'I-verify ang email address'
   ignore: 'Kung hindi ka gumawa ng Catrobat account, maaari mong balewalain ang email na ito.'
   autoDelete: 'Awtomatikong binubura ang mga hindi na-verify na account pagkalipas ng 30 araw.'
@@ -288,7 +288,7 @@ parent:
       text: 'Ayon sa mga regulasyon ng EU para sa proteksyon ng mga bata (GDPR) at COPPA, may karapatan kang: suriin ang datos na hawak namin tungkol sa iyong anak, humingi ng kopya ng datos na iyon, bawiin ang iyong pahintulot anumang oras (na maglilimita sa account), at hilingin ang permanenteng pagbura ng account ng iyong anak at lahat ng kaugnay na datos.'
     minorRestrictions:
       title: 'Anong mga limitasyon ang nalalapat sa account ng menor de edad?'
-      text: 'Ang mga user na wala pang 16 taong gulang ay hindi maaaring mag-post o magbasa ng mga komento, sumunod sa ibang user, o tumingin ng nilalamang minarkahang hindi angkop para sa mga bata. Maaari pa rin silang gumawa at mag-upload ng mga proyekto, mag-browse ng mga pampublikong proyekto, at mag-react sa mga proyekto gamit ang likes. Nandito ang mga limitasyong ito para magbigay ng ligtas na kapaligiran sa pag-aaral.'
+      text: 'Ang mga user na wala pang 14 taong gulang ay hindi maaaring mag-post o magbasa ng mga komento, sumunod sa ibang user, o tumingin ng nilalamang minarkahang hindi angkop para sa mga bata. Maaari pa rin silang gumawa at mag-upload ng mga proyekto, mag-browse ng mga pampublikong proyekto, at mag-react sa mga proyekto gamit ang likes. Nandito ang mga limitasyong ito para magbigay ng ligtas na kapaligiran sa pag-aaral.'
     manageButton: 'Pamahalaan ang account ng iyong anak'
   portal:
     title: 'Portal ng magulang'
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Mukhang wala kang mga abiso tungkol sa proyekto.'
   studio-deletion-warning:
     message: 'Walang proyekto ang iyong studio na "%studio_name%" at walang nangyari rito sa loob ng 90 araw. Buburahin ito sa loob ng %days% araw maliban kung magdagdag ka ng proyekto.'
+    requester: 'Walang proyekto ang studio na "%studio_name%" na hiniling mong salihan at walang nangyari rito sa loob ng 90 araw. Buburahin ito sa loob ng %days% araw, kasama ang iyong hiling.'
   project-files-lost:
     message: 'Dahil sa isang error sa server, nawala ang mga file ng %count% sa iyong mga proyekto: %projects%. Nakatago ang mga ito hanggang i-upload mo ulit mula sa Pocket Code. Buburahin ang mga proyektong hindi na-upload ulit sa loob ng 14 na araw.'
     more: 'at %count% pa'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Buburahin ang nakatagong nilalaman %days% araw matapos itong itago maliban kung ayusin mo ito o iapela.'
   moderation-hidden:
     message: 'Sinuri ng isang moderator ang ulat tungkol sa iyong nilalaman at itinago ito dahil lumalabag ito sa aming mga patakaran ng komunidad.'
+  moderation-avatar-removed:
+    message: 'Inalis ang iyong larawan sa profile dahil mukha itong pang-adultong nilalaman. Maaari kang mag-upload ng iba.'
   moderation-reason:
     image: '{1}Mukhang pang-adultong nilalaman ang isang larawan (%names%).|]1,Inf]Mukhang pang-adultong nilalaman ang ilang larawan (%names%).'
     screenshot: 'Mukhang pang-adultong nilalaman ang screenshot.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Karagdagang impormasyon: additionalInfo'
     feature_1: 'Hindi available ang feature na featureName mula maintenanceStart hanggang maintenanceEnd'
-    feature_2: 'Ang feature'
-    feature_3: 'Ang feature'
+    feature_2: 'Hindi available sa ngayon ang feature na featureName'
 MarkNotForKids: 'Markahang hindi ligtas para sa mga bata'
 MarkSafeForKids: 'Markahang ligtas para sa mga bata'
 notForKids:

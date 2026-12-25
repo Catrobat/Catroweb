@@ -1,6 +1,8 @@
 const MAX_FILE_SIZE = 1048576 // 1MB
 const MAX_DIMENSION = 1200
 const JPEG_QUALITY = 0.85
+const MIN_JPEG_QUALITY = 0.5
+const JPEG_QUALITY_STEP = 0.1
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 
 /**
@@ -11,6 +13,17 @@ const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'
  */
 export function isAllowedImageType(file) {
   return ALLOWED_MIME_TYPES.includes(file.type)
+}
+
+/**
+ * Like isAllowedImageType(), but leaves a file of unknown type to the server, which checks the content.
+ * Browsers derive the type from the file extension, so it is empty for a file without one.
+ *
+ * @param {File} file
+ * @returns {boolean}
+ */
+export function isAllowedCoverType(file) {
+  return file.type === '' || isAllowedImageType(file)
 }
 
 /**
@@ -51,41 +64,42 @@ export async function compressImageIfNeeded(file) {
  * @returns {Promise<File>}
  */
 async function compressImage(file) {
-  const img = new Image()
-  const url = URL.createObjectURL(file)
-
+  // Decode via createImageBitmap instead of an <img> with a blob: URL: the
+  // Content-Security-Policy (img-src) does not allow blob: images. Bitmaps are
+  // created with the EXIF orientation applied (the default), so portrait photos stay upright.
+  let bitmap
   try {
-    await new Promise((resolve, reject) => {
-      img.onload = resolve
-      img.onerror = () => reject(new Error('Failed to load image for compression'))
-      img.src = url
-    })
-  } finally {
-    URL.revokeObjectURL(url)
-  }
-
-  let { width, height } = img
-
-  // Scale down if either dimension exceeds the max
-  if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-    const ratio = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height)
-    width = Math.max(1, Math.round(width * ratio))
-    height = Math.max(1, Math.round(height * ratio))
+    bitmap = await createImageBitmap(file)
+  } catch {
+    throw new Error('Failed to load image for compression')
   }
 
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas context unavailable')
-  ctx.drawImage(img, 0, 0, width, height)
-
-  const blob = await new Promise((resolve) => {
-    canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY)
-  })
-  if (!blob) throw new Error('Canvas compression failed')
+  try {
+    let { width, height } = bitmap
+    if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+      const ratio = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height)
+      width = Math.max(1, Math.round(width * ratio))
+      height = Math.max(1, Math.round(height * ratio))
+    }
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Canvas context unavailable')
+    ctx.drawImage(bitmap, 0, 0, width, height)
+  } finally {
+    bitmap.close?.()
+  }
 
   const compressedName = file.name.replace(/\.[^.]+$/, '.jpg')
-  return new File([blob], compressedName, { type: 'image/jpeg' })
+  let quality = JPEG_QUALITY
+  while (true) {
+    const blob = await new Promise((resolve) => {
+      canvas.toBlob(resolve, 'image/jpeg', quality)
+    })
+    if (!blob) throw new Error('Canvas compression failed')
+    const compressed = new File([blob], compressedName, { type: 'image/jpeg' })
+    if (!exceedsMaxSize(compressed) || quality === MIN_JPEG_QUALITY) return compressed
+    quality = Math.max(MIN_JPEG_QUALITY, quality - JPEG_QUALITY_STEP)
+  }
 }

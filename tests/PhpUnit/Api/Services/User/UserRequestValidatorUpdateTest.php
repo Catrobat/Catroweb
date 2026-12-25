@@ -7,11 +7,13 @@ namespace Tests\PhpUnit\Api\Services\User;
 use App\Api\Services\User\UserRequestValidator;
 use App\DB\Entity\User\User;
 use App\Moderation\LinkDetector;
+use App\Security\ContentSafety\ContentSafetyResult;
 use App\Security\ContentSafety\ContentSafetyScanner;
 use App\User\UserManager;
 use OpenAPI\Server\Model\UpdateUserRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
@@ -69,6 +71,13 @@ class UserRequestValidatorUpdateTest extends TestCase
     $this->assertSame(['email' => 'api.registerUser.emailAlreadyInUse'], $errors);
   }
 
+  public function testTheEmailOfADeletedSuspendedAccountLooksTaken(): void
+  {
+    $errors = $this->validateUpdate(['email' => 'banned@example.com', 'current_password' => '123456'], null, true);
+
+    $this->assertSame(['email' => 'api.registerUser.emailAlreadyInUse'], $errors);
+  }
+
   public function testChangingTheEmailNeedsTheCurrentPassword(): void
   {
     $errors = $this->validateUpdate(['email' => 'new@example.com'], null);
@@ -88,6 +97,30 @@ class UserRequestValidatorUpdateTest extends TestCase
     $errors = $this->validateUpdate(['email' => 'new@example.com', 'current_password' => '123456'], null, true);
 
     $this->assertSame([], $errors);
+  }
+
+  #[DataProvider('provideSpellingsOfTheParentEmail')]
+  public function testTheEmailMustDifferFromTheParentEmail(string $email): void
+  {
+    $this->user->setParentEmail('Parent@example.com');
+
+    $errors = $this->validateUpdate(['email' => $email, 'current_password' => '123456'], null, true);
+
+    $this->assertSame(['email' => 'api.registerUser.parentEmailSameAsUser'], $errors);
+  }
+
+  public static function provideSpellingsOfTheParentEmail(): \Generator
+  {
+    yield 'same' => ['Parent@example.com'];
+    yield 'other case' => ['parent@EXAMPLE.com'];
+    yield 'leading space' => [' parent@example.com'];
+  }
+
+  public function testAChildCanChangeToAnyOtherEmail(): void
+  {
+    $this->user->setParentEmail('parent@example.com');
+
+    $this->assertSame([], $this->validateUpdate(['email' => 'new@example.com', 'current_password' => '123456'], null, true));
   }
 
   public function testAnAccountWithOnlyAnOAuthSignInChangesTheEmailWithoutAPassword(): void
@@ -231,6 +264,31 @@ class UserRequestValidatorUpdateTest extends TestCase
     yield 'emoji with a skin tone joined with a zero-width joiner' => ["Fan 👩🏽\u{200D}💻"];
   }
 
+  #[DataProvider('providePictureScans')]
+  #[RequiresPhpExtension('imagick')]
+  public function testAPictureTheScannerCouldNotCheckIsMarkedForALaterScan(ContentSafetyResult $result, bool $pending): void
+  {
+    $image = new \Imagick();
+    $image->newImage(2, 2, 'red', 'png');
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturn($result);
+    $validator = $this->createValidator(null, false, $scanner);
+
+    $request = new UpdateUserRequest(['picture' => 'data:image/png;base64,'.base64_encode($image->getImageBlob())]);
+    $this->assertSame([], $validator->validateUpdateRequest($this->user, $request, 'en')->getErrors());
+
+    $this->assertStringStartsWith('data:', (string) $request->getPicture());
+    $this->assertSame($pending, $validator->isPictureScanPending());
+  }
+
+  /** @return iterable<string, array{ContentSafetyResult, bool}> */
+  public static function providePictureScans(): iterable
+  {
+    yield 'scanned' => [new ContentSafetyResult(safe: true, nsfwScore: 0.1), false];
+    yield 'scanner disabled' => [ContentSafetyResult::skipped(), false];
+    yield 'scanner down' => [ContentSafetyResult::unavailable(), true];
+  }
+
   /** A valid address: a 64 character local part and labels of at most 63 characters. */
   private static function emailOfLength(int $length): string
   {
@@ -246,6 +304,11 @@ class UserRequestValidatorUpdateTest extends TestCase
 
   private function validateUpdate(array $request_data, ?User $found_user, bool $password_correct = false): array
   {
+    return $this->createValidator($found_user, $password_correct)->validateUpdateRequest($this->user, new UpdateUserRequest($request_data), 'en')->getErrors();
+  }
+
+  private function createValidator(?User $found_user, bool $password_correct, ?ContentSafetyScanner $scanner = null): UserRequestValidator
+  {
     $symfony_validator = $this->createStub(ValidatorInterface::class);
     $symfony_validator->method('validate')->willReturn(new ConstraintViolationList());
     $translator = $this->createStub(TranslatorInterface::class);
@@ -253,6 +316,7 @@ class UserRequestValidatorUpdateTest extends TestCase
     $user_manager = $this->createStub(UserManager::class);
     $user_manager->method('findUserByUsername')->willReturn($found_user);
     $user_manager->method('findUserByEmail')->willReturn($found_user);
+    $user_manager->method('isEmailSuspended')->willReturnCallback(static fn (string $email): bool => 'banned@example.com' === $email);
     $cache = $this->createStub(CacheInterface::class);
     $cache->method('get')->willReturn(['com' => true]);
     $password_hasher = $this->createStub(PasswordHasherInterface::class);
@@ -260,18 +324,16 @@ class UserRequestValidatorUpdateTest extends TestCase
     $password_hasher_factory = $this->createStub(PasswordHasherFactoryInterface::class);
     $password_hasher_factory->method('getPasswordHasher')->willReturn($password_hasher);
 
-    $validator = new UserRequestValidator(
+    return new UserRequestValidator(
       $symfony_validator,
       $translator,
       $user_manager,
       $password_hasher_factory,
       $cache,
       $this->createStub(LoggerInterface::class),
-      $this->createStub(ContentSafetyScanner::class),
+      $scanner ?? $this->createStub(ContentSafetyScanner::class),
       new LinkDetector(),
     );
-
-    return $validator->validateUpdateRequest($this->user, new UpdateUserRequest($request_data), 'en')->getErrors();
   }
 
   private function createUser(string $id, string $username, string $email): User

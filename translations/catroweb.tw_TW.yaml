@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: 'Si wo e-mail address so dua'
   welcome: 'Akwaaba wɔ Catrobat!'
   greeting: 'Yɛda wo ase sɛ woaka yɛn ho! Mesrɛ wo, si wo e-mail address so dua na fi ase.'
-  message: 'Mia button a ɛwɔ aseɛ ha no na si wo e-mail so dua. Link yi bɛyɛ adwuma kɔsi %time% na wobɛtumi de adi dwuma prɛko pɛ.'
+  message: 'Mia button a ɛwɔ aseɛ ha no na si wo e-mail so dua. Link yi bɛyɛ adwuma nnɔnhwerew 24 na wobɛtumi de adi dwuma prɛko pɛ.'
   button: 'Si e-mail address so dua'
   ignore: 'Sɛ ɛnyɛ wo na wobuee Catrobat akawnt a, wobɛtumi apa e-mail yi ho.'
   autoDelete: 'Akawnt a wɔnsii so dua no, wɔyi fi hɔ nna 30 akyi.'
@@ -271,7 +271,7 @@ parent:
       text: 'EU mmofra bammɔ mmara (GDPR) ne COPPA ase no, wowɔ hokwan sɛ: wohwɛ nsɛm a yɛwɔ fa wo ba ho, wobisa saa nsɛm no bi, woyi wo kwan no berɛ biara (na ɛsiw akawnt no kwan), na wobisa sɛ yɛnyi wo ba akawnt ne nsɛm a ɛfa ho nyinaa mfi hɔ koraa.'
     minorRestrictions:
       title: 'Anohyeto bɛn na ɛfa mmofra akawnt ho?'
-      text: 'Wɔn a wɔnnii mfeɛ 16 rentumi nkyerɛw anaa nkenkan adwenkyerɛ, nni afoforɔ akyi, anaa nhwɛ nneɛma a wɔakyerɛ sɛ ɛnfata mmofra. Wɔbɛtumi ayɛ na de nnwuma ato so, ahwɛ badwam nnwuma, na de likes amua nnwuma. Saa anohyeto yi wɔ hɔ sɛnea ɛbɛma sua beaeɛ no ayɛ dwoodwoo.'
+      text: 'Wɔn a wɔnnii mfeɛ 14 rentumi nkyerɛw anaa nkenkan adwenkyerɛ, nni afoforɔ akyi, anaa nhwɛ nneɛma a wɔakyerɛ sɛ ɛnfata mmofra. Wɔbɛtumi ayɛ na de nnwuma ato so, ahwɛ badwam nnwuma, na de likes amua nnwuma. Saa anohyeto yi wɔ hɔ sɛnea ɛbɛma sua beaeɛ no ayɛ dwoodwoo.'
     manageButton: 'Hwɛ wo ba akawnt so'
   portal:
     title: 'Awofoɔ Portal'
@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: 'Ɛte sɛ wonni adwuma nkaebɔ biara.'
   studio-deletion-warning:
     message: 'Wo studio "%studio_name%" nni adwuma biara, na biribiara nkɔɔ so wɔ mu nna 90. Gye sɛ wode adwuma bi bɛka ho, anyɛ saa a wɔbɛyi afi hɔ nna %days% mu.'
+    requester: 'Studio "%studio_name%" a wobisaa sɛ wobɛka ho no nni adwuma biara, na biribiara nkɔɔ so wɔ mu nna 90. Wɔbɛyi afi hɔ nna %days% mu, ne w''abisadeɛ no ka ho.'
   project-files-lost:
     message: 'Server mfomsoɔ bi ama wo nnwuma %count% fael ayera: %projects%. Wɔde besie kosi sɛ wobɛsan de afiri Pocket Code mu ato so. Nnwuma a wɔnsan mfa nto so nna 14 mu no, wɔbɛyi afi hɔ.'
     more: 'ne %count% bio'
@@ -684,6 +685,8 @@ catro-notifications:
     deletion: 'Wɔbɛyi nneɛma a wɔde asie no afi hɔ nna %days% akyi a wɔde siee no, gye sɛ wosiesie anaa wotwa gyinaeɛ no.'
   moderation-hidden:
     message: 'Ɔhwɛfoɔ bi hwɛɛ amaneɛbɔ bi a ɛfa wo nneɛma ho, na ɔde siee ɛfiri sɛ ɛbu yɛn mpɔtam mmara so.'
+  moderation-avatar-removed:
+    message: 'Wɔayi wo profaɛl mfonini no afi hɔ ɛfiri sɛ na ɛte sɛ mpanimfoɔ nneɛma. Wobɛtumi de foforɔ ato so.'
   moderation-reason:
     image: '{1}Mfonini baako (%names%) te sɛ mpanimfoɔ nneɛma.|]1,Inf]Mfonini bi (%names%) te sɛ mpanimfoɔ nneɛma.'
     screenshot: 'Screenshot no te sɛ mpanimfoɔ nneɛma.'
@@ -1005,8 +1008,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Nsɛm foforɔ: additionalInfo'
     feature_1: 'Dwumadie featureName nni hɔ fi maintenanceStart kɔsi maintenanceEnd'
-    feature_2: 'Dwumadie no'
-    feature_3: 'Dwumadie no'
+    feature_2: 'featureName dwumadi no nni hɔ seesei'
 MarkNotForKids: 'Kyerɛ sɛ ɛnfata mmofra'
 MarkSafeForKids: 'Kyerɛ sɛ ɛfata mmofra'
 notForKids:

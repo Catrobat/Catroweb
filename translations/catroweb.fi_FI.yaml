@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Vahvista sähköpostiosoitteesi"
   welcome: "Tervetuloa Catrobatiin!"
   greeting: "Kiitos rekisteröitymisestä! Vahvista sähköpostiosoitteesi päästäksesi alkuun."
-  message: "Vahvista sähköpostiosoitteesi napsauttamalla alla olevaa painiketta. Linkki on voimassa %time% asti, ja sitä voi käyttää vain kerran."
+  message: "Vahvista sähköpostiosoitteesi napsauttamalla alla olevaa painiketta. Linkki on voimassa 24 tuntia, ja sitä voi käyttää vain kerran."
   button: "Vahvista sähköpostiosoite"
   ignore: "Jos et luonut Catrobat-tiliä, voit jättää tämän sähköpostin huomiotta."
   autoDelete: "Vahvistamattomat tilit poistetaan automaattisesti 30 päivän kuluttua."
@@ -288,7 +288,7 @@ parent:
       text: "EU:n lastensuojelusäännösten (GDPR) ja COPPA:n mukaan sinulla on oikeus: tarkastella lapsestasi säilyttämiämme tietoja, pyytää niistä kopio, peruuttaa suostumuksesi milloin tahansa (mikä rajoittaa tiliä) sekä pyytää lapsesi tilin ja kaikkien siihen liittyvien tietojen pysyvää poistamista."
     minorRestrictions:
       title: "Mitä rajoituksia alaikäisten tileillä on?"
-      text: "Alle 16-vuotiaat käyttäjät eivät voi kirjoittaa tai lukea kommentteja, seurata muita käyttäjiä eivätkä nähdä lapsille sopimattomaksi merkittyä sisältöä. He voivat silti luoda ja lähettää projekteja, selata julkisia projekteja ja reagoida projekteihin tykkäyksillä. Rajoitusten tarkoitus on tarjota turvallinen oppimisympäristö."
+      text: "Alle 14-vuotiaat käyttäjät eivät voi kirjoittaa tai lukea kommentteja, seurata muita käyttäjiä eivätkä nähdä lapsille sopimattomaksi merkittyä sisältöä. He voivat silti luoda ja lähettää projekteja, selata julkisia projekteja ja reagoida projekteihin tykkäyksillä. Rajoitusten tarkoitus on tarjota turvallinen oppimisympäristö."
     manageButton: "Hallitse lapsesi tiliä"
   portal:
     title: "Huoltajaportaali"
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: "Sinulla ei näytä olevan projekti-ilmoituksia."
   studio-deletion-warning:
     message: 'Studiossasi "%studio_name%" ei ole projekteja, eikä siellä ole tapahtunut mitään 90 päivään. Se poistetaan %days% päivän kuluttua, ellei siihen lisätä projektia.'
+    requester: 'Studiossa "%studio_name%", johon pyysit liittyä, ei ole projekteja, eikä siellä ole tapahtunut mitään 90 päivään. Se poistetaan %days% päivän kuluttua, ja pyyntösi poistuu sen mukana.'
   project-files-lost:
     message: 'Palvelinvirheen vuoksi %count% projektisi tiedostot katosivat: %projects%. Ne ovat piilossa, kunnes lataat ne uudelleen Pocket Codesta. Projektit, joita ei ladata uudelleen 14 päivän kuluessa, poistetaan.'
     more: 'ja %count% muuta'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Piilotettu sisältö poistetaan %days% päivän kuluttua piilottamisesta, ellet korjaa sitä tai valita.'
   moderation-hidden:
     message: 'Moderaattori tarkisti sisällöstäsi tehdyn ilmoituksen ja piilotti sen, koska se rikkoo yhteisömme sääntöjä.'
+  moderation-avatar-removed:
+    message: 'Profiilikuvasi poistettiin, koska se näytti aikuisille tarkoitetulta sisällöltä. Voit ladata toisen kuvan.'
   moderation-reason:
     image: '{1}Kuva (%names%) näytti aikuisille tarkoitetulta sisällöltä.|]1,Inf]Jotkin kuvat (%names%) näyttivät aikuisille tarkoitetulta sisällöltä.'
     screenshot: 'Kuvakaappaus näytti aikuisille tarkoitetulta sisällöltä.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Lisätietoja: additionalInfo'
     feature_1: 'Ominaisuus featureName ei ole käytettävissä ajalla maintenanceStart – maintenanceEnd'
-    feature_2: 'Ominaisuus'
-    feature_3: 'Ominaisuus'
+    feature_2: 'Ominaisuus featureName ei ole tällä hetkellä käytettävissä'
 MarkNotForKids: Merkitse lapsille sopimattomaksi
 MarkSafeForKids: Merkitse lapsille sopivaksi
 notForKids:

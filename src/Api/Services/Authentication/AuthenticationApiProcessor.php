@@ -66,6 +66,10 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
 
     /** @var User|null $user */
     $user = $this->user_manager->findUserByEmail($email);
+    if ($user && ($user->getProfileHidden() || !$user->isEnabled())) {
+      return $user; // refused by the caller, so nothing is linked
+    }
+
     if ($user) {
       // User already exists but is not connected to this service
       try {
@@ -79,6 +83,11 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
       return $user;
     }
 
+    // The provider vouches for the email, so its owner may be told.
+    if ($this->user_manager->isEmailSuspended($email)) {
+      throw new HttpException(Response::HTTP_UNAUTHORIZED, 'Account suspended.');
+    }
+
     // User does not exist yet
     $user = $this->user_manager->create();
     $this->setProviderId($user, $resource_owner, $user_id);
@@ -88,9 +97,9 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
     $user->setPassword(PasswordGenerator::generateRandomPassword());
     $user->setOauthUser(true);
     $user->setVerified(true);
-    $this->achievement_manager->unlockAchievementAccountVerification($user);
-
     $this->user_manager->updateUser($user);
+    // The user only has an id once it is saved
+    $this->achievement_manager->unlockAchievementAccountVerification($user);
 
     return $user;
   }

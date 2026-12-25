@@ -47,19 +47,30 @@ function adminMail() {
     const title = titleInput?.value || ''
     const message = messageInput?.value || ''
     const template = templateSelect.value
-    const url = `send?username=${encodeURIComponent(username)}&template=${encodeURIComponent(template)}&subject=${encodeURIComponent(subject)}&title=${encodeURIComponent(title)}&message=${encodeURIComponent(message)}`
+    const body = new URLSearchParams({
+      username,
+      template,
+      subject,
+      title,
+      message,
+      _sonata_csrf_token: document.querySelector('.send-mail-page').dataset.csrfToken,
+    })
 
-    fetch(url)
-      .then((response) => {
-        if (response.ok || response.status === 404 || response.status === 400) {
-          return response.text()
-        } else {
-          throw new Error(`Error sending mail: ${response.statusText}`)
+    fetch('send', { method: 'POST', body })
+      .then(async (response) => {
+        if (
+          response.ok ||
+          response.status === 404 ||
+          response.status === 400 ||
+          response.status === 503
+        ) {
+          return { ok: response.ok, text: await response.text() }
         }
+        throw new Error(`Error sending mail: ${response.statusText}`)
       })
-      .then((data) => {
-        const isSuccess = data && data.length >= 2 && data.substring(0, 2) === 'OK'
-        showResult(data, isSuccess)
+      .then(({ ok, text }) => {
+        const isSuccess = ok && text && text.length >= 2 && text.substring(0, 2) === 'OK'
+        showResult(text, isSuccess)
       })
       .catch((error) => {
         console.error(error)

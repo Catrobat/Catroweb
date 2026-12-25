@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "验证你的电子邮箱地址"
   welcome: "欢迎来到 Catrobat！"
   greeting: "感谢注册！请验证你的电子邮箱地址以开始使用。"
-  message: "点击下方按钮确认你的电子邮箱。此链接在 %time% 之前有效，且只能使用一次。"
+  message: "点击下方按钮确认你的电子邮箱。此链接24 小时内有效，且只能使用一次。"
   button: "验证电子邮箱地址"
   ignore: "如果你没有创建 Catrobat 帐户，可以放心忽略这封邮件。"
   autoDelete: "未验证的帐户将在 30 天后自动删除。"
@@ -271,7 +271,7 @@ parent:
       text: "根据欧盟儿童保护法规（GDPR）和 COPPA，您有权：查看我们持有的关于您孩子的数据、索取这些数据的副本、随时撤回您的同意（这会限制该帐户），以及要求永久删除您孩子的帐户和所有相关数据。"
     minorRestrictions:
       title: "未成年人帐户有哪些限制？"
-      text: "16 岁以下的用户不能发表或阅读评论、关注其他用户，也不能查看被标记为不适合儿童的内容。他们仍然可以创建和上传项目、浏览公开项目，并通过点赞对项目做出反应。这些限制是为了提供一个安全的学习环境。"
+      text: "14 岁以下的用户不能发表或阅读评论、关注其他用户，也不能查看被标记为不适合儿童的内容。他们仍然可以创建和上传项目、浏览公开项目，并通过点赞对项目做出反应。这些限制是为了提供一个安全的学习环境。"
     manageButton: "管理您孩子的帐户"
   portal:
     title: "家长门户"
@@ -681,6 +681,7 @@ catro-notifications:
   noProjects: "看起来你没有任何项目通知。"
   studio-deletion-warning:
     message: '你的工作室“%studio_name%”没有项目，并且 90 天内没有任何动态。除非你添加一个项目，否则它将在 %days% 天后被删除。'
+    requester: '你申请加入的工作室“%studio_name%”没有项目，并且 90 天内没有任何动态。它将在 %days% 天后被删除，你的请求也会一并删除。'
   project-files-lost:
     message: '一次服务器错误导致你的 %count% 个项目的文件丢失：%projects%。在你从 Pocket Code 重新上传之前，它们会被隐藏。14 天内没有重新上传的项目将被删除。'
     more: '以及另外 %count% 个'
@@ -689,6 +690,8 @@ catro-notifications:
     deletion: '被隐藏的内容将在隐藏 %days% 天后被删除，除非你修改它或提出申诉。'
   moderation-hidden:
     message: '一位版主审核了关于你内容的举报，因为它违反了我们的社区规则，已将其隐藏。'
+  moderation-avatar-removed:
+    message: '你的头像看起来是成人内容，因此已被移除。你可以上传其他图片。'
   moderation-reason:
     image: '{1}一张图片（%names%）看起来是成人内容。|]1,Inf]一些图片（%names%）看起来是成人内容。'
     screenshot: '截图看起来是成人内容。'
@@ -1010,8 +1013,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "附加信息：additionalInfo"
     feature_1: "功能 featureName 在 maintenanceStart 至 maintenanceEnd 期间不可用"
-    feature_2: "功能"
-    feature_3: "功能"
+    feature_2: '功能 featureName 当前不可用'
 MarkNotForKids: 标记为对儿童不安全
 MarkSafeForKids: 标记为对儿童是安全的
 notForKids:

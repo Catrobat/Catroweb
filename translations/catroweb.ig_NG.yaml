@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: 'Nyochaa adreesị ozi-e gị'
   welcome: 'Nnọọ na Catrobat!'
   greeting: 'Daalụ maka ndebanye aha! Biko nyochaa adreesị ozi-e gị iji malite.'
-  message: "Pịa bọtịnụ dị n'okpuru iji kwado ozi-e gị. Njikọ a dị irè ruo %time%, ị nwekwara ike iji ya naanị otu ugboro."
+  message: "Pịa bọtịnụ dị n'okpuru iji kwado ozi-e gị. Njikọ a dị irè ruo awa 24, ị nwekwara ike iji ya naanị otu ugboro."
   button: 'Nyochaa adreesị ozi-e'
   ignore: 'Ọ bụrụ na i mepụtaghị akaụntụ Catrobat, ị nwere ike ileghara ozi-e a anya.'
   autoDelete: 'A na-ehichapụ akaụntụ a na-enyochaghị na-akpaghị aka mgbe ụbọchị 30 gachara.'
@@ -271,7 +271,7 @@ parent:
       text: "N'okpuru iwu nchekwa ụmụaka nke EU (GDPR) na COPPA, ị nwere ikike: ilele data anyị nwere gbasara nwa gị, ịrịọ maka otu nnomi data ahụ, ịkagbu nkwenye gị oge ọ bụla (nke na-egbochi akaụntụ ahụ), na ịrịọ ka e hichapụ akaụntụ nwa gị na data niile metụtara ya kpamkpam."
     minorRestrictions:
       title: 'Kedu mgbochi dị na akaụntụ ụmụaka?'
-      text: "Ndị ọrụ na-erubeghị afọ 16 enweghị ike ide ma ọ bụ ịgụ nkọwa, iso ndị ọrụ ọzọ, ma ọ bụ ilele ọdịnaya a kara dị ka nke na-adabaghị ụmụaka. Ha ka nwere ike ịmepụta ma bulite ọrụ, lelee ọrụ ọha, ma meghachi omume n'ọrụ site na ịkpọ ha asị. Mgbochi ndị a dị iji nye ebe mmụta dị nchebe."
+      text: "Ndị ọrụ na-erubeghị afọ 14 enweghị ike ide ma ọ bụ ịgụ nkọwa, iso ndị ọrụ ọzọ, ma ọ bụ ilele ọdịnaya a kara dị ka nke na-adabaghị ụmụaka. Ha ka nwere ike ịmepụta ma bulite ọrụ, lelee ọrụ ọha, ma meghachi omume n'ọrụ site na ịkpọ ha asị. Mgbochi ndị a dị iji nye ebe mmụta dị nchebe."
     manageButton: 'Jikwaa akaụntụ nwa gị'
   portal:
     title: 'Ọnụ ụzọ nne na nna'
@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: 'Ọ dị ka ị nweghị ọkwa ọrụ.'
   studio-deletion-warning:
     message: 'Studio gị "%studio_name%" enweghị ọrụ ọ bụla, ọ dịghịkwa ihe mere na ya ụbọchị 90. A ga-ehichapụ ya n''ime ụbọchị %days% ma ọ bụrụ na ị tinyeghị ọrụ.'
+    requester: 'Studio "%studio_name%" ị rịọrọ isonye na ya enweghị ọrụ ọ bụla, ọ dịghịkwa ihe mere na ya ụbọchị 90. A ga-ehichapụ ya na arịrịọ gị n''ime ụbọchị %days%.'
   project-files-lost:
     message: 'Njehie sava mere ka faịlụ nke %count% n''ime ọrụ gị furu efu: %projects%. E zoro ha ruo mgbe ị bulitere ha ọzọ site na Pocket Code. A ga-ehichapụ ọrụ ndị a na-ebulitegharịghị n''ime ụbọchị 14.'
     more: 'na %count% ọzọ'
@@ -684,6 +685,8 @@ catro-notifications:
     deletion: 'A ga-ehichapụ ihe ezoro ezo ụbọchị %days% mgbe e zoro ya, ma ọ bụrụ na ị meziteghị ya ma ọ bụ rịọ ka e lebaghachi anya.'
   moderation-hidden:
     message: 'Onye nlekọta lebara anya n''akụkọ gbasara ihe gị ma zoo ya n''ihi na ọ na-emebi iwu obodo anyị.'
+  moderation-avatar-removed:
+    message: 'E wepụrụ foto profaịlụ gị n''ihi na o yiri ihe e mere maka ndị okenye. Ị nwere ike ibugo foto ọzọ.'
   moderation-reason:
     image: '{1}Otu foto (%names%) yiri ihe e mere maka ndị okenye.|]1,Inf]Ụfọdụ foto (%names%) yiri ihe e mere maka ndị okenye.'
     screenshot: 'Foto ihuenyo ahụ yiri ihe e mere maka ndị okenye.'
@@ -1005,8 +1008,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ozi mgbakwunye: additionalInfo'
     feature_1: 'Atụmatụ featureName agaghị adị site na maintenanceStart ruo maintenanceEnd'
-    feature_2: 'Atụmatụ ahụ'
-    feature_3: 'Atụmatụ ahụ'
+    feature_2: 'Njirimara featureName adịghị ugbu a'
 MarkNotForKids: 'Kaa dị ka nke na-adabaghị ụmụaka'
 MarkSafeForKids: 'Kaa dị ka nke dabara ụmụaka'
 notForKids:

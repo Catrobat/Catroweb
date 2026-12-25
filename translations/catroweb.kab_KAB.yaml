@@ -235,7 +235,7 @@ newAccountConfirmation:
   subject: "Senqed tansa-ik imayl"
   welcome: "Ansuf ɣer Catrobat!"
   greeting: "Tanemmirt ɣef ujerred! Ttxil-k senqed tansa-ik imayl akken ad tebduḍ."
-  message: "Sit ɣef tqeffalt ddaw-a akken ad tsentmeḍ imayl-ik. Aseɣwen-a ameɣtu alamma %time% u yettwaseqdac yiwet n tikkelt kan."
+  message: "Sit ɣef tqeffalt ddaw-a akken ad tsentmeḍ imayl-ik. Aseɣwen-a ameɣtu i 24 n yisragen u yettwaseqdac yiwet n tikkelt kan."
   button: "Senqed tansa imayl"
   ignore: "Ma ur d-texleqḍ ara amiḍan n Catrobat, tzemreḍ ad tzegleḍ imayl-a war ugur."
   autoDelete: "Imiḍanen ur nettwasenqed ara ttwakksen s wudem awurman deffir 30 n wussan."
@@ -271,7 +271,7 @@ parent:
       text: "S ilugan n UE n tḥuḍa n yigerdan (GDPR) d COPPA, ɣur-k azref ad: twaliḍ isefka i nesɛa ɣef mmi-k/yelli-k, ad tessutreḍ anɣal n yisefka-a, ad tekkseḍ tasiregt-ik melmi i tebɣiḍ (ayen ara yeḥden amiḍan), u ad tessutreḍ tukksa i lebda n umiḍan d yisefka-s akk."
     minorRestrictions:
       title: "Anwi ilugan i yimiḍanen n yimecṭaḥ?"
-      text: "Iseqdacen ddaw 16 n yiseggasen ur zmiren ara ad aren neɣ ad ɣṛen iwenniten, ad ḍefren iseqdacen-nniḍen, neɣ ad walin agbur yettwacerḍen d win ur yelhin ara i yigerdan. Zemren kan ad d-snulfun u ad salin isenfaren, ad snirmen isenfaren izayzen u ad sedmiren ɣef yisenfaren. Ilugan-a llan akken ad d-fken tawennaḍt n ulmad taɣellsant."
+      text: "Iseqdacen ddaw 14 n yiseggasen ur zmiren ara ad aren neɣ ad ɣṛen iwenniten, ad ḍefren iseqdacen-nniḍen, neɣ ad walin agbur yettwacerḍen d win ur yelhin ara i yigerdan. Zemren kan ad d-snulfun u ad salin isenfaren, ad snirmen isenfaren izayzen u ad sedmiren ɣef yisenfaren. Ilugan-a llan akken ad d-fken tawennaḍt n ulmad taɣellsant."
     manageButton: "Sefrek amiḍan n mmi-k/yelli-k"
   portal:
     title: "Tawwurt n yimawlan"
@@ -676,6 +676,7 @@ catro-notifications:
   noProjects: "Yettban-d ulac ɣur-k ilɣa n yisenfaren."
   studio-deletion-warning:
     message: 'Asudyu-ik "%studio_name%" ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan ma yella ur ternuḍ ara asenfar.'
+    requester: 'Asudyu "%studio_name%" i tessutreḍ ad ternuḍ ɣer-s ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan, akked usuter-ik.'
   project-files-lost:
     message: 'Tuccḍa n uqeddac tesṛuḥ ifuyla n %count% seg yisenfaren-ik: %projects%. Ffren alamma tessaliḍ-ten tikkelt-nniḍen seg Pocket Code. Isenfaren ur nettwasali ara tikkelt-nniḍen deg 14 n wussan ad ttwakksen.'
     more: 'd %count% nniḍen'
@@ -684,6 +685,8 @@ catro-notifications:
     deletion: 'Agbur yettwaffren ad yettwakkes %days% n wussan seld mi yettwaffer, ma yella ur t-tesseɣtiḍ ara neɣ ur tessutreḍ ara aɛiwed.'
   moderation-hidden:
     message: 'Ameɣyad yesenqed aneqqis ɣef ugbur-ik yerna yeffer-it acku yerreẓ ilugan n temɣiwant-nneɣ.'
+  moderation-avatar-removed:
+    message: 'Tettwakkes tugna n umaɣnu-ik acku tettban-d am ugbur n imeqqranen. Tzemreḍ ad tsaliḍ tayeḍ.'
   moderation-reason:
     image: '{1}Tugna (%names%) tettban-d am ugbur n imeqqranen.|]1,Inf]Kra n tugniwin (%names%) ttbanent-d am ugbur n imeqqranen.'
     screenshot: 'Tuṭṭfa n wegdil tettban-d am ugbur n imeqqranen.'
@@ -1005,8 +1008,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Talɣut-nniḍen: additionalInfo"
     feature_1: "Tamahilt featureName ulac-itt seg maintenanceStart alamma d maintenanceEnd"
-    feature_2: "Tamahilt"
-    feature_3: "Tamahilt"
+    feature_2: 'Tawuri featureName ur telli ara akka tura'
 MarkNotForKids: "Creḍ d win ur yelhin ara i yigerdan"
 MarkSafeForKids: "Creḍ d win yelhan i yigerdan"
 notForKids:

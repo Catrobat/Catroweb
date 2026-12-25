@@ -253,7 +253,7 @@ newAccountConfirmation:
   subject: "Over svoju e-mailovú adresu"
   welcome: "Vitaj v Catrobate!"
   greeting: "Ďakujeme za registráciu! Over svoju e-mailovú adresu a môžeš začať."
-  message: "Klikni na tlačidlo nižšie a potvrď svoj e-mail. Tento odkaz platí do %time% a dá sa použiť iba raz."
+  message: "Klikni na tlačidlo nižšie a potvrď svoj e-mail. Tento odkaz platí 24 hodín a dá sa použiť iba raz."
   button: "Overiť e-mailovú adresu"
   ignore: "Ak si si nevytvoril účet Catrobat, tento e-mail môžeš pokojne ignorovať."
   autoDelete: "Neoverené účty sa po 30 dňoch automaticky vymažú."
@@ -289,7 +289,7 @@ parent:
       text: "Podľa predpisov EÚ o ochrane detí (GDPR) a COPPA máš právo: nahliadnuť do údajov, ktoré o tvojom dieťati uchovávame, požiadať o ich kópiu, kedykoľvek odvolať svoj súhlas (čím sa účet obmedzí) a požiadať o trvalé vymazanie účtu tvojho dieťaťa a všetkých súvisiacich údajov."
     minorRestrictions:
       title: "Aké obmedzenia platia pre účty maloletých?"
-      text: "Používatelia mladší ako 16 rokov nemôžu písať ani čítať komentáre, sledovať iných používateľov ani zobrazovať obsah označený ako nevhodný pre deti. Stále môžu vytvárať a nahrávať projekty, prehliadať verejné projekty a reagovať na projekty lajkami. Tieto obmedzenia vytvárajú bezpečné prostredie na učenie."
+      text: "Používatelia mladší ako 14 rokov nemôžu písať ani čítať komentáre, sledovať iných používateľov ani zobrazovať obsah označený ako nevhodný pre deti. Stále môžu vytvárať a nahrávať projekty, prehliadať verejné projekty a reagovať na projekty lajkami. Tieto obmedzenia vytvárajú bezpečné prostredie na učenie."
     manageButton: "Spravovať účet tvojho dieťaťa"
   portal:
     title: "Rodičovský portál"
@@ -699,6 +699,7 @@ catro-notifications:
   noProjects: "Zdá sa, že nemáš žiadne upozornenia na projekty."
   studio-deletion-warning:
     message: 'Tvoje štúdio „%studio_name%“ nemá žiadne projekty a 90 dní sa v ňom nič nedialo. Ak doň nepridáš projekt, bude vymazané o %days% dní.'
+    requester: 'Štúdio „%studio_name%“, o pripojenie ku ktorému máš požiadané, nemá žiadne projekty a 90 dní sa v ňom nič nedialo. Bude vymazané o %days% dní aj s tvojou žiadosťou.'
   project-files-lost:
     message: 'Chyba servera spôsobila stratu súborov %count% tvojich projektov: %projects%. Sú skryté, kým ich znova nenahráš z Pocket Code. Projekty, ktoré do 14 dní znova nenahráš, budú vymazané.'
     more: 'a ďalšie (%count%)'
@@ -707,6 +708,8 @@ catro-notifications:
     deletion: 'Skrytý obsah bude vymazaný %days% dní po skrytí, ak ho neopravíš alebo sa neodvoláš.'
   moderation-hidden:
     message: 'Moderátor posúdil nahlásenie tvojho obsahu a skryl ho, pretože porušuje pravidlá komunity.'
+  moderation-avatar-removed:
+    message: 'Tvoj profilový obrázok bol odstránený, pretože vyzeral ako obsah pre dospelých. Môžeš nahrať iný.'
   moderation-reason:
     image: '{1}Obrázok (%names%) vyzeral ako obsah pre dospelých.|]1,Inf]Niektoré obrázky (%names%) vyzerali ako obsah pre dospelých.'
     screenshot: 'Snímka obrazovky vyzerala ako obsah pre dospelých.'
@@ -1028,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ďalšie informácie: additionalInfo'
     feature_1: 'Funkcia featureName nie je dostupná od maintenanceStart do maintenanceEnd'
-    feature_2: 'Funkcia'
-    feature_3: 'Funkcia'
+    feature_2: 'Funkcia featureName momentálne nie je dostupná'
 MarkNotForKids: Označiť ako nevhodné pre deti
 MarkSafeForKids: Označiť ako vhodné pre deti
 notForKids:

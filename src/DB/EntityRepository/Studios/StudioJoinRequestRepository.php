@@ -25,6 +25,36 @@ class StudioJoinRequestRepository extends ServiceEntityRepository
     return $this->findBy(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_PENDING]);
   }
 
+  /**
+   * @param string[] $studio_ids
+   *
+   * @return array<string, int>
+   */
+  public function countPendingJoinRequestsBatch(array $studio_ids): array
+  {
+    if ([] === $studio_ids) {
+      return [];
+    }
+
+    $rows = $this->createQueryBuilder('request')
+      ->select('IDENTITY(request.studio) AS studio_id, COUNT(request.id) AS total')
+      ->where('request.studio IN (:ids)')
+      ->andWhere('request.status = :status')
+      ->setParameter('ids', $studio_ids)
+      ->setParameter('status', StudioJoinRequest::STATUS_PENDING)
+      ->groupBy('request.studio')
+      ->getQuery()
+      ->getArrayResult()
+    ;
+
+    $counts = [];
+    foreach ($rows as $row) {
+      $counts[$row['studio_id']] = (int) $row['total'];
+    }
+
+    return $counts;
+  }
+
   public function findApprovedJoinRequests(Studio $studio): array
   {
     return $this->findBy(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_APPROVED]);

@@ -18,7 +18,11 @@ export async function shareOrCopy(url, onSuccess = () => {}, onFailure = showCop
   return onFailure()
 }
 
-export async function copyToClipboard(text) {
+/**
+ * Pass the modal as container when copying from inside one: its focus trap would take the focus
+ * from a textarea outside of it, and nothing would be copied.
+ */
+export async function copyToClipboard(text, container = document.body) {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text)
@@ -28,15 +32,16 @@ export async function copyToClipboard(text) {
     }
   }
 
-  return fallbackCopy(text)
+  return fallbackCopy(text, container)
 }
 
-function fallbackCopy(text) {
+function fallbackCopy(text, container) {
+  const focused = document.activeElement
   const textarea = document.createElement('textarea')
   textarea.value = text
   textarea.style.position = 'fixed'
   textarea.style.opacity = '0'
-  document.body.appendChild(textarea)
+  container.appendChild(textarea)
 
   try {
     textarea.select()
@@ -45,6 +50,7 @@ function fallbackCopy(text) {
     return false
   } finally {
     textarea.remove()
+    focused?.focus({ preventScroll: true })
   }
 }
 

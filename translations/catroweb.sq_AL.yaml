@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: "Verifiko adresën tënde të emailit"
   welcome: "Mirë se vjen në Catrobat!"
   greeting: "Faleminderit që u regjistrove! Të lutem verifiko adresën tënde të emailit për të filluar."
-  message: "Kliko butonin më poshtë për të konfirmuar emailin tënd. Ky link është i vlefshëm deri më %time% dhe mund të përdoret vetëm një herë."
+  message: "Kliko butonin më poshtë për të konfirmuar emailin tënd. Ky link është i vlefshëm për 24 orë dhe mund të përdoret vetëm një herë."
   button: "Verifiko adresën e emailit"
   ignore: "Nëse nuk ke krijuar një llogari Catrobat, mund ta shpërfillësh pa problem këtë email."
   autoDelete: "Llogaritë e paverifikuara fshihen automatikisht pas 30 ditësh."
@@ -288,7 +288,7 @@ parent:
       text: "Sipas rregulloreve të BE-së për mbrojtjen e fëmijëve (GDPR) dhe COPPA, ke të drejtë: të shqyrtosh të dhënat që mbajmë për fëmijën tënd, të kërkosh një kopje të tyre, ta tërheqësh pëlqimin në çdo kohë (gjë që e kufizon llogarinë) dhe të kërkosh fshirjen përfundimtare të llogarisë së fëmijës tënd dhe të gjitha të dhënave përkatëse."
     minorRestrictions:
       title: "Çfarë kufizimesh vlejnë për llogaritë e të miturve?"
-      text: "Përdoruesit nën 16 vjeç nuk mund të postojnë ose lexojnë komente, të ndjekin përdorues të tjerë ose të shohin përmbajtje të shënuar si të papërshtatshme për fëmijë. Ata mund të krijojnë dhe ngarkojnë projekte, të shfletojnë projekte publike dhe të reagojnë ndaj projekteve me pëlqime. Këto kufizime ekzistojnë për të ofruar një mjedis mësimi të sigurt."
+      text: "Përdoruesit nën 14 vjeç nuk mund të postojnë ose lexojnë komente, të ndjekin përdorues të tjerë ose të shohin përmbajtje të shënuar si të papërshtatshme për fëmijë. Ata mund të krijojnë dhe ngarkojnë projekte, të shfletojnë projekte publike dhe të reagojnë ndaj projekteve me pëlqime. Këto kufizime ekzistojnë për të ofruar një mjedis mësimi të sigurt."
     manageButton: "Menaxho llogarinë e fëmijës tënd"
   portal:
     title: "Portali për prindër"
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: "Duket se nuk ke asnjë njoftim për projektet."
   studio-deletion-warning:
     message: 'Studioja jote "%studio_name%" nuk ka projekte dhe në të nuk ka ndodhur asgjë prej 90 ditësh. Do të fshihet pas %days% ditësh, përveç nëse shton një projekt.'
+    requester: 'Studioja "%studio_name%", së cilës kërkove t''i bashkohesh, nuk ka projekte dhe në të nuk ka ndodhur asgjë prej 90 ditësh. Do të fshihet pas %days% ditësh, bashkë me kërkesën tënde.'
   project-files-lost:
     message: 'Një gabim i serverit humbi skedarët e %count% projekteve të tua: %projects%. Ato janë të fshehura derisa t''i ngarkosh sërish nga Pocket Code. Projektet që nuk ngarkohen sërish brenda 14 ditëve do të fshihen.'
     more: 'dhe %count% të tjerë'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Përmbajtja e fshehur do të fshihet %days% ditë pasi u fsheh, përveç nëse e rregullon ose e apelon.'
   moderation-hidden:
     message: 'Një moderator shqyrtoi një raportim për përmbajtjen tënde dhe e fshehu sepse shkel rregullat e komunitetit.'
+  moderation-avatar-removed:
+    message: 'Fotoja jote e profilit u hoq sepse dukej si përmbajtje për të rritur. Mund të ngarkosh një tjetër.'
   moderation-reason:
     image: '{1}Një imazh (%names%) dukej si përmbajtje për të rritur.|]1,Inf]Disa imazhe (%names%) dukeshin si përmbajtje për të rritur.'
     screenshot: 'Pamja e ekranit dukej si përmbajtje për të rritur.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informacion shtesë: additionalInfo'
     feature_1: 'Veçoria featureName nuk është e disponueshme nga maintenanceStart deri në maintenanceEnd'
-    feature_2: 'Veçoria'
-    feature_3: 'Veçoria'
+    feature_2: 'Veçoria featureName nuk është e disponueshme aktualisht'
 MarkNotForKids: Shëno si jo të sigurt për fëmijë
 MarkSafeForKids: Shëno si të sigurt për fëmijë
 notForKids:

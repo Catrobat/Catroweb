@@ -118,6 +118,7 @@ class ClearCompressedProjectsTest extends KernelTestCase
       $filesystem->dumpFile($base_dir.'/zip/'.$id.'.catrobat', 'zip-data');
     }
     $filesystem->dumpFile($base_dir.'/zip/zip-only.catrobat.bak', 'zip-data');
+    $filesystem->dumpFile($base_dir.'/zip/running.catrobat.upload', 'zip-data');
     $filesystem->dumpFile($base_dir.'/extract/extracted/code.xml', '<program/>');
     $filesystem->dumpFile($base_dir.'/extract/incomplete/images/look.png', 'png');
 
@@ -131,7 +132,7 @@ class ClearCompressedProjectsTest extends KernelTestCase
       $this->assertSame(Command::SUCCESS, $tester->execute([]));
 
       $this->assertSame(
-        ['incomplete.catrobat', 'zip-only.catrobat', 'zip-only.catrobat.bak'],
+        ['incomplete.catrobat', 'running.catrobat.upload', 'zip-only.catrobat', 'zip-only.catrobat.bak'],
         array_values(array_diff(scandir($base_dir.'/zip') ?: [], ['.', '..'])),
       );
       $this->assertStringContainsString('Kept 3 files', $tester->getDisplay());

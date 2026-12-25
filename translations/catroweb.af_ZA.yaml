@@ -253,7 +253,7 @@ newAccountConfirmation:
   subject: "Verifieer jou e-posadres"
   welcome: "Welkom by Catrobat!"
   greeting: "Dankie dat jy aangesluit het! Verifieer asseblief jou e-posadres om te begin."
-  message: "Klik op die knoppie hieronder om jou e-pos te bevestig. Hierdie skakel is geldig tot %time% en kan net een keer gebruik word."
+  message: "Klik op die knoppie hieronder om jou e-pos te bevestig. Hierdie skakel is geldig vir 24 uur en kan net een keer gebruik word."
   button: "Verifieer e-posadres"
   ignore: "As jy nie 'n Catrobat-rekening geskep het nie, kan jy hierdie e-pos veilig ignoreer."
   autoDelete: "Ongeverifieerde rekeninge word ná 30 dae outomaties geskrap."
@@ -289,7 +289,7 @@ parent:
       text: "Volgens EU-regulasies vir kinderbeskerming (GDPR) en COPPA het jy die reg om: die data wat ons oor jou kind hou, na te gaan, 'n afskrif van daardie data aan te vra, jou toestemming enige tyd terug te trek (wat die rekening beperk), en permanente skrapping van jou kind se rekening en alle verwante data aan te vra."
     minorRestrictions:
       title: "Watter beperkings geld vir rekeninge van minderjariges?"
-      text: "Gebruikers onder 16 kan nie kommentaar plaas of lees, ander gebruikers volg of inhoud bekyk wat as nie geskik vir kinders gemerk is nie. Hulle kan steeds projekte skep en oplaai, deur publieke projekte blaai en met likes op projekte reageer. Hierdie beperkings is daar om 'n veilige leeromgewing te bied."
+      text: "Gebruikers onder 14 kan nie kommentaar plaas of lees, ander gebruikers volg of inhoud bekyk wat as nie geskik vir kinders gemerk is nie. Hulle kan steeds projekte skep en oplaai, deur publieke projekte blaai en met likes op projekte reageer. Hierdie beperkings is daar om 'n veilige leeromgewing te bied."
     manageButton: "Bestuur jou kind se rekening"
   portal:
     title: "Ouerportaal"
@@ -699,6 +699,7 @@ catro-notifications:
   noProjects: "Dit lyk asof jy geen projek-kennisgewings het nie."
   studio-deletion-warning:
     message: 'Jou studio "%studio_name%" het geen projekte nie en niks het al 90 dae lank daarin gebeur nie. Dit sal oor %days% dae geskrap word, tensy jy ''n projek byvoeg.'
+    requester: 'Die studio "%studio_name%" waarby jy gevra het om aan te sluit, het geen projekte nie en niks het al 90 dae lank daarin gebeur nie. Dit sal oor %days% dae saam met jou versoek geskrap word.'
   project-files-lost:
     message: '''n Bedienerfout het die lêers van %count% van jou projekte verloor: %projects%. Hulle is versteek totdat jy hulle weer vanaf Pocket Code oplaai. Projekte wat nie binne 14 dae weer opgelaai word nie, sal geskrap word.'
     more: 'en %count% meer'
@@ -707,6 +708,8 @@ catro-notifications:
     deletion: 'Die versteekte inhoud sal %days% dae nadat dit versteek is, geskrap word, tensy jy dit regmaak of appelleer.'
   moderation-hidden:
     message: '''n Moderator het ''n verslag oor jou inhoud nagegaan en dit versteek omdat dit ons gemeenskapsreëls oortree.'
+  moderation-avatar-removed:
+    message: 'Jou profielprent is verwyder omdat dit na volwasse inhoud gelyk het. Jy kan ''n ander een oplaai.'
   moderation-reason:
     image: '{1}''n Prent (%names%) het na volwasse inhoud gelyk.|]1,Inf]Sommige prente (%names%) het na volwasse inhoud gelyk.'
     screenshot: 'Die skermskoot het na volwasse inhoud gelyk.'
@@ -1028,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Bykomende inligting: additionalInfo'
     feature_1: 'Die funksie featureName is nie beskikbaar van maintenanceStart tot maintenanceEnd nie'
-    feature_2: 'Die funksie'
-    feature_3: 'Die funksie'
+    feature_2: 'Die funksie featureName is tans nie beskikbaar nie'
 MarkNotForKids: Merk as nie veilig vir kinders nie
 MarkSafeForKids: Merk as veilig vir kinders
 notForKids:

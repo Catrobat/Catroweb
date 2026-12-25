@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Egiaztatu zure helbide elektronikoa'
   welcome: 'Ongi etorri Catrobatera!'
   greeting: 'Eskerrik asko izena emateagatik! Egiaztatu zure helbide elektronikoa hasteko.'
-  message: 'Egin klik beheko botoian zure helbide elektronikoa berresteko. Esteka hau %time% arte dago baliozko eta behin bakarrik erabil daiteke.'
+  message: 'Egin klik beheko botoian zure helbide elektronikoa berresteko. Esteka hau 24 orduz dago baliozko eta behin bakarrik erabil daiteke.'
   button: 'Egiaztatu helbide elektronikoa'
   ignore: 'Catrobat konturik sortu ez baduzu, mezu hau alde batera utz dezakezu.'
   autoDelete: 'Egiaztatu gabeko kontuak automatikoki ezabatzen dira 30 egunen buruan.'
@@ -288,7 +288,7 @@ parent:
       text: 'EBko haurren babeserako araudiaren (DBEO) eta COPPAren arabera, eskubide hauek dituzu: zure seme-alabari buruz ditugun datuak berrikustea, datu horien kopia bat eskatzea, zure baimena edozein unetan ezeztatzea (horrek kontua mugatzen du) eta zure seme-alabaren kontua eta lotutako datu guztiak betiko ezabatzeko eskatzea.'
     minorRestrictions:
       title: 'Zer murrizketa aplikatzen zaizkie adingabeen kontuei?'
-      text: '16 urtetik beherako erabiltzaileek ezin dute iruzkinik argitaratu edo irakurri, beste erabiltzaileak jarraitu, ezta haurrentzat egokia ez den gisa markatutako edukia ikusi ere. Hala ere, proiektuak sortu eta igo ditzakete, proiektu publikoak arakatu eta proiektuei atsegite bidez erreakzionatu. Murrizketa hauen helburua ikasteko ingurune segurua eskaintzea da.'
+      text: '14 urtetik beherako erabiltzaileek ezin dute iruzkinik argitaratu edo irakurri, beste erabiltzaileak jarraitu, ezta haurrentzat egokia ez den gisa markatutako edukia ikusi ere. Hala ere, proiektuak sortu eta igo ditzakete, proiektu publikoak arakatu eta proiektuei atsegite bidez erreakzionatu. Murrizketa hauen helburua ikasteko ingurune segurua eskaintzea da.'
     manageButton: 'Kudeatu zure seme-alabaren kontua'
   portal:
     title: 'Gurasoen ataria'
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Badirudi ez duzula proiektuen jakinarazpenik.'
   studio-deletion-warning:
     message: 'Zure "%studio_name%" estudioak ez du proiekturik eta 90 egunetan ez da ezer gertatu bertan. %days% egun barru ezabatuko da, proiektu bat gehitzen ez baduzu.'
+    requester: 'Batzeko eskatu duzun "%studio_name%" estudioak ez du proiekturik eta 90 egunetan ez da ezer gertatu bertan. %days% egun barru ezabatuko da, zure eskaerarekin batera.'
   project-files-lost:
     message: 'Zerbitzariko errore baten ondorioz, zure %count% proiekturen fitxategiak galdu dira: %projects%. Ezkutatuta egongo dira Pocket Code-tik berriro igotzen dituzun arte. 14 egunen buruan berriro igotzen ez diren proiektuak ezabatu egingo dira.'
     more: 'eta beste %count%'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Ezkutatutako edukia ezkutatu eta %days% egunera ezabatuko da, konpontzen edo errekurritzen ez baduzu.'
   moderation-hidden:
     message: 'Moderatzaile batek zure edukiari buruzko salaketa bat berrikusi du eta ezkutatu egin du, gure komunitatearen arauak hausten dituelako.'
+  moderation-avatar-removed:
+    message: 'Zure profileko argazkia kendu da, helduentzako edukia zirudielako. Beste bat igo dezakezu.'
   moderation-reason:
     image: '{1}Irudi batek (%names%) helduentzako edukia zirudien.|]1,Inf]Irudi batzuek (%names%) helduentzako edukia zirudien.'
     screenshot: 'Pantaila-argazkiak helduentzako edukia zirudien.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informazio gehigarria: additionalInfo'
     feature_1: 'featureName eginbidea ez dago eskuragarri maintenanceStart-etik maintenanceEnd arte'
-    feature_2: 'Eginbidea'
-    feature_3: 'Eginbidea'
+    feature_2: 'featureName eginbidea ez dago erabilgarri une honetan'
 MarkNotForKids: 'Markatu haurrentzat egokia ez den gisa'
 MarkSafeForKids: 'Markatu haurrentzat egoki gisa'
 notForKids:

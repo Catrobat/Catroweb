@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Verifiera din e-postadress'
   welcome: 'Välkommen till Catrobat!'
   greeting: 'Tack för att du registrerade dig! Verifiera din e-postadress för att komma igång.'
-  message: 'Klicka på knappen nedan för att bekräfta din e-postadress. Länken är giltig till %time% och kan bara användas en gång.'
+  message: 'Klicka på knappen nedan för att bekräfta din e-postadress. Länken är giltig i 24 timmar och kan bara användas en gång.'
   button: 'Verifiera e-postadress'
   ignore: 'Om du inte har skapat ett Catrobat-konto kan du lugnt ignorera det här mejlet.'
   autoDelete: 'Overifierade konton tas automatiskt bort efter 30 dagar.'
@@ -288,7 +288,7 @@ parent:
       text: 'Enligt EU:s regler om skydd av barn (GDPR) och COPPA har du rätt att: granska de uppgifter vi har om ditt barn, begära en kopia av uppgifterna, när som helst återkalla ditt samtycke (vilket begränsar kontot) och begära att ditt barns konto och alla tillhörande uppgifter tas bort permanent.'
     minorRestrictions:
       title: 'Vilka begränsningar gäller för minderårigas konton?'
-      text: 'Användare under 16 år kan inte skriva eller läsa kommentarer, följa andra användare eller se innehåll som markerats som olämpligt för barn. De kan fortfarande skapa och ladda upp projekt, bläddra bland offentliga projekt och reagera på projekt med gillningar. Begränsningarna finns för att ge en trygg lärmiljö.'
+      text: 'Användare under 14 år kan inte skriva eller läsa kommentarer, följa andra användare eller se innehåll som markerats som olämpligt för barn. De kan fortfarande skapa och ladda upp projekt, bläddra bland offentliga projekt och reagera på projekt med gillningar. Begränsningarna finns för att ge en trygg lärmiljö.'
     manageButton: 'Hantera ditt barns konto'
   portal:
     title: 'Föräldraportal'
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Det verkar som att du inte har några aviseringar om projekt.'
   studio-deletion-warning:
     message: 'Din studio ”%studio_name%” har inga projekt och inget har hänt i den på 90 dagar. Den tas bort om %days% dagar om du inte lägger till ett projekt.'
+    requester: 'Studion ”%studio_name%” som du har bett att få gå med i har inga projekt och inget har hänt i den på 90 dagar. Den tas bort om %days% dagar, tillsammans med din förfrågan.'
   project-files-lost:
     message: 'Ett serverfel gjorde att filerna för %count% av dina projekt försvann: %projects%. De är dolda tills du laddar upp dem igen från Pocket Code. Projekt som inte laddas upp igen inom 14 dagar tas bort.'
     more: 'och %count% till'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'Det dolda innehållet tas bort %days% dagar efter att det dolts, om du inte rättar till det eller överklagar.'
   moderation-hidden:
     message: 'En moderator har granskat en rapport om ditt innehåll och dolt det eftersom det bryter mot communityns regler.'
+  moderation-avatar-removed:
+    message: 'Din profilbild togs bort eftersom den såg ut som innehåll för vuxna. Du kan ladda upp en annan.'
   moderation-reason:
     image: '{1}En bild (%names%) såg ut som innehåll för vuxna.|]1,Inf]Några bilder (%names%) såg ut som innehåll för vuxna.'
     screenshot: 'Skärmbilden såg ut som innehåll för vuxna.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ytterligare information: additionalInfo'
     feature_1: 'Funktionen featureName är inte tillgänglig från maintenanceStart till maintenanceEnd'
-    feature_2: 'Funktionen'
-    feature_3: 'Funktionen'
+    feature_2: 'Funktionen featureName är för närvarande inte tillgänglig'
 MarkNotForKids: 'Markera som olämpligt för barn'
 MarkSafeForKids: 'Markera som lämpligt för barn'
 notForKids:

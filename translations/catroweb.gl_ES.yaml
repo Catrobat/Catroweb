@@ -252,7 +252,7 @@ newAccountConfirmation:
   subject: 'Verifica o teu enderezo de correo electrónico'
   welcome: 'Benvido a Catrobat!'
   greeting: 'Grazas por rexistrarte! Verifica o teu enderezo de correo electrónico para comezar.'
-  message: 'Preme o botón de abaixo para confirmar o teu correo electrónico. Esta ligazón é válida ata %time% e só se pode usar unha vez.'
+  message: 'Preme o botón de abaixo para confirmar o teu correo electrónico. Esta ligazón é válida durante 24 horas e só se pode usar unha vez.'
   button: 'Verificar o enderezo de correo electrónico'
   ignore: 'Se non creaches unha conta de Catrobat, podes ignorar este correo sen problema.'
   autoDelete: 'As contas non verificadas elimínanse automaticamente despois de 30 días.'
@@ -288,7 +288,7 @@ parent:
       text: 'Segundo a normativa da UE de protección da infancia (RXPD) e a COPPA, tes dereito a: revisar os datos que temos sobre o teu fillo ou filla, solicitar unha copia deses datos, retirar o teu consentimento en calquera momento (o que restrinxe a conta) e solicitar a eliminación definitiva da conta do teu fillo ou filla e de todos os datos asociados.'
     minorRestrictions:
       title: 'Que restricións se aplican ás contas de menores?'
-      text: 'Os usuarios menores de 16 anos non poden publicar nin ler comentarios, seguir outros usuarios nin ver contido marcado como non apto para nenos. Si poden crear e subir proxectos, explorar proxectos públicos e reaccionar aos proxectos con "gústame". Estas restricións existen para ofrecer un ambiente de aprendizaxe seguro.'
+      text: 'Os usuarios menores de 14 anos non poden publicar nin ler comentarios, seguir outros usuarios nin ver contido marcado como non apto para nenos. Si poden crear e subir proxectos, explorar proxectos públicos e reaccionar aos proxectos con "gústame". Estas restricións existen para ofrecer un ambiente de aprendizaxe seguro.'
     manageButton: 'Xestionar a conta do teu fillo ou filla'
   portal:
     title: 'Portal para familias'
@@ -698,6 +698,7 @@ catro-notifications:
   noProjects: 'Parece que non tes ningunha notificación de proxectos.'
   studio-deletion-warning:
     message: 'O teu estudio "%studio_name%" non ten proxectos e non tivo actividade en 90 días. Eliminarase dentro de %days% días se non engades un proxecto.'
+    requester: 'O estudio "%studio_name%" ao que pediches unirte non ten proxectos e non tivo actividade en 90 días. Eliminarase dentro de %days% días, xunto coa túa solicitude.'
   project-files-lost:
     message: 'Un erro do servidor fixo que se perdesen os ficheiros de %count% dos teus proxectos: %projects%. Estarán ocultos ata que os volvas subir desde Pocket Code. Os proxectos que non se volvan subir en 14 días eliminaranse.'
     more: 'e %count% máis'
@@ -706,6 +707,8 @@ catro-notifications:
     deletion: 'O contido oculto eliminarase %days% días despois de ocultarse, a non ser que o corrixas ou o recorras.'
   moderation-hidden:
     message: 'Un moderador revisou unha denuncia sobre o teu contido e ocultouno porque incumpre as nosas normas da comunidade.'
+  moderation-avatar-removed:
+    message: 'Eliminouse a túa imaxe de perfil porque parecía contido para adultos. Podes subir outra.'
   moderation-reason:
     image: '{1}Unha imaxe (%names%) parecía contido para adultos.|]1,Inf]Algunhas imaxes (%names%) parecían contido para adultos.'
     screenshot: 'A captura de pantalla parecía contido para adultos.'
@@ -1027,8 +1030,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Información adicional: additionalInfo'
     feature_1: 'A función featureName non está dispoñible desde maintenanceStart ata maintenanceEnd'
-    feature_2: 'A función'
-    feature_3: 'A función'
+    feature_2: 'A función featureName non está dispoñible actualmente'
 MarkNotForKids: 'Marcar como non apto para nenos'
 MarkSafeForKids: 'Marcar como apto para nenos'
 notForKids:
