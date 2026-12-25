@@ -636,6 +636,30 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('123', (new \DOMXPath($xml))->evaluate('string(//userDefinedBrickLabel/label)'));
   }
 
+  public function testACustomBlockKeepsItsInputsWhenANameHasHalfAnEmoji(): void
+  {
+    // ScratchFetcher has already repaired the project; argumentnames is JSON inside that JSON, and still has the half.
+    $xpath = new \DOMXPath(self::convertBlocks([
+      'def' => ['opcode' => 'procedures_definition', 'next' => 'say', 'topLevel' => true, 'inputs' => ['custom_block' => [1, 'proto']], 'fields' => []],
+      'proto' => ['opcode' => 'procedures_prototype', 'shadow' => true, 'inputs' => [], 'fields' => [], 'mutation' => [
+        'proccode' => 'greet %s %s',
+        'argumentids' => '["id1","id2"]',
+        'argumentnames' => '["who\ud83d","\ud83d\ude00"]',
+        'warp' => 'false',
+      ]],
+      'say' => ['opcode' => 'looks_say', 'next' => null, 'inputs' => ['MESSAGE' => [3, 'who', [10, '']]], 'fields' => []],
+      'who' => ['opcode' => 'argument_reporter_string_number', 'next' => null, 'inputs' => [], 'fields' => ['VALUE' => ["who\u{FFFD}", null]]],
+      'flag' => ['opcode' => 'event_whenflagclicked', 'next' => 'call', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'call' => ['opcode' => 'procedures_call', 'next' => null, 'inputs' => ['id1' => [1, [10, 'world']], 'id2' => [1, [10, '!']]], 'fields' => [], 'mutation' => ['proccode' => 'greet %s %s']],
+    ]));
+
+    $call = '//brick[@type="UserDefinedBrick"]/formulaList/formula';
+    $this->assertSame("who\u{FFFD}", self::text($xpath, $call.'[1]/@input'));
+    $this->assertSame('world', self::text($xpath, $call.'[1]/value'));
+    $this->assertSame('😀', self::text($xpath, $call.'[2]/@input'));
+    $this->assertSame("who\u{FFFD}", self::text($xpath, '//script[@type="UserDefinedScript"]//formula[type="USER_DEFINED_BRICK_INPUT"]/value'));
+  }
+
   public function testMismatchedProcedureArgumentsAndNonArrayShadowFieldsDoNotCrash(): void
   {
     $xml = self::convertBlocks([
