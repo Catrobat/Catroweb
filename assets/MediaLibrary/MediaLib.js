@@ -97,7 +97,13 @@ export function MediaLib(
       isLoading = true
       let loadedSuccessfully = false
       fetch(buildUrl(nextCursor))
-        .then((response) => response.json())
+        .then((response) => {
+          // An error answer (e.g. 500) can carry a JSON body too: it is no empty page
+          if (!response.ok) {
+            throw new Error(`Unexpected response status ${response.status}`)
+          }
+          return response.json()
+        })
         .then((responseData) => {
           // API returns {data: [], next_cursor, has_more}
           const envelope = normalizeApiResponse(responseData)
