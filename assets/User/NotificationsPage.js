@@ -73,6 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Event delegation for click handling on API-rendered notifications
   document.querySelector('.tab-content').addEventListener('click', (event) => {
+    // The row's own link navigates natively (new tab, Ctrl+Enter, ...).
+    if (event.target.closest('.notification-open')) return
     const item = event.target.closest('.notification-item')
     if (item) {
       userNotifications.redirectUser(
@@ -229,18 +231,44 @@ class UserNotifications {
     const unreadClass = !fetched.seen ? ' notification-unread' : ''
     const notificationDot = !fetched.seen ? '<span class="dot"></span>' : ''
     const instanceType = escapeAttr(this.getInstanceType(fetched))
-    const redirectTarget = escapeAttr(String(this.getRedirectTarget(fetched)))
+    const rawRedirectTarget = String(this.getRedirectTarget(fetched))
+    const redirectTarget = escapeAttr(rawRedirectTarget)
+    const openLink = this.generateOpenLink(fetched, rawRedirectTarget, imgLeft + msg)
 
     const notificationBody = `<div id="${notificationId}" class="notification-item"
           data-notification-instance="${instanceType}"
           data-notification-redirect="${redirectTarget}">
-        <div class="notification-card${unreadClass}">
+        <div class="notification-card${unreadClass}">${openLink}
           <div class="notification-avatar">${imgLeft}</div>
           <div class="notification-content">${msg}</div>
           <div class="notification-indicator">${notificationDot}</div>
         </div>
       </div>`
     container.insertAdjacentHTML('beforeend', notificationBody)
+  }
+
+  // A real link to what the row opens, for rows that have no link to it yet (a mouse click on the row already works).
+  generateOpenLink(fetched, redirectTarget, contentHtml) {
+    const url = this.getRedirectUrl(this.getInstanceType(fetched), redirectTarget)
+    if (url === null) return ''
+
+    const target = new URL(url, document.baseURI).href
+    const template = document.createElement('template')
+    template.innerHTML = contentHtml
+    const linksToTarget = Array.from(template.content.querySelectorAll('a[href]')).some(
+      (a) => new URL(a.getAttribute('href'), document.baseURI).href === target,
+    )
+    if (linksToTarget) return ''
+
+    return `<a class="notification-open" href="${escapeAttr(url)}" aria-label="${escapeAttr(this.getPlainMessage(fetched))}"></a>`
+  }
+
+  getPlainMessage(fetched) {
+    const message = String(fetched.message ?? '')
+      .replace('%user_link%', () => (fetched.from ? (fetched.from_name ?? '') : this.unknownUser))
+      .replace('%program_link%', () => fetched.project_name ?? '')
+      .replace('%remix_program_link%', () => fetched.remixed_project_name ?? '')
+    return fetched.prize ? `${message} ${fetched.prize}` : message
   }
 
   getInstanceType(fetched) {
@@ -263,10 +291,10 @@ class UserNotifications {
 
   generateNotificationImage(fetched) {
     if (fetched.type === 'moderation') {
-      return '<span class="material-icons notification-broadcast-icon">flag</span>'
+      return '<span class="material-icons notification-broadcast-icon" aria-hidden="true">flag</span>'
     }
     if (fetched.type === 'project' && !fetched.from) {
-      return '<span class="material-icons notification-broadcast-icon">auto_delete</span>'
+      return '<span class="material-icons notification-broadcast-icon" aria-hidden="true">auto_delete</span>'
     }
     if (fetched.from) {
       const safeFrom = encodeURIComponent(fetched.from)
@@ -279,7 +307,7 @@ class UserNotifications {
       if (fetched.prize) {
         iconName = 'cake'
       }
-      return `<span class="material-icons notification-broadcast-icon">${iconName}</span>`
+      return `<span class="material-icons notification-broadcast-icon" aria-hidden="true">${iconName}</span>`
     }
   }
 
@@ -333,29 +361,32 @@ class UserNotifications {
     document.getElementById(paneID).classList.add('show', 'active')
   }
 
-  redirectUser(type, id) {
+  getRedirectUrl(type, id) {
     // Admin notifications open the moderation queue, docs comments their page; only same-origin paths are followed.
     if (type === 'review') {
       const url = typeof id === 'string' ? new URL(id, window.location.origin) : null
-      if (url && url.origin === window.location.origin) {
-        window.location.assign(url.href)
-      }
-      return
+      return url && url.origin === window.location.origin ? url.href : null
     }
     if (type === 'follow') {
-      window.location.assign('follower')
-      return
+      return 'follower'
     }
     if (['comment', 'reaction', 'remix', 'program'].includes(type)) {
       const safeId =
         typeof id === 'string' ? encodeURIComponent(id.replace(/[^A-Za-z0-9_-]/g, '')) : ''
-      window.location.assign(`project/${safeId}`)
-      return
+      return `project/${safeId}`
     }
     if (type === 'studio' && id) {
       const safeId =
         typeof id === 'string' ? encodeURIComponent(id.replace(/[^A-Za-z0-9_-]/g, '')) : ''
-      window.location.assign(`studio/${safeId}`)
+      return `studio/${safeId}`
+    }
+    return null
+  }
+
+  redirectUser(type, id) {
+    const url = this.getRedirectUrl(type, id)
+    if (url) {
+      window.location.assign(url)
     }
   }
 

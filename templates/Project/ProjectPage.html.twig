@@ -336,10 +336,10 @@
       <div class="container">
         <div class="project-list__title">
           <h2 id="recommended-projects-title"></h2>
-          <div class="project-list__title__btn-toggle btn-view-open">
-            <div class="project-list__title__btn-toggle__text">{{ 'show-more'|trans({}, 'catroweb') }}</div>
-            <div class="project-list__title__btn-toggle__icon material-icons">arrow_forward</div>
-          </div>
+          <button type="button" class="project-list__title__btn-toggle btn-view-open">
+            <span class="project-list__title__btn-toggle__text">{{ 'show-more'|trans({}, 'catroweb') }}</span>
+            <span class="project-list__title__btn-toggle__icon material-icons" aria-hidden="true">arrow_forward</span>
+          </button>
         </div>
         <div class="lazyload project-list__wrapper">
           <div class="lazyload projects-container">
@@ -359,10 +359,10 @@
             {% endfor %}
           </div>
           <div class="lazyload project-list__chevrons">
-            <div class="lazyload project-list__chevrons__left material-icons mdc-icon-button" style="display: none;">
+            <button type="button" class="lazyload project-list__chevrons__left material-icons mdc-icon-button" style="display: none;" aria-label="{{ 'previous'|trans({}, 'catroweb') }}">
               chevron_left
-            </div>
-            <div class="lazyload project-list__chevrons__right material-icons mdc-icon-button">chevron_right</div>
+            </button>
+            <button type="button" class="lazyload project-list__chevrons__right material-icons mdc-icon-button" aria-label="{{ 'next'|trans({}, 'catroweb') }}">chevron_right</button>
           </div>
         </div>
       </div>

@@ -34,10 +34,18 @@ export function MediaLib(
       }
     }
 
+    // The class drives the styling, aria-pressed tells assistive technology about the state.
+    function setSelected(mediafileEl, selected) {
+      mediafileEl.classList.toggle('selected', selected)
+      mediafileEl
+        .querySelector('.mediafile__select')
+        ?.setAttribute('aria-pressed', String(selected))
+    }
+
     if (cancelBtn) {
       cancelBtn.onclick = () => {
         for (let i = 0; i < downloadList.length; i++) {
-          document.getElementById(`mediafile-${downloadList[i].id}`).classList.remove('selected')
+          setSelected(document.getElementById(`mediafile-${downloadList[i].id}`), false)
         }
         downloadList = []
         if (typeof showTopBarDefault === 'function') {
@@ -125,12 +133,21 @@ export function MediaLib(
             }
 
             // media container
-            const mediafileContainer = document.createElement('a')
+            const mediafileContainer = document.createElement('div')
             mediafileContainer.classList.add('mediafile')
             mediafileContainer.id = `mediafile-${file.id}`
+
+            // The button makes the selection reachable by keyboard; its click bubbles to the container.
+            const selectBtn = document.createElement('button')
+            selectBtn.type = 'button'
+            selectBtn.classList.add('mediafile__select')
+            selectBtn.setAttribute('aria-pressed', 'false')
+            selectBtn.setAttribute('aria-label', file.name)
+            mediafileContainer.appendChild(selectBtn)
+
             mediafileContainer.addEventListener('click', () => {
-              mediafileContainer.classList.toggle('selected')
               const indexInDownloadList = downloadList.indexOf(file)
+              setSelected(mediafileContainer, indexInDownloadList === -1)
 
               if (indexInDownloadList === -1) {
                 downloadList.push(file)

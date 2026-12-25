@@ -23,6 +23,16 @@ Feature: User gets notifications when somebody uploads a remix of his project
     And I wait for AJAX to finish
     And I should see "User created a remix test of your game project 1."
 
+  Scenario: A remix notification does not get a second link when it already links to the project
+    Given I have a project with "url" set to "/app/project/1"
+    And user "User" uploads this generated project, ID '3'
+    And I log in as "Catrobat"
+    And I am on "/app/notifications"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element ".notification-item" should be visible
+    And the element ".notification-open" should not exist
+
   Scenario: Uses should not be notified about their own remixes
     Given I have a project with "url" set to "/app/project/1"
     And user "Catrobat" uploads this generated project

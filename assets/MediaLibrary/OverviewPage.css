@@ -53,6 +53,21 @@
   box-shadow: 0 0 0 2px var(--primary);
 }
 
+/* Keyboard/screen reader control for selecting the asset. Pointer clicks go to the card itself. */
+.asset-select {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.asset-select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .asset-check {
   position: absolute;
   top: 6px;

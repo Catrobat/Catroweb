@@ -234,3 +234,15 @@
 .notification-skeleton__indicator {
   border-radius: 50% !important;
 }
+
+/* Keyboard/screen reader link to what the row opens. Pointer clicks go to the row itself. */
+.notification-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.notification-open:focus-visible {
+  outline: 2px solid var(--primary, #007bff);
+  outline-offset: 2px;
+}

@@ -82,8 +82,21 @@
   transition: border 0.5s;
 }
 .medialib-content .category .mediafile:hover,
-.medialib-content .category .mediafile:focus {
+.medialib-content .category .mediafile:focus-within {
   background: hsla(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l), 0.12);
+}
+/* Keyboard/screen reader control for selecting the file. Pointer clicks go to the card itself. */
+.medialib-content .category .mediafile .mediafile__select {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+.medialib-content .category .mediafile .mediafile__select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 .medialib-content .category .mediafile .checkbox {
   position: absolute;
@@ -118,6 +131,7 @@
   max-width: 90% !important;
   max-height: 90%;
   font-size: 4rem;
+  color: var(--primary);
 }
 .medialib-content .category .mediafile.flavored {
   order: -1;
@@ -170,6 +184,7 @@
 .medialib-content .category .mediafile .audio-control {
   z-index: 2;
   font-size: 3rem;
+  color: var(--primary);
   cursor: pointer;
   user-select: none;
   transition: transform 0.16s;
