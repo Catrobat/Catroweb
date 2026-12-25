@@ -14,6 +14,7 @@ export default class extends Controller {
   }
 
   cursor = null
+  pendingActions = new Set()
 
   /**
    * Load pending join requests for the studio
@@ -145,20 +146,31 @@ export default class extends Controller {
       </div>
     `
 
-    li.querySelector('.join-request-accept-btn').addEventListener('click', (e) => {
-      this._handleAction(e, request.id, 'accept')
+    this._setActionButtonsDisabled(li, this.pendingActions.has(request.id))
+    li.querySelector('.join-request-accept-btn').addEventListener('click', () => {
+      this._handleAction(request.id, 'accept')
     })
 
-    li.querySelector('.join-request-decline-btn').addEventListener('click', (e) => {
-      this._handleAction(e, request.id, 'decline')
+    li.querySelector('.join-request-decline-btn').addEventListener('click', () => {
+      this._handleAction(request.id, 'decline')
     })
 
     return li
   }
 
-  async _handleAction(event, requestId, action) {
-    const btn = event.currentTarget
-    btn.disabled = true
+  _setActionButtonsDisabled(item, disabled) {
+    item
+      ?.querySelectorAll('.join-request-accept-btn, .join-request-decline-btn')
+      .forEach((button) => {
+        button.disabled = disabled
+      })
+  }
+
+  async _handleAction(requestId, action) {
+    if (this.pendingActions.has(requestId)) return
+    this.pendingActions.add(requestId)
+    const itemId = `join-request-${requestId}`
+    this._setActionButtonsDisabled(document.getElementById(itemId), true)
 
     const baseUrl = this.joinRequestsUrlValue
     const url = `${baseUrl}/${requestId}/${action}`
@@ -170,7 +182,7 @@ export default class extends Controller {
       })
 
       if (response.ok) {
-        const item = document.getElementById(`join-request-${requestId}`)
+        const item = document.getElementById(itemId)
         if (item) {
           item.remove()
         }
@@ -200,7 +212,6 @@ export default class extends Controller {
           SnackbarDuration.short,
         )
       } else {
-        btn.disabled = false
         showSnackbar(
           '#share-snackbar',
           this.element.dataset.transError || 'Something went wrong. Please try again.',
@@ -208,13 +219,15 @@ export default class extends Controller {
         )
       }
     } catch (e) {
-      btn.disabled = false
       console.error(`Failed to ${action} join request:`, e)
       showSnackbar(
         '#share-snackbar',
         this.element.dataset.transError || 'Something went wrong. Please try again.',
         SnackbarDuration.error,
       )
+    } finally {
+      this.pendingActions.delete(requestId)
+      this._setActionButtonsDisabled(document.getElementById(itemId), false)
     }
   }
 }
