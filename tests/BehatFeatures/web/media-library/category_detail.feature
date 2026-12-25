@@ -115,6 +115,54 @@ Feature: Media library category detail
     And I wait for AJAX to finish
     Then I should not see media file with id "650e8400-e29b-41d4-a716-446655440077"
 
+  Scenario: Files behind a full page of other flavors and files without a flavor can be reached
+    Given there are media categories:
+      | id                                   | name  | description  | priority |
+      | 550e8400-e29b-41d4-a716-446655440002 | Mixed | Mixed assets | 5        |
+    And there are media assets:
+      | id                                   | name           | file_type | category                             | flavors    |
+      | 650e8400-e29b-41d4-a716-446655440201 | No Flavor File | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 |            |
+      | 650e8400-e29b-41d4-a716-446655440202 | Default File   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | pocketcode |
+      | 650e8400-e29b-41d4-a716-446655440210 | Luna Only 01   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440211 | Luna Only 02   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440212 | Luna Only 03   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440213 | Luna Only 04   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440214 | Luna Only 05   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440215 | Luna Only 06   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440216 | Luna Only 07   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440217 | Luna Only 08   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440218 | Luna Only 09   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440219 | Luna Only 10   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440220 | Luna Only 11   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440221 | Luna Only 12   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440222 | Luna Only 13   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440223 | Luna Only 14   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440224 | Luna Only 15   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440225 | Luna Only 16   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440226 | Luna Only 17   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440227 | Luna Only 18   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440228 | Luna Only 19   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440229 | Luna Only 20   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440230 | Luna Only 21   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+      | 650e8400-e29b-41d4-a716-446655440231 | Luna Only 22   | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna       |
+    And I am on "/app/media-library/550e8400-e29b-41d4-a716-446655440002"
+    And I wait for the page to be loaded
+    And I wait 500 milliseconds
+    Then I should see media file with id "650e8400-e29b-41d4-a716-446655440201"
+    And I should see media file with id "650e8400-e29b-41d4-a716-446655440202"
+    But I should not see media file with id "650e8400-e29b-41d4-a716-446655440210"
+
+  Scenario: A category without any file for the flavor says so
+    Given there are media categories:
+      | id                                   | name  | description  | priority |
+      | 550e8400-e29b-41d4-a716-446655440002 | Mixed | Mixed assets | 5        |
+    And there are media assets:
+      | id                                   | name         | file_type | category                             | flavors |
+      | 650e8400-e29b-41d4-a716-446655440210 | Luna Only 01 | IMAGE     | 550e8400-e29b-41d4-a716-446655440002 | luna    |
+    And I am on "/app/media-library/550e8400-e29b-41d4-a716-446655440002"
+    And I wait for the page to be loaded
+    Then I should see "No results found."
+
   Scenario: Listing a sound does not count as a download
     Given there are media assets:
       | id                                   | name | extension | file_type | category                             | flavors    | file                              |
