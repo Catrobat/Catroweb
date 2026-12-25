@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Admin\Projects\ProjectsAdmin;
+use App\Admin\Studios\StudioAdmin;
 use App\DB\Entity\FeaturedBanner;
 use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
-use App\DB\Entity\Studio\Studio;
 use App\Storage\ImageRepository;
 use App\Storage\Images\RasterImage;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\AdminBundle\Form\Type\ModelAutocompleteType;
 use Sonata\AdminBundle\Object\Metadata;
 use Sonata\AdminBundle\Object\MetadataInterface;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -122,17 +123,24 @@ class FeaturedBannerAdmin extends AbstractAdmin
         ],
         'required' => true,
       ])
-      ->add('project', EntityType::class, [
-        'class' => Project::class,
-        'choice_label' => 'name',
+      ->add('project', ModelAutocompleteType::class, [
+        'property' => 'name',
+        'to_string_callback' => static fn (Project $project): string => (string) $project, // with the id: names repeat
+        'minimum_input_length' => 1,
+        'target_admin_access_action' => ProjectsAdmin::AUTOCOMPLETE,
+        'btn_add' => false,
+        'strict' => true,
         'required' => false,
-        'help' => 'Select a project (for type "project")',
+        'help' => 'Search a project by name (for type "project")',
       ])
-      ->add('studio', EntityType::class, [
-        'class' => Studio::class,
-        'choice_label' => 'name',
+      ->add('studio', ModelAutocompleteType::class, [
+        'property' => 'name',
+        'minimum_input_length' => 1,
+        'target_admin_access_action' => StudioAdmin::AUTOCOMPLETE,
+        'btn_add' => false,
+        'strict' => true,
         'required' => false,
-        'help' => 'Select a studio (for type "studio")',
+        'help' => 'Search a studio by name (for type "studio")',
       ])
       ->add('url', UrlType::class, [
         'required' => false,

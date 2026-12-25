@@ -236,7 +236,7 @@ class ModerationQueueAdmin extends AbstractAdmin
       ->add('created_at', DateTimeRangeFilter::class, [
         'field_type' => DateTimeRangePickerType::class,
       ])
-      ->add('reporter', null, ['label' => 'Reporter'])
+      ->add('reporter.username', null, ['label' => 'Reporter'])
     ;
   }
 
