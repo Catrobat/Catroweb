@@ -446,6 +446,10 @@ registration:
     helpTitle: 'Wonnyaa e-mail no?'
     hint: 'Hwɛ wo spam folda. Link no bɛyɛ adwuma nnɔnhwerew 24.'
     resendButton: 'San soma e-mail a wode si so dua'
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: 'Ɛretwɛn awofoɔ kwan'
     message: 'Wɔasi wo e-mail so dua! Ansa na woatumi de beaeɛ no adi dwuma koraa no, ɛsɛ sɛ ɔwofoɔ anaa ɔhwɛfoɔ ma kwan.'

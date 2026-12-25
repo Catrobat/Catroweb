@@ -466,6 +466,10 @@ registration:
     helpTitle: 'Não recebeste o email?'
     hint: 'Verifica a tua pasta de spam. A ligação é válida durante 24 horas.'
     resendButton: 'Reenviar email de verificação'
+    wrongEmail: 'Introduziste o endereço de e-mail errado?'
+    changeButton: 'Alterar endereço de e-mail'
+    changed: 'Pronto! Enviámos um novo e-mail de verificação para o endereço corrigido.'
+    rateLimited: 'Alteraste o teu endereço de e-mail demasiadas vezes hoje. Tenta novamente amanhã.'
   consentPending:
     title: 'À espera do consentimento parental'
     message: 'O teu email está verificado! Antes de poderes usar a plataforma por completo, um pai ou encarregado de educação tem de dar o consentimento.'

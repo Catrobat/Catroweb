@@ -466,6 +466,10 @@ registration:
     helpTitle: 'Fick du inget mejl?'
     hint: 'Kolla din skräppostmapp. Länken är giltig i 24 timmar.'
     resendButton: 'Skicka verifieringsmejlet igen'
+    wrongEmail: 'Skrev du fel e-postadress?'
+    changeButton: 'Ändra e-postadress'
+    changed: 'Klart! Vi har skickat ett nytt verifieringsmejl till den rättade adressen.'
+    rateLimited: 'Du har ändrat din e-postadress för många gånger i dag. Försök igen i morgon.'
   consentPending:
     title: 'Väntar på föräldrars samtycke'
     message: 'Din e-postadress är verifierad! Innan du kan använda plattformen fullt ut behöver en förälder eller vårdnadshavare ge sitt samtycke.'

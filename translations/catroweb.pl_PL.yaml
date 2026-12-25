@@ -466,6 +466,10 @@ registration:
     helpTitle: "Nie dostałeś e-maila?"
     hint: "Sprawdź folder spam. Link jest ważny przez 24 godziny."
     resendButton: "Wyślij ponownie e-mail weryfikacyjny"
+    wrongEmail: 'Wpisałeś zły adres e-mail?'
+    changeButton: 'Zmień adres e-mail'
+    changed: 'Gotowe! Wysłaliśmy nowy e-mail weryfikacyjny na poprawiony adres.'
+    rateLimited: 'Zmieniałeś dzisiaj adres e-mail zbyt często. Spróbuj ponownie jutro.'
   consentPending:
     title: "Czekamy na zgodę rodzica"
     message: "Twój e-mail jest zweryfikowany! Zanim zaczniesz w pełni korzystać z platformy, rodzic lub opiekun musi wyrazić zgodę."

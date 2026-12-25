@@ -446,6 +446,10 @@ registration:
     helpTitle: "이메일을 못 받았나요?"
     hint: "스팸함을 확인해 보세요. 링크는 24시간 동안 유효해요."
     resendButton: "인증 이메일 다시 보내기"
+    wrongEmail: '이메일 주소를 잘못 입력했나요?'
+    changeButton: '이메일 주소 변경'
+    changed: '완료! 수정한 주소로 새 인증 이메일을 보냈어요.'
+    rateLimited: '오늘 이메일 주소를 너무 자주 변경했어요. 내일 다시 시도해 주세요.'
   consentPending:
     title: "보호자 동의를 기다리는 중"
     message: "이메일 인증이 끝났어요! 플랫폼을 모두 이용하려면 부모님이나 보호자가 동의해야 해요."

@@ -467,6 +467,10 @@ registration:
     helpTitle: 'Không nhận được email?'
     hint: 'Hãy kiểm tra thư mục thư rác. Liên kết có hiệu lực trong 24 giờ.'
     resendButton: 'Gửi lại email xác minh'
+    wrongEmail: 'Nhập sai địa chỉ email à?'
+    changeButton: 'Đổi địa chỉ email'
+    changed: 'Xong rồi! Chúng tôi đã gửi email xác minh mới đến địa chỉ đã sửa.'
+    rateLimited: 'Hôm nay bạn đã đổi địa chỉ email quá nhiều lần. Hãy thử lại vào ngày mai.'
   consentPending:
     title: 'Đang chờ phụ huynh đồng ý'
     message: 'Email của bạn đã được xác minh! Trước khi bạn có thể dùng đầy đủ nền tảng, phụ huynh hoặc người giám hộ cần đồng ý.'

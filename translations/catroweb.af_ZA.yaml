@@ -467,6 +467,10 @@ registration:
     helpTitle: "Nie die e-pos gekry nie?"
     hint: "Kyk in jou gemorspos-lêer. Die skakel is 24 uur lank geldig."
     resendButton: "Stuur verifikasie-e-pos weer"
+    wrongEmail: 'Het jy die verkeerde e-posadres ingevoer?'
+    changeButton: 'Verander e-posadres'
+    changed: 'Klaar! Ons het ''n nuwe verifikasie-e-pos na die reggestelde adres gestuur.'
+    rateLimited: 'Jy het vandag te dikwels jou e-posadres verander. Probeer asseblief môre weer.'
   consentPending:
     title: "Wag vir ouertoestemming"
     message: "Jou e-pos is geverifieer! Voordat jy die platform ten volle kan gebruik, moet 'n ouer of voog toestemming gee."

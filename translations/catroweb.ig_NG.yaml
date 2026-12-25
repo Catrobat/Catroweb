@@ -446,6 +446,10 @@ registration:
     helpTitle: 'Ị nataghị ozi-e ahụ?'
     hint: 'Lelee folda spam gị. Njikọ ahụ dị irè ruo awa 24.'
     resendButton: 'Zigharịa ozi-e nyocha'
+    wrongEmail: 'Ị tinyere adreesị imeèlì na-ezighị ezi?'
+    changeButton: 'Gbanwee adreesị imeèlì'
+    changed: 'Emechala! Anyị zigara imeèlì nkwenye ọhụrụ na adreesị ahụ edozịrị.'
+    rateLimited: 'Ị gbanwela adreesị imeèlì gị ugboro ugboro taa. Biko nwaa ọzọ echi.'
   consentPending:
     title: 'Na-echere nkwenye nne na nna'
     message: 'E nyochala ozi-e gị! Tupu i nwee ike iji ikpo okwu ahụ nke ọma, nne, nna ma ọ bụ onye nlekọta ga-enye nkwenye.'

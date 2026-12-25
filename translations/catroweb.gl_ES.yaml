@@ -466,6 +466,10 @@ registration:
     helpTitle: 'Non che chegou o correo?'
     hint: 'Revisa o cartafol de spam. A ligazón é válida durante 24 horas.'
     resendButton: 'Reenviar o correo de verificación'
+    wrongEmail: 'Escribiches un enderezo de correo incorrecto?'
+    changeButton: 'Cambiar o enderezo de correo'
+    changed: 'Feito! Enviamos un novo correo de verificación ao enderezo corrixido.'
+    rateLimited: 'Hoxe cambiaches o enderezo de correo demasiadas veces. Téntao de novo mañá.'
   consentPending:
     title: 'Agardando o consentimento parental'
     message: 'O teu correo está verificado! Antes de poder usar a plataforma por completo, un pai, nai ou titor ten que dar o seu consentimento.'

@@ -446,6 +446,10 @@ registration:
     helpTitle: "Ba ka sami imel ba?"
     hint: "Duba babban fayil na spam. Hanyar haɗin tana aiki na awanni 24."
     resendButton: "Sake aika imel na tabbatarwa"
+    wrongEmail: 'Ka shigar da adireshin imel mara kyau?'
+    changeButton: 'Canja adireshin imel'
+    changed: 'An gama! Mun aika sabon imel na tabbatarwa zuwa adireshin da aka gyara.'
+    rateLimited: 'Ka canja adireshin imel naka sau da yawa a yau. Don Allah sake gwadawa gobe.'
   consentPending:
     title: "Ana jiran izinin iyaye"
     message: "An tabbatar da imel ɗinka! Kafin ka iya amfani da dandalin gaba ɗaya, iyaye ko mai kula yana buƙatar ba da izini."

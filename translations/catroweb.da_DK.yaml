@@ -466,6 +466,10 @@ registration:
     helpTitle: "Har du ikke fået e-mailen?"
     hint: "Tjek din spam-mappe. Linket er gyldigt i 24 timer."
     resendButton: "Send bekræftelsesmail igen"
+    wrongEmail: 'Indtastede du den forkerte e-mailadresse?'
+    changeButton: 'Skift e-mailadresse'
+    changed: 'Færdig! Vi har sendt en ny bekræftelsesmail til den rettede adresse.'
+    rateLimited: 'Du har skiftet din e-mailadresse for mange gange i dag. Prøv igen i morgen.'
   consentPending:
     title: "Venter på forældresamtykke"
     message: "Din e-mail er bekræftet! Før du kan bruge platformen fuldt ud, skal en forælder eller værge give samtykke."

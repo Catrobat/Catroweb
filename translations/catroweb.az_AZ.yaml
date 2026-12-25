@@ -466,6 +466,10 @@ registration:
     helpTitle: 'E-poçt gəlmədi?'
     hint: 'Spam qovluğunu yoxla. Link 24 saat etibarlıdır.'
     resendButton: 'Təsdiq e-poçtunu yenidən göndər'
+    wrongEmail: 'Səhv e-poçt ünvanı daxil etdin?'
+    changeButton: 'E-poçt ünvanını dəyiş'
+    changed: 'Hazırdır! Düzəltdiyin ünvana yeni təsdiq e-poçtu göndərdik.'
+    rateLimited: 'Bu gün e-poçt ünvanını çox dəfə dəyişdin. Sabah yenidən yoxla.'
   consentPending:
     title: 'Valideyn razılığı gözlənilir'
     message: 'E-poçtun təsdiqləndi! Platformadan tam istifadə etməzdən əvvəl valideynin və ya qəyyumun razılıq verməlidir.'

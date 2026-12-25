@@ -466,6 +466,10 @@ registration:
     helpTitle: 'Nem kaptad meg az e-mailt?'
     hint: 'Nézd meg a spam mappát. A link 24 óráig érvényes.'
     resendButton: 'Megerősítő e-mail újraküldése'
+    wrongEmail: 'Rossz e-mail-címet adtál meg?'
+    changeButton: 'E-mail-cím módosítása'
+    changed: 'Kész! Új megerősítő e-mailt küldtünk a javított címre.'
+    rateLimited: 'Ma túl sokszor módosítottad az e-mail-címedet. Próbáld újra holnap.'
   consentPending:
     title: 'Várakozás szülői beleegyezésre'
     message: 'Az e-mail-címed megerősítve! Mielőtt teljes mértékben használhatnád a platformot, egy szülőnek vagy gondviselőnek bele kell egyeznie.'

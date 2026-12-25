@@ -466,6 +466,10 @@ registration:
     helpTitle: 'Hindi mo natanggap ang email?'
     hint: 'Tingnan ang iyong spam folder. Valid ang link sa loob ng 24 oras.'
     resendButton: 'Ipadala ulit ang email para sa pag-verify'
+    wrongEmail: 'Mali ang nailagay mong email address?'
+    changeButton: 'Palitan ang email address'
+    changed: 'Tapos na! Nagpadala kami ng bagong verification email sa naitamang address.'
+    rateLimited: 'Masyado mong madalas pinalitan ang email address mo ngayon. Pakisubukan ulit bukas.'
   consentPending:
     title: 'Hinihintay ang pahintulot ng magulang'
     message: 'Na-verify na ang iyong email! Bago mo ganap na magamit ang plataporma, kailangang magbigay ng pahintulot ang isang magulang o tagapag-alaga.'

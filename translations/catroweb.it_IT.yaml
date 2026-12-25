@@ -466,6 +466,10 @@ registration:
     helpTitle: 'Non hai ricevuto l''email?'
     hint: 'Controlla la cartella spam. Il link è valido per 24 ore.'
     resendButton: 'Invia di nuovo l''email di verifica'
+    wrongEmail: 'Hai inserito l''indirizzo email sbagliato?'
+    changeButton: 'Cambia indirizzo email'
+    changed: 'Fatto! Abbiamo inviato una nuova email di verifica all''indirizzo corretto.'
+    rateLimited: 'Oggi hai cambiato il tuo indirizzo email troppe volte. Riprova domani.'
   consentPending:
     title: 'In attesa del consenso dei genitori'
     message: 'La tua email è verificata! Prima di poter usare la piattaforma al completo, un genitore o tutore deve dare il consenso.'

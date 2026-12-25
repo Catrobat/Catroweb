@@ -446,6 +446,10 @@ registration:
     helpTitle: "Hukupata barua pepe?"
     hint: "Angalia folda yako ya barua taka. Kiungo ni halali kwa saa 24."
     resendButton: "Tuma tena barua pepe ya uthibitisho"
+    wrongEmail: 'Uliingiza anwani ya barua pepe isiyo sahihi?'
+    changeButton: 'Badilisha anwani ya barua pepe'
+    changed: 'Imekamilika! Tumetuma barua pepe mpya ya uthibitisho kwa anwani iliyorekebishwa.'
+    rateLimited: 'Umebadilisha anwani yako ya barua pepe mara nyingi mno leo. Tafadhali jaribu tena kesho.'
   consentPending:
     title: "Inasubiri idhini ya mzazi"
     message: "Barua pepe yako imethibitishwa! Kabla hujaweza kutumia jukwaa kikamilifu, mzazi au mlezi anahitaji kutoa idhini."

@@ -466,6 +466,10 @@ registration:
     helpTitle: "Nuk e more emailin?"
     hint: "Kontrollo dosjen e spam-it. Linku është i vlefshëm për 24 orë."
     resendButton: "Ridërgo emailin e verifikimit"
+    wrongEmail: 'Fute një adresë emaili të gabuar?'
+    changeButton: 'Ndrysho adresën e emailit'
+    changed: 'U krye! Dërguam një email të ri verifikimi te adresa e korrigjuar.'
+    rateLimited: 'Sot e ke ndryshuar adresën e emailit shumë herë. Provo përsëri nesër.'
   consentPending:
     title: "Në pritje të pëlqimit prindëror"
     message: "Emaili yt u verifikua! Para se ta përdorësh plotësisht platformën, një prind ose kujdestar duhet të japë pëlqimin."

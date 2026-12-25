@@ -466,6 +466,10 @@ registration:
     helpTitle: 'Negavai laiško?'
     hint: 'Patikrink šlamšto aplanką. Nuoroda galioja 24 valandas.'
     resendButton: 'Siųsti patvirtinimo laišką dar kartą'
+    wrongEmail: 'Įvedei neteisingą el. pašto adresą?'
+    changeButton: 'Pakeisti el. pašto adresą'
+    changed: 'Atlikta! Išsiuntėme naują patvirtinimo laišką ištaisytu adresu.'
+    rateLimited: 'Šiandien per daug kartų pakeitei el. pašto adresą. Pabandyk dar kartą rytoj.'
   consentPending:
     title: 'Laukiama tėvų sutikimo'
     message: 'Tavo el. paštas patvirtintas! Kad galėtum visavertiškai naudotis platforma, tėvai arba globėjas turi duoti sutikimą.'
