@@ -1,5 +1,6 @@
 import { normalizeApiResponse } from '../Api/ResponseHelper'
 import { shareOrCopy } from '../Components/ClipboardHelper'
+import { getHorizontalScrollPosition } from '../Components/HorizontalScroll'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { buildPictureHTML, createPictureElement } from '../Layout/ImageVariants'
 import { showCustomTopBarTitle, showDefaultTopBarTitle } from '../Layout/TopBar'
@@ -740,14 +741,14 @@ export class ProjectList {
     return propDiv
   }
 
+  // The chevrons stay on their physical side: each one shows while the list continues in its direction
   updateChevronVisibility() {
-    if (!this.$chevronRight) {
-      return
+    const { left, right } = getHorizontalScrollPosition(this.projectsContainer)
+    if (this.$chevronLeft) {
+      this.$chevronLeft.style.display = left <= 0 ? 'none' : 'block'
     }
-    if (this.projectsContainer.scrollWidth > this.projectsContainer.clientWidth) {
-      this.$chevronRight.style.display = 'block'
-    } else {
-      this.$chevronRight.style.display = 'none'
+    if (this.$chevronRight) {
+      this.$chevronRight.style.display = right <= 0 ? 'none' : 'block'
     }
   }
 
@@ -787,18 +788,10 @@ export class ProjectList {
   }
 
   handleHorizontalScroll() {
-    const pctHorizontal =
-      this.projectsContainer.scrollLeft /
-      (this.projectsContainer.scrollWidth - this.projectsContainer.clientWidth)
-    if (pctHorizontal >= 0.8) {
+    if (getHorizontalScrollPosition(this.projectsContainer).progress >= 0.8) {
       this.fetchMore()
     }
-    if (this.$chevronLeft) {
-      this.$chevronLeft.style.display = pctHorizontal === 0 ? 'none' : 'block'
-    }
-    if (this.$chevronRight) {
-      this.$chevronRight.style.display = pctHorizontal >= 1 ? 'none' : 'block'
-    }
+    this.updateChevronVisibility()
   }
 
   handleVerticalScroll() {

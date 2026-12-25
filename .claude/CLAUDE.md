@@ -56,6 +56,7 @@ MariaDB (`db.catroweb.dev` / `catroweb_dev`, `root`/`root`) and headless Chrome 
 - New page-level UI behavior goes into Stimulus controllers. Migrate existing vanilla files incrementally when touching them; no new `DOMContentLoaded` bootstrapping where a controller can own the lifecycle.
 - Stimulus controllers are not registered globally: the entry of the page that renders the markup calls `app.register('<identifier>', Controller)` (`app` from `assets/bootstrap.js`), or the markup stays inert without an error. A page that needs a component (e.g. `md-filled-text-field`) imports it in its own entry; nothing global defines it.
 - Event delegation: use `.closest()`, not `.matches()`.
+- Horizontal scroll math goes through `assets/Components/HorizontalScroll.js`: in right-to-left pages `scrollLeft` is 0 at the start and negative towards the end, so never compare it with `scrollWidth` directly.
 - Nothing may download alongside the render-blocking CSS: `modulepreload` is off (`config/packages/pentatrion_vite.php`) and Early Hints carry only stylesheets. Why: the comment in that file. Render the LCP text in Twig, not from an API fetch.
 - A new or removed translation key goes into **every** `translations/catroweb.*.yaml` in the same PR (AI translation is fine, say so in the PR); `TranslationFilesTest` fails otherwise. See `docs/contributor-guide/Translations.md`.
 - Twig → JS data: `data-trans-*` for translations, `data-base-url` for the API prefix; escape with `escapeHtml()`/`escapeAttr()`.

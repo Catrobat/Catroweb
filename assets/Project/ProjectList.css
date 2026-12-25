@@ -269,6 +269,8 @@
   position: relative;
 }
 .project-list__chevrons {
+  /* The chevrons stay on the side their arrow points to, also in right-to-left languages */
+  direction: ltr;
   position: absolute;
   top: 1rem;
   right: 0;
