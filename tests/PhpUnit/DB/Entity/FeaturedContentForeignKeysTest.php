@@ -9,6 +9,7 @@ use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\FeaturedStudio;
 use App\DB\Entity\Studio\Studio;
 use App\System\Testing\DataFixtures\ProjectDataFixtures;
+use App\System\Testing\DataFixtures\UserDataFixtures;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -30,7 +31,13 @@ final class FeaturedContentForeignKeysTest extends KernelTestCase
     $projects = self::getContainer()->get(ProjectDataFixtures::class);
     $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
 
-    $project = $projects->insertProject(['name' => 'featured']);
+    $users = self::getContainer()->get(UserDataFixtures::class);
+    $this->assertInstanceOf(UserDataFixtures::class, $users);
+
+    // The shared default user would stay bound to this kernel and break later tests.
+    $owner = 'featured-owner-'.uniqid();
+    $users->insertUser(['name' => $owner]);
+    $project = $projects->insertProject(['name' => 'featured', 'owned by' => $owner]);
     $studio = new Studio()->setName('featured'.uniqid())->setDescription('featured')->setCreatedOn(new \DateTime());
     $featured_studio = new FeaturedStudio()->setStudio($studio);
     $studio_banner = new FeaturedBanner()->setType('studio')->setStudio($studio);
