@@ -73,7 +73,7 @@ class ScratchFetcher
    * \uD83D) in the project. PHP's json_decode rejects the whole file for it; Scratch itself shows the replacement character.
    * Escaped backslashes are matched first, so a literal "\\uD83D" in a text stays untouched.
    */
-  private static function replaceUnpairedSurrogates(string $json): string
+  public static function replaceUnpairedSurrogates(string $json): string
   {
     return (string) preg_replace_callback(
       '/\\\\\\\|(\\\ud[89ab][0-9a-f]{2}\\\ud[c-f][0-9a-f]{2})|\\\ud[89a-f][0-9a-f]{2}/i',

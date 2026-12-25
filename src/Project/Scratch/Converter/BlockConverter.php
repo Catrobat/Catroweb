@@ -1189,7 +1189,7 @@ final class BlockConverter
   /** @return list<string> */
   private static function jsonList(mixed $json): array
   {
-    $data = \is_string($json) ? json_decode($json, true) : $json;
+    $data = \is_string($json) ? json_decode(ScratchFetcher::replaceUnpairedSurrogates($json), true) : $json;
 
     return \is_array($data) ? array_map(strval(...), array_values($data)) : [];
   }

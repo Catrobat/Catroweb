@@ -7,6 +7,7 @@ namespace App\Api\Services\Followers;
 use App\Api\Services\Base\AbstractApiLoader;
 use App\DB\Entity\User\User;
 use App\User\UserManager;
+use App\Utils\RequestHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
@@ -18,6 +19,7 @@ class FollowersApiLoader extends AbstractApiLoader
 
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
+    private readonly ?RequestHelper $app_request = null,
   ) {
   }
 
@@ -185,6 +187,28 @@ class FollowersApiLoader extends AbstractApiLoader
    */
   public function getFollowerCountsForUsers(array $user_ids): array
   {
+    return $this->getRelatedUserCountsForUsers($user_ids, 'followers');
+  }
+
+  /**
+   * Batch-count following users for multiple users in a single query.
+   *
+   * @param string[] $user_ids
+   *
+   * @return array<string, int> user_id => following count
+   */
+  public function getFollowingCountsForUsers(array $user_ids): array
+  {
+    return $this->getRelatedUserCountsForUsers($user_ids, 'following');
+  }
+
+  /**
+   * @param string[] $user_ids
+   *
+   * @return array<string, int>
+   */
+  private function getRelatedUserCountsForUsers(array $user_ids, string $relation): array
+  {
     if ([] === $user_ids) {
       return [];
     }
@@ -192,7 +216,7 @@ class FollowersApiLoader extends AbstractApiLoader
     $qb = $this->entity_manager->createQueryBuilder();
     $rows = $qb->select('u.id AS user_id, COUNT(f.id) AS cnt')
       ->from(User::class, 'u')
-      ->leftJoin('u.followers', 'f', Join::WITH, self::VISIBLE_RELATED_USER_DQL)
+      ->leftJoin('u.'.$relation, 'f', Join::WITH, self::VISIBLE_RELATED_USER_DQL)
       ->where('u.id IN (:userIds)')
       ->setParameter('userIds', $user_ids)
       ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
@@ -231,10 +255,14 @@ class FollowersApiLoader extends AbstractApiLoader
       ->andWhere('p.auto_hidden = false')
       ->andWhere('p.private = false')
       ->andWhere('p.has_missing_files = false')
-      ->andWhere('p.debug_build = false')
       ->setParameter('userIds', $user_ids)
       ->groupBy('p.user')
     ;
+    $include_debug = (null !== $this->app_request && $this->app_request->isDebugBuildRequest())
+      || 'dev' === ($_ENV['APP_ENV'] ?? '');
+    if (!$include_debug) {
+      $qb->andWhere('p.debug_build = false');
+    }
     if (null !== $minor_id) {
       $qb->andWhere('p.not_for_kids = 0 OR p.user = :minor_id')->setParameter('minor_id', $minor_id);
     }
