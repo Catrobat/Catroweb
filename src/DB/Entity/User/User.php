@@ -136,7 +136,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   /**
    * @var Collection<int, ProjectLike>
    */
-  #[ORM\OneToMany(targetEntity: ProjectLike::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
+  #[ORM\OneToMany(targetEntity: ProjectLike::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true, fetch: 'EXTRA_LAZY')]
   protected Collection $likes;
 
   #[ORM\Column(type: Types::STRING, length: 300, nullable: true)]

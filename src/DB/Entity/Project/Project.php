@@ -131,7 +131,7 @@ class Project implements \Stringable
   #[ORM\JoinTable(name: 'program_tag')]
   #[ORM\JoinColumn(name: 'program_id', referencedColumnName: 'id')]
   #[ORM\InverseJoinColumn(name: 'tag_id', referencedColumnName: 'id')]
-  #[ORM\ManyToMany(targetEntity: Tag::class, inversedBy: 'projects')]
+  #[ORM\ManyToMany(targetEntity: Tag::class, inversedBy: 'projects', fetch: 'EXTRA_LAZY')]
   protected Collection $tags;
 
   /**
@@ -140,7 +140,7 @@ class Project implements \Stringable
   #[ORM\JoinTable(name: 'program_extension')]
   #[ORM\JoinColumn(name: 'program_id', referencedColumnName: 'id')]
   #[ORM\InverseJoinColumn(name: 'extension_id', referencedColumnName: 'id')]
-  #[ORM\ManyToMany(targetEntity: Extension::class, inversedBy: 'projects')]
+  #[ORM\ManyToMany(targetEntity: Extension::class, inversedBy: 'projects', fetch: 'EXTRA_LAZY')]
   protected Collection $extensions;
 
   #[ORM\Column(type: Types::INTEGER)]
