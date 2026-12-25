@@ -110,6 +110,7 @@ export class ProjectList {
         if (!Array.isArray(items)) {
           console.error(`Data received for ${this.category} is not an array!`)
           this.container.classList.remove('loading')
+          this.fetchActive = false
           return
         }
 
