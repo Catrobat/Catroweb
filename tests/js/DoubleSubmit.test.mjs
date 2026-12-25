@@ -127,6 +127,73 @@ test('a pending studio join request blocks both actions even after its row is re
   assert.equal(badge.textContent, '0')
 })
 
+test('a slow studio join request page cannot restore a row resolved while it was loading', async () => {
+  const { fetch, requests } = makeFetch()
+  const list = {
+    children: [],
+    set innerHTML(_html) {
+      this.children = []
+    },
+    appendChild(row) {
+      this.children.push(row)
+    },
+    querySelectorAll(selector) {
+      return this.children.filter(({ className }) => className?.includes(selector.slice(1)))
+    },
+  }
+  const controller = runInNewContext(
+    `${read('controllers/studio/join-requests_controller.js').replace('default class', 'class JoinRequestsController')}\nnew JoinRequestsController()`,
+    {
+      Controller: class {},
+      fetch,
+      URL,
+      window: { location: { origin: 'https://share.catrobat.org' } },
+      SnackbarDuration: {},
+      showSnackbar() {},
+      document: {
+        createElement: () => ({
+          remove() {
+            list.children = list.children.filter((child) => child !== this)
+          },
+        }),
+        getElementById: (id) => (id === 'join-requests' ? list : null),
+      },
+    },
+  )
+  controller.element = { dataset: {} }
+  controller.joinRequestsUrlValue = '/api/studios/1/join-requests'
+  controller.listElementIdValue = 'join-requests'
+  controller._renderJoinRequest = (request) => request
+
+  const accept = controller._handleAction('42', 'accept')
+  const oldLoad = controller.loadJoinRequests()
+  const currentLoad = controller.loadJoinRequests()
+  const body = Promise.withResolvers()
+  requests[2].resolve({ ok: true, json: () => body.promise })
+  requests[1].resolve(Response.json({ data: [{ id: '42' }] }))
+  await oldLoad
+
+  requests[0].resolve(new Response(null, { status: 204 }))
+  await accept
+  assert.equal(list.children.length, 0)
+  body.resolve({ data: [{ id: '42' }, { id: '43' }], has_more: true, next_cursor: 'next' })
+  await currentLoad
+
+  assert.deepEqual(
+    list.children.map(({ id }) => id),
+    ['43'],
+  )
+  assert.equal(controller.cursor, 'next')
+
+  const freshLoad = controller.loadJoinRequests()
+  requests[3].resolve(Response.json({ data: [{ id: '42' }] }))
+  await freshLoad
+  assert.deepEqual(
+    list.children.map(({ id }) => id),
+    ['42'],
+  )
+})
+
 test('a double click posts a project comment once', async () => {
   const button = makeButton()
   const message = { value: 'Nice project', addEventListener() {} }

@@ -15,6 +15,7 @@ export default class extends Controller {
 
   cursor = null
   pendingActions = new Set()
+  resolvedDuringListLoad = null
 
   /**
    * Load pending join requests for the studio
@@ -58,6 +59,8 @@ export default class extends Controller {
       url.searchParams.set('cursor', this.cursor)
     }
 
+    const resolvedDuringLoad = new Set()
+    this.resolvedDuringListLoad = resolvedDuringLoad
     try {
       const response = await fetch(url, {
         credentials: 'same-origin',
@@ -84,11 +87,12 @@ export default class extends Controller {
         this.loadMoreTarget.hidden = !this.cursor
       }
 
-      if (data.data && data.data.length > 0) {
+      const pendingRequests = (data.data ?? []).filter(({ id }) => !resolvedDuringLoad.has(id))
+      if (pendingRequests.length > 0) {
         listElement.querySelectorAll('.join-request-empty').forEach((el) => {
           el.remove()
         })
-        data.data.forEach((request) => {
+        pendingRequests.forEach((request) => {
           listElement.appendChild(this._renderJoinRequest(request))
         })
       }
@@ -103,6 +107,10 @@ export default class extends Controller {
         this.element.dataset.transError || 'Something went wrong. Please try again.',
         SnackbarDuration.error,
       )
+    } finally {
+      if (this.resolvedDuringListLoad === resolvedDuringLoad) {
+        this.resolvedDuringListLoad = null
+      }
     }
   }
 
@@ -182,6 +190,7 @@ export default class extends Controller {
       })
 
       if (response.ok) {
+        this.resolvedDuringListLoad?.add(requestId)
         const item = document.getElementById(itemId)
         if (item) {
           item.remove()
@@ -198,9 +207,9 @@ export default class extends Controller {
           }
         }
 
-        // Check if the list is empty now
+        // An in-flight list load will update the empty state when it has rendered.
         const listElement = document.getElementById(this.listElementIdValue)
-        if (listElement) {
+        if (listElement && !this.resolvedDuringListLoad) {
           this._syncEmptyState(listElement)
         }
 
