@@ -63,13 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
   userNotifications.markAllRead()
 
   // Fetch initial "all" tab data via API
-  const allTab = TAB_CONFIG[0]
-  userNotifications.fetchMoreNotifications(
-    userNotifications.notificationsFetchCount,
-    allTab.type,
-    allTab.prefix,
-    userNotifications.containers[allTab.type],
-  )
+  userNotifications.fetchActiveTab()
 
   // Event delegation for click handling on API-rendered notifications
   document.querySelector('.tab-content').addEventListener('click', (event) => {
@@ -105,6 +99,7 @@ class UserNotifications {
     this.projectPath = projectPath
     this.imgAsset = imgAsset
     this.unknownUser = unknownUser
+    this.showMore = document.getElementById('notifications-show-more')
 
     this.cursors = {
       all: null,
@@ -143,18 +138,14 @@ class UserNotifications {
   }
 
   _initListeners() {
+    this.showMore.addEventListener('click', () => this.fetchActiveTab())
     for (const tab of TAB_CONFIG) {
       document.getElementById(tab.chipId).addEventListener('click', () => {
         if (this.activeTab !== tab.type) {
           this.resetChips()
           this.selectChip(tab.chipId, tab.paneId)
           this.activeTab = tab.type
-          this.fetchMoreNotifications(
-            this.notificationsFetchCount,
-            tab.type,
-            tab.prefix,
-            this.containers[tab.type],
-          )
+          this.fetchActiveTab()
         }
       })
     }
@@ -167,29 +158,22 @@ class UserNotifications {
         const position = window.scrollY
         const bottom = document.documentElement.scrollHeight - window.innerHeight
         const pctVertical = position / bottom
-        if (pctVertical >= 0.7 && this.activeTab) {
-          const tab = TAB_CONFIG.find((t) => t.type === this.activeTab)
-          if (tab) {
-            this.fetchMoreNotifications(
-              this.notificationsFetchCount,
-              tab.type,
-              tab.prefix,
-              this.containers[tab.type],
-            )
-          }
-        }
+        if (pctVertical >= 0.7) this.fetchActiveTab()
         scrollTicking = false
       })
     })
   }
 
-  fetchMoreNotifications(limit, type, idPrefix, container) {
-    if (!this.hasMore[type] || this.fetchActive[type]) {
-      return
-    }
-    this.fetchActive[type] = true
+  fetchActiveTab() {
+    const { type, prefix } = TAB_CONFIG.find((tab) => tab.type === this.activeTab)
+    this.updateShowMore()
+    if (!this.hasMore[type] || this.fetchActive[type]) return
 
-    const params = new URLSearchParams({ limit, type })
+    const container = this.containers[type]
+    this.fetchActive[type] = true
+    this.updateShowMore()
+
+    const params = new URLSearchParams({ limit: this.notificationsFetchCount, type })
     if (this.cursors[type]) {
       params.set('cursor', this.cursors[type])
     }
@@ -199,18 +183,25 @@ class UserNotifications {
       .then((data) => {
         this._removeSkeletons(container)
         data.data.forEach((fetched) => {
-          this.generateNotificationBody(fetched, idPrefix, container)
+          this.generateNotificationBody(fetched, prefix, container)
         })
         this.cursors[type] = data.next_cursor
         this.hasMore[type] = data.has_more
         this.updateNoNotificationsPlaceholder(type)
-        this.fetchActive[type] = false
       })
       .catch((error) => {
         this._removeSkeletons(container)
-        this.fetchActive[type] = false
         this.handleError(error)
       })
+      .finally(() => {
+        this.fetchActive[type] = false
+        this.updateShowMore()
+      })
+  }
+
+  updateShowMore() {
+    this.showMore.hidden = !this.hasMore[this.activeTab]
+    this.showMore.disabled = this.fetchActive[this.activeTab]
   }
 
   updateNoNotificationsPlaceholder(type) {
@@ -391,6 +382,8 @@ class UserNotifications {
     }
     if (status === 404) {
       showSnackbar('#share-snackbar', this.notificationsClearError, SnackbarDuration.error)
+      return
     }
+    showSnackbar('#share-snackbar', this.somethingWentWrongError, SnackbarDuration.error)
   }
 }

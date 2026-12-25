@@ -120,6 +120,12 @@
     {% endfor %}
   </div>
 
+  <div class="text-center my-4">
+    <button id="notifications-show-more" type="button" class="btn btn-outline-primary rounded-pill" hidden>
+      {{ 'show-more'|trans({}, 'catroweb') }}
+    </button>
+  </div>
+
   <div class="js-notifications"
        data-base-url="{{ app.request.getBaseURL() }}"
        data-something-went-wrong-error="{{ 'somethingWentWrong'|trans({}, 'catroweb') }}"

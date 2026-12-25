@@ -5,7 +5,7 @@ import test from 'node:test'
 const mocks = new Map([
   [
     '../Api/ApiHelper',
-    'export class ApiFetch { async run() { return globalThis.notificationPages.shift() } }',
+    'export class ApiFetch { async run() { const page = globalThis.notificationPages.shift(); if (page instanceof Error) throw page; return page } }',
   ],
   ['../Layout/BadgeCache', 'export function clearSidebarBadge() {}'],
   ['../Layout/ImageVariants', 'export function buildPictureHTML() { return "<img>" }'],
@@ -131,4 +131,33 @@ test('a notification with a sender links to their profile', async (t) => {
   })
   assert.match(page, /<a href="\/app\/user\/user-1">\s*<img>/)
   assert.match(page, /<a href="\/app\/user\/user-1">Ada<\/a> commented in studio A\./)
+})
+
+test('Show more retries a failed first page and hides when the feed ends', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', () => 0)
+  html = ''
+  let click
+  const showMore = {
+    addEventListener: (_event, callback) => {
+      click = callback
+    },
+  }
+  t.mock.method(document, 'getElementById', (id) =>
+    id === 'notifications-show-more' ? showMore : id.startsWith('no-notif') ? null : element,
+  )
+  globalThis.notificationPages = [
+    new Error('Network unavailable'),
+    { data: [{ id: '1', type: 'studio', message: 'Recovered' }], has_more: false },
+  ]
+
+  start()
+  assert.equal(showMore.disabled, true)
+  await new Promise(setImmediate)
+  assert.equal(showMore.hidden, false)
+  assert.equal(showMore.disabled, false)
+
+  click()
+  await new Promise(setImmediate)
+  assert.match(html, /Recovered/)
+  assert.equal(showMore.hidden, true)
 })
