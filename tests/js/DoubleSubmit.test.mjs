@@ -438,3 +438,48 @@ test('a changed password cannot be saved again before the success message is clo
   await setImmediate()
   assert.equal(saveButton.disabled, false)
 })
+
+test('a pending studio invite submission ignores repeated form submits and allows retry on error', async () => {
+  const { fetch, requests } = makeFetch()
+  const button = makeButton()
+  const error = { style: {}, textContent: '' }
+  let submit
+  const form = {
+    dataset: { transError: 'Try again' },
+    querySelector: () => ({ value: 'invite-code' }),
+    addEventListener: (_type, listener) => {
+      submit = listener
+    },
+  }
+  const elements = {
+    'studio-join-with-code-form': form,
+    'studio-join-with-code-error': error,
+    'studio-join-with-code-submit': button,
+    'js-api-routing': { dataset: { baseUrl: '' } },
+  }
+  runInNewContext(read('Studio/JoinWithCodePage.js'), {
+    document: { getElementById: (id) => elements[id] },
+    fetch,
+    AcceptLanguage: class {
+      get() {
+        return 'en'
+      }
+    },
+  })
+
+  const event = { preventDefault() {} }
+  const pending = submit(event)
+  await submit(event)
+  assert.equal(requests.length, 1)
+  assert.equal(button.disabled, true)
+
+  requests[0].resolve(new Response(null, { status: 500 }))
+  await pending
+  assert.equal(error.textContent, 'Try again')
+  assert.equal(button.disabled, false)
+
+  const retry = submit(event)
+  assert.equal(requests.length, 2)
+  requests[1].resolve(new Response(null, { status: 500 }))
+  await retry
+})
