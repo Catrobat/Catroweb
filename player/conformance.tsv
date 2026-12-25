@@ -77,6 +77,8 @@ bricks/looks/testSetBackgroundByIndexFromActor.catrobat	pass
 bricks/looks/testSetLookByIndex.catrobat	fail	on sprite "Testing" Brick at position 62 in "StartScript" AssertEqualsError expected: <2> actual: <1.0> deviation: ^
 bricks/looks/testSetSize.catrobat	pass	
 bricks/looks/testSetTransparency.catrobat	pass	
+bricks/looks/testShowMessageInEveryLoopStep.catrobat	pass	
+bricks/looks/testShowMessageWithInvalidFormulaGoesOn.catrobat	pass	
 bricks/motion/Vibration/testVibrationBrick.catrobat	pass	
 bricks/motion/testChangeXby.catrobat	pass	
 bricks/motion/testGoBackNLayersFrontAndBackLimits.catrobat	pass	
@@ -119,6 +121,7 @@ colorAtXY/testColorAtXYOfClone.catrobat	pass
 colorAtXY/testColorAtXYOutsideStage.catrobat	pass	
 colorAtXY/testColorAtXYRoundFloat.catrobat	pass	
 colorAtXY/testColorAtXYValidParameters.catrobat	pass	
+colorAtXY/testColorAtXYValidParametersKeepAspectRatio.catrobat	pass	
 colorAtXY/testColorAtXYWithoutLooks.catrobat	pass	
 colorEqualsColor/testColorEqualsColorWithTolerance.catrobat	pass	
 colorEqualsColor/testColorEqualsColorWithToleranceInvalidParameters.catrobat	pass	
@@ -248,6 +251,7 @@ touchesActorOrObject/testTouchesActorOrObjectSceneContinued.catrobat	pass
 touchesActorOrObject/testTouchesActorOrObjectSpecialCharacters.catrobat	pass	
 touchesColor/testColorTouchesColor.catrobat	pass	
 touchesColor/testColorTouchesColorEdge.catrobat	pass	
+touchesColor/testColorTouchesColorKeepAspectRatio.catrobat	pass	
 touchesColor/testColorTouchesColorSetColor.catrobat	pass	
 touchesColor/testColorTouchesColorSwitchLook.catrobat	pass	
 touchesColor/testTouchesColorEdge.catrobat	pass	
@@ -255,6 +259,7 @@ touchesColor/testTouchesColorInvisibleSprite.catrobat	pass
 touchesColor/testTouchesColorMultiplePolygons.catrobat	pass	
 touchesColor/testTouchesColorNestedPolygon.catrobat	pass	
 touchesColor/testTouchesColorOfClone.catrobat	pass	
+touchesColor/testTouchesColorOfCloneKeepAspectRatio.catrobat	pass	
 touchesColor/testTouchesColorResize.catrobat	pass	
 touchesColor/testTouchesColorRotate.catrobat	pass	
 touchesColor/testTouchesColorStashedSprites.catrobat	pass	
