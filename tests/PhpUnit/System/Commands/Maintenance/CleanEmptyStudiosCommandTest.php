@@ -71,7 +71,7 @@ final class CleanEmptyStudiosCommandTest extends KernelTestCase
     $this->assertInstanceOf(Studio::class, $revived_studio);
     $this->studios->addProjectToStudio($this->admin, $revived_studio, $project);
 
-    $command = new CleanEmptyStudiosCommand($this->em, $this->studios, new NullLogger());
+    $command = new CleanEmptyStudiosCommand($this->em, new NullLogger());
     $dry = new CommandTester($command);
     $dry->execute(['--dry-run' => true]);
     $this->assertStringContainsString('studios would be warned', $dry->getDisplay());

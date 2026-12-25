@@ -11,7 +11,6 @@ use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Enum\AppealState;
 use App\DB\Enum\ReportState;
 use App\Storage\StorageLifecycleService;
-use App\Studio\StudioManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
@@ -54,7 +53,6 @@ class PurgeHiddenContentCommand extends Command
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
     private readonly StorageLifecycleService $storage,
-    private readonly StudioManager $studio_manager,
     private readonly LoggerInterface $logger,
     private readonly ManagerRegistry $doctrine,
   ) {
@@ -218,14 +216,8 @@ class PurgeHiddenContentCommand extends Command
       return true;
     }
 
-    $cover = $entity instanceof Studio ? $entity->getCoverAssetPath() : null;
     $this->entity_manager->remove($entity);
-    $this->entity_manager->flush();
-    try {
-      $this->studio_manager->deleteCoverImage($cover); // after the row: never a studio without its cover
-    } catch (\Throwable $e) {
-      $this->logger->warning('Moderation purge: could not delete the cover of studio {id}', ['id' => $id, 'error' => $e->getMessage()]);
-    }
+    $this->entity_manager->flush(); // a studio's cover goes with the row, see StudioCoverRemovalListener
 
     return true;
   }

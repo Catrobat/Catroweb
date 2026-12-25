@@ -45,7 +45,7 @@ class MediaCategoryAdmin extends AbstractAdmin
     if ($this->asset_repository->count(['category' => $object]) > 0) {
       $session = $this->hasRequest() ? $this->getRequest()->getSession() : null;
       if ($session instanceof FlashBagAwareSessionInterface) {
-        $session->getFlashBag()->add('sonata_flash_error', sprintf('The category "%s" still has files. Move or delete them first.', $object));
+        $session->getFlashBag()->add('sonata_flash_error', 'The category still has files. Move or delete them first.');
       }
 
       throw new LockException('The media category still has files.');
