@@ -637,13 +637,14 @@ function renderActionButton(header, studio, baseUrl, studioId, isLoggedIn, isAdm
         ${escapeHtml(header.dataset.transBanned)}
       </p>
     `
-  } else if (studio.join_request_status === 'pending') {
+  } else if (studio.is_public === false && studio.join_request_status === 'pending') {
+    // Join requests only exist for private studios; a leftover one on a public studio is ignored.
     container.innerHTML = `
       <button class="studio-detail__header__details__pending-button btn btn-outline-primary btn-block requestPending" disabled>
         ${escapeHtml(header.dataset.transPending)}
       </button>
     `
-  } else if (studio.join_request_status === 'declined') {
+  } else if (studio.is_public === false && studio.join_request_status === 'declined') {
     container.innerHTML = `
       <button class="studio-detail__header__details__declined-button btn btn-outline-danger btn-block requestDecline" disabled>
         ${escapeHtml(header.dataset.transDeclined)}
