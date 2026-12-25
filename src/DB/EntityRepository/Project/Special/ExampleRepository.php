@@ -26,7 +26,7 @@ class ExampleRepository extends ServiceEntityRepository
   /**
    * @return ExampleProject[]
    */
-  public function getExampleProjects(bool $debug_build, ?string $flavor, ?int $limit = 20, ?int $offset = 0, ?string $platform = null, ?string $max_version = null): array
+  public function getExampleProjects(bool $debug_build, ?string $flavor, ?int $limit = 20, ?int $offset = 0, ?string $platform = null, ?string $max_version = null, ?string $minor_id = null): array
   {
     $qb = $this->createQueryBuilder('e');
 
@@ -42,14 +42,14 @@ class ExampleRepository extends ServiceEntityRepository
     $qb->orderBy('e.priority', \SortDirection::Descending);
     $qb->addOrderBy('e.id', \SortDirection::Ascending);
     $qb->leftJoin('e.project', 'project');
-    $qb->andWhere('project.has_missing_files = false');
+    $this->addPublicVisibilityConditions($qb, $debug_build, $minor_id);
     $qb = $this->addMaxVersionCondition($qb, $max_version);
     $qb = $this->addFeaturedExampleFlavorCondition($qb, $flavor);
 
     return $qb->getQuery()->getResult();
   }
 
-  public function getExampleProjectsCount(bool $debug_build, ?string $flavor, ?string $max_version = null): int
+  public function getExampleProjectsCount(bool $debug_build, ?string $flavor, ?string $max_version = null, ?string $minor_id = null): int
   {
     $qb = $this->createQueryBuilder('e');
 
@@ -59,7 +59,7 @@ class ExampleRepository extends ServiceEntityRepository
       ->andWhere($qb->expr()->isNotNull('e.project'))
     ;
     $qb->leftJoin('e.project', 'project');
-    $qb->andWhere('project.has_missing_files = false');
+    $this->addPublicVisibilityConditions($qb, $debug_build, $minor_id);
     $qb = $this->addMaxVersionCondition($qb, $max_version);
     $qb = $this->addFeaturedExampleFlavorCondition($qb, $flavor);
     $qb->resetDQLPart('orderBy');
@@ -90,6 +90,32 @@ class ExampleRepository extends ServiceEntityRepository
       return $count > 0;
     } catch (NonUniqueResultException) {
       return false;
+    }
+  }
+
+  /**
+   * The same rules as the other public project lists (ProjectRepository): hidden, private, debug and file-less
+   * projects stay out, and a minor does not see other users' not-for-kids projects. In the query, so limit + 1
+   * still sees whether more rows exist.
+   */
+  private function addPublicVisibilityConditions(QueryBuilder $query_builder, bool $debug_build, ?string $minor_id): void
+  {
+    $query_builder
+      ->andWhere('project.visible = true')
+      ->andWhere('project.auto_hidden = false')
+      ->andWhere('project.private = false')
+      ->andWhere('project.has_missing_files = false')
+    ;
+
+    if (!$debug_build) {
+      $query_builder->andWhere('project.debug_build = false');
+    }
+
+    if (null !== $minor_id) {
+      $query_builder
+        ->andWhere('project.not_for_kids = 0 OR project.user = :minor_id')
+        ->setParameter('minor_id', $minor_id)
+      ;
     }
   }
 

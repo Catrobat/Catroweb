@@ -704,14 +704,14 @@ class ProjectManager
   public function getExampleProjects(?string $flavor = null, ?int $limit = null, int $offset = 0, string $max_version = ''): array
   {
     return $this->example_repository->getExampleProjects(
-      $this->request_helper->isDebugBuildRequest(), $flavor, $limit, $offset, null, $max_version
+      $this->request_helper->isDebugBuildRequest(), $flavor, $limit, $offset, null, $max_version, $this->getCurrentMinorId()
     );
   }
 
   public function getExampleProjectsCount(?string $flavor = null, string $max_version = ''): int
   {
     return $this->example_repository->getExampleProjectsCount(
-      $this->request_helper->isDebugBuildRequest(), $flavor, $max_version
+      $this->request_helper->isDebugBuildRequest(), $flavor, $max_version, $this->getCurrentMinorId()
     );
   }
 

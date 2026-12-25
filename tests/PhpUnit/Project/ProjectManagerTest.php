@@ -189,13 +189,39 @@ class ProjectManagerTest extends TestCase
     $example_repository = $this->createMock(ExampleRepository::class);
     $example_repository->expects($this->once())
       ->method('getExampleProjects')
-      ->with(false, 'pocketcode', 10, 5, null, '0.999')
+      ->with(false, 'pocketcode', 10, 5, null, '0.999', null)
       ->willReturn([$example])
     ;
 
     $manager = $this->createProjectManagerWithMocks(example_repository: $example_repository);
 
     $this->assertSame([$example], $manager->getProjects('example', '0.999', 10, 5, 'pocketcode'));
+  }
+
+  public function testTheExampleListAndCountLeaveOutNotForKidsProjectsOfOthersForAMinor(): void
+  {
+    $minor = $this->createStub(User::class);
+    $minor->method('isMinor')->willReturn(true);
+    $minor->method('getId')->willReturn('minor-1');
+    $security = $this->createStub(Security::class);
+    $security->method('getUser')->willReturn($minor);
+
+    $example_repository = $this->createMock(ExampleRepository::class);
+    $example_repository->expects($this->once())
+      ->method('getExampleProjects')
+      ->with(false, 'pocketcode', 10, 0, null, '0.999', 'minor-1')
+      ->willReturn([])
+    ;
+    $example_repository->expects($this->once())
+      ->method('getExampleProjectsCount')
+      ->with(false, 'pocketcode', '0.999', 'minor-1')
+      ->willReturn(3)
+    ;
+
+    $manager = $this->createProjectManagerWithMocks(security: $security, example_repository: $example_repository);
+
+    $this->assertSame([], $manager->getProjects('example', '0.999', 10, 0, 'pocketcode'));
+    $this->assertSame(3, $manager->getProjectsCount('example', '0.999', 'pocketcode'));
   }
 
   public function testTheMinorFilterKeepsExampleProjectsAndHidesNotForKidsProjects(): void
