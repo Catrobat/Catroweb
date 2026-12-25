@@ -1089,6 +1089,8 @@ docs:
   video: "ვიდეოს ჩართვა (იტვირთება YouTube-დან)"
   comments: "კომენტარები და რჩევები"
   comments_empty: "კომენტარები ჯერ არ არის. რამე გაუგებარია, ან გაქვს რჩევა? დაწერე აქ."
+  show_replies: "პასუხების ჩვენება (%count%)"
+  loading_replies: "პასუხები იტვირთება…"
   reference_jump:
     start: "დაიწყე"
     move: "ამოძრავე"

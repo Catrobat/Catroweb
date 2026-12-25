@@ -1111,6 +1111,8 @@ docs:
   video: "Toista video (ladataan YouTubesta)"
   comments: "Kommentit ja vinkit"
   comments_empty: "Ei vielä kommentteja. Onko jokin epäselvää, vai onko sinulla vinkki? Kirjoita se tähän."
+  show_replies: "Näytä vastaukset (%count%)"
+  loading_replies: "Ladataan vastauksia…"
   reference_jump:
     start: "Aloita"
     move: "Liiku"

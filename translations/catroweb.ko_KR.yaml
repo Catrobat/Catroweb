@@ -1091,6 +1091,8 @@ docs:
   video: "동영상 재생 (YouTube에서 불러옴)"
   comments: "댓글과 팁"
   comments_empty: "아직 댓글이 없어요. 이해하기 어려운 부분이 있거나 팁이 있나요? 여기에 적어 주세요."
+  show_replies: "답글 보기 (%count%개)"
+  loading_replies: "답글을 불러오는 중…"
   reference_jump:
     start: "시작하기"
     move: "움직이기"

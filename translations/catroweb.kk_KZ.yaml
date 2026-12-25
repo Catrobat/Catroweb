@@ -1112,6 +1112,8 @@ docs:
   video: "Бейнені ойнату (YouTube-тан жүктеледі)"
   comments: "Пікірлер мен кеңестер"
   comments_empty: "Әзірге пікір жоқ. Бірдеңе түсініксіз бе, әлде кеңесің бар ма? Осында жаз."
+  show_replies: "Жауаптарды көрсету (%count%)"
+  loading_replies: "Жауаптар жүктелуде…"
   reference_jump:
     start: "Баста"
     move: "Қозға"

@@ -1111,6 +1111,8 @@ docs:
   video: "Lire la vidéo (chargée depuis YouTube)"
   comments: "Commentaires et astuces"
   comments_empty: "Pas encore de commentaires. Quelque chose n’est pas clair, ou tu as une astuce ? Écris-la ici."
+  show_replies: "Afficher les réponses (%count%)"
+  loading_replies: "Chargement des réponses…"
   reference_jump:
     start: "Démarrer"
     move: "Bouger"

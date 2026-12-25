@@ -1111,6 +1111,8 @@ docs:
   video: "Play video (loads from YouTube)"
   comments: "Comments and tips"
   comments_empty: "No comments yet. Is something unclear, or do you have a tip? Write it here."
+  show_replies: "Show replies (%count%)"
+  loading_replies: "Loading replies…"
   reference_jump:
     start: "Start"
     move: "Move"

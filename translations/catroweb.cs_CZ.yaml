@@ -1111,6 +1111,8 @@ docs:
   video: "Přehrát video (načte se z YouTube)"
   comments: "Komentáře a tipy"
   comments_empty: "Zatím žádné komentáře. Je něco nejasné, nebo máš tip? Napiš ho sem."
+  show_replies: "Zobrazit odpovědi (%count%)"
+  loading_replies: "Načítání odpovědí…"
   reference_jump:
     start: "Začni"
     move: "Pohni"

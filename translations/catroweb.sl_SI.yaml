@@ -1111,6 +1111,8 @@ docs:
   video: "Predvajaj video (naloži se z YouTuba)"
   comments: "Komentarji in nasveti"
   comments_empty: "Še ni komentarjev. Je kaj nejasno ali imaš nasvet? Napiši ga sem."
+  show_replies: "Prikaži odgovore (%count%)"
+  loading_replies: "Nalaganje odgovorov…"
   reference_jump:
     start: "Začni"
     move: "Premakni"

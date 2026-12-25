@@ -1111,6 +1111,8 @@ docs:
   video: "وڊيو هلايو (YouTube تان لوڊ ٿئي ٿي)"
   comments: "رايا ۽ صلاحون"
   comments_empty: "اڃا ڪا راءِ ناهي. ڪجهه واضح ناهي، يا توهان وٽ ڪا صلاح آهي؟ هتي لکو."
+  show_replies: "جواب ڏيکاريو (%count%)"
+  loading_replies: "جواب لوڊ ٿي رهيا آهن…"
   reference_jump:
     start: "شروع ڪر"
     move: "چور"

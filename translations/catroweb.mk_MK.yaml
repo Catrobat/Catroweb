@@ -1089,6 +1089,8 @@ docs:
   video: "Пушти видео (се вчитува од YouTube)"
   comments: "Коментари и совети"
   comments_empty: "Сè уште нема коментари. Нешто не е јасно или имаш совет? Напиши го тука."
+  show_replies: "Прикажи ги одговорите (%count%)"
+  loading_replies: "Се вчитуваат одговорите…"
   reference_jump:
     start: "Започни"
     move: "Движи"

@@ -1112,6 +1112,8 @@ docs:
   video: "Prehrať video (načíta sa z YouTube)"
   comments: "Komentáre a tipy"
   comments_empty: "Zatiaľ žiadne komentáre. Je niečo nejasné, alebo máš tip? Napíš ho sem."
+  show_replies: "Zobraziť odpovede (%count%)"
+  loading_replies: "Načítavajú sa odpovede…"
   reference_jump:
     start: "Začni"
     move: "Pohni"

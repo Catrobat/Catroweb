@@ -1114,6 +1114,8 @@ docs:
   video: "پخش ویدیو (از YouTube بارگذاری می‌شود)"
   comments: "نظرها و نکته‌ها"
   comments_empty: "هنوز نظری نیست. چیزی واضح نیست یا نکته‌ای داری؟ اینجا بنویس."
+  show_replies: "نمایش پاسخ‌ها (%count%)"
+  loading_replies: "در حال بارگیری پاسخ‌ها…"
   reference_jump:
     start: "شروع کن"
     move: "حرکت بده"

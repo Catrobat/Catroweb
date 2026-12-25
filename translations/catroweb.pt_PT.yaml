@@ -1111,6 +1111,8 @@ docs:
   video: "Reproduzir vídeo (carrega a partir do YouTube)"
   comments: "Comentários e dicas"
   comments_empty: "Ainda não há comentários. Há algo que não está claro ou tens uma dica? Escreve-a aqui."
+  show_replies: "Mostrar respostas (%count%)"
+  loading_replies: "A carregar respostas…"
   reference_jump:
     start: "Começar"
     move: "Mover"

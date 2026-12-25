@@ -1111,6 +1111,8 @@ docs:
   video: "הפעל וידאו (נטען מ-YouTube)"
   comments: "תגובות וטיפים"
   comments_empty: "עדיין אין תגובות. משהו לא ברור, או שיש לך טיפ? כתבו אותו כאן."
+  show_replies: "הצגת תשובות (%count%)"
+  loading_replies: "טוען תשובות…"
   reference_jump:
     start: "להתחיל"
     move: "לזוז"

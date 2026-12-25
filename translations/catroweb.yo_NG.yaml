@@ -1089,6 +1089,8 @@ docs:
   video: "Ṣe fídíò (ó ń gbé wọlé láti YouTube)"
   comments: "Àwọn àsọyé àti ìmọ̀ràn"
   comments_empty: "Kò sí àsọyé kankan síbẹ̀. Ṣé ohun kan kò yé ọ, tàbí o ní ìmọ̀ràn kan? Kọ ọ́ síbí."
+  show_replies: "Fi àwọn ìdáhùn hàn (%count%)"
+  loading_replies: "Àwọn ìdáhùn ń wọlé…"
   reference_jump:
     start: "Bẹ̀rẹ̀"
     move: "Gbé"

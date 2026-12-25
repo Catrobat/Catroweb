@@ -1113,6 +1113,8 @@ docs:
   video: "ویډیو وچلوئ (له YouTube څخه بارېږي)"
   comments: "نظرونه او لارښوونې"
   comments_empty: "لا تر اوسه کوم نظر نشته. کوم څه روښانه نه دي، که کومه لارښوونه لرې؟ دلته یې ولیکه."
+  show_replies: "ځوابونه وښیه (%count%)"
+  loading_replies: "ځوابونه پورته کېږي…"
   reference_jump:
     start: "پیل کړه"
     move: "وخوځوه"

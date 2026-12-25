@@ -1111,6 +1111,8 @@ docs:
   video: "Пусти видео (учитава се са YouTube-а)"
   comments: "Коментари и савети"
   comments_empty: "Још нема коментара. Да ли је нешто нејасно или имаш савет? Напиши га овде."
+  show_replies: "Прикажи одговоре (%count%)"
+  loading_replies: "Учитавање одговора…"
   reference_jump:
     start: "Почни"
     move: "Помери"
