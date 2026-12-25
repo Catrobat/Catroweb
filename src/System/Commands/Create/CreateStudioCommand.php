@@ -113,7 +113,7 @@ class CreateStudioCommand extends Command
         $this->studioManager->addUserToStudio($admin, $studio, $user);
       }
 
-      foreach ($projects as $project) {
+      foreach (array_unique($projects) as $project) {
         /** @var Project $currentProject */
         $currentProject = $this->studioManager->findOneByName($project);
         /** @var User $user */

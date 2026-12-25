@@ -6625,7 +6625,7 @@ components:
                 type: string
               reason:
                 type: string
-                enum: [not_found, conflict]
+                enum: [not_found, conflict, forbidden, error]
           description: Project IDs that failed with reasons
 
     StudioCommentResponse:

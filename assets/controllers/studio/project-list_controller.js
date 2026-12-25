@@ -461,6 +461,13 @@ export default class extends Controller {
       }
       const data = await response.json()
       this.updateCount(data.added.length)
+      if (Array.isArray(data.failed) && data.failed.length > 0) {
+        showSnackbar(
+          '#share-snackbar',
+          this.element.dataset.transAddError || 'Failed to add projects.',
+          SnackbarDuration.error,
+        )
+      }
     } catch (e) {
       console.error('Failed to batch add projects:', e)
       showSnackbar(
