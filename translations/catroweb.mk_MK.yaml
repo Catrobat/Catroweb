@@ -1019,7 +1019,26 @@ notForKids:
   confirmYes: 'Да, продолжи!'
 moderation:
   report:
-    title: 'Пријави го ова: %content_type%'
+    title_project: "Пријави го овој проект"
+    title_comment: "Пријави го овој коментар"
+    title_user: "Пријави го овој корисник"
+    title_studio: "Пријави го ова студио"
+    note_label: "Дополнителни детали"
+    select_category: "Избери категорија"
+    category:
+      copyright: "Авторски права"
+      sexual_content: "Сексуална содржина"
+      graphic_violence: "Графичко насилство"
+      hateful_content: "Содржина што шири омраза"
+      improper_rating: "Неправилна оцена"
+      spam: "Спам"
+      other: "Друго"
+      inappropriate: "Несоодветно"
+      harassment: "Малтретирање"
+      impersonation: "Лажно претставување"
+      inappropriate_profile: "Несоодветен профил"
+      spam_account: "Спам профил"
+      inappropriate_content: "Несоодветна содржина"
     reason_placeholder: 'Опиши зошто го пријавуваш ова...'
     submit: 'Поднеси пријава'
     success: 'Твојата пријава е поднесена. Благодариме.'
@@ -1029,6 +1048,22 @@ moderation:
     unverified: 'Провери дали си најавен и дали е-поштата на твојата сметка е потврдена.'
     rate_limited: 'Поднесуваш пријави пребрзо. Почекај и обиди се повторно.'
     suspended: 'Твојата сметка е суспендирана.'
+  my_reports:
+    title: "Мои пријави"
+    all: "Сите"
+    pending: "На чекање"
+    accepted: "Прифатени"
+    rejected: "Одбиени"
+    empty_all: "Сè уште немаш поднесено пријави."
+    empty_pending: "Нема пријави на чекање."
+    empty_accepted: "Нема прифатени пријави."
+    empty_rejected: "Нема одбиени пријави."
+    report_project: "Пријава за проект"
+    report_comment: "Пријава за коментар"
+    report_user: "Пријава за корисник"
+    report_studio: "Пријава за студио"
+    category: "Категорија: %category%"
+    resolved: "Решена на: %date%"
   appeal:
     button: 'Жалба'
     title: 'Поднеси жалба на оваа одлука'

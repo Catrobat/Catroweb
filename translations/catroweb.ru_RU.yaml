@@ -1041,7 +1041,26 @@ notForKids:
   confirmYes: 'Да, продолжить!'
 moderation:
   report:
-    title: 'Пожаловаться: %content_type%'
+    title_project: "Пожаловаться на этот проект"
+    title_comment: "Пожаловаться на этот комментарий"
+    title_user: "Пожаловаться на этого пользователя"
+    title_studio: "Пожаловаться на эту студию"
+    note_label: "Дополнительные сведения"
+    select_category: "Выберите категорию"
+    category:
+      copyright: "Авторские права"
+      sexual_content: "Сексуальный контент"
+      graphic_violence: "Жестокие сцены насилия"
+      hateful_content: "Контент, разжигающий ненависть"
+      improper_rating: "Неверный рейтинг"
+      spam: "Спам"
+      other: "Другое"
+      inappropriate: "Неприемлемое"
+      harassment: "Травля"
+      impersonation: "Выдача себя за другого"
+      inappropriate_profile: "Неприемлемый профиль"
+      spam_account: "Спам-аккаунт"
+      inappropriate_content: "Неприемлемый контент"
     reason_placeholder: 'Опишите, почему вы отправляете жалобу...'
     submit: 'Отправить жалобу'
     success: 'Ваша жалоба отправлена. Спасибо!'
@@ -1051,6 +1070,22 @@ moderation:
     unverified: 'Убедитесь, что вы вошли в систему и адрес электронной почты вашего аккаунта подтверждён.'
     rate_limited: 'Вы отправляете жалобы слишком часто. Подождите и попробуйте снова.'
     suspended: 'Ваш аккаунт заблокирован.'
+  my_reports:
+    title: "Мои жалобы"
+    all: "Все"
+    pending: "На рассмотрении"
+    accepted: "Принятые"
+    rejected: "Отклонённые"
+    empty_all: "Вы ещё не отправляли жалоб."
+    empty_pending: "Нет жалоб на рассмотрении."
+    empty_accepted: "Нет принятых жалоб."
+    empty_rejected: "Нет отклонённых жалоб."
+    report_project: "Жалоба на проект"
+    report_comment: "Жалоба на комментарий"
+    report_user: "Жалоба на пользователя"
+    report_studio: "Жалоба на студию"
+    category: "Категория: %category%"
+    resolved: "Рассмотрена: %date%"
   appeal:
     button: 'Обжаловать'
     title: 'Обжаловать это решение'

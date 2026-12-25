@@ -285,7 +285,7 @@ export default class extends Controller {
 
   report(id) {
     const data = this.element.dataset
-    import('../../Moderation/ReportDialog').then(({ showReportDialog }) =>
+    import('../../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) =>
       showReportDialog({
         contentType: 'comment',
         contentId: id,
@@ -304,6 +304,7 @@ export default class extends Controller {
           suspended: data.transSuspended,
           rateLimited: data.transReportRateLimited,
           notePlaceholder: data.transReportPlaceholder,
+          ...reportDialogTexts(data),
         },
       }),
     )

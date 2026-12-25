@@ -1019,7 +1019,26 @@ notForKids:
   confirmYes: 'ᎥᎥ, ᎮᎾ!'
 moderation:
   report:
-    title: 'ᎯᎠ %content_type% ᎯᏃᎲᏏ'
+    title_project: "Report this project"
+    title_comment: "Report this comment"
+    title_user: "Report this user"
+    title_studio: "Report this studio"
+    note_label: "Additional details"
+    select_category: "Please select a category"
+    category:
+      copyright: "Copyright"
+      sexual_content: "Sexual content"
+      graphic_violence: "Graphic violence"
+      hateful_content: "Hateful content"
+      improper_rating: "Improper rating"
+      spam: "Spam"
+      other: "Other"
+      inappropriate: "Inappropriate"
+      harassment: "Harassment"
+      impersonation: "Impersonation"
+      inappropriate_profile: "Inappropriate profile"
+      spam_account: "Spam account"
+      inappropriate_content: "Inappropriate content"
     reason_placeholder: 'ᎦᏙᏃ ᎯᎠ ᎯᏃᎲᏏ ᎪᏪᎳ...'
     submit: 'ᏣᏃᎲᏎᎸ ᎯᏅᏍᏓ'
     success: 'ᏣᏃᎲᏎᎸ ᎦᏅᏍᏔᏅ. ᏩᏙ.'
@@ -1029,6 +1048,22 @@ moderation:
     unverified: 'ᏫᏴᎭ ᎠᎴ ᏣᏓᏍᏆᏂᎪᏗ ᏕᏣᏙᎥ email ᎤᏙᎯᏳ ᎨᏎᏍᏗ.'
     rate_limited: 'ᎤᏣᏘ ᏂᏣᎦᏲᎾ ᏕᎯᏃᎲᏍᎦ. ᎯᎦᏘᏓ ᎠᎴ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
     suspended: 'ᏕᏣᏙᎥ ᎠᎦᏘᏴᏒ.'
+  my_reports:
+    title: "My Reports"
+    all: "All"
+    pending: "Pending"
+    accepted: "Accepted"
+    rejected: "Rejected"
+    empty_all: "You haven't filed any reports yet."
+    empty_pending: "No pending reports."
+    empty_accepted: "No accepted reports."
+    empty_rejected: "No rejected reports."
+    report_project: "Project report"
+    report_comment: "Comment report"
+    report_user: "User report"
+    report_studio: "Studio report"
+    category: "Category: %category%"
+    resolved: "Resolved: %date%"
   appeal:
     button: 'ᎯᏬᏂᏏ'
     title: 'ᎯᎠ ᎤᏁᏨ ᎯᏬᏂᏏ'

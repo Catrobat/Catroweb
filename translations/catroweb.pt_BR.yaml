@@ -1041,7 +1041,26 @@ notForKids:
   confirmYes: 'Sim, continuar!'
 moderation:
   report:
-    title: 'Denunciar este %content_type%'
+    title_project: "Denunciar este projeto"
+    title_comment: "Denunciar este comentário"
+    title_user: "Denunciar este usuário"
+    title_studio: "Denunciar este estúdio"
+    note_label: "Detalhes adicionais"
+    select_category: "Selecione uma categoria"
+    category:
+      copyright: "Direitos autorais"
+      sexual_content: "Conteúdo sexual"
+      graphic_violence: "Violência explícita"
+      hateful_content: "Conteúdo de ódio"
+      improper_rating: "Classificação indevida"
+      spam: "Spam"
+      other: "Outro"
+      inappropriate: "Inapropriado"
+      harassment: "Assédio"
+      impersonation: "Falsa identidade"
+      inappropriate_profile: "Perfil inapropriado"
+      spam_account: "Conta de spam"
+      inappropriate_content: "Conteúdo inapropriado"
     reason_placeholder: 'Descreva por que você está fazendo esta denúncia...'
     submit: 'Enviar denúncia'
     success: 'Sua denúncia foi enviada. Obrigado.'
@@ -1051,6 +1070,22 @@ moderation:
     unverified: 'Verifique se você está conectado e se o e-mail da sua conta foi confirmado.'
     rate_limited: 'Você está enviando denúncias rápido demais. Espere um pouco e tente novamente.'
     suspended: 'Sua conta está suspensa.'
+  my_reports:
+    title: "Minhas denúncias"
+    all: "Todas"
+    pending: "Pendentes"
+    accepted: "Aceitas"
+    rejected: "Rejeitadas"
+    empty_all: "Você ainda não fez nenhuma denúncia."
+    empty_pending: "Nenhuma denúncia pendente."
+    empty_accepted: "Nenhuma denúncia aceita."
+    empty_rejected: "Nenhuma denúncia rejeitada."
+    report_project: "Denúncia de projeto"
+    report_comment: "Denúncia de comentário"
+    report_user: "Denúncia de usuário"
+    report_studio: "Denúncia de estúdio"
+    category: "Categoria: %category%"
+    resolved: "Resolvida em: %date%"
   appeal:
     button: 'Recorrer'
     title: 'Recorrer desta decisão'

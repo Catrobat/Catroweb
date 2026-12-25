@@ -136,7 +136,7 @@ function initReportUser() {
   const reportBtn = document.getElementById('top-app-bar__btn-report-user')
   if (!reportBtn) return
 
-  import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+  import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
     const buildReportDialogConfig = () => ({
       contentType: reportBtn.dataset.contentType,
       contentId: reportBtn.dataset.contentId,
@@ -155,6 +155,7 @@ function initReportUser() {
         suspended: reportBtn.dataset.transReportSuspended,
         rateLimited: reportBtn.dataset.transReportRateLimited,
         notePlaceholder: reportBtn.dataset.transReportPlaceholder,
+        ...reportDialogTexts(reportBtn.dataset),
       },
     })
 

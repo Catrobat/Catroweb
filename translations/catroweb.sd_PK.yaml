@@ -1041,7 +1041,26 @@ notForKids:
   confirmYes: 'ها، اڳتي وڌ!'
 moderation:
   report:
-    title: 'هن %content_type% جي رپورٽ ڪر'
+    title_project: "هن پروجيڪٽ جي رپورٽ ڪر"
+    title_comment: "هن تبصري جي رپورٽ ڪر"
+    title_user: "هن استعمال ڪندڙ جي رپورٽ ڪر"
+    title_studio: "هن اسٽوڊيو جي رپورٽ ڪر"
+    note_label: "اضافي تفصيل"
+    select_category: "مهرباني ڪري هڪ ڀاڱو چونڊ"
+    category:
+      copyright: "ڪاپي رائيٽ"
+      sexual_content: "جنسي مواد"
+      graphic_violence: "سخت تشدد"
+      hateful_content: "نفرت وارو مواد"
+      improper_rating: "غلط درجه بندي"
+      spam: "اسپام"
+      other: "ٻيو"
+      inappropriate: "نامناسب"
+      harassment: "ستائڻ"
+      impersonation: "جعلسازي"
+      inappropriate_profile: "نامناسب پروفائل"
+      spam_account: "اسپام اڪائونٽ"
+      inappropriate_content: "نامناسب مواد"
     reason_placeholder: 'مهرباني ڪري بيان ڪر ته تون هن جي رپورٽ ڇو ڪري رهيو آهين...'
     submit: 'رپورٽ جمع ڪراءِ'
     success: 'تنهنجي رپورٽ جمع ٿي وئي آهي. شڪريو.'
@@ -1051,6 +1070,22 @@ moderation:
     unverified: 'مهرباني ڪري پڪ ڪر ته تون لاگ اِن آهين ۽ تنهنجي کاتي جي اي ميل تصديق ٿيل آهي.'
     rate_limited: 'تون تمام تيزيءَ سان رپورٽون جمع ڪرائي رهيو آهين. مهرباني ڪري ترس ۽ ٻيهر ڪوشش ڪر.'
     suspended: 'تنهنجو کاتو معطل آهي.'
+  my_reports:
+    title: "منهنجون رپورٽون"
+    all: "سڀ"
+    pending: "التوا ۾"
+    accepted: "منظور ٿيل"
+    rejected: "رد ٿيل"
+    empty_all: "توهان اڃا ڪا رپورٽ جمع نه ڪرائي آهي."
+    empty_pending: "ڪا به التوا ۾ رپورٽ ناهي."
+    empty_accepted: "ڪا به منظور ٿيل رپورٽ ناهي."
+    empty_rejected: "ڪا به رد ٿيل رپورٽ ناهي."
+    report_project: "پروجيڪٽ رپورٽ"
+    report_comment: "تبصري جي رپورٽ"
+    report_user: "استعمال ڪندڙ جي رپورٽ"
+    report_studio: "اسٽوڊيو رپورٽ"
+    category: "ڀاڱو: %category%"
+    resolved: "حل ٿيل: %date%"
   appeal:
     button: 'اپيل'
     title: 'هن فيصلي خلاف اپيل ڪر'

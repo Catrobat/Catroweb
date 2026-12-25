@@ -1042,7 +1042,26 @@ notForKids:
   confirmYes: ඔව්, දිගටම යන්න!
 moderation:
   report:
-    title: මේ %content_type% වාර්තා කරන්න
+    title_project: "මෙම ව්‍යාපෘතිය වාර්තා කරන්න"
+    title_comment: "මෙම අදහස වාර්තා කරන්න"
+    title_user: "මෙම පරිශීලකයා වාර්තා කරන්න"
+    title_studio: "මෙම ස්ටූඩියෝව වාර්තා කරන්න"
+    note_label: "අමතර විස්තර"
+    select_category: "කරුණාකර ප්‍රවර්ගයක් තෝරන්න"
+    category:
+      copyright: "ප්‍රකාශන හිමිකම"
+      sexual_content: "ලිංගික අන්තර්ගතය"
+      graphic_violence: "දරුණු ප්‍රචණ්ඩත්වය"
+      hateful_content: "වෛරී අන්තර්ගතය"
+      improper_rating: "වැරදි ශ්‍රේණිගත කිරීම"
+      spam: "ස්පෑම්"
+      other: "වෙනත්"
+      inappropriate: "නුසුදුසු"
+      harassment: "හිරිහැර කිරීම"
+      impersonation: "වෙනත් අයෙකු ලෙස පෙනී සිටීම"
+      inappropriate_profile: "නුසුදුසු පැතිකඩ"
+      spam_account: "ස්පෑම් ගිණුම"
+      inappropriate_content: "නුසුදුසු අන්තර්ගතය"
     reason_placeholder: ඔයා මේක වාර්තා කරන්නේ ඇයි කියලා කරුණාකර විස්තර කරන්න...
     submit: වාර්තාව ඉදිරිපත් කරන්න
     success: ඔයාගේ වාර්තාව ඉදිරිපත් කළා. ස්තූතියි.
@@ -1052,6 +1071,22 @@ moderation:
     unverified: ඔයා පුරනය වෙලා ඉන්නවද සහ ඔයාගේ ගිණුමේ විද්‍යුත් තැපෑල තහවුරු කරලාද කියලා බලන්න.
     rate_limited: ඔයා ඉක්මනින් වැඩියි වාර්තා යවන්නේ. ටිකක් ඉඳලා ආයෙත් උත්සාහ කරන්න.
     suspended: ඔයාගේ ගිණුම අත්හිටුවලා.
+  my_reports:
+    title: "මගේ වාර්තා"
+    all: "සියල්ල"
+    pending: "පොරොත්තුවෙන්"
+    accepted: "පිළිගත්"
+    rejected: "ප්‍රතික්ෂේප කළ"
+    empty_all: "ඔබ තවමත් කිසිදු වාර්තාවක් ඉදිරිපත් කර නැත."
+    empty_pending: "පොරොත්තු වාර්තා නැත."
+    empty_accepted: "පිළිගත් වාර්තා නැත."
+    empty_rejected: "ප්‍රතික්ෂේප කළ වාර්තා නැත."
+    report_project: "ව්‍යාපෘති වාර්තාව"
+    report_comment: "අදහස් වාර්තාව"
+    report_user: "පරිශීලක වාර්තාව"
+    report_studio: "ස්ටූඩියෝ වාර්තාව"
+    category: "ප්‍රවර්ගය: %category%"
+    resolved: "විසඳන ලද්දේ: %date%"
   appeal:
     button: අභියාචනා කරන්න
     title: මේ තීරණයට අභියාචනා කරන්න

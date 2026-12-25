@@ -1041,7 +1041,26 @@ notForKids:
   confirmYes: 'Sì, procedi!'
 moderation:
   report:
-    title: 'Segnala questo %content_type%'
+    title_project: "Segnala questo progetto"
+    title_comment: "Segnala questo commento"
+    title_user: "Segnala questo utente"
+    title_studio: "Segnala questo studio"
+    note_label: "Ulteriori dettagli"
+    select_category: "Seleziona una categoria"
+    category:
+      copyright: "Diritto d'autore"
+      sexual_content: "Contenuto sessuale"
+      graphic_violence: "Violenza esplicita"
+      hateful_content: "Contenuto d'odio"
+      improper_rating: "Valutazione non corretta"
+      spam: "Spam"
+      other: "Altro"
+      inappropriate: "Inappropriato"
+      harassment: "Molestie"
+      impersonation: "Furto d'identità"
+      inappropriate_profile: "Profilo inappropriato"
+      spam_account: "Account spam"
+      inappropriate_content: "Contenuto inappropriato"
     reason_placeholder: 'Descrivi perché lo stai segnalando...'
     submit: 'Invia segnalazione'
     success: 'La tua segnalazione è stata inviata. Grazie.'
@@ -1051,6 +1070,22 @@ moderation:
     unverified: "Assicurati di aver effettuato l'accesso e che l'email del tuo account sia verificata."
     rate_limited: 'Stai inviando segnalazioni troppo velocemente. Attendi e riprova.'
     suspended: 'Il tuo account è sospeso.'
+  my_reports:
+    title: "Le mie segnalazioni"
+    all: "Tutte"
+    pending: "In attesa"
+    accepted: "Accettate"
+    rejected: "Rifiutate"
+    empty_all: "Non hai ancora inviato nessuna segnalazione."
+    empty_pending: "Nessuna segnalazione in attesa."
+    empty_accepted: "Nessuna segnalazione accettata."
+    empty_rejected: "Nessuna segnalazione rifiutata."
+    report_project: "Segnalazione di progetto"
+    report_comment: "Segnalazione di commento"
+    report_user: "Segnalazione di utente"
+    report_studio: "Segnalazione di studio"
+    category: "Categoria: %category%"
+    resolved: "Risolta il: %date%"
   appeal:
     button: 'Fai ricorso'
     title: 'Fai ricorso contro questa decisione'

@@ -1041,7 +1041,26 @@ notForKids:
   confirmYes: 'Taip, tęsti!'
 moderation:
   report:
-    title: 'Pranešti apie: %content_type%'
+    title_project: "Pranešti apie šį projektą"
+    title_comment: "Pranešti apie šį komentarą"
+    title_user: "Pranešti apie šį naudotoją"
+    title_studio: "Pranešti apie šią studiją"
+    note_label: "Papildoma informacija"
+    select_category: "Pasirink kategoriją"
+    category:
+      copyright: "Autorių teisės"
+      sexual_content: "Seksualinis turinys"
+      graphic_violence: "Grafinis smurtas"
+      hateful_content: "Neapykantą skatinantis turinys"
+      improper_rating: "Netinkamas įvertinimas"
+      spam: "Šlamštas"
+      other: "Kita"
+      inappropriate: "Netinkama"
+      harassment: "Priekabiavimas"
+      impersonation: "Apsimetinėjimas kitu asmeniu"
+      inappropriate_profile: "Netinkamas profilis"
+      spam_account: "Šlamšto paskyra"
+      inappropriate_content: "Netinkamas turinys"
     reason_placeholder: 'Aprašyk, kodėl apie tai pranešai...'
     submit: 'Pateikti pranešimą'
     success: 'Tavo pranešimas pateiktas. Ačiū.'
@@ -1051,6 +1070,22 @@ moderation:
     unverified: 'Įsitikink, kad esi prisijungęs ir tavo paskyros el. pašto adresas patvirtintas.'
     rate_limited: 'Pranešimus teiki per greitai. Palauk ir bandyk dar kartą.'
     suspended: 'Tavo paskyra sustabdyta.'
+  my_reports:
+    title: "Mano pranešimai"
+    all: "Visi"
+    pending: "Laukiama"
+    accepted: "Priimta"
+    rejected: "Atmesta"
+    empty_all: "Dar nesi pateikęs(usi) jokių pranešimų."
+    empty_pending: "Nėra laukiančių pranešimų."
+    empty_accepted: "Nėra priimtų pranešimų."
+    empty_rejected: "Nėra atmestų pranešimų."
+    report_project: "Pranešimas apie projektą"
+    report_comment: "Pranešimas apie komentarą"
+    report_user: "Pranešimas apie naudotoją"
+    report_studio: "Pranešimas apie studiją"
+    category: "Kategorija: %category%"
+    resolved: "Išnagrinėta: %date%"
   appeal:
     button: 'Apskųsti'
     title: 'Apskųsti šį sprendimą'

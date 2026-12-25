@@ -1041,7 +1041,26 @@ notForKids:
   confirmYes: 'હા, આગળ વધ!'
 moderation:
   report:
-    title: 'આ %content_type% નો રિપોર્ટ કર'
+    title_project: "આ પ્રોજેક્ટનો રિપોર્ટ કર"
+    title_comment: "આ ટિપ્પણીનો રિપોર્ટ કર"
+    title_user: "આ વપરાશકર્તાનો રિપોર્ટ કર"
+    title_studio: "આ સ્ટુડિયોનો રિપોર્ટ કર"
+    note_label: "વધારાની વિગતો"
+    select_category: "કૃપા કરીને એક શ્રેણી પસંદ કર"
+    category:
+      copyright: "કૉપિરાઇટ"
+      sexual_content: "જાતીય સામગ્રી"
+      graphic_violence: "ગંભીર હિંસા"
+      hateful_content: "નફરતભરી સામગ્રી"
+      improper_rating: "ખોટું રેટિંગ"
+      spam: "સ્પામ"
+      other: "અન્ય"
+      inappropriate: "અયોગ્ય"
+      harassment: "પજવણી"
+      impersonation: "બીજાની ઓળખ ધારણ કરવી"
+      inappropriate_profile: "અયોગ્ય પ્રોફાઇલ"
+      spam_account: "સ્પામ એકાઉન્ટ"
+      inappropriate_content: "અયોગ્ય સામગ્રી"
     reason_placeholder: 'કૃપા કરીને જણાવ કે તું આનો રિપોર્ટ કેમ કરે છે...'
     submit: 'રિપોર્ટ મોકલ'
     success: 'તારો રિપોર્ટ મોકલાઈ ગયો છે. આભાર.'
@@ -1051,6 +1070,22 @@ moderation:
     unverified: 'કૃપા કરીને ખાતરી કર કે તું લૉગ ઇન છે અને તારા એકાઉન્ટનો ઇમેઇલ ચકાસાયેલ છે.'
     rate_limited: 'તું ખૂબ ઝડપથી રિપોર્ટ્સ મોકલે છે. કૃપા કરીને થોડી રાહ જો અને ફરી પ્રયત્ન કર.'
     suspended: 'તારું એકાઉન્ટ સસ્પેન્ડ છે.'
+  my_reports:
+    title: "મારા રિપોર્ટ"
+    all: "બધા"
+    pending: "બાકી"
+    accepted: "સ્વીકાર્ય"
+    rejected: "નામંજૂર"
+    empty_all: "તેં હજુ સુધી કોઈ રિપોર્ટ કર્યો નથી."
+    empty_pending: "કોઈ બાકી રિપોર્ટ નથી."
+    empty_accepted: "કોઈ સ્વીકાર્ય રિપોર્ટ નથી."
+    empty_rejected: "કોઈ નામંજૂર રિપોર્ટ નથી."
+    report_project: "પ્રોજેક્ટ રિપોર્ટ"
+    report_comment: "ટિપ્પણી રિપોર્ટ"
+    report_user: "વપરાશકર્તા રિપોર્ટ"
+    report_studio: "સ્ટુડિયો રિપોર્ટ"
+    category: "શ્રેણી: %category%"
+    resolved: "ઉકેલાયો: %date%"
   appeal:
     button: 'અપીલ કર'
     title: 'આ નિર્ણય સામે અપીલ કર'

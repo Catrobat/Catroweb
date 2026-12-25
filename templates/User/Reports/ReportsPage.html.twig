@@ -1,5 +1,5 @@
 {% extends 'Layout/Base.html.twig' %}
-{% block top_bar_page_title %}{{ 'My Reports'|trans({}, 'catroweb') }}{% endblock %}
+{% block top_bar_page_title %}{{ 'moderation.my_reports.title'|trans({}, 'catroweb') }}{% endblock %}
 
 {% block head %}
   {{ vite_entry_link_tags('user_reports_page') }}
@@ -12,25 +12,25 @@
       {
         id: 'all-reports',
         icon: 'flag',
-        title: '' ~ 'All'|trans({}, 'catroweb'),
+        title: '' ~ 'moderation.my_reports.all'|trans({}, 'catroweb'),
         controls: 'reports-all',
       },
       {
         id: 'pending-reports',
         icon: 'hourglass_empty',
-        title: '' ~ 'Pending'|trans({}, 'catroweb'),
+        title: '' ~ 'moderation.my_reports.pending'|trans({}, 'catroweb'),
         controls: 'reports-pending',
       },
       {
         id: 'accepted-reports',
         icon: 'check_circle',
-        title: '' ~ 'Accepted'|trans({}, 'catroweb'),
+        title: '' ~ 'moderation.my_reports.accepted'|trans({}, 'catroweb'),
         controls: 'reports-accepted',
       },
       {
         id: 'rejected-reports',
         icon: 'cancel',
-        title: '' ~ 'Rejected'|trans({}, 'catroweb'),
+        title: '' ~ 'moderation.my_reports.rejected'|trans({}, 'catroweb'),
         controls: 'reports-rejected',
       },
     ],
@@ -41,22 +41,22 @@
       {
         id: 'reports-all',
         emptyID: 'no-reports-all',
-        emptyMessage: '' ~ 'You haven\'t filed any reports yet.'|trans({}, 'catroweb'),
+        emptyMessage: '' ~ 'moderation.my_reports.empty_all'|trans({}, 'catroweb'),
       },
       {
         id: 'reports-pending',
         emptyID: 'no-reports-pending',
-        emptyMessage: '' ~ 'No pending reports.'|trans({}, 'catroweb'),
+        emptyMessage: '' ~ 'moderation.my_reports.empty_pending'|trans({}, 'catroweb'),
       },
       {
         id: 'reports-accepted',
         emptyID: 'no-reports-accepted',
-        emptyMessage: '' ~ 'No accepted reports.'|trans({}, 'catroweb'),
+        emptyMessage: '' ~ 'moderation.my_reports.empty_accepted'|trans({}, 'catroweb'),
       },
       {
         id: 'reports-rejected',
         emptyID: 'no-reports-rejected',
-        emptyMessage: '' ~ 'No rejected reports.'|trans({}, 'catroweb'),
+        emptyMessage: '' ~ 'moderation.my_reports.empty_rejected'|trans({}, 'catroweb'),
       },
     ] %}
     <div id="{{ category.id }}" class="tab-pane fade {% if loop.first %} show active {% endif %}" role="tabpanel">
@@ -99,14 +99,17 @@
   <div class="js-reports"
        data-base-url="{{ app.request.getBaseURL() }}"
        data-error-message="{{ 'somethingWentWrong'|trans({}, 'catroweb') }}"
-       data-empty-message="{{ 'You haven\'t filed any reports yet.'|trans({}, 'catroweb') }}"
-       data-trans-project="{{ 'Project'|trans({}, 'catroweb') }}"
-       data-trans-comment="{{ 'Comment'|trans({}, 'catroweb') }}"
-       data-trans-user="{{ 'User'|trans({}, 'catroweb') }}"
-       data-trans-studio="{{ 'Studio'|trans({}, 'catroweb') }}"
-       data-trans-pending="{{ 'Pending'|trans({}, 'catroweb') }}"
-       data-trans-accepted="{{ 'Accepted'|trans({}, 'catroweb') }}"
-       data-trans-rejected="{{ 'Rejected'|trans({}, 'catroweb') }}"
+       data-empty-message="{{ 'moderation.my_reports.empty_all'|trans({}, 'catroweb') }}"
+       data-trans-report-project="{{ 'moderation.my_reports.report_project'|trans({}, 'catroweb') }}"
+       data-trans-report-comment="{{ 'moderation.my_reports.report_comment'|trans({}, 'catroweb') }}"
+       data-trans-report-user="{{ 'moderation.my_reports.report_user'|trans({}, 'catroweb') }}"
+       data-trans-report-studio="{{ 'moderation.my_reports.report_studio'|trans({}, 'catroweb') }}"
+       data-trans-pending="{{ 'moderation.my_reports.pending'|trans({}, 'catroweb') }}"
+       data-trans-accepted="{{ 'moderation.my_reports.accepted'|trans({}, 'catroweb') }}"
+       data-trans-rejected="{{ 'moderation.my_reports.rejected'|trans({}, 'catroweb') }}"
+       data-trans-category="{{ 'moderation.my_reports.category'|trans({'%category%': '%category%'}, 'catroweb') }}"
+       data-trans-resolved="{{ 'moderation.my_reports.resolved'|trans({'%date%': '%date%'}, 'catroweb') }}"
+       {{ include('Moderation/ReportDialogAttributes.html.twig') }}
   ></div>
 {% endblock %}
 

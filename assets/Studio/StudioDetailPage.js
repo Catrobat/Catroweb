@@ -177,7 +177,7 @@ async function uploadCoverImage(url, file) {
 // Report studio button
 const reportStudioBtn = document.getElementById('top-app-bar__btn-report-studio')
 if (reportStudioBtn) {
-  import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+  import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
     reportStudioBtn.addEventListener('click', () => {
       showReportDialog({
         contentType: reportStudioBtn.dataset.contentType,
@@ -197,6 +197,7 @@ if (reportStudioBtn) {
           notePlaceholder: reportStudioBtn.dataset.transReportPlaceholder,
           unverified: reportStudioBtn.dataset.transReportUnverified,
           suspended: reportStudioBtn.dataset.transReportSuspended,
+          ...reportDialogTexts(reportStudioBtn.dataset),
         },
       })
     })

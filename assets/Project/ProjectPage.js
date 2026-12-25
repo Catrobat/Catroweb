@@ -439,7 +439,7 @@ function initComponents(data, editorNavigation) {
   // Report project button
   const reportBtn = document.getElementById('top-app-bar__btn-report-project')
   if (reportBtn) {
-    import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+    import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
       const buildReportDialogConfig = () => ({
         contentType: reportBtn.dataset.contentType,
         contentId: reportBtn.dataset.contentId,
@@ -458,6 +458,7 @@ function initComponents(data, editorNavigation) {
           suspended: reportBtn.dataset.transReportSuspended,
           rateLimited: reportBtn.dataset.transReportRateLimited,
           notePlaceholder: reportBtn.dataset.transReportPlaceholder,
+          ...reportDialogTexts(reportBtn.dataset),
         },
       })
 

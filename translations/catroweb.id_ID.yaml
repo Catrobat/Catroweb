@@ -1021,7 +1021,26 @@ notForKids:
   confirmYes: 'Ya, lanjutkan!'
 moderation:
   report:
-    title: 'Laporkan %content_type% ini'
+    title_project: "Laporkan proyek ini"
+    title_comment: "Laporkan komentar ini"
+    title_user: "Laporkan pengguna ini"
+    title_studio: "Laporkan studio ini"
+    note_label: "Detail tambahan"
+    select_category: "Pilih satu kategori"
+    category:
+      copyright: "Hak cipta"
+      sexual_content: "Konten seksual"
+      graphic_violence: "Kekerasan grafis"
+      hateful_content: "Konten kebencian"
+      improper_rating: "Peringkat tidak sesuai"
+      spam: "Spam"
+      other: "Lainnya"
+      inappropriate: "Tidak pantas"
+      harassment: "Pelecehan"
+      impersonation: "Peniruan identitas"
+      inappropriate_profile: "Profil tidak pantas"
+      spam_account: "Akun spam"
+      inappropriate_content: "Konten tidak pantas"
     reason_placeholder: 'Jelaskan kenapa kamu melaporkan ini...'
     submit: 'Kirim Laporan'
     success: 'Laporanmu telah dikirim. Terima kasih.'
@@ -1031,6 +1050,22 @@ moderation:
     unverified: 'Pastikan kamu sudah masuk dan email akunmu sudah diverifikasi.'
     rate_limited: 'Kamu mengirim laporan terlalu cepat. Tunggu sebentar lalu coba lagi.'
     suspended: 'Akunmu ditangguhkan.'
+  my_reports:
+    title: "Laporan saya"
+    all: "Semua"
+    pending: "Menunggu"
+    accepted: "Diterima"
+    rejected: "Ditolak"
+    empty_all: "Kamu belum mengirim laporan apa pun."
+    empty_pending: "Tidak ada laporan yang menunggu."
+    empty_accepted: "Tidak ada laporan yang diterima."
+    empty_rejected: "Tidak ada laporan yang ditolak."
+    report_project: "Laporan proyek"
+    report_comment: "Laporan komentar"
+    report_user: "Laporan pengguna"
+    report_studio: "Laporan studio"
+    category: "Kategori: %category%"
+    resolved: "Selesai: %date%"
   appeal:
     button: 'Ajukan banding'
     title: 'Ajukan banding atas keputusan ini'

@@ -1019,7 +1019,26 @@ notForKids:
   confirmYes: 'Aane, kɔ so!'
 moderation:
   report:
-    title: 'Bɔ saa %content_type% yi ho amaneɛ'
+    title_project: "Bɔ adwuma yi ho amaneɛ"
+    title_comment: "Bɔ saa nsɛm yi ho amaneɛ"
+    title_user: "Bɔ saa odwumayɛfoɔ yi ho amaneɛ"
+    title_studio: "Bɔ saa studio yi ho amaneɛ"
+    note_label: "Nsɛm foforɔ"
+    select_category: "Yɛsrɛ wo paw nkyekyɛmu bi"
+    category:
+      copyright: "Kɔpiraeti"
+      sexual_content: "Nna ho nsɛm"
+      graphic_violence: "Basabasayɛ a emu yɛ den"
+      hateful_content: "Nsɛm a ɛde ɔtan ba"
+      improper_rating: "Nkyerɛaseɛ a ɛnteɛ"
+      spam: "Spam"
+      other: "Foforɔ"
+      inappropriate: "Enye"
+      harassment: "Ɔhyɛ"
+      impersonation: "Ɔdannan ne ho ma ɔfoforɔ"
+      inappropriate_profile: "Profile a enye"
+      spam_account: "Spam akawnt"
+      inappropriate_content: "Nsɛm a enye"
     reason_placeholder: 'Mesrɛ wo, kyerɛ deɛ enti a worebɔ ho amaneɛ...'
     submit: 'Fa amaneɛbɔ no kɔ'
     success: "Wɔde w'amaneɛbɔ akɔ. Yɛda wo ase."
@@ -1029,6 +1048,22 @@ moderation:
     unverified: 'Mesrɛ wo, hwɛ sɛ woawura mu na wɔasi wo akawnt e-mail so dua.'
     rate_limited: 'Worebɔ amaneɛ ntɛm dodo. Mesrɛ wo, twɛn na san bɔ mmɔden.'
     suspended: 'Wɔasiw wo akawnt kwan.'
+  my_reports:
+    title: "Me amanneɛbɔ"
+    all: "Nyinaa"
+    pending: "Ɛretwɛn"
+    accepted: "Wɔagye atom"
+    rejected: "Wɔapow"
+    empty_all: "Wonnya amanneɛ biara mmɔ da."
+    empty_pending: "Amanneɛbɔ biara nni hɔ a ɛretwɛn."
+    empty_accepted: "Amanneɛbɔ biara nni hɔ a wɔagye atom."
+    empty_rejected: "Amanneɛbɔ biara nni hɔ a wɔapow."
+    report_project: "Adwuma ho amanneɛbɔ"
+    report_comment: "Nsɛm ho amanneɛbɔ"
+    report_user: "Odwumayɛfoɔ ho amanneɛbɔ"
+    report_studio: "Studio ho amanneɛbɔ"
+    category: "Nkyekyɛmu: %category%"
+    resolved: "Wɔadi ho dwuma: %date%"
   appeal:
     button: 'Twa gyinaeɛ'
     title: 'Twa saa gyinaeɛ yi'
