@@ -252,9 +252,9 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       }
     }
 
-    // Cache most_viewed/most_downloaded but not recent (changes too frequently)
+    // Cache most_viewed/most_downloaded but not recent or per-user following
     $cache_id = null;
-    if ('recent' !== $category) {
+    if ('recent' !== $category && 'following' !== $category) {
       $locale = $this->facade->getResponseManager()->sanitizeLocale($accept_language);
       $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%s_%s', $category, $locale, $flavor, $max_version, $limit, $cursor ?? '', md5($attributes)), $flavor, $max_version);
     }
@@ -268,6 +268,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       }
     }
 
+    $user = 'following' === $category ? $this->facade->getAuthenticationManager()->getAuthenticatedUser() : null;
     $projects = $this->facade->getLoader()->getProjectsKeyset(
       $category,
       $max_version,
@@ -275,7 +276,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       $flavor,
       $cursor_date,
       $cursor_value,
-      $cursor_id
+      $cursor_id,
+      $user
     );
 
     $responseCode = Response::HTTP_OK;

@@ -143,6 +143,7 @@ project:
   deleteCommentConfirmation: "このコメントを削除してもよろしいですか？"
   deleteAccountConfirmation: "アカウントを削除しますか？\nアカウントを削除してもよろしいですか？アップロードしたプロジェクトとコメントもすべて削除されます！\nこの操作は元に戻せません！\nはい、削除します！\nキャンセル\n"
   my_projects: 私のプロジェクト
+  following: 'フォロー中のユーザーの新着'
   trending: "話題のプロジェクト"
   popular: "人気のプロジェクト"
   random: "ランダムなプロジェクト"

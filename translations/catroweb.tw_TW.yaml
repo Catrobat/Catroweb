@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: 'Wo wɔ gyidie sɛ wopɛ sɛ woyi adwenkyerɛ yi fi hɔ?'
   deleteAccountConfirmation: "Yi akawnt fi hɔ?\nWo wɔ gyidie sɛ wopɛ sɛ woyi wo akawnt fi hɔ? Ɛbɛyi wo nnwuma ne w'adwenkyerɛ nyinaa nso afi hɔ!\nKwan biara nni hɔ a wobɛfa so asan de wo nneyɛeɛ aba!\nAane, yi fi hɔ!\nGyae\n"
   my_projects: 'Me nnwuma a mede akyɛ'
+  following: 'Foforo a efi wɔn a wudi wɔn akyi hɔ'
   trending: 'Nnwuma a ɛrekɔ so'
   popular: 'Nnwuma a agye din'
   random: 'Nnwuma biara'

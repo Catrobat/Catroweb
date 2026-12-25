@@ -111,6 +111,17 @@ class ProjectsApiLoader extends AbstractApiLoader
    */
   public function getProjectsKeyset(string $category, string $max_version, int $limit, string $flavor, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?User $user = null): array
   {
+    if ('following' === $category) {
+      $user_id = $user instanceof User ? $user->getId() : null;
+      if (null === $user_id) {
+        return [];
+      }
+
+      return $this->project_manager->filterNotSafeForMinors(
+        $this->project_manager->getFollowingProjectsKeyset($user_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id)
+      );
+    }
+
     $order_by = match ($category) {
       'most_viewed' => 'views',
       'most_downloaded' => 'downloads',

@@ -153,6 +153,7 @@ project:
     Ja, verwijderen!
     Annuleren
   my_projects: 'Mijn gedeelde projecten'
+  following: 'Nieuw van mensen die je volgt'
   trending: 'Populaire projecten van dit moment'
   popular: 'Populaire projecten'
   random: 'Willekeurige projecten'

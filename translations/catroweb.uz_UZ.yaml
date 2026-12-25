@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Bu izohni oʻchirmoqchimisan?"
   deleteAccountConfirmation: "Hisobni oʻchirish?\nHisobingni oʻchirmoqchimisan? Bu yuklagan loyihalaring va izohlaringni ham oʻchiradi!\nBu amalni qaytarib boʻlmaydi!\nHa, oʻchir!\nBekor qilish\n"
   my_projects: "Men ulashgan loyihalar"
+  following: 'Siz kuzatayotgan odamlardan yangilar'
   trending: "Ommabop loyihalar"
   popular: "Mashhur loyihalar"
   random: "Tasodifiy loyihalar"

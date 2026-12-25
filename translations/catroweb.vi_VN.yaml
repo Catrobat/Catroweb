@@ -153,6 +153,7 @@ project:
     Đúng, xóa nó đi!
     Hủy
   my_projects: 'Dự án mình đã chia sẻ'
+  following: 'Mới từ những người bạn theo dõi'
   trending: 'Dự án thịnh hành'
   popular: 'Dự án phổ biến'
   random: 'Dự án ngẫu nhiên'

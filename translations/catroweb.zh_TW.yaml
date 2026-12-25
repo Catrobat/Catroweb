@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "你確定要刪除這則留言嗎？"
   deleteAccountConfirmation: "刪除帳號？\n你確定要刪除你的帳號嗎？這也會刪除你上傳的專案和留言！\n此操作無法復原！\n是的，刪除它！\n取消\n"
   my_projects: 我的專案
+  following: '來自你追蹤的人的新作品'
   trending: "熱門趨勢專案"
   popular: "熱門專案"
   random: "隨機專案"

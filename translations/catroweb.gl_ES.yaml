@@ -153,6 +153,7 @@ project:
     Si, elimínaa!
     Cancelar
   my_projects: 'Os meus proxectos compartidos'
+  following: 'Novo de persoas ás que segues'
   trending: 'Proxectos en tendencia'
   popular: 'Proxectos populares'
   random: 'Proxectos aleatorios'

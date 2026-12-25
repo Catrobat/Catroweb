@@ -153,6 +153,7 @@ project:
     Da, izbriši!
     Prekliči
   my_projects: 'Moji deljeni projekti'
+  following: 'Novo od ljudi, ki jim sledite'
   trending: 'Projekti v trendu'
   popular: 'Priljubljeni projekti'
   random: Naključni projekti

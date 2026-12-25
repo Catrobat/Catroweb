@@ -593,6 +593,14 @@ class ProjectManager
   }
 
   /**
+   * @return array<Project>
+   */
+  public function getFollowingProjectsKeyset(string $follower_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null): array
+  {
+    return $this->project_repository->getFollowingProjectsKeyset($follower_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id, $this->getCurrentMinorId());
+  }
+
+  /**
    * @return Project[]
    */
   public function getProjectsUsingBrickKeyset(string $brick_type, int $limit, ?int $cursor_downloads = null, ?string $cursor_id = null): array

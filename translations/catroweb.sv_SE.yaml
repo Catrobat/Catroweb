@@ -153,6 +153,7 @@ project:
     Ja, ta bort det!
     Avbryt
   my_projects: Mina projekt
+  following: 'Nytt från personer du följer'
   trending: 'Trendande projekt'
   popular: 'Populära projekt'
   random: 'Slumpade projekt'

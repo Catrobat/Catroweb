@@ -153,6 +153,7 @@ project:
     Kyllä, poista se!
     Peruuta
   my_projects: Jakamani projektit
+  following: 'Uutta seuraamiltasi henkilöiltä'
   trending: Nousussa olevat projektit
   popular: Suositut projektit
   random: Satunnaiset projektit

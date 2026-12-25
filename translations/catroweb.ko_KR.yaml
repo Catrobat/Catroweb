@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "이 댓글을 정말 삭제할까요?"
   deleteAccountConfirmation: "계정을 삭제할까요?\n정말 계정을 삭제할까요? 업로드한 프로젝트와 댓글도 모두 삭제돼요!\n되돌릴 수 없어요!\n네, 삭제할게요!\n취소\n"
   my_projects: 내 프로젝트
+  following: '팔로우하는 사람들의 새 프로젝트'
   trending: "인기 급상승 프로젝트"
   popular: "인기 프로젝트"
   random: "랜덤 프로젝트"
