@@ -12,7 +12,7 @@ final class Version20261222140000 extends AbstractMigration
   #[\Override]
   public function getDescription(): string
   {
-    return 'A project that was featured or used as an example, or that approved a project, can be deleted (#8456)';
+    return 'A project that was featured or used as an example, and a user who approved a project, can be deleted (#8456)';
   }
 
   #[\Override]

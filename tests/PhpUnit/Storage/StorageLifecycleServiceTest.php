@@ -296,7 +296,7 @@ class StorageLifecycleServiceTest extends TestCase
       $table[] = $this->createProjectStub();
     }
 
-    $result = $this->buildServiceOverTable($table)->deleteExpiredProjects();
+    $result = $this->buildServiceOverTable($table, warnings: [new \DateTime('-8 days')])->deleteExpiredProjects();
 
     self::assertSame(['checked' => 150, 'deleted' => 150, 'errors' => 0], $result);
     self::assertSame([], $table);
@@ -307,7 +307,7 @@ class StorageLifecycleServiceTest extends TestCase
     $table = [$this->createProjectStub(), $this->createProjectStub()];
     $failing = $table[0];
 
-    $result = $this->buildServiceOverTable($table, $failing)->deleteExpiredProjects();
+    $result = $this->buildServiceOverTable($table, $failing, warnings: [new \DateTime('-8 days')])->deleteExpiredProjects();
 
     self::assertSame(['checked' => 2, 'deleted' => 1, 'errors' => 1], $result);
     self::assertSame([$failing], $table);
@@ -321,7 +321,7 @@ class StorageLifecycleServiceTest extends TestCase
     }
     $failing = $table[50];
 
-    $result = $this->buildServiceOverTable($table, $failing)->deleteExpiredProjects();
+    $result = $this->buildServiceOverTable($table, $failing, warnings: [new \DateTime('-8 days')])->deleteExpiredProjects();
 
     self::assertSame(['checked' => 250, 'deleted' => 249, 'errors' => 1], $result);
     self::assertSame([$failing], $table);
@@ -514,11 +514,43 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame(['warned' => 1], $result);
   }
 
-  public function testStillDeletesAProjectThatIsOverdueWithoutDiskPressure(): void
+  /** It waited behind a project that failed to delete: no earlier run could warn its owner. */
+  public function testKeepsAProjectThatIsOverdueWithoutDiskPressureUntilTheOwnerIsWarned(): void
   {
     $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
 
-    $result = $this->buildServiceOverTable($table, disk_ratio: 0.86)->deleteExpiredProjects(false, '/storage');
+    $result = $this->buildServiceOverTable($table)->deleteExpiredProjects();
+
+    self::assertSame(0, $result['deleted']);
+    self::assertCount(1, $table);
+  }
+
+  public function testKeepsAProjectThatIsOverdueWithoutDiskPressureWhileTheWarningIsYoungerThanAWeek(): void
+  {
+    $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
+
+    $result = $this->buildServiceOverTable($table, warnings: [new \DateTime('-6 days')])->deleteExpiredProjects();
+
+    self::assertSame(0, $result['deleted']);
+    self::assertCount(1, $table);
+  }
+
+  public function testDeletesAProjectThatIsOverdueWithoutDiskPressureOnceTheWarningIsAWeekOld(): void
+  {
+    $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
+
+    $result = $this->buildServiceOverTable($table, warnings: [new \DateTime('-8 days')])->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+  }
+
+  /** A hidden project is not shown to anyone: no warning to wait for. */
+  public function testDeletesAHiddenProjectWithoutAWarning(): void
+  {
+    $table = [$this->createProjectStub(visible: false)];
+
+    $result = $this->buildServiceOverTable($table)->deleteExpiredProjects();
 
     self::assertSame(1, $result['deleted']);
     self::assertSame([], $table);
@@ -548,12 +580,25 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame([], $persisted);
   }
 
-  public function testDoesNotWarnWithoutDiskPressureForAProjectThatIsAlreadyOver(): void
+  public function testWarnsOwnerOfAProjectThatIsOverdueWithoutDiskPressureAndNeverWarned(): void
   {
     $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
     $persisted = [];
 
-    $result = $this->buildServiceOverTable($table, disk_ratio: 0.86, persisted: $persisted)->sendExpiryWarnings(7, '/storage');
+    $result = $this->buildServiceOverTable($table, persisted: $persisted)->sendExpiryWarnings();
+
+    self::assertSame(['warned' => 1], $result);
+    self::assertCount(1, $persisted);
+    self::assertInstanceOf(ProjectExpiringNotification::class, $persisted[0]);
+    self::assertSame(StorageLifecycleService::EXPIRY_WARNING_DAYS, $persisted[0]->getExpiryDays());
+  }
+
+  public function testDoesNotWarnTheOwnerOfAnOverdueProjectTwice(): void
+  {
+    $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, warnings: [new \DateTime('-3 days')], persisted: $persisted)->sendExpiryWarnings();
 
     self::assertSame(['warned' => 0], $result);
     self::assertSame([], $persisted);
