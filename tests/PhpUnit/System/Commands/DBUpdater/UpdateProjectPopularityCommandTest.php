@@ -48,7 +48,7 @@ final class UpdateProjectPopularityCommandTest extends TestCase
     $repository->expects($this->once())->method('countProjects')->willReturn(UpdateProjectPopularityCommand::BATCH_SIZE + 1);
     $repository->expects($this->exactly(2))->method('getProjects')->willReturnCallback(function (?string $flavor, string $version, int $limit, int $offset) use (&$stored, $first, $second): array {
       $this->assertSame(UpdateProjectPopularityCommand::BATCH_SIZE, $limit);
-      $this->assertSame([12.5, 12.5, 12.5], array_map(floatval(...), $stored));
+      $this->assertSame([12.5, 12.5, 12.5], array_values($stored));
 
       return match ($offset) {
         0 => [$first],
