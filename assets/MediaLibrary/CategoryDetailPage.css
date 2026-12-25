@@ -76,7 +76,6 @@
   margin: 0 -0.75rem;
   padding: 8px 0.75rem;
   font-size: 1rem;
-  color: var(--primary);
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -132,6 +131,7 @@
   max-width: 90% !important;
   max-height: 90%;
   font-size: 4rem;
+  color: var(--primary);
 }
 .medialib-content .category .mediafile.flavored {
   order: -1;
@@ -184,6 +184,7 @@
 .medialib-content .category .mediafile .audio-control {
   z-index: 2;
   font-size: 3rem;
+  color: var(--primary);
   cursor: pointer;
   user-select: none;
   transition: transform 0.16s;

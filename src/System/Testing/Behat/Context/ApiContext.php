@@ -137,11 +137,6 @@ class ApiContext implements Context
   /**
    * @var string[]
    */
-  private array $default_media_file_structure = ['id', 'name'];
-
-  /**
-   * @var string[]
-   */
   private array $survey_structure = ['url'];
 
   private array $new_uploaded_projects = [];
@@ -344,6 +339,16 @@ class ApiContext implements Context
   }
 
   /**
+   * Posts an admin action with the CSRF token of the admin page that was requested last.
+   */
+  #[\Behat\Step\When('/^I submit the admin action "([^"]*)"$/')]
+  public function iSubmitTheAdminAction(string $url): void
+  {
+    $token = $this->getKernelBrowser()->getCrawler()->filter('input[name="_sonata_csrf_token"]')->attr('value');
+    $this->getKernelBrowser()->request('POST', $url, ['_sonata_csrf_token' => $token]);
+  }
+
+  /**
    * @throws \Exception
    */
   #[\Behat\Step\When('/^I DELETE "([^"]*)"$/')]
@@ -447,12 +452,9 @@ class ApiContext implements Context
 
   /**
    * @throws \Exception
-   * @throws \Exception
-   * @throws \JsonException
    * @throws \JsonException
    */
-  #[\Behat\Step\When('/^I POST login with user "([^"]*)" and password "([^"]*)"$/')]
-  public function iPostLoginUserWithPassword(string $uname, string $pwd): void
+  private function iPostLoginUserWithPassword(string $uname, string $pwd): void
   {
     $this->request_content = $this->getAuthenticationRequestBody($uname, $pwd);
     $this->iRequestWith('POST', '/api/authentication');
@@ -884,36 +886,6 @@ class ApiContext implements Context
   }
 
   /**
-   * @throws \Exception
-   */
-  #[\Behat\Step\When('/^I report a build error$/')]
-  public function iReportABuildError(): void
-  {
-    $id = 1;
-    $url = '/app/ci/failed/'.$id.'?token=UPLOADTOKEN';
-    $this->iGetFrom($url);
-    Assert::assertEquals(200, $this->getKernelBrowser()
-      ->getResponse()
-      ->getStatusCode());
-  }
-
-  /**
-   * @throws \JsonException
-   * @throws \JsonException
-   * @throws \Exception
-   */
-  #[\Behat\Step\Then('/^will get the following JSON:$/')]
-  public function willGetTheFollowingJson(PyStringNode $string): void
-  {
-    $response = $this->getKernelBrowser()->getResponse();
-    Assert::assertEquals(200, $response->getStatusCode());
-
-    $pattern = json_encode(json_decode($string->getRaw(), null, 512, JSON_THROW_ON_ERROR), JSON_THROW_ON_ERROR);
-    $pattern = str_replace('\\', '\\\\', $pattern);
-    Assert::assertMatchesRegularExpression($pattern, $response->getContent() ?: '');
-  }
-
-  /**
    * @throws \JsonException
    */
   #[\Behat\Step\Given('/^I am a user with role "([^"]*)"$/')]
@@ -1016,25 +988,6 @@ class ApiContext implements Context
     Assert::assertLessThan($pos_second, $pos_first, sprintf('Expected "%s" before "%s" in response', $first, $second));
   }
 
-  /**
-   * @throws \Exception
-   * @throws \Exception
-   */
-  #[\Behat\Step\When('/^I update this project$/')]
-  public function iUpdateThisProject(): void
-  {
-    $pm = $this->getProjectManager();
-    $project = $pm->find('1');
-    if (!$project instanceof Project) {
-      throw new \Exception('last project not found');
-    }
-
-    $file = $this->generateProjectFileWith([
-      'name' => $project->getName(),
-    ]);
-    $this->uploadProject($file, $project->getUser());
-  }
-
   #[\Behat\Step\Given('/^I am a logged in as super admin$/')]
   public function iAmALoggedInAsSuperAdmin(): void
   {
@@ -1086,23 +1039,6 @@ class ApiContext implements Context
     Assert::assertEquals($headerValue, $headers->get($headerKey),
       'expected: '.$headerKey.': '.$headerValue.
       "\nget: ".$headerKey.': '.$headers->get($headerKey));
-  }
-
-  /**
-   * @throws \JsonException
-   * @throws \Exception
-   */
-  #[\Behat\Step\Then('/^the project should get (.*)$/')]
-  public function theProjectShouldGet(string $result): void
-  {
-    $response = $this->getKernelBrowser()->getResponse();
-    $response_array = json_decode($response->getContent() ?: '', true, 512, JSON_THROW_ON_ERROR);
-    $code = $response_array['statusCode'];
-    match ($result) {
-      'accepted' => Assert::assertEquals(200, $code, 'Project was rejected (Status code 200)'),
-      'rejected' => Assert::assertNotEquals(200, $code, 'Project was NOT rejected'),
-      default => new PendingException(),
-    };
   }
 
   /**
@@ -1361,28 +1297,6 @@ class ApiContext implements Context
    * @throws \JsonException
    * @throws \Exception
    */
-  #[\Behat\Step\Then('/^the response should have the default media files model structure$/')]
-  public function responseShouldHaveDefaultMediaFilesModelStructure(): void
-  {
-    $response = $this->getKernelBrowser()->getResponse();
-    $responseArray = json_decode($response->getContent() ?: '', true, 512, JSON_THROW_ON_ERROR);
-    /** @var array<int,array<string,mixed>> $returned_media_files */
-    $returned_media_files = $responseArray['data'] ?? $responseArray;
-
-    foreach ($returned_media_files as $project) {
-      Assert::assertEquals(count($project), count($this->default_media_file_structure),
-        'Number of project fields should be '.count($this->default_media_file_structure));
-      foreach ($this->default_media_file_structure as $key) {
-        Assert::assertArrayHasKey($key, $project, 'Project should contain '.$key);
-        Assert::assertEquals($this->checkMediaFileFieldsValue($project, $key), true);
-      }
-    }
-  }
-
-  /**
-   * @throws \JsonException
-   * @throws \Exception
-   */
   #[\Behat\Step\Then('/^the response should have language list structure$/')]
   public function responseShouldHaveLanguageListStructure(): void
   {
@@ -1432,35 +1346,9 @@ class ApiContext implements Context
   /**
    * @throws \Exception
    */
-  #[\Behat\Step\Then('/^I set cookie "([^"]*)" to "([^"]*)"$/')]
-  public function iSetCookie(string $key, string $value): void
+  private function iSetCookie(string $key, string $value): void
   {
     $this->getKernelBrowser()->getCookieJar()->set(new Cookie($key, $value));
-  }
-
-  /**
-   * @throws \JsonException
-   * @throws \Exception
-   */
-  #[\Behat\Step\Then('/^the response should contain media files in the following order:$/')]
-  public function responseShouldContainMediaFilesInTheFollowingOrder(TableNode $table): void
-  {
-    $response = $this->getKernelBrowser()->getResponse();
-
-    $responseArray = json_decode($response->getContent() ?: '', true, 512, JSON_THROW_ON_ERROR);
-    $returned_files = $responseArray['data'] ?? $responseArray;
-    $expected_files = $table->getHash();
-    $stored_files = $this->getStoredMediaFiles($expected_files);
-
-    Assert::assertEquals(count($returned_files), count($expected_files),
-      'Number of returned projects should be '.count($expected_files));
-    foreach ($returned_files as $returned_file) {
-      $stored_file = $this->findProject($stored_files, $returned_file['name']);
-      foreach ($this->default_media_file_structure as $key) {
-        Assert::assertNotEmpty($stored_file);
-        Assert::assertEquals($returned_file[$key], $stored_file[$key]);
-      }
-    }
   }
 
   /**
@@ -1598,17 +1486,10 @@ class ApiContext implements Context
     }
   }
 
-  #[\Behat\Step\Given('/^I have a parameter "([^"]*)" with an invalid md5checksum of my file$/')]
-  public function iHaveAParameterWithAnInvalidMdchecksumOfMyFile(string $parameter): void
-  {
-    $this->request_parameters[$parameter] = 'INVALIDCHECKSUM';
-  }
-
   /**
    * @param string $parameter The HTTP request parameter holding the checksum
    */
-  #[\Behat\Step\Given('/^I have a parameter ":parameter" with the md5checksum of the file to be uploaded$/')]
-  public function iHaveAParameterWithTheMdChecksumOfTheUploadFile(string $parameter): void
+  private function iHaveAParameterWithTheMdChecksumOfTheUploadFile(string $parameter): void
   {
     $this->request_parameters[$parameter] = md5_file($this->request_files['file']->getPathname());
   }
@@ -1803,13 +1684,14 @@ class ApiContext implements Context
   }
 
   #[\Behat\Step\Given('I add the file :fileName from path :fixturePath as :key')]
-  public function iSendAValidFileWithKey(string $fileName, string $fixturePath, string $key): void
+  #[\Behat\Step\Given('I add the file :fileName from path :fixturePath as :key with the client name :clientName')]
+  public function iSendAValidFileWithKey(string $fileName, string $fixturePath, string $key, ?string $clientName = null): void
   {
     $filepath = $this->FIXTURES_DIR.$fixturePath.'/'.$fileName;
     Assert::assertTrue(file_exists($filepath), 'File not found: '.$filepath);
     $tempFilePath = sys_get_temp_dir().'/'.uniqid('upload_', true).'_'.$fileName;
     copy($filepath, $tempFilePath);
-    $this->request_files[$key] = new UploadedFile($tempFilePath, $fileName);
+    $this->request_files[$key] = new UploadedFile($tempFilePath, $clientName ?? $fileName);
   }
 
   #[\Behat\Step\Given('I have a broken Catrobat file')]
@@ -2105,15 +1987,6 @@ class ApiContext implements Context
   }
 
   /**
-   * @throws \Exception
-   */
-  #[\Behat\Step\Then('/^I should be redirected to a catrobat project$/')]
-  public function iShouldBeRedirectedToACatrobatProject(): void
-  {
-    Assert::assertStringStartsWith('/app/project/', $this->getKernelBrowser()->getRequest()->getPathInfo());
-  }
-
-  /**
    * @throws \JsonException
    * @throws \Exception
    */
@@ -2287,21 +2160,6 @@ class ApiContext implements Context
     return $projects;
   }
 
-  private function getStoredMediaFiles(array $expected_projects): array
-  {
-    $media_projects = $this->dataFixturesContext->getMediaFiles();
-    $projects = [];
-    foreach ($media_projects as $project) {
-      if (!$this->expectProject($expected_projects, $project['name'])) {
-        continue;
-      }
-
-      $projects[] = $project;
-    }
-
-    return $projects;
-  }
-
   private function getStoredUsers(): array
   {
     $stored_users = $this->dataFixturesContext->getUsers();
@@ -2459,50 +2317,6 @@ class ApiContext implements Context
           Assert::assertArrayHasKey('card', $featured_image);
           Assert::assertArrayHasKey('detail', $featured_image);
         }
-      },
-    ];
-
-    Assert::assertArrayHasKey($key, $fields);
-    call_user_func($fields[$key], $project[$key]);
-
-    return true;
-  }
-
-  private function checkMediaFileFieldsValue(array $project, string $key): bool
-  {
-    $fields = [
-      'id' => static function ($id): void {
-        Assert::assertIsInt($id);
-      },
-      'name' => static function ($name): void {
-        Assert::assertIsString($name);
-      },
-      'flavor' => static function ($flavor): void {
-        Assert::assertIsString($flavor);
-      },
-      'packages' => static function ($package): void {
-        Assert::assertIsArray($package);
-      },
-      'category' => static function ($category): void {
-        Assert::assertIsString($category);
-      },
-      'author' => static function ($author): void {
-        Assert::assertIsString($author);
-      },
-      'extension' => static function ($extension): void {
-        Assert::assertIsString($extension);
-      },
-      'download_url' => static function ($download_url): void {
-        Assert::assertIsString($download_url);
-        Assert::assertMatchesRegularExpression('/http:\/\/localhost\/app\/download-media\/[a-zA-Z0-9-]+/',
-          $download_url, 'download_url');
-      },
-      'size' => static function ($size): void {
-        Assert::assertIsInt($size);
-      },
-      'file_type' => static function ($file_type): void {
-        Assert::assertIsString($file_type);
-        Assert::assertTrue(in_array($file_type, ['project', 'image', 'sound', 'other'], true));
       },
     ];
 

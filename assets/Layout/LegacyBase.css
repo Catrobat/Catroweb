@@ -65,6 +65,16 @@ label {
   font-weight: 700;
 }
 
+/* Icon-only actions are real buttons: drop the native button chrome so they look like the icon alone */
+button.catro-icon-button,
+.comment-actions button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+}
 .catro-icon-button {
   color: var(--primary);
   cursor: pointer;

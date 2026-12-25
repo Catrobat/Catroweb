@@ -335,6 +335,41 @@ final class ProtectedProjectFilesTest extends TestCase
     self::assertSame(404, $controller->asset(Request::create('/project-files/one/assets/images%2Flook.png'), 'one', 'images/look.png')->getStatusCode());
   }
 
+  public function testSceneFoldersWithAnEncodedNameAreServedButNoOtherPartOfThePathMayHoldAPercentSign(): void
+  {
+    mkdir($this->root.'/extract/one/Level 1%3A Start/images', 0o700, true);
+    copy($this->root.'/extract/one/images/look.png', $this->root.'/extract/one/Level 1%3A Start/images/look.png');
+    copy($this->root.'/extract/one/images/look.png', $this->root.'/extract/one/images/look%2e.png');
+
+    $response = $this->files->asset('one', 'Level 1%3A Start/images/look.png');
+    self::assertNotNull($response);
+    self::assertSame('image/png', $response->headers->get('Content-Type'));
+    $response->prepare(Request::create('/project-files/one/assets/Level%201%253A%20Start/images/look.png', server: ['PROJECT_FILE_ACCEL' => '1']));
+    self::assertSame('/__protected-project-resources/extract/one/Level%201%253A%20Start/images/look.png', $response->headers->get('X-Accel-Redirect'));
+
+    // The folder name stays literal: a "%" must not become a way to reach another folder or file.
+    foreach (['images/look%2e.png', 'Level 1%3A Start/images%2f/look.png', 'Level 1%3A Start/%2e%2e/code.xml', '%2e%2e/code.xml', 'Level 1%253A Start/images/look.png'] as $path) {
+      self::assertNull($this->files->asset('one', $path));
+    }
+  }
+
+  public function testEncodedSceneFolderUrlsReachTheLookup(): void
+  {
+    mkdir($this->root.'/extract/one/Level 1%3A Start/images', 0o700, true);
+    copy($this->root.'/extract/one/images/look.png', $this->root.'/extract/one/Level 1%3A Start/images/look.png');
+    $manager = $this->createStub(\App\Project\ProjectManager::class);
+    $manager->method('findProjectIfVisibleToCurrentUser')->willReturn(new \App\DB\Entity\Project\Project());
+    $repository = $this->createStub(\App\Project\CatrobatFile\ExtractedFileRepository::class);
+    $repository->method('getBaseDir')->willReturn($this->root.'/extract/one');
+    $controller = new \App\Project\Controller\ProjectFilesController($manager, $repository, $this->files, $this->extractionLimiter());
+
+    // "%25" is the browser's way to send the "%" of the folder name; "%2F" is still a separator and stays refused.
+    $request = Request::create('/project-files/one/assets/Level%201%253A%20Start/images/look.png');
+    self::assertSame(200, $controller->asset($request, 'one', 'Level 1%3A Start/images/look.png')->getStatusCode());
+    $request = Request::create('/project-files/one/assets/Level%201%253A%20Start%2Fimages/look.png');
+    self::assertSame(404, $controller->asset($request, 'one', 'Level 1%3A Start/images/look.png')->getStatusCode());
+  }
+
   public function testExistingAuthorizedAssetsDoNotTriggerReExtraction(): void
   {
     $manager = $this->createStub(\App\Project\ProjectManager::class);

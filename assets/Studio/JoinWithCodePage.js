@@ -1,5 +1,6 @@
 import '../Components/TextField'
 import AcceptLanguage from '../Api/AcceptLanguage'
+import { accountState403Message } from '../Security/AccountStateErrorHandler'
 
 const form = document.getElementById('studio-join-with-code-form')
 const errorElement = document.getElementById('studio-join-with-code-error')
@@ -42,8 +43,17 @@ form?.addEventListener('submit', async (event) => {
       return
     }
 
+    if (response.status === 403) {
+      const translations = {
+        unverified: form.dataset.transAccountNotVerified,
+        suspended: form.dataset.transAccountSuspended,
+      }
+      showError(await accountState403Message(response, translations, form.dataset.transBanned))
+      submitButton.disabled = false
+      return
+    }
+
     const messages = {
-      403: form.dataset.transBanned,
       404: form.dataset.transInvalid,
       429: form.dataset.transRateLimited,
     }

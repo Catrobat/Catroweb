@@ -8,6 +8,7 @@ use App\DB\EntityRepository\Project\ProjectRepository;
 use App\Project\Remix\RemixData;
 use App\Project\Remix\RemixUrlIndicator;
 use App\Project\Remix\RemixUrlParsingState;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Finder\SplFileInfo;
 
@@ -219,11 +220,6 @@ class ExtractedCatrobatFile
     return trim((string) $this->getHeader()->url);
   }
 
-  public function getRemixMigrationUrlsString(): string
-  {
-    return trim((string) $this->getHeader()->remixOf);
-  }
-
   public function getPath(): string
   {
     return $this->path;
@@ -240,37 +236,46 @@ class ExtractedCatrobatFile
   }
 
   /**
+   * The code.xml as a string, checked to be readable again. A character that XML does not allow (e.g. U+FFFE in
+   * a description) is not rejected when it is set, only when the file is read.
+   *
+   * @throws \Exception
+   */
+  public function serializeProjectXml(): string
+  {
+    $xml_string = $this->project_xml_properties->asXML();
+    if (!is_string($xml_string) || '' === $xml_string
+      || false === @simplexml_load_string($xml_string, \SimpleXMLElement::class, LIBXML_NONET)) {
+      throw new \Exception("Can't serialize code.xml file");
+    }
+
+    return $xml_string;
+  }
+
+  /**
+   * Replaces code.xml in one step: when this throws, the file is unchanged.
+   *
    * @throws \Exception
    */
   public function saveProjectXmlProperties(): void
   {
-    $file_overwritten = $this->project_xml_properties->asXML($this->path.'code.xml');
-    if (!$file_overwritten) {
-      throw new \Exception("Can't overwrite code.xml file");
-    }
-
-    $xml_string = file_get_contents($this->path.'code.xml');
-    if (false === $xml_string) {
-      return;
-    }
+    $xml_string = $this->serializeProjectXml();
 
     $xml_string = preg_replace('#<receivedMessage>(.*)&lt;-&gt;ANYTHING</receivedMessage>#',
-      '<receivedMessage>$1&lt;&#x0;-&#x0;&gt;&#x0;ANYTHING&#x0;</receivedMessage>', $xml_string);
+      '<receivedMessage>$1&lt;&#x0;-&#x0;&gt;&#x0;ANYTHING&#x0;</receivedMessage>', $xml_string) ?? $xml_string;
 
     $xml_string = preg_replace('#<receivedMessage>(.*)&lt;-&gt;(.*)</receivedMessage>#',
-      '<receivedMessage>$1&lt;&#x0;-&#x0;&gt;$2</receivedMessage>', (string) $xml_string);
+      '<receivedMessage>$1&lt;&#x0;-&#x0;&gt;$2</receivedMessage>', $xml_string) ?? $xml_string;
 
-    if (null != $xml_string) {
-      file_put_contents($this->path.'code.xml', $xml_string);
-    }
+    new Filesystem()->dumpFile($this->path.'code.xml', $xml_string);
   }
 
   /**
    * based on: http://stackoverflow.com/a/27295688.
    */
-  public function getRemixesData(string $project_id, bool $is_initial_version, ProjectRepository $project_repository, bool $migration_mode = false): array
+  public function getRemixesData(string $project_id, bool $is_initial_version, ProjectRepository $project_repository): array
   {
-    $remixes_string = $migration_mode ? $this->getRemixMigrationUrlsString() : $this->getRemixUrlsString();
+    $remixes_string = $this->getRemixUrlsString();
     $state = RemixUrlParsingState::STARTING;
     $extracted_remixes = [];
     $temp = '';

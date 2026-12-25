@@ -2,6 +2,7 @@ import '@material/web/chips/chip-set.js'
 import '@material/web/chips/filter-chip.js'
 import { ApiFetch } from '../Api/ApiHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { clearSidebarBadge } from '../Layout/BadgeCache'
 import { buildPictureHTML } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import './NotificationsPage.css'
@@ -56,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     notificationsElement.dataset.profilePath,
     notificationsElement.dataset.projectPath,
     notificationsElement.dataset.imgAsset,
+    notificationsElement.dataset.unknownUser,
   )
 
   userNotifications.markAllRead()
@@ -92,6 +94,7 @@ class UserNotifications {
     profilePath,
     projectPath,
     imgAsset,
+    unknownUser,
   ) {
     this.activeTab = 'all'
     this.baseUrl = baseUrl
@@ -103,6 +106,7 @@ class UserNotifications {
     this.profilePath = profilePath
     this.projectPath = projectPath
     this.imgAsset = imgAsset
+    this.unknownUser = unknownUser
 
     this.cursors = {
       all: null,
@@ -201,7 +205,7 @@ class UserNotifications {
         })
         this.cursors[type] = data.next_cursor
         this.hasMore[type] = data.has_more
-        this.updateNoNotificationsPlaceholder(type, data.data.length)
+        this.updateNoNotificationsPlaceholder(type)
         this.fetchActive[type] = false
       })
       .catch((error) => {
@@ -211,16 +215,13 @@ class UserNotifications {
       })
   }
 
-  updateNoNotificationsPlaceholder(type, fetchedAmount) {
+  updateNoNotificationsPlaceholder(type) {
     const emptyElement = document.getElementById(`no-notif-${type}`)
     if (!emptyElement) return
-    if (fetchedAmount > 0) {
-      emptyElement.parentElement.classList.remove('d-block')
-      emptyElement.parentElement.classList.add('d-none')
-    } else if (!this.cursors[type]) {
-      emptyElement.parentElement.classList.remove('d-none')
-      emptyElement.parentElement.classList.add('d-block')
-    }
+    // A page can be empty after filtering even when an earlier page supplied cards.
+    const empty = !this.hasMore[type] && !this.containers[type].querySelector('.notification-item')
+    emptyElement.parentElement.classList.toggle('d-none', !empty)
+    emptyElement.parentElement.classList.toggle('d-block', empty)
   }
 
   generateNotificationBody(fetched, idPrefix, container) {
@@ -264,7 +265,7 @@ class UserNotifications {
 
   getPlainMessage(fetched) {
     const message = String(fetched.message ?? '')
-      .replace('%user_link%', () => fetched.from_name ?? '')
+      .replace('%user_link%', () => (fetched.from ? (fetched.from_name ?? '') : this.unknownUser))
       .replace('%program_link%', () => fetched.project_name ?? '')
       .replace('%remix_program_link%', () => fetched.remixed_project_name ?? '')
     return fetched.prize ? `${message} ${fetched.prize}` : message
@@ -295,18 +296,11 @@ class UserNotifications {
     if (fetched.type === 'project' && !fetched.from) {
       return '<span class="material-icons notification-broadcast-icon" aria-hidden="true">auto_delete</span>'
     }
-    if (fetched.type !== 'other') {
+    if (fetched.from) {
+      const safeFrom = encodeURIComponent(fetched.from)
       const safeName = escapeAttr(fetched.from_name || '')
-      const avatar = buildPictureHTML(
-        fetched.avatar,
-        'thumb',
-        this.imgAsset,
-        `class="notification-avatar-img" alt="${safeName}"`,
-      )
-      // Notifications without a sender (e.g. a studio about to be deleted) have no profile to link to.
-      if (!fetched.from) return avatar
-      return `<a href="${this.profilePath}/${encodeURIComponent(fetched.from)}">
-        ${avatar}
+      return `<a href="${this.profilePath}/${safeFrom}">
+        ${buildPictureHTML(fetched.avatar, 'thumb', this.imgAsset, `class="notification-avatar-img" alt="${safeName}"`)}
       </a>`
     } else {
       let iconName = 'notifications_active'
@@ -321,9 +315,10 @@ class UserNotifications {
     let msg = escapeHtml(fetched.message)
     if (msg.includes('%user_link%')) {
       const safeFrom = encodeURIComponent(fetched.from)
-      msg = msg.replace(
-        '%user_link%',
-        () => `<a href="${this.profilePath}/${safeFrom}">${escapeHtml(fetched.from_name)}</a>`,
+      msg = msg.replace('%user_link%', () =>
+        fetched.from
+          ? `<a href="${this.profilePath}/${safeFrom}">${escapeHtml(fetched.from_name)}</a>`
+          : escapeHtml(this.unknownUser),
       )
     }
     if (msg.includes('%program_link%')) {
@@ -409,20 +404,7 @@ class UserNotifications {
   }
 
   hideBadge() {
-    const badgeID = 'sidebar_badge--unseen-notifications'
-    const badge = document.getElementById(badgeID)
-    if (badge) {
-      badge.style.display = 'none'
-    }
-    // Sidebar.js caches the count for a minute; without this the next page shows the old count again.
-    try {
-      localStorage.setItem(
-        `badge_cache_${badgeID}`,
-        JSON.stringify({ count: 0, timestamp: Date.now() }),
-      )
-    } catch {
-      // localStorage unavailable; the badge refreshes on its own
-    }
+    clearSidebarBadge('sidebar_badge--unseen-notifications')
   }
 
   _removeSkeletons(container) {

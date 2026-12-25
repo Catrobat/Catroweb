@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\User\EntityListener;
 
 use App\Admin\Users\UserAdmin;
 use App\DB\Entity\RefreshToken;
+use App\DB\Entity\User\ResetPasswordRequest;
 use App\DB\Entity\User\User;
 use App\System\Testing\DataFixtures\UserDataFixtures;
 use App\User\EntityListener\UserSessionEntityListeners;
@@ -60,6 +61,12 @@ final class UserSessionEntityListenersTest extends KernelTestCase
       $user->setPlainPassword('NewPassword1');
       $admin->update($user);
     }];
+
+    yield 'new password and email' => [static function (UserAdmin $admin, User $user): void {
+      $user->setPlainPassword('NewPassword1');
+      $user->setEmail(uniqid('new-').'@example.org');
+      $admin->update($user);
+    }];
   }
 
   public function testOtherAdminChangesKeepTheSessions(): void
@@ -71,6 +78,39 @@ final class UserSessionEntityListenersTest extends KernelTestCase
     $this->getAdmin()->update($user);
 
     $this->assertSame(1, $this->countSessions($user->getUserIdentifier()));
+  }
+
+  /**
+   * @param \Closure(User): mixed $change
+   */
+  #[DataProvider('provideProfileChanges')]
+  public function testAPasswordOrEmailChangeEndsPendingResetRequests(\Closure $change, int $remaining): void
+  {
+    $user = $this->insertSignedInUser();
+    $other = $this->insertSignedInUser();
+    $entity_manager = $this->getEntityManager();
+    foreach ([$user, $other] as $account) {
+      $entity_manager->persist(new ResetPasswordRequest($account, new \DateTimeImmutable('+1 day'), bin2hex(random_bytes(10)), 'hash'));
+    }
+    $entity_manager->flush();
+
+    $change($user);
+    $this->getAdmin()->update($user);
+
+    $requests = $entity_manager->getRepository(ResetPasswordRequest::class);
+    $this->assertSame($remaining, $requests->count(['user' => $user]));
+    $this->assertSame(1, $requests->count(['user' => $other]));
+  }
+
+  /**
+   * @return iterable<string, array{\Closure(User): mixed, int}>
+   */
+  public static function provideProfileChanges(): iterable
+  {
+    yield 'new password' => [static fn (User $user) => $user->setPlainPassword('NewPassword1'), 0];
+    yield 'new email' => [static fn (User $user) => $user->setEmail(uniqid('new-').'@example.org'), 0];
+    yield 'same email, other spelling' => [static fn (User $user) => $user->setEmail(strtoupper((string) $user->getEmail())), 1];
+    yield 'other change' => [static fn (User $user) => $user->setApproved(true), 1];
   }
 
   private function insertSignedInUser(): User

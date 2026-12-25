@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: '기계 번역으로 채우기'
   machineTranslationFailed: '지금은 기계 번역을 사용할 수 없어요. 나중에 다시 시도해 주세요.'
   machineTranslationUnsupported: '이 언어는 기계 번역을 지원하지 않아요.'
-  signApp:
-    generate_key: 키 생성
-    help: 도움말
 remixGraph:
   showRemixGraph: '리믹스 그래프 표시'
   by: '만큼'
@@ -271,7 +268,7 @@ parent:
       text: "EU 아동 보호 규정(GDPR)과 COPPA에 따라 보호자는 다음 권리가 있어요: 자녀에 대해 보관 중인 데이터 열람, 그 데이터의 사본 요청, 언제든지 동의 철회(계정이 제한됨), 자녀의 계정과 관련된 모든 데이터의 영구 삭제 요청."
     minorRestrictions:
       title: "미성년자 계정에는 어떤 제한이 있나요?"
-      text: "16세 미만 사용자는 댓글을 쓰거나 읽을 수 없고, 다른 사용자를 팔로우하거나 어린이에게 적합하지 않은 콘텐츠를 볼 수 없어요. 프로젝트를 만들고 업로드하고, 공개 프로젝트를 둘러보고, 좋아요로 반응하는 건 그대로 할 수 있어요. 이런 제한은 안전한 학습 환경을 위한 거예요."
+      text: "14세 미만 사용자는 댓글을 쓰거나 읽을 수 없고, 다른 사용자를 팔로우하거나 어린이에게 적합하지 않은 콘텐츠를 볼 수 없어요. 프로젝트를 만들고 업로드하고, 공개 프로젝트를 둘러보고, 좋아요로 반응하는 건 그대로 할 수 있어요. 이런 제한은 안전한 학습 환경을 위한 거예요."
     manageButton: "자녀 계정 관리"
   portal:
     title: "보호자 포털"
@@ -449,6 +446,10 @@ registration:
     helpTitle: "이메일을 못 받았나요?"
     hint: "스팸함을 확인해 보세요. 링크는 24시간 동안 유효해요."
     resendButton: "인증 이메일 다시 보내기"
+    wrongEmail: '이메일 주소를 잘못 입력했나요?'
+    changeButton: '이메일 주소 변경'
+    changed: '완료! 수정한 주소로 새 인증 이메일을 보냈어요.'
+    rateLimited: '오늘 이메일 주소를 너무 자주 변경했어요. 내일 다시 시도해 주세요.'
   consentPending:
     title: "보호자 동의를 기다리는 중"
     message: "이메일 인증이 끝났어요! 플랫폼을 모두 이용하려면 부모님이나 보호자가 동의해야 해요."
@@ -678,6 +679,7 @@ catro-notifications:
   noProjects: "프로젝트 알림이 없는 것 같아요."
   studio-deletion-warning:
     message: '스튜디오 "%studio_name%"에 프로젝트가 없고 90일 동안 아무 활동도 없었어요. 프로젝트를 추가하지 않으면 %days%일 후에 삭제돼요.'
+    requester: '가입을 요청한 스튜디오 "%studio_name%"에 프로젝트가 없고 90일 동안 아무 활동도 없었어요. %days%일 후에 가입 요청과 함께 삭제돼요.'
   project-files-lost:
     message: '서버 오류로 프로젝트 %count%개의 파일이 사라졌어요: %projects%. Pocket Code에서 다시 업로드할 때까지 숨겨져요. 14일 안에 다시 업로드하지 않은 프로젝트는 삭제돼요.'
     more: '외 %count%개'
@@ -686,6 +688,8 @@ catro-notifications:
     deletion: '숨겨진 콘텐츠는 수정하거나 이의를 제기하지 않으면 숨겨진 지 %days%일 후에 삭제돼요.'
   moderation-hidden:
     message: '모더레이터가 내 콘텐츠에 대한 신고를 검토했고, 커뮤니티 규칙을 어겨서 숨겼어요.'
+  moderation-avatar-removed:
+    message: '프로필 사진이 성인용 콘텐츠처럼 보여서 삭제되었어요. 다른 사진을 업로드할 수 있어요.'
   moderation-reason:
     image: '{1}이미지(%names%)가 성인용 콘텐츠처럼 보였어요.|]1,Inf]몇몇 이미지(%names%)가 성인용 콘텐츠처럼 보였어요.'
     screenshot: '스크린샷이 성인용 콘텐츠처럼 보였어요.'
@@ -1007,8 +1011,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "추가 정보: additionalInfo"
     feature_1: "featureName 기능은 maintenanceStart부터 maintenanceEnd까지 사용할 수 없어요"
-    feature_2: "기능"
-    feature_3: "기능"
+    feature_2: 'featureName 기능은 현재 사용할 수 없습니다'
 MarkNotForKids: "어린이에게 적합하지 않음으로 표시"
 MarkSafeForKids: "어린이에게 안전함으로 표시"
 notForKids:
@@ -1018,7 +1021,26 @@ notForKids:
   confirmYes: "네, 계속할게요!"
 moderation:
   report:
-    title: "이 %content_type% 신고하기"
+    title_project: "이 프로젝트 신고하기"
+    title_comment: "이 댓글 신고하기"
+    title_user: "이 사용자 신고하기"
+    title_studio: "이 스튜디오 신고하기"
+    note_label: "추가 설명"
+    select_category: "카테고리를 선택해 주세요"
+    category:
+      copyright: "저작권"
+      sexual_content: "성적인 콘텐츠"
+      graphic_violence: "잔인한 폭력"
+      hateful_content: "혐오 콘텐츠"
+      improper_rating: "부적절한 등급"
+      spam: "스팸"
+      other: "기타"
+      inappropriate: "부적절함"
+      harassment: "괴롭힘"
+      impersonation: "사칭"
+      inappropriate_profile: "부적절한 프로필"
+      spam_account: "스팸 계정"
+      inappropriate_content: "부적절한 콘텐츠"
     reason_placeholder: "왜 신고하는지 설명해 주세요..."
     submit: "신고 제출"
     success: "신고가 접수되었어요. 고마워요."
@@ -1028,6 +1050,22 @@ moderation:
     unverified: "로그인했는지, 그리고 계정 이메일이 인증되었는지 확인해 주세요."
     rate_limited: "신고를 너무 빨리 보내고 있어요. 잠시 기다린 뒤 다시 시도해 주세요."
     suspended: "계정이 정지되었어요."
+  my_reports:
+    title: "내 신고"
+    all: "전체"
+    pending: "대기 중"
+    accepted: "승인됨"
+    rejected: "거부됨"
+    empty_all: "아직 신고한 내역이 없어요."
+    empty_pending: "대기 중인 신고가 없어요."
+    empty_accepted: "승인된 신고가 없어요."
+    empty_rejected: "거부된 신고가 없어요."
+    report_project: "프로젝트 신고"
+    report_comment: "댓글 신고"
+    report_user: "사용자 신고"
+    report_studio: "스튜디오 신고"
+    category: "카테고리: %category%"
+    resolved: "처리일: %date%"
   appeal:
     button: "이의 제기"
     title: "이 결정에 이의 제기하기"
@@ -1089,6 +1127,8 @@ docs:
   video: "동영상 재생 (YouTube에서 불러옴)"
   comments: "댓글과 팁"
   comments_empty: "아직 댓글이 없어요. 이해하기 어려운 부분이 있거나 팁이 있나요? 여기에 적어 주세요."
+  show_replies: "답글 보기 (%count%개)"
+  loading_replies: "답글을 불러오는 중…"
   reference_jump:
     start: "시작하기"
     move: "움직이기"

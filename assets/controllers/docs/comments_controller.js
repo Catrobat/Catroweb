@@ -1,4 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
+import { getPageLocales } from '../../Components/PageLocale'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { createPictureElement } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleAccountState403 } from '../../Security/AccountStateErrorHandler'
@@ -25,6 +27,7 @@ export default class extends Controller {
 
   cursor = null
   parentId = null
+  loading = false
 
   connect() {
     this.restorePending()
@@ -32,14 +35,23 @@ export default class extends Controller {
   }
 
   async load() {
-    const data = await this.fetchPage(this.listUrlValue, this.cursor)
-    if (!data) return
-    for (const comment of data.data) {
-      this.listTarget.append(this.render(comment))
+    if (this.loading) return
+    this.loading = true
+    if (this.hasMoreTarget) this.moreTarget.disabled = true
+
+    try {
+      const data = await this.fetchPage(this.listUrlValue, this.cursor)
+      if (!data) return
+      for (const comment of data.data) {
+        this.listTarget.append(this.render(comment))
+      }
+      this.cursor = data.next_cursor
+      this.moreTarget.hidden = !data.has_more
+      this.emptyTarget.hidden = this.listTarget.childElementCount > 0
+    } finally {
+      this.loading = false
+      if (this.hasMoreTarget) this.moreTarget.disabled = false
     }
-    this.cursor = data.next_cursor
-    this.moreTarget.hidden = !data.has_more
-    this.emptyTarget.hidden = this.listTarget.childElementCount > 0
   }
 
   async fetchPage(url, cursor) {
@@ -88,7 +100,7 @@ export default class extends Controller {
     name.textContent = comment.user?.username || ''
     const date = document.createElement('span')
     date.className = 'comment-meta'
-    date.textContent = new Date(comment.created_at).toLocaleString()
+    date.textContent = new Date(comment.created_at).toLocaleString(getPageLocales())
     const actions = document.createElement('div')
     actions.className = 'comment-actions'
     header.append(name, date, actions)
@@ -117,7 +129,13 @@ export default class extends Controller {
       replies.className = 'docs-comments__replies'
       if (comment.reply_count > 0) {
         const toggle = this.button('replies', 'forum', '')
-        toggle.append(String(comment.reply_count))
+        const label = document.createElement('span')
+        label.className = 'docs-comments__replies-label'
+        label.textContent = this.element.dataset.transShowReplies.replace(
+          '%count%',
+          String(comment.reply_count),
+        )
+        toggle.append(label)
         replies.append(toggle)
       }
       body.append(replies)
@@ -169,26 +187,41 @@ export default class extends Controller {
     this.element.querySelector('.docs-comments__title').after(this.formTarget)
   }
 
-  async showReplies(comment, toggle) {
-    toggle.remove()
-    const container = comment.querySelector('.docs-comments__replies')
-    let cursor = null
-    do {
-      const data = await this.fetchPage(
-        `${this.commentsUrlValue}/${comment.dataset.commentId}/replies`,
-        cursor,
-      )
-      if (!data) return
-      // The API lists newest first; a thread reads oldest first.
-      for (const reply of data.data) {
-        container.prepend(this.render(reply))
+  showReplies(comment, toggle) {
+    return withDisabledButton(toggle, async () => {
+      const container = comment.querySelector('.docs-comments__replies')
+      const url = `${this.commentsUrlValue}/${comment.dataset.commentId}/replies`
+      const label = toggle.querySelector('.docs-comments__replies-label')
+      const idleLabel = label.textContent
+      label.textContent = this.element.dataset.transLoadingReplies
+      toggle.setAttribute('aria-busy', 'true')
+      let cursor = toggle.dataset.nextCursor || null
+      try {
+        do {
+          const data = await this.fetchPage(url, cursor)
+          if (!data) return
+          // The API lists newest first; a thread reads oldest first.
+          for (const reply of data.data) {
+            container.prepend(this.render(reply))
+          }
+          cursor = data.has_more ? data.next_cursor : null
+          toggle.dataset.nextCursor = cursor ?? ''
+        } while (cursor)
+        toggle.remove()
+      } finally {
+        label.textContent = idleLabel
+        toggle.removeAttribute('aria-busy')
       }
-      cursor = data.has_more ? data.next_cursor : null
-    } while (cursor)
+    })
   }
 
-  async post(event) {
+  post(event) {
     event.preventDefault()
+    const button = this.formTarget.querySelector('[type="submit"]')
+    return withDisabledButton(button, () => this.sendComment())
+  }
+
+  async sendComment() {
     const message = this.inputTarget.value.trim()
     if (message === '') return
     const payload = { message, parent_id: this.parentId }
@@ -267,7 +300,7 @@ export default class extends Controller {
 
   report(id) {
     const data = this.element.dataset
-    import('../../Moderation/ReportDialog').then(({ showReportDialog }) =>
+    import('../../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) =>
       showReportDialog({
         contentType: 'comment',
         contentId: id,
@@ -286,6 +319,7 @@ export default class extends Controller {
           suspended: data.transSuspended,
           rateLimited: data.transReportRateLimited,
           notePlaceholder: data.transReportPlaceholder,
+          ...reportDialogTexts(data),
         },
       }),
     )

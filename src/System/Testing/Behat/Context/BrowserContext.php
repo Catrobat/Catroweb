@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\System\Testing\Behat\Context;
 
 use App\System\Testing\Behat\ContextTrait;
-use App\Utils\TimeUtils;
 use Behat\Behat\Context\Context;
 use Behat\Behat\Hook\Scope\AfterStepScope;
 use Behat\Mink\Element\NodeElement;
@@ -217,7 +216,11 @@ class BrowserContext extends MinkContext implements Context
     }
     $this->getSession()->resizeWindow(412, 823);
     $this->getSession()->visit($this->getMinkParameter('base_url'));
-    $this->getSession()->executeScript("localStorage.removeItem('oauthSignIn')");
+    // The browser outlives the scenario: its storage (e.g. the sidebar badge counts kept for 60s in
+    // localStorage) and its HTTP cache (e.g. the per-user "private, max-age=60" notification count)
+    // would show the previous scenario's numbers. localStorage needs a loaded page, hence after visit().
+    $this->getSession()->executeScript('localStorage.clear(); sessionStorage.clear();');
+    $this->sendDevToolsCommand('Network.clearBrowserCache');
   }
 
   private bool $urls_blocked = false;
@@ -252,10 +255,18 @@ class BrowserContext extends MinkContext implements Context
    */
   private function setBlockedUrls(array $patterns): void
   {
+    $this->sendDevToolsCommand('Network.setBlockedURLs', ['urls' => $patterns]);
+  }
+
+  /**
+   * @param array<string, mixed> $params
+   */
+  private function sendDevToolsCommand(string $method, array $params = []): void
+  {
     $driver = $this->getSession()->getDriver();
     // chrome-mink-driver (2.11) has no API for this; its DevTools page connection is private.
     $page = new \ReflectionProperty($driver, 'page')->getValue($driver);
-    $page->send('Network.setBlockedURLs', ['urls' => $patterns]);
+    $page->send($method, $params);
   }
 
   #[\Behat\Step\Given('I start a new session')]
@@ -497,34 +508,6 @@ class BrowserContext extends MinkContext implements Context
     }
   }
 
-  #[\Behat\Step\Then('/^I select package "([^"]*)" for media package category$/')]
-  public function iSelectPackageForMediaPackageCategory(string $arg1): void
-  {
-    $this->getSession()->getPage()->find('css', '.select2-selection__rendered')->click();
-
-    $packages = $this->getSession()->getPage()->findAll('css', '.select2-results__options li');
-    foreach ($packages as $package) {
-      if ($package->getText() == $arg1) {
-        $package->click();
-        break;
-      }
-    }
-  }
-
-  #[\Behat\Step\Then('/^I select flavor "([^"]*)" for media package file$/')]
-  public function iSelectFlavorForMediaPackageFile(string $arg1): void
-  {
-    $this->getSession()->getPage()->findAll('css', '.select2-selection__rendered')[1]->click();
-
-    $flavors = $this->getSession()->getPage()->findAll('css', '.select2-results__options li');
-    foreach ($flavors as $flavor) {
-      if ($flavor->getText() == $arg1) {
-        $flavor->click();
-        break;
-      }
-    }
-  }
-
   #[\Behat\Step\Then('/^I select flavor "([^"]*)" for example project/')]
   public function iSelectFlavorForExampleProject(string $arg1): void
   {
@@ -537,34 +520,6 @@ class BrowserContext extends MinkContext implements Context
         break;
       }
     }
-  }
-
-  /**
-   * Checks whether the browser downloaded a file and stored it into the default download directory.
-   * The downloaded file gets deleted after the check.
-   *
-   * @param string $name The name of the file that should have been downloaded
-   *
-   * @throws \Exception when an error occurs during checking if the file has been downloaded
-   */
-  #[\Behat\Step\Then('I should have downloaded a file named ":name"')]
-  public function iShouldHaveDownloadedAFileNamed(string $name): void
-  {
-    $received = false;
-    $file_path = $this->getSymfonyParameterAsString('catrobat.tests.upld-dwnld-dir').'/'.$name;
-
-    $end_time = TimeUtils::getTimestamp() + 5; // Waiting for files to be downloaded times out after 5 seconds
-    while (TimeUtils::getTimestamp() < $end_time) {
-      if (file_exists($file_path)) {
-        $received = true;
-        unlink($file_path);
-        break;
-      }
-
-      usleep(125000);
-    }
-
-    Assert::assertEquals(true, $received, sprintf('File %s hasn\'t been found at location \'%s\'', $name, $file_path));
   }
 
   #[\Behat\Step\Then('/^one of the "(?P<selector>[^"]*)" elements should contain "(?P<value>(?:[^"]|\\\")*)"$/')]
@@ -614,6 +569,12 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->executeScript(
       'window.scrollTo(0, Math.max(document.body.scrollHeight, document.documentElement.scrollHeight));'
     );
+  }
+
+  #[\Behat\Step\When('I scroll to the top of the page')]
+  public function iScrollToTheTopOfThePage(): void
+  {
+    $this->getSession()->executeScript("window.scrollTo({ top: 0, behavior: 'instant' });");
   }
 
   #[\Behat\Step\When('I scroll vertical on :id using a value of :value')]
@@ -711,6 +672,7 @@ class BrowserContext extends MinkContext implements Context
       if (null === $element) {
         $element = $this->getSession()->getPage()->find('css', $locator);
         if (null === $element) {
+          usleep($delay);
           continue;
         }
       }
@@ -849,22 +811,5 @@ class BrowserContext extends MinkContext implements Context
       mkdir($dir, 0o777, true);
     }
     file_put_contents($dir.'/'.$name.'.png', $this->getSession()->getScreenshot());
-  }
-
-  #[\Behat\Step\When('/^I get page content$/')]
-  public function iGetPageContent(): never
-  {
-    var_dump($this->getSession()->getPage()->getContent());
-    exit;
-  }
-
-  /**
-   * @throws ElementNotFoundException
-   */
-  #[\Behat\Step\Then('/^I click on xpath "([^"]*)"$/')]
-  public function iClickOnXpath(string $arg1): void
-  {
-    $this->assertSession()->elementExists('xpath', $arg1);
-    $this->getSession()->getPage()->find('xpath', $arg1)->click();
   }
 }

@@ -1,5 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { getPageLocales } from '../../Components/PageLocale'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 
@@ -30,6 +32,7 @@ export default class extends Controller {
 
   cursor = null
   hasMore = false
+  loading = false
 
   connect() {
     if (!this.commentsEnabledValue) {
@@ -45,6 +48,18 @@ export default class extends Controller {
   }
 
   async loadComments() {
+    if (this.loading) {
+      return
+    }
+
+    this.loading = true
+    const loadMoreButton = this.hasLoadMoreTarget
+      ? this.loadMoreTarget.querySelector('button')
+      : null
+    if (loadMoreButton) {
+      loadMoreButton.disabled = true
+    }
+
     const url = new URL(this.commentsUrlValue, window.location.origin)
     url.searchParams.set('limit', '20')
     if (this.cursor) {
@@ -79,6 +94,11 @@ export default class extends Controller {
       }
     } catch (e) {
       console.error('Failed to load comments:', e)
+    } finally {
+      this.loading = false
+      if (loadMoreButton) {
+        loadMoreButton.disabled = false
+      }
     }
   }
 
@@ -88,31 +108,33 @@ export default class extends Controller {
       (this.isLoggedInValue && comment.username === this.userNameValue)
 
     const rawDate = comment.created_at || comment.timestamp
-    const dateStr = rawDate ? new Date(rawDate).toLocaleString('en-GB') : ''
+    const dateStr = rawDate ? new Date(rawDate).toLocaleString(getPageLocales()) : ''
 
     const isOwnComment = this.isLoggedInValue && comment.username === this.userNameValue
     const showReport =
       !isOwnComment && !comment.is_deleted && !comment.user_approved && !this.isMinorValue
 
     const reportBtn = showReport
-      ? `<a id="comment-report-button-${escapeAttr(String(comment.id))}"
+      ? `<button type="button" id="comment-report-button-${escapeAttr(String(comment.id))}"
             class="comment-report-button"
             data-action="click->studio--comment#reportComment"
             data-comment-id="${escapeAttr(String(comment.id))}"
             data-bs-toggle="tooltip"
+            aria-label="${escapeAttr(this.element.dataset.transReport || 'Report')}"
             title="${escapeAttr(this.element.dataset.transReport || 'Report')}">
-          <i class="material-icons">report</i>
-        </a>`
+          <i class="material-icons" aria-hidden="true">report</i>
+        </button>`
       : ''
 
     const deleteBtn = canDelete
-      ? `<a class="comment-delete-button"
+      ? `<button type="button" class="comment-delete-button"
             data-action="click->studio--comment#confirmDeleteComment"
             data-comment-id="${escapeAttr(String(comment.id))}"
             data-bs-toggle="tooltip"
+            aria-label="${escapeAttr(this.element.dataset.transRemoveComment || 'Remove comment')}"
             title="${escapeAttr(this.element.dataset.transRemoveComment || 'Remove comment')}">
-          <i class="material-icons text-danger">delete</i>
-        </a>`
+          <i class="material-icons text-danger" aria-hidden="true">delete</i>
+        </button>`
       : ''
 
     const replyInfo =
@@ -188,9 +210,12 @@ export default class extends Controller {
     }
   }
 
-  async postComment(event) {
+  postComment(event) {
     event.preventDefault()
+    return withDisabledButton(event.currentTarget, () => this.sendComment())
+  }
 
+  async sendComment() {
     if (!this.hasMessageInputTarget) {
       return
     }
@@ -253,7 +278,7 @@ export default class extends Controller {
 
     const apiUrl = `/api/comments/${encodeURIComponent(commentId)}/report`
 
-    import('../../Moderation/ReportDialog').then(({ showReportDialog }) =>
+    import('../../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) =>
       showReportDialog({
         contentType: 'comment',
         contentId: commentId,
@@ -281,6 +306,7 @@ export default class extends Controller {
           notePlaceholder:
             this.element.dataset.transReportPlaceholder ||
             'Please describe why you are reporting this...',
+          ...reportDialogTexts(this.element.dataset),
         },
       }),
     )

@@ -7,6 +7,7 @@ namespace App\Security\OAuth;
 use App\DB\Entity\User\User;
 use App\Moderation\LinkDetector;
 use App\Security\PasswordGenerator;
+use App\Security\SuspendedUserChecker;
 use App\User\Achievements\AchievementManager;
 use App\User\UserManager;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
@@ -65,6 +66,10 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
       // if user with the given email doesnt exists create a new user
       $isNewUser = false;
       if (!$user instanceof User) {
+        if ($this->user_manager->isEmailSuspended($email)) {
+          throw new CustomUserMessageAccountStatusException(SuspendedUserChecker::MESSAGE_KEY);
+        }
+
         $user = $this->user_manager->create();
         // generate random username for example user12345678, needs to be discussed
         $user->setUsername($this->createRandomUsername($response));

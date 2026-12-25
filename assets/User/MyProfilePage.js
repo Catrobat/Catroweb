@@ -11,6 +11,7 @@ import { escapeHtml } from '../Components/HtmlEscape'
 import { prepareImageFileForUpload, readFileAsDataUrl } from '../Components/ImageUploadHelper'
 import MessageDialogs from '../Components/MessageDialogs'
 import { PasswordVisibilityToggle } from '../Components/PasswordVisibilityToggle'
+import { withDisabledButton } from '../Components/PendingButton'
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { ProjectList } from '../Project/ProjectList'
@@ -68,6 +69,8 @@ document.addEventListener('DOMContentLoaded', () => {
 class OwnProfile {
   constructor(baseUrl) {
     this.baseUrl = baseUrl
+    // One upload at a time: a slow one could otherwise replace the picture chosen after it.
+    this.isUploadingPicture = false
   }
 
   initializeAll() {
@@ -106,6 +109,8 @@ class OwnProfile {
     if (avatarElements.length) {
       this.avatarElement = avatarElements[0]
       this.avatarElement.addEventListener('click', () => {
+        if (this.isUploadingPicture) return
+
         const input = document.createElement('input')
         input.type = 'file'
         input.accept = 'image/*'
@@ -130,6 +135,9 @@ class OwnProfile {
   addProfilePictureChangeListenerToInput(input) {
     input.addEventListener('change', async () => {
       input.remove()
+      if (this.isUploadingPicture) return
+
+      this.isUploadingPicture = true
       let loadingSpinner
       if (this.avatarElement) {
         const loadingSpinnerTemplate = document.getElementById(
@@ -154,6 +162,7 @@ class OwnProfile {
 
       const processed = await prepareImageFileForUpload(input.files?.[0])
       if (!processed.ok) {
+        this.isUploadingPicture = false
         removeLoadingSpinner()
         showSnackbar(
           '#share-snackbar',
@@ -187,6 +196,7 @@ class OwnProfile {
           SnackbarDuration.error,
         )
       } finally {
+        this.isUploadingPicture = false
         removeLoadingSpinner()
       }
     })
@@ -237,7 +247,8 @@ class OwnProfile {
   }
 
   initSaveSecuritySettings() {
-    document.getElementById('security_settings-save_action').addEventListener('click', () => {
+    const saveButton = document.getElementById('security_settings-save_action')
+    saveButton.addEventListener('click', () => {
       const form = document.getElementById('security-settings-form')
       if (form.reportValidity() === true) {
         const formData = new window.FormData(form)
@@ -246,19 +257,25 @@ class OwnProfile {
             myProfileConfiguration.messages.security.passwordsDontMatch,
           )
         } else {
-          this.updateProfile(
-            {
-              current_password: formData.get('current-password'),
-              password: formData.get('password'),
-            },
-            () => {
-              MessageDialogs.showSuccessMessage(
-                myProfileConfiguration.messages.passwordChangedSuccessText,
-              ).then(() => {
-                form.reset()
-                Modal.getInstance(document.getElementById('security-settings-modal')).hide()
-              })
-            },
+          const data = {
+            current_password: formData.get('current-password'),
+            password: formData.get('password'),
+          }
+          withDisabledButton(
+            saveButton,
+            () =>
+              new Promise((resolve) => {
+                let closed
+                const onSuccess = () => {
+                  closed = MessageDialogs.showSuccessMessage(
+                    myProfileConfiguration.messages.passwordChangedSuccessText,
+                  ).then(() => {
+                    form.reset()
+                    Modal.getInstance(document.getElementById('security-settings-modal')).hide()
+                  })
+                }
+                this.updateProfile(data, onSuccess, () => resolve(closed))
+              }),
           )
         }
       }

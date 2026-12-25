@@ -16,6 +16,7 @@ Feature: As a project owner, I should be able to provide and edit name, descript
     When I am on "/app/project/1"
     And I wait for the page to be loaded
     And the element "#edit-project-button" should be visible
+    And the element "button#edit-project-button[type='button'][aria-label]" should exist
 
   Scenario: A button for editing project should not exist if I am not the owner of the project
     Given I log in as "Catrobat"

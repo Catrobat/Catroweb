@@ -154,7 +154,9 @@ export class TranslateProject extends Translation {
     const poll = () =>
       fetch(url, { method: 'GET' }).then((response) => {
         if (response.status === 202 && Date.now() < deadline && isCurrent()) {
-          return new Promise((resolve) => setTimeout(resolve, 3000)).then(poll)
+          return new Promise((resolve) => setTimeout(resolve, 3000)).then(() =>
+            isCurrent() ? poll() : null,
+          )
         }
         if (!response.ok || response.status === 202) {
           throw new Error(`Translation failed: ${response.status}`, { cause: response.status })

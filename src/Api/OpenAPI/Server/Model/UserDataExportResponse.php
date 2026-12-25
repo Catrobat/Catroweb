@@ -144,6 +144,54 @@ class UserDataExportResponse
   protected ?array $following = null;
 
   /**
+   * Reports the user has sent.
+   *
+   * @var UserDataExportResponseReportsInner[]|null
+   *
+   * @SerializedName("reports")
+   *
+   * @Assert\All({
+   *
+   *   @Assert\Type("OpenAPI\Server\Model\UserDataExportResponseReportsInner")
+   * })
+   *
+   * @Type("array<OpenAPI\Server\Model\UserDataExportResponseReportsInner>")
+   */
+  protected ?array $reports = null;
+
+  /**
+   * Notifications the user has received.
+   *
+   * @var UserDataExportResponseNotificationsInner[]|null
+   *
+   * @SerializedName("notifications")
+   *
+   * @Assert\All({
+   *
+   *   @Assert\Type("OpenAPI\Server\Model\UserDataExportResponseNotificationsInner")
+   * })
+   *
+   * @Type("array<OpenAPI\Server\Model\UserDataExportResponseNotificationsInner>")
+   */
+  protected ?array $notifications = null;
+
+  /**
+   * Studios the user is a member of, has asked to join or is banned from.
+   *
+   * @var UserDataExportResponseStudiosInner[]|null
+   *
+   * @SerializedName("studios")
+   *
+   * @Assert\All({
+   *
+   *   @Assert\Type("OpenAPI\Server\Model\UserDataExportResponseStudiosInner")
+   * })
+   *
+   * @Type("array<OpenAPI\Server\Model\UserDataExportResponseStudiosInner>")
+   */
+  protected ?array $studios = null;
+
+  /**
    * Constructor.
    *
    * @param array|null $data Associated array of property values initializing the model
@@ -158,6 +206,9 @@ class UserDataExportResponse
       $this->reactions = array_key_exists('reactions', $data) ? $data['reactions'] : $this->reactions;
       $this->followers = array_key_exists('followers', $data) ? $data['followers'] : $this->followers;
       $this->following = array_key_exists('following', $data) ? $data['following'] : $this->following;
+      $this->reports = array_key_exists('reports', $data) ? $data['reports'] : $this->reports;
+      $this->notifications = array_key_exists('notifications', $data) ? $data['notifications'] : $this->notifications;
+      $this->studios = array_key_exists('studios', $data) ? $data['studios'] : $this->studios;
     }
   }
 
@@ -319,6 +370,78 @@ class UserDataExportResponse
   public function setFollowing(?array $following = null): self
   {
     $this->following = $following;
+
+    return $this;
+  }
+
+  /**
+   * Gets reports.
+   *
+   * @return UserDataExportResponseReportsInner[]|null
+   */
+  public function getReports(): ?array
+  {
+    return $this->reports;
+  }
+
+  /**
+   * Sets reports.
+   *
+   * @param UserDataExportResponseReportsInner[]|null $reports Reports the user has sent
+   *
+   * @return $this
+   */
+  public function setReports(?array $reports = null): self
+  {
+    $this->reports = $reports;
+
+    return $this;
+  }
+
+  /**
+   * Gets notifications.
+   *
+   * @return UserDataExportResponseNotificationsInner[]|null
+   */
+  public function getNotifications(): ?array
+  {
+    return $this->notifications;
+  }
+
+  /**
+   * Sets notifications.
+   *
+   * @param UserDataExportResponseNotificationsInner[]|null $notifications Notifications the user has received
+   *
+   * @return $this
+   */
+  public function setNotifications(?array $notifications = null): self
+  {
+    $this->notifications = $notifications;
+
+    return $this;
+  }
+
+  /**
+   * Gets studios.
+   *
+   * @return UserDataExportResponseStudiosInner[]|null
+   */
+  public function getStudios(): ?array
+  {
+    return $this->studios;
+  }
+
+  /**
+   * Sets studios.
+   *
+   * @param UserDataExportResponseStudiosInner[]|null $studios Studios the user is a member of, has asked to join or is banned from
+   *
+   * @return $this
+   */
+  public function setStudios(?array $studios = null): self
+  {
+    $this->studios = $studios;
 
     return $this;
   }

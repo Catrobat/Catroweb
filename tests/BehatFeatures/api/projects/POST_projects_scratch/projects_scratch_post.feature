@@ -95,6 +95,14 @@ Feature: Import a public Scratch project as a Pocket Code project
     Then the response code should be "200"
     And the client response should contain "Gamma Ray Racer"
 
+  Scenario: A copy that moderation has hidden is not found
+    When I request "POST" "/api/projects/scratch/70058680"
+    Then the response code should be "201"
+    Given the project "Gamma Ray Racer" is auto-hidden
+    When I request "POST" "/api/projects/scratch/70058680"
+    Then the response code should be "404"
+    And the client response should not contain "Gamma Ray Racer"
+
   Scenario: An unknown background job is not found
     When I request "GET" "/api/jobs/00000000-0000-4000-8000-000000000000"
     Then the response code should be "404"

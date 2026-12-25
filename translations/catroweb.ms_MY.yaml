@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Isi dengan terjemahan mesin'
   machineTranslationFailed: 'Terjemahan mesin tidak tersedia sekarang. Sila cuba lagi nanti.'
   machineTranslationUnsupported: 'Terjemahan mesin tidak tersedia untuk bahasa ini.'
-  signApp:
-    generate_key: Jana kunci
-    help: Bantuan
 remixGraph:
   showRemixGraph: "Graf remix"
   by: "oleh"
@@ -288,7 +285,7 @@ parent:
       text: "Di bawah peraturan perlindungan kanak-kanak EU (GDPR) dan COPPA, kamu berhak untuk: menyemak data yang kami simpan tentang anak kamu, meminta salinan data tersebut, menarik balik kebenaran kamu pada bila-bila masa (yang akan menyekat akaun), dan meminta pemadaman kekal akaun anak kamu serta semua data berkaitan."
     minorRestrictions:
       title: "Apakah sekatan yang dikenakan pada akaun bawah umur?"
-      text: "Pengguna di bawah 16 tahun tidak boleh menghantar atau membaca komen, mengikuti pengguna lain atau melihat kandungan yang ditandakan sebagai tidak sesuai untuk kanak-kanak. Mereka masih boleh mencipta dan memuat naik projek, melayari projek awam dan memberi reaksi suka pada projek. Sekatan ini diadakan untuk menyediakan persekitaran pembelajaran yang selamat."
+      text: "Pengguna di bawah 14 tahun tidak boleh menghantar atau membaca komen, mengikuti pengguna lain atau melihat kandungan yang ditandakan sebagai tidak sesuai untuk kanak-kanak. Mereka masih boleh mencipta dan memuat naik projek, melayari projek awam dan memberi reaksi suka pada projek. Sekatan ini diadakan untuk menyediakan persekitaran pembelajaran yang selamat."
     manageButton: "Urus Akaun Anak Kamu"
   portal:
     title: "Portal Ibu Bapa"
@@ -469,6 +466,10 @@ registration:
     helpTitle: "Tidak menerima e-mel?"
     hint: "Semak folder spam kamu. Pautan ini sah selama 24 jam."
     resendButton: "Hantar semula e-mel pengesahan"
+    wrongEmail: 'Tersilap masukkan alamat e-mel?'
+    changeButton: 'Tukar alamat e-mel'
+    changed: 'Siap! Kami telah menghantar e-mel pengesahan baharu ke alamat yang telah dibetulkan.'
+    rateLimited: 'Anda terlalu kerap menukar alamat e-mel hari ini. Sila cuba lagi esok.'
   consentPending:
     title: "Menunggu kebenaran ibu bapa"
     message: "E-mel kamu telah disahkan! Sebelum kamu boleh menggunakan platform sepenuhnya, ibu bapa atau penjaga perlu memberi kebenaran."
@@ -698,6 +699,7 @@ catro-notifications:
   noProjects: "Nampaknya kamu tiada pemberitahuan projek."
   studio-deletion-warning:
     message: 'Studio kamu "%studio_name%" tiada projek dan tiada apa-apa berlaku di dalamnya selama 90 hari. Ia akan dipadamkan dalam %days% hari melainkan kamu menambah projek.'
+    requester: 'Studio "%studio_name%" yang kamu minta untuk sertai tiada projek dan tiada apa-apa berlaku di dalamnya selama 90 hari. Ia akan dipadamkan dalam %days% hari bersama permintaan kamu.'
   project-files-lost:
     message: 'Ralat pelayan telah menghilangkan fail %count% projek kamu: %projects%. Projek itu disembunyikan sehingga kamu memuat naiknya semula daripada Pocket Code. Projek yang tidak dimuat naik semula dalam masa 14 hari akan dipadamkan.'
     more: 'dan %count% lagi'
@@ -706,6 +708,8 @@ catro-notifications:
     deletion: 'Kandungan yang disembunyikan akan dipadamkan %days% hari selepas ia disembunyikan melainkan kamu membetulkannya atau membuat rayuan.'
   moderation-hidden:
     message: 'Seorang moderator telah menyemak laporan tentang kandungan kamu dan menyembunyikannya kerana ia melanggar peraturan komuniti kami.'
+  moderation-avatar-removed:
+    message: 'Gambar profil anda telah dialih keluar kerana kelihatan seperti kandungan dewasa. Anda boleh memuat naik gambar lain.'
   moderation-reason:
     image: '{1}Satu imej (%names%) kelihatan seperti kandungan dewasa.|]1,Inf]Beberapa imej (%names%) kelihatan seperti kandungan dewasa.'
     screenshot: 'Tangkapan skrin kelihatan seperti kandungan dewasa.'
@@ -1027,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Maklumat tambahan: additionalInfo"
     feature_1: "Ciri featureName tidak tersedia dari maintenanceStart hingga maintenanceEnd"
-    feature_2: "Ciri"
-    feature_3: "Ciri"
+    feature_2: 'Ciri featureName tidak tersedia buat masa ini'
 MarkNotForKids: "Tandakan sebagai tidak selamat untuk kanak-kanak"
 MarkSafeForKids: "Tandakan sebagai selamat untuk kanak-kanak"
 notForKids:
@@ -1038,7 +1041,26 @@ notForKids:
   confirmYes: "Ya, teruskan!"
 moderation:
   report:
-    title: "Laporkan %content_type% ini"
+    title_project: "Laporkan projek ini"
+    title_comment: "Laporkan komen ini"
+    title_user: "Laporkan pengguna ini"
+    title_studio: "Laporkan studio ini"
+    note_label: "Butiran tambahan"
+    select_category: "Sila pilih satu kategori"
+    category:
+      copyright: "Hak cipta"
+      sexual_content: "Kandungan seksual"
+      graphic_violence: "Keganasan grafik"
+      hateful_content: "Kandungan kebencian"
+      improper_rating: "Penilaian tidak sesuai"
+      spam: "Spam"
+      other: "Lain-lain"
+      inappropriate: "Tidak sesuai"
+      harassment: "Gangguan"
+      impersonation: "Penyamaran identiti"
+      inappropriate_profile: "Profil tidak sesuai"
+      spam_account: "Akaun spam"
+      inappropriate_content: "Kandungan tidak sesuai"
     reason_placeholder: "Sila terangkan kenapa kamu melaporkan ini..."
     submit: "Hantar Laporan"
     success: "Laporan kamu telah dihantar. Terima kasih."
@@ -1048,6 +1070,22 @@ moderation:
     unverified: "Sila pastikan kamu sudah log masuk dan e-mel akaun kamu telah disahkan."
     rate_limited: "Kamu menghantar laporan terlalu cepat. Sila tunggu dan cuba lagi."
     suspended: "Akaun kamu digantung."
+  my_reports:
+    title: "Laporan saya"
+    all: "Semua"
+    pending: "Menunggu"
+    accepted: "Diterima"
+    rejected: "Ditolak"
+    empty_all: "Anda belum menghantar sebarang laporan."
+    empty_pending: "Tiada laporan yang menunggu."
+    empty_accepted: "Tiada laporan yang diterima."
+    empty_rejected: "Tiada laporan yang ditolak."
+    report_project: "Laporan projek"
+    report_comment: "Laporan komen"
+    report_user: "Laporan pengguna"
+    report_studio: "Laporan studio"
+    category: "Kategori: %category%"
+    resolved: "Diselesaikan: %date%"
   appeal:
     button: "Rayuan"
     title: "Rayu keputusan ini"
@@ -1109,6 +1147,8 @@ docs:
   video: "Main video (dimuatkan dari YouTube)"
   comments: "Komen dan petua"
   comments_empty: "Belum ada komen. Ada yang kurang jelas, atau ada petua? Tulis di sini."
+  show_replies: "Tunjukkan balasan (%count%)"
+  loading_replies: "Memuatkan balasan…"
   reference_jump:
     start: "Mula"
     move: "Gerak"

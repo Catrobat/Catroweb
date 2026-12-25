@@ -71,6 +71,7 @@ class ParentPortalManagePageConfirmTest extends TestCase
     $twig->addFilter(new TwigFilter('trans', static fn (string $key): string => $parent[substr($key, strlen('parent.manage.'))] ?? $key));
     $twig->addFunction(new TwigFunction('path', static fn (string $route): string => '/'.$route));
     $twig->addFunction(new TwigFunction('csrf_token', static fn (string $id): string => 'token'));
+    $twig->addFunction(new TwigFunction('vite_entry_link_tags', static fn (string $entry): string => ''));
 
     $child = new class {
       public string $id = 'child-1';

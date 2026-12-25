@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Fa mfidie nkyerɛaseɛ hyɛ mu'
   machineTranslationFailed: 'Mfidie nkyerɛaseɛ nni hɔ seesei. Mesrɛ wo, akyiri yi san bɔ mmɔden.'
   machineTranslationUnsupported: 'Mfidie nkyerɛaseɛ nni hɔ mma saa kasa yi.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: 'Remix mfonini'
   by: 'by'
@@ -271,7 +268,7 @@ parent:
       text: 'EU mmofra bammɔ mmara (GDPR) ne COPPA ase no, wowɔ hokwan sɛ: wohwɛ nsɛm a yɛwɔ fa wo ba ho, wobisa saa nsɛm no bi, woyi wo kwan no berɛ biara (na ɛsiw akawnt no kwan), na wobisa sɛ yɛnyi wo ba akawnt ne nsɛm a ɛfa ho nyinaa mfi hɔ koraa.'
     minorRestrictions:
       title: 'Anohyeto bɛn na ɛfa mmofra akawnt ho?'
-      text: 'Wɔn a wɔnnii mfeɛ 16 rentumi nkyerɛw anaa nkenkan adwenkyerɛ, nni afoforɔ akyi, anaa nhwɛ nneɛma a wɔakyerɛ sɛ ɛnfata mmofra. Wɔbɛtumi ayɛ na de nnwuma ato so, ahwɛ badwam nnwuma, na de likes amua nnwuma. Saa anohyeto yi wɔ hɔ sɛnea ɛbɛma sua beaeɛ no ayɛ dwoodwoo.'
+      text: 'Wɔn a wɔnnii mfeɛ 14 rentumi nkyerɛw anaa nkenkan adwenkyerɛ, nni afoforɔ akyi, anaa nhwɛ nneɛma a wɔakyerɛ sɛ ɛnfata mmofra. Wɔbɛtumi ayɛ na de nnwuma ato so, ahwɛ badwam nnwuma, na de likes amua nnwuma. Saa anohyeto yi wɔ hɔ sɛnea ɛbɛma sua beaeɛ no ayɛ dwoodwoo.'
     manageButton: 'Hwɛ wo ba akawnt so'
   portal:
     title: 'Awofoɔ Portal'
@@ -449,6 +446,10 @@ registration:
     helpTitle: 'Wonnyaa e-mail no?'
     hint: 'Hwɛ wo spam folda. Link no bɛyɛ adwuma nnɔnhwerew 24.'
     resendButton: 'San soma e-mail a wode si so dua'
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: 'Ɛretwɛn awofoɔ kwan'
     message: 'Wɔasi wo e-mail so dua! Ansa na woatumi de beaeɛ no adi dwuma koraa no, ɛsɛ sɛ ɔwofoɔ anaa ɔhwɛfoɔ ma kwan.'
@@ -676,6 +677,7 @@ catro-notifications:
   noProjects: 'Ɛte sɛ wonni adwuma nkaebɔ biara.'
   studio-deletion-warning:
     message: 'Wo studio "%studio_name%" nni adwuma biara, na biribiara nkɔɔ so wɔ mu nna 90. Gye sɛ wode adwuma bi bɛka ho, anyɛ saa a wɔbɛyi afi hɔ nna %days% mu.'
+    requester: 'Studio "%studio_name%" a wobisaa sɛ wobɛka ho no nni adwuma biara, na biribiara nkɔɔ so wɔ mu nna 90. Wɔbɛyi afi hɔ nna %days% mu, ne w''abisadeɛ no ka ho.'
   project-files-lost:
     message: 'Server mfomsoɔ bi ama wo nnwuma %count% fael ayera: %projects%. Wɔde besie kosi sɛ wobɛsan de afiri Pocket Code mu ato so. Nnwuma a wɔnsan mfa nto so nna 14 mu no, wɔbɛyi afi hɔ.'
     more: 'ne %count% bio'
@@ -684,6 +686,8 @@ catro-notifications:
     deletion: 'Wɔbɛyi nneɛma a wɔde asie no afi hɔ nna %days% akyi a wɔde siee no, gye sɛ wosiesie anaa wotwa gyinaeɛ no.'
   moderation-hidden:
     message: 'Ɔhwɛfoɔ bi hwɛɛ amaneɛbɔ bi a ɛfa wo nneɛma ho, na ɔde siee ɛfiri sɛ ɛbu yɛn mpɔtam mmara so.'
+  moderation-avatar-removed:
+    message: 'Wɔayi wo profaɛl mfonini no afi hɔ ɛfiri sɛ na ɛte sɛ mpanimfoɔ nneɛma. Wobɛtumi de foforɔ ato so.'
   moderation-reason:
     image: '{1}Mfonini baako (%names%) te sɛ mpanimfoɔ nneɛma.|]1,Inf]Mfonini bi (%names%) te sɛ mpanimfoɔ nneɛma.'
     screenshot: 'Screenshot no te sɛ mpanimfoɔ nneɛma.'
@@ -1005,8 +1009,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Nsɛm foforɔ: additionalInfo'
     feature_1: 'Dwumadie featureName nni hɔ fi maintenanceStart kɔsi maintenanceEnd'
-    feature_2: 'Dwumadie no'
-    feature_3: 'Dwumadie no'
+    feature_2: 'featureName dwumadi no nni hɔ seesei'
 MarkNotForKids: 'Kyerɛ sɛ ɛnfata mmofra'
 MarkSafeForKids: 'Kyerɛ sɛ ɛfata mmofra'
 notForKids:
@@ -1016,7 +1019,26 @@ notForKids:
   confirmYes: 'Aane, kɔ so!'
 moderation:
   report:
-    title: 'Bɔ saa %content_type% yi ho amaneɛ'
+    title_project: "Bɔ adwuma yi ho amaneɛ"
+    title_comment: "Bɔ saa nsɛm yi ho amaneɛ"
+    title_user: "Bɔ saa odwumayɛfoɔ yi ho amaneɛ"
+    title_studio: "Bɔ saa studio yi ho amaneɛ"
+    note_label: "Nsɛm foforɔ"
+    select_category: "Yɛsrɛ wo paw nkyekyɛmu bi"
+    category:
+      copyright: "Kɔpiraeti"
+      sexual_content: "Nna ho nsɛm"
+      graphic_violence: "Basabasayɛ a emu yɛ den"
+      hateful_content: "Nsɛm a ɛde ɔtan ba"
+      improper_rating: "Nkyerɛaseɛ a ɛnteɛ"
+      spam: "Spam"
+      other: "Foforɔ"
+      inappropriate: "Enye"
+      harassment: "Ɔhyɛ"
+      impersonation: "Ɔdannan ne ho ma ɔfoforɔ"
+      inappropriate_profile: "Profile a enye"
+      spam_account: "Spam akawnt"
+      inappropriate_content: "Nsɛm a enye"
     reason_placeholder: 'Mesrɛ wo, kyerɛ deɛ enti a worebɔ ho amaneɛ...'
     submit: 'Fa amaneɛbɔ no kɔ'
     success: "Wɔde w'amaneɛbɔ akɔ. Yɛda wo ase."
@@ -1026,6 +1048,22 @@ moderation:
     unverified: 'Mesrɛ wo, hwɛ sɛ woawura mu na wɔasi wo akawnt e-mail so dua.'
     rate_limited: 'Worebɔ amaneɛ ntɛm dodo. Mesrɛ wo, twɛn na san bɔ mmɔden.'
     suspended: 'Wɔasiw wo akawnt kwan.'
+  my_reports:
+    title: "Me amanneɛbɔ"
+    all: "Nyinaa"
+    pending: "Ɛretwɛn"
+    accepted: "Wɔagye atom"
+    rejected: "Wɔapow"
+    empty_all: "Wonnya amanneɛ biara mmɔ da."
+    empty_pending: "Amanneɛbɔ biara nni hɔ a ɛretwɛn."
+    empty_accepted: "Amanneɛbɔ biara nni hɔ a wɔagye atom."
+    empty_rejected: "Amanneɛbɔ biara nni hɔ a wɔapow."
+    report_project: "Adwuma ho amanneɛbɔ"
+    report_comment: "Nsɛm ho amanneɛbɔ"
+    report_user: "Odwumayɛfoɔ ho amanneɛbɔ"
+    report_studio: "Studio ho amanneɛbɔ"
+    category: "Nkyekyɛmu: %category%"
+    resolved: "Wɔadi ho dwuma: %date%"
   appeal:
     button: 'Twa gyinaeɛ'
     title: 'Twa saa gyinaeɛ yi'
@@ -1087,6 +1125,8 @@ docs:
   video: "Bɔ video no (efi YouTube)"
   comments: "留言與小技巧"
   comments_empty: "還沒有留言。有不清楚的地方，或是有小技巧嗎？寫在這裡吧。"
+  show_replies: "Kyerɛ mmuaeɛ (%count%)"
+  loading_replies: "Ɛde mmuaeɛ reba…"
   reference_jump:
     start: "Fi ase"
     move: "Fa kɔ baabi foforo"

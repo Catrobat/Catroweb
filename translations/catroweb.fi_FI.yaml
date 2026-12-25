@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Täytä konekäännöksellä'
   machineTranslationFailed: 'Konekäännös ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen.'
   machineTranslationUnsupported: 'Konekäännös ei ole käytettävissä tälle kielelle.'
-  signApp:
-    generate_key: Luo avain
-    help: Ohje
 remixGraph:
   showRemixGraph: 'Remiksikaavio'
   by: 'tekijältä'
@@ -288,7 +285,7 @@ parent:
       text: "EU:n lastensuojelusäännösten (GDPR) ja COPPA:n mukaan sinulla on oikeus: tarkastella lapsestasi säilyttämiämme tietoja, pyytää niistä kopio, peruuttaa suostumuksesi milloin tahansa (mikä rajoittaa tiliä) sekä pyytää lapsesi tilin ja kaikkien siihen liittyvien tietojen pysyvää poistamista."
     minorRestrictions:
       title: "Mitä rajoituksia alaikäisten tileillä on?"
-      text: "Alle 16-vuotiaat käyttäjät eivät voi kirjoittaa tai lukea kommentteja, seurata muita käyttäjiä eivätkä nähdä lapsille sopimattomaksi merkittyä sisältöä. He voivat silti luoda ja lähettää projekteja, selata julkisia projekteja ja reagoida projekteihin tykkäyksillä. Rajoitusten tarkoitus on tarjota turvallinen oppimisympäristö."
+      text: "Alle 14-vuotiaat käyttäjät eivät voi kirjoittaa tai lukea kommentteja, seurata muita käyttäjiä eivätkä nähdä lapsille sopimattomaksi merkittyä sisältöä. He voivat silti luoda ja lähettää projekteja, selata julkisia projekteja ja reagoida projekteihin tykkäyksillä. Rajoitusten tarkoitus on tarjota turvallinen oppimisympäristö."
     manageButton: "Hallitse lapsesi tiliä"
   portal:
     title: "Huoltajaportaali"
@@ -469,6 +466,10 @@ registration:
     helpTitle: "Etkö saanut sähköpostia?"
     hint: "Tarkista roskapostikansiosi. Linkki on voimassa 24 tuntia."
     resendButton: "Lähetä vahvistussähköposti uudelleen"
+    wrongEmail: 'Kirjoititko väärän sähköpostiosoitteen?'
+    changeButton: 'Vaihda sähköpostiosoite'
+    changed: 'Valmis! Lähetimme uuden vahvistussähköpostin korjattuun osoitteeseen.'
+    rateLimited: 'Olet vaihtanut sähköpostiosoitettasi liian monta kertaa tänään. Yritä huomenna uudelleen.'
   consentPending:
     title: "Odotetaan huoltajan suostumusta"
     message: "Sähköpostiosoitteesi on vahvistettu! Ennen kuin voit käyttää alustaa täysipainoisesti, vanhemman tai huoltajan täytyy antaa suostumuksensa."
@@ -698,6 +699,7 @@ catro-notifications:
   noProjects: "Sinulla ei näytä olevan projekti-ilmoituksia."
   studio-deletion-warning:
     message: 'Studiossasi "%studio_name%" ei ole projekteja, eikä siellä ole tapahtunut mitään 90 päivään. Se poistetaan %days% päivän kuluttua, ellei siihen lisätä projektia.'
+    requester: 'Studiossa "%studio_name%", johon pyysit liittyä, ei ole projekteja, eikä siellä ole tapahtunut mitään 90 päivään. Se poistetaan %days% päivän kuluttua, ja pyyntösi poistuu sen mukana.'
   project-files-lost:
     message: 'Palvelinvirheen vuoksi %count% projektisi tiedostot katosivat: %projects%. Ne ovat piilossa, kunnes lataat ne uudelleen Pocket Codesta. Projektit, joita ei ladata uudelleen 14 päivän kuluessa, poistetaan.'
     more: 'ja %count% muuta'
@@ -706,6 +708,8 @@ catro-notifications:
     deletion: 'Piilotettu sisältö poistetaan %days% päivän kuluttua piilottamisesta, ellet korjaa sitä tai valita.'
   moderation-hidden:
     message: 'Moderaattori tarkisti sisällöstäsi tehdyn ilmoituksen ja piilotti sen, koska se rikkoo yhteisömme sääntöjä.'
+  moderation-avatar-removed:
+    message: 'Profiilikuvasi poistettiin, koska se näytti aikuisille tarkoitetulta sisällöltä. Voit ladata toisen kuvan.'
   moderation-reason:
     image: '{1}Kuva (%names%) näytti aikuisille tarkoitetulta sisällöltä.|]1,Inf]Jotkin kuvat (%names%) näyttivät aikuisille tarkoitetulta sisällöltä.'
     screenshot: 'Kuvakaappaus näytti aikuisille tarkoitetulta sisällöltä.'
@@ -1027,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Lisätietoja: additionalInfo'
     feature_1: 'Ominaisuus featureName ei ole käytettävissä ajalla maintenanceStart – maintenanceEnd'
-    feature_2: 'Ominaisuus'
-    feature_3: 'Ominaisuus'
+    feature_2: 'Ominaisuus featureName ei ole tällä hetkellä käytettävissä'
 MarkNotForKids: Merkitse lapsille sopimattomaksi
 MarkSafeForKids: Merkitse lapsille sopivaksi
 notForKids:
@@ -1038,7 +1041,26 @@ notForKids:
   confirmYes: 'Kyllä, jatka!'
 moderation:
   report:
-    title: "Ilmoita tästä: %content_type%"
+    title_project: "Ilmoita tästä projektista"
+    title_comment: "Ilmoita tästä kommentista"
+    title_user: "Ilmoita tästä käyttäjästä"
+    title_studio: "Ilmoita tästä studiosta"
+    note_label: "Lisätietoja"
+    select_category: "Valitse luokka"
+    category:
+      copyright: "Tekijänoikeus"
+      sexual_content: "Seksuaalinen sisältö"
+      graphic_violence: "Graafinen väkivalta"
+      hateful_content: "Vihamielinen sisältö"
+      improper_rating: "Virheellinen ikäraja"
+      spam: "Roskaposti"
+      other: "Muu"
+      inappropriate: "Sopimaton"
+      harassment: "Häirintä"
+      impersonation: "Toisena esiintyminen"
+      inappropriate_profile: "Sopimaton profiili"
+      spam_account: "Roskapostitili"
+      inappropriate_content: "Sopimaton sisältö"
     reason_placeholder: "Kerro, miksi teet ilmoituksen..."
     submit: "Lähetä ilmoitus"
     success: "Ilmoituksesi on lähetetty. Kiitos."
@@ -1048,6 +1070,22 @@ moderation:
     unverified: "Varmista, että olet kirjautunut sisään ja tilisi sähköpostiosoite on vahvistettu."
     rate_limited: "Lähetät ilmoituksia liian nopeasti. Odota hetki ja yritä uudelleen."
     suspended: "Tilisi on jäädytetty."
+  my_reports:
+    title: "Omat ilmoitukseni"
+    all: "Kaikki"
+    pending: "Odottaa"
+    accepted: "Hyväksytty"
+    rejected: "Hylätty"
+    empty_all: "Et ole vielä tehnyt yhtään ilmoitusta."
+    empty_pending: "Ei odottavia ilmoituksia."
+    empty_accepted: "Ei hyväksyttyjä ilmoituksia."
+    empty_rejected: "Ei hylättyjä ilmoituksia."
+    report_project: "Projektiilmoitus"
+    report_comment: "Kommenttiilmoitus"
+    report_user: "Käyttäjäilmoitus"
+    report_studio: "Studioilmoitus"
+    category: "Luokka: %category%"
+    resolved: "Käsitelty: %date%"
   appeal:
     button: "Valita"
     title: "Valita tästä päätöksestä"
@@ -1109,6 +1147,8 @@ docs:
   video: "Toista video (ladataan YouTubesta)"
   comments: "Kommentit ja vinkit"
   comments_empty: "Ei vielä kommentteja. Onko jokin epäselvää, vai onko sinulla vinkki? Kirjoita se tähän."
+  show_replies: "Näytä vastaukset (%count%)"
+  loading_replies: "Ladataan vastauksia…"
   reference_jump:
     start: "Aloita"
     move: "Liiku"

@@ -10,6 +10,7 @@ use App\DB\Enum\AppealState;
 use App\Moderation\AppealProcessor;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * @phpstan-extends CRUDController<ContentAppeal>
@@ -21,9 +22,10 @@ class AppealQueueController extends CRUDController
   ) {
   }
 
-  public function approveAppealAction(): RedirectResponse
+  public function approveAppealAction(Request $request): RedirectResponse
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     /** @var ContentAppeal|null $appeal */
     $appeal = $this->admin->getSubject();
@@ -48,9 +50,10 @@ class AppealQueueController extends CRUDController
     return new RedirectResponse($this->admin->generateUrl('list'));
   }
 
-  public function rejectAppealAction(): RedirectResponse
+  public function rejectAppealAction(Request $request): RedirectResponse
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     /** @var ContentAppeal|null $appeal */
     $appeal = $this->admin->getSubject();

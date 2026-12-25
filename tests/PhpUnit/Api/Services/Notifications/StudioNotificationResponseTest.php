@@ -141,6 +141,20 @@ class StudioNotificationResponseTest extends TestCase
     Assert::assertCount(1, $data);
     Assert::assertSame('studio-del', $data[0]->getStudio());
     Assert::assertSame('Studio Expiring', $data[0]->getStudioName());
+    Assert::assertSame('catro-notifications.studio-deletion-warning.message', $data[0]->getMessage());
+  }
+
+  public function testStudioDeletionWarningHasItsOwnTextForRequesters(): void
+  {
+    $user = new User();
+    $user->setId('user-1');
+
+    $notification = new StudioDeletionWarningNotification($user, for_requester: true);
+
+    /** @var NotificationResponse[] $data */
+    $data = $this->createManager()->createNotificationListResponse([$notification], false, $user)->getData();
+
+    Assert::assertSame('catro-notifications.studio-deletion-warning.requester', $data[0]->getMessage());
   }
 
   public function testStudioModerationNotificationPopulatesStudioAndStudioName(): void

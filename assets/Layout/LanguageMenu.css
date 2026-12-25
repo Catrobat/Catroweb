@@ -25,8 +25,8 @@
   padding: 1.25rem 1.5rem;
   background: linear-gradient(
     135deg,
-    var(--primary) 0%,
-    color-mix(in srgb, var(--primary) 85%, black) 100%
+    var(--primary-bg, var(--primary)) 0%,
+    color-mix(in srgb, var(--primary-bg, var(--primary)) 85%, black) 100%
   );
   color: var(--on-primary);
   font-size: 1.25rem;
@@ -183,12 +183,12 @@
   transform: scale(0.97);
 }
 .language-button-ok {
-  background-color: var(--primary);
+  background-color: var(--primary-bg, var(--primary));
   color: var(--on-primary);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 .language-button-ok:hover {
-  background-color: color-mix(in srgb, var(--primary) 90%, black);
+  background-color: color-mix(in srgb, var(--primary-bg, var(--primary)) 90%, black);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 .language-button-cancel {

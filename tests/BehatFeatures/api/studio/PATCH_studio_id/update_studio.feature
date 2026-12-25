@@ -234,6 +234,21 @@ Feature: Updating an existing studio
       }
     """
 
+  Scenario Outline: A valid cover image is accepted whatever its file extension is
+    Given I use a valid JWT Bearer token for "StudioAdmin"
+    And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I add the file "galaxy.jpg" from path "Studio" as "image_file" with the client name "<client_name>"
+    And I request "PATCH" "/api/studios/1"
+    Then the response status code should be "200"
+    And the client response should contain "-thumb@1x.webp"
+
+    Examples:
+      | client_name |
+      | photo.jfif  |
+      | photo.jpe   |
+      | photo       |
+
   Scenario: Updating an image should delete the old image from the server
     Given I use a valid JWT Bearer token for "StudioAdmin"
     And I have a request header "CONTENT_TYPE" with value "multipart/form-data"

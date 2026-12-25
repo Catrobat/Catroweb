@@ -35,7 +35,7 @@ Translation folders are named like share's translation files (`de_DE`, `pt_BR`, 
 
 ## Languages
 
-A visitor's language comes from the `hl` cookie or Accept-Language (`de`, `de_AT`, `zh_TW`), the API's from `?locale=` or Accept-Language. `DocsLibrary::locales()` tries, in order: the locale itself, its `_`/`-` forms, the bare language, share's own locale for that language (the mapping in `TranslatorAwareTrait`: `de` → `de_DE`, `pt` → `pt_BR`, `zh` → `zh_CN`), then English. `de_AT` thus finds `de_DE`. Navigation and pages use the same order; a page shown in English instead of the visitor's language says so.
+A visitor's language comes from the `hl` cookie or Accept-Language, mapped to a locale Share has a translation file for (`LocaleEventListener`: `de_AT` → `de_DE`, `zh_HK` → `zh_TW`, an unknown language → the next accepted one, then `en`), the API's from `?locale=` or Accept-Language. `DocsLibrary::locales()` tries, in order: the locale itself, its `_`/`-` forms, the bare language, share's own locale for that language (the mapping in `TranslatorAwareTrait`: `de` → `de_DE`, `pt` → `pt_BR`, `zh` → `zh_CN`), then English. `de_AT` thus finds `de_DE`. Navigation and pages use the same order; a page shown in English instead of the visitor's language says so.
 
 ## Rendering
 

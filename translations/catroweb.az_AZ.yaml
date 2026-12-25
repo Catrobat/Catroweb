@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Maşın tərcüməsi ilə doldur'
   machineTranslationFailed: 'Maşın tərcüməsi hazırda əlçatan deyil. Bir az sonra yenidən cəhd et.'
   machineTranslationUnsupported: 'Bu dil üçün maşın tərcüməsi əlçatan deyil.'
-  signApp:
-    generate_key: Açar yarat
-    help: Kömək
 remixGraph:
   showRemixGraph: 'Remiks qrafiki'
   by: 'müəllif:'
@@ -288,7 +285,7 @@ parent:
       text: 'Aİ-nin uşaqların müdafiəsi qaydalarına (GDPR) və COPPA-ya görə sənin bu hüquqların var: uşağın haqqında saxladığımız məlumatlara baxmaq, həmin məlumatların surətini istəmək, razılığını istənilən vaxt geri götürmək (bu, hesabı məhdudlaşdırır) və uşağının hesabının və bütün əlaqəli məlumatların birdəfəlik silinməsini tələb etmək.'
     minorRestrictions:
       title: 'Azyaşlı hesablarına hansı məhdudiyyətlər tətbiq olunur?'
-      text: '16 yaşdan kiçik istifadəçilər rəy yaza və oxuya, digər istifadəçiləri izləyə və ya uşaqlar üçün uyğun olmayan kimi işarələnmiş məzmuna baxa bilməz. Onlar yenə də layihələr yarada və yükləyə, açıq layihələrə baxa və layihələrə bəyənmə ilə reaksiya verə bilərlər. Bu məhdudiyyətlər təhlükəsiz öyrənmə mühiti yaratmaq üçündür.'
+      text: '14 yaşdan kiçik istifadəçilər rəy yaza və oxuya, digər istifadəçiləri izləyə və ya uşaqlar üçün uyğun olmayan kimi işarələnmiş məzmuna baxa bilməz. Onlar yenə də layihələr yarada və yükləyə, açıq layihələrə baxa və layihələrə bəyənmə ilə reaksiya verə bilərlər. Bu məhdudiyyətlər təhlükəsiz öyrənmə mühiti yaratmaq üçündür.'
     manageButton: 'Uşağının hesabını idarə et'
   portal:
     title: 'Valideyn Portalı'
@@ -469,6 +466,10 @@ registration:
     helpTitle: 'E-poçt gəlmədi?'
     hint: 'Spam qovluğunu yoxla. Link 24 saat etibarlıdır.'
     resendButton: 'Təsdiq e-poçtunu yenidən göndər'
+    wrongEmail: 'Səhv e-poçt ünvanı daxil etdin?'
+    changeButton: 'E-poçt ünvanını dəyiş'
+    changed: 'Hazırdır! Düzəltdiyin ünvana yeni təsdiq e-poçtu göndərdik.'
+    rateLimited: 'Bu gün e-poçt ünvanını çox dəfə dəyişdin. Sabah yenidən yoxla.'
   consentPending:
     title: 'Valideyn razılığı gözlənilir'
     message: 'E-poçtun təsdiqləndi! Platformadan tam istifadə etməzdən əvvəl valideynin və ya qəyyumun razılıq verməlidir.'
@@ -698,6 +699,7 @@ catro-notifications:
   noProjects: 'Deyəsən layihə bildirişin yoxdur.'
   studio-deletion-warning:
     message: '"%studio_name%" studiyanda heç bir layihə yoxdur və 90 gündür orada heç nə baş verməyib. Layihə əlavə etməsən, %days% gün sonra silinəcək.'
+    requester: 'Qoşulmaq üçün sorğu göndərdiyin "%studio_name%" studiyasında heç bir layihə yoxdur və 90 gündür orada heç nə baş verməyib. Studiya %days% gün sonra sorğunla birlikdə silinəcək.'
   project-files-lost:
     message: 'Server xətası səbəbindən %count% layihənin faylları itdi: %projects%. Onları Pocket Code-dan yenidən yükləyənə qədər gizli qalacaqlar. 14 gün ərzində yenidən yüklənməyən layihələr silinəcək.'
     more: 'və daha %count%'
@@ -706,6 +708,8 @@ catro-notifications:
     deletion: 'Gizlədilmiş məzmun, onu düzəltməsən və ya etiraz etməsən, gizlədildikdən %days% gün sonra silinəcək.'
   moderation-hidden:
     message: 'Moderator sənin məzmunun haqqında şikayəti yoxladı və cəmiyyət qaydalarımızı pozduğu üçün onu gizlətdi.'
+  moderation-avatar-removed:
+    message: 'Profil şəklin silindi, çünki böyüklər üçün məzmuna bənzəyirdi. Başqa bir şəkil yükləyə bilərsən.'
   moderation-reason:
     image: '{1}Bir şəkil (%names%) böyüklər üçün məzmuna bənzəyirdi.|]1,Inf]Bəzi şəkillər (%names%) böyüklər üçün məzmuna bənzəyirdi.'
     screenshot: 'Ekran görüntüsü böyüklər üçün məzmuna bənzəyirdi.'
@@ -1027,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Əlavə məlumat: additionalInfo'
     feature_1: 'featureName funksiyası maintenanceStart - maintenanceEnd arasında mövcud deyil'
-    feature_2: 'Funksiya'
-    feature_3: 'Funksiya'
+    feature_2: 'featureName funksiyası hazırda mövcud deyil'
 MarkNotForKids: 'Uşaqlar üçün təhlükəsiz deyil kimi işarələ'
 MarkSafeForKids: 'Uşaqlar üçün təhlükəsiz kimi işarələ'
 notForKids:
@@ -1038,7 +1041,26 @@ notForKids:
   confirmYes: 'Bəli, davam et!'
 moderation:
   report:
-    title: 'Bu %content_type% barədə şikayət et'
+    title_project: "Bu layihə barədə şikayət et"
+    title_comment: "Bu şərh barədə şikayət et"
+    title_user: "Bu istifadəçi barədə şikayət et"
+    title_studio: "Bu studiya barədə şikayət et"
+    note_label: "Əlavə təfərrüatlar"
+    select_category: "Zəhmət olmasa, kateqoriya seç"
+    category:
+      copyright: "Müəllif hüququ"
+      sexual_content: "Cinsi məzmun"
+      graphic_violence: "Qrafik zorakılıq"
+      hateful_content: "Nifrət məzmunu"
+      improper_rating: "Yanlış reytinq"
+      spam: "Spam"
+      other: "Digər"
+      inappropriate: "Uyğunsuz"
+      harassment: "Təqib"
+      impersonation: "Başqasının adından çıxış etmə"
+      inappropriate_profile: "Uyğunsuz profil"
+      spam_account: "Spam hesab"
+      inappropriate_content: "Uyğunsuz məzmun"
     reason_placeholder: 'Niyə şikayət etdiyini izah et...'
     submit: 'Şikayəti göndər'
     success: 'Şikayətin göndərildi. Təşəkkürlər.'
@@ -1048,6 +1070,22 @@ moderation:
     unverified: 'Daxil olduğuna və hesabının e-poçtunun təsdiqləndiyinə əmin ol.'
     rate_limited: 'Şikayətləri çox tez göndərirsən. Bir az gözlə və yenidən cəhd et.'
     suspended: 'Hesabın dayandırılıb.'
+  my_reports:
+    title: "Şikayətlərim"
+    all: "Hamısı"
+    pending: "Gözləyir"
+    accepted: "Qəbul edilib"
+    rejected: "Rədd edilib"
+    empty_all: "Hələ heç bir şikayət göndərməmisən."
+    empty_pending: "Gözləyən şikayət yoxdur."
+    empty_accepted: "Qəbul edilmiş şikayət yoxdur."
+    empty_rejected: "Rədd edilmiş şikayət yoxdur."
+    report_project: "Layihə şikayəti"
+    report_comment: "Şərh şikayəti"
+    report_user: "İstifadəçi şikayəti"
+    report_studio: "Studiya şikayəti"
+    category: "Kateqoriya: %category%"
+    resolved: "Həll edilib: %date%"
   appeal:
     button: 'Etiraz et'
     title: 'Bu qərara etiraz et'
@@ -1109,6 +1147,8 @@ docs:
   video: "Videonu oynat (YouTube-dan yüklənir)"
   comments: "Şərhlər və məsləhətlər"
   comments_empty: "Hələ şərh yoxdur. Nəsə aydın deyil, yoxsa məsləhətin var? Buraya yaz."
+  show_replies: "Cavabları göstər (%count%)"
+  loading_replies: "Cavablar yüklənir…"
   reference_jump:
     start: "Başla"
     move: "Hərəkət et"

@@ -29,19 +29,16 @@ class UserApiLoader extends AbstractApiLoader
     return $this->user_manager->canAccessProfile($user, $viewer);
   }
 
-  public function searchUsers(string $query, int $limit, int $offset): array
+  /**
+   * @return array{items: list<mixed>, has_more: bool}
+   */
+  public function searchUsersPage(string $query, int $limit, int $offset): array
   {
     if ('' === trim($query) || ctype_space($query)) {
-      return [];
+      return ['items' => [], 'has_more' => false];
     }
 
-    return $this->user_manager->search($query, $limit, $offset);
-  }
-
-  /** @return User[] search results; the list without a query is getAllUsersKeyset() */
-  public function getAllUsers(string $query, int $limit, int $offset): array
-  {
-    return $this->user_manager->search($query, $limit, $offset);
+    return $this->user_manager->searchPage($query, $limit, $offset);
   }
 
   /**

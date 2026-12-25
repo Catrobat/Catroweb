@@ -34,7 +34,7 @@ class TagsAdmin extends AbstractAdmin
       ->remove('acl')
       ->remove('delete')
       ->remove('create')
-      ->add('update_tags')
+      ->add('update_tags', methods: ['POST'])
     ;
   }
 

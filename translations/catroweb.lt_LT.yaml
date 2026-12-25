@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Užpildyti mašininiu vertimu'
   machineTranslationFailed: 'Mašininis vertimas šiuo metu nepasiekiamas. Bandyk dar kartą vėliau.'
   machineTranslationUnsupported: 'Mašininis vertimas šiai kalbai nepasiekiamas.'
-  signApp:
-    generate_key: Generuoti raktą
-    help: Pagalba
 remixGraph:
   showRemixGraph: 'Remiksų grafas'
   by: 'autorius'
@@ -288,7 +285,7 @@ parent:
       text: 'Pagal ES vaikų apsaugos taisykles (BDAR) ir COPPA turi teisę: peržiūrėti duomenis, kuriuos turime apie tavo vaiką, gauti tų duomenų kopiją, bet kada atšaukti savo sutikimą (tai apriboja paskyrą) ir paprašyti visam laikui ištrinti tavo vaiko paskyrą bei visus susijusius duomenis.'
     minorRestrictions:
       title: 'Kokie apribojimai taikomi nepilnamečių paskyroms?'
-      text: 'Jaunesni nei 16 metų naudotojai negali rašyti ar skaityti komentarų, sekti kitų naudotojų ar matyti turinio, pažymėto kaip netinkamas vaikams. Jie vis tiek gali kurti ir įkelti projektus, naršyti viešus projektus ir reaguoti į projektus. Šie apribojimai taikomi siekiant užtikrinti saugią mokymosi aplinką.'
+      text: 'Jaunesni nei 14 metų naudotojai negali rašyti ar skaityti komentarų, sekti kitų naudotojų ar matyti turinio, pažymėto kaip netinkamas vaikams. Jie vis tiek gali kurti ir įkelti projektus, naršyti viešus projektus ir reaguoti į projektus. Šie apribojimai taikomi siekiant užtikrinti saugią mokymosi aplinką.'
     manageButton: 'Tvarkyti vaiko paskyrą'
   portal:
     title: 'Tėvų portalas'
@@ -469,6 +466,10 @@ registration:
     helpTitle: 'Negavai laiško?'
     hint: 'Patikrink šlamšto aplanką. Nuoroda galioja 24 valandas.'
     resendButton: 'Siųsti patvirtinimo laišką dar kartą'
+    wrongEmail: 'Įvedei neteisingą el. pašto adresą?'
+    changeButton: 'Pakeisti el. pašto adresą'
+    changed: 'Atlikta! Išsiuntėme naują patvirtinimo laišką ištaisytu adresu.'
+    rateLimited: 'Šiandien per daug kartų pakeitei el. pašto adresą. Pabandyk dar kartą rytoj.'
   consentPending:
     title: 'Laukiama tėvų sutikimo'
     message: 'Tavo el. paštas patvirtintas! Kad galėtum visavertiškai naudotis platforma, tėvai arba globėjas turi duoti sutikimą.'
@@ -698,6 +699,7 @@ catro-notifications:
   noProjects: 'Panašu, kad neturi jokių pranešimų apie projektus.'
   studio-deletion-warning:
     message: 'Tavo studijoje „%studio_name%“ nėra projektų ir 90 dienų joje nieko nevyko. Ji bus ištrinta po %days% d., nebent pridėsi projektą.'
+    requester: 'Studijoje „%studio_name%“, prie kurios paprašei prisijungti, nėra projektų ir 90 dienų joje nieko nevyko. Ji bus ištrinta po %days% d. kartu su tavo prašymu.'
   project-files-lost:
     message: 'Dėl serverio klaidos prarasti %count% tavo projektų failai: %projects%. Jie paslėpti, kol iš naujo juos įkelsi iš Pocket Code. Projektai, kurie nebus įkelti iš naujo per 14 dienų, bus ištrinti.'
     more: 'ir dar %count%'
@@ -706,6 +708,8 @@ catro-notifications:
     deletion: 'Paslėptas turinys bus ištrintas praėjus %days% d. nuo jo paslėpimo, nebent jį pataisysi arba pateiksi apeliaciją.'
   moderation-hidden:
     message: 'Moderatorius peržiūrėjo pranešimą apie tavo turinį ir jį paslėpė, nes jis pažeidžia mūsų bendruomenės taisykles.'
+  moderation-avatar-removed:
+    message: 'Tavo profilio paveikslėlis pašalintas, nes atrodė kaip turinys suaugusiesiems. Gali įkelti kitą.'
   moderation-reason:
     image: '{1}Paveikslėlis (%names%) atrodė kaip turinys suaugusiesiems.|]1,Inf]Kai kurie paveikslėliai (%names%) atrodė kaip turinys suaugusiesiems.'
     screenshot: 'Ekrano kopija atrodė kaip turinys suaugusiesiems.'
@@ -1027,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Papildoma informacija: additionalInfo'
     feature_1: 'Funkcija featureName nepasiekiama nuo maintenanceStart iki maintenanceEnd'
-    feature_2: 'Funkcija'
-    feature_3: 'Funkcija'
+    feature_2: 'Funkcija featureName šiuo metu nepasiekiama'
 MarkNotForKids: 'Pažymėti kaip netinkamą vaikams'
 MarkSafeForKids: 'Pažymėti kaip tinkamą vaikams'
 notForKids:
@@ -1038,7 +1041,26 @@ notForKids:
   confirmYes: 'Taip, tęsti!'
 moderation:
   report:
-    title: 'Pranešti apie: %content_type%'
+    title_project: "Pranešti apie šį projektą"
+    title_comment: "Pranešti apie šį komentarą"
+    title_user: "Pranešti apie šį naudotoją"
+    title_studio: "Pranešti apie šią studiją"
+    note_label: "Papildoma informacija"
+    select_category: "Pasirink kategoriją"
+    category:
+      copyright: "Autorių teisės"
+      sexual_content: "Seksualinis turinys"
+      graphic_violence: "Grafinis smurtas"
+      hateful_content: "Neapykantą skatinantis turinys"
+      improper_rating: "Netinkamas įvertinimas"
+      spam: "Šlamštas"
+      other: "Kita"
+      inappropriate: "Netinkama"
+      harassment: "Priekabiavimas"
+      impersonation: "Apsimetinėjimas kitu asmeniu"
+      inappropriate_profile: "Netinkamas profilis"
+      spam_account: "Šlamšto paskyra"
+      inappropriate_content: "Netinkamas turinys"
     reason_placeholder: 'Aprašyk, kodėl apie tai pranešai...'
     submit: 'Pateikti pranešimą'
     success: 'Tavo pranešimas pateiktas. Ačiū.'
@@ -1048,6 +1070,22 @@ moderation:
     unverified: 'Įsitikink, kad esi prisijungęs ir tavo paskyros el. pašto adresas patvirtintas.'
     rate_limited: 'Pranešimus teiki per greitai. Palauk ir bandyk dar kartą.'
     suspended: 'Tavo paskyra sustabdyta.'
+  my_reports:
+    title: "Mano pranešimai"
+    all: "Visi"
+    pending: "Laukiama"
+    accepted: "Priimta"
+    rejected: "Atmesta"
+    empty_all: "Dar nesi pateikęs(usi) jokių pranešimų."
+    empty_pending: "Nėra laukiančių pranešimų."
+    empty_accepted: "Nėra priimtų pranešimų."
+    empty_rejected: "Nėra atmestų pranešimų."
+    report_project: "Pranešimas apie projektą"
+    report_comment: "Pranešimas apie komentarą"
+    report_user: "Pranešimas apie naudotoją"
+    report_studio: "Pranešimas apie studiją"
+    category: "Kategorija: %category%"
+    resolved: "Išnagrinėta: %date%"
   appeal:
     button: 'Apskųsti'
     title: 'Apskųsti šį sprendimą'
@@ -1109,6 +1147,8 @@ docs:
   video: "Paleisti vaizdo įrašą (įkeliamas iš YouTube)"
   comments: "Komentarai ir patarimai"
   comments_empty: "Komentarų dar nėra. Kažkas neaišku, ar turi patarimą? Parašyk jį čia."
+  show_replies: "Rodyti atsakymus (%count%)"
+  loading_replies: "Įkeliami atsakymai…"
   reference_jump:
     start: "Pradėk"
     move: "Judėk"

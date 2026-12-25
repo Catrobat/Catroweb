@@ -95,6 +95,26 @@ final class CleanInactiveUsersCommandTest extends KernelTestCase
     $this->assertNull($this->em->find(User::class, $returned)?->getInactivityWarnedAt(), 'a login after the warning cancels it');
   }
 
+  public function testNeitherWarnsNorDeletesSuspendedOrDisabledAccounts(): void
+  {
+    $kept = [];
+    foreach (['profile_hidden = 1', 'enabled = 0'] as $state) {
+      foreach ([null, '-31 days'] as $warned) {
+        $id = $this->user('-3 years', '-3 years', $warned);
+        $this->em->getConnection()->executeStatement('UPDATE fos_user SET '.$state.' WHERE id = ?', [$id]);
+        $kept[$state.' warned '.($warned ?? 'never')] = $id;
+      }
+    }
+
+    new CommandTester($this->command())->execute([]);
+    $this->em->clear();
+
+    foreach ($kept as $case => $id) {
+      $this->assertNotNull($this->em->find(User::class, $id), $case);
+      $this->assertNotContains($id.'@example.org', $this->mailed, $case);
+    }
+  }
+
   public function testStopsWhenTheMailBudgetRunsOutAndRecordsOnlyDeliveredWarnings(): void
   {
     $first = $this->user('-3 years', null, null, [], '00000001-0000-4000-8000-'.substr(bin2hex(random_bytes(6)), 0, 12));
@@ -109,6 +129,36 @@ final class CleanInactiveUsersCommandTest extends KernelTestCase
     $this->assertNull($this->em->find(User::class, $undelivered)?->getInactivityWarnedAt(), 'not delivered: not recorded');
     $this->assertNull($this->em->find(User::class, $over_budget)?->getInactivityWarnedAt());
     $this->assertNotContains($over_budget.'@example.org', $this->mailed);
+  }
+
+  public function testSkipsInvalidAndEmptyAddressesWithoutCountingAsProviderFailures(): void
+  {
+    $suffix = substr(bin2hex(random_bytes(6)), 0, 12);
+    $bad_addresses = ['', 'a..b@example.com', 'invalid-address', 'no-domain@', 'user@localhost', 'two@@example.com'];
+    $bad_ids = [];
+    foreach ($bad_addresses as $index => $bad_email) {
+      $id = sprintf('0000000%d-0000-4000-8000-%s', $index + 1, $suffix);
+      $this->user('-3 years', null, null, [], $id);
+      $this->em->getConnection()->executeStatement('UPDATE fos_user SET email = ? WHERE id = ?', [$bad_email, $id]);
+      $bad_ids[] = $id;
+    }
+
+    $valid_id = sprintf('0000000%d-0000-4000-8000-%s', count($bad_addresses) + 1, $suffix);
+    $this->user('-3 years', null, null, [], $valid_id);
+    $this->em->clear();
+
+    $tester = new CommandTester($this->command());
+    $this->assertSame(0, $tester->execute([]));
+    $this->em->clear();
+
+    foreach ($bad_ids as $id) {
+      $this->assertNull($this->em->find(User::class, $id)?->getInactivityWarnedAt());
+    }
+    $this->assertNotNull($this->em->find(User::class, $valid_id)?->getInactivityWarnedAt());
+    $this->assertContains($valid_id.'@example.org', $this->mailed);
+    foreach ($bad_addresses as $bad_email) {
+      $this->assertNotContains($bad_email, $this->mailed);
+    }
   }
 
   public function testRecoversFreshEntityManagerAfterClosedManagerReset(): void

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\Notifications\ModerationNotification;
+use App\DB\Entity\User\User;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportCategory;
 use App\Moderation\AutoModerationService;
@@ -16,13 +18,16 @@ use App\Security\ContentSafety\ContentSafetyResult;
 use App\Security\ContentSafety\ContentSafetyScanner;
 use App\Storage\ScreenshotRepository;
 use App\Studio\StudioManager;
+use App\User\UserAvatarService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 
 /**
  * @internal
@@ -326,10 +331,152 @@ class ScanContentImagesHandlerTest extends TestCase
     $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1'));
   }
 
-  private function handler(ContentSafetyScanner $scanner, AutoModerationService $auto_moderation, float $threshold = 0.9, float $hide_threshold = 0.995, int $hide_min_images = 2, ?LoggerInterface $logger = null): ScanContentImagesHandler
+  #[DataProvider('provideRetryDelays')]
+  public function testAScanTheScannerCouldNotFinishIsQueuedAgain(?int $attempt, int $delay_minutes): void
+  {
+    // The first image is fine, then the scanner goes down.
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturnCallback(static fn (string $blob): ContentSafetyResult => 's' === $blob[0]
+      ? new ContentSafetyResult(safe: true, nsfwScore: 0.01)
+      : ContentSafetyResult::unavailable());
+
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->never())->method('flagForReview');
+    $auto_moderation->expects($this->once())->method('queueImageScan')->with(ContentType::Project, 'p1', $delay_minutes * 60_000, ($attempt ?? 0) + 1);
+
+    $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1', $attempt));
+  }
+
+  /** @return iterable<string, array{int|null, int}> */
+  public static function provideRetryDelays(): iterable
+  {
+    yield 'first' => [null, 30];
+    yield 'second' => [1, 60];
+    yield 'third' => [2, 120];
+    yield 'fourth' => [3, 240];
+    yield 'fifth' => [4, 360];
+    yield 'last' => [ScanContentImagesHandler::MAX_ATTEMPTS - 1, 360];
+  }
+
+  public function testAnUnfinishedScanThatFlaggedAnImageIsNotQueuedAgain(): void
+  {
+    // An admin looks at the content now; another scan would flag the same image again after their decision.
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturnCallback(static fn (string $blob): ContentSafetyResult => 's' === $blob[0]
+      ? new ContentSafetyResult(safe: false, nsfwScore: 0.99)
+      : ContentSafetyResult::unavailable());
+
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->once())->method('flagForReview');
+    $auto_moderation->expects($this->never())->method('queueImageScan');
+
+    $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1'));
+  }
+
+  public function testACompletedScanAndADisabledScannerAreNotQueuedAgain(): void
+  {
+    foreach ([new ContentSafetyResult(safe: true, nsfwScore: 0.01), ContentSafetyResult::skipped()] as $result) {
+      $scanner = $this->createStub(ContentSafetyScanner::class);
+      $scanner->method('scanImageBlob')->willReturn($result);
+      $auto_moderation = $this->createMock(AutoModerationService::class);
+      $auto_moderation->expects($this->never())->method('queueImageScan');
+
+      $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1'));
+    }
+  }
+
+  public function testTheJobFailsWhenTheScannerStaysDown(): void
+  {
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturn(ContentSafetyResult::unavailable());
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->never())->method('queueImageScan');
+
+    $this->expectException(UnrecoverableMessageHandlingException::class);
+    $this->handler($scanner, $auto_moderation)(new ScanContentImages('project', 'p1', ScanContentImagesHandler::MAX_ATTEMPTS));
+  }
+
+  public function testAMessageQueuedBeforeAttemptsWereCountedIsHandled(): void
+  {
+    $message = unserialize(str_replace(
+      ['":3:{', 's:7:"attempt";N;'],
+      ['":2:{', ''],
+      serialize(new ScanContentImages('project', 'p1')),
+    ));
+    $this->assertInstanceOf(ScanContentImages::class, $message);
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanImageBlob')->willReturn(ContentSafetyResult::unavailable());
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->once())->method('queueImageScan')->with(ContentType::Project, 'p1', ScanContentImagesHandler::RETRY_DELAY_MS, 1);
+
+    $this->handler($scanner, $auto_moderation)($message);
+  }
+
+  public function testALaterAvatarScanRemovesWhatTheUploadWouldHaveRejected(): void
+  {
+    foreach ([[new ContentSafetyResult(safe: false, nsfwScore: 0.95), null], [new ContentSafetyResult(safe: true, nsfwScore: 0.1), 'data:image/png;base64,AAAA']] as [$result, $avatar]) {
+      $user = new User();
+      $user->setAvatar('data:image/png;base64,AAAA');
+      $scanner = $this->createStub(ContentSafetyScanner::class);
+      $scanner->method('scanDataUri')->willReturn($result);
+      $auto_moderation = $this->createMock(AutoModerationService::class);
+      $auto_moderation->expects($this->never())->method('queueImageScan');
+
+      $persisted = [];
+      $this->handler($scanner, $auto_moderation, user: $user, on_persist: static function (object $entity) use (&$persisted): void {
+        $persisted[] = $entity;
+      })(new ScanContentImages('user', 'u1'));
+
+      $this->assertSame($avatar, $user->getAvatar());
+      // Only the user whose picture was removed is told.
+      $this->assertCount(null === $avatar ? 1 : 0, $persisted);
+      foreach ($persisted as $notification) {
+        $this->assertInstanceOf(ModerationNotification::class, $notification);
+        $this->assertSame($user, $notification->getUser());
+        $this->assertSame(ScanContentImagesHandler::NOTIFICATION_AVATAR_REMOVED, $notification->getModerationAction());
+      }
+    }
+  }
+
+  public function testAnAvatarReplacedDuringTheScanStays(): void
+  {
+    $user = new User();
+    $user->setAvatar('data:image/png;base64,AAAA');
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanDataUri')->willReturn(new ContentSafetyResult(safe: false, nsfwScore: 0.95));
+
+    $this->handler($scanner, $this->createStub(AutoModerationService::class), user: $user, on_refresh: static function (User $user): void {
+      $user->setAvatar('data:image/png;base64,BBBB');
+    })(new ScanContentImages('user', 'u1'));
+
+    $this->assertSame('data:image/png;base64,BBBB', $user->getAvatar());
+  }
+
+  public function testAnAvatarScanIsQueuedAgainWhileTheScannerIsDown(): void
+  {
+    $user = new User();
+    $user->setAvatar('data:image/png;base64,AAAA');
+    $scanner = $this->createStub(ContentSafetyScanner::class);
+    $scanner->method('scanDataUri')->willReturn(ContentSafetyResult::unavailable());
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->once())->method('queueImageScan')->with(ContentType::User, 'u1', ScanContentImagesHandler::RETRY_DELAY_MS, 1);
+
+    $this->handler($scanner, $auto_moderation, user: $user)(new ScanContentImages('user', 'u1'));
+
+    $this->assertNotNull($user->getAvatar());
+  }
+
+  private function handler(ContentSafetyScanner $scanner, AutoModerationService $auto_moderation, float $threshold = 0.9, float $hide_threshold = 0.995, int $hide_min_images = 2, ?LoggerInterface $logger = null, ?User $user = null, ?\Closure $on_refresh = null, ?\Closure $on_persist = null): ScanContentImagesHandler
   {
     $entity_manager = $this->createStub(EntityManagerInterface::class);
-    $entity_manager->method('find')->willReturn(new Project());
+    $entity_manager->method('find')->willReturn($user ?? new Project());
+    if (null !== $on_refresh) {
+      $entity_manager->method('refresh')->willReturnCallback($on_refresh);
+    }
+
+    if (null !== $on_persist) {
+      $entity_manager->method('persist')->willReturnCallback($on_persist);
+    }
 
     $extracted_file_repository = $this->createStub(ExtractedFileRepository::class);
     $extracted_file_repository->method('loadProjectExtractedFile')->willReturn(new ExtractedCatrobatFile($this->dir, '', 'p1'));
@@ -345,6 +492,7 @@ class ScanContentImagesHandlerTest extends TestCase
       $this->createStub(StudioManager::class),
       $scanner,
       $auto_moderation,
+      $this->createStub(UserAvatarService::class),
       $logger ?? new NullLogger(),
       $threshold,
       $hide_threshold,

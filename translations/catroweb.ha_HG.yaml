@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Cika da fassarar na''ura'
   machineTranslationFailed: 'Fassarar na''ura ba ta samuwa a yanzu. Don Allah sake gwadawa daga baya.'
   machineTranslationUnsupported: 'Fassarar na''ura ba ta samuwa don wannan harshe.'
-  signApp:
-    generate_key: Samar da maɓalli
-    help: Taimako
 remixGraph:
   showRemixGraph: "Jadawalin remix"
   by: 'by'
@@ -271,7 +268,7 @@ parent:
       text: "Ƙarƙashin dokokin kare yara na EU (GDPR) da COPPA, kana da haƙƙin: duba bayanan da muke riƙe game da ɗanka, neman kwafin waɗannan bayanai, janye izininka a kowane lokaci (wanda zai takaita asusun), da neman goge asusun ɗanka da duk bayanan da ke da alaƙa har abada."
     minorRestrictions:
       title: "Waɗanne iyakoki ne ke aiki ga asusun ƙananan yara?"
-      text: "Masu amfani ƙasa da shekara 16 ba za su iya rubuta ko karanta sharhi ba, bin wasu masu amfani, ko duba abubuwan da aka yiwa alamar ba su dace da yara ba. Har yanzu za su iya ƙirƙira da ɗora ayyuka, bincika ayyukan jama'a, da yin martani ga ayyuka. Waɗannan iyakoki suna nan don samar da yanayin koyo mai aminci."
+      text: "Masu amfani ƙasa da shekara 14 ba za su iya rubuta ko karanta sharhi ba, bin wasu masu amfani, ko duba abubuwan da aka yiwa alamar ba su dace da yara ba. Har yanzu za su iya ƙirƙira da ɗora ayyuka, bincika ayyukan jama'a, da yin martani ga ayyuka. Waɗannan iyakoki suna nan don samar da yanayin koyo mai aminci."
     manageButton: "Sarrafa Asusun Ɗanka"
   portal:
     title: "Shafin Iyaye"
@@ -449,6 +446,10 @@ registration:
     helpTitle: "Ba ka sami imel ba?"
     hint: "Duba babban fayil na spam. Hanyar haɗin tana aiki na awanni 24."
     resendButton: "Sake aika imel na tabbatarwa"
+    wrongEmail: 'Ka shigar da adireshin imel mara kyau?'
+    changeButton: 'Canja adireshin imel'
+    changed: 'An gama! Mun aika sabon imel na tabbatarwa zuwa adireshin da aka gyara.'
+    rateLimited: 'Ka canja adireshin imel naka sau da yawa a yau. Don Allah sake gwadawa gobe.'
   consentPending:
     title: "Ana jiran izinin iyaye"
     message: "An tabbatar da imel ɗinka! Kafin ka iya amfani da dandalin gaba ɗaya, iyaye ko mai kula yana buƙatar ba da izini."
@@ -676,6 +677,7 @@ catro-notifications:
   noProjects: "Da alama ba ka da sanarwar ayyuka."
   studio-deletion-warning:
     message: 'Situdiyonka "%studio_name%" ba shi da ayyuka kuma babu abin da ya faru a cikinsa tsawon kwanaki 90. Za a goge shi cikin kwanaki %days% sai dai idan ka ƙara aiki.'
+    requester: 'Situdiyon "%studio_name%" da ka nemi shiga ba shi da ayyuka kuma babu abin da ya faru a cikinsa tsawon kwanaki 90. Za a goge shi cikin kwanaki %days% tare da buƙatarka.'
   project-files-lost:
     message: 'Kuskuren sabar ya sa fayilolin %count% daga cikin ayyukanka sun ɓace: %projects%. An ɓoye su har sai ka sake ɗora su daga Pocket Code. Ayyukan da ba a sake ɗora su ba cikin kwanaki 14 za a goge su.'
     more: 'da ƙarin %count%'
@@ -684,6 +686,8 @@ catro-notifications:
     deletion: 'Za a goge abin da aka ɓoye kwanaki %days% bayan an ɓoye shi sai dai idan ka gyara shi ko ka ɗaukaka ƙara.'
   moderation-hidden:
     message: 'Mai daidaitawa ya duba rahoto game da abin da ka saka kuma ya ɓoye shi saboda ya karya dokokin al''ummarmu.'
+  moderation-avatar-removed:
+    message: 'An cire hoton bayanin martabarka saboda ya yi kama da abin manya. Kana iya ɗora wani.'
   moderation-reason:
     image: '{1}Wani hoto (%names%) ya yi kama da abin manya.|]1,Inf]Wasu hotuna (%names%) sun yi kama da abin manya.'
     screenshot: 'Hoton allo ya yi kama da abin manya.'
@@ -1005,8 +1009,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Ƙarin bayani: additionalInfo"
     feature_1: "Fasalin featureName baya samuwa daga maintenanceStart har zuwa maintenanceEnd"
-    feature_2: "Fasalin"
-    feature_3: "Fasalin"
+    feature_2: 'Siffar featureName ba ta samuwa a halin yanzu'
 MarkNotForKids: "Yiwa alamar bai dace da yara ba"
 MarkSafeForKids: "Yiwa alamar ya dace da yara"
 notForKids:
@@ -1016,7 +1019,26 @@ notForKids:
   confirmYes: "Eh, ci gaba!"
 moderation:
   report:
-    title: "Kai rahoton wannan %content_type%"
+    title_project: "Kai rahoton wannan aikin"
+    title_comment: "Kai rahoton wannan sharhi"
+    title_user: "Kai rahoton wannan mai amfani"
+    title_studio: "Kai rahoton wannan studio"
+    note_label: "Ƙarin bayani"
+    select_category: "Da fatan za a zaɓi rukuni"
+    category:
+      copyright: "Haƙƙin mallaka"
+      sexual_content: "Abun ciki na jima'i"
+      graphic_violence: "Tashin hankali mai tsanani"
+      hateful_content: "Abun ciki na ƙiyayya"
+      improper_rating: "Kima mara dacewa"
+      spam: "Spam"
+      other: "Wani"
+      inappropriate: "Bai dace ba"
+      harassment: "Cin zarafi"
+      impersonation: "Yin kama da wani"
+      inappropriate_profile: "Bayanan martaba mara dacewa"
+      spam_account: "Asusun spam"
+      inappropriate_content: "Abun ciki mara dacewa"
     reason_placeholder: "Don Allah bayyana dalilin da yasa kake kai rahoton wannan..."
     submit: "Aika Rahoto"
     success: "An aika rahotonka. Na gode."
@@ -1026,6 +1048,22 @@ moderation:
     unverified: "Don Allah tabbatar ka shiga kuma an tabbatar da imel na asusunka."
     rate_limited: "Kana aika rahotanni da sauri sosai. Don Allah jira ka sake gwadawa."
     suspended: "An dakatar da asusunka."
+  my_reports:
+    title: "Rahotannina"
+    all: "Duka"
+    pending: "Masu jira"
+    accepted: "An karɓa"
+    rejected: "An ƙi"
+    empty_all: "Har yanzu ba ka kai wani rahoto ba."
+    empty_pending: "Babu rahotanni masu jira."
+    empty_accepted: "Babu rahotannin da aka karɓa."
+    empty_rejected: "Babu rahotannin da aka ƙi."
+    report_project: "Rahoton aiki"
+    report_comment: "Rahoton sharhi"
+    report_user: "Rahoton mai amfani"
+    report_studio: "Rahoton studio"
+    category: "Rukuni: %category%"
+    resolved: "An warware: %date%"
   appeal:
     button: "Ɗaukaka ƙara"
     title: "Ɗaukaka ƙara kan wannan hukunci"
@@ -1087,6 +1125,8 @@ docs:
   video: "Kunna bidiyo (yana lodawa daga YouTube)"
   comments: "Sharhi da shawarwari"
   comments_empty: "Babu sharhi tukuna. Akwai abin da bai fito fili ba, ko kana da shawara? Rubuta shi a nan."
+  show_replies: "Nuna amsoshi (%count%)"
+  loading_replies: "Ana loda amsoshi…"
   reference_jump:
     start: "Fara"
     move: "Motsa"

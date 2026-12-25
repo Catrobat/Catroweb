@@ -113,7 +113,8 @@ class ProjectExtensionManager
 
   public function isAnEmbroideryProject(string $code_xml): bool
   {
-    return str_contains($code_xml, '<brick type="StitchBrick">');
+    // Any embroidery brick, not only the single stitch (same list as CodeStatisticsParser)
+    return 1 === preg_match('/<brick type="(Stitch|RunningStitch|StopRunningStitch|ZigZagStitch|TripleStitch|SewUp|SetThreadColor|WriteEmbroideryToFile)Brick"/', $code_xml);
   }
 
   public function isAMindstormsProject(string $code_xml): bool

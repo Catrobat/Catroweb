@@ -109,6 +109,19 @@ class ProjectsResponseManager extends AbstractResponseManager
   }
 
   /**
+   * @param array<Project|SpecialProject> $projects
+   *
+   * @return array<Project|SpecialProject>
+   */
+  private function withoutProjectsHiddenFromCurrentMinor(array $projects): array
+  {
+    return array_values(array_filter(
+      $projects,
+      fn (Project|SpecialProject $project): bool => !$project instanceof Project || !$this->project_manager->isHiddenFromCurrentMinor($project)
+    ));
+  }
+
+  /**
    * @param ?string                                                         $attributes       Comma-separated list of attributes to include into response
    * @param ?array{likes: array<string, int>, comments: array<string, int>} $preloaded_counts Pre-fetched counts to avoid N+1 queries
    */
@@ -260,33 +273,32 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('retention_days', $attributes_list, true) || in_array('retention_expiry', $attributes_list, true)) {
-      $retention_days = $this->computeRetentionDays($extraced_project);
+      $retention = $this->storage_lifecycle->getRetentionInfo($extraced_project);
       if (in_array('retention_days', $attributes_list, true)) {
-        $data['retention_days'] = $retention_days;
+        $data['retention_days'] = $retention['remaining'];
       }
       if (in_array('retention_expiry', $attributes_list, true)) {
-        if (StorageLifecycleService::PROTECTED_DAYS === $retention_days) {
-          $data['retention_expiry'] = null;
-        } else {
-          $uploaded = $extraced_project->getUploadedAt();
-          $data['retention_expiry'] = \DateTime::createFromInterface($uploaded)->modify("+{$retention_days} days");
-        }
+        $data['retention_expiry'] = $retention['expiry'];
       }
     }
 
     return new ProjectResponse($data);
   }
 
-  public function createProjectsListResponse(array $projects, int $limit, ?string $attributes = null, int $offset = 0): ProjectsListResponse
+  public function createProjectsListResponse(array $projects, int $limit, ?string $attributes = null, int $offset = 0, ?bool $has_more = null): ProjectsListResponse
   {
-    $has_more = count($projects) > $limit;
-    if ($has_more) {
-      array_pop($projects);
+    if (null === $has_more) {
+      $has_more = count($projects) > $limit;
+      if ($has_more) {
+        array_pop($projects);
+      }
+      // The offset advances by the rows fetched, also those skipped below, or the next page would repeat rows.
+      $cursor_step = count($projects);
+    } else {
+      $cursor_step = $limit;
     }
 
-    // The offset advances by the rows fetched, also those skipped below, or the next page would repeat rows.
-    $fetched_count = count($projects);
-    $projects = $this->withoutOrphanedExamples($projects);
+    $projects = $this->withoutProjectsHiddenFromCurrentMinor($this->withoutOrphanedExamples($projects));
 
     $preloaded_counts = $this->preloadProjectListCounts($projects);
 
@@ -295,7 +307,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $data[] = $this->createProjectDataResponse($project, $attributes, $preloaded_counts);
     }
 
-    $next_cursor = ($has_more && $fetched_count > 0) ? $this->encodeCursorFromOffset($offset, $fetched_count) : null;
+    $next_cursor = ($has_more && $cursor_step > 0) ? $this->encodeCursorFromOffset($offset, $cursor_step) : null;
 
     return new ProjectsListResponse([
       'data' => $data,
@@ -386,11 +398,6 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     return $response;
-  }
-
-  private function computeRetentionDays(Project $project): int
-  {
-    return $this->storage_lifecycle->getRetentionInfo($project)['remaining'];
   }
 
   public function createFeaturedProjectResponse(FeaturedProject $featured_project, ?string $attributes = null): FeaturedProjectResponse

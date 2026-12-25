@@ -445,6 +445,11 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       } else {
         $project = $this->scratch_manager->importProject($scratch_id, $consume_conversion_quota, $ip);
       }
+
+      // Answers with a project only if the current user may open its page.
+      if (null === $this->facade->getLoader()->findProjectIfVisibleToCurrentUser((string) $project->getId())) {
+        throw new ScratchConversionException('This Scratch project is not available.', ScratchConversionException::NOT_FOUND);
+      }
     } catch (ScratchConversionException $exception) {
       [$responseCode, $type] = match ($exception->getCode()) {
         ScratchConversionException::NOT_FOUND => [Response::HTTP_NOT_FOUND, 'not_found'],
@@ -508,10 +513,10 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
 
     // Elasticsearch only supports offset-based pagination (from/size), not keyset cursors
     $offset = $this->decodeCursorToOffset($cursor);
-    $projects = $this->facade->getLoader()->searchProjects(implode(' ', $words), $limit + 1, $offset, $max_version, $flavor);
+    $page = $this->facade->getLoader()->searchProjectsPage(implode(' ', $words), $limit, $offset, $max_version, $flavor);
 
     $responseCode = Response::HTTP_OK;
-    $response = $this->facade->getResponseManager()->createProjectsListResponse($projects, $limit, $attributes, $offset);
+    $response = $this->facade->getResponseManager()->createProjectsListResponse($page['items'], $limit, $attributes, $offset, $page['has_more']);
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
 
@@ -1073,7 +1078,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   public function projectsUploadsPost(ProjectUploadSessionRequest $project_upload_session_request, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $started = microtime(true);
-    $flavor = $project_upload_session_request->getFlavor() ?? 'pocketcode';
+    $requestedFlavor = $project_upload_session_request->getFlavor();
+    $flavor = in_array($requestedFlavor, Flavor::ALL, true) ? $requestedFlavor : Flavor::POCKETCODE;
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     if (!$user instanceof User) {
       $responseCode = Response::HTTP_UNAUTHORIZED;

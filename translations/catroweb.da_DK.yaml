@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Udfyld med maskinoversættelse'
   machineTranslationFailed: 'Maskinoversættelse er ikke tilgængelig lige nu. Prøv igen senere.'
   machineTranslationUnsupported: 'Maskinoversættelse er ikke tilgængelig for dette sprog.'
-  signApp:
-    generate_key: Generér nøgle
-    help: Hjælp
 remixGraph:
   showRemixGraph: 'Remix-graf'
   by: 'af'
@@ -288,7 +285,7 @@ parent:
       text: "Ifølge EU's regler om beskyttelse af børn (GDPR) og COPPA har du ret til at: se de data, vi har om dit barn, anmode om en kopi af disse data, trække dit samtykke tilbage når som helst (hvilket begrænser kontoen) og anmode om permanent sletning af dit barns konto og alle tilknyttede data."
     minorRestrictions:
       title: "Hvilke begrænsninger gælder for mindreåriges konti?"
-      text: "Brugere under 16 år kan ikke skrive eller læse kommentarer, følge andre brugere eller se indhold, der er markeret som uegnet for børn. De kan stadig lave og uploade projekter, gennemse offentlige projekter og reagere på projekter med likes. Disse begrænsninger findes for at give et trygt læringsmiljø."
+      text: "Brugere under 14 år kan ikke skrive eller læse kommentarer, følge andre brugere eller se indhold, der er markeret som uegnet for børn. De kan stadig lave og uploade projekter, gennemse offentlige projekter og reagere på projekter med likes. Disse begrænsninger findes for at give et trygt læringsmiljø."
     manageButton: "Administrer dit barns konto"
   portal:
     title: "Forældreportal"
@@ -469,6 +466,10 @@ registration:
     helpTitle: "Har du ikke fået e-mailen?"
     hint: "Tjek din spam-mappe. Linket er gyldigt i 24 timer."
     resendButton: "Send bekræftelsesmail igen"
+    wrongEmail: 'Indtastede du den forkerte e-mailadresse?'
+    changeButton: 'Skift e-mailadresse'
+    changed: 'Færdig! Vi har sendt en ny bekræftelsesmail til den rettede adresse.'
+    rateLimited: 'Du har skiftet din e-mailadresse for mange gange i dag. Prøv igen i morgen.'
   consentPending:
     title: "Venter på forældresamtykke"
     message: "Din e-mail er bekræftet! Før du kan bruge platformen fuldt ud, skal en forælder eller værge give samtykke."
@@ -698,6 +699,7 @@ catro-notifications:
   noProjects: "Det ser ud til, at du ikke har nogen notifikationer om projekter."
   studio-deletion-warning:
     message: 'Dit studie "%studio_name%" har ingen projekter, og der er ikke sket noget i det i 90 dage. Det bliver slettet om %days% dage, medmindre du tilføjer et projekt.'
+    requester: 'Studiet "%studio_name%", som du har anmodet om at blive medlem af, har ingen projekter, og der er ikke sket noget i det i 90 dage. Det bliver slettet om %days% dage sammen med din anmodning.'
   project-files-lost:
     message: 'En serverfejl har mistet filerne til %count% af dine projekter: %projects%. De er skjult, indtil du uploader dem igen fra Pocket Code. Projekter, der ikke bliver uploadet igen inden for 14 dage, bliver slettet.'
     more: 'og %count% mere'
@@ -706,6 +708,8 @@ catro-notifications:
     deletion: 'Det skjulte indhold bliver slettet %days% dage efter, at det blev skjult, medmindre du retter det eller klager.'
   moderation-hidden:
     message: 'En moderator har gennemgået en anmeldelse af dit indhold og skjult det, fordi det bryder vores fællesskabsregler.'
+  moderation-avatar-removed:
+    message: 'Dit profilbillede blev fjernet, fordi det lignede indhold for voksne. Du kan uploade et andet.'
   moderation-reason:
     image: '{1}Et billede (%names%) lignede indhold for voksne.|]1,Inf]Nogle billeder (%names%) lignede indhold for voksne.'
     screenshot: 'Skærmbilledet lignede indhold for voksne.'
@@ -1027,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Yderligere oplysninger: additionalInfo'
     feature_1: 'Funktionen featureName er ikke tilgængelig fra maintenanceStart til maintenanceEnd'
-    feature_2: 'Funktionen'
-    feature_3: 'Funktionen'
+    feature_2: 'Funktionen featureName er i øjeblikket ikke tilgængelig'
 MarkNotForKids: Markér som uegnet for børn
 MarkSafeForKids: Markér som egnet for børn
 notForKids:
@@ -1038,7 +1041,26 @@ notForKids:
   confirmYes: 'Ja, fortsæt!'
 moderation:
   report:
-    title: "Anmeld dette %content_type%"
+    title_project: "Anmeld dette projekt"
+    title_comment: "Anmeld denne kommentar"
+    title_user: "Anmeld denne bruger"
+    title_studio: "Anmeld dette studie"
+    note_label: "Flere oplysninger"
+    select_category: "Vælg en kategori"
+    category:
+      copyright: "Ophavsret"
+      sexual_content: "Seksuelt indhold"
+      graphic_violence: "Grov vold"
+      hateful_content: "Hadefuldt indhold"
+      improper_rating: "Forkert vurdering"
+      spam: "Spam"
+      other: "Andet"
+      inappropriate: "Upassende"
+      harassment: "Chikane"
+      impersonation: "Udgiver sig for at være en anden"
+      inappropriate_profile: "Upassende profil"
+      spam_account: "Spam-konto"
+      inappropriate_content: "Upassende indhold"
     reason_placeholder: "Beskriv, hvorfor du anmelder dette..."
     submit: "Send anmeldelse"
     success: "Din anmeldelse er sendt. Tak."
@@ -1048,6 +1070,22 @@ moderation:
     unverified: "Sørg for, at du er logget på, og at din kontos e-mail er bekræftet."
     rate_limited: "Du sender anmeldelser for hurtigt. Vent lidt, og prøv igen."
     suspended: "Din konto er suspenderet."
+  my_reports:
+    title: "Mine anmeldelser"
+    all: "Alle"
+    pending: "Afventer"
+    accepted: "Godkendt"
+    rejected: "Afvist"
+    empty_all: "Du har ikke sendt nogen anmeldelser endnu."
+    empty_pending: "Ingen afventende anmeldelser."
+    empty_accepted: "Ingen godkendte anmeldelser."
+    empty_rejected: "Ingen afviste anmeldelser."
+    report_project: "Projektanmeldelse"
+    report_comment: "Kommentaranmeldelse"
+    report_user: "Brugeranmeldelse"
+    report_studio: "Studieanmeldelse"
+    category: "Kategori: %category%"
+    resolved: "Afgjort: %date%"
   appeal:
     button: "Klag"
     title: "Klag over denne afgørelse"
@@ -1109,6 +1147,8 @@ docs:
   video: "Afspil video (indlæses fra YouTube)"
   comments: "Kommentarer og tips"
   comments_empty: "Ingen kommentarer endnu. Er noget uklart, eller har du et tip? Skriv det her."
+  show_replies: "Vis svar (%count%)"
+  loading_replies: "Indlæser svar…"
   reference_jump:
     start: "Start"
     move: "Flyt"
