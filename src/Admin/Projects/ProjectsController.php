@@ -8,6 +8,7 @@ use App\DB\Entity\Project\Project;
 use App\Storage\StorageLifecycleService;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * @phpstan-extends CRUDController<Project>
@@ -19,16 +20,17 @@ class ProjectsController extends CRUDController
   ) {
   }
 
-  public function hardDeleteAction(): RedirectResponse
+  public function hardDeleteAction(Request $request): RedirectResponse
   {
     $this->admin->checkAccess('delete');
+    $this->validateCsrfToken($request, 'admin_action');
 
     $project = $this->getProjectOrRedirect();
     if ($project instanceof RedirectResponse) {
       return $project;
     }
 
-    $name = $project->getName();
+    $name = $this->escapeHtml($project->getName());
 
     try {
       $this->storage_lifecycle->hardDeleteProject($project);
@@ -40,9 +42,10 @@ class ProjectsController extends CRUDController
     return new RedirectResponse($this->admin->generateUrl('list'));
   }
 
-  public function softDeleteAction(): RedirectResponse
+  public function softDeleteAction(Request $request): RedirectResponse
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     $project = $this->getProjectOrRedirect();
     if ($project instanceof RedirectResponse) {
@@ -51,14 +54,15 @@ class ProjectsController extends CRUDController
 
     $project->setVisible(false);
     $this->admin->getModelManager()->update($project);
-    $this->addFlash('sonata_flash_success', 'Project "'.$project->getName().'" hidden.');
+    $this->addFlash('sonata_flash_success', 'Project "'.$this->escapeHtml($project->getName()).'" hidden.');
 
     return new RedirectResponse($this->admin->generateUrl('list'));
   }
 
-  public function toggleProtectedAction(): RedirectResponse
+  public function toggleProtectedAction(Request $request): RedirectResponse
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     $project = $this->getProjectOrRedirect();
     if ($project instanceof RedirectResponse) {
@@ -69,14 +73,15 @@ class ProjectsController extends CRUDController
     $this->admin->getModelManager()->update($project);
 
     $status = $project->isStorageProtected() ? 'protected' : 'unprotected';
-    $this->addFlash('sonata_flash_success', 'Project "'.$project->getName().'" '.$status.'.');
+    $this->addFlash('sonata_flash_success', 'Project "'.$this->escapeHtml($project->getName()).'" '.$status.'.');
 
     return new RedirectResponse($this->admin->generateUrl('list'));
   }
 
-  public function toggleApprovedAction(): RedirectResponse
+  public function toggleApprovedAction(Request $request): RedirectResponse
   {
     $this->admin->checkAccess('edit');
+    $this->validateCsrfToken($request, 'admin_action');
 
     $project = $this->getProjectOrRedirect();
     if ($project instanceof RedirectResponse) {
@@ -87,7 +92,7 @@ class ProjectsController extends CRUDController
     $this->admin->getModelManager()->update($project);
 
     $status = $project->getApproved() ? 'whitelisted' : 'unwhitelisted';
-    $this->addFlash('sonata_flash_success', 'Project "'.$project->getName().'" '.$status.'.');
+    $this->addFlash('sonata_flash_success', 'Project "'.$this->escapeHtml($project->getName()).'" '.$status.'.');
 
     return new RedirectResponse($this->admin->generateUrl('list'));
   }

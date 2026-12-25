@@ -102,7 +102,7 @@ class UserCommentRepository extends ServiceEntityRepository
       ->innerJoin('c.project', 'cp')
       ->select(
         'c.id',
-        'c.username',
+        'cu.username AS username',
         'c.text',
         'c.is_deleted',
         'c.auto_hidden as is_reported',
@@ -139,7 +139,7 @@ class UserCommentRepository extends ServiceEntityRepository
     $qb->innerJoin('c.user', 'cu')
       ->select(
         'c.id',
-        'c.username',
+        'cu.username AS username',
         'c.text',
         'c.is_deleted',
         'c.auto_hidden as is_reported',

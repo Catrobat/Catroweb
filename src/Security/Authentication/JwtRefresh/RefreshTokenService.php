@@ -72,7 +72,7 @@ class RefreshTokenService
       /** @var User|null $user */
       $user = $this->user_manager->findUserByUsername($username);
       if (null !== $user) {
-        if ($user->getProfileHidden()) {
+        if ($user->getProfileHidden() || !$user->isEnabled()) {
           $this->refresh_manager->delete($refresh_token);
           $this->markAuthenticationCookiesForClearing($request);
 

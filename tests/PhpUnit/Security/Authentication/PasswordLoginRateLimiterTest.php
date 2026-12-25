@@ -30,6 +30,16 @@ final class PasswordLoginRateLimiterTest extends TestCase
     $this->assertSame(0, $limiter->peek($login)->getRemainingTokens());
   }
 
+  public function testTheLimitUsesTheNormalisedPath(): void
+  {
+    $limiter = $this->limiter();
+
+    $limiter->consume($this->request('/api/authentication'));
+    $limiter->consume($this->request('/api/authentication/'));
+
+    $this->assertFalse($limiter->consume($this->request('/api/authentication'))->isAccepted());
+  }
+
   public function testTokenRefreshesNeitherCountNorAreBlocked(): void
   {
     $limiter = $this->limiter();

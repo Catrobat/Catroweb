@@ -116,6 +116,7 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('360', $header('screenHeight'));
     $this->assertSame('Fixture', $header('programName'));
     $this->assertSame('https://scratch.mit.edu/projects/42', $header('remixOf'));
+    $this->assertSame($header('remixOf'), $header('url'));
   }
 
   public function testScriptsAndBricksAreTranslated(): void
@@ -420,6 +421,21 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame(1.0, $xpath->evaluate('count(//brick[@type="BroadcastBrick"][broadcastMessage="'.$received.'"])'));
   }
 
+  public function testTouchingRenamedSpriteUsesConvertedObjectName(): void
+  {
+    $xml = self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'wait', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'wait' => ['opcode' => 'control_wait_until', 'next' => null, 'inputs' => ['CONDITION' => [2, 'touch']], 'fields' => []],
+      'touch' => ['opcode' => 'sensing_touchingobject', 'inputs' => ['TOUCHINGOBJECTMENU' => [1, 'menu']], 'fields' => []],
+      'menu' => ['opcode' => 'sensing_touchingobjectmenu', 'shadow' => true, 'inputs' => [], 'fields' => ['TOUCHINGOBJECTMENU' => ['Background', null]]],
+    ], ['name' => 'Background']);
+    $xpath = new \DOMXPath($xml);
+    $name = $xpath->evaluate('string(//object[scriptList/script/brickList/brick[@type="WaitUntilBrick"]]/@name)');
+    $this->assertNotSame('', $name);
+    $this->assertNotSame('Background', $name);
+    $this->assertSame($name, $xpath->evaluate('string(//brick[@type="WaitUntilBrick"]/formulaList/formula/value)'));
+  }
+
   public function testTouchingTheMouseRemembersTheLastTouch(): void
   {
     $xml = self::convertBlocks([
@@ -669,6 +685,14 @@ final class ScratchToCatrobatConverterTest extends TestCase
 
     $xpath = new \DOMXPath($xml);
     $this->assertSame(0.0, $xpath->evaluate('count(//object[@name="Sprite"]//brick[@type="SetLookBrick"])'));
+  }
+
+  public function testCharactersXmlForbidsAreRemovedFromNames(): void
+  {
+    // U+FFFE and U+FFFF are valid in Scratch but not in XML 1.0, so Pocket Code would reject the code.xml
+    $xml = self::convertBlocks([], ['name' => "Ca\x01t\u{FFFE}\u{FFFF} 🐱"]);
+
+    $this->assertSame(1.0, (new \DOMXPath($xml))->evaluate('count(//object[@name="Cat 🐱"])'));
   }
 
   /** @return int the number of references */

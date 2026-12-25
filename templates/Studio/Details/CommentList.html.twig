@@ -21,7 +21,7 @@
      data-trans-replies="{{ 'studio.details.comments.replies'|trans({}, 'catroweb')|default('replies') }}"
      data-trans-deleted-comment="{{ 'project.deletedComment'|trans({}, 'catroweb')|default('Deleted') }}"
      data-trans-report="{{ 'project.report'|trans({}, 'catroweb')|default('Report') }}"
-     data-trans-report-title="{{ 'moderation.report.title'|trans({'%content_type%': 'comment'}, 'catroweb') }}"
+     data-trans-report-title="{{ 'moderation.report.title_comment'|trans({}, 'catroweb') }}"
      data-trans-report-submit="{{ 'moderation.report.submit'|trans({}, 'catroweb')|default('Submit Report') }}"
      data-trans-report-cancel="{{ 'cancel'|trans({}, 'catroweb')|default('Cancel') }}"
      data-trans-report-success="{{ 'moderation.report.success'|trans({}, 'catroweb')|default('Your report has been submitted.') }}"
@@ -31,6 +31,7 @@
      data-trans-report-unverified="{{ 'moderation.report.unverified'|trans({}, 'catroweb')|default('Email verification required.') }}"
      data-trans-report-suspended="{{ 'moderation.report.suspended'|trans({}, 'catroweb')|default('Your account has been suspended.') }}"
      data-trans-report-rate-limited="{{ 'moderation.report.rate_limited'|trans({}, 'catroweb')|default('You are submitting reports too quickly.') }}"
+     {{ include('Moderation/ReportDialogAttributes.html.twig') }}
      data-trans-report-placeholder="{{ 'moderation.report.reason_placeholder'|trans({}, 'catroweb')|default('Please describe why you are reporting this...') }}"
      data-path-login-url="{{ path('login', {theme: 'pocketcode'}) }}"
 >

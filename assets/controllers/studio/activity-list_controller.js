@@ -1,8 +1,12 @@
 import { Controller } from '@hotwired/stimulus'
 import { escapeHtml } from '../../Components/HtmlEscape'
+import { getPageLocales } from '../../Components/PageLocale'
+import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
+  static targets = ['loadMore']
+
   static values = {
     activitiesUrl: String,
     studioId: String,
@@ -10,7 +14,7 @@ export default class extends Controller {
   }
 
   cursor = null
-  hasMore = false
+  generation = 0
 
   /**
    * Initializing the activity list of a studio
@@ -21,13 +25,30 @@ export default class extends Controller {
    */
   async loadActivities() {
     const listElement = document.getElementById(this.listElementIdValue)
+    const generation = ++this.generation
     listElement.innerHTML = ''
     this.cursor = null
+    this.loadMoreTarget.hidden = true
+    this.loadMoreTarget.disabled = false
 
-    await this._fetchActivities(listElement)
+    await this._fetchActivities(listElement, generation)
   }
 
-  async _fetchActivities(listElement) {
+  async loadMoreActivities() {
+    const button = this.loadMoreTarget
+    if (button.disabled || !this.cursor) return
+
+    const generation = this.generation
+    const listElement = document.getElementById(this.listElementIdValue)
+    button.disabled = true
+    try {
+      await this._fetchActivities(listElement, generation)
+    } finally {
+      if (generation === this.generation) button.disabled = false
+    }
+  }
+
+  async _fetchActivities(listElement, generation) {
     const url = new URL(this.activitiesUrlValue, window.location.origin)
     url.searchParams.set('limit', '50')
     if (this.cursor) {
@@ -36,14 +57,13 @@ export default class extends Controller {
 
     try {
       const response = await fetch(url, { credentials: 'same-origin' })
-      if (!response.ok) {
-        return
-      }
+      if (generation !== this.generation) return
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const data = await response.json()
-      this.hasMore = data.has_more
-      this.cursor = data.next_cursor
-
+      if (generation !== this.generation) {
+        return
+      }
       const transJoin = this.element.dataset.transJoinStudio || '%user% joined the studio'
       const transAddProject = this.element.dataset.transAddProject || '%user% added a project'
       const transAddComment = this.element.dataset.transAddComment || '%user% added a comment'
@@ -54,7 +74,7 @@ export default class extends Controller {
           li.className = 'activity__list-entry'
 
           const date = activity.created_at
-            ? new Date(activity.created_at).toLocaleDateString('en-GB', {
+            ? new Date(activity.created_at).toLocaleDateString(getPageLocales(), {
                 day: '2-digit',
                 month: '2-digit',
                 year: '2-digit',
@@ -87,8 +107,13 @@ export default class extends Controller {
           listElement.appendChild(li)
         })
       }
+      this.cursor = data.has_more ? data.next_cursor : null
+      this.loadMoreTarget.hidden = !this.cursor
     } catch (e) {
-      console.error('Failed to load activities:', e)
+      if (generation === this.generation) {
+        console.error('Failed to load activities:', e)
+        showSnackbar('#share-snackbar', this.element.dataset.transError, SnackbarDuration.error)
+      }
     }
   }
 }

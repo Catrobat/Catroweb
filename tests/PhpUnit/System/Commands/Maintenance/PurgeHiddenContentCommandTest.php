@@ -13,6 +13,7 @@ use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\DB\Enum\ReportState;
 use App\Moderation\ContentVisibilityManager;
+use App\Moderation\SuspendedEmails;
 use App\Storage\StorageLifecycleService;
 use App\Studio\StudioManager;
 use App\System\Commands\Maintenance\HoldContentCommand;
@@ -224,7 +225,7 @@ final class PurgeHiddenContentCommandTest extends KernelTestCase
     $doctrine = self::getContainer()->get('doctrine');
     $this->assertInstanceOf(ManagerRegistry::class, $doctrine);
 
-    return new PurgeHiddenContentCommand($this->em, $storage, new NullLogger(), $doctrine);
+    return new PurgeHiddenContentCommand($this->em, $storage, new NullLogger(), $doctrine, $this->createStub(SuspendedEmails::class));
   }
 
   private function user(): User

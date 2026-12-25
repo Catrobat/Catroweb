@@ -22,6 +22,8 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 class ProjectsApiLoader extends AbstractApiLoader
 {
@@ -37,6 +39,7 @@ class ProjectsApiLoader extends AbstractApiLoader
     protected ExtractedFileRepository $extracted_file_repository,
     protected LoggerInterface $logger,
     private readonly ProjectZipReconstructor $zip_reconstructor,
+    private readonly LockFactory $locks = new LockFactory(new InMemoryStore()),
   ) {
   }
 
@@ -60,9 +63,14 @@ class ProjectsApiLoader extends AbstractApiLoader
     return $this->project_manager->findProjectIfVisibleToCurrentUser($id);
   }
 
-  public function searchProjects(string $query, int $limit, int $offset, string $max_version, string $flavor): array
+  /**
+   * Not filtered for minors here: createProjectsListResponse() does that after it has seen whether there is a next page.
+   *
+   * @return array{items: list<mixed>, has_more: bool}
+   */
+  public function searchProjectsPage(string $query, int $limit, int $offset, string $max_version, string $flavor): array
   {
-    return $this->project_manager->filterNotSafeForMinors($this->project_search_service->search($query, $limit, $offset, $max_version, $flavor));
+    return $this->project_search_service->searchPage($query, $limit, $offset, $max_version, $flavor);
   }
 
   public function getProjectsFromCategory(string $category, string $max_version, int $limit, int $offset, string $flavor, ?User $user = null): array
@@ -212,8 +220,23 @@ class ProjectsApiLoader extends AbstractApiLoader
         // Try reconstructing from content-addressable store first
         $reconstructed = $this->zip_reconstructor->reconstruct($id);
         if (null === $reconstructed) {
-          // Fall back to existing behavior: zip from extracted files
-          $this->file_repository->zipProject($extracted_dir, $id);
+          $lock = $this->locks->createLock(ProjectZipReconstructor::lockName($id));
+          $lock->acquire(true);
+          try {
+            if (!$this->file_repository->checkIfProjectZipFileExists($id)) {
+              $code_xml = $extracted_dir.'/code.xml';
+              if (!is_file($code_xml) || 0 === (int) filesize($code_xml)) {
+                $this->logger->warning('Project code.xml missing, cannot provide .catrobat download', ['project_id' => $id]);
+
+                return null;
+              }
+
+              // Fall back to existing behavior: zip from extracted files
+              $this->file_repository->zipProject($extracted_dir, $id);
+            }
+          } finally {
+            $lock->release();
+          }
         }
       }
 

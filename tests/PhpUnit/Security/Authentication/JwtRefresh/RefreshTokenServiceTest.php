@@ -69,6 +69,7 @@ final class RefreshTokenServiceTest extends TestCase
     $refresh_token->method('isValid')->willReturn(true);
     $refresh_token->method('getUsername')->willReturn('cookie-user');
     $user = $this->createStub(User::class);
+    $user->method('isEnabled')->willReturn(true);
 
     $this->refresh_manager
       ->expects($this->once())
@@ -111,7 +112,7 @@ final class RefreshTokenServiceTest extends TestCase
     $refresh_token->method('isValid')->willReturn(true);
     $refresh_token->method('getUsername')->willReturn('cookie-user');
     $this->refresh_manager->expects($this->once())->method('get')->willReturn($refresh_token);
-    $this->user_manager->expects($this->once())->method('findUserByUsername')->willReturn($this->createStub(User::class));
+    $this->user_manager->expects($this->once())->method('findUserByUsername')->willReturn($this->createConfiguredStub(User::class, ['isEnabled' => true]));
     $this->jwt_manager->expects($this->once())->method('create')->willReturn('new-bearer-token');
 
     $this->service->refreshRequestAuthentication($request);
@@ -178,6 +179,7 @@ final class RefreshTokenServiceTest extends TestCase
 
     $user = $this->createStub(User::class);
     $user->method('getProfileHidden')->willReturn(true);
+    $user->method('isEnabled')->willReturn(true);
 
     $this->refresh_manager
       ->expects($this->once())

@@ -97,11 +97,6 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   public function studiosPost(string $accept_language, ?string $name, ?string $description, bool $is_public, bool $enable_comments, ?UploadedFile $image_file, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
-    if ($user instanceof User && null === $this->checkUserRateLimit($user, $this->studioCreateDailyLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return null;
-    }
 
     $name = $this->facade->getProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH);
     $description = $this->facade->getProcessor()->sanitizeText($description, StudioRequestValidator::MAX_DESCRIPTION_LENGTH);
@@ -123,6 +118,13 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
 
     if (!$user instanceof User) {
       $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return null;
+    }
+
+    // Consume the token only once the input is valid, so rejected attempts do not use up the daily limit.
+    if (null === $this->checkUserRateLimit($user, $this->studioCreateDailyLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
@@ -403,6 +405,11 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
     if ('conflict' === $result) {
       $responseCode = Response::HTTP_CONFLICT;
+
+      return;
+    }
+    if ('forbidden' === $result) {
+      $responseCode = Response::HTTP_FORBIDDEN;
 
       return;
     }

@@ -36,11 +36,13 @@ class SpecialUpdaterAdminController extends CRUDController
   /**
    * @throws \Exception
    */
-  public function updateSpecialAction(): RedirectResponse
+  public function updateSpecialAction(Request $request): RedirectResponse
   {
     if (!$this->admin->isGranted('UPDATE_SPECIAL')) {
       throw new AccessDeniedException();
     }
+
+    $this->validateCsrfToken($request, 'admin_action');
 
     $output = new BufferedOutput();
     $result = CommandHelper::executeShellCommand(
@@ -50,7 +52,7 @@ class SpecialUpdaterAdminController extends CRUDController
     if (0 === $result) {
       $this->addFlash('sonata_flash_success', 'Database has been successfully updated');
     } else {
-      $this->addFlash('sonata_flash_error', "Updating database failed!\n".$output->fetch());
+      $this->addFlash('sonata_flash_error', "Updating database failed!\n".$this->escapeHtml($output->fetch()));
     }
 
     return new RedirectResponse($this->admin->generateUrl('list'));

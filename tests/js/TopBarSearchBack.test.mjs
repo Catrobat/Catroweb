@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { runInNewContext } from 'node:vm'
+
+const source = readFileSync(new URL('../../assets/Layout/TopBar.js', import.meta.url), 'utf8')
+  .replace(/^import .*$/gm, '')
+  .replace(/^export /gm, '')
+
+const ORIGIN = 'https://share.catrob.at'
+
+function makeBrowser() {
+  const storage = new Map()
+  const sessionStorage = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: (key) => storage.delete(key),
+  }
+
+  // Each call is a page load in the same tab: a fresh module, the same session storage.
+  return function load(path) {
+    const elements = new Map()
+    const querySelector = (selector) => {
+      if (['.mdc-top-app-bar', '#top-app-bar__options-menu'].includes(selector)) return null
+      if (!elements.has(selector)) {
+        const listeners = {}
+        elements.set(selector, {
+          dataset: {},
+          style: {},
+          value: '',
+          addEventListener: (type, listener) => {
+            listeners[type] = listener
+          },
+          click: () => listeners.click(),
+          focus() {},
+          getAttribute: () => '/app/',
+        })
+      }
+      return elements.get(selector)
+    }
+    const url = new URL(path, ORIGIN)
+    const location = { href: url.href, pathname: url.pathname, search: url.search, origin: ORIGIN }
+    const history = {
+      length: 5,
+      wentBack: 0,
+      back() {
+        this.wentBack++
+      },
+      pushState() {},
+    }
+    runInNewContext(source, {
+      document: { querySelector, querySelectorAll: () => [] },
+      sessionStorage,
+      URL,
+      URLSearchParams,
+      window: { location, history, addEventListener() {} },
+    })
+    return {
+      location,
+      history,
+      openSearch: () => querySelector('#top-app-bar__btn-search').click(),
+      searchBack: () => querySelector('#top-app-bar__btn-search-back').click(),
+    }
+  }
+}
+
+test('the search back arrow returns to the page the search was started on', () => {
+  const load = makeBrowser()
+  load('/app/project/1').openSearch()
+  load('/app/search/first')
+  const page = load('/app/search/second')
+
+  page.searchBack()
+
+  assert.equal(page.location.href, `${ORIGIN}/app/project/1`)
+  assert.equal(page.history.wentBack, 0)
+})
+
+test('the search back arrow forgets the start of an earlier search', () => {
+  const load = makeBrowser()
+  load('/app/project/1').openSearch()
+  load('/app/search/first')
+  load('/app/project/2')
+  const page = load('/app/search/tag')
+
+  page.searchBack()
+
+  assert.equal(page.location.href, `${ORIGIN}/app/search/tag`)
+  assert.equal(page.history.wentBack, 1)
+})

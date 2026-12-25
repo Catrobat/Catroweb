@@ -33,10 +33,11 @@
 
      <div class="comment-actions d-flex align-items-center gap-2">
         <div class="comment-reply-action">
-          <span class="comment-reply-button catro-icon-button"
-                data-bs-toggle="tooltip" title="{{ 'project.reply'|trans({}, 'catroweb') }}">
-            <i class="material-icons">reply</i>
-          </span>
+          <button type="button" class="comment-reply-button catro-icon-button"
+                  aria-label="{{ 'project.reply'|trans({}, 'catroweb') }}"
+                  data-bs-toggle="tooltip" title="{{ 'project.reply'|trans({}, 'catroweb') }}">
+            <i class="material-icons" aria-hidden="true">reply</i>
+          </button>
         </div>
 
         {% if comment.number_of_replies is defined and comment.number_of_replies is not null %}
@@ -48,37 +49,41 @@
 
         {% if (not app.user or comment.user_id != app.user.id) and (not comment.is_deleted) %}
           <div class="comment-translation-actions">
-            <span id="comment-translation-button-{{ comment.id }}" class="comment-translation-button catro-icon-button"
-                  data-bs-toggle="tooltip" title="{{ 'project.showTranslation'|trans({}, 'catroweb') }}">
-              <i class="material-icons">translate</i>
-            </span>
+            <button type="button" id="comment-translation-button-{{ comment.id }}" class="comment-translation-button catro-icon-button"
+                    aria-label="{{ 'project.showTranslation'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.showTranslation'|trans({}, 'catroweb') }}">
+              <i class="material-icons" aria-hidden="true">translate</i>
+            </button>
             <span id="comment-translation-loading-spinner-{{ comment.id }}" class="comment-translation-loading-spinner"
                   style="display: none;">
               {{ include('Components/LoadingSpinner.html.twig', {size: 'small'}) }}
             </span>
-            <span id="remove-comment-translation-button-{{ comment.id }}"
-                  class="remove-comment-translation-button catro-icon-button" style="display: none"
-                  data-bs-toggle="tooltip" title="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}">
-              <i class="material-icons">close</i>
-            </span>
+            <button type="button" id="remove-comment-translation-button-{{ comment.id }}"
+                    class="remove-comment-translation-button catro-icon-button" style="display: none"
+                    aria-label="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}">
+              <i class="material-icons" aria-hidden="true">close</i>
+            </button>
           </div>
         {% endif %}
 
         {% if (isAdmin or not app.user or comment.user_id != app.user.id) and (not comment.is_deleted) and not comment.user_approved|default(false) and (not app.user or not app.user.isMinor()) %}
-          <a id="comment-report-button-{{ comment.id }}" class="comment-report-button"
-             data-content-type="comment"
-             data-content-id="{{ comment.id }}"
-             data-report-url="/api/comments/{{ comment.id }}/report"
-             data-bs-toggle="tooltip" title="{{ 'project.report'|trans({}, 'catroweb') }}">
-            <i class="material-icons">report</i>
-          </a>
+          <button type="button" id="comment-report-button-{{ comment.id }}" class="comment-report-button"
+                  data-content-type="comment"
+                  data-content-id="{{ comment.id }}"
+                  data-report-url="/api/comments/{{ comment.id }}/report"
+                  aria-label="{{ 'project.report'|trans({}, 'catroweb') }}"
+                  data-bs-toggle="tooltip" title="{{ 'project.report'|trans({}, 'catroweb') }}">
+            <i class="material-icons" aria-hidden="true">report</i>
+          </button>
         {% endif %}
 
         {% if (isAdmin or (app.user and comment.user_id == app.user.id)) and (not comment.is_deleted) %}
-          <a id="comment-delete-button-{{ comment.id }}" class="comment-delete-button"
-             data-bs-toggle="tooltip" title="{{ 'project.delete'|trans({}, 'catroweb') }}">
-            <i class="material-icons text-danger">delete</i>
-          </a>
+          <button type="button" id="comment-delete-button-{{ comment.id }}" class="comment-delete-button"
+                  aria-label="{{ 'project.delete'|trans({}, 'catroweb') }}"
+                  data-bs-toggle="tooltip" title="{{ 'project.delete'|trans({}, 'catroweb') }}">
+            <i class="material-icons text-danger" aria-hidden="true">delete</i>
+          </button>
         {% endif %}
       </div>
     </div>

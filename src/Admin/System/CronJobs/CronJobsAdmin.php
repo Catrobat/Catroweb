@@ -35,9 +35,9 @@ class CronJobsAdmin extends AbstractAdmin
       ->remove('acl')
       ->remove('delete')
       ->remove('create')
-      ->add('reset_cron_job')
-      ->add('retry_failed_job')
-      ->add('remove_failed_job')
+      ->add('reset_cron_job', methods: ['POST'])
+      ->add('retry_failed_job', methods: ['POST'])
+      ->add('remove_failed_job', methods: ['POST'])
     ;
   }
 }

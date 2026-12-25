@@ -236,7 +236,7 @@ class AssetNormalizer
   private static function svgSize(string $svg): ?array
   {
     $attribute = static function (string $name) use ($svg): ?float {
-      if (1 !== preg_match('/<svg\b[^>]*\b'.$name.'\s*=\s*["\']\s*([0-9.]+)\s*(px)?\s*["\']/i', $svg, $match)) {
+      if (1 !== preg_match('/<svg\b[^>]*\s'.$name.'\s*=\s*["\']\s*([0-9.]+)\s*(px)?\s*["\']/i', $svg, $match)) {
         return null;
       }
 

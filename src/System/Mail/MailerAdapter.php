@@ -44,12 +44,9 @@ class MailerAdapter
     }
 
     // Rendered here, where the request's locale and host are known; the mail worker only delivers it.
-    try {
-      $email = $this->buildEmail($to, $subject, $template, $context);
-    } catch (\Throwable $exception) {
-      $this->logger->error('Can\'t render mail template: '.$template.': '.$exception->getMessage(), ['exception' => $exception]);
-
-      return false; // never an empty mail
+    $email = $this->tryBuildEmail($to, $subject, $template, $context);
+    if (null === $email) {
+      return false;
     }
 
     $this->messageBus->dispatch(new SendMail($email, $to, $emailType));
@@ -67,7 +64,23 @@ class MailerAdapter
       return false;
     }
 
-    return $this->deliver($this->buildEmail($to, $subject, $template, $context), $to, $emailType);
+    $email = $this->tryBuildEmail($to, $subject, $template, $context);
+    if (null === $email) {
+      return false;
+    }
+
+    return $this->deliver($email, $to, $emailType);
+  }
+
+  private function tryBuildEmail(string $to, string $subject, string $template, array $context): ?Email
+  {
+    try {
+      return $this->buildEmail($to, $subject, $template, $context);
+    } catch (\Throwable $exception) {
+      $this->logger->error('Can\'t render mail template: '.$template.': '.$exception->getMessage(), ['exception' => $exception]);
+
+      return null; // never an empty mail
+    }
   }
 
   /**

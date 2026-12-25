@@ -21,7 +21,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\InvalidSignatureException;
@@ -239,6 +241,112 @@ final class ParentPortalControllerTest extends TestCase
     $request->getSession()->set(self::SESSION_KEY, ['email' => $email, 'expires_at' => $expires_at]);
   }
 
+  #[Group('unit')]
+  public function testSendLinkDoesNotConsumeQuotaOnFailedCaptchaAndScopesLimitPerIpAndEmail(): void
+  {
+    $consent_service = $this->createMock(ParentalConsentService::class);
+    $consent_service->expects($this->exactly(2))->method('sendManagementLink');
+
+    $captcha_verifier = $this->createStub(CaptchaVerifier::class);
+    $captcha_verifier->method('verify')->willReturnCallback(
+      static fn (string $token): array => ['success' => 'valid-token' === $token]
+    );
+
+    $limiter_factory = new RateLimiterFactory(
+      ['id' => 'parent_portal_daily', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '24 hours'],
+      new InMemoryStorage(),
+    );
+
+    $ip_limiter_factory = new RateLimiterFactory(
+      ['id' => 'parent_portal_ip_daily', 'policy' => 'sliding_window', 'limit' => 10, 'interval' => '24 hours'],
+      new InMemoryStorage(),
+    );
+
+    $controller = new ParentPortalController(
+      $consent_service,
+      $this->createVerifyEmailHelper(),
+      $this->createStub(UserRepository::class),
+      $captcha_verifier,
+      new NullLogger(),
+      $limiter_factory,
+      $ip_limiter_factory,
+    );
+
+    $post = static function (string $email, string $token): Request {
+      $request = Request::create(
+        '/parent/send-link',
+        'POST',
+        server: ['REMOTE_ADDR' => '198.51.100.10'],
+        content: (string) json_encode(['email' => $email, 'captcha_token' => $token]),
+      );
+      $request->setSession(new Session(new MockArraySessionStorage()));
+
+      return $request;
+    };
+
+    // Failed captcha must not consume the daily quota for parent1@example.org.
+    $this->assertSame(Response::HTTP_FORBIDDEN, $controller->sendLink($post('parent1@example.org', 'bad-token'))->getStatusCode());
+    $this->assertSame(Response::HTTP_NO_CONTENT, $controller->sendLink($post('parent1@example.org', 'valid-token'))->getStatusCode());
+
+    // A second request for the same IP + email is rate-limited, while a different email on the same IP succeeds.
+    $this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $controller->sendLink($post('parent1@example.org', 'valid-token'))->getStatusCode());
+    $this->assertSame(Response::HTTP_NO_CONTENT, $controller->sendLink($post('parent2@example.org', 'valid-token'))->getStatusCode());
+  }
+
+  #[Group('unit')]
+  public function testSendLinkEnforcesPerIpDailyLimitAfterCaptcha(): void
+  {
+    $consent_service = $this->createMock(ParentalConsentService::class);
+    $consent_service->expects($this->exactly(11))->method('sendManagementLink');
+
+    $captcha_verifier = $this->createStub(CaptchaVerifier::class);
+    $captcha_verifier->method('verify')->willReturnCallback(
+      static fn (string $token): array => ['success' => 'valid-token' === $token]
+    );
+
+    $email_limiter_factory = new RateLimiterFactory(
+      ['id' => 'parent_portal_daily', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '24 hours'],
+      new InMemoryStorage(),
+    );
+    $ip_limiter_factory = new RateLimiterFactory(
+      ['id' => 'parent_portal_ip_daily', 'policy' => 'sliding_window', 'limit' => 10, 'interval' => '24 hours'],
+      new InMemoryStorage(),
+    );
+
+    $controller = new ParentPortalController(
+      $consent_service,
+      $this->createVerifyEmailHelper(),
+      $this->createStub(UserRepository::class),
+      $captcha_verifier,
+      new NullLogger(),
+      $email_limiter_factory,
+      $ip_limiter_factory,
+    );
+
+    $post = static function (string $email, string $token, string $ip = '198.51.100.10'): Request {
+      $request = Request::create(
+        '/parent/send-link',
+        'POST',
+        server: ['REMOTE_ADDR' => $ip],
+        content: (string) json_encode(['email' => $email, 'captcha_token' => $token]),
+      );
+      $request->setSession(new Session(new MockArraySessionStorage()));
+
+      return $request;
+    };
+
+    // Failed captcha must not consume the per-IP daily quota.
+    $this->assertSame(Response::HTTP_FORBIDDEN, $controller->sendLink($post('parent0@example.org', 'bad-token'))->getStatusCode());
+
+    for ($i = 1; $i <= 10; ++$i) {
+      $this->assertSame(Response::HTTP_NO_CONTENT, $controller->sendLink($post('parent'.$i.'@example.org', 'valid-token'))->getStatusCode());
+    }
+
+    // The 11th distinct email from the same IP is blocked, while another IP still succeeds.
+    $this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $controller->sendLink($post('parent11@example.org', 'valid-token'))->getStatusCode());
+    $this->assertSame(Response::HTTP_NO_CONTENT, $controller->sendLink($post('parent11@example.org', 'valid-token', '198.51.100.20'))->getStatusCode());
+  }
+
   private function createRequest(string $uri, string $method = 'GET'): Request
   {
     $request = Request::create($uri, $method);
@@ -273,6 +381,7 @@ final class ParentPortalControllerTest extends TestCase
       $user_repository,
       $this->createStub(CaptchaVerifier::class),
       new NullLogger(),
+      $this->createStub(RateLimiterFactoryInterface::class),
       $this->createStub(RateLimiterFactoryInterface::class),
     );
 

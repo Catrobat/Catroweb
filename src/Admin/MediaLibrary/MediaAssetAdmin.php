@@ -82,7 +82,7 @@ class MediaAssetAdmin extends AbstractAdmin
         'multiple' => true,
         'required' => false,
       ])
-      ->add('downloads', IntegerType::class, ['required' => false])
+      ->add('downloads', IntegerType::class, ['required' => false, 'empty_data' => '0'])
       ->add('active', CheckboxType::class, ['required' => false])
     ;
   }

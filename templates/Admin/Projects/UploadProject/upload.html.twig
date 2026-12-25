@@ -13,6 +13,7 @@
         </p>
 
         <form method="post" action="{{ path('admin_upload_project_upload') }}" enctype="multipart/form-data">
+          <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
           <div class="form-group">
             <label for="project_file">Project File (.catrobat) <span class="text-danger">*</span></label>
             <input type="file" class="form-control" id="project_file" name="project_file" accept=".catrobat,.zip" required>

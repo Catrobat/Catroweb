@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Ččar s tsuqilt tawurmant'
   machineTranslationFailed: 'Tasuqilt tawurmant ulac-itt akka tura. Ttxil-k ɛreḍ ticki.'
   machineTranslationUnsupported: 'Tasuqilt tawurmant ulac-itt i tutlayt-a.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: "Udlif n yiremixen"
   by: 'by'
@@ -271,7 +268,7 @@ parent:
       text: "S ilugan n UE n tḥuḍa n yigerdan (GDPR) d COPPA, ɣur-k azref ad: twaliḍ isefka i nesɛa ɣef mmi-k/yelli-k, ad tessutreḍ anɣal n yisefka-a, ad tekkseḍ tasiregt-ik melmi i tebɣiḍ (ayen ara yeḥden amiḍan), u ad tessutreḍ tukksa i lebda n umiḍan d yisefka-s akk."
     minorRestrictions:
       title: "Anwi ilugan i yimiḍanen n yimecṭaḥ?"
-      text: "Iseqdacen ddaw 16 n yiseggasen ur zmiren ara ad aren neɣ ad ɣṛen iwenniten, ad ḍefren iseqdacen-nniḍen, neɣ ad walin agbur yettwacerḍen d win ur yelhin ara i yigerdan. Zemren kan ad d-snulfun u ad salin isenfaren, ad snirmen isenfaren izayzen u ad sedmiren ɣef yisenfaren. Ilugan-a llan akken ad d-fken tawennaḍt n ulmad taɣellsant."
+      text: "Iseqdacen ddaw 14 n yiseggasen ur zmiren ara ad aren neɣ ad ɣṛen iwenniten, ad ḍefren iseqdacen-nniḍen, neɣ ad walin agbur yettwacerḍen d win ur yelhin ara i yigerdan. Zemren kan ad d-snulfun u ad salin isenfaren, ad snirmen isenfaren izayzen u ad sedmiren ɣef yisenfaren. Ilugan-a llan akken ad d-fken tawennaḍt n ulmad taɣellsant."
     manageButton: "Sefrek amiḍan n mmi-k/yelli-k"
   portal:
     title: "Tawwurt n yimawlan"
@@ -449,6 +446,10 @@ registration:
     helpTitle: "Ur d-teṭṭifeḍ ara imayl?"
     hint: "Senqed akaram n uspam. Aseɣwen ameɣtu i 24 n yisragen."
     resendButton: "Ales tuzna n yimayl n usenqed"
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: "Aṛaǧu n tesrigt n yimawlan"
     message: "Imayl-ik yettwasenqed! Send ad tesqedceḍ tiɣerɣert s lekmal, ilaq amawal neɣ ameḥraz ad yefk tasiregt."
@@ -676,6 +677,7 @@ catro-notifications:
   noProjects: "Yettban-d ulac ɣur-k ilɣa n yisenfaren."
   studio-deletion-warning:
     message: 'Asudyu-ik "%studio_name%" ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan ma yella ur ternuḍ ara asenfar.'
+    requester: 'Asudyu "%studio_name%" i tessutreḍ ad ternuḍ ɣer-s ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan, akked usuter-ik.'
   project-files-lost:
     message: 'Tuccḍa n uqeddac tesṛuḥ ifuyla n %count% seg yisenfaren-ik: %projects%. Ffren alamma tessaliḍ-ten tikkelt-nniḍen seg Pocket Code. Isenfaren ur nettwasali ara tikkelt-nniḍen deg 14 n wussan ad ttwakksen.'
     more: 'd %count% nniḍen'
@@ -684,6 +686,8 @@ catro-notifications:
     deletion: 'Agbur yettwaffren ad yettwakkes %days% n wussan seld mi yettwaffer, ma yella ur t-tesseɣtiḍ ara neɣ ur tessutreḍ ara aɛiwed.'
   moderation-hidden:
     message: 'Ameɣyad yesenqed aneqqis ɣef ugbur-ik yerna yeffer-it acku yerreẓ ilugan n temɣiwant-nneɣ.'
+  moderation-avatar-removed:
+    message: 'Tettwakkes tugna n umaɣnu-ik acku tettban-d am ugbur n imeqqranen. Tzemreḍ ad tsaliḍ tayeḍ.'
   moderation-reason:
     image: '{1}Tugna (%names%) tettban-d am ugbur n imeqqranen.|]1,Inf]Kra n tugniwin (%names%) ttbanent-d am ugbur n imeqqranen.'
     screenshot: 'Tuṭṭfa n wegdil tettban-d am ugbur n imeqqranen.'
@@ -1005,8 +1009,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Talɣut-nniḍen: additionalInfo"
     feature_1: "Tamahilt featureName ulac-itt seg maintenanceStart alamma d maintenanceEnd"
-    feature_2: "Tamahilt"
-    feature_3: "Tamahilt"
+    feature_2: 'Tawuri featureName ur telli ara akka tura'
 MarkNotForKids: "Creḍ d win ur yelhin ara i yigerdan"
 MarkSafeForKids: "Creḍ d win yelhan i yigerdan"
 notForKids:
@@ -1016,7 +1019,26 @@ notForKids:
   confirmYes: "Ih, kemmel!"
 moderation:
   report:
-    title: "Mmel %content_type%-a"
+    title_project: "Mmel ambaɣ-a"
+    title_comment: "Mmel awennit-a"
+    title_user: "Mmel aseqdac-a"
+    title_studio: "Mmel asenfar-a"
+    note_label: "Talqayt-nniḍen"
+    select_category: "Fren taggayt"
+    category:
+      copyright: "Izerfan n umeskar"
+      sexual_content: "Agbur n tewtilt"
+      graphic_violence: "Tuccḍa tuẓẓiḍt"
+      hateful_content: "Agbur n kṛaha"
+      improper_rating: "Aktazal arameɣtu"
+      spam: "Spam"
+      other: "Nniḍen"
+      inappropriate: "Ur yelhi ara"
+      harassment: "Asḍunnu"
+      impersonation: "Tuɣal d wayeḍ"
+      inappropriate_profile: "Amaɣnu ur yelhi ara"
+      spam_account: "Amiḍan n spam"
+      inappropriate_content: "Agbur ur yelhi ara"
     reason_placeholder: "Ttxil-k glem acuɣer i tmmleḍ aya..."
     submit: "Azen aneqqis"
     success: "Aneqqis-ik yettwazen. Tanemmirt."
@@ -1026,6 +1048,22 @@ moderation:
     unverified: "Ttxil-k selken belli teqqneḍ u imayl n umiḍan-ik yettwasenqed."
     rate_limited: "Tettazneḍ ineqqisen s tazzla aṭas. Ttxil-k rǧu u ɛreḍ tikkelt-nniḍen."
     suspended: "Amiḍan-ik yettwaḥbes."
+  my_reports:
+    title: "Iznan-iw"
+    all: "Akk"
+    pending: "Deg uṛaǧu"
+    accepted: "Yettwaqbel"
+    rejected: "Yettwagi"
+    empty_all: "Ur ternuḍ ara iznan akka tura."
+    empty_pending: "Ulac iznan deg uṛaǧu."
+    empty_accepted: "Ulac iznan yettwaqblen."
+    empty_rejected: "Ulac iznan yettwagin."
+    report_project: "Askan n ubdar"
+    report_comment: "Askan n uwennit"
+    report_user: "Askan n useqdac"
+    report_studio: "Askan n usenfar"
+    category: "Taggayt: %category%"
+    resolved: "Yettwafru: %date%"
   appeal:
     button: "Ssuter aɛiwed"
     title: "Ssuter aɛiwed n tegzemt-a"
@@ -1087,6 +1125,8 @@ docs:
   video: "Urar tavidyut (tettali-d seg YouTube)"
   comments: "Iwenniten d iwellihen"
   comments_empty: "Ulac iwenniten ar tura. Yella kra ur nban ara, neɣ tesɛiḍ awellih? Aru-t da."
+  show_replies: "Zken tiririyin (%count%)"
+  loading_replies: "Asali n tiririyin…"
   reference_jump:
     start: "Bdu"
     move: "Smutti"

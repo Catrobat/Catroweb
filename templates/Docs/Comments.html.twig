@@ -17,6 +17,8 @@
              defaultAvatarUrl: asset('images/default/avatar_default-thumb@1x.webp'),
            }) }}
            data-trans-reply="{{ 'project.reply'|trans({}, 'catroweb')|e('html_attr') }}"
+           data-trans-show-replies="{{ 'docs.show_replies'|trans({'%count%': '%count%'}, 'catroweb')|e('html_attr') }}"
+           data-trans-loading-replies="{{ 'docs.loading_replies'|trans({}, 'catroweb')|e('html_attr') }}"
            data-trans-report="{{ 'project.report'|trans({}, 'catroweb')|e('html_attr') }}"
            data-trans-delete="{{ 'project.delete'|trans({}, 'catroweb')|e('html_attr') }}"
            data-trans-deleted="{{ 'project.deletedComment'|trans({}, 'catroweb')|e('html_attr') }}"
@@ -36,6 +38,7 @@
            data-trans-report-trust-too-low="{{ 'moderation.report.trust_too_low'|trans({}, 'catroweb')|e('html_attr') }}"
            data-trans-report-unverified="{{ 'moderation.report.unverified'|trans({}, 'catroweb')|e('html_attr') }}"
            data-trans-report-rate-limited="{{ 'moderation.report.rate_limited'|trans({}, 'catroweb')|e('html_attr') }}"
+           {{ include('Moderation/ReportDialogAttributes.html.twig') }}
            data-trans-report-placeholder="{{ 'moderation.report.reason_placeholder'|trans({}, 'catroweb')|e('html_attr') }}">
     <h2 class="docs-comments__title">{{ 'docs.comments'|trans({}, 'catroweb') }}</h2>
 

@@ -1,13 +1,14 @@
 {# Initial state: default thumbs-up. Project.js fetches actual reactions from API and updates. #}
 <div id="project-like-buttons{{ suffix|default('') }}"
    {% if suffix is not defined %} style="display: inline;"{% endif %}>
-  <div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-    <i class="material-icons thumbs-up md-24">
+  <button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center"
+          aria-label="{{ 'project.reactionsText'|trans({}, 'catroweb') }}">
+    <i class="material-icons thumbs-up md-24" aria-hidden="true">
       thumb_up
     </i>
-  </div>
+  </button>
 </div>
-<span id="project-like-counter{{ suffix|default('') }}" class="like-counter d-none">0</span>
+<button type="button" id="project-like-counter{{ suffix|default('') }}" class="like-counter d-none">0</button>
 <span>
   <i class="material-icons d-none" id="project-reactions-spinner{{ suffix|default('') }}">
     {{ include('Components/LoadingSpinner.html.twig', {spinner_id: 'reactions-spinner' ~ suffix|default(), size: 'small'}) }}
@@ -16,37 +17,41 @@
 
 <div id="project-like-detail{{ suffix|default('') }}">
   {# Thumbs-Up Button #}
-  <div
+  <button type="button"
      class="btn btn-primary btn-round d-inline-flex justify-content-center align-items-center"
-     data-like-type="{{ constant('App\\DB\\Entity\\Project\\ProjectLike::TYPE_THUMBS_UP') }}"
+     data-like-type="{{ constant('App\\DB\\Entity\\Project\\ProjectLike::TYPE_THUMBS_UP') }}" aria-pressed="false"
+     aria-label="{{ 'project.thumbsUp'|trans({}, 'catroweb') }}"
      data-bs-toggle="tooltip" title="{{ 'project.thumbsUp'|trans({}, 'catroweb') }}">
-    <i class="material-icons md-24">
+    <i class="material-icons md-24" aria-hidden="true">
       thumb_up
     </i>
-  </div>
+  </button>
   {# Smile Button #}
-  <div
+  <button type="button"
      class="btn btn-primary btn-round d-inline-flex justify-content-center align-items-center"
-     data-like-type="{{ constant('App\\DB\\Entity\\Project\\ProjectLike::TYPE_SMILE') }}"
+     data-like-type="{{ constant('App\\DB\\Entity\\Project\\ProjectLike::TYPE_SMILE') }}" aria-pressed="false"
+     aria-label="{{ 'project.smile'|trans({}, 'catroweb') }}"
      data-bs-toggle="tooltip" title="{{ 'project.smile'|trans({}, 'catroweb') }}">
-            <span class="material-icons md-24">
+            <span class="material-icons md-24" aria-hidden="true">
               sentiment_very_satisfied
             </span>
-  </div>
+  </button>
   {# Love Button #}
-  <div
+  <button type="button"
      class="btn btn-primary btn-round d-inline-flex justify-content-center align-items-center"
-     data-like-type="{{ constant('App\\DB\\Entity\\Project\\ProjectLike::TYPE_LOVE') }}"
+     data-like-type="{{ constant('App\\DB\\Entity\\Project\\ProjectLike::TYPE_LOVE') }}" aria-pressed="false"
+     aria-label="{{ 'project.love'|trans({}, 'catroweb') }}"
      data-bs-toggle="tooltip" title="{{ 'project.love'|trans({}, 'catroweb') }}">
-            <span class="material-icons md-24">
+            <span class="material-icons md-24" aria-hidden="true">
               favorite
             </span>
-  </div>
+  </button>
   {# Wow Button #}
-  <div
+  <button type="button"
      class="btn btn-primary btn-round d-inline-flex justify-content-center align-items-center"
-     data-like-type="{{ constant('App\\DB\\Entity\\Project\\ProjectLike::TYPE_WOW') }}"
+     data-like-type="{{ constant('App\\DB\\Entity\\Project\\ProjectLike::TYPE_WOW') }}" aria-pressed="false"
+     aria-label="{{ 'project.wow'|trans({}, 'catroweb') }}"
      data-bs-toggle="tooltip" title="{{ 'project.wow'|trans({}, 'catroweb') }}">
-    <img alt="Wow reaction" id="wow-reaction-img-small" src="{{ asset('images/default/wow_white.svg') }}">
-  </div>
+    <img alt="" id="wow-reaction-img-small" src="{{ asset('images/default/wow_white.svg') }}">
+  </button>
 </div>

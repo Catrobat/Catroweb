@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { isUnmodifiedPrimaryClick } from '../../Components/LinkActivation'
 
 // Docs page: "In this section" and the YouTube embeds (`::video`), which load nothing from YouTube until clicked.
 export default class extends Controller {
@@ -46,6 +47,8 @@ export default class extends Controller {
   }
 
   playProject(event) {
+    if (!isUnmodifiedPrimaryClick(event)) return
+
     const link = event.target.closest('[data-docs-project-id]')
     if (!link || !this.playerOriginValue || !document.createElement('canvas').getContext('webgl')) {
       return
@@ -65,6 +68,8 @@ export default class extends Controller {
   }
 
   playVideo(event) {
+    if (!isUnmodifiedPrimaryClick(event)) return
+
     const link = event.target.closest('.docs-video')
     if (!link) {
       return

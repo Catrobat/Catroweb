@@ -6,6 +6,8 @@ namespace App\Moderation;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\User\Notifications\ModerationNotification;
+use App\DB\Entity\User\User;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportCategory;
 use App\Project\CatrobatFile\ExtractedFileRepository;
@@ -13,23 +15,30 @@ use App\Security\ContentSafety\ContentSafetyScanner;
 use App\Storage\Images\ImageVariantLayout;
 use App\Storage\ScreenshotRepository;
 use App\Studio\StudioManager;
+use App\User\UserAvatarService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 
 /**
  * Sends a project's screenshots and its largest look images (or a studio's cover) to the NSFW scanner and flags
  * the content when images score at or above the threshold and the scanner's second model (NudeNet) confirms them,
  * or did not run (older scanner, error): one such image only queues it for review (it stays
  * visible), two or more looks, or one image at or above the hide threshold, hide it until a moderator has looked.
- * Screenshots never count towards the two: they show the looks. An image the scanner refuses (4xx) is skipped;
- * scanner down (timeout, 5xx): logged, the scan stops and acts on what it found so far.
+ * Screenshots never count towards the two: they show the looks. An image the scanner refuses (4xx) or fails on (500) is skipped;
+ * scanner down (timeout, 502-504): logged, the scan stops, acts on what it found so far and, if that is
+ * nothing, is queued again.
+ * Avatars come here only when the scanner was down at the upload, see scanAvatar().
  */
 #[AsMessageHandler]
 final readonly class ScanContentImagesHandler
 {
+  /** ModerationNotification::moderation_action telling users that their profile picture was removed. */
+  public const string NOTIFICATION_AVATAR_REMOVED = 'avatar_removed';
+
   /** ponytail: only the largest images of big projects are scanned; raise it if nudity hides in small looks. */
   public const int MAX_IMAGES = 20;
 
@@ -39,6 +48,14 @@ final readonly class ScanContentImagesHandler
   /** The scanner refuses bodies over 10 MB. */
   public const int MAX_BYTES = 10_000_000;
 
+  /** Doubles with each attempt: 30 min, 1 h, 2 h, 4 h, then every 6 h. */
+  public const int RETRY_DELAY_MS = 30 * 60 * 1_000;
+
+  public const int MAX_RETRY_DELAY_MS = 6 * 60 * 60 * 1_000;
+
+  /** About a week of retries; then the job goes to the failed queue, where an admin can start it again. */
+  public const int MAX_ATTEMPTS = 31;
+
   public function __construct(
     private EntityManagerInterface $entity_manager,
     private ExtractedFileRepository $extracted_file_repository,
@@ -46,6 +63,7 @@ final readonly class ScanContentImagesHandler
     private StudioManager $studio_manager,
     private ContentSafetyScanner $scanner,
     private AutoModerationService $auto_moderation,
+    private UserAvatarService $user_avatar_service,
     private LoggerInterface $logger,
     // Stricter than the avatar threshold: game art (sprites, horror and fan games) scores high on the model.
     #[Autowire('%env(float:CONTENT_SAFETY_CONTENT_THRESHOLD)%')]
@@ -64,13 +82,65 @@ final readonly class ScanContentImagesHandler
 
   public function __invoke(ScanContentImages $message): void
   {
-    $this->scan($message, true);
+    $unavailable = false;
+    if (ContentType::User->value === $message->content_type) {
+      $unavailable = $this->scanAvatar($message->content_id);
+    } else {
+      $found = $this->scan($message, true, $unavailable);
+      // Flagged content is in the moderation queue: a new scan would flag it again after the admin's decision.
+      $unavailable = $unavailable && null === $found;
+    }
+
+    if (!$unavailable) {
+      return;
+    }
+
+    $attempt = ($message->attempt ?? 0) + 1;
+    if ($attempt > self::MAX_ATTEMPTS) {
+      throw new UnrecoverableMessageHandlingException(sprintf('Image scan of %s %s given up: scanner unavailable', $message->content_type, $message->content_id));
+    }
+
+    $delay_ms = min(self::RETRY_DELAY_MS << ($attempt - 1), self::MAX_RETRY_DELAY_MS);
+    $this->auto_moderation->queueImageScan(ContentType::from($message->content_type), $message->content_id, $delay_ms, $attempt);
   }
 
   /**
+   * The same check as at the upload (UserRequestValidator), on the same stored image: one it would have rejected is
+   * removed.
+   *
+   * @return bool whether the scanner was unavailable
+   */
+  private function scanAvatar(string $user_id): bool
+  {
+    $user = $this->entity_manager->find(User::class, $user_id);
+    $avatar = $user?->getAvatar();
+    if (null === $user || null === $avatar || '' === $avatar) {
+      return false; // account or avatar deleted meanwhile
+    }
+
+    $result = $this->scanner->scanDataUri($avatar);
+    if ($result->safe) {
+      return $result->unavailable;
+    }
+
+    $this->entity_manager->refresh($user);
+    if ($user->getAvatar() === $avatar) { // not replaced during the scan
+      $user->setAvatar(null);
+      $this->user_avatar_service->clearStoredAvatar($user);
+      $this->entity_manager->persist(new ModerationNotification($user, ContentType::User->value, $user_id, self::NOTIFICATION_AVATAR_REMOVED));
+      $this->entity_manager->flush();
+      $this->logger->warning('Avatar of user {id} removed: NSFW score {score}', ['id' => $user_id, 'score' => $result->nsfwScore]);
+    }
+
+    return false;
+  }
+
+  /**
+   * @param bool $unavailable set to true when the scanner went down before all images were scanned
+   *
    * @return string|null what was found (null: no image flagged before the end or an outage); flagged when $flag
    */
-  public function scan(ScanContentImages $message, bool $flag): ?string
+  public function scan(ScanContentImages $message, bool $flag, bool &$unavailable = false): ?string
   {
     $content_type = ContentType::from($message->content_type);
     $flagged = [];
@@ -90,6 +160,7 @@ final readonly class ScanContentImagesHandler
 
       if ($result->unavailable || $result->skipped) {
         $this->logger->warning('Image scan of {type} {id} stopped: scanner unavailable or disabled', ['type' => $message->content_type, 'id' => $message->content_id]);
+        $unavailable = $result->unavailable;
 
         break;
       }

@@ -29,7 +29,7 @@ Where it runs:
 - `PUT /api/projects/{id}/translation/{field}/{language}`: the custom translation, censored and length-checked like the field itself.
 - `POST` / `PATCH /api/studios`: name and description; a new cover is scanned.
 - Registration and `PATCH /api/users/me`: username, about and "currently working on" (queued only, see above).
-- Avatars are scanned synchronously by `UserRequestValidator` and rejected with 422 instead.
+- Avatars are scanned synchronously by `UserRequestValidator` and rejected with 422 instead. A scan that could not run is made up for later.
 
 ### Age signals
 
@@ -42,7 +42,11 @@ Where it runs:
 - one flagged image queues the content for review and leaves it visible;
 - `CONTENT_SAFETY_HIDE_MIN_IMAGES` (2) flagged looks, or one image at or above `CONTENT_SAFETY_HIDE_THRESHOLD` (0.995), hide it until review.
 
-Only looks count towards the two (the same look in two scenes once): the screenshots show the looks, so a flagged look and the screenshot showing it are one image. Why: drawn and anime game art (Friday Night Funkin', Dragon Ball, Sakura School Simulator) scored 0.988–0.993 in production, and all four hides by a single image were false positives. An image the scanner refuses (4xx, e.g. a format it can't read) is skipped and logged. If the scanner is down (timeout, connection error, 5xx) or disabled the scan stops, logs a warning and acts only on what it flagged before; the job does not retry. With `CONTENT_SAFETY_ENABLED=false` (tests) nothing is queued.
+Only looks count towards the two (the same look in two scenes once): the screenshots show the looks, so a flagged look and the screenshot showing it are one image. Why: drawn and anime game art (Friday Night Funkin', Dragon Ball, Sakura School Simulator) scored 0.988–0.993 in production, and all four hides by a single image were false positives. An image the scanner refuses (4xx, e.g. a format it can't read) or fails on (500) is skipped and logged. If the scanner is down (timeout, connection error, 502–504) or disabled the scan stops, logs a warning and acts only on what it flagged before. With `CONTENT_SAFETY_ENABLED=false` (tests) nothing is queued.
+
+#### Scanner down
+
+A scan the scanner could not finish and that flagged nothing so far is queued again (`ScanContentImages`, queue `default`) after 30 minutes, 1, 2 and 4 hours and then every 6 hours, for about a week; then it moves to the `failed` queue, where "Retry" starts it again. An avatar that the upload would have rejected (`CONTENT_SAFETY_THRESHOLD`) is removed by the later scan, without a notification. `catro:moderation:flag-adult-content --images` does not retry, run it again after an outage. Set `CONTENT_SAFETY_ENABLED=false` on installations without a scanner, or every scan is put off for a week and then fails. After a rollback, scan messages queued by the newer release end in the `failed` queue and can be retried there once that release is live again.
 
 ## Backfill
 
@@ -73,7 +77,7 @@ INSERT INTO content_moderation_action (content_type, content_id, action, note, c
 
 and, when they lift a ban, an `admin_reversed` row the same way (otherwise a later community hide of the account would count as the old admin ban).
 
-Projects go through `StorageLifecycleService::hardDeleteProject()`, studios through a Doctrine remove and `StudioManager::deleteCoverImage()`, comments through a Doctrine remove (their notifications cascade). The database row is deleted first, in the flush's transaction; files (zip, extracted files, screenshots, studio covers) only after it. A file that cannot be deleted is logged and stays as an orphan: `catrobat:clean:extracts` and `catrobat:clean:compressed` sweep extracts and zips, screenshots and covers are not swept. Replies by other users to a deleted comment are not deleted; they stay without their parent. Every deletion is logged (`Moderation purge: deleted {type} {id} of {owner_id}`) and printed.
+Projects go through `StorageLifecycleService::hardDeleteProject()`, studios through a Doctrine remove (`StudioCoverRemovalListener` deletes the cover after the flush), comments through a Doctrine remove (their notifications cascade). The database row is deleted first, in the flush's transaction; files (zip, extracted files, screenshots, studio covers) only after it. A file that cannot be deleted is logged and stays as an orphan: `catrobat:clean:extracts` and `catrobat:clean:compressed` sweep extracts and zips, screenshots and covers are not swept. Replies by other users to a deleted comment are not deleted; they stay without their parent. Every deletion is logged (`Moderation purge: deleted {type} {id} of {owner_id}`) and printed.
 
 ```bash
 bin/console catro:moderation:purge-hidden               # dry run: lists what is due

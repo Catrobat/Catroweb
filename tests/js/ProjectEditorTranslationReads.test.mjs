@@ -4,7 +4,7 @@ import test from 'node:test'
 
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    const path = specifier.startsWith('../Api/') ? `${specifier}.js` : specifier
+    const path = /^\.\.\/(Api|Security)\//.test(specifier) ? `${specifier}.js` : specifier
     return { ...next(path, context), format: 'module' }
   },
 })

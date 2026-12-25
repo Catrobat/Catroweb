@@ -37,7 +37,7 @@ test('a stale cover compression cannot replace a newer selection or a reset', as
       addEventListener: (_, fn) => fn(),
       getElementById: (id) => elements[id],
     },
-    isAllowedImageType: () => true,
+    isAllowedCoverType: () => true,
     exceedsMaxSize: () => false,
     compressImageIfNeeded: (file) => new Promise((resolve) => pending.set(file.name, resolve)),
     FileReader: class {

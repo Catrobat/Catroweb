@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Vul masjienvertaling in'
   machineTranslationFailed: 'Masjienvertaling is nou nie beskikbaar nie. Probeer asseblief later weer.'
   machineTranslationUnsupported: 'Masjienvertaling is nie vir hierdie taal beskikbaar nie.'
-  signApp:
-    generate_key: Genereer sleutel
-    help: Hulp
 remixGraph:
   showRemixGraph: 'Remix-grafiek'
   by: 'deur'
@@ -289,7 +286,7 @@ parent:
       text: "Volgens EU-regulasies vir kinderbeskerming (GDPR) en COPPA het jy die reg om: die data wat ons oor jou kind hou, na te gaan, 'n afskrif van daardie data aan te vra, jou toestemming enige tyd terug te trek (wat die rekening beperk), en permanente skrapping van jou kind se rekening en alle verwante data aan te vra."
     minorRestrictions:
       title: "Watter beperkings geld vir rekeninge van minderjariges?"
-      text: "Gebruikers onder 16 kan nie kommentaar plaas of lees, ander gebruikers volg of inhoud bekyk wat as nie geskik vir kinders gemerk is nie. Hulle kan steeds projekte skep en oplaai, deur publieke projekte blaai en met likes op projekte reageer. Hierdie beperkings is daar om 'n veilige leeromgewing te bied."
+      text: "Gebruikers onder 14 kan nie kommentaar plaas of lees, ander gebruikers volg of inhoud bekyk wat as nie geskik vir kinders gemerk is nie. Hulle kan steeds projekte skep en oplaai, deur publieke projekte blaai en met likes op projekte reageer. Hierdie beperkings is daar om 'n veilige leeromgewing te bied."
     manageButton: "Bestuur jou kind se rekening"
   portal:
     title: "Ouerportaal"
@@ -470,6 +467,10 @@ registration:
     helpTitle: "Nie die e-pos gekry nie?"
     hint: "Kyk in jou gemorspos-lêer. Die skakel is 24 uur lank geldig."
     resendButton: "Stuur verifikasie-e-pos weer"
+    wrongEmail: 'Het jy die verkeerde e-posadres ingevoer?'
+    changeButton: 'Verander e-posadres'
+    changed: 'Klaar! Ons het ''n nuwe verifikasie-e-pos na die reggestelde adres gestuur.'
+    rateLimited: 'Jy het vandag te dikwels jou e-posadres verander. Probeer asseblief môre weer.'
   consentPending:
     title: "Wag vir ouertoestemming"
     message: "Jou e-pos is geverifieer! Voordat jy die platform ten volle kan gebruik, moet 'n ouer of voog toestemming gee."
@@ -699,6 +700,7 @@ catro-notifications:
   noProjects: "Dit lyk asof jy geen projek-kennisgewings het nie."
   studio-deletion-warning:
     message: 'Jou studio "%studio_name%" het geen projekte nie en niks het al 90 dae lank daarin gebeur nie. Dit sal oor %days% dae geskrap word, tensy jy ''n projek byvoeg.'
+    requester: 'Die studio "%studio_name%" waarby jy gevra het om aan te sluit, het geen projekte nie en niks het al 90 dae lank daarin gebeur nie. Dit sal oor %days% dae saam met jou versoek geskrap word.'
   project-files-lost:
     message: '''n Bedienerfout het die lêers van %count% van jou projekte verloor: %projects%. Hulle is versteek totdat jy hulle weer vanaf Pocket Code oplaai. Projekte wat nie binne 14 dae weer opgelaai word nie, sal geskrap word.'
     more: 'en %count% meer'
@@ -707,6 +709,8 @@ catro-notifications:
     deletion: 'Die versteekte inhoud sal %days% dae nadat dit versteek is, geskrap word, tensy jy dit regmaak of appelleer.'
   moderation-hidden:
     message: '''n Moderator het ''n verslag oor jou inhoud nagegaan en dit versteek omdat dit ons gemeenskapsreëls oortree.'
+  moderation-avatar-removed:
+    message: 'Jou profielprent is verwyder omdat dit na volwasse inhoud gelyk het. Jy kan ''n ander een oplaai.'
   moderation-reason:
     image: '{1}''n Prent (%names%) het na volwasse inhoud gelyk.|]1,Inf]Sommige prente (%names%) het na volwasse inhoud gelyk.'
     screenshot: 'Die skermskoot het na volwasse inhoud gelyk.'
@@ -1028,8 +1032,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Bykomende inligting: additionalInfo'
     feature_1: 'Die funksie featureName is nie beskikbaar van maintenanceStart tot maintenanceEnd nie'
-    feature_2: 'Die funksie'
-    feature_3: 'Die funksie'
+    feature_2: 'Die funksie featureName is tans nie beskikbaar nie'
 MarkNotForKids: Merk as nie veilig vir kinders nie
 MarkSafeForKids: Merk as veilig vir kinders
 notForKids:
@@ -1039,7 +1042,26 @@ notForKids:
   confirmYes: 'Ja, gaan voort!'
 moderation:
   report:
-    title: "Rapporteer hierdie %content_type%"
+    title_project: "Rapporteer hierdie projek"
+    title_comment: "Rapporteer hierdie opmerking"
+    title_user: "Rapporteer hierdie gebruiker"
+    title_studio: "Rapporteer hierdie ateljee"
+    note_label: "Bykomende besonderhede"
+    select_category: "Kies asseblief 'n kategorie"
+    category:
+      copyright: "Kopiereg"
+      sexual_content: "Seksuele inhoud"
+      graphic_violence: "Grafiese geweld"
+      hateful_content: "Haatlike inhoud"
+      improper_rating: "Verkeerde gradering"
+      spam: "Gemorspos"
+      other: "Ander"
+      inappropriate: "Ongepas"
+      harassment: "Teistering"
+      impersonation: "Persoonsimitasie"
+      inappropriate_profile: "Ongepaste profiel"
+      spam_account: "Gemorspos-rekening"
+      inappropriate_content: "Ongepaste inhoud"
     reason_placeholder: "Beskryf asseblief hoekom jy dit rapporteer..."
     submit: "Dien verslag in"
     success: "Jou verslag is ingedien. Dankie."
@@ -1049,6 +1071,22 @@ moderation:
     unverified: "Maak asseblief seker dat jy aangeteken is en dat jou rekening se e-posadres geverifieer is."
     rate_limited: "Jy dien verslae te vinnig in. Wag asseblief en probeer weer."
     suspended: "Jou rekening is opgeskort."
+  my_reports:
+    title: "My verslae"
+    all: "Almal"
+    pending: "Hangend"
+    accepted: "Aanvaar"
+    rejected: "Verwerp"
+    empty_all: "Jy het nog nie enige verslae ingedien nie."
+    empty_pending: "Geen hangende verslae nie."
+    empty_accepted: "Geen aanvaarde verslae nie."
+    empty_rejected: "Geen verworpe verslae nie."
+    report_project: "Projekverslag"
+    report_comment: "Opmerkingverslag"
+    report_user: "Gebruikerverslag"
+    report_studio: "Atelierverslag"
+    category: "Kategorie: %category%"
+    resolved: "Opgelos: %date%"
   appeal:
     button: "Appelleer"
     title: "Appelleer teen hierdie besluit"
@@ -1110,6 +1148,8 @@ docs:
   video: "Speel video (laai van YouTube)"
   comments: "Kommentaar en wenke"
   comments_empty: "Nog geen kommentaar nie. Is iets onduidelik, of het jy 'n wenk? Skryf dit hier."
+  show_replies: "Wys antwoorde (%count%)"
+  loading_replies: "Antwoorde word gelaai…"
   reference_jump:
     start: "Begin"
     move: "Beweeg"

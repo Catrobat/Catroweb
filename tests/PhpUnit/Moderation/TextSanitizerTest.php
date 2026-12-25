@@ -650,8 +650,8 @@ class TextSanitizerTest extends TestCase
       $sanitizer->sanitizeWithLocale('University: https://www.tugraz.at/en/home and license https://creativecommons.org/licenses/by-sa/4.0/')
     );
     $this->assertSame(
-      'Image from https://pixabay.com/photos/cat/ and https://openlibrary.org/works/OL1W',
-      $sanitizer->sanitizeWithLocale('Image from https://pixabay.com/photos/cat/ and https://openlibrary.org/works/OL1W')
+      'Image from https://icons8.com/icons/set/cat and https://openlibrary.org/works/OL1W',
+      $sanitizer->sanitizeWithLocale('Image from https://icons8.com/icons/set/cat and https://openlibrary.org/works/OL1W')
     );
   }
 

@@ -193,6 +193,25 @@ Feature: Creating a new studio
       }
     """
 
+  Scenario Outline: A valid cover image is accepted whatever its file extension is
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have the POST parameters:
+      | name        | value            |
+      | name        | New Studio       |
+      | description | with description |
+    And I add the file "galaxy.jpg" from path "Studio" as "image_file" with the client name "<client_name>"
+    And I request "POST" "/api/studios"
+    Then the response status code should be "201"
+    And the client response should contain "-thumb@1x.webp"
+
+    Examples:
+      | client_name |
+      | photo.jfif  |
+      | photo.jpe   |
+      | photo       |
+
   Scenario: Only allow valid images as file upload
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "CONTENT_TYPE" with value "multipart/form-data"

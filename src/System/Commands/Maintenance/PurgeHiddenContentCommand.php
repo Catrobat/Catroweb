@@ -10,6 +10,7 @@ use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Enum\AppealState;
 use App\DB\Enum\ReportState;
+use App\Moderation\SuspendedEmails;
 use App\Storage\StorageLifecycleService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
@@ -55,6 +56,7 @@ class PurgeHiddenContentCommand extends Command
     private readonly StorageLifecycleService $storage,
     private readonly LoggerInterface $logger,
     private readonly ManagerRegistry $doctrine,
+    private readonly SuspendedEmails $suspended_emails,
   ) {
     parent::__construct();
   }
@@ -77,6 +79,7 @@ class PurgeHiddenContentCommand extends Command
 
     if ($apply) {
       $this->stampHiddenSince();
+      $this->suspended_emails->deleteExpired();
     }
 
     $cutoff = new \DateTime(sprintf('-%d days', $days))->format('Y-m-d H:i:s');
