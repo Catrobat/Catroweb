@@ -234,7 +234,7 @@ class StudioManager
   {
     if (($this->isUserInStudio($admin, $studio) && $this->isUserAStudioAdmin($admin, $studio))
       && (null === $this->findStudioUser($newUser, $studio) && StudioUser::ROLE_ADMIN !== $role)) {
-      $activity = $this->createActivity($admin, $studio, StudioActivity::TYPE_USER, false);
+      $activity = $this->createActivity($newUser, $studio, StudioActivity::TYPE_USER, false);
 
       return $this->createStudioUser($newUser, $studio, $activity, $role);
     }
