@@ -458,8 +458,9 @@ table td:nth-child(1) {
   outline: none;
   height: 100px;
 }
+/* LegacyBase.css hides every placeholder with !important */
 #project-comments #user-comment-wrapper .comment-message textarea::placeholder {
-  color: light-dark(#a0aec0, #718096);
+  color: light-dark(#5a6374, #a0aec0) !important;
 }
 #project-comments #user-comment-wrapper .comment-buttons-container {
   display: flex;
@@ -556,7 +557,7 @@ table td:nth-child(1) {
   align-items: center;
   gap: 0.25rem;
   font-size: 0.8rem;
-  color: light-dark(#718096, #a0aec0);
+  color: light-dark(#5a6374, #a0aec0);
   margin-top: 0.25rem;
 }
 .single-comment .comment-user-info .comment-meta i,
@@ -573,12 +574,12 @@ table td:nth-child(1) {
 .single-reply .comment-actions .material-icons {
   font-size: 1.25rem;
   cursor: pointer;
-  color: light-dark(#a0aec0, #718096);
+  color: light-dark(#5a6374, #a0aec0);
   transition: color 0.2s;
 }
 .single-comment .comment-actions .material-icons:hover,
 .single-reply .comment-actions .material-icons:hover {
-  color: light-dark(#4a5568, #cbd5e0);
+  color: light-dark(#2d3748, #cbd5e0);
 }
 .single-comment .comment-actions .material-icons.text-danger:hover,
 .single-reply .comment-actions .material-icons.text-danger:hover {
@@ -592,7 +593,7 @@ table td:nth-child(1) {
   align-items: center;
   gap: 0.25rem;
   font-size: 0.85rem;
-  color: light-dark(#718096, #a0aec0);
+  color: light-dark(#5a6374, #a0aec0);
   padding-right: 0.5rem;
   border-right: 1px solid light-dark(#e2e8f0, #4a5568);
 }
@@ -622,7 +623,7 @@ table td:nth-child(1) {
 .single-comment .comment-text .deleted-comment,
 .single-reply .comment-text .deleted-comment {
   background-color: light-dark(#f7fafc, #2d3748);
-  color: light-dark(#a0aec0, #718096);
+  color: light-dark(#5a6374, #a0aec0);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-style: italic;
@@ -645,7 +646,7 @@ table td:nth-child(1) {
 .single-comment .comment-translation-wrapper .translation-credit,
 .single-reply .comment-translation-wrapper .translation-credit {
   font-size: 0.75rem;
-  color: light-dark(#718096, #a0aec0);
+  color: light-dark(#5a6374, #a0aec0);
 }
 .single-comment .comment-translation-wrapper .comment-text-translation,
 .single-reply .comment-translation-wrapper .comment-text-translation {
