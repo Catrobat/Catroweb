@@ -47,6 +47,7 @@ Feature:
     And I wait for the element "#name" to contain "project 1"
     Then I should see "project 1"
     And I wait for the element "#change-project-thumbnail-button" to be visible
+    And the element "button#change-project-thumbnail-button[type='button'][aria-label]" should exist
     But the element ".text-img-upload-success" should not exist
     When I attach the avatar "logo.png" to "project-screenshot-upload-field"
     Then I wait for the element "#upload-image-spinner" to appear and if so to disappear again

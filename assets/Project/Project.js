@@ -4,7 +4,7 @@ import '@material/web/iconbutton/icon-button.js'
 import '@material/web/menu/menu-item.js'
 import '@material/web/menu/menu.js'
 import ProjectApi from '../Api/ProjectApi'
-import { escapeHtml } from '../Components/HtmlEscape'
+import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { redirect } from '../Components/RedirectButton'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 
@@ -300,6 +300,8 @@ export const Project = (config) => {
 
   function initProjectLike() {
     let detailOpened = false
+    // The reaction buttons whose click opened the picker, so Escape can hand the focus back to them
+    let openedFrom = null
 
     const container = document.getElementById('project-like')
 
@@ -313,6 +315,7 @@ export const Project = (config) => {
       }
       projectLikeDetail.style.display = 'flex'
       detailOpened = true
+      openedFrom = projectLikeButton
     })
 
     const containerSmall = document.getElementById('project-like-small')
@@ -326,7 +329,14 @@ export const Project = (config) => {
       }
       projectLikeDetailSmall.style.display = 'flex'
       detailOpened = true
+      openedFrom = projectLikeButtonsSmall
     })
+
+    const closeDetail = () => {
+      projectLikeDetail.style.display = 'none'
+      projectLikeDetailSmall.style.display = 'none'
+      detailOpened = false
+    }
 
     document.body.addEventListener('mousedown', (event) => {
       if (!detailOpened) {
@@ -335,9 +345,16 @@ export const Project = (config) => {
       const isClickInsideDetail =
         projectLikeDetail.contains(event.target) || projectLikeDetailSmall.contains(event.target)
       if (!isClickInsideDetail) {
-        projectLikeDetail.style.display = 'none'
-        projectLikeDetailSmall.style.display = 'none'
-        detailOpened = false
+        closeDetail()
+      }
+    })
+
+    // Keyboard users cannot click outside: Escape closes the reaction picker. The focused picker button is
+    // hidden by that, so the focus goes back to the reaction button instead of being lost.
+    document.body.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && detailOpened) {
+        closeDetail()
+        openedFrom?.querySelector('button')?.focus()
       }
     })
 
@@ -372,7 +389,6 @@ export const Project = (config) => {
             reaction.action,
             projectLikeButtonsSmall,
             projectLikeCounterSmall,
-            projectLikeDetailSmall,
             true,
           )
         }
@@ -512,14 +528,7 @@ export const Project = (config) => {
   function detailsAction(event) {
     event.preventDefault()
     const action = this.classList.contains('active') ? likeActionRemove : likeActionAdd
-    sendProjectLike(
-      this.dataset.likeType,
-      action,
-      projectLikeButton,
-      projectLikeCounter,
-      projectLikeDetail,
-      false,
-    )
+    sendProjectLike(this.dataset.likeType, action, projectLikeButton, projectLikeCounter, false)
   }
 
   function detailsActionSmall(event) {
@@ -530,19 +539,11 @@ export const Project = (config) => {
       action,
       projectLikeButtonsSmall,
       projectLikeCounterSmall,
-      projectLikeDetailSmall,
       true,
     )
   }
 
-  function sendProjectLike(
-    likeType,
-    likeAction,
-    likeButtons,
-    likeCounter,
-    likeDetail,
-    smallScreen,
-  ) {
+  function sendProjectLike(likeType, likeAction, likeButtons, likeCounter, smallScreen) {
     // Map numeric type to string type name
     const typeMap = { 1: 'thumbs_up', 2: 'smile', 3: 'love', 4: 'wow' }
     const typeName = typeMap[likeType] || likeType
@@ -622,11 +623,12 @@ export const Project = (config) => {
       .then((data) => {
         if (!data) return
 
-        const typeBtn = likeDetail.querySelector(`.btn[data-like-type="${likeType}"]`)
-        if (likeAction === likeActionAdd) {
-          typeBtn.classList.add('active')
-        } else {
-          typeBtn.classList.remove('active')
+        // Both pickers (small and large layout) show the same reactions, so keep both in step
+        const isActive = likeAction === likeActionAdd
+        for (const detail of [projectLikeDetail, projectLikeDetailSmall]) {
+          const typeBtn = detail.querySelector(`.btn[data-like-type="${likeType}"]`)
+          typeBtn.classList.toggle('active', isActive)
+          typeBtn.setAttribute('aria-pressed', String(isActive))
         }
 
         const iconSize = smallScreen ? 'md-24' : 'md-28'
@@ -652,25 +654,26 @@ export const Project = (config) => {
 
     const activeLikeTypes = data.active_types || []
     if (!Array.isArray(activeLikeTypes) || activeLikeTypes.length === 0) {
-      likeButtons.innerHTML = `<div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-                <i class="material-icons thumbs-up ${iconSize}">thumb_up</i></div>`
+      likeButtons.innerHTML = `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center" aria-label="${escapeAttr(reactionsText)}">
+                <i class="material-icons thumbs-up ${iconSize}" aria-hidden="true">thumb_up</i></button>`
     } else {
+      const label = `aria-label="${escapeAttr(reactionsText)}"`
       let html = ''
       if (activeLikeTypes.includes('thumbs_up')) {
-        html += `<div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-                    <i class="material-icons thumbs-up ${iconSize}">thumb_up</i></div>`
+        html += `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center" ${label}>
+                    <i class="material-icons thumbs-up ${iconSize}" aria-hidden="true">thumb_up</i></button>`
       }
       if (activeLikeTypes.includes('smile')) {
-        html += `<div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-                    <i class="material-icons smile ${iconSize}">sentiment_very_satisfied</i></div>`
+        html += `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center" ${label}>
+                    <i class="material-icons smile ${iconSize}" aria-hidden="true">sentiment_very_satisfied</i></button>`
       }
       if (activeLikeTypes.includes('love')) {
-        html += `<div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-                    <i class="material-icons love ${iconSize}">favorite</i></div>`
+        html += `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center" ${label}>
+                    <i class="material-icons love ${iconSize}" aria-hidden="true">favorite</i></button>`
       }
       if (activeLikeTypes.includes('wow')) {
-        html += `<div class="btn btn-primary btn-round d-inline-flex justify-content-center align-items-center" id="wow-reaction">
-                    <img src="${wowWhite}" id="${iconSize === 'md-24' ? 'wow-reaction-img-small' : 'wow-reaction-img'}" class="wow" alt="Wow Reaction"></div>`
+        html += `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center align-items-center" id="wow-reaction" ${label}>
+                    <img src="${wowWhite}" id="${iconSize === 'md-24' ? 'wow-reaction-img-small' : 'wow-reaction-img'}" class="wow" alt=""></button>`
       }
       likeButtons.innerHTML = html
     }
@@ -697,6 +700,7 @@ export const Project = (config) => {
           const typeName = typeNumToName[btn.dataset.likeType]
           if (typeName && userReactions.includes(typeName)) {
             btn.classList.add('active')
+            btn.setAttribute('aria-pressed', 'true')
           }
         })
       })

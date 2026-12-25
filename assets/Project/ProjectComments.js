@@ -451,10 +451,7 @@ export function ProjectComments(config) {
     // Reply button
     const replyAction = document.createElement('div')
     replyAction.className = 'comment-reply-action'
-    const replyBtn = document.createElement('span')
-    replyBtn.className = 'comment-reply-button catro-icon-button'
-    replyBtn.dataset.bsToggle = 'tooltip'
-    replyBtn.title = transReply
+    const replyBtn = actionButton('comment-reply-button catro-icon-button', transReply)
     replyBtn.appendChild(materialIcon('reply'))
     replyAction.appendChild(replyBtn)
     actions.appendChild(replyAction)
@@ -475,11 +472,11 @@ export function ProjectComments(config) {
       const translationActions = document.createElement('div')
       translationActions.className = 'comment-translation-actions'
 
-      const translateBtn = document.createElement('span')
+      const translateBtn = actionButton(
+        'comment-translation-button catro-icon-button',
+        transShowTranslation,
+      )
       translateBtn.id = `comment-translation-button-${commentId}`
-      translateBtn.className = 'comment-translation-button catro-icon-button'
-      translateBtn.dataset.bsToggle = 'tooltip'
-      translateBtn.title = transShowTranslation
       translateBtn.appendChild(materialIcon('translate'))
       translationActions.appendChild(translateBtn)
 
@@ -490,12 +487,12 @@ export function ProjectComments(config) {
       spinner.appendChild(spinnerTemplate.cloneNode(true))
       translationActions.appendChild(spinner)
 
-      const removeTranslateBtn = document.createElement('span')
+      const removeTranslateBtn = actionButton(
+        'remove-comment-translation-button catro-icon-button',
+        transHideTranslation,
+      )
       removeTranslateBtn.id = `remove-comment-translation-button-${commentId}`
-      removeTranslateBtn.className = 'remove-comment-translation-button catro-icon-button'
       removeTranslateBtn.style.display = 'none'
-      removeTranslateBtn.dataset.bsToggle = 'tooltip'
-      removeTranslateBtn.title = transHideTranslation
       removeTranslateBtn.appendChild(materialIcon('close'))
       translationActions.appendChild(removeTranslateBtn)
 
@@ -506,25 +503,19 @@ export function ProjectComments(config) {
     const showReport =
       (isAdmin || !isLoggedIn || !isOwnComment) && !isDeleted && !userApproved && !isMinor
     if (showReport) {
-      const reportBtn = document.createElement('a')
+      const reportBtn = actionButton('comment-report-button', transReport)
       reportBtn.id = `comment-report-button-${commentId}`
-      reportBtn.className = 'comment-report-button'
       reportBtn.dataset.contentType = 'comment'
       reportBtn.dataset.contentId = String(commentId)
       reportBtn.dataset.reportUrl = `${commentsBaseUrl}/${commentId}/report`
-      reportBtn.dataset.bsToggle = 'tooltip'
-      reportBtn.title = transReport
       reportBtn.appendChild(materialIcon('report'))
       actions.appendChild(reportBtn)
     }
 
     // Delete button
     if ((isAdmin || isOwnComment) && !isDeleted) {
-      const deleteBtn = document.createElement('a')
+      const deleteBtn = actionButton('comment-delete-button', transDelete)
       deleteBtn.id = `comment-delete-button-${commentId}`
-      deleteBtn.className = 'comment-delete-button'
-      deleteBtn.dataset.bsToggle = 'tooltip'
-      deleteBtn.title = transDelete
       const deleteIcon = materialIcon('delete')
       deleteIcon.classList.add('text-danger')
       deleteBtn.appendChild(deleteIcon)
@@ -606,8 +597,20 @@ export function ProjectComments(config) {
   function materialIcon(name) {
     const i = document.createElement('i')
     i.className = 'material-icons'
+    i.setAttribute('aria-hidden', 'true')
     i.textContent = name
     return i
+  }
+
+  // A real button, so keyboard users can reach and use it; the label names it for screen readers
+  function actionButton(className, label) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = className
+    button.dataset.bsToggle = 'tooltip'
+    button.title = label
+    button.setAttribute('aria-label', label)
+    return button
   }
 
   function buildSmallSpinner() {

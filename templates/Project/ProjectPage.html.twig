@@ -102,9 +102,10 @@
       </div>
       {% if my_project %}
         <div class="position-relative">
-          <div id="change-project-thumbnail-button" class="upload-project-image align-items-center justify-content-center d-flex">
-              <span class="material-icons md-light">camera_alt</span>
-          </div>
+          <button type="button" id="change-project-thumbnail-button" class="upload-project-image align-items-center justify-content-center d-flex"
+                  aria-label="{{ 'profile.changePicture'|trans({}, 'catroweb') }}">
+              <span class="material-icons md-light" aria-hidden="true">camera_alt</span>
+          </button>
         </div>
         <div class="text-center">
           <i class="material-icons text-start d-none" id="upload-image-spinner">
@@ -122,30 +123,32 @@
 
         {% if app.user and my_project %}
           <span>
-            <i id="edit-project-button" class="ms-3 material-icons catro-icon-button align-bottom"
-               data-bs-toggle="tooltip" title="{{ 'project.editProject'|trans({}, 'catroweb') }}">
-              edit
-            </i>
+            <button type="button" id="edit-project-button" class="ms-3 catro-icon-button align-bottom"
+                    aria-label="{{ 'project.editProject'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.editProject'|trans({}, 'catroweb') }}">
+              <i class="material-icons" aria-hidden="true">edit</i>
+            </button>
           </span>
         {% else %}
           <span class="translate-project-button-wrapper">
-            <span id="project-translation-button" class="project-translation-button catro-icon-button"
-                  data-bs-toggle="tooltip" title="{{ 'project.showTranslation'|trans({}, 'catroweb') }}">
-              <i class="ms-2 material-icons">
+            <button type="button" id="project-translation-button" class="project-translation-button catro-icon-button"
+                    aria-label="{{ 'project.showTranslation'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.showTranslation'|trans({}, 'catroweb') }}">
+              <i class="ms-2 material-icons" aria-hidden="true">
                 translate
               </i>
-            </span>
+            </button>
             <span id="project-translation-loading-spinner" style="display: none;">
               <i class="ms-2 material-icons">
                 {{ include('Components/LoadingSpinner.html.twig', {size: 'small'}) }}
               </i>
             </span>
-            <span id="remove-project-translation-button" class="remove-project-translation-button catro-icon-button"
-                  style="display: none;" role="button"
-                  aria-label="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}"
-                  data-bs-toggle="tooltip" title="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}">
+            <button type="button" id="remove-project-translation-button" class="remove-project-translation-button catro-icon-button"
+                    style="display: none;"
+                    aria-label="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}">
               <i class="ms-2 material-icons" aria-hidden="true">close</i>
-            </span>
+            </button>
           </span>
         {% endif %}
       </div>
