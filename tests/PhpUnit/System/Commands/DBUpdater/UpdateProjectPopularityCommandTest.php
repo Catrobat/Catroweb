@@ -5,92 +5,122 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\System\Commands\DBUpdater;
 
 use App\DB\Entity\Project\Project;
-use App\DB\EntityRepository\Project\ProjectLikeRepository;
-use App\DB\EntityRepository\Project\ProjectRemixRepository;
-use App\DB\EntityRepository\Project\ProjectRepository;
+use App\DB\Entity\Project\ProjectLike;
+use App\DB\Entity\Project\Remix\ProjectRemixRelation;
+use App\DB\Entity\User\User;
 use App\System\Commands\DBUpdater\UpdateProjectPopularityCommand;
-use Doctrine\DBAL\Connection;
+use App\System\Testing\DataFixtures\ProjectDataFixtures;
+use App\System\Testing\DataFixtures\UserDataFixtures;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
 use FOS\ElasticaBundle\Persister\ObjectPersisterInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Command\Command;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * @internal
  */
 #[CoversClass(UpdateProjectPopularityCommand::class)]
-#[Group('unit')]
-final class UpdateProjectPopularityCommandTest extends TestCase
+final class UpdateProjectPopularityCommandTest extends KernelTestCase
 {
-  public function testScoreUpdatesPreserveStoredEditTimestamps(): void
+  private const string EDITED_AT = '2020-01-02 03:04:05';
+
+  private EntityManagerInterface $entity_manager;
+
+  private ProjectDataFixtures $projects;
+
+  private User $user;
+
+  #[\Override]
+  protected function setUp(): void
   {
-    $timestamp = '2020-01-02 03:04:05';
-    $stored = ['first' => 12.5, 'second' => 12.5, 'untouched' => 12.5];
-    $connection = $this->createMock(Connection::class);
-    $connection->expects($this->exactly(2))->method('update')->willReturnCallback(function (string $table, array $data, array $criteria) use (&$stored): int {
-      $this->assertSame('popularity_projects', $table);
-      $stored[$criteria['id']] = $data['popularity'];
+    $entity_manager = self::getContainer()->get(EntityManagerInterface::class);
+    $this->assertInstanceOf(EntityManagerInterface::class, $entity_manager);
+    $this->entity_manager = $entity_manager;
+    $projects = self::getContainer()->get(ProjectDataFixtures::class);
+    $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
+    $this->projects = $projects;
+    $users = self::getContainer()->get(UserDataFixtures::class);
+    $this->assertInstanceOf(UserDataFixtures::class, $users);
 
-      return 1;
-    });
+    // The scores are relative to the best project, so no other project may take part.
+    $this->entity_manager->createQuery('DELETE FROM '.ProjectLike::class)->execute();
+    $this->entity_manager->createQuery('DELETE FROM '.ProjectRemixRelation::class)->execute();
+    $this->entity_manager->createQuery('DELETE FROM '.Project::class)->execute();
+    $this->entity_manager->clear();
+    $this->user = $users->insertUser(['name' => 'popular'.uniqid()]);
+  }
 
-    $first = new Project();
-    $first->setId('first');
-    $first->setLastModifiedAt(new \DateTime($timestamp));
-    $second = new Project();
-    $second->setId('second');
-    $second->setLastModifiedAt(new \DateTime($timestamp));
-    $repository = $this->createMock(ProjectRepository::class);
-    $repository->expects($this->once())->method('countProjects')->willReturn(UpdateProjectPopularityCommand::BATCH_SIZE + 1);
-    $repository->expects($this->exactly(2))->method('getProjects')->willReturnCallback(function (?string $flavor, string $version, int $limit, int $offset) use (&$stored, $first, $second): array {
-      $this->assertSame(UpdateProjectPopularityCommand::BATCH_SIZE, $limit);
-      $this->assertSame([12.5, 12.5, 12.5], array_values($stored));
+  public function testScoresEveryProjectAcrossPagesWithoutMarkingItAsModified(): void
+  {
+    $best = $this->insertProject(['views' => 100, 'downloads' => 10]);
+    $half = $this->insertProject(['views' => 50, 'downloads' => 5]);
+    $unused = $this->insertProject(['popularity' => 7]);
+    $this->entity_manager->persist(new ProjectLike($best, $this->user, ProjectLike::TYPE_LOVE));
+    $this->entity_manager->persist(new ProjectRemixRelation($best, $half, 1));
+    $this->entity_manager->flush();
+    $this->backdateAllProjects();
 
-      return match ($offset) {
-        0 => [$first],
-        UpdateProjectPopularityCommand::BATCH_SIZE => [$second],
-        default => throw new \LogicException('Unexpected page offset'),
-      };
-    });
-    $metadata = new ClassMetadata(Project::class);
-    $metadata->setPrimaryTable(['name' => 'popularity_projects']);
-    $entity_manager = $this->createMock(EntityManagerInterface::class);
-    $entity_manager->method('getConnection')->willReturn($connection);
-    $entity_manager->expects($this->once())->method('getClassMetadata')->with(Project::class)->willReturn($metadata);
-    $entity_manager->expects($this->never())->method('persist');
-    $entity_manager->expects($this->never())->method('flush');
+    $this->assertEqualsCanonicalizing([$best->getId(), $half->getId(), $unused->getId()], $this->updatePopularity(batch_size: 1));
 
-    $entity_manager->expects($this->exactly(2))->method('refresh')->willReturnCallback(function (object $project) use (&$stored): void {
-      $this->assertInstanceOf(Project::class, $project);
-      $project->setPopularity($stored[$project->getId()]);
-    });
-    $persister = $this->createMock(ObjectPersisterInterface::class);
-    $persister->expects($this->once())->method('replaceMany')->with([$first, $second])->willReturnCallback(function (array $projects) use ($timestamp): void {
-      $this->assertSame([87.25, 0.0], array_map(static fn (Project $project): float => $project->getPopularity(), $projects));
+    // 10 for views, 30 for downloads, 45 for remixes and 15 for reactions
+    $this->assertProject(100.0, $best);
+    $this->assertProject(20.0, $half);
+    $this->assertProject(0.0, $unused);
+  }
+
+  public function testReindexesOnlyProjectsWhoseScoreChanged(): void
+  {
+    $changed = $this->insertProject(['views' => 100]);
+    $this->insertProject([]);
+
+    $this->assertSame([$changed->getId()], $this->updatePopularity());
+    $this->assertSame([], $this->updatePopularity());
+  }
+
+  /**
+   * @param array<string, mixed> $config
+   */
+  private function insertProject(array $config): Project
+  {
+    return $this->projects->insertProject(['owned by' => $this->user->getUserIdentifier(), ...$config]);
+  }
+
+  /**
+   * @param int<1, max> $batch_size
+   *
+   * @return list<string|null> ids of the re-indexed projects
+   */
+  private function updatePopularity(int $batch_size = UpdateProjectPopularityCommand::BATCH_SIZE): array
+  {
+    $reindexed = [];
+    $persister = $this->createStub(ObjectPersisterInterface::class);
+    $persister->method('replaceMany')->willReturnCallback(static function (array $projects) use (&$reindexed): void {
       foreach ($projects as $project) {
-        $this->assertSame($timestamp, $project->getLastModifiedAt()->format('Y-m-d H:i:s'));
+        $reindexed[] = $project->getId();
       }
     });
 
-    $command = $this->getMockBuilder(UpdateProjectPopularityCommand::class)
-      ->setConstructorArgs([$entity_manager, $repository, $this->createStub(ProjectRemixRepository::class), $this->createStub(ProjectLikeRepository::class), $persister])
-      ->onlyMethods(['getMinMaxValues', 'computePopularity'])
-      ->getMock()
-    ;
-    $command->method('getMinMaxValues')->willReturn([]);
-    $command->expects($this->exactly(2))->method('computePopularity')->willReturnMap([[$first, [], 87.25], [$second, [], 0.0]]);
+    $tester = new CommandTester(new UpdateProjectPopularityCommand($this->entity_manager, $persister, $batch_size));
+    $tester->execute([]);
+    $tester->assertCommandIsSuccessful();
 
-    $tester = new CommandTester($command);
-    $this->assertSame(Command::SUCCESS, $tester->execute([]));
-    $this->assertStringContainsString('Popularity scores have been updated', $tester->getDisplay());
-    $this->assertSame(87.25, $stored['first']);
-    $this->assertSame(0.0, $stored['second']);
-    $this->assertSame(12.5, $stored['untouched']);
-    $this->assertSame($timestamp, $first->getLastModifiedAt()->format('Y-m-d H:i:s'));
-    $this->assertSame($timestamp, $second->getLastModifiedAt()->format('Y-m-d H:i:s'));
+    return $reindexed;
+  }
+
+  private function backdateAllProjects(): void
+  {
+    $this->entity_manager->createQuery('UPDATE '.Project::class.' p SET p.last_modified_at = :date')
+      ->execute(['date' => self::EDITED_AT])
+    ;
+  }
+
+  private function assertProject(float $popularity, Project $project): void
+  {
+    $this->entity_manager->clear();
+    $stored = $this->entity_manager->find(Project::class, $project->getId());
+    $this->assertInstanceOf(Project::class, $stored);
+    $this->assertSame($popularity, $stored->getPopularity());
+    $this->assertSame(self::EDITED_AT, $stored->getLastModifiedAt()->format('Y-m-d H:i:s'));
   }
 }

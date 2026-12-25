@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PhpUnit\System\Commands\DBUpdater\CronJobs;
+
+use App\DB\Entity\Project\Project;
+use App\System\Commands\DBUpdater\CronJobs\UpdateRandomProjectCategoryCommand;
+use App\System\Testing\DataFixtures\ProjectDataFixtures;
+use App\System\Testing\DataFixtures\UserDataFixtures;
+use Doctrine\ORM\EntityManagerInterface;
+use FOS\ElasticaBundle\Persister\ObjectPersisterInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
+
+/**
+ * @internal
+ */
+#[CoversClass(UpdateRandomProjectCategoryCommand::class)]
+final class UpdateRandomProjectCategoryCommandTest extends KernelTestCase
+{
+  public function testRenewsTheCategoryWithoutMarkingProjectsAsModified(): void
+  {
+    $entity_manager = self::getContainer()->get(EntityManagerInterface::class);
+    $this->assertInstanceOf(EntityManagerInterface::class, $entity_manager);
+    $projects = self::getContainer()->get(ProjectDataFixtures::class);
+    $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
+    $users = self::getContainer()->get(UserDataFixtures::class);
+    $this->assertInstanceOf(UserDataFixtures::class, $users);
+    $owner = $users->insertUser(['name' => 'random'.uniqid()])->getUserIdentifier();
+
+    // One more than fit into the category, all of them in it before.
+    $ids = [];
+    for ($i = 0; $i <= 100; ++$i) {
+      $ids[] = $projects->insertProject(['owned by' => $owner, 'rand' => 1000 + $i])->getId();
+    }
+    $entity_manager->createQuery('UPDATE '.Project::class.' p SET p.last_modified_at = :date')
+      ->execute(['date' => '2020-01-02 03:04:05'])
+    ;
+
+    $reindexed = [];
+    $persister = $this->createMock(ObjectPersisterInterface::class);
+    $persister->expects($this->once())->method('replaceMany')->willReturnCallback(static function (array $projects) use (&$reindexed): void {
+      foreach ($projects as $project) {
+        $reindexed[$project->getId()] = $project->getRand();
+      }
+    });
+
+    $tester = new CommandTester(new UpdateRandomProjectCategoryCommand($entity_manager, $persister));
+    $tester->execute([]);
+    $tester->assertCommandIsSuccessful();
+
+    $rows = $entity_manager->createQuery('SELECT p.id, p.rand, p.last_modified_at FROM '.Project::class.' p')->getArrayResult();
+    $in_category = array_filter(array_column($rows, 'rand', 'id'));
+    $this->assertEqualsCanonicalizing(range(1, 100), array_values($in_category));
+    foreach ($rows as $row) {
+      $this->assertSame('2020-01-02 03:04:05', $row['last_modified_at']->format('Y-m-d H:i:s'));
+    }
+
+    // Projects that left the category are re-indexed with 0, too.
+    $this->assertSame([], array_diff($ids, array_keys($reindexed)));
+    $this->assertEquals($in_category, array_filter($reindexed));
+  }
+}

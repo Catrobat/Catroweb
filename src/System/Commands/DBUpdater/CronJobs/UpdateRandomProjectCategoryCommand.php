@@ -5,64 +5,73 @@ declare(strict_types=1);
 namespace App\System\Commands\DBUpdater\CronJobs;
 
 use App\DB\Entity\Project\Project;
-use App\Project\ProjectManager;
 use Doctrine\ORM\EntityManagerInterface;
+use FOS\ElasticaBundle\Persister\ObjectPersisterInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[AsCommand(name: 'catrobat:workflow:update_random_project_category', description: "Update random projects' category.")]
 class UpdateRandomProjectCategoryCommand extends Command
 {
   protected const int LIMIT = 100;
 
-  public function __construct(protected EntityManagerInterface $entity_manager, protected ProjectManager $program_manager)
-  {
+  public function __construct(
+    protected EntityManagerInterface $entity_manager,
+    #[Autowire(service: 'fos_elastica.object_persister.app_program')]
+    private readonly ObjectPersisterInterface $program_persister,
+  ) {
     parent::__construct();
   }
 
-  /**
-   * @throws \Exception
-   */
   #[\Override]
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
-    $this->resetCategoryOfIndex('rand');
-
-    $qb = $this->entity_manager->createQueryBuilder();
-    $random_id_list = $qb->select('p.id')
+    $previous_ids = $this->entity_manager->createQueryBuilder()
+      ->select('p.id')
+      ->from(Project::class, 'p')
+      ->where('p.rand <> 0')
+      ->getQuery()
+      ->getSingleColumnResult()
+    ;
+    $random_ids = $this->entity_manager->createQueryBuilder()
+      ->select('p.id')
       ->from(Project::class, 'p')
       ->setMaxResults(self::LIMIT)
       ->orderBy('RAND()', \SortDirection::Descending)
       ->getQuery()
-      ->getArrayResult()
+      ->getSingleColumnResult()
     ;
 
-    $rand_value = 1;
-    foreach ($random_id_list as $arr_project) {
-      $id = $arr_project['id'];
-      /** @var Project|null $project */
-      $project = $this->program_manager->find($id);
-      $project->setRand($rand_value);
-      ++$rand_value;
-      $this->entity_manager->persist($project);
-    }
-
-    $this->entity_manager->flush();
-
-    return 0;
-  }
-
-  protected function resetCategoryOfIndex(string $index): void
-  {
-    $qb = $this->entity_manager->createQueryBuilder();
-    $qb->update()
-      ->from(Project::class, 'p')
-      ->where(sprintf('p.%s <> 0', $index))
-      ->set('p.'.$index, 0)
+    // DQL updates bypass the PreUpdate hook, which would mark the projects as modified.
+    $this->entity_manager->createQueryBuilder()
+      ->update(Project::class, 'p')
+      ->set('p.rand', 0)
+      ->where('p.rand <> 0')
       ->getQuery()
       ->execute()
     ;
+    foreach ($random_ids as $index => $id) {
+      $this->entity_manager->createQueryBuilder()
+        ->update(Project::class, 'p')
+        ->set('p.rand', ':rand')
+        ->where('p.id = :id')
+        ->setParameter('rand', $index + 1)
+        ->setParameter('id', $id)
+        ->getQuery()
+        ->execute()
+      ;
+    }
+
+    // They also bypass the FOS Elastica listeners, so projects that left the category are re-indexed too.
+    $changed_ids = array_values(array_unique([...$previous_ids, ...$random_ids]));
+    if ([] !== $changed_ids) {
+      $this->entity_manager->clear();
+      $this->program_persister->replaceMany($this->entity_manager->getRepository(Project::class)->findBy(['id' => $changed_ids]));
+    }
+
+    return Command::SUCCESS;
   }
 }
