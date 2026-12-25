@@ -113,6 +113,14 @@ test('another file can be uploaded once the running upload has failed', async (t
   assert.equal(page.answers.length, 2)
 })
 
+test('a .CATROBAT file can be selected and uploaded', (t) => {
+  const page = createPage(t)
+  page.choose('My Project.CATROBAT')
+  assert.equal(page.submit.disabled, false)
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 1)
+})
+
 test('invalid replacement clears the previously selected upload', (t) => {
   const page = createPage(t)
   page.choose('first.catrobat')
