@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: 'Mashina tarjimasi bilan toʻldirish'
   machineTranslationFailed: 'Mashina tarjimasi hozir mavjud emas. Iltimos, keyinroq qayta urinib koʻr.'
   machineTranslationUnsupported: 'Bu til uchun mashina tarjimasi mavjud emas.'
-  signApp:
-    generate_key: Kalit yaratish
-    help: Yordam
 remixGraph:
   showRemixGraph: "Remiks grafigi"
   by: 'by'
@@ -449,6 +446,10 @@ registration:
     helpTitle: "Xat kelmadimi?"
     hint: "Spam jildingni tekshir. Havola 24 soat amal qiladi."
     resendButton: "Tasdiqlash xatini qayta yuborish"
+    wrongEmail: 'Elektron pochta manzilini xato kiritdingmi?'
+    changeButton: 'Elektron pochta manzilini o''zgartirish'
+    changed: 'Tayyor! Tuzatilgan manzilga yangi tasdiqlash xatini yubordik.'
+    rateLimited: 'Bugun elektron pochta manzilingni juda ko''p marta o''zgartirding. Iltimos, ertaga qayta urinib ko''r.'
   consentPending:
     title: "Ota-ona roziligi kutilmoqda"
     message: "E-pochtang tasdiqlandi! Platformadan toʻliq foydalanishdan oldin ota-onang yoki vasiying rozilik berishi kerak."
@@ -1018,7 +1019,26 @@ notForKids:
   confirmYes: "Ha, davom et!"
 moderation:
   report:
-    title: "Bu %content_type% ustidan shikoyat qilish"
+    title_project: "Bu loyiha ustidan shikoyat qilish"
+    title_comment: "Bu izoh ustidan shikoyat qilish"
+    title_user: "Bu foydalanuvchi ustidan shikoyat qilish"
+    title_studio: "Bu studiya ustidan shikoyat qilish"
+    note_label: "Qo'shimcha ma'lumotlar"
+    select_category: "Iltimos, toifani tanlang"
+    category:
+      copyright: "Mualliflik huquqi"
+      sexual_content: "Jinsiy kontent"
+      graphic_violence: "Shafqatsiz zo'ravonlik"
+      hateful_content: "Nafratni targ'ib qiluvchi kontent"
+      improper_rating: "Noto'g'ri reyting"
+      spam: "Spam"
+      other: "Boshqa"
+      inappropriate: "Nomaqbul"
+      harassment: "Bezovta qilish"
+      impersonation: "Boshqa odam nomidan harakat qilish"
+      inappropriate_profile: "Nomaqbul profil"
+      spam_account: "Spam akkaunt"
+      inappropriate_content: "Nomaqbul kontent"
     reason_placeholder: "Iltimos, nega shikoyat qilayotganingni tushuntir..."
     submit: "Shikoyat yuborish"
     success: "Shikoyating yuborildi. Rahmat."
@@ -1028,6 +1048,22 @@ moderation:
     unverified: "Iltimos, tizimga kirganingga va hisobing e-pochtasi tasdiqlanganiga ishonch hosil qil."
     rate_limited: "Shikoyatlarni juda tez yuboryapsan. Iltimos, biroz kutib, qaytadan urinib koʻr."
     suspended: "Hisobing toʻxtatilgan."
+  my_reports:
+    title: "Mening shikoyatlarim"
+    all: "Hammasi"
+    pending: "Kutilmoqda"
+    accepted: "Qabul qilingan"
+    rejected: "Rad etilgan"
+    empty_all: "Siz hali birorta shikoyat yubormagansiz."
+    empty_pending: "Kutilayotgan shikoyatlar yo'q."
+    empty_accepted: "Qabul qilingan shikoyatlar yo'q."
+    empty_rejected: "Rad etilgan shikoyatlar yo'q."
+    report_project: "Loyiha shikoyati"
+    report_comment: "Izoh shikoyati"
+    report_user: "Foydalanuvchi shikoyati"
+    report_studio: "Studiya shikoyati"
+    category: "Toifa: %category%"
+    resolved: "Ko'rib chiqildi: %date%"
   appeal:
     button: "Eʼtiroz bildirish"
     title: "Bu qarorga eʼtiroz bildirish"
@@ -1089,6 +1125,8 @@ docs:
   video: "Videoni ijro etish (YouTube'dan yuklanadi)"
   comments: "Izohlar va maslahatlar"
   comments_empty: "Hali izohlar yo‘q. Biror narsa tushunarsizmi yoki maslahatingiz bormi? Shu yerga yozing."
+  show_replies: "Javoblarni ko‘rsatish (%count%)"
+  loading_replies: "Javoblar yuklanmoqda…"
   reference_jump:
     start: "Boshla"
     move: "Harakatlantir"

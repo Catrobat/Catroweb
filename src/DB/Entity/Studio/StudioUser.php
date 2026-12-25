@@ -44,7 +44,7 @@ class StudioUser
   protected Studio $studio;
 
   /**
-   * Belongs to the admin who let the member in, and is deleted with their account. The member stays.
+   * Belongs to the member; older rows belong to the admin who let them in. It is deleted with its user's account, and the member stays.
    */
   #[ORM\JoinColumn(name: 'activity', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
   #[ORM\OneToOne(targetEntity: StudioActivity::class, cascade: ['persist'])]

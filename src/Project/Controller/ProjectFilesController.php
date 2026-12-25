@@ -27,7 +27,9 @@ final class ProjectFilesController
   public function asset(Request $request, string $id, string $path): Response
   {
     $raw_path = explode('?', $request->getRequestUri(), 2)[0];
-    if (preg_match('/%(?:2f|00|25)/i', $raw_path)) {
+    // %25 is allowed: a scene folder name holds a literal "%" ("Level 1%3A Start"), sent as "Level%201%253A%20Start".
+    // Symfony decodes the path once, so what stays is a plain "%" that is no separator and decodes no further.
+    if (preg_match('/%(?:2f|00)/i', $raw_path)) {
       return $this->deny();
     }
     $project = $this->project_manager->findProjectIfVisibleToCurrentUser($id);

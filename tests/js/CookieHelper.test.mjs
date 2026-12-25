@@ -57,3 +57,12 @@ test('setCookie writes a cookie readable by getCookie', () => {
     assert.equal(getCookie('hl'), 'de')
   })
 })
+
+test('setCookie preserves punctuation without creating another cookie', () => {
+  withCookies('', () => {
+    setCookie('note', 'a;b=c %')
+    assert.equal(document.cookie, 'note=a%3Bb%3Dc%20%25;path=/')
+    assert.equal(getCookie('note'), 'a;b=c %')
+    assert.equal(getCookie('b'), null)
+  })
+})

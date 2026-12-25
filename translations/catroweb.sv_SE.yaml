@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Fyll i maskinöversättning'
   machineTranslationFailed: 'Maskinöversättning är inte tillgänglig just nu. Försök igen senare.'
   machineTranslationUnsupported: 'Maskinöversättning är inte tillgänglig för det här språket.'
-  signApp:
-    generate_key: Generera nyckel
-    help: Hjälp
 remixGraph:
   showRemixGraph: 'Remixgraf'
   by: 'med'
@@ -469,6 +466,10 @@ registration:
     helpTitle: 'Fick du inget mejl?'
     hint: 'Kolla din skräppostmapp. Länken är giltig i 24 timmar.'
     resendButton: 'Skicka verifieringsmejlet igen'
+    wrongEmail: 'Skrev du fel e-postadress?'
+    changeButton: 'Ändra e-postadress'
+    changed: 'Klart! Vi har skickat ett nytt verifieringsmejl till den rättade adressen.'
+    rateLimited: 'Du har ändrat din e-postadress för många gånger i dag. Försök igen i morgon.'
   consentPending:
     title: 'Väntar på föräldrars samtycke'
     message: 'Din e-postadress är verifierad! Innan du kan använda plattformen fullt ut behöver en förälder eller vårdnadshavare ge sitt samtycke.'
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: 'Ja, fortsätt!'
 moderation:
   report:
-    title: 'Rapportera %content_type%'
+    title_project: "Rapportera det här projektet"
+    title_comment: "Rapportera den här kommentaren"
+    title_user: "Rapportera den här användaren"
+    title_studio: "Rapportera den här studion"
+    note_label: "Ytterligare information"
+    select_category: "Välj en kategori"
+    category:
+      copyright: "Upphovsrätt"
+      sexual_content: "Sexuellt innehåll"
+      graphic_violence: "Grovt våld"
+      hateful_content: "Hatfullt innehåll"
+      improper_rating: "Felaktigt betyg"
+      spam: "Spam"
+      other: "Annat"
+      inappropriate: "Olämpligt"
+      harassment: "Trakasserier"
+      impersonation: "Utger sig för att vara någon annan"
+      inappropriate_profile: "Olämplig profil"
+      spam_account: "Spamkonto"
+      inappropriate_content: "Olämpligt innehåll"
     reason_placeholder: 'Beskriv varför du rapporterar det här...'
     submit: 'Skicka rapport'
     success: 'Din rapport har skickats. Tack!'
@@ -1050,6 +1070,22 @@ moderation:
     unverified: 'Se till att du är inloggad och att ditt kontos e-postadress är verifierad.'
     rate_limited: 'Du skickar rapporter för snabbt. Vänta en stund och försök igen.'
     suspended: 'Ditt konto är avstängt.'
+  my_reports:
+    title: "Mina rapporter"
+    all: "Alla"
+    pending: "Väntande"
+    accepted: "Godkända"
+    rejected: "Avslagna"
+    empty_all: "Du har inte skickat några rapporter än."
+    empty_pending: "Inga väntande rapporter."
+    empty_accepted: "Inga godkända rapporter."
+    empty_rejected: "Inga avslagna rapporter."
+    report_project: "Projektrapport"
+    report_comment: "Kommentarsrapport"
+    report_user: "Användarrapport"
+    report_studio: "Studiorapport"
+    category: "Kategori: %category%"
+    resolved: "Avgjord: %date%"
   appeal:
     button: 'Överklaga'
     title: 'Överklaga beslutet'
@@ -1111,6 +1147,8 @@ docs:
   video: "Spela upp video (laddas från YouTube)"
   comments: "Kommentarer och tips"
   comments_empty: "Inga kommentarer än. Är något oklart, eller har du ett tips? Skriv det här."
+  show_replies: "Visa svar (%count%)"
+  loading_replies: "Läser in svar…"
   reference_jump:
     start: "Starta"
     move: "Flytta"

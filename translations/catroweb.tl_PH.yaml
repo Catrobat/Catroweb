@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Punan ng salin ng makina'
   machineTranslationFailed: 'Hindi available ang salin ng makina ngayon. Pakisubukan ulit mamaya.'
   machineTranslationUnsupported: 'Hindi available ang salin ng makina para sa wikang ito.'
-  signApp:
-    generate_key: Gumawa ng key
-    help: Tulong
 remixGraph:
   showRemixGraph: 'Graph ng remix'
   by: 'ni'
@@ -469,6 +466,10 @@ registration:
     helpTitle: 'Hindi mo natanggap ang email?'
     hint: 'Tingnan ang iyong spam folder. Valid ang link sa loob ng 24 oras.'
     resendButton: 'Ipadala ulit ang email para sa pag-verify'
+    wrongEmail: 'Mali ang nailagay mong email address?'
+    changeButton: 'Palitan ang email address'
+    changed: 'Tapos na! Nagpadala kami ng bagong verification email sa naitamang address.'
+    rateLimited: 'Masyado mong madalas pinalitan ang email address mo ngayon. Pakisubukan ulit bukas.'
   consentPending:
     title: 'Hinihintay ang pahintulot ng magulang'
     message: 'Na-verify na ang iyong email! Bago mo ganap na magamit ang plataporma, kailangang magbigay ng pahintulot ang isang magulang o tagapag-alaga.'
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: 'Oo, ituloy!'
 moderation:
   report:
-    title: 'Iulat ang %content_type% na ito'
+    title_project: "Iulat ang proyektong ito"
+    title_comment: "Iulat ang komentong ito"
+    title_user: "Iulat ang user na ito"
+    title_studio: "Iulat ang studio na ito"
+    note_label: "Karagdagang detalye"
+    select_category: "Pumili ng kategorya"
+    category:
+      copyright: "Copyright"
+      sexual_content: "Sekswal na nilalaman"
+      graphic_violence: "Graphic na karahasan"
+      hateful_content: "Nilalamang may galit"
+      improper_rating: "Maling rating"
+      spam: "Spam"
+      other: "Iba pa"
+      inappropriate: "Hindi angkop"
+      harassment: "Panliligalig"
+      impersonation: "Panggagaya ng iba"
+      inappropriate_profile: "Hindi angkop na profile"
+      spam_account: "Spam na account"
+      inappropriate_content: "Hindi angkop na nilalaman"
     reason_placeholder: 'Ilarawan kung bakit mo ito iniuulat...'
     submit: 'Isumite ang ulat'
     success: 'Naisumite na ang iyong ulat. Salamat.'
@@ -1050,6 +1070,22 @@ moderation:
     unverified: 'Siguraduhing naka-login ka at na-verify na ang email ng iyong account.'
     rate_limited: 'Masyadong mabilis ang pagsusumite mo ng mga ulat. Maghintay muna at subukan ulit.'
     suspended: 'Sinuspinde ang iyong account.'
+  my_reports:
+    title: "Mga ulat ko"
+    all: "Lahat"
+    pending: "Nakabinbin"
+    accepted: "Tinanggap"
+    rejected: "Tinanggihan"
+    empty_all: "Wala ka pang naisusumiteng ulat."
+    empty_pending: "Walang nakabinbing ulat."
+    empty_accepted: "Walang tinanggap na ulat."
+    empty_rejected: "Walang tinanggihang ulat."
+    report_project: "Ulat sa proyekto"
+    report_comment: "Ulat sa komento"
+    report_user: "Ulat sa user"
+    report_studio: "Ulat sa studio"
+    category: "Kategorya: %category%"
+    resolved: "Naresolba: %date%"
   appeal:
     button: 'Mag-apela'
     title: 'Iapela ang desisyong ito'
@@ -1111,6 +1147,8 @@ docs:
   video: "I-play ang video (naglo-load mula sa YouTube)"
   comments: "Mga komento at tip"
   comments_empty: "Wala pang komento. May hindi ba malinaw, o may tip ka? Isulat mo rito."
+  show_replies: "Ipakita ang mga tugon (%count%)"
+  loading_replies: "Nilo-load ang mga tugon…"
   reference_jump:
     start: "Magsimula"
     move: "Gumalaw"

@@ -110,6 +110,7 @@ export class ProjectList {
         if (!Array.isArray(items)) {
           console.error(`Data received for ${this.category} is not an array!`)
           this.container.classList.remove('loading')
+          this.fetchActive = false
           return
         }
 
@@ -476,7 +477,7 @@ export class ProjectList {
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
 
-        const { showReportDialog } = await import('../Moderation/ReportDialog')
+        const { showReportDialog, reportDialogTexts } = await import('../Moderation/ReportDialog')
         showReportDialog({
           contentType: 'project',
           contentId: projectId,
@@ -495,6 +496,7 @@ export class ProjectList {
             suspended: ds.transReportSuspended || 'Account suspended',
             rateLimited: ds.transReportRateLimited || 'Too many reports',
             notePlaceholder: ds.transReportPlaceholder || 'Please describe the issue...',
+            ...reportDialogTexts(ds),
           },
         })
       })
@@ -539,7 +541,10 @@ export class ProjectList {
                 : ds.transSetPrivate || 'Set private'
             }
             // Update lock badge on thumbnail
-            const lockBadge = wrapper.querySelector('.projects-list-item--lock-badge')
+            // The not-for-kids badge shares the lock badge's class
+            const lockBadge = wrapper.querySelector(
+              '.projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)',
+            )
             if (!currentlyPrivate) {
               // Now private — add badge if missing
               if (!lockBadge) {

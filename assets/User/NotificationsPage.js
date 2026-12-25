@@ -203,7 +203,7 @@ class UserNotifications {
         })
         this.cursors[type] = data.next_cursor
         this.hasMore[type] = data.has_more
-        this.updateNoNotificationsPlaceholder(type, data.data.length)
+        this.updateNoNotificationsPlaceholder(type)
         this.fetchActive[type] = false
       })
       .catch((error) => {
@@ -213,16 +213,13 @@ class UserNotifications {
       })
   }
 
-  updateNoNotificationsPlaceholder(type, fetchedAmount) {
+  updateNoNotificationsPlaceholder(type) {
     const emptyElement = document.getElementById(`no-notif-${type}`)
     if (!emptyElement) return
-    if (fetchedAmount > 0) {
-      emptyElement.parentElement.classList.remove('d-block')
-      emptyElement.parentElement.classList.add('d-none')
-    } else if (!this.cursors[type]) {
-      emptyElement.parentElement.classList.remove('d-none')
-      emptyElement.parentElement.classList.add('d-block')
-    }
+    // A page can be empty after filtering even when an earlier page supplied cards.
+    const empty = !this.hasMore[type] && !this.containers[type].querySelector('.notification-item')
+    emptyElement.parentElement.classList.toggle('d-none', !empty)
+    emptyElement.parentElement.classList.toggle('d-block', empty)
   }
 
   generateNotificationBody(fetched, idPrefix, container) {

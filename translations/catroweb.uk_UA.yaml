@@ -226,9 +226,6 @@ project:
   prefillMachineTranslation: 'Заповнити машинним перекладом'
   machineTranslationFailed: 'Машинний переклад зараз недоступний. Спробуй пізніше.'
   machineTranslationUnsupported: 'Машинний переклад для цієї мови недоступний.'
-  signApp:
-    generate_key: Створити ключ
-    help: Довідка
 remixGraph:
   showRemixGraph: 'Графік реміксів'
   by: 'від'
@@ -470,6 +467,10 @@ registration:
     helpTitle: "Не отримав(-ла) листа?"
     hint: "Перевір папку «Спам». Посилання дійсне 24 години."
     resendButton: "Надіслати лист підтвердження ще раз"
+    wrongEmail: 'Ввів неправильну адресу електронної пошти?'
+    changeButton: 'Змінити адресу електронної пошти'
+    changed: 'Готово! Ми надіслали новий лист для підтвердження на виправлену адресу.'
+    rateLimited: 'Сьогодні ти занадто часто змінював адресу електронної пошти. Спробуй ще раз завтра.'
   consentPending:
     title: "Очікуємо згоди батьків"
     message: "Твою пошту підтверджено! Перш ніж ти зможеш повноцінно користуватися платформою, батьки або опікун мають надати згоду."
@@ -1041,7 +1042,26 @@ notForKids:
   confirmYes: "Так, продовжити!"
 moderation:
   report:
-    title: "Поскаржитися: %content_type%"
+    title_project: "Поскаржитися на цей проєкт"
+    title_comment: "Поскаржитися на цей коментар"
+    title_user: "Поскаржитися на цього користувача"
+    title_studio: "Поскаржитися на цю студію"
+    note_label: "Додаткові подробиці"
+    select_category: "Вибери категорію"
+    category:
+      copyright: "Авторське право"
+      sexual_content: "Сексуальний вміст"
+      graphic_violence: "Жорстоке насильство"
+      hateful_content: "Вміст, що розпалює ненависть"
+      improper_rating: "Неправильний рейтинг"
+      spam: "Спам"
+      other: "Інше"
+      inappropriate: "Недоречне"
+      harassment: "Цькування"
+      impersonation: "Видавання себе за іншого"
+      inappropriate_profile: "Недоречний профіль"
+      spam_account: "Спам-акаунт"
+      inappropriate_content: "Недоречний вміст"
     reason_placeholder: "Опиши, чому ти скаржишся на це..."
     submit: "Надіслати скаргу"
     success: "Твою скаргу надіслано. Дякуємо!"
@@ -1051,6 +1071,22 @@ moderation:
     unverified: "Переконайся, що ти увійшов(-ла) в систему і твою електронну пошту підтверджено."
     rate_limited: "Ти надсилаєш скарги надто часто. Зачекай і спробуй ще раз."
     suspended: "Твій обліковий запис заблоковано."
+  my_reports:
+    title: "Мої скарги"
+    all: "Усі"
+    pending: "Очікують"
+    accepted: "Прийняті"
+    rejected: "Відхилені"
+    empty_all: "Ти ще не надсилав(ла) жодних скарг."
+    empty_pending: "Немає скарг, що очікують розгляду."
+    empty_accepted: "Немає прийнятих скарг."
+    empty_rejected: "Немає відхилених скарг."
+    report_project: "Скарга на проєкт"
+    report_comment: "Скарга на коментар"
+    report_user: "Скарга на користувача"
+    report_studio: "Скарга на студію"
+    category: "Категорія: %category%"
+    resolved: "Розглянуто: %date%"
   appeal:
     button: "Оскаржити"
     title: "Оскаржити це рішення"
@@ -1112,6 +1148,8 @@ docs:
   video: "Відтворити відео (завантажується з YouTube)"
   comments: "Коментарі та поради"
   comments_empty: "Поки що немає коментарів. Щось незрозуміло або маєш пораду? Напиши її тут."
+  show_replies: "Показати відповіді (%count%)"
+  loading_replies: "Завантаження відповідей…"
   reference_jump:
     start: "Почни"
     move: "Рухай"

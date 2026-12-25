@@ -14,6 +14,7 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 class ScratchFetcher
 {
   final public const string OLD_SCRATCH_MESSAGE = 'This project was made with an older Scratch version (1.4) and can\'t be converted.';
+  final public const string INVALID_JSON_MESSAGE = 'The project file of this Scratch project is damaged and can\'t be read.';
   private const int MAX_JSON_BYTES = 16 * 1024 * 1024;
   private const int MAX_ASSET_BYTES = 32 * 1024 * 1024;
   private const int MAX_TOTAL_ASSET_BYTES = 256 * 1024 * 1024; // sound-heavy games (WAVs) pass 150 MB; all of it is held in memory
@@ -46,13 +47,58 @@ class ScratchFetcher
 
     // Projects not saved since Scratch 3 (2019) still come as Scratch 2 (JSON with "objName", rarely a zip) or Scratch 1.x.
     $body = $this->get('https://projects.scratch.mit.edu/'.$scratch_id.'?token='.rawurlencode($token), self::MAX_JSON_BYTES);
-    $project = str_starts_with($body, 'PK') || str_starts_with($body, 'ScratchV0') ? null : json_decode($body, true);
+    if (str_starts_with($body, 'PK') || str_starts_with($body, 'ScratchV0')) {
+      throw new ScratchConversionException(self::OLD_SCRATCH_MESSAGE);
+    }
+
+    try {
+      $project = json_decode(self::replaceUnpairedSurrogates($body), true, 512, JSON_THROW_ON_ERROR);
+    } catch (\JsonException) {
+      throw new ScratchConversionException(self::INVALID_JSON_MESSAGE);
+    }
+
     if (\is_array($project) && isset($project['objName'])) {
       return Scratch2Project::toScratch3($project);
     }
 
     if (!\is_array($project) || !\is_array($project['targets'] ?? null)) {
       throw new ScratchConversionException(self::OLD_SCRATCH_MESSAGE);
+    }
+
+    return self::withAssetNames($project);
+  }
+
+  /**
+   * A script that takes one letter of a text with emojis can save half of an emoji (an unpaired UTF-16 surrogate, written as
+   * \uD83D) in the project. PHP's json_decode rejects the whole file for it; Scratch itself shows the replacement character.
+   * Escaped backslashes are matched first, so a literal "\\uD83D" in a text stays untouched.
+   */
+  private static function replaceUnpairedSurrogates(string $json): string
+  {
+    return (string) preg_replace_callback(
+      '/\\\\\\\|(\\\ud[89ab][0-9a-f]{2}\\\ud[c-f][0-9a-f]{2})|\\\ud[89a-f][0-9a-f]{2}/i',
+      static fn (array $match): string => isset($match[1]) || '\\\\' === $match[0] ? $match[0] : '\uFFFD',
+      $json,
+    );
+  }
+
+  /**
+   * The Scratch format allows costumes and sounds without md5ext; it is assetId and dataFormat.
+   *
+   * @param array<mixed> $project
+   *
+   * @return array<mixed>
+   */
+  private static function withAssetNames(array $project): array
+  {
+    foreach (\is_array($project['targets'] ?? null) ? $project['targets'] : [] as $t => $target) {
+      foreach (['costumes', 'sounds'] as $kind) {
+        foreach (\is_array($target[$kind] ?? null) ? $target[$kind] : [] as $a => $asset) {
+          if (\is_array($asset) && !isset($asset['md5ext']) && \is_string($asset['assetId'] ?? null) && \is_string($asset['dataFormat'] ?? null)) {
+            $project['targets'][$t][$kind][$a]['md5ext'] = $asset['assetId'].'.'.strtolower($asset['dataFormat']);
+          }
+        }
+      }
     }
 
     return $project;

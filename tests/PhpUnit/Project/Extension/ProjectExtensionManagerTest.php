@@ -94,6 +94,13 @@ class ProjectExtensionManagerTest extends TestCase
     return [
       'invalid' => ['bla bla <brick type="NoStitchBrick" bla bla', false],
       'valid' => ['bla bla <brick type="StitchBrick"> bla bla', true],
+      'running stitch only' => ['bla bla <brick type="RunningStitchBrick"> bla bla', true],
+      'stop running stitch only' => ['bla bla <brick type="StopRunningStitchBrick"> bla bla', true],
+      'zigzag stitch only' => ['bla bla <brick type="ZigZagStitchBrick"> bla bla', true],
+      'triple stitch only' => ['bla bla <brick type="TripleStitchBrick"> bla bla', true],
+      'sew up only' => ['bla bla <brick type="SewUpBrick"> bla bla', true],
+      'thread color only' => ['bla bla <brick type="SetThreadColorBrick"> bla bla', true],
+      'write embroidery file only' => ['bla bla <brick type="WriteEmbroideryToFileBrick"> bla bla', true],
     ];
   }
 

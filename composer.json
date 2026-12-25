@@ -91,7 +91,6 @@
     "deployer/deployer": "v8.0.*",
     "dmore/behat-chrome-extension": "1.5.*",
     "dmore/chrome-mink-driver": "2.11.*",
-    "doctrine/doctrine-fixtures-bundle": "4.3.*",
     "dvdoug/behat-code-coverage": "5.5.*",
     "friends-of-behat/mink-extension": "v3.0.0",
     "friends-of-behat/symfony-extension": "2.7.*",
@@ -108,7 +107,7 @@
     "symfony/phpunit-bridge": "8.2.*",
     "symfony/stopwatch": "8.2.*",
     "symfony/web-profiler-bundle": "8.2.*",
-    "vimeo/psalm": "7.43",
+    "vimeo/psalm": "7.44.0",
     "vincentlanglet/twig-cs-fixer": "^4.0",
     "wapmorgan/php-deprecation-detector": "2.0.*"
   },

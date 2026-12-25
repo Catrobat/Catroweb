@@ -234,62 +234,6 @@ class ProjectRepository extends ServiceEntityRepository
     return $this->getQueryCount($qb);
   }
 
-  public function getProjectsByTagInternalTitle(string $internal_title, ?int $limit = 20, ?int $offset = 0, ?string $flavor = null, string $max_version = ''): array
-  {
-    $qb = $this->createQueryAllBuilder();
-    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
-    $qb = $this->setPagination($qb, $limit, $offset);
-    $qb = $this->setOrderBy($qb, 'uploaded_at');
-    $qb
-      ->leftJoin('e.tags', 'f')
-      ->andWhere($qb->expr()->eq('f.internal_title', ':internal_title'))
-      ->setParameter('internal_title', $internal_title)
-    ;
-
-    return $qb->getQuery()->getResult();
-  }
-
-  public function getProjectsByExtensionInternalTitle(string $internal_title, ?int $limit = 20, ?int $offset = 0): array
-  {
-    $qb = $this->createQueryAllBuilder();
-    $qb = $this->excludeUnavailableAndPrivateProjects($qb);
-    $qb = $this->setPagination($qb, $limit, $offset);
-    $qb = $this->setOrderBy($qb, 'uploaded_at');
-    $qb
-      ->leftJoin('e.extensions', 'f')
-      ->andWhere($qb->expr()->eq('f.internal_title', ':internal_title'))
-      ->setParameter('internal_title', $internal_title)
-    ;
-
-    return $qb->getQuery()->getResult();
-  }
-
-  public function searchTagCount(string $tag_name, ?string $flavor = null, string $max_version = ''): int
-  {
-    $qb = $this->createQueryCountBuilder();
-    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
-    $qb
-      ->leftJoin('e.tags', 'f')
-      ->andWhere($qb->expr()->eq('f.internal_title', ':internal_title'))
-      ->setParameter('internal_title', $tag_name)
-    ;
-
-    return $this->getQueryCount($qb);
-  }
-
-  public function searchExtensionCount(string $extension_internal_title, ?string $flavor = null, string $max_version = ''): int
-  {
-    $qb = $this->createQueryCountBuilder();
-    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
-    $qb
-      ->leftJoin('e.extensions', 'f')
-      ->andWhere($qb->expr()->eq('f.internal_title', ':internal_title'))
-      ->setParameter('internal_title', $extension_internal_title)
-    ;
-
-    return $this->getQueryCount($qb);
-  }
-
   public function getMoreProjectsFromUser(string $user_id, string $project_id, ?string $flavor = null, string $max_version = '', ?int $limit = 20, ?int $offset = 0): array
   {
     $qb = $this->createQueryAllBuilder();
@@ -495,44 +439,6 @@ class ProjectRepository extends ServiceEntityRepository
   }
 
   /**
-   * @internal
-   * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function markAllProjectsAsNotYetMigrated(): void
-  {
-    $query_builder = $this->createQueryBuilder('p');
-
-    $query_builder
-      ->update()
-      ->set('p.remix_migrated_at', ':remix_migrated_at')
-      ->setParameter(':remix_migrated_at', null)
-      ->getQuery()
-      ->execute()
-    ;
-  }
-
-  /**
-   * @throws NonUniqueResultException
-   * @throws NoResultException
-   *
-   * @internal
-   * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function findNext(string $previous_program_id): mixed
-  {
-    $query_builder = $this->createQueryBuilder('p');
-
-    return $query_builder
-      ->select('min(p.id)')
-      ->where($query_builder->expr()->gt('p.id', ':previous_program_id'))
-      ->setParameter('previous_program_id', $previous_program_id)
-      ->distinct()
-      ->getQuery()
-      ->getSingleScalarResult()
-    ;
-  }
-
-  /**
    * Fetches project data without visibility filtering — used by the remix graph
    * which must show all connected projects regardless of visibility state.
    */
@@ -543,7 +449,7 @@ class ProjectRepository extends ServiceEntityRepository
     }
 
     return $this->createQueryBuilder('e')
-      ->select(['e.id', 'e.name', 'e.uploaded_at', 'e.not_for_kids', 'u.username', 'u.id as ownerId', 'e.visible', 'e.auto_hidden'])
+      ->select(['e.id', 'e.name', 'e.uploaded_at', 'e.not_for_kids', 'u.username', 'u.id as ownerId', 'e.visible', 'e.auto_hidden', 'e.has_missing_files'])
       ->innerJoin('e.user', 'u')
       ->andWhere('e.id IN (:program_ids)')
       ->setParameter('program_ids', $program_ids)
@@ -551,11 +457,6 @@ class ProjectRepository extends ServiceEntityRepository
       ->getQuery()
       ->getResult()
     ;
-  }
-
-  public function getOtherMostDownloadedProjectsOfUsersThatAlsoDownloadedGivenProject(string $flavor, Project $project, ?int $limit, int $offset): array
-  {
-    return []; // disabled
   }
 
   //

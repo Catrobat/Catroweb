@@ -12,10 +12,12 @@ use App\DB\EntityRepository\Project\ProjectRemixRepository;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
+use FOS\ElasticaBundle\Persister\ObjectPersisterInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[AsCommand(name: 'catrobat:update:popularity', description: 'Updating the popularity score of projects')]
 class UpdateProjectPopularityCommand extends Command
@@ -31,8 +33,14 @@ class UpdateProjectPopularityCommand extends Command
 
   final public const int REACTIONS_W = 15;
 
-  public function __construct(protected EntityManagerInterface $entity_manager, protected ProjectRepository $program_repository, protected ProjectRemixRepository $program_remix_repository, protected ProjectLikeRepository $program_like_repository)
-  {
+  public function __construct(
+    protected EntityManagerInterface $entity_manager,
+    protected ProjectRepository $program_repository,
+    protected ProjectRemixRepository $program_remix_repository,
+    protected ProjectLikeRepository $program_like_repository,
+    #[Autowire(service: 'fos_elastica.object_persister.app_program')]
+    private readonly ObjectPersisterInterface $program_persister,
+  ) {
     parent::__construct();
   }
 
@@ -41,20 +49,35 @@ class UpdateProjectPopularityCommand extends Command
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
     $program_count = $this->program_repository->countProjects();
+    $connection = $this->entity_manager->getConnection();
+    $table = $this->entity_manager->getClassMetadata(Project::class)->getTableName();
     $offset = 0;
     $min_max_values = $this->getMinMaxValues();
+    $scores = [];
     while ($offset < $program_count) {
       $projects = $this->program_repository->getProjects(limit: self::BATCH_SIZE, offset: $offset);
       foreach ($projects as $project) {
         $popularity = $this->computePopularity($project, $min_max_values);
-        $project->setPopularity($popularity);
-        $this->entity_manager->persist($project);
+        $scores[] = [$project, $popularity];
       }
 
       $offset += self::BATCH_SIZE;
     }
 
-    $this->entity_manager->flush();
+    // Save every score before indexing, so an index outage cannot leave later pages stale.
+    foreach ($scores as [$project, $popularity]) {
+      $connection->update($table, ['popularity' => $popularity], ['id' => $project->getId()]);
+    }
+
+    foreach (array_chunk($scores, self::BATCH_SIZE) as $batch) {
+      $changed_projects = [];
+      foreach ($batch as [$project]) {
+        $this->entity_manager->refresh($project);
+        $changed_projects[] = $project;
+      }
+      $this->program_persister->replaceMany($changed_projects);
+    }
+
     $output->writeln('Popularity scores have been updated');
 
     return Command::SUCCESS;

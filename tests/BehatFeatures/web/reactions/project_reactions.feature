@@ -29,6 +29,9 @@ Feature: Reactions to projects "likes"
     And I wait for the element "#name" to contain "Minions"
     Then the element "#project-like-buttons-small" should be visible
     And I should see 1 "#project-like-buttons-small > *"
+    And the element "#project-like-buttons-small > button[type='button'][aria-label]" should exist
+    And the element "#project-like-detail-small > button[type='button'][data-like-type][aria-label]" should exist
+    And the element "button#project-like-counter-small[type='button']" should exist
     And the element "#project-like-buttons-small .thumbs-up" should be visible
     And the element "#project-like-counter-small" should not be visible
     And the element "#project-like-detail-small" should not be visible

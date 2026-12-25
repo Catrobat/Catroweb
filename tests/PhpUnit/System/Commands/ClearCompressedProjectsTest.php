@@ -141,6 +141,28 @@ class ClearCompressedProjectsTest extends KernelTestCase
     }
   }
 
+  public function testKeepsTheZipOfAProjectWithAnEmptyExtractedCodeXml(): void
+  {
+    $base_dir = sys_get_temp_dir().'/clean-compressed-test-'.bin2hex(random_bytes(4));
+    $filesystem = new Filesystem();
+    $filesystem->dumpFile($base_dir.'/zip/emptied.catrobat', 'zip-data');
+    $filesystem->dumpFile($base_dir.'/extract/emptied/code.xml', '');
+
+    try {
+      $parameter_bag = $this->createStub(ParameterBagInterface::class);
+      $parameter_bag->method('get')->willReturnCallback(static fn (string $name): string => $base_dir.('catrobat.file.storage.dir' === $name ? '/zip/' : '/extract/'));
+      $connection = $this->createStub(Connection::class);
+      $connection->method('fetchFirstColumn')->willReturn(['emptied']);
+
+      $tester = new CommandTester(new CleanCompressedProjectsCommand($parameter_bag, $connection));
+      $this->assertSame(Command::SUCCESS, $tester->execute([]));
+
+      $this->assertFileExists($base_dir.'/zip/emptied.catrobat');
+    } finally {
+      $filesystem->remove($base_dir);
+    }
+  }
+
   public function testNonExistentStorageDirectoryReturnsSuccess(): void
   {
     $missingDir = sys_get_temp_dir().'/missing-compressed-'.bin2hex(random_bytes(4));

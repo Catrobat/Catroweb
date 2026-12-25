@@ -234,7 +234,7 @@ class StudioManager
   {
     if (($this->isUserInStudio($admin, $studio) && $this->isUserAStudioAdmin($admin, $studio))
       && (null === $this->findStudioUser($newUser, $studio) && StudioUser::ROLE_ADMIN !== $role)) {
-      $activity = $this->createActivity($admin, $studio, StudioActivity::TYPE_USER, false);
+      $activity = $this->createActivity($newUser, $studio, StudioActivity::TYPE_USER, false);
 
       return $this->createStudioUser($newUser, $studio, $activity, $role);
     }
@@ -267,13 +267,16 @@ class StudioManager
     return $comment;
   }
 
+  /**
+   * @throws UniqueConstraintViolationException if a parallel request added the project first; the entity manager is closed then
+   */
   public function addProjectToStudio(User $user, Studio $studio, Project $project): ?StudioProject
   {
     if (!$this->isUserInStudio($user, $studio)) {
       return null;
     }
 
-    $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_PROJECT);
+    $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_PROJECT, false);
     $studioProgram = $this->createStudioProgram($user, $studio, $activity, $project);
 
     // The notification shows the project's name: the members must not hear about one they can't open.
@@ -507,24 +510,9 @@ class StudioManager
     return $this->studio_repository->findStudioByName($studio_name);
   }
 
-  public function findAllStudiosWithUsersAndProjectsCount(): array
-  {
-    return $this->studio_repository->findAllStudiosWithUsersAndProjectsCount();
-  }
-
-  public function findStudiosWithUserContext(?User $user): array
-  {
-    return $this->studio_repository->findStudiosWithUserContext($user);
-  }
-
   public function findAllStudioActivities(Studio $studio): array
   {
     return $this->studio_activity_repository->findAllStudioActivities($studio);
-  }
-
-  public function findAllStudioActivitiesCombined(Studio $studio): array
-  {
-    return $this->studio_activity_repository->findAllStudioActivitiesCombined($studio);
   }
 
   public function countStudioActivities(?Studio $studio): int
@@ -552,6 +540,40 @@ class StudioManager
       'activities' => $this->studio_activity_repository->countStudioActivitiesBatch($studioIds),
       'comments' => $this->user_comment_repository->countStudioCommentsBatch($studioIds),
     ];
+  }
+
+  /**
+   * @param string[] $studio_ids
+   *
+   * @return array{memberships: array<string, StudioUser>, requests: array<string, StudioJoinRequest>, pending_counts: array<string, int>}
+   */
+  public function findStudioUserContextBatch(array $studio_ids, User $user): array
+  {
+    $context = ['memberships' => [], 'requests' => [], 'pending_counts' => []];
+    if ([] === $studio_ids) {
+      return $context;
+    }
+
+    $admin_studio_ids = [];
+    foreach ($this->studio_user_repository->findBy(['studio' => $studio_ids, 'user' => $user]) as $membership) {
+      $id = $membership->getStudio()->getId() ?? '';
+      $context['memberships'][$id] = $membership;
+      if ($membership->isActive() && StudioUser::ROLE_ADMIN === $membership->getRole()) {
+        $admin_studio_ids[] = $id;
+      }
+    }
+    foreach ($this->studio_join_request_repository->findBy(['studio' => $studio_ids, 'user' => $user]) as $request) {
+      $id = $request->getStudio()?->getId() ?? '';
+      $context['requests'][$id] = $request;
+    }
+    $context['pending_counts'] = $this->studio_join_request_repository->countPendingJoinRequestsBatch($admin_studio_ids);
+
+    return $context;
+  }
+
+  public function countPendingJoinRequests(Studio $studio): int
+  {
+    return $this->studio_join_request_repository->count(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_PENDING]);
   }
 
   public function getStudioAdmin(Studio $studio): ?StudioUser
@@ -687,6 +709,7 @@ class StudioManager
    * earlier membership (a lifted ban ends it), so it is pending again.
    *
    * @throws ORMException
+   * @throws UniqueConstraintViolationException if a parallel request added a join request first; the entity manager is closed then
    */
   public function setJoinRequest(User $user, Studio $studio, string $status): ?StudioJoinRequest
   {
@@ -714,16 +737,6 @@ class StudioManager
   public function findPendingJoinRequests(Studio $studio): array
   {
     return $this->studio_join_request_repository->findPendingJoinRequests($studio);
-  }
-
-  public function findApprovedJoinRequests(Studio $studio): array
-  {
-    return $this->studio_join_request_repository->findApprovedJoinRequests($studio);
-  }
-
-  public function findDeclinedJoinRequests(Studio $studio): array
-  {
-    return $this->studio_join_request_repository->findDeclinedJoinRequests($studio);
   }
 
   public function findJoinRequestById(string $joinRequestId): ?StudioJoinRequest

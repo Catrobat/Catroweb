@@ -67,8 +67,10 @@ class DetectBrokenProjectsCommand extends Command
 
       foreach ($projects as $project) {
         $id = $project['id'];
+        $code_xml = $this->extract_dir.$id.'/code.xml';
+        // An empty code.xml is as good as none.
         $file_exists = $this->file_repository->checkIfProjectZipFileExists($id)
-          || is_file($this->extract_dir.$id.'/code.xml');
+          || (is_file($code_xml) && filesize($code_xml) > 0);
 
         if (!$file_exists && !$project['has_missing_files']) {
           $broken_ids[] = $id;

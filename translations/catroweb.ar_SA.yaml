@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'املأ بالترجمة الآلية'
   machineTranslationFailed: 'الترجمة الآلية غير متاحة حاليًا. يرجى المحاولة مرة أخرى لاحقًا.'
   machineTranslationUnsupported: 'الترجمة الآلية غير متاحة لهذه اللغة.'
-  signApp:
-    generate_key: إنشاء مفتاح
-    help: مساعدة
 remixGraph:
   showRemixGraph: 'إظهار مخطط الدمج المُعدل'
   by: 'بمقدار'
@@ -469,6 +466,10 @@ registration:
     helpTitle: "ألم يصلك البريد الإلكتروني؟"
     hint: "تحقق من مجلد الرسائل غير المرغوب فيها. الرابط صالح لمدة 24 ساعة."
     resendButton: "إعادة إرسال بريد التأكيد"
+    wrongEmail: 'أدخلت عنوان بريد إلكتروني خاطئًا؟'
+    changeButton: 'تغيير عنوان البريد الإلكتروني'
+    changed: 'تم! أرسلنا بريد تأكيد جديدًا إلى العنوان الذي صحّحته.'
+    rateLimited: 'غيّرت عنوان بريدك الإلكتروني مرات كثيرة اليوم. حاول مرة أخرى غدًا.'
   consentPending:
     title: "في انتظار موافقة ولي الأمر"
     message: "تم تأكيد بريدك الإلكتروني! قبل أن تتمكن من استخدام المنصة بالكامل، يجب أن يعطي أحد الوالدين أو الوصي موافقته."
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: "نعم، تابع!"
 moderation:
   report:
-    title: "الإبلاغ عن %content_type%"
+    title_project: "الإبلاغ عن هذا المشروع"
+    title_comment: "الإبلاغ عن هذا التعليق"
+    title_user: "الإبلاغ عن هذا المستخدم"
+    title_studio: "الإبلاغ عن هذا الاستوديو"
+    note_label: "تفاصيل إضافية"
+    select_category: "يرجى اختيار فئة"
+    category:
+      copyright: "حقوق النشر"
+      sexual_content: "محتوى جنسي"
+      graphic_violence: "عنف صريح"
+      hateful_content: "محتوى يحض على الكراهية"
+      improper_rating: "تصنيف غير مناسب"
+      spam: "محتوى مزعج"
+      other: "أخرى"
+      inappropriate: "غير لائق"
+      harassment: "تحرش"
+      impersonation: "انتحال هوية"
+      inappropriate_profile: "ملف شخصي غير لائق"
+      spam_account: "حساب مزعج"
+      inappropriate_content: "محتوى غير لائق"
     reason_placeholder: "يرجى وصف سبب إبلاغك عن هذا..."
     submit: "إرسال البلاغ"
     success: "تم إرسال بلاغك. شكرًا لك."
@@ -1050,6 +1070,22 @@ moderation:
     unverified: "يرجى التأكد من أنك مسجّل الدخول وأن البريد الإلكتروني لحسابك مُؤكَّد."
     rate_limited: "أنت ترسل البلاغات بسرعة كبيرة. يرجى الانتظار والمحاولة مرة أخرى."
     suspended: "حسابك معلّق."
+  my_reports:
+    title: "بلاغاتي"
+    all: "الكل"
+    pending: "قيد الانتظار"
+    accepted: "مقبولة"
+    rejected: "مرفوضة"
+    empty_all: "لم تقدّم أي بلاغات بعد."
+    empty_pending: "لا توجد بلاغات قيد الانتظار."
+    empty_accepted: "لا توجد بلاغات مقبولة."
+    empty_rejected: "لا توجد بلاغات مرفوضة."
+    report_project: "بلاغ عن مشروع"
+    report_comment: "بلاغ عن تعليق"
+    report_user: "بلاغ عن مستخدم"
+    report_studio: "بلاغ عن استوديو"
+    category: "الفئة: %category%"
+    resolved: "تمت المعالجة: %date%"
   appeal:
     button: "طعن"
     title: "الطعن في هذا القرار"
@@ -1111,6 +1147,8 @@ docs:
   video: "تشغيل الفيديو (يُحمَّل من YouTube)"
   comments: "التعليقات والنصائح"
   comments_empty: "لا توجد تعليقات بعد. هل هناك شيء غير واضح، أو لديك نصيحة؟ اكتبها هنا."
+  show_replies: "عرض الردود (%count%)"
+  loading_replies: "جارٍ تحميل الردود…"
   reference_jump:
     start: "ابدأ"
     move: "تحرّك"

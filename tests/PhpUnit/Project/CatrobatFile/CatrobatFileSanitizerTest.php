@@ -276,6 +276,40 @@ XML;
     }
   }
 
+  public function testKeepsTheFilesOfScenesWithSpecialCharactersInTheirName(): void
+  {
+    // Catroid stores each scene in a folder with the encoded name (FileMetaDataExtractor.encodeSpecialCharsForFileSystem)
+    $folders = ['Menu', 'Level 1%3A Start', '100%25', 'Who%3F Me%7CYou%2A', 'a%5Cb', 'a%2Fb', '%2E', '%2E%2E'];
+    $entries = [];
+    foreach ($folders as $folder) {
+      array_push($entries, $folder.'/screenshot.png', $folder.'/images/look.png', $folder.'/sounds/tone.wav');
+    }
+
+    $project_dir = $this->sanitizeExampleArchive(['Menu', 'Level 1: Start', '100%', 'Who? Me|You*', 'a\b', 'a/b', '.', '..'], ['look.png', 'tone.wav'], $entries);
+
+    foreach ($entries as $entry) {
+      Assert::assertFileExists($project_dir.$entry);
+    }
+  }
+
+  public function testStillRemovesWhatDoesNotBelongToAnEncodedSceneFolder(): void
+  {
+    $entries = [
+      'Level 1%3A Start/images/rogue.png',
+      'Level 1%3A Start/extra/look.png',
+      // not the encoded name of any scene: encoded twice, or the name of another scene
+      'Level 1%253A Start/images/look.png',
+      'Level 2%3A End/images/look.png',
+    ];
+
+    $project_dir = $this->sanitizeExampleArchive(['Level 1: Start'], ['look.png'], ['Level 1%3A Start/images/look.png', ...$entries]);
+
+    Assert::assertFileExists($project_dir.'Level 1%3A Start/images/look.png');
+    foreach ($entries as $entry) {
+      Assert::assertFileDoesNotExist($project_dir.$entry);
+    }
+  }
+
   public function testRemovesScreenshotNamesOutsideTheRootAndSceneDirectories(): void
   {
     $entries = [

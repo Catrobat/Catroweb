@@ -208,9 +208,6 @@ project:
   prefillMachineTranslation: '填入机器翻译'
   machineTranslationFailed: '机器翻译暂时不可用，请稍后再试。'
   machineTranslationUnsupported: '这种语言不支持机器翻译。'
-  signApp:
-    generate_key: 生成密钥
-    help: 帮助
 remixGraph:
   showRemixGraph: '显示调制关系图'
   by: 'bởi'
@@ -452,6 +449,10 @@ registration:
     helpTitle: "没有收到邮件？"
     hint: "请检查你的垃圾邮件文件夹。该链接 24 小时内有效。"
     resendButton: "重新发送验证邮件"
+    wrongEmail: '输错了电子邮箱地址？'
+    changeButton: '更改邮箱地址'
+    changed: '完成！我们已向更正后的地址发送了新的验证邮件。'
+    rateLimited: '你今天更改邮箱地址的次数太多了，请明天再试。'
   consentPending:
     title: "正在等待家长同意"
     message: "你的电子邮箱已验证！在你完全使用本平台之前，需要家长或监护人给予同意。"
@@ -1023,7 +1024,26 @@ notForKids:
   confirmYes: "是的，继续！"
 moderation:
   report:
-    title: "举报此%content_type%"
+    title_project: "举报此项目"
+    title_comment: "举报此评论"
+    title_user: "举报此用户"
+    title_studio: "举报此工作室"
+    note_label: "补充说明"
+    select_category: "请选择一个类别"
+    category:
+      copyright: "版权"
+      sexual_content: "色情内容"
+      graphic_violence: "血腥暴力"
+      hateful_content: "仇恨内容"
+      improper_rating: "分级不当"
+      spam: "垃圾信息"
+      other: "其他"
+      inappropriate: "不当内容"
+      harassment: "骚扰"
+      impersonation: "冒充他人"
+      inappropriate_profile: "不当个人资料"
+      spam_account: "垃圾账号"
+      inappropriate_content: "不当内容"
     reason_placeholder: "请描述你举报的原因……"
     submit: "提交举报"
     success: "你的举报已提交。谢谢。"
@@ -1033,6 +1053,22 @@ moderation:
     unverified: "请确保你已登录，并且帐户的电子邮箱已验证。"
     rate_limited: "你提交举报的速度太快了，请稍等后再试。"
     suspended: "你的帐户已被暂停。"
+  my_reports:
+    title: "我的举报"
+    all: "全部"
+    pending: "待处理"
+    accepted: "已受理"
+    rejected: "已驳回"
+    empty_all: "你还没有提交过任何举报。"
+    empty_pending: "没有待处理的举报。"
+    empty_accepted: "没有已受理的举报。"
+    empty_rejected: "没有已驳回的举报。"
+    report_project: "项目举报"
+    report_comment: "评论举报"
+    report_user: "用户举报"
+    report_studio: "工作室举报"
+    category: "类别：%category%"
+    resolved: "处理时间：%date%"
   appeal:
     button: "申诉"
     title: "对此决定提出申诉"
@@ -1094,6 +1130,8 @@ docs:
   video: "播放视频（从 YouTube 加载）"
   comments: "评论与技巧"
   comments_empty: "还没有评论。有不清楚的地方，或者有什么技巧吗？写在这里吧。"
+  show_replies: "查看回复（%count%）"
+  loading_replies: "正在加载回复…"
   reference_jump:
     start: "开始"
     move: "移动"

@@ -177,7 +177,7 @@ async function uploadCoverImage(url, file) {
 // Report studio button
 const reportStudioBtn = document.getElementById('top-app-bar__btn-report-studio')
 if (reportStudioBtn) {
-  import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+  import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
     reportStudioBtn.addEventListener('click', () => {
       showReportDialog({
         contentType: reportStudioBtn.dataset.contentType,
@@ -197,6 +197,7 @@ if (reportStudioBtn) {
           notePlaceholder: reportStudioBtn.dataset.transReportPlaceholder,
           unverified: reportStudioBtn.dataset.transReportUnverified,
           suspended: reportStudioBtn.dataset.transReportSuspended,
+          ...reportDialogTexts(reportStudioBtn.dataset),
         },
       })
     })
@@ -520,6 +521,7 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
            data-trans-join-studio="${escapeHtml(header.dataset.transJoinStudio)}"
            data-trans-add-project="${escapeHtml(header.dataset.transAddProject)}"
            data-trans-add-comment="${escapeHtml(header.dataset.transAddComment)}"
+           data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
         <a type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--activity"
@@ -530,7 +532,16 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
           <span class="material-icons">schedule</span>
           <span id="activity_count" class="ms-2 activity_count">${studio.activities_count ?? 0}</span>
         </a>
-        ${createModalHtml(modalId, header.dataset.transActivityTitle, listId)}
+        ${createModalHtml(
+          modalId,
+          header.dataset.transActivityTitle,
+          listId,
+          `<button type="button" class="btn btn-outline-primary" aria-controls="${listId}"
+                   data-studio--activity-list-target="loadMore"
+                   data-action="studio--activity-list#loadMoreActivities" hidden>
+             ${escapeHtml(header.dataset.transLoadMore)}
+           </button>`,
+        )}
       </div>
     `
   } else {

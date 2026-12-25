@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Isi dengan terjemahan mesin'
   machineTranslationFailed: 'Terjemahan mesin tidak tersedia sekarang. Sila cuba lagi nanti.'
   machineTranslationUnsupported: 'Terjemahan mesin tidak tersedia untuk bahasa ini.'
-  signApp:
-    generate_key: Jana kunci
-    help: Bantuan
 remixGraph:
   showRemixGraph: "Graf remix"
   by: "oleh"
@@ -469,6 +466,10 @@ registration:
     helpTitle: "Tidak menerima e-mel?"
     hint: "Semak folder spam kamu. Pautan ini sah selama 24 jam."
     resendButton: "Hantar semula e-mel pengesahan"
+    wrongEmail: 'Tersilap masukkan alamat e-mel?'
+    changeButton: 'Tukar alamat e-mel'
+    changed: 'Siap! Kami telah menghantar e-mel pengesahan baharu ke alamat yang telah dibetulkan.'
+    rateLimited: 'Anda terlalu kerap menukar alamat e-mel hari ini. Sila cuba lagi esok.'
   consentPending:
     title: "Menunggu kebenaran ibu bapa"
     message: "E-mel kamu telah disahkan! Sebelum kamu boleh menggunakan platform sepenuhnya, ibu bapa atau penjaga perlu memberi kebenaran."
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: "Ya, teruskan!"
 moderation:
   report:
-    title: "Laporkan %content_type% ini"
+    title_project: "Laporkan projek ini"
+    title_comment: "Laporkan komen ini"
+    title_user: "Laporkan pengguna ini"
+    title_studio: "Laporkan studio ini"
+    note_label: "Butiran tambahan"
+    select_category: "Sila pilih satu kategori"
+    category:
+      copyright: "Hak cipta"
+      sexual_content: "Kandungan seksual"
+      graphic_violence: "Keganasan grafik"
+      hateful_content: "Kandungan kebencian"
+      improper_rating: "Penilaian tidak sesuai"
+      spam: "Spam"
+      other: "Lain-lain"
+      inappropriate: "Tidak sesuai"
+      harassment: "Gangguan"
+      impersonation: "Penyamaran identiti"
+      inappropriate_profile: "Profil tidak sesuai"
+      spam_account: "Akaun spam"
+      inappropriate_content: "Kandungan tidak sesuai"
     reason_placeholder: "Sila terangkan kenapa kamu melaporkan ini..."
     submit: "Hantar Laporan"
     success: "Laporan kamu telah dihantar. Terima kasih."
@@ -1050,6 +1070,22 @@ moderation:
     unverified: "Sila pastikan kamu sudah log masuk dan e-mel akaun kamu telah disahkan."
     rate_limited: "Kamu menghantar laporan terlalu cepat. Sila tunggu dan cuba lagi."
     suspended: "Akaun kamu digantung."
+  my_reports:
+    title: "Laporan saya"
+    all: "Semua"
+    pending: "Menunggu"
+    accepted: "Diterima"
+    rejected: "Ditolak"
+    empty_all: "Anda belum menghantar sebarang laporan."
+    empty_pending: "Tiada laporan yang menunggu."
+    empty_accepted: "Tiada laporan yang diterima."
+    empty_rejected: "Tiada laporan yang ditolak."
+    report_project: "Laporan projek"
+    report_comment: "Laporan komen"
+    report_user: "Laporan pengguna"
+    report_studio: "Laporan studio"
+    category: "Kategori: %category%"
+    resolved: "Diselesaikan: %date%"
   appeal:
     button: "Rayuan"
     title: "Rayu keputusan ini"
@@ -1111,6 +1147,8 @@ docs:
   video: "Main video (dimuatkan dari YouTube)"
   comments: "Komen dan petua"
   comments_empty: "Belum ada komen. Ada yang kurang jelas, atau ada petua? Tulis di sini."
+  show_replies: "Tunjukkan balasan (%count%)"
+  loading_replies: "Memuatkan balasan…"
   reference_jump:
     start: "Mula"
     move: "Gerak"

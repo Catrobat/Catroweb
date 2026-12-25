@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Udfyld med maskinoversættelse'
   machineTranslationFailed: 'Maskinoversættelse er ikke tilgængelig lige nu. Prøv igen senere.'
   machineTranslationUnsupported: 'Maskinoversættelse er ikke tilgængelig for dette sprog.'
-  signApp:
-    generate_key: Generér nøgle
-    help: Hjælp
 remixGraph:
   showRemixGraph: 'Remix-graf'
   by: 'af'
@@ -469,6 +466,10 @@ registration:
     helpTitle: "Har du ikke fået e-mailen?"
     hint: "Tjek din spam-mappe. Linket er gyldigt i 24 timer."
     resendButton: "Send bekræftelsesmail igen"
+    wrongEmail: 'Indtastede du den forkerte e-mailadresse?'
+    changeButton: 'Skift e-mailadresse'
+    changed: 'Færdig! Vi har sendt en ny bekræftelsesmail til den rettede adresse.'
+    rateLimited: 'Du har skiftet din e-mailadresse for mange gange i dag. Prøv igen i morgen.'
   consentPending:
     title: "Venter på forældresamtykke"
     message: "Din e-mail er bekræftet! Før du kan bruge platformen fuldt ud, skal en forælder eller værge give samtykke."
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: 'Ja, fortsæt!'
 moderation:
   report:
-    title: "Anmeld dette %content_type%"
+    title_project: "Anmeld dette projekt"
+    title_comment: "Anmeld denne kommentar"
+    title_user: "Anmeld denne bruger"
+    title_studio: "Anmeld dette studie"
+    note_label: "Flere oplysninger"
+    select_category: "Vælg en kategori"
+    category:
+      copyright: "Ophavsret"
+      sexual_content: "Seksuelt indhold"
+      graphic_violence: "Grov vold"
+      hateful_content: "Hadefuldt indhold"
+      improper_rating: "Forkert vurdering"
+      spam: "Spam"
+      other: "Andet"
+      inappropriate: "Upassende"
+      harassment: "Chikane"
+      impersonation: "Udgiver sig for at være en anden"
+      inappropriate_profile: "Upassende profil"
+      spam_account: "Spam-konto"
+      inappropriate_content: "Upassende indhold"
     reason_placeholder: "Beskriv, hvorfor du anmelder dette..."
     submit: "Send anmeldelse"
     success: "Din anmeldelse er sendt. Tak."
@@ -1050,6 +1070,22 @@ moderation:
     unverified: "Sørg for, at du er logget på, og at din kontos e-mail er bekræftet."
     rate_limited: "Du sender anmeldelser for hurtigt. Vent lidt, og prøv igen."
     suspended: "Din konto er suspenderet."
+  my_reports:
+    title: "Mine anmeldelser"
+    all: "Alle"
+    pending: "Afventer"
+    accepted: "Godkendt"
+    rejected: "Afvist"
+    empty_all: "Du har ikke sendt nogen anmeldelser endnu."
+    empty_pending: "Ingen afventende anmeldelser."
+    empty_accepted: "Ingen godkendte anmeldelser."
+    empty_rejected: "Ingen afviste anmeldelser."
+    report_project: "Projektanmeldelse"
+    report_comment: "Kommentaranmeldelse"
+    report_user: "Brugeranmeldelse"
+    report_studio: "Studieanmeldelse"
+    category: "Kategori: %category%"
+    resolved: "Afgjort: %date%"
   appeal:
     button: "Klag"
     title: "Klag over denne afgørelse"
@@ -1111,6 +1147,8 @@ docs:
   video: "Afspil video (indlæses fra YouTube)"
   comments: "Kommentarer og tips"
   comments_empty: "Ingen kommentarer endnu. Er noget uklart, eller har du et tip? Skriv det her."
+  show_replies: "Vis svar (%count%)"
+  loading_replies: "Indlæser svar…"
   reference_jump:
     start: "Start"
     move: "Flyt"

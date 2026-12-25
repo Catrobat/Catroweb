@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Popuni mašinskim prevodom'
   machineTranslationFailed: 'Mašinski prevod trenutno nije dostupan. Pokušaj ponovo kasnije.'
   machineTranslationUnsupported: 'Mašinski prevod nije dostupan za ovaj jezik.'
-  signApp:
-    generate_key: Generiši ključ
-    help: Pomoć
 remixGraph:
   showRemixGraph: 'Prikaži graf remiksa'
   by: 'od'
@@ -469,6 +466,10 @@ registration:
     helpTitle: 'Nije ti stigao e-mail?'
     hint: 'Proveri folder za neželjenu poštu. Link važi 24 sata.'
     resendButton: 'Ponovo pošalji e-mail za potvrdu'
+    wrongEmail: 'Uneo si pogrešnu e-mail adresu?'
+    changeButton: 'Promeni e-mail adresu'
+    changed: 'Gotovo! Poslali smo novu e-poruku za potvrdu na ispravljenu adresu.'
+    rateLimited: 'Danas si previše puta promenio e-mail adresu. Pokušaj ponovo sutra.'
   consentPending:
     title: 'Čeka se saglasnost roditelja'
     message: 'Tvoj e-mail je potvrđen! Pre nego što budeš mogao/la u potpunosti da koristiš platformu, roditelj ili staratelj treba da da saglasnost.'
@@ -1040,7 +1041,26 @@ notForKids:
   confirmYes: 'Da, nastavi!'
 moderation:
   report:
-    title: 'Prijavi ovaj sadržaj (%content_type%)'
+    title_project: "Prijavi ovaj projekat"
+    title_comment: "Prijavi ovaj komentar"
+    title_user: "Prijavi ovog korisnika"
+    title_studio: "Prijavi ovo studio"
+    note_label: "Dodatni detalji"
+    select_category: "Izaberi kategoriju"
+    category:
+      copyright: "Autorska prava"
+      sexual_content: "Seksualni sadržaj"
+      graphic_violence: "Grafičko nasilje"
+      hateful_content: "Sadržaj koji širi mržnju"
+      improper_rating: "Neispravna ocena"
+      spam: "Spam"
+      other: "Ostalo"
+      inappropriate: "Neprikladno"
+      harassment: "Uznemiravanje"
+      impersonation: "Lažno predstavljanje"
+      inappropriate_profile: "Neprikladan profil"
+      spam_account: "Spam nalog"
+      inappropriate_content: "Neprikladan sadržaj"
     reason_placeholder: 'Opiši zašto ovo prijavljuješ...'
     submit: 'Pošalji prijavu'
     success: 'Tvoja prijava je poslata. Hvala ti.'
@@ -1050,6 +1070,22 @@ moderation:
     unverified: 'Proveri da li si prijavljen/a i da li je e-mail adresa tvog naloga potvrđena.'
     rate_limited: 'Prebrzo šalješ prijave. Sačekaj malo i pokušaj ponovo.'
     suspended: 'Tvoj nalog je suspendovan.'
+  my_reports:
+    title: "Moje prijave"
+    all: "Sve"
+    pending: "Na čekanju"
+    accepted: "Prihvaćene"
+    rejected: "Odbijene"
+    empty_all: "Još nisi podneo/la nijednu prijavu."
+    empty_pending: "Nema prijava na čekanju."
+    empty_accepted: "Nema prihvaćenih prijava."
+    empty_rejected: "Nema odbijenih prijava."
+    report_project: "Prijava projekta"
+    report_comment: "Prijava komentara"
+    report_user: "Prijava korisnika"
+    report_studio: "Prijava studija"
+    category: "Kategorija: %category%"
+    resolved: "Rešeno: %date%"
   appeal:
     button: 'Žalba'
     title: 'Uloži žalbu na ovu odluku'
@@ -1111,6 +1147,8 @@ docs:
   video: "Pusti video (učitava se sa YouTube-a)"
   comments: "Komentari i saveti"
   comments_empty: "Još nema komentara. Da li je nešto nejasno ili imaš savet? Napiši ga ovde."
+  show_replies: "Prikaži odgovore (%count%)"
+  loading_replies: "Učitavanje odgovora…"
   reference_jump:
     start: "Počni"
     move: "Pomeri"

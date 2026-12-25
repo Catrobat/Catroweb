@@ -4904,6 +4904,10 @@ components:
           description: 'Preview of assets in this category'
           items:
             $ref: '#/components/schemas/MediaAssetResponse'
+        category_matched:
+          type: boolean
+          example: false
+          description: 'True if the search text matched the category name or description. The category then lists all its assets, so clients must not send the search text when they load more of them.'
 
     # Category Responses
     MediaCategoriesListResponse:
@@ -6625,7 +6629,7 @@ components:
                 type: string
               reason:
                 type: string
-                enum: [not_found, conflict]
+                enum: [not_found, conflict, forbidden, error]
           description: Project IDs that failed with reasons
 
     StudioCommentResponse:

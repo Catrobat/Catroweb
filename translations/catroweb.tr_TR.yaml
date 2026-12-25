@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Makine çevirisini doldur'
   machineTranslationFailed: 'Makine çevirisi şu anda kullanılamıyor. Lütfen daha sonra tekrar dene.'
   machineTranslationUnsupported: 'Bu dil için makine çevirisi kullanılamıyor.'
-  signApp:
-    generate_key: Anahtar oluştur
-    help: Yardım
 remixGraph:
   showRemixGraph: 'Remixleri'
   by: 'değiştir'
@@ -469,6 +466,10 @@ registration:
     helpTitle: "E-posta gelmedi mi?"
     hint: "Spam klasörünü kontrol et. Bağlantı 24 saat geçerlidir."
     resendButton: "Doğrulama e-postasını tekrar gönder"
+    wrongEmail: 'Yanlış e-posta adresi mi girdin?'
+    changeButton: 'E-posta adresini değiştir'
+    changed: 'Tamam! Düzelttiğin adrese yeni bir doğrulama e-postası gönderdik.'
+    rateLimited: 'Bugün e-posta adresini çok sık değiştirdin. Lütfen yarın tekrar dene.'
   consentPending:
     title: "Ebeveyn onayı bekleniyor"
     message: "E-postan doğrulandı! Platformu tam olarak kullanabilmen için bir ebeveynin veya velinin onay vermesi gerekiyor."
@@ -1039,7 +1040,26 @@ notForKids:
   confirmYes: 'Evet, devam et!'
 moderation:
   report:
-    title: "Bu %content_type% içeriğini bildir"
+    title_project: "Bu projeyi bildir"
+    title_comment: "Bu yorumu bildir"
+    title_user: "Bu kullanıcıyı bildir"
+    title_studio: "Bu stüdyoyu bildir"
+    note_label: "Ek ayrıntılar"
+    select_category: "Lütfen bir kategori seç"
+    category:
+      copyright: "Telif hakkı"
+      sexual_content: "Cinsel içerik"
+      graphic_violence: "Aşırı şiddet"
+      hateful_content: "Nefret içeren içerik"
+      improper_rating: "Uygunsuz derecelendirme"
+      spam: "Spam"
+      other: "Diğer"
+      inappropriate: "Uygunsuz"
+      harassment: "Taciz"
+      impersonation: "Kimliğe bürünme"
+      inappropriate_profile: "Uygunsuz profil"
+      spam_account: "Spam hesap"
+      inappropriate_content: "Uygunsuz içerik"
     reason_placeholder: "Lütfen bunu neden bildirdiğini açıkla..."
     submit: "Bildirimi gönder"
     success: "Bildirimin gönderildi. Teşekkürler."
@@ -1049,6 +1069,22 @@ moderation:
     unverified: "Lütfen giriş yaptığından ve hesabının e-posta adresinin doğrulandığından emin ol."
     rate_limited: "Çok hızlı bildirim gönderiyorsun. Lütfen biraz bekle ve tekrar dene."
     suspended: "Hesabın askıya alındı."
+  my_reports:
+    title: "Bildirimlerim"
+    all: "Tümü"
+    pending: "Beklemede"
+    accepted: "Kabul edildi"
+    rejected: "Reddedildi"
+    empty_all: "Henüz hiç bildirim göndermedin."
+    empty_pending: "Bekleyen bildirim yok."
+    empty_accepted: "Kabul edilen bildirim yok."
+    empty_rejected: "Reddedilen bildirim yok."
+    report_project: "Proje bildirimi"
+    report_comment: "Yorum bildirimi"
+    report_user: "Kullanıcı bildirimi"
+    report_studio: "Stüdyo bildirimi"
+    category: "Kategori: %category%"
+    resolved: "Çözüldü: %date%"
   appeal:
     button: "İtiraz et"
     title: "Bu karara itiraz et"
@@ -1110,6 +1146,8 @@ docs:
   video: "Videoyu oynat (YouTube'dan yüklenir)"
   comments: "Yorumlar ve ipuçları"
   comments_empty: "Henüz yorum yok. Anlaşılmayan bir şey mi var, yoksa bir ipucun mu var? Buraya yaz."
+  show_replies: "Yanıtları göster (%count%)"
+  loading_replies: "Yanıtlar yükleniyor…"
   reference_jump:
     start: "Başla"
     move: "Hareket et"

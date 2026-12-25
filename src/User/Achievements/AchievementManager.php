@@ -42,11 +42,6 @@ class AchievementManager
     return $this->achievement_repository->findAll();
   }
 
-  public function countAllEnabledAchievements(): int
-  {
-    return $this->achievement_repository->countAllEnabledAchievements();
-  }
-
   /**
    * @return UserAchievement[]
    */
@@ -103,11 +98,6 @@ class AchievementManager
   public function findUnlockedAchievements(User $user): array
   {
     return $this->mapUserAchievementsToAchievements($this->findUserAchievements($user));
-  }
-
-  public function findMostRecentUserAchievement(User $user): ?UserAchievement
-  {
-    return $this->user_achievement_repository->findMostRecentUserAchievement($user);
   }
 
   /**
