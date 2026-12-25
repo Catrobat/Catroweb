@@ -300,6 +300,8 @@ export const Project = (config) => {
 
   function initProjectLike() {
     let detailOpened = false
+    // The reaction buttons whose click opened the picker, so Escape can hand the focus back to them
+    let openedFrom = null
 
     const container = document.getElementById('project-like')
 
@@ -313,6 +315,7 @@ export const Project = (config) => {
       }
       projectLikeDetail.style.display = 'flex'
       detailOpened = true
+      openedFrom = projectLikeButton
     })
 
     const containerSmall = document.getElementById('project-like-small')
@@ -326,6 +329,7 @@ export const Project = (config) => {
       }
       projectLikeDetailSmall.style.display = 'flex'
       detailOpened = true
+      openedFrom = projectLikeButtonsSmall
     })
 
     const closeDetail = () => {
@@ -345,10 +349,12 @@ export const Project = (config) => {
       }
     })
 
-    // Keyboard users cannot click outside: Escape closes the reaction picker
+    // Keyboard users cannot click outside: Escape closes the reaction picker. The focused picker button is
+    // hidden by that, so the focus goes back to the reaction button instead of being lost.
     document.body.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && detailOpened) {
         closeDetail()
+        openedFrom?.querySelector('button')?.focus()
       }
     })
 
@@ -383,7 +389,6 @@ export const Project = (config) => {
             reaction.action,
             projectLikeButtonsSmall,
             projectLikeCounterSmall,
-            projectLikeDetailSmall,
             true,
           )
         }
@@ -523,14 +528,7 @@ export const Project = (config) => {
   function detailsAction(event) {
     event.preventDefault()
     const action = this.classList.contains('active') ? likeActionRemove : likeActionAdd
-    sendProjectLike(
-      this.dataset.likeType,
-      action,
-      projectLikeButton,
-      projectLikeCounter,
-      projectLikeDetail,
-      false,
-    )
+    sendProjectLike(this.dataset.likeType, action, projectLikeButton, projectLikeCounter, false)
   }
 
   function detailsActionSmall(event) {
@@ -541,19 +539,11 @@ export const Project = (config) => {
       action,
       projectLikeButtonsSmall,
       projectLikeCounterSmall,
-      projectLikeDetailSmall,
       true,
     )
   }
 
-  function sendProjectLike(
-    likeType,
-    likeAction,
-    likeButtons,
-    likeCounter,
-    likeDetail,
-    smallScreen,
-  ) {
+  function sendProjectLike(likeType, likeAction, likeButtons, likeCounter, smallScreen) {
     // Map numeric type to string type name
     const typeMap = { 1: 'thumbs_up', 2: 'smile', 3: 'love', 4: 'wow' }
     const typeName = typeMap[likeType] || likeType
@@ -633,10 +623,13 @@ export const Project = (config) => {
       .then((data) => {
         if (!data) return
 
-        const typeBtn = likeDetail.querySelector(`.btn[data-like-type="${likeType}"]`)
+        // Both pickers (small and large layout) show the same reactions, so keep both in step
         const isActive = likeAction === likeActionAdd
-        typeBtn.classList.toggle('active', isActive)
-        typeBtn.setAttribute('aria-pressed', String(isActive))
+        for (const detail of [projectLikeDetail, projectLikeDetailSmall]) {
+          const typeBtn = detail.querySelector(`.btn[data-like-type="${likeType}"]`)
+          typeBtn.classList.toggle('active', isActive)
+          typeBtn.setAttribute('aria-pressed', String(isActive))
+        }
 
         const iconSize = smallScreen ? 'md-24' : 'md-28'
         updateReactionButtons(data, likeButtons, likeCounter, iconSize)
