@@ -74,7 +74,7 @@
         data-report-url="{{ url('open_api_server_moderation_projectsidreportpost', {id: project.id}) }}"
         data-login-url="{{ url('login') }}"
         data-logged-in="{{ app.user ? 'true' : 'false' }}"
-        data-trans-report-title="{{ 'moderation.report.title'|trans({'%content_type%': 'project'}, 'catroweb') }}"
+        data-trans-report-title="{{ 'moderation.report.title_project'|trans({}, 'catroweb') }}"
         data-trans-report-submit="{{ 'moderation.report.submit'|trans({}, 'catroweb') }}"
         data-trans-report-cancel="{{ 'cancel'|trans({}, 'catroweb') }}"
         data-trans-report-success="{{ 'moderation.report.success'|trans({}, 'catroweb') }}"
@@ -84,6 +84,7 @@
         data-trans-report-unverified="{{ 'moderation.report.unverified'|trans({}, 'catroweb') }}"
         data-trans-report-suspended="{{ 'accountSuspended'|trans({}, 'catroweb') }}"
         data-trans-report-rate-limited="{{ 'moderation.report.rate_limited'|trans({}, 'catroweb') }}"
+        {{ include('Moderation/ReportDialogAttributes.html.twig') }}
         data-trans-report-placeholder="{{ 'moderation.report.reason_placeholder'|trans({}, 'catroweb') }}">
       <span slot="start" class="material-icons">flag</span>
       <span slot="headline">{{ 'report'|trans({}, 'catroweb') }}</span>

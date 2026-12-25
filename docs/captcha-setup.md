@@ -12,11 +12,11 @@ Catroweb uses [Cap](https://capjs.js.org/) for CAPTCHA protection on registratio
 | `CAPTCHA_SITE_KEY`     | Site key from Cap dashboard                   | `8c8e6f1e89`               |
 | `CAPTCHA_SECRET`       | Secret key from Cap dashboard                 | `pS6bY...`                 |
 
-**Why two URLs?** The backend verifies tokens via `CAPTCHA_API_ENDPOINT` (localhost, no DNS roundtrip). The browser widget loads from `CAPTCHA_PUBLIC_URL` (public HTTPS URL via nginx). In development both point to `http://localhost:3000`.
+**Why two URLs?** The backend verifies tokens via `CAPTCHA_API_ENDPOINT` (`http://cap.catroweb:3000` inside Docker dev, or `http://127.0.0.1:3000` on a native host). The browser widget loads from `CAPTCHA_PUBLIC_URL` (`http://localhost:3000` in dev, public HTTPS URL in production).
 
 ## Development (Docker)
 
-The `docker-compose.dev.yaml` includes a pre-configured Cap instance:
+The `docker-compose.dev.yaml` includes a pre-configured Cap instance and already sets `CAPTCHA_API_ENDPOINT=http://cap.catroweb:3000` on `app.catroweb`:
 
 ```bash
 docker compose -f docker/docker-compose.dev.yaml up -d
@@ -25,12 +25,15 @@ docker compose -f docker/docker-compose.dev.yaml up -d
 - Cap dashboard: `http://localhost:3000` (admin key: `catroweb-dev-admin`)
 - **CAPTCHA is disabled by default** (`CAPTCHA_ENABLED=false` in `.env`) — registration works without any Cap setup
 
-To enable CAPTCHA locally for testing, start the Cap container, create a site key in the dashboard, then update `.env`:
+To enable CAPTCHA locally for testing, start the Cap container, create a site key in the dashboard, then pass the credentials to `app.catroweb` via `docker/docker-compose.override.yaml` (avoid editing the tracked `.env` file) and apply them with `docker compose -f docker/docker-compose.dev.yaml -f docker/docker-compose.override.yaml up -d`:
 
-```env
-CAPTCHA_ENABLED=true
-CAPTCHA_SITE_KEY='<site-key-from-dashboard>'
-CAPTCHA_SECRET='<secret-from-dashboard>'
+```yaml
+services:
+  app.catroweb:
+    environment:
+      - CAPTCHA_ENABLED=true
+      - CAPTCHA_SITE_KEY=<site-key-from-dashboard>
+      - CAPTCHA_SECRET=<secret-from-dashboard>
 ```
 
 ## Production Setup

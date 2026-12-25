@@ -1,10 +1,13 @@
 {% extends '@SonataAdmin/CRUD/base_show_field.html.twig' %}
 {% block field %}
   <div class="btn-group">
-    <a class="btn btn-sm btn-success" title="Approve" href="{{ admin.generateObjectUrl('approve', object) }}">
-      <i class="fa fa-check"></i>
-      Approve
-    </a>
+    <form method="post" action="{{ admin.generateObjectUrl('approve', object) }}" style="display: inline-block;">
+      <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
+      <button type="submit" class="btn btn-sm btn-success" title="Approve">
+        <i class="fa fa-check"></i>
+        Approve
+      </button>
+    </form>
   </div>
   <div class="btn-group">
     <a class="btn btn-sm btn-warning" title="Skip" href="{{ admin.generateObjectUrl('skip', object) }}">
@@ -13,9 +16,15 @@
     </a>
   </div>
   <div class="btn-group">
-    <a class="btn btn-sm btn-danger" title="Disapprove" href="{{ admin.generateObjectUrl('invisible', object) }}">
-      <i class="fa fa-ban"></i>
-      Set invisible
-    </a>
+    <form method="post" action="{{ admin.generateObjectUrl('invisible', object) }}" style="display: inline-block;">
+      <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
+      <button type="submit"
+              class="btn btn-sm btn-danger"
+              title="Disapprove"
+              onclick="return confirm('Hide project \'{{ object.name|e('js') }}\'? It will be pending deletion.')">
+        <i class="fa fa-ban"></i>
+        Set invisible
+      </button>
+    </form>
   </div>
 {% endblock %}

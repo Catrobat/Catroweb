@@ -13,6 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -38,6 +39,21 @@ final class CronTaskRunnerTest extends TestCase
     yield 'running' => [self::job('-1 hour', null, 'run'), false];
   }
 
+  public function testATaskKilledByASignalIsLoggedAndRetriedAtTheNextTick(): void
+  {
+    $job = self::job('-2 days', 0);
+    $task = new CronTask('Task', ['sh', '-c', 'kill -KILL $$'], '1 day', 60);
+    $logger = $this->createMock(LoggerInterface::class);
+    $logger->expects($this->once())->method('error')->with('Cron task failed', ['task' => 'Task', 'result_code' => 137, 'error' => '']);
+
+    $runner = $this->runner($job, $logger);
+    $runner->run($task);
+
+    $this->assertSame('idle', $job->getState());
+    $this->assertSame(137, $job->getResultCode());
+    $this->assertTrue($runner->isDue($task));
+  }
+
   public function testTaskNamesAreUnique(): void
   {
     $names = array_map(static fn (CronTask $task): string => $task->name, CronTasks::all());
@@ -56,11 +72,11 @@ final class CronTaskRunnerTest extends TestCase
     return $job;
   }
 
-  private function runner(?CronJob $job): CronTaskRunner
+  private function runner(?CronJob $job, LoggerInterface $logger = new NullLogger()): CronTaskRunner
   {
     $repository = $this->createStub(CronJobRepository::class);
     $repository->method('findByName')->willReturn($job);
 
-    return new CronTaskRunner($this->createStub(EntityManagerInterface::class), $repository, new NullLogger(), '/tmp', 'test');
+    return new CronTaskRunner($this->createStub(EntityManagerInterface::class), $repository, $logger, '/tmp', 'test');
   }
 }

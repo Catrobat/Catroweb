@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Fill in machine translation'
   machineTranslationFailed: 'Machine translation is not available right now. Please try again later.'
   machineTranslationUnsupported: 'Machine translation is not available for this language.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: 'Remix graph'
   by: 'by'
@@ -288,7 +285,7 @@ parent:
       text: "Under EU child protection regulations (GDPR) and COPPA, you have the right to: review the data we hold about your child, request a copy of that data, revoke your consent at any time (which restricts the account), and request permanent deletion of your child's account and all associated data."
     minorRestrictions:
       title: "What restrictions apply to minor accounts?"
-      text: "Users under 16 cannot post or read comments, follow other users, or view content marked as not suitable for children. They can still create and upload projects, browse public projects, and react to projects with likes. These restrictions are in place to provide a safe learning environment."
+      text: "Users under 14 cannot post or read comments, follow other users, or view content marked as not suitable for children. They can still create and upload projects, browse public projects, and react to projects with likes. These restrictions are in place to provide a safe learning environment."
     manageButton: "Manage Your Child's Account"
   portal:
     title: "Parent Portal"
@@ -469,6 +466,10 @@ registration:
     helpTitle: "Didn't get the email?"
     hint: "Check your spam folder. The link is valid for 24 hours."
     resendButton: "Resend verification email"
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: "Waiting for parental consent"
     message: "Your email is verified! Before you can fully use the platform, a parent or guardian needs to give consent."
@@ -698,6 +699,7 @@ catro-notifications:
   noProjects: "It looks like you don't have any project notifications."
   studio-deletion-warning:
     message: 'Your studio "%studio_name%" has no projects and nothing happened in it for 90 days. It will be deleted in %days% days unless you add a project.'
+    requester: 'The studio "%studio_name%" you asked to join has no projects and nothing happened in it for 90 days. It will be deleted in %days% days, and your request with it.'
   project-files-lost:
     message: 'A server error lost the files of %count% of your projects: %projects%. They are hidden until you upload them again from Pocket Code. Projects that are not uploaded again within 14 days will be deleted.'
     more: 'and %count% more'
@@ -706,6 +708,8 @@ catro-notifications:
     deletion: 'The hidden content will be deleted %days% days after it was hidden unless you fix it or appeal.'
   moderation-hidden:
     message: 'A moderator reviewed a report about your content and hid it because it breaks our community rules.'
+  moderation-avatar-removed:
+    message: 'Your profile picture was removed because it looked like adult content. You can upload a different one.'
   moderation-reason:
     image: '{1}An image (%names%) looked like adult content.|]1,Inf]Some images (%names%) looked like adult content.'
     screenshot: 'The screenshot looked like adult content.'
@@ -1027,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Additional information: additionalInfo'
     feature_1: 'The Feature featureName is not available from maintenanceStart until maintenanceEnd'
-    feature_2: 'The Feature'
-    feature_3: 'The Feature'
+    feature_2: 'The Feature featureName is currently not available'
 MarkNotForKids: Mark as not safe for kids
 MarkSafeForKids: Mark as safe for kids
 notForKids:
@@ -1038,7 +1041,26 @@ notForKids:
   confirmYes: 'Yes, proceed!'
 moderation:
   report:
-    title: "Report this %content_type%"
+    title_project: "Report this project"
+    title_comment: "Report this comment"
+    title_user: "Report this user"
+    title_studio: "Report this studio"
+    note_label: "Additional details"
+    select_category: "Please select a category"
+    category:
+      copyright: "Copyright"
+      sexual_content: "Sexual content"
+      graphic_violence: "Graphic violence"
+      hateful_content: "Hateful content"
+      improper_rating: "Improper rating"
+      spam: "Spam"
+      other: "Other"
+      inappropriate: "Inappropriate"
+      harassment: "Harassment"
+      impersonation: "Impersonation"
+      inappropriate_profile: "Inappropriate profile"
+      spam_account: "Spam account"
+      inappropriate_content: "Inappropriate content"
     reason_placeholder: "Please describe why you're reporting this..."
     submit: "Submit Report"
     success: "Your report has been submitted. Thank you."
@@ -1048,6 +1070,22 @@ moderation:
     unverified: "Please make sure you are logged in and your account's email is verified."
     rate_limited: "You're submitting reports too quickly. Please wait and try again."
     suspended: "Your account is suspended."
+  my_reports:
+    title: "My Reports"
+    all: "All"
+    pending: "Pending"
+    accepted: "Accepted"
+    rejected: "Rejected"
+    empty_all: "You haven't filed any reports yet."
+    empty_pending: "No pending reports."
+    empty_accepted: "No accepted reports."
+    empty_rejected: "No rejected reports."
+    report_project: "Project report"
+    report_comment: "Comment report"
+    report_user: "User report"
+    report_studio: "Studio report"
+    category: "Category: %category%"
+    resolved: "Resolved: %date%"
   appeal:
     button: "Appeal"
     title: "Appeal this decision"
@@ -1109,6 +1147,8 @@ docs:
   video: "Play video (loads from YouTube)"
   comments: "Comments and tips"
   comments_empty: "No comments yet. Is something unclear, or do you have a tip? Write it here."
+  show_replies: "Show replies (%count%)"
+  loading_replies: "Loading replies…"
   reference_jump:
     start: "Start"
     move: "Move"

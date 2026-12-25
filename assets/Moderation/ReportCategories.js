@@ -28,3 +28,28 @@ export const REPORT_CATEGORIES = {
     { value: 'other', labelKey: 'other' },
   ],
 }
+
+const toPascalCase = (key) =>
+  key
+    .split('_')
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join('')
+
+/**
+ * Reads the note label, the "select a category" message and the category labels that
+ * Moderation/ReportDialogAttributes.html.twig puts on an element as data-trans-report-*.
+ */
+export function reportDialogTexts(dataset) {
+  const translations = {
+    noteLabel: dataset.transReportNoteLabel,
+    selectCategory: dataset.transReportSelectCategory,
+  }
+
+  for (const categories of Object.values(REPORT_CATEGORIES)) {
+    for (const { labelKey } of categories) {
+      translations[`category_${labelKey}`] = dataset[`transReportCategory${toPascalCase(labelKey)}`]
+    }
+  }
+
+  return translations
+}

@@ -116,6 +116,11 @@ export class LoginTokenHandler {
   showLoginError(type) {
     const alertInvalid = document.getElementById('login-alert')
     const alertSuspended = document.getElementById('login-alert-suspended')
+    const alertAuthError = document.getElementById('login-auth-error')
+
+    if (alertAuthError) {
+      alertAuthError.style.display = 'none'
+    }
 
     if (alertInvalid) {
       alertInvalid.style.display = type === 'suspended' ? 'none' : 'block'

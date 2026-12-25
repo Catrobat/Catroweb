@@ -45,4 +45,17 @@ class ProjectFlavorEventListenerTest extends TestCase
     $this->program_flavor_listener->checkFlavor($project);
     Assert::assertEquals(Flavor::PHIROCODE, $project->getFlavor());
   }
+
+  public function testKeepsExistingFlavorWithoutRequestAndDefaultsEmptyToPocketcode(): void
+  {
+    $projectWithFlavor = new Project();
+    $projectWithFlavor->setFlavor('luna');
+
+    $this->program_flavor_listener->checkFlavor($projectWithFlavor);
+    Assert::assertSame('luna', $projectWithFlavor->getFlavor());
+
+    $projectWithoutFlavor = new Project();
+    $this->program_flavor_listener->checkFlavor($projectWithoutFlavor);
+    Assert::assertSame(Flavor::POCKETCODE, $projectWithoutFlavor->getFlavor());
+  }
 }

@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Security;
 
 use App\Security\ContentSafety\ContentSafetyScanner;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -81,10 +82,11 @@ class ContentSafetyScannerTest extends TestCase
     $this->assertTrue($result->skipped);
   }
 
-  public function testRefusedImageIsInvalidNotUnavailable(): void
+  #[DataProvider('provideImageFailures')]
+  public function testAnImageTheScannerCannotReadIsInvalidNotUnavailable(int $status): void
   {
     $scanner = new ContentSafetyScanner(
-      new MockHttpClient(new MockResponse('{"error": "Invalid image data"}', ['http_code' => 400])),
+      new MockHttpClient(new MockResponse('{"error": "Invalid image data"}', ['http_code' => $status])),
       new NullLogger(),
       'http://localhost:5000',
       true,
@@ -97,10 +99,17 @@ class ContentSafetyScannerTest extends TestCase
     $this->assertFalse($result->unavailable);
   }
 
-  public function testScanFailsOpenOnNetworkError(): void
+  /** @return iterable<string, array{int}> */
+  public static function provideImageFailures(): iterable
   {
-    $mockResponse = new MockResponse('', ['http_code' => 500]);
+    yield 'refused' => [400];
+    yield 'too large' => [413];
+    yield 'failed on this image' => [500];
+  }
 
+  #[DataProvider('provideOutages')]
+  public function testScanFailsOpenWhenTheScannerIsUnavailable(MockResponse $mockResponse): void
+  {
     $scanner = new ContentSafetyScanner(
       new MockHttpClient($mockResponse),
       new NullLogger(),
@@ -113,6 +122,16 @@ class ContentSafetyScannerTest extends TestCase
 
     $this->assertTrue($result->safe);
     $this->assertTrue($result->unavailable);
+    $this->assertFalse($result->invalid);
+  }
+
+  /** @return iterable<string, array{MockResponse}> */
+  public static function provideOutages(): iterable
+  {
+    yield 'connection error or timeout' => [new MockResponse('', ['error' => 'timed out'])];
+    yield 'bad gateway' => [new MockResponse('', ['http_code' => 502])];
+    yield 'service unavailable' => [new MockResponse('', ['http_code' => 503])];
+    yield 'gateway timeout' => [new MockResponse('', ['http_code' => 504])];
   }
 
   public function testScanDataUri(): void

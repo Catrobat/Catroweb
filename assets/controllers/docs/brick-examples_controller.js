@@ -1,9 +1,10 @@
 import { Controller } from '@hotwired/stimulus'
+import { isUnmodifiedPrimaryClick } from '../../Components/LinkActivation'
 import { ProjectList } from '../../Project/ProjectList'
 
 /**
- * Community projects that use a brick (templates/Docs/BrickExamples.html.twig). A click on a card plays the
- * project in the inline browser player; without a player or WebGL the card stays a link to the project page.
+ * Community projects that use a brick (templates/Docs/BrickExamples.html.twig). Ordinary activation plays
+ * the project inline when available. The card remains a regular link for browser shortcuts.
  * The page entry registers it: app.register('docs--brick-examples', BrickExamplesController)
  */
 export default class extends Controller {
@@ -24,8 +25,10 @@ export default class extends Controller {
   }
 
   play(event) {
+    if (!this.canPlay || !isUnmodifiedPrimaryClick(event)) return
+
     const card = event.target.closest('.project-list__project')
-    if (!this.canPlay || !card?.dataset.id) return
+    if (!card?.dataset.id) return
     event.preventDefault()
     this.playerTarget.hidden = false
     this.playerTarget.querySelector('iframe').src =

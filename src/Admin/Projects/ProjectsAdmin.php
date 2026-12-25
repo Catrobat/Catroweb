@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Admin\Projects;
 
+use App\Admin\AutocompleteAccessTrait;
+use App\Admin\Users\UserAdmin;
 use App\DB\Entity\Project\Project;
-use App\DB\Entity\User\User;
 use App\Storage\ScreenshotRepository;
 use App\Storage\StorageLifecycleService;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
@@ -13,6 +14,7 @@ use Sonata\AdminBundle\Datagrid\DatagridInterface;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\AdminBundle\Form\Type\ModelAutocompleteType;
 use Sonata\AdminBundle\Object\Metadata;
 use Sonata\AdminBundle\Object\MetadataInterface;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
@@ -20,7 +22,6 @@ use Sonata\AdminBundle\Show\ShowMapper;
 use Sonata\DoctrineORMAdminBundle\Filter\DateTimeRangeFilter;
 use Sonata\DoctrineORMAdminBundle\Filter\NumberFilter;
 use Sonata\Form\Type\DateTimeRangePickerType;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -31,6 +32,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  */
 class ProjectsAdmin extends AbstractAdmin
 {
+  use AutocompleteAccessTrait;
   use ProjectPreUpdateTrait;
 
   #[\Override]
@@ -86,7 +88,12 @@ class ProjectsAdmin extends AbstractAdmin
     $form
       ->add('name', TextType::class, ['label' => 'Program name'])
       ->add('description')
-      ->add('user', EntityType::class, ['class' => User::class])
+      ->add('user', ModelAutocompleteType::class, [
+        'property' => 'username',
+        'target_admin_access_action' => UserAdmin::AUTOCOMPLETE,
+        'btn_add' => false,
+        'strict' => true,
+      ])
       ->add('flavor')
       ->add('visible', null, ['required' => false])
       ->add('approved', null, ['required' => false])
@@ -234,10 +241,10 @@ class ProjectsAdmin extends AbstractAdmin
       ->remove('create')
       ->remove('delete')
       ->remove('export')
-      ->add('hardDelete', $this->getRouterIdParameter().'/hard-delete')
-      ->add('softDelete', $this->getRouterIdParameter().'/soft-delete')
-      ->add('toggleProtected', $this->getRouterIdParameter().'/toggle-protected')
-      ->add('toggleApproved', $this->getRouterIdParameter().'/toggle-approved')
+      ->add('hardDelete', $this->getRouterIdParameter().'/hard-delete', methods: ['POST'])
+      ->add('softDelete', $this->getRouterIdParameter().'/soft-delete', methods: ['POST'])
+      ->add('toggleProtected', $this->getRouterIdParameter().'/toggle-protected', methods: ['POST'])
+      ->add('toggleApproved', $this->getRouterIdParameter().'/toggle-approved', methods: ['POST'])
     ;
   }
 }

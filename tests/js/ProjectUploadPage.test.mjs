@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import { registerHooks } from 'node:module'
+import test from 'node:test'
+
+// The stylesheet import is resolved by Vite only.
+const hooks = registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === './ProjectUpload.css') {
+      return { url: 'data:text/javascript,', format: 'module', shortCircuit: true }
+    }
+    return { ...next(specifier, context), format: 'module' }
+  },
+})
+
+let initialize
+globalThis.document = {
+  addEventListener(event, callback) {
+    assert.equal(event, 'DOMContentLoaded')
+    initialize = callback
+  },
+}
+await import('../../assets/Project/ProjectUploadPage.js')
+delete globalThis.document
+hooks.deregister()
+
+function createElement() {
+  const events = new Map()
+  const classes = new Set()
+  return {
+    style: {},
+    files: [],
+    disabled: false,
+    textContent: '',
+    classList: {
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+      contains: (name) => classes.has(name),
+    },
+    addEventListener: (event, callback) => events.set(event, callback),
+    querySelector: () => null,
+    focus() {},
+    fire: (event, data = {}) => events.get(event)({ preventDefault() {}, ...data }),
+  }
+}
+
+// Every upload hangs on its first request until the test answers it.
+function createPage(t) {
+  const elements = new Map()
+  const element = (id) => {
+    if (!elements.has(id)) elements.set(id, createElement())
+    return elements.get(id)
+  }
+  globalThis.document = {
+    querySelector: () => ({ dataset: { apiUrl: '/api/projects' } }),
+    getElementById: element,
+  }
+  const originalFetch = globalThis.fetch
+  const answers = []
+  globalThis.fetch = () => new Promise((resolve) => answers.push(resolve))
+  t.after(() => {
+    delete globalThis.document
+    globalThis.fetch = originalFetch
+  })
+  initialize()
+
+  return {
+    dropZone: element('upload-drop-zone'),
+    fileInput: element('upload-file-input'),
+    fileName: element('upload-file-name'),
+    submit: element('upload-submit'),
+    answers,
+    choose(name) {
+      element('upload-file-input').files = [new File(['x'], name)]
+      element('upload-file-input').fire('change')
+    },
+    drop(name) {
+      element('upload-drop-zone').fire('drop', { dataTransfer: { files: [new File(['x'], name)] } })
+    },
+  }
+}
+
+test('choosing or dropping a file during an upload does not start a second one', (t) => {
+  const page = createPage(t)
+  page.choose('first.catrobat')
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 1)
+  assert.equal(page.fileInput.disabled, true)
+
+  for (const pick of [page.choose, page.drop]) {
+    pick('second.catrobat')
+    assert.match(page.fileName.textContent, /^first\.catrobat/)
+    assert.equal(page.submit.disabled, true)
+  }
+  page.dropZone.fire('dragover')
+  assert.equal(page.dropZone.classList.contains('drag-over'), false)
+
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 1)
+})
+
+test('another file can be uploaded once the running upload has failed', async (t) => {
+  const page = createPage(t)
+  page.choose('first.catrobat')
+  page.submit.fire('click')
+  page.answers[0]({ ok: false, status: 422, json: async () => ({}) })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(page.fileInput.disabled, false)
+
+  page.drop('second.catrobat')
+  assert.match(page.fileName.textContent, /^second\.catrobat/)
+  assert.equal(page.submit.disabled, false)
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 2)
+})
+
+test('a .CATROBAT file can be selected and uploaded', (t) => {
+  const page = createPage(t)
+  page.choose('My Project.CATROBAT')
+  assert.equal(page.submit.disabled, false)
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 1)
+})
+
+test('invalid replacement clears the previously selected upload', (t) => {
+  const page = createPage(t)
+  page.choose('first.catrobat')
+  page.drop('invalid.txt')
+
+  assert.equal(page.submit.disabled, true)
+  assert.equal(page.submit.style.display, 'none')
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 0)
+
+  page.choose('second.catrobat')
+  assert.equal(page.submit.disabled, false)
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 1)
+})

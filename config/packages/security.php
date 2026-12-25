@@ -480,20 +480,26 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'ROLE_MODERATOR',
           'ROLE_USER',
           'ROLE_SONATA_ADMIN',
+          'ROLE_ADMIN_BLOCK_MODERATION_REPORTS_ALL',
+          'ROLE_ADMIN_BLOCK_MODERATION_APPEALS_ALL',
         ],
         'ROLE_SUPER_ADMIN' => [
           'ROLE_ADMIN',
           'ROLE_ALLOWED_TO_SWITCH',
         ],
         // Scoped admin roles must not include ROLE_ADMIN. Sonata matches ROLE_<admin service id>_ALL.
+        // _AUTOCOMPLETE: search another section by name from an own form's field (AutocompleteAccessTrait).
         'ROLE_FEATURED' => [
           'ROLE_ADMIN_BLOCK_FEATURED_BANNERS_ALL',
+          'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_AUTOCOMPLETE',
+          'ROLE_ADMIN_BLOCK_STUDIOS_OVERVIEW_AUTOCOMPLETE',
           'ROLE_SONATA_ADMIN',
         ],
         'ROLE_APPROVE' => [
           'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL',
           'ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL',
           'ROLE_ADMIN_BLOCK_COMMENTS_OVERVIEW_ALL',
+          'ROLE_ADMIN_BLOCK_USERS_OVERVIEW_AUTOCOMPLETE',
           'ROLE_SONATA_ADMIN',
         ],
         'ROLE_MEDIAPACKAGE' => [
@@ -503,6 +509,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ],
         'ROLE_STATISTICS' => [
           'ROLE_ADMIN_BLOCK_STATISTICS_PROJECT_CUSTOM_TRANSLATION_ALL',
+          'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_AUTOCOMPLETE',
           'ROLE_SONATA_ADMIN',
         ],
       ],

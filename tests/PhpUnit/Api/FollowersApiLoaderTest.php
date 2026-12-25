@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api;
 
 use App\Api\Services\Followers\FollowersApiLoader;
+use App\Api\Services\Search\SearchResponseManager;
+use App\Api\Services\User\UserResponseManager;
 use App\DB\Entity\User\User;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -70,6 +72,68 @@ final class FollowersApiLoaderTest extends KernelTestCase
         $page = $load($owner, 3, ['value' => $prefix, 'id' => $ids[1]]);
         $this->assertSame(array_slice($ids, 2), array_map(static fn (User $user): ?string => $user->getId(), $page['users']));
       }
+    } finally {
+      $connection->rollBack();
+      $entity_manager->clear();
+    }
+  }
+
+  public function testFollowerAndFollowingCountsExcludeHiddenDisabledAndBlockedConsentAccounts(): void
+  {
+    $entity_manager = self::getContainer()->get(EntityManagerInterface::class);
+    $this->assertInstanceOf(EntityManagerInterface::class, $entity_manager);
+    $connection = $entity_manager->getConnection();
+    $connection->beginTransaction();
+
+    try {
+      $prefix = 'follow-count-'.bin2hex(random_bytes(6));
+      $owner = $this->createUser($prefix.'-owner');
+      $visible = $this->createUser($prefix.'-visible');
+      $suspended = $this->createUser($prefix.'-suspended');
+      $suspended->setProfileHidden(true);
+      $disabled = $this->createUser($prefix.'-disabled');
+      $disabled->setEnabled(false);
+      $pending = $this->createUser($prefix.'-pending');
+      $pending->setConsentStatus('pending');
+
+      foreach ([$owner, $visible, $suspended, $disabled, $pending] as $user) {
+        $entity_manager->persist($user);
+      }
+
+      foreach ([$visible, $suspended, $disabled, $pending] as $other) {
+        $other->addFollowing($owner);
+        $owner->addFollowing($other);
+      }
+
+      $entity_manager->flush();
+
+      $owner_id = $owner->getId();
+      $this->assertIsString($owner_id);
+
+      $loader = self::getContainer()->get(FollowersApiLoader::class);
+      $this->assertInstanceOf(FollowersApiLoader::class, $loader);
+      $user_response_manager = self::getContainer()->get(UserResponseManager::class);
+      $this->assertInstanceOf(UserResponseManager::class, $user_response_manager);
+
+      $counts = $loader->getFollowerCountsForUsers([$owner_id]);
+      $this->assertSame([$owner_id => 1], $counts);
+
+      $followers_page = $loader->getFollowers($owner, 10, null);
+      $this->assertSame(1, $followers_page['total_followers']);
+      $this->assertSame(1, $followers_page['total_following']);
+
+      $card = $user_response_manager->createBasicUserDataResponse($owner, 'ALL');
+      $profile = $user_response_manager->createUserProfileResponse($owner, null);
+      $search_response_manager = self::getContainer()->get(SearchResponseManager::class);
+      $this->assertInstanceOf(SearchResponseManager::class, $search_response_manager);
+      $search_card = $search_response_manager->getBasicUserDataResponse($owner);
+
+      $this->assertSame(1, $card->getFollowers());
+      $this->assertSame(1, $card->getFollowing());
+      $this->assertSame(1, $profile->getFollowers());
+      $this->assertSame(1, $profile->getFollowing());
+      $this->assertSame(1, $search_card->getFollowers());
+      $this->assertSame(1, $search_card->getFollowing());
     } finally {
       $connection->rollBack();
       $entity_manager->clear();

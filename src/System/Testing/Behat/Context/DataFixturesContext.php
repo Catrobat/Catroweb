@@ -38,6 +38,7 @@ use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\Notifications\NewProjectNotification;
 use App\DB\Entity\User\Notifications\RemixNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\MediaLibrary\MediaAssetRepository;
 use App\DB\Enum\AppealState;
 use App\DB\Enum\ReportState;
 use App\DB\Generator\MyUuidGenerator;
@@ -92,8 +93,6 @@ class DataFixturesContext implements Context
   private array $projects = [];
 
   private array $featured_projects = [];
-
-  private array $media_files = [];
 
   private array $users = [];
 
@@ -247,21 +246,6 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  #[\Behat\Step\When('/^User "([^"]*)" is followed by "([^"]*)"$/')]
-  public function userIsFollowed(string $user_id, string $follow_ids_as_string): void
-  {
-    /** @var User|null $user */
-    $user = $this->getUserManager()->find($user_id);
-
-    $ids = explode(',', $follow_ids_as_string);
-    foreach ($ids as $id) {
-      /** @var User|null $followUser */
-      $followUser = $this->getUserManager()->find($id);
-      $user->addFollowing($followUser);
-      $this->getUserManager()->updateUser($user);
-    }
-  }
-
   #[\Behat\Step\When('/^User "([^"]*)" is followed by user "([^"]*)"$/')]
   public function userIsFollowedByUser(string $user_id, string $follow_id): void
   {
@@ -412,7 +396,7 @@ class DataFixturesContext implements Context
       $maintenanceInformation->setLtmAdditionalInformation($maintenanceinformation_config['Additional Information']);
       $maintenanceInformation->setLtmCode('maintenanceinformations.maintenance_information.feature_'.$maintenanceinformation_config['Id']);
       $maintenanceInformation->setIcon($maintenanceinformation_config['Icon']);
-      $maintenanceInformation->setActive((bool) $maintenanceinformation_config['Active']);
+      $maintenanceInformation->setActive('true' === $maintenanceinformation_config['Active']);
       $maintenanceInformation->setInternalTitle($maintenanceinformation_config['Title']);
       $em->persist($maintenanceInformation);
     }
@@ -551,21 +535,6 @@ class DataFixturesContext implements Context
     }
   }
 
-  /**
-   * @throws \Exception
-   */
-  #[\Behat\Step\Given('/^there are "([^"]*)" similar projects$/')]
-  public function thereAreNumberOfSimilarProjects(string $num_of_projects): void
-  {
-    for ($project = 1; $project <= $num_of_projects; ++$project) {
-      $project_info = ['name' => 'basic '.$project];
-      $inserted_project = $this->insertProject($project_info, false);
-      $this->projects[] = $inserted_project;
-    }
-
-    $this->getManager()->flush();
-  }
-
   public function getProjects(): array
   {
     return $this->projects;
@@ -574,11 +543,6 @@ class DataFixturesContext implements Context
   public function getFeaturedProjects(): array
   {
     return $this->featured_projects;
-  }
-
-  public function getMediaFiles(): array
-  {
-    return $this->media_files;
   }
 
   public function getUsers(): array
@@ -663,23 +627,6 @@ class DataFixturesContext implements Context
     }
 
     $this->getManager()->flush();
-  }
-
-  /**
-   * @throws \Exception
-   */
-  #[\Behat\Step\Given('/^I have a project "([^"]*)" with id "([^"]*)"$/')]
-  public function iHaveAProjectWithId(string $name, string $id): void
-  {
-    $config = [
-      'id' => $id,
-      'name' => $name,
-    ];
-    $this->insertProject($config);
-    $this->getFileRepository()->saveProjectZipFile(
-      new File($this->FIXTURES_DIR.'test.catrobat'),
-      $id
-    );
   }
 
   #[\Behat\Step\Given('/^project "([^"]*)" is not visible$/')]
@@ -870,7 +817,20 @@ class DataFixturesContext implements Context
 
       $em->persist($asset);
       $em->flush();
+
+      if (!empty($row['file'])) {
+        $this->service(MediaAssetRepository::class)->saveFile(new File($this->FIXTURES_DIR.$row['file']), $asset->getId(), $asset->getExtension());
+      }
     }
+  }
+
+  #[\Behat\Step\Then('the media asset :id should have :downloads downloads')]
+  public function theMediaAssetShouldHaveDownloads(string $id, string $downloads): void
+  {
+    $asset = $this->service(MediaAssetRepository::class)->find($id);
+    Assert::assertNotNull($asset, 'Media asset not found: '.$id);
+    $this->getManager()->refresh($asset);
+    Assert::assertEquals($downloads, $asset->getDownloads());
   }
 
   #[\Behat\Step\Given('/^there are flavors:$/')]
@@ -1369,7 +1329,9 @@ class DataFixturesContext implements Context
     }
 
     $this->thereAreUsers(new TableNode($users));
-    $this->thereAreStudioUsers(new TableNode(array_map(array_values(...), $members)));
+    /** @var list<list<string>> $member_rows */
+    $member_rows = $members;
+    $this->thereAreStudioUsers(new TableNode($member_rows));
   }
 
   /**
@@ -1637,7 +1599,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddBronzeUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:bronze_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'bronze_user'],
       [],
       'Updating user achievements'
     );
@@ -1647,7 +1609,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddSilverUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:silver_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'silver_user'],
       [],
       'Updating user achievements'
     );
@@ -1657,7 +1619,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddGoldUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:gold_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'gold_user'],
       [],
       'Updating user achievements'
     );
@@ -1667,7 +1629,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddDiamondUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:diamond_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'diamond_user'],
       [],
       'Updating user achievements'
     );
@@ -1697,7 +1659,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddPerfectProfileAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:perfect_profile'],
+      ['bin/console', 'catrobat:workflow:achievement', 'perfect_profile'],
       [],
       'Updating user achievements'
     );
@@ -2160,21 +2122,6 @@ class DataFixturesContext implements Context
     $expected = $this->parseReportState($expected_state);
     foreach ($reports as $report) {
       Assert::assertSame($expected, $report->getState());
-    }
-  }
-
-  #[\Behat\Step\Then('/^moderation appeals for "([^"]*)" "([^"]*)" should all have state "([^"]*)"$/')]
-  public function moderationAppealsForContentShouldHaveState(string $content_type, string $content_id, string $expected_state): void
-  {
-    $appeals = $this->getManager()->getRepository(ContentAppeal::class)->findBy([
-      'content_type' => strtolower($content_type),
-      'content_id' => $content_id,
-    ]);
-    Assert::assertNotEmpty($appeals, sprintf('No appeals found for %s %s', $content_type, $content_id));
-
-    $expected = $this->parseAppealState($expected_state);
-    foreach ($appeals as $appeal) {
-      Assert::assertSame($expected, $appeal->getState());
     }
   }
 

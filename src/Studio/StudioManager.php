@@ -124,19 +124,19 @@ class StudioManager
   public function updateStudio(Studio $studio, ?string $name, ?string $description, ?bool $is_public, ?bool $enable_comments, ?UploadedFile $image_file): Studio
   {
     $somethingChanged = false;
-    if (null !== $name) {
+    if (null !== $name && $name !== $studio->getName()) {
       $studio->setName($name);
       $somethingChanged = true;
     }
-    if (null !== $description) {
+    if (null !== $description && $description !== $studio->getDescription()) {
       $studio->setDescription($description);
       $somethingChanged = true;
     }
-    if (null !== $is_public) {
+    if (null !== $is_public && $is_public !== $studio->isIsPublic()) {
       $studio->setIsPublic($is_public);
       $somethingChanged = true;
     }
-    if (null !== $enable_comments) {
+    if (null !== $enable_comments && $enable_comments !== $studio->isAllowComments()) {
       $studio->setAllowComments($enable_comments);
       $somethingChanged = true;
     }
@@ -148,7 +148,7 @@ class StudioManager
       $somethingChanged = true;
     }
 
-    return $somethingChanged ? $this->saveStudio($studio) : $studio;
+    return $somethingChanged ? $this->saveStudio($studio->setUpdatedOn(new \DateTime())) : $studio;
   }
 
   /**
@@ -234,7 +234,7 @@ class StudioManager
   {
     if (($this->isUserInStudio($admin, $studio) && $this->isUserAStudioAdmin($admin, $studio))
       && (null === $this->findStudioUser($newUser, $studio) && StudioUser::ROLE_ADMIN !== $role)) {
-      $activity = $this->createActivity($admin, $studio, StudioActivity::TYPE_USER, false);
+      $activity = $this->createActivity($newUser, $studio, StudioActivity::TYPE_USER, false);
 
       return $this->createStudioUser($newUser, $studio, $activity, $role);
     }
@@ -267,19 +267,22 @@ class StudioManager
     return $comment;
   }
 
+  /**
+   * @throws UniqueConstraintViolationException if a parallel request added the project first; the entity manager is closed then
+   */
   public function addProjectToStudio(User $user, Studio $studio, Project $project): ?StudioProject
   {
     if (!$this->isUserInStudio($user, $studio)) {
       return null;
     }
 
-    $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_PROJECT);
+    $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_PROJECT, false);
     $studioProgram = $this->createStudioProgram($user, $studio, $activity, $project);
 
     // The notification shows the project's name: the members must not hear about one they can't open.
-    if ($project->isVisible() && !$project->getAutoHidden() && !$project->getPrivate()) {
-      $this->notifyStudioMembers($studio, $user, fn (User $member) => new StudioProjectNotification($member, $studio, $user, $project));
-    }
+    $this->notifyStudioMembers($studio, $user, fn (User $member) => StudioProjectRepository::isVisibleTo($project, $member)
+      ? new StudioProjectNotification($member, $studio, $user, $project)
+      : null);
 
     return $studioProgram;
   }
@@ -453,12 +456,6 @@ class StudioManager
       return null;
     }
 
-    $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-    $extension = strtolower($image_file->getClientOriginalExtension());
-    if (!in_array($extension, $allowed_extensions, true)) {
-      throw new \InvalidArgumentException('Invalid image file extension.');
-    }
-
     $safe_name = str_replace(' ', '-', $name);
     $safe_name = preg_replace('/[^a-zA-Z0-9_-]/', '', $safe_name) ?: 'studio';
     $basename = TimeUtils::getTimestamp().'-'.$safe_name;
@@ -513,24 +510,9 @@ class StudioManager
     return $this->studio_repository->findStudioByName($studio_name);
   }
 
-  public function findAllStudiosWithUsersAndProjectsCount(): array
-  {
-    return $this->studio_repository->findAllStudiosWithUsersAndProjectsCount();
-  }
-
-  public function findStudiosWithUserContext(?User $user): array
-  {
-    return $this->studio_repository->findStudiosWithUserContext($user);
-  }
-
   public function findAllStudioActivities(Studio $studio): array
   {
     return $this->studio_activity_repository->findAllStudioActivities($studio);
-  }
-
-  public function findAllStudioActivitiesCombined(Studio $studio): array
-  {
-    return $this->studio_activity_repository->findAllStudioActivitiesCombined($studio);
   }
 
   public function countStudioActivities(?Studio $studio): int
@@ -558,6 +540,40 @@ class StudioManager
       'activities' => $this->studio_activity_repository->countStudioActivitiesBatch($studioIds),
       'comments' => $this->user_comment_repository->countStudioCommentsBatch($studioIds),
     ];
+  }
+
+  /**
+   * @param string[] $studio_ids
+   *
+   * @return array{memberships: array<string, StudioUser>, requests: array<string, StudioJoinRequest>, pending_counts: array<string, int>}
+   */
+  public function findStudioUserContextBatch(array $studio_ids, User $user): array
+  {
+    $context = ['memberships' => [], 'requests' => [], 'pending_counts' => []];
+    if ([] === $studio_ids) {
+      return $context;
+    }
+
+    $admin_studio_ids = [];
+    foreach ($this->studio_user_repository->findBy(['studio' => $studio_ids, 'user' => $user]) as $membership) {
+      $id = $membership->getStudio()->getId() ?? '';
+      $context['memberships'][$id] = $membership;
+      if ($membership->isActive() && StudioUser::ROLE_ADMIN === $membership->getRole()) {
+        $admin_studio_ids[] = $id;
+      }
+    }
+    foreach ($this->studio_join_request_repository->findBy(['studio' => $studio_ids, 'user' => $user]) as $request) {
+      $id = $request->getStudio()?->getId() ?? '';
+      $context['requests'][$id] = $request;
+    }
+    $context['pending_counts'] = $this->studio_join_request_repository->countPendingJoinRequestsBatch($admin_studio_ids);
+
+    return $context;
+  }
+
+  public function countPendingJoinRequests(Studio $studio): int
+  {
+    return $this->studio_join_request_repository->count(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_PENDING]);
   }
 
   public function getStudioAdmin(Studio $studio): ?StudioUser
@@ -693,6 +709,7 @@ class StudioManager
    * earlier membership (a lifted ban ends it), so it is pending again.
    *
    * @throws ORMException
+   * @throws UniqueConstraintViolationException if a parallel request added a join request first; the entity manager is closed then
    */
   public function setJoinRequest(User $user, Studio $studio, string $status): ?StudioJoinRequest
   {
@@ -720,16 +737,6 @@ class StudioManager
   public function findPendingJoinRequests(Studio $studio): array
   {
     return $this->studio_join_request_repository->findPendingJoinRequests($studio);
-  }
-
-  public function findApprovedJoinRequests(Studio $studio): array
-  {
-    return $this->studio_join_request_repository->findApprovedJoinRequests($studio);
-  }
-
-  public function findDeclinedJoinRequests(Studio $studio): array
-  {
-    return $this->studio_join_request_repository->findDeclinedJoinRequests($studio);
   }
 
   public function findJoinRequestById(string $joinRequestId): ?StudioJoinRequest
@@ -883,7 +890,7 @@ class StudioManager
   /**
    * Notify all active studio members except the actor.
    *
-   * @param \Closure(User): CatroNotification $notificationFactory
+   * @param \Closure(User): ?CatroNotification $notificationFactory null: this member is not notified
    */
   protected function notifyStudioMembers(Studio $studio, User $actor, \Closure $notificationFactory): void
   {
@@ -899,6 +906,7 @@ class StudioManager
       $notifications[] = $notificationFactory($member);
     }
 
+    $notifications = array_filter($notifications);
     if ([] !== $notifications) {
       $this->notification_manager->addNotifications($notifications);
     }

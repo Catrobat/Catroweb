@@ -18,7 +18,7 @@ class ContentSafetyResult
   ) {
   }
 
-  /** The scanner refused the image (4xx, e.g. a format it can't read): that image only, the scanner works. */
+  /** The scanner refused the image (4xx, e.g. a format it can't read) or failed on it (500): that image only, the scanner works. */
   public static function invalid(): self
   {
     return new self(safe: true, invalid: true);

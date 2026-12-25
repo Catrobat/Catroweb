@@ -162,3 +162,24 @@ Feature: Media library category detail
     And I am on "/app/media-library/550e8400-e29b-41d4-a716-446655440002"
     And I wait for the page to be loaded
     Then I should see "No results found."
+
+  Scenario: Listing a sound does not count as a download
+    Given there are media assets:
+      | id                                   | name | extension | file_type | category                             | flavors    | file                              |
+      | 650e8400-e29b-41d4-a716-446655440088 | Duck | wav       | SOUND     | 550e8400-e29b-41d4-a716-446655440001 | pocketcode | Media/SampleMedia/Sounds/Duck.wav |
+    When I am on "/app/media-library/550e8400-e29b-41d4-a716-446655440001?file_type=SOUND"
+    And I wait for the page to be loaded
+    And I wait for the element "#mediafile-650e8400-e29b-41d4-a716-446655440088" to be visible
+    And I wait 1000 milliseconds
+    Then the media asset "650e8400-e29b-41d4-a716-446655440088" should have "0" downloads
+
+  Scenario: Playing a sound does not select it for downloading
+    Given there are media assets:
+      | id                                   | name | extension | file_type | category                             | flavors    | file                              |
+      | 650e8400-e29b-41d4-a716-446655440088 | Duck | wav       | SOUND     | 550e8400-e29b-41d4-a716-446655440001 | pocketcode | Media/SampleMedia/Sounds/Duck.wav |
+    And I am on "/app/media-library/550e8400-e29b-41d4-a716-446655440001?file_type=SOUND"
+    And I wait for the page to be loaded
+    And I wait for the element "#mediafile-650e8400-e29b-41d4-a716-446655440088" to be visible
+    When I click "#mediafile-650e8400-e29b-41d4-a716-446655440088 .audio-control"
+    Then the element "#mediafile-650e8400-e29b-41d4-a716-446655440088" should have no attribute "class" with value "selected"
+    And the element "#top-app-bar__btn-download-selection" should not be visible

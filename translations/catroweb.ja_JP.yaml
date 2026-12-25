@@ -215,9 +215,6 @@ project:
   prefillMachineTranslation: '機械翻訳で入力'
   machineTranslationFailed: '機械翻訳は現在利用できません。しばらくしてからもう一度お試しください。'
   machineTranslationUnsupported: 'この言語では機械翻訳を利用できません。'
-  signApp:
-    generate_key: キーを生成
-    help: ヘルプ
 remixGraph:
   showRemixGraph: 'リミックスのグラフを表示'
   by: 'によって'
@@ -278,7 +275,7 @@ parent:
       text: "EU の児童保護規則（GDPR）および COPPA に基づき、保護者には次の権利があります：お子さまについて当社が保有するデータの確認、そのデータのコピーの請求、いつでも同意を取り消すこと（アカウントは制限されます）、そしてお子さまのアカウントとすべての関連データの完全な削除の請求です。"
     minorRestrictions:
       title: "未成年のアカウントにはどのような制限がありますか？"
-      text: "16 歳未満のユーザーは、コメントの投稿や閲覧、他のユーザーのフォロー、子ども向けではないとマークされたコンテンツの閲覧ができません。プロジェクトの作成やアップロード、公開プロジェクトの閲覧、「いいね」でのリアクションは引き続きできます。これらの制限は、安全な学習環境を提供するためのものです。"
+      text: "14 歳未満のユーザーは、コメントの投稿や閲覧、他のユーザーのフォロー、子ども向けではないとマークされたコンテンツの閲覧ができません。プロジェクトの作成やアップロード、公開プロジェクトの閲覧、「いいね」でのリアクションは引き続きできます。これらの制限は、安全な学習環境を提供するためのものです。"
     manageButton: "お子さまのアカウントを管理"
   portal:
     title: "保護者ポータル"
@@ -456,6 +453,10 @@ registration:
     helpTitle: "メールが届きませんか？"
     hint: "迷惑メールフォルダを確認してください。リンクの有効期限は 24 時間です。"
     resendButton: "確認メールを再送信"
+    wrongEmail: 'メールアドレスを間違えて入力した？'
+    changeButton: 'メールアドレスを変更'
+    changed: '完了！修正したアドレスに新しい確認メールを送信しました。'
+    rateLimited: '今日はメールアドレスを何度も変更しています。明日もう一度試してください。'
   consentPending:
     title: "保護者の同意を待っています"
     message: "メールアドレスが確認されました！プラットフォームを完全に利用するには、保護者の同意が必要です。"
@@ -685,6 +686,7 @@ catro-notifications:
   noProjects: "プロジェクトの通知はないようです。"
   studio-deletion-warning:
     message: 'あなたのスタジオ「%studio_name%」にはプロジェクトがなく、90日間何も動きがありません。プロジェクトを追加しない場合、%days% 日後に削除されます。'
+    requester: 'あなたが参加をリクエストしたスタジオ「%studio_name%」にはプロジェクトがなく、90日間何も動きがありません。%days% 日後に、あなたのリクエストとともに削除されます。'
   project-files-lost:
     message: 'サーバーエラーにより、あなたのプロジェクトのうち %count% 件のファイルが失われました: %projects%。Pocket Code からもう一度アップロードするまで非表示になります。14日以内に再アップロードされなかったプロジェクトは削除されます。'
     more: 'ほか %count% 件'
@@ -693,6 +695,8 @@ catro-notifications:
     deletion: '非表示にされたコンテンツは、修正するか異議を申し立てない限り、非表示になってから %days% 日後に削除されます。'
   moderation-hidden:
     message: 'モデレーターがあなたのコンテンツについての報告を確認し、コミュニティのルールに違反しているため非表示にしました。'
+  moderation-avatar-removed:
+    message: 'プロフィール画像は、成人向けコンテンツのように見えたため削除されました。別の画像をアップロードできます。'
   moderation-reason:
     image: '{1}画像 (%names%) が成人向けコンテンツのように見えました。|]1,Inf]いくつかの画像 (%names%) が成人向けコンテンツのように見えました。'
     screenshot: 'スクリーンショットが成人向けコンテンツのように見えました。'
@@ -1014,8 +1018,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "追加情報：additionalInfo"
     feature_1: "機能 featureName は maintenanceStart から maintenanceEnd まで利用できません"
-    feature_2: "機能"
-    feature_3: "機能"
+    feature_2: '機能 featureName は現在利用できません'
 MarkNotForKids: "子ども向けではないとマーク"
 MarkSafeForKids: "子ども向けとしてマーク"
 notForKids:
@@ -1025,7 +1028,26 @@ notForKids:
   confirmYes: "はい、続けます！"
 moderation:
   report:
-    title: "この%content_type%を報告"
+    title_project: "このプロジェクトを報告"
+    title_comment: "このコメントを報告"
+    title_user: "このユーザーを報告"
+    title_studio: "このスタジオを報告"
+    note_label: "詳細（任意）"
+    select_category: "カテゴリーを選んでね"
+    category:
+      copyright: "著作権"
+      sexual_content: "性的なコンテンツ"
+      graphic_violence: "過度な暴力表現"
+      hateful_content: "ヘイトコンテンツ"
+      improper_rating: "不適切な評価"
+      spam: "スパム"
+      other: "その他"
+      inappropriate: "不適切"
+      harassment: "嫌がらせ"
+      impersonation: "なりすまし"
+      inappropriate_profile: "不適切なプロフィール"
+      spam_account: "スパムアカウント"
+      inappropriate_content: "不適切なコンテンツ"
     reason_placeholder: "報告する理由を説明してください..."
     submit: "報告を送信"
     success: "報告を送信しました。ありがとうございます。"
@@ -1035,6 +1057,22 @@ moderation:
     unverified: "ログインしていること、およびアカウントのメールアドレスが確認済みであることを確認してください。"
     rate_limited: "報告の送信が速すぎます。少し待ってからもう一度お試しください。"
     suspended: "あなたのアカウントは停止されています。"
+  my_reports:
+    title: "自分の報告"
+    all: "すべて"
+    pending: "保留中"
+    accepted: "承認"
+    rejected: "却下"
+    empty_all: "まだ報告をしていません。"
+    empty_pending: "保留中の報告はありません。"
+    empty_accepted: "承認された報告はありません。"
+    empty_rejected: "却下された報告はありません。"
+    report_project: "プロジェクトの報告"
+    report_comment: "コメントの報告"
+    report_user: "ユーザーの報告"
+    report_studio: "スタジオの報告"
+    category: "カテゴリー: %category%"
+    resolved: "対応日: %date%"
   appeal:
     button: "異議を申し立てる"
     title: "この決定に異議を申し立てる"
@@ -1096,6 +1134,8 @@ docs:
   video: "動画を再生（YouTube から読み込みます）"
   comments: "コメントとヒント"
   comments_empty: "まだコメントはありません。わかりにくいところや、ヒントはありますか？ここに書いてください。"
+  show_replies: "返信を表示（%count%件）"
+  loading_replies: "返信を読み込み中…"
   reference_jump:
     start: "始める"
     move: "動かす"

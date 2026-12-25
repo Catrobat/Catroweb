@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Preencher com tradução automática'
   machineTranslationFailed: 'A tradução automática não está disponível agora. Tente de novo mais tarde.'
   machineTranslationUnsupported: 'A tradução automática não está disponível para este idioma.'
-  signApp:
-    generate_key: Gerar chave
-    help: Ajuda
 remixGraph:
   showRemixGraph: 'Mostrar gráfico de remistura'
   by: 'por'
@@ -288,7 +285,7 @@ parent:
       text: 'De acordo com as normas de proteção infantil da UE (GDPR) e a COPPA, você tem o direito de: consultar os dados que temos sobre seu filho, solicitar uma cópia desses dados, revogar seu consentimento a qualquer momento (o que restringe a conta) e solicitar a exclusão permanente da conta do seu filho e de todos os dados associados.'
     minorRestrictions:
       title: 'Quais restrições se aplicam às contas de menores?'
-      text: 'Usuários menores de 16 anos não podem publicar nem ler comentários, seguir outros usuários ou ver conteúdo marcado como não adequado para crianças. Eles ainda podem criar e enviar projetos, explorar projetos públicos e reagir a projetos com curtidas. Essas restrições existem para oferecer um ambiente de aprendizado seguro.'
+      text: 'Usuários menores de 14 anos não podem publicar nem ler comentários, seguir outros usuários ou ver conteúdo marcado como não adequado para crianças. Eles ainda podem criar e enviar projetos, explorar projetos públicos e reagir a projetos com curtidas. Essas restrições existem para oferecer um ambiente de aprendizado seguro.'
     manageButton: 'Gerenciar a conta do seu filho'
   portal:
     title: 'Portal dos Pais'
@@ -469,6 +466,10 @@ registration:
     helpTitle: 'Não recebeu o e-mail?'
     hint: 'Confira sua pasta de spam. O link é válido por 24 horas.'
     resendButton: 'Reenviar e-mail de confirmação'
+    wrongEmail: 'Digitou o endereço de e-mail errado?'
+    changeButton: 'Alterar endereço de e-mail'
+    changed: 'Pronto! Enviamos um novo e-mail de confirmação para o endereço corrigido.'
+    rateLimited: 'Você alterou seu endereço de e-mail vezes demais hoje. Tente novamente amanhã.'
   consentPending:
     title: 'Aguardando o consentimento dos pais'
     message: 'Seu e-mail foi confirmado! Antes que você possa usar totalmente a plataforma, um pai, mãe ou responsável precisa dar consentimento.'
@@ -698,6 +699,7 @@ catro-notifications:
   noProjects: 'Parece que você não tem nenhuma notificação de projeto.'
   studio-deletion-warning:
     message: 'Seu estúdio "%studio_name%" não tem projetos e nada aconteceu nele há 90 dias. Ele será excluído em %days% dias, a menos que você adicione um projeto.'
+    requester: 'O estúdio "%studio_name%" em que você pediu para entrar não tem projetos e nada aconteceu nele há 90 dias. Ele será excluído em %days% dias, junto com o seu pedido.'
   project-files-lost:
     message: 'Um erro no servidor perdeu os arquivos de %count% dos seus projetos: %projects%. Eles ficam ocultos até você enviá-los de novo pelo Pocket Code. Projetos que não forem enviados de novo em até 14 dias serão excluídos.'
     more: 'e mais %count%'
@@ -706,6 +708,8 @@ catro-notifications:
     deletion: 'O conteúdo oculto será excluído %days% dias depois de ter sido ocultado, a menos que você o corrija ou recorra.'
   moderation-hidden:
     message: 'Um moderador analisou uma denúncia sobre seu conteúdo e o ocultou porque ele viola nossas regras da comunidade.'
+  moderation-avatar-removed:
+    message: 'Sua foto de perfil foi removida porque parecia conteúdo adulto. Você pode enviar outra.'
   moderation-reason:
     image: '{1}Uma imagem (%names%) parecia conteúdo adulto.|]1,Inf]Algumas imagens (%names%) pareciam conteúdo adulto.'
     screenshot: 'A captura de tela parecia conteúdo adulto.'
@@ -1027,8 +1031,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informações adicionais: adicionar'
     feature_1: 'O recurso featureName não está disponível desde a maintenanceStart até maintenanceEnd'
-    feature_2: 'O recurso'
-    feature_3: 'O recurso'
+    feature_2: 'O recurso featureName não está disponível no momento'
 MarkNotForKids: Marcar como não seguro para crianças
 MarkSafeForKids: Marcar como seguro para crianças
 notForKids:
@@ -1038,7 +1041,26 @@ notForKids:
   confirmYes: 'Sim, continuar!'
 moderation:
   report:
-    title: 'Denunciar este %content_type%'
+    title_project: "Denunciar este projeto"
+    title_comment: "Denunciar este comentário"
+    title_user: "Denunciar este usuário"
+    title_studio: "Denunciar este estúdio"
+    note_label: "Detalhes adicionais"
+    select_category: "Selecione uma categoria"
+    category:
+      copyright: "Direitos autorais"
+      sexual_content: "Conteúdo sexual"
+      graphic_violence: "Violência explícita"
+      hateful_content: "Conteúdo de ódio"
+      improper_rating: "Classificação indevida"
+      spam: "Spam"
+      other: "Outro"
+      inappropriate: "Inapropriado"
+      harassment: "Assédio"
+      impersonation: "Falsa identidade"
+      inappropriate_profile: "Perfil inapropriado"
+      spam_account: "Conta de spam"
+      inappropriate_content: "Conteúdo inapropriado"
     reason_placeholder: 'Descreva por que você está fazendo esta denúncia...'
     submit: 'Enviar denúncia'
     success: 'Sua denúncia foi enviada. Obrigado.'
@@ -1048,6 +1070,22 @@ moderation:
     unverified: 'Verifique se você está conectado e se o e-mail da sua conta foi confirmado.'
     rate_limited: 'Você está enviando denúncias rápido demais. Espere um pouco e tente novamente.'
     suspended: 'Sua conta está suspensa.'
+  my_reports:
+    title: "Minhas denúncias"
+    all: "Todas"
+    pending: "Pendentes"
+    accepted: "Aceitas"
+    rejected: "Rejeitadas"
+    empty_all: "Você ainda não fez nenhuma denúncia."
+    empty_pending: "Nenhuma denúncia pendente."
+    empty_accepted: "Nenhuma denúncia aceita."
+    empty_rejected: "Nenhuma denúncia rejeitada."
+    report_project: "Denúncia de projeto"
+    report_comment: "Denúncia de comentário"
+    report_user: "Denúncia de usuário"
+    report_studio: "Denúncia de estúdio"
+    category: "Categoria: %category%"
+    resolved: "Resolvida em: %date%"
   appeal:
     button: 'Recorrer'
     title: 'Recorrer desta decisão'
@@ -1109,6 +1147,8 @@ docs:
   video: "Reproduzir vídeo (carrega do YouTube)"
   comments: "Comentários e dicas"
   comments_empty: "Ainda não há comentários. Algo não está claro ou você tem uma dica? Escreva aqui."
+  show_replies: "Mostrar respostas (%count%)"
+  loading_replies: "Carregando respostas…"
   reference_jump:
     start: "Começar"
     move: "Mover"

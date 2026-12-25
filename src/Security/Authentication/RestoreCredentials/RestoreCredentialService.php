@@ -46,7 +46,7 @@ class RestoreCredentialService
 {
   public const int CHALLENGE_TTL = 300;
   public const int HANDOFF_TTL = 60;
-  private const string FAILED = 'Restore credential verification failed.';
+  public const string FAILED = 'Restore credential verification failed.';
 
   private readonly SerializerInterface $serializer;
 

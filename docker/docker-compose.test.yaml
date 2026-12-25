@@ -13,6 +13,7 @@ services:
       # We share the test & var directory for easy access to test reports, error logs, ..
       - ./../tests/TestReports:/var/www/catroweb/tests/TestReports
       - ./../var:/var/www/catroweb/var:cached
+      - ./../.github/workflows/tests.yaml:/var/www/catroweb/.github/workflows/tests.yaml:ro
     depends_on:
       db.catroweb.test:
         condition: service_healthy

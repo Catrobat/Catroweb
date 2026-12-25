@@ -12,9 +12,13 @@ use App\Api\Services\Studio\StudioResponseManager;
 use App\Api\Services\User\UserApiFacade;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
+use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\Project\ProjectLike;
+use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Entity\User\Notifications\CatroNotification;
 use App\DB\Entity\User\User;
+use App\DB\Enum\ReportState;
 use App\Security\Authentication\JwtRefresh\RefreshTokenService;
 use App\Security\Authentication\PasswordSessionService;
 use App\Security\Captcha\CaptchaVerifier;
@@ -28,9 +32,12 @@ use OpenAPI\Server\Model\UpdateUserRequest;
 use OpenAPI\Server\Model\UserDataExportResponse;
 use OpenAPI\Server\Model\UserDataExportResponseCommentsInner;
 use OpenAPI\Server\Model\UserDataExportResponseFollowersInner;
+use OpenAPI\Server\Model\UserDataExportResponseNotificationsInner;
 use OpenAPI\Server\Model\UserDataExportResponseProfile;
 use OpenAPI\Server\Model\UserDataExportResponseProjectsInner;
 use OpenAPI\Server\Model\UserDataExportResponseReactionsInner;
+use OpenAPI\Server\Model\UserDataExportResponseReportsInner;
+use OpenAPI\Server\Model\UserDataExportResponseStudiosInner;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
@@ -45,9 +52,11 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
 
   public function __construct(
     private readonly UserApiFacade $facade,
+    private readonly RateLimiterFactory $registrationAttemptBurstLimiter,
     private readonly RateLimiterFactory $registrationBurstLimiter,
     private readonly RateLimiterFactory $passwordResetBurstLimiter,
     private readonly RateLimiterFactory $dataExportDailyLimiter,
+    private readonly RateLimiterFactory $accountChangeBurstLimiter,
     private readonly RateLimiterFactory $emailChangeDailyLimiter,
     private readonly RequestStack $request_stack,
     private readonly CaptchaVerifier $captchaVerifier,
@@ -87,7 +96,8 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   public function usersPost(RegisterRequest $register_request, string $accept_language, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $ip = $this->request_stack->getCurrentRequest()?->getClientIp() ?? 'unknown';
-    if (null === $this->checkIpRateLimit($ip, $this->registrationBurstLimiter)) {
+    // Validation says whether a username or email is taken: limit every attempt, dry runs included.
+    if (null === $this->checkIpRateLimit($ip, $this->registrationAttemptBurstLimiter)) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
@@ -111,6 +121,13 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
+    // Consume the token only once the input is valid, but before the captcha, so failed captchas stay limited.
+    if (null === $this->checkIpRateLimit($ip, $this->registrationBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
+    }
+
     $captchaResult = $this->captchaVerifier->verify($register_request->getCaptchaToken(), $ip);
     $responseHeaders['X-Captcha-Result'] = $captchaResult['result'];
     if (!$captchaResult['success']) {
@@ -119,7 +136,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
-    $user = $this->facade->getProcessor()->registerUser($register_request);
+    $user = $this->facade->getProcessor()->registerUser($register_request, $this->facade->getRequestValidator()->isPictureScanPending());
 
     $responseCode = Response::HTTP_CREATED;
     $token = $this->facade->getAuthenticationManager()->createAuthenticationTokenFromUser($user);
@@ -224,10 +241,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     $is_own_profile = $viewer instanceof User && $viewer->getId() === $user->getId();
     $page = $this->studio_api_loader->loadUserStudiosPage($user, $limit, $cursor_id, $is_own_profile);
 
-    $studio_responses = [];
-    foreach ($page['studios'] as $studio) {
-      $studio_responses[] = $this->studio_response_manager->createStudioResponseWithUserContext($studio, $viewer);
-    }
+    $studio_responses = $this->studio_response_manager->createStudioResponses($page['studios'], $viewer);
 
     $next_cursor = null;
     if ($page['has_more'] && [] !== $page['studios']) {
@@ -261,6 +275,18 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
+    $new_email = $update_user_request->getEmail();
+    $new_username = $update_user_request->getUsername();
+    $email_change = null !== $new_email && $new_email !== $user->getEmail();
+    $account_change = $email_change
+      || null !== $update_user_request->getPassword()
+      || (null !== $new_username && $new_username !== $user->getUsername());
+    if ($account_change && null === $this->checkUserRateLimit($user, $this->accountChangeBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
+    }
+
     $update_user_request->setCurrentlyWorkingOn($this->facade->getProcessor()->sanitizeCurrentlyWorkingOn($update_user_request->getCurrentlyWorkingOn()));
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdateRequest($user, $update_user_request, $accept_language);
 
@@ -280,14 +306,13 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     }
 
     // Every email change sends a verification mail.
-    $email = $update_user_request->getEmail();
-    if (null !== $email && $email !== $user->getEmail() && null === $this->checkUserRateLimit($user, $this->emailChangeDailyLimiter)) {
+    if ($email_change && null === $this->checkUserRateLimit($user, $this->emailChangeDailyLimiter)) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
 
-    $update = fn () => $this->facade->getProcessor()->updateUser($user, $update_user_request);
+    $update = fn () => $this->facade->getProcessor()->updateUser($user, $update_user_request, $this->facade->getRequestValidator()->isPictureScanPending());
     // Same check the processor uses before it sets a new password.
     $password_change = null !== $update_user_request->getPassword() && '' !== $update_user_request->getPassword() && '0' !== $update_user_request->getPassword();
     if (!$password_change && null === $update_user_request->getUsername()) {
@@ -328,12 +353,9 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     $limit = min(max($limit, 1), self::MAX_LIMIT);
     $offset = $this->decodeCursorToOffset($cursor);
 
-    $users = $this->facade->getLoader()->searchUsers(implode(' ', $words), $limit + 1, $offset);
-
-    $has_more = count($users) > $limit;
-    if ($has_more) {
-      array_pop($users);
-    }
+    $page = $this->facade->getLoader()->searchUsersPage(implode(' ', $words), $limit, $offset);
+    $users = $page['items'];
+    $has_more = $page['has_more'];
 
     $next_cursor = $has_more ? base64_encode((string) ($offset + $limit)) : null;
 
@@ -377,7 +399,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     // Do not reveal whether a user account was found or not.
     $email = $reset_password_request->getEmail();
     if (null !== $email && '' !== $email) {
-      $this->facade->getEventDispatcher()->dispatch(new PasswordResetRequestedEvent($email, $accept_language));
+      $this->facade->getEventDispatcher()->dispatch(new PasswordResetRequestedEvent($email));
     }
     $responseCode = Response::HTTP_NO_CONTENT;
 
@@ -432,12 +454,9 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       }
 
       $offset = $this->decodeCursorToOffset($cursor);
-      $users = $this->facade->getLoader()->getAllUsers(implode(' ', $words), $limit + 1, $offset);
-
-      $has_more = count($users) > $limit;
-      if ($has_more) {
-        array_pop($users);
-      }
+      $page = $this->facade->getLoader()->searchUsersPage(implode(' ', $words), $limit, $offset);
+      $users = $page['items'];
+      $has_more = $page['has_more'];
 
       $next_cursor = $has_more ? base64_encode((string) ($offset + $limit)) : null;
 
@@ -497,6 +516,9 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       'about' => $user->getAbout(),
       'currently_working_on' => $user->getCurrentlyWorkingOn(),
       'created_at' => $this->toDateTime($user->getCreatedAt()),
+      'date_of_birth' => $user->getDateOfBirth()?->format('Y-m-d'),
+      'parent_email' => $user->getParentEmail(),
+      'consent_status' => $user->getConsentStatus(),
     ]);
 
     $projects = [];
@@ -529,6 +551,8 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
         'text' => $comment->getText(),
         'posted_at' => $comment->getUploadDate(),
         'parent_id' => $comment->getParentId(),
+        'project_id' => $comment->getProject()?->getId(),
+        'studio_id' => $comment->getStudio()?->getId(),
       ]);
     }
 
@@ -552,7 +576,74 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       'reactions' => $reactions,
       'followers' => $followers,
       'following' => $following,
+      'reports' => $this->loadReports($user),
+      'notifications' => $this->loadNotifications($user),
+      'studios' => $this->loadStudios($user),
     ]);
+  }
+
+  /**
+   * @return UserDataExportResponseReportsInner[]
+   */
+  private function loadReports(User $user): array
+  {
+    /** @var ContentReport[] $reports */
+    $reports = $this->entity_manager->getRepository(ContentReport::class)->findBy(['reporter' => $user], ['created_at' => 'ASC']);
+
+    return array_map(
+      fn (ContentReport $report): UserDataExportResponseReportsInner => new UserDataExportResponseReportsInner([
+        'id' => $report->getId(),
+        'content_type' => $report->getContentType(),
+        'content_id' => $report->getContentId(),
+        'category' => $report->getCategory(),
+        'note' => $report->getNote(),
+        'state' => strtolower(ReportState::from($report->getState())->name),
+        'created_at' => $report->getCreatedAt(),
+        'resolved_at' => $report->getResolvedAt(),
+      ]),
+      $reports,
+    );
+  }
+
+  /**
+   * @return UserDataExportResponseNotificationsInner[]
+   */
+  private function loadNotifications(User $user): array
+  {
+    /** @var CatroNotification[] $notifications */
+    $notifications = $this->entity_manager->getRepository(CatroNotification::class)->findBy(['user' => $user], ['created_at' => 'ASC']);
+
+    return array_map(
+      fn (CatroNotification $notification): UserDataExportResponseNotificationsInner => new UserDataExportResponseNotificationsInner([
+        'id' => $notification->getId(),
+        'type' => $notification->getType(),
+        'title' => $notification->getTitle(),
+        'message' => $notification->getMessage(),
+        'seen' => $notification->getSeen(),
+        'created_at' => $this->toDateTime($notification->getCreatedAt()),
+      ]),
+      $notifications,
+    );
+  }
+
+  /**
+   * @return UserDataExportResponseStudiosInner[]
+   */
+  private function loadStudios(User $user): array
+  {
+    /** @var StudioUser[] $memberships */
+    $memberships = $this->entity_manager->getRepository(StudioUser::class)->findBy(['user' => $user], ['created_on' => 'ASC']);
+
+    return array_map(
+      static fn (StudioUser $membership): UserDataExportResponseStudiosInner => new UserDataExportResponseStudiosInner([
+        'studio_id' => $membership->getStudio()->getId(),
+        'studio_name' => $membership->getStudio()->getName(),
+        'role' => $membership->getRole(),
+        'status' => $membership->getStatus(),
+        'joined_at' => $membership->getCreatedOn(),
+      ]),
+      $memberships,
+    );
   }
 
   /**

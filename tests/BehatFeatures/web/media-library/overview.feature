@@ -78,6 +78,19 @@ Feature: Media library overview
     And I should see "Dog Image"
     And I should not see "Sounds"
 
+  Scenario: View all after searching for a category name shows the files of the category
+    Given I am on "/app/media-library"
+    And I wait for the page to be loaded
+    And I click the currently visible search icon
+    And I enter "Animals" into visible "#top-app-bar__search-input"
+    And I click "#top-app-bar__search-form__submit"
+    And I wait for the page to be loaded
+    Then I should see "View all Animals"
+    When I click "a[href*='/media-library/550e8400-e29b-41d4-a716-446655440001']"
+    And I wait for the page to be loaded
+    Then I should see "Dog Image"
+    And I should see "Animals Asset 01"
+
   Scenario: Searching the overview with no results
     Given I am on "/app/media-library"
     And I wait for the page to be loaded

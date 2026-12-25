@@ -16,6 +16,7 @@
 - [NSFW-Content-Scanning.md](./NSFW-Content-Scanning.md) — Self-hosted NSFW scanning of profile pictures, project images and studio covers.
 - [Restore-Credentials.md](./Restore-Credentials.md) — Android silent sign-in after device transfer or cloud restore (WebAuthn restore keys), WebView handoff, signing-certificate config.
 - [Redis-Cache.md](./Redis-Cache.md) — Redis as the production application cache backend (Symfony, Doctrine, trust scores).
+- [Search-Index.md](./Search-Index.md) — The Elasticsearch indexes: search-only outage behaviour and rebuilding after an outage.
 - [Secret-Management.md](./Secret-Management.md) — Symfony `.env` hierarchy and how production overrides committed dev defaults.
 - [Storage-Architecture.md](./Storage-Architecture.md) — Symlink chain under `public/resources/` for user-generated content storage.
 - [User-Docs.md](./User-Docs.md) — The user docs in user-docs/: sync on deploy, rendering, embeds, media, API and pages.

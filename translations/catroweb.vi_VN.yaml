@@ -225,9 +225,6 @@ project:
   prefillMachineTranslation: 'Điền bản dịch máy'
   machineTranslationFailed: 'Dịch máy hiện không khả dụng. Hãy thử lại sau.'
   machineTranslationUnsupported: 'Dịch máy không khả dụng cho ngôn ngữ này.'
-  signApp:
-    generate_key: Tạo khóa
-    help: Trợ giúp
 remixGraph:
   showRemixGraph: 'Sơ đồ remix'
   by: 'bởi'
@@ -289,7 +286,7 @@ parent:
       text: 'Theo quy định bảo vệ trẻ em của EU (GDPR) và COPPA, bạn có quyền: xem dữ liệu chúng mình lưu về con bạn, yêu cầu bản sao dữ liệu đó, rút lại sự đồng ý bất cứ lúc nào (khi đó tài khoản sẽ bị giới hạn) và yêu cầu xóa vĩnh viễn tài khoản của con bạn cùng mọi dữ liệu liên quan.'
     minorRestrictions:
       title: 'Tài khoản của trẻ vị thành niên có những giới hạn nào?'
-      text: 'Người dùng dưới 16 tuổi không thể đăng hoặc đọc bình luận, theo dõi người dùng khác hay xem nội dung được đánh dấu là không phù hợp với trẻ em. Các bạn vẫn có thể tạo và tải lên dự án, duyệt các dự án công khai và bày tỏ cảm xúc với dự án bằng lượt thích. Những giới hạn này nhằm tạo ra một môi trường học tập an toàn.'
+      text: 'Người dùng dưới 14 tuổi không thể đăng hoặc đọc bình luận, theo dõi người dùng khác hay xem nội dung được đánh dấu là không phù hợp với trẻ em. Các bạn vẫn có thể tạo và tải lên dự án, duyệt các dự án công khai và bày tỏ cảm xúc với dự án bằng lượt thích. Những giới hạn này nhằm tạo ra một môi trường học tập an toàn.'
     manageButton: 'Quản lý tài khoản của con bạn'
   portal:
     title: 'Cổng phụ huynh'
@@ -470,6 +467,10 @@ registration:
     helpTitle: 'Không nhận được email?'
     hint: 'Hãy kiểm tra thư mục thư rác. Liên kết có hiệu lực trong 24 giờ.'
     resendButton: 'Gửi lại email xác minh'
+    wrongEmail: 'Nhập sai địa chỉ email à?'
+    changeButton: 'Đổi địa chỉ email'
+    changed: 'Xong rồi! Chúng tôi đã gửi email xác minh mới đến địa chỉ đã sửa.'
+    rateLimited: 'Hôm nay bạn đã đổi địa chỉ email quá nhiều lần. Hãy thử lại vào ngày mai.'
   consentPending:
     title: 'Đang chờ phụ huynh đồng ý'
     message: 'Email của bạn đã được xác minh! Trước khi bạn có thể dùng đầy đủ nền tảng, phụ huynh hoặc người giám hộ cần đồng ý.'
@@ -699,6 +700,7 @@ catro-notifications:
   noProjects: 'Có vẻ bạn chưa có thông báo nào về dự án.'
   studio-deletion-warning:
     message: 'Studio “%studio_name%” của bạn không có dự án nào và không có hoạt động gì trong 90 ngày. Nó sẽ bị xóa sau %days% ngày nếu bạn không thêm một dự án.'
+    requester: 'Studio “%studio_name%” mà bạn đã yêu cầu tham gia không có dự án nào và không có hoạt động gì trong 90 ngày. Nó sẽ bị xóa sau %days% ngày, cùng với yêu cầu của bạn.'
   project-files-lost:
     message: 'Một lỗi máy chủ đã làm mất tệp của %count% dự án của bạn: %projects%. Chúng bị ẩn cho đến khi bạn tải lên lại từ Pocket Code. Các dự án không được tải lên lại trong vòng 14 ngày sẽ bị xóa.'
     more: 'và %count% dự án khác'
@@ -707,6 +709,8 @@ catro-notifications:
     deletion: 'Nội dung bị ẩn sẽ bị xóa sau %days% ngày kể từ khi bị ẩn, trừ khi bạn sửa nó hoặc kháng nghị.'
   moderation-hidden:
     message: 'Một người kiểm duyệt đã xem xét báo cáo về nội dung của bạn và đã ẩn nó vì nó vi phạm quy tắc cộng đồng.'
+  moderation-avatar-removed:
+    message: 'Ảnh hồ sơ của bạn đã bị gỡ vì trông giống nội dung người lớn. Bạn có thể tải lên ảnh khác.'
   moderation-reason:
     image: '{1}Một hình ảnh (%names%) trông giống nội dung người lớn.|]1,Inf]Một số hình ảnh (%names%) trông giống nội dung người lớn.'
     screenshot: 'Ảnh chụp màn hình trông giống nội dung người lớn.'
@@ -1028,8 +1032,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Thông tin thêm: additionalInfo'
     feature_1: 'Tính năng featureName sẽ không khả dụng từ maintenanceStart đến maintenanceEnd'
-    feature_2: 'Tính năng'
-    feature_3: 'Tính năng'
+    feature_2: 'Tính năng featureName hiện không khả dụng'
 MarkNotForKids: 'Đánh dấu là không phù hợp với trẻ em'
 MarkSafeForKids: 'Đánh dấu là phù hợp với trẻ em'
 notForKids:
@@ -1039,7 +1042,26 @@ notForKids:
   confirmYes: 'Đúng, tiếp tục!'
 moderation:
   report:
-    title: 'Báo cáo %content_type% này'
+    title_project: "Báo cáo dự án này"
+    title_comment: "Báo cáo bình luận này"
+    title_user: "Báo cáo người dùng này"
+    title_studio: "Báo cáo studio này"
+    note_label: "Chi tiết bổ sung"
+    select_category: "Vui lòng chọn một danh mục"
+    category:
+      copyright: "Bản quyền"
+      sexual_content: "Nội dung tình dục"
+      graphic_violence: "Bạo lực ghê rợn"
+      hateful_content: "Nội dung thù ghét"
+      improper_rating: "Xếp hạng không phù hợp"
+      spam: "Spam"
+      other: "Khác"
+      inappropriate: "Không phù hợp"
+      harassment: "Quấy rối"
+      impersonation: "Mạo danh"
+      inappropriate_profile: "Hồ sơ không phù hợp"
+      spam_account: "Tài khoản spam"
+      inappropriate_content: "Nội dung không phù hợp"
     reason_placeholder: 'Hãy mô tả lý do bạn báo cáo nội dung này...'
     submit: 'Gửi báo cáo'
     success: 'Báo cáo của bạn đã được gửi. Cảm ơn bạn.'
@@ -1049,6 +1071,22 @@ moderation:
     unverified: 'Hãy đảm bảo bạn đã đăng nhập và email tài khoản của bạn đã được xác minh.'
     rate_limited: 'Bạn đang gửi báo cáo quá nhanh. Hãy chờ một chút rồi thử lại.'
     suspended: 'Tài khoản của bạn đã bị tạm khóa.'
+  my_reports:
+    title: "Báo cáo của tôi"
+    all: "Tất cả"
+    pending: "Đang chờ"
+    accepted: "Đã chấp nhận"
+    rejected: "Đã từ chối"
+    empty_all: "Bạn chưa gửi báo cáo nào."
+    empty_pending: "Không có báo cáo đang chờ."
+    empty_accepted: "Không có báo cáo đã chấp nhận."
+    empty_rejected: "Không có báo cáo đã từ chối."
+    report_project: "Báo cáo dự án"
+    report_comment: "Báo cáo bình luận"
+    report_user: "Báo cáo người dùng"
+    report_studio: "Báo cáo studio"
+    category: "Danh mục: %category%"
+    resolved: "Đã xử lý: %date%"
   appeal:
     button: 'Kháng nghị'
     title: 'Kháng nghị quyết định này'
@@ -1110,6 +1148,8 @@ docs:
   video: "Phát video (tải từ YouTube)"
   comments: "Bình luận và mẹo"
   comments_empty: "Chưa có bình luận nào. Có điều gì chưa rõ, hay bạn có mẹo nào không? Hãy viết ở đây."
+  show_replies: "Hiện các câu trả lời (%count%)"
+  loading_replies: "Đang tải câu trả lời…"
   reference_jump:
     start: "Bắt đầu"
     move: "Di chuyển"

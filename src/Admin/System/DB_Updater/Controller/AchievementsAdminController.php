@@ -50,11 +50,13 @@ class AchievementsAdminController extends CRUDController
   /**
    * @throws \Exception
    */
-  public function updateAchievementsAction(): RedirectResponse
+  public function updateAchievementsAction(Request $request): RedirectResponse
   {
     if (!$this->admin->isGranted('ACHIEVEMENTS')) {
       throw new AccessDeniedException();
     }
+
+    $this->validateCsrfToken($request, 'admin_action');
 
     $output = new BufferedOutput();
     $result = CommandHelper::executeShellCommand(
@@ -64,7 +66,7 @@ class AchievementsAdminController extends CRUDController
     if (0 === $result) {
       $this->addFlash('sonata_flash_success', 'Achievements have been successfully updated');
     } else {
-      $this->addFlash('sonata_flash_error', "Updating achievements failed!\n".$output->fetch());
+      $this->addFlash('sonata_flash_error', "Updating achievements failed!\n".$this->escapeHtml($output->fetch()));
     }
 
     return new RedirectResponse($this->admin->generateUrl('list'));

@@ -236,6 +236,8 @@ Feature: As a visitor I want to write, see and report comments.
     And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
+    Then the element "button#comment-report-button-00000000-0000-0000-0000-000000000001[type='button'][aria-label]" should exist
+    And the element "button.comment-reply-button[type='button'][aria-label]" should exist
     When I click "#comment-report-button-00000000-0000-0000-0000-000000000001"
     And I wait 500 milliseconds
     Then I should see "Report"
@@ -315,3 +317,60 @@ Feature: As a visitor I want to write, see and report comments.
     Then I should see "hello"
     When I am on "/app/notifications"
     Then the element "#catro-notification-1" should not exist
+
+  Scenario: A reply written on the comment detail page should be saved under its parent comment
+    Given I log in as "OtherUser"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000001"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click ".add-reply-button"
+    And I write "my reply" in textbox
+    And I click "#comment-post-button"
+    And I wait for AJAX to finish
+    Then I should see "my reply"
+    When I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "c1"
+    And I should not see "my reply"
+    And one of the "#comment-00000000-0000-0000-0000-000000000001 .comment-replies-count span" elements should contain "1"
+
+  Scenario: A new reply on the comment detail page should be listed first, like after a reload
+    Given I log in as "Catrobat"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#comment-00000000-0000-0000-0000-000000000013 .comment-reply-button"
+    And I write "newest reply" in textbox
+    And I click "#comment-post-button"
+    Then I wait for the element "#comments-wrapper > .single-reply:first-child" to contain "newest reply"
+    When I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the "#comments-wrapper > .single-reply:first-child" element should contain "newest reply"
+
+  Scenario: A reply to a reply on the comment detail page should stay under the comment of the page
+    Given I log in as "Catrobat"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#comment-00000000-0000-0000-0000-000000000013 .comment-reply-button"
+    And I write "reply to a reply" in textbox
+    And I click "#comment-post-button"
+    And I wait for AJAX to finish
+    Then I should see "reply to a reply"
+    When I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "c13"
+    And I should see "reply to a reply"
+
+  Scenario: Comment detail offers reply controls without project actions
+    Given I log in as "Catrobat"
+    And I go to "/app/project/comment/00000000-0000-0000-0000-000000000001"
+    And I wait for the page to be loaded
+    Then the element "#top-app-bar__btn-report-project" should not exist
+    And the element "#top-app-bar__btn-toggle-visibility" should not exist
+    And the element "#top-app-bar__btn-share-page" should exist
+    When I click ".add-reply-button"
+    Then the element "#user-comment-wrapper" should be visible

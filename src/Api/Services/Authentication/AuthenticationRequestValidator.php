@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Api\Services\Authentication;
 
 use App\Api\Services\Base\AbstractRequestValidator;
-use CoderCat\JWKToPEM\JWKConverter;
+use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
@@ -15,6 +14,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class AuthenticationRequestValidator extends AbstractRequestValidator
 {
+  private const string GOOGLE_KEYS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
+  private const string APPLE_KEYS_URL = 'https://appleid.apple.com/auth/keys';
+
+  /** Google signs ID tokens with either spelling of its issuer. */
+  private const array GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
+
   public function __construct(
     #[Autowire('%env(string:GOOGLE_ID)%')]
     private readonly string $google_client_id,
@@ -48,23 +53,25 @@ class AuthenticationRequestValidator extends AbstractRequestValidator
   private function verifyGoogleIdToken(string $id_token): ?array
   {
     try {
-      // Specify the CLIENT_ID of the app that accesses the backend
-      $client = new \Google\Client(['client_id' => $this->google_client_id]);
-      $client->setHttpClient($this->http_client);
-      $payload = $client->verifyIdToken($id_token);
+      $decoded = $this->decodeWithProviderKeys($id_token, self::GOOGLE_KEYS_URL);
     } catch (\Exception) {
       return null;
     }
 
-    if (false === $payload) {
+    if (!$decoded instanceof \stdClass
+      || !isset($decoded->exp, $decoded->aud, $decoded->iss)
+      || $decoded->exp < time()
+      || $decoded->aud !== $this->google_client_id
+      || !in_array($decoded->iss, self::GOOGLE_ISSUERS, true)
+      || empty($decoded->sub)) {
       return null;
     }
 
     return [
-      'id' => $payload['sub'] ?? null,
-      'email' => $payload['email'] ?? null,
-      'name' => $payload['name'] ?? null,
-      'email_verified' => $payload['email_verified'] ?? false,
+      'id' => $decoded->sub,
+      'email' => $decoded->email ?? null,
+      'name' => $decoded->name ?? null,
+      'email_verified' => $decoded->email_verified ?? false,
     ];
   }
 
@@ -76,38 +83,10 @@ class AuthenticationRequestValidator extends AbstractRequestValidator
    */
   private function verifyAppleIdToken(string $id_token): ?array
   {
-    $jwt = self::jwt_decode($id_token);
-    if (null === $jwt || [] === $jwt || !isset($jwt['header']['kid'])) {
-      return null;
-    }
+    $decoded = $this->decodeWithProviderKeys($id_token, self::APPLE_KEYS_URL);
 
-    $header = $jwt['header'];
-    $res = $this->http_client->request('GET', 'https://appleid.apple.com/auth/keys');
-    $body = $res->getBody()->getContents();
-    $keys_raw = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-    $keys = $keys_raw['keys'];
-    $public_key = [];
-    foreach ($keys as $key) {
-      if ($header['kid'] === $key['kid']) {
-        $public_key = $key;
-        break;
-      }
-    }
-
-    if ((is_countable($public_key) ? count($public_key) : 0) < 1) {
-      return null;
-    }
-
-    $jwkConverter = new JWKConverter();
-
-    try {
-      $PEM = $jwkConverter->toPEM($public_key);
-      $decoded = JWT::decode($id_token, new Key($PEM, 'RS256'));
-    } catch (\Exception) {
-      return null;
-    }
-
-    if (!isset($decoded->exp, $decoded->iat, $decoded->aud, $decoded->iss)
+    if (!$decoded instanceof \stdClass
+      || !isset($decoded->exp, $decoded->iat, $decoded->aud, $decoded->iss)
       || $decoded->exp < time()
       || $decoded->iat > time()
       || $decoded->aud !== $this->apple_client_id
@@ -124,6 +103,36 @@ class AuthenticationRequestValidator extends AbstractRequestValidator
       // Apple sends the flag as a boolean or as the string "true"
       'email_verified' => $decoded->email_verified ?? false,
     ];
+  }
+
+  /**
+   * Downloads the provider's key set (only for a token that names a key) and verifies the token's signature with it.
+   * firebase/php-jwt selects the key by `kid`, requires it to match the header's algorithm (RS256) and rejects an
+   * expired or not-yet-valid token; the caller still has to check the claims `aud`, `iss` and `sub`.
+   *
+   * @return \stdClass|null null when the token is malformed, names an unknown key or fails verification
+   *
+   * @throws GuzzleException
+   * @throws \JsonException
+   */
+  private function decodeWithProviderKeys(string $id_token, string $keys_url): ?\stdClass
+  {
+    $jwt = self::jwt_decode($id_token);
+    if (null === $jwt || !isset($jwt['header']['kid'])) {
+      return null;
+    }
+
+    $response = $this->http_client->request('GET', $keys_url);
+    $key_set = json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($key_set)) {
+      return null;
+    }
+
+    try {
+      return JWT::decode($id_token, JWK::parseKeySet($key_set, 'RS256'));
+    } catch (\Exception) {
+      return null;
+    }
   }
 
   public static function jwt_decode(string $id_token): ?array

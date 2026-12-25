@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!container) return
 
   const apiUrl = container.dataset.apiUrl
+  const flavor = container.dataset.flavor || 'pocketcode'
   const projectUrlTemplate = container.dataset.projectUrl
 
   const trans = {
@@ -42,11 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
   submitBtn.textContent = trans.upload
 
   let selectedFile = null
+  let uploading = false
 
   // Drag and drop
   dropZone.addEventListener('dragover', (e) => {
     e.preventDefault()
-    dropZone.classList.add('drag-over')
+    if (!uploading) dropZone.classList.add('drag-over')
   })
 
   dropZone.addEventListener('dragleave', () => {
@@ -69,7 +71,12 @@ document.addEventListener('DOMContentLoaded', () => {
   })
 
   function handleFile(file) {
-    if (!file.name.endsWith('.catrobat')) {
+    if (uploading) return
+    if (!file.name.toLowerCase().endsWith('.catrobat')) {
+      selectedFile = null
+      fileInfo.style.display = 'none'
+      submitBtn.disabled = true
+      submitBtn.style.display = 'none'
       showError(trans.invalidFile)
       return
     }
@@ -90,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   submitBtn.addEventListener('click', () => {
-    if (selectedFile) {
+    if (selectedFile && !uploading) {
       uploadProject(selectedFile)
     }
   })
@@ -113,6 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Resumable upload (/api/projects/uploads): any size up to the server's limit, sent in chunks that each fit
   // through Cloudflare's request limit; a dropped connection only costs the current chunk.
   async function uploadProject(file) {
+    uploading = true
+    fileInput.disabled = true
     hideError()
     submitBtn.disabled = true
     submitBtn.textContent = trans.uploading
@@ -123,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const upload = await requestJson('POST', `${apiUrl}/uploads`, {
         file_size: file.size,
-        flavor: 'pocketcode',
+        flavor,
         private: false,
       })
       uploadId = upload.id
@@ -142,6 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (uploadId) requestJson('DELETE', `${apiUrl}/uploads/${uploadId}`).catch(() => {})
       showUploadError(error)
     } finally {
+      uploading = false
+      fileInput.disabled = false
       progressContainer.style.display = 'none'
     }
   }
