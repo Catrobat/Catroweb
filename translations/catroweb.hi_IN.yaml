@@ -592,6 +592,7 @@ admin:
     removableObjects: हटाने योग्य वस्तु
 recommender:
   moreFromThisUser: '%username% से अधिक'
+  similarProjects: समान प्रोजेक्ट्स
 codeview:
   title: 'कोड दृश्य'
 codeView:

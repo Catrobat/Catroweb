@@ -604,6 +604,7 @@ admin:
     removableObjects: Entfernbare Objekte
 recommender:
   moreFromThisUser: Mehr von %username%
+  similarProjects: Ähnliche Projekte
 codeview:
   title: 'Code-Ansicht'
 codeView:

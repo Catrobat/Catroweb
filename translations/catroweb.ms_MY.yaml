@@ -604,6 +604,7 @@ admin:
     removableObjects: "Objek yang boleh dibuang"
 recommender:
   moreFromThisUser: "Lagi daripada %username%"
+  similarProjects: Projek serupa
 codeview:
   title: "Paparan kod"
 codeView:

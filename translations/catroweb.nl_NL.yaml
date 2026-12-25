@@ -604,6 +604,7 @@ admin:
     removableObjects: 'Verwijderbare objecten'
 recommender:
   moreFromThisUser: 'Meer van %username%'
+  similarProjects: Vergelijkbare projecten
 codeview:
   title: 'Codeweergave'
 codeView:

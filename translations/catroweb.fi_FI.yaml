@@ -604,6 +604,7 @@ admin:
     removableObjects: Poistettavat kohteet
 recommender:
   moreFromThisUser: Lisää käyttäjältä %username%
+  similarProjects: Samankaltaiset projektit
 codeview:
   title: 'Koodinäkymä'
 codeView:

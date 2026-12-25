@@ -583,6 +583,7 @@ admin:
     removableObjects: ਹਟਾਉਣ ਯੋਗ ਵਸਤੂਆਂ
 recommender:
   moreFromThisUser: '%username% ਹੋਰ'
+  similarProjects: ਮਿਲਦੇ-ਜੁਲਦੇ ਪ੍ਰੋਜੈਕਟ
 codeview:
   title: 'ਕੋਡ ਦ੍ਰਿਸ਼'
 codeView:

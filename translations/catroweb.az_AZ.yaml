@@ -604,6 +604,7 @@ admin:
     removableObjects: 'Silinə bilən obyektlər'
 recommender:
   moreFromThisUser: '%username% istifadəçisindən daha çox'
+  similarProjects: Oxşar layihələr
 codeview:
   title: 'Kod görünüşü'
 codeView:

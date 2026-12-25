@@ -605,6 +605,7 @@ admin:
     removableObjects: Знімні об'єкти
 recommender:
   moreFromThisUser: Більше від %username%
+  similarProjects: Схожі проєкти
 codeview:
   title: 'Перегляд коду'
 codeView:

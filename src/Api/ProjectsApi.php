@@ -337,6 +337,51 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
+    $response_manager = $this->facade->getResponseManager();
+    if ('similar' === $category) {
+      $cursor_data = null;
+      if (null !== $cursor && '' !== $cursor) {
+        $cursor_data = $this->decodeScoreKeysetCursor($cursor);
+        if (null === $cursor_data) {
+          $responseCode = Response::HTTP_BAD_REQUEST;
+
+          return new ProjectsListResponse(['data' => [], 'next_cursor' => null, 'has_more' => false]);
+        }
+      }
+
+      $locale = $response_manager->sanitizeLocale($accept_language);
+      $cache_id = !$project->getPrivate()
+        ? $this->sharedListCacheId(sprintf('projectSimilar_%s_%s_%s_%s_%d_%s_%s', $id, $locale, $flavor, $max_version, $limit, $cursor ?? '', md5($attributes)), $flavor, $max_version)
+        : null;
+      $cached = null === $cache_id ? null : $response_manager->getCachedResponse($cache_id);
+      if (null !== $cached) {
+        $responseCode = $cached['response_code'];
+        $responseHeaders = $cached['response_headers'];
+
+        return $cached['response'];
+      }
+
+      $similar = $this->facade->getLoader()->getSimilarProjectsKeyset(
+        $id,
+        $max_version,
+        $limit + 1,
+        $flavor,
+        $cursor_data['score'] ?? null,
+        $cursor_data['downloads'] ?? null,
+        $cursor_data['id'] ?? null,
+      );
+
+      $responseCode = Response::HTTP_OK;
+      $response = $response_manager->createSimilarProjectsKeysetResponse($similar['projects'], $similar['scores'], $limit, $attributes);
+      $response_manager->addResponseHashToHeaders($responseHeaders, $response);
+      $response_manager->addContentLanguageToHeaders($responseHeaders);
+      if (null !== $cache_id) {
+        $response_manager->cacheResponse($cache_id, $responseCode, $responseHeaders, $response);
+      }
+
+      return $response;
+    }
+
     $cursor_date = null;
     $cursor_id = null;
     if (null !== $cursor && '' !== $cursor) {
@@ -361,9 +406,9 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     );
 
     $responseCode = Response::HTTP_OK;
-    $response = $this->facade->getResponseManager()->createProjectsKeysetResponse($recommended_projects, $limit, 'uploaded_at', $attributes);
-    $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
-    $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
+    $response = $response_manager->createProjectsKeysetResponse($recommended_projects, $limit, 'uploaded_at', $attributes);
+    $response_manager->addResponseHashToHeaders($responseHeaders, $response);
+    $response_manager->addContentLanguageToHeaders($responseHeaders);
 
     return $response;
   }

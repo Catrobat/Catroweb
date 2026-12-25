@@ -603,6 +603,7 @@ admin:
     removableObjects: Çıkarılabilir nesneler
 recommender:
   moreFromThisUser: '%username%''den daha fazlası'
+  similarProjects: Benzer projeler
 codeview:
   title: 'Kodları göster'
 codeView:

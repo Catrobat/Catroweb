@@ -584,6 +584,7 @@ admin:
     removableObjects: 可移動物件
 recommender:
   moreFromThisUser: 更多來自 %username%
+  similarProjects: 相似專案
 codeview:
   title: 'Code View'
 codeView:

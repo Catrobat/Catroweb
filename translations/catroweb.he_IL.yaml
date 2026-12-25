@@ -604,6 +604,7 @@ admin:
     removableObjects: "אובייקטים להסרה"
 recommender:
   moreFromThisUser: "עוד מאת %username%"
+  similarProjects: פרויקטים דומים
 codeview:
   title: "תצוגת קוד"
 codeView:

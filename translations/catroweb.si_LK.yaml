@@ -605,6 +605,7 @@ admin:
     removableObjects: ඉවත් කළ හැකි වස්තු
 recommender:
   moreFromThisUser: '%username% ගෙන් තවත්'
+  similarProjects: සමාන ව්‍යාපෘති
 codeview:
   title: කේත දසුන
 codeView:

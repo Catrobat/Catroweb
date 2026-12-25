@@ -591,6 +591,7 @@ admin:
     removableObjects: リムーバブルオブジェクト
 recommender:
   moreFromThisUser: '%username% からの詳細'
+  similarProjects: 類似のプロジェクト
 codeview:
   title: 'コードビュー'
 codeView:

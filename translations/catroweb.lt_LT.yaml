@@ -604,6 +604,7 @@ admin:
     removableObjects: 'Šalintini objektai'
 recommender:
   moreFromThisUser: 'Daugiau iš %username%'
+  similarProjects: Panašūs projektai
 codeview:
   title: 'Kodo peržiūra'
 codeView:

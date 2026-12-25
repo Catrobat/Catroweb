@@ -604,6 +604,7 @@ admin:
     removableObjects: 'Eltávolítható objektumok'
 recommender:
   moreFromThisUser: 'Továbbiak tőle: %username%'
+  similarProjects: Hasonló projektek
 codeview:
   title: 'Kódnézet'
 codeView:

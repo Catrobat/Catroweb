@@ -605,6 +605,7 @@ admin:
     removableObjects: 'Đối tượng có thể xóa'
 recommender:
   moreFromThisUser: 'Thêm từ %username%'
+  similarProjects: Dự án tương tự
 codeview:
   title: 'Xem mã'
 codeView:

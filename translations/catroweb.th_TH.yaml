@@ -604,6 +604,7 @@ admin:
     removableObjects: วัตถุที่ถอดออกได้
 recommender:
   moreFromThisUser: เพิ่มเติมจาก %username%
+  similarProjects: โปรเจกต์ที่คล้ายกัน
 codeview:
   title: 'ดูโคด'
 codeView:

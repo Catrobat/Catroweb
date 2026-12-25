@@ -604,6 +604,7 @@ admin:
     removableObjects: Удаляемые объекты
 recommender:
   moreFromThisUser: Другие проекты %username%
+  similarProjects: Похожие проекты
 codeview:
   title: 'Просмотр кода'
 codeView:

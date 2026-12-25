@@ -582,6 +582,7 @@ admin:
     removableObjects: 'Nneɛma a wobɛtumi ayi'
 recommender:
   moreFromThisUser: 'Pii fi %username% hɔ'
+  similarProjects: Ndwuma a ɛsɛ
 codeview:
   title: 'Code View'
 codeView:

@@ -604,6 +604,7 @@ admin:
     removableObjects: অপসারণযোগ্য বস্তু
 recommender:
   moreFromThisUser: '%username%-এর আরও প্রকল্প'
+  similarProjects: অনুরূপ প্রকল্প
 codeview:
   title: 'কোড ভিউ'
 codeView:

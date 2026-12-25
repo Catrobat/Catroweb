@@ -604,6 +604,7 @@ admin:
     removableObjects: ہٹائی جا سکنے والی اشیاء
 recommender:
   moreFromThisUser: '%username% کی طرف سے مزید'
+  similarProjects: ملتے جلتے پروجیکٹس
 codeview:
   title: کوڈ ویو
 codeView:

@@ -604,6 +604,7 @@ admin:
     removableObjects: Objekter, der kan fjernes
 recommender:
   moreFromThisUser: Mere fra %username%
+  similarProjects: Lignende projekter
 codeview:
   title: 'Kodevisning'
 codeView:

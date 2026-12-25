@@ -604,6 +604,7 @@ admin:
     removableObjects: Објекти за уклањање
 recommender:
   moreFromThisUser: Још од корисника %username%
+  similarProjects: Слични пројекти
 codeview:
   title: Приказ кода
 codeView:

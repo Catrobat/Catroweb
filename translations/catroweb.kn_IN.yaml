@@ -605,6 +605,7 @@ admin:
     removableObjects: ತೆಗೆದುಹಾಕಬಹುದಾದ ವಸ್ತುಗಳು
 recommender:
   moreFromThisUser: '%username% ಅವರಿಂದ ಇನ್ನಷ್ಟು'
+  similarProjects: ಇದೇ ರೀತಿಯ ಪ್ರಾಜೆಕ್ಟ್‌ಗಳು
 codeview:
   title: 'ಕೋಡ್ ನೋಟ'
 codeView:

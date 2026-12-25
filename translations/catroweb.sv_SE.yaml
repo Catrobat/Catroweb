@@ -604,6 +604,7 @@ admin:
     removableObjects: 'Borttagbara objekt'
 recommender:
   moreFromThisUser: 'Mer från %username%'
+  similarProjects: Liknande projekt
 codeview:
   title: 'Kodvy'
 codeView:

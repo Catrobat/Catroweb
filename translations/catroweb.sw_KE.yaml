@@ -582,6 +582,7 @@ admin:
     removableObjects: "Vitu vinavyoweza kuondolewa"
 recommender:
   moreFromThisUser: "Zaidi kutoka kwa %username%"
+  similarProjects: Miradi inayofanana
 codeview:
   title: 'Code View'
 codeView:

@@ -604,6 +604,7 @@ admin:
     removableObjects: Objekte të heqshme
 recommender:
   moreFromThisUser: Më shumë nga %username% 
+  similarProjects: Projekte të ngjashme
 codeview:
   title: 'Pamja e kodit '
 codeView:

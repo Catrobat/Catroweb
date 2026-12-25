@@ -606,6 +606,7 @@ admin:
     removableObjects: د لرې کولو وړ توکي
 recommender:
   moreFromThisUser: د %username% څخه نور
+  similarProjects: ورته پروژې
 codeview:
   title: 'کوډ لید'
 codeView:

@@ -604,6 +604,7 @@ admin:
     removableObjects: 'Odstranljivi objekti'
 recommender:
   moreFromThisUser: 'Več od uporabnika %username%'
+  similarProjects: Podobni projekti
 codeview:
   title: 'Pogled kode'
 codeView:

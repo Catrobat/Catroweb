@@ -582,6 +582,7 @@ admin:
     removableObjects: 'ᎦᏛᏗ ᏧᏓᎴᏅᏓ'
 recommender:
   moreFromThisUser: '%username% ᎤᏟ ᎤᏤᎵ'
+  similarProjects: ᎾᏍᎩᏯ ᏗᏦᏢᏔᏅ
 codeview:
   title: 'Code View'
 codeView:

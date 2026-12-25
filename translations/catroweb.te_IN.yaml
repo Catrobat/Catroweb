@@ -606,6 +606,7 @@ admin:
     removableObjects: తొలగించగల వస్తువులు
 recommender:
   moreFromThisUser: '%username% నుండి మరిన్ని'
+  similarProjects: ఇలాంటి ప్రాజెక్టులు
 codeview:
   title: 'కోడ్ వీక్షణ'
 codeView:

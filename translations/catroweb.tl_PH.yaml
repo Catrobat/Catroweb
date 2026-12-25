@@ -604,6 +604,7 @@ admin:
     removableObjects: 'Mga object na maaaring alisin'
 recommender:
   moreFromThisUser: 'Higit pa mula kay %username%'
+  similarProjects: Mga katulad na proyekto
 codeview:
   title: 'Tingnan ang code'
 codeView:

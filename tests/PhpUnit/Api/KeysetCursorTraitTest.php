@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Api;
 
 use App\Api\Traits\KeysetCursorTrait;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /** @internal */
@@ -133,5 +134,46 @@ class KeysetCursorTraitTest extends TestCase
     $this->assertNotNull($result);
     $this->assertSame('value', $result['value']);
     $this->assertSame('id|with|pipes', $result['id']);
+  }
+
+  #[Group('unit')]
+  public function testDecodeScoreKeysetCursorNullAndMalformed(): void
+  {
+    $this->assertNull($this->decodeScoreKeysetCursor(null));
+    $this->assertNull($this->decodeScoreKeysetCursor(''));
+    $this->assertNull($this->decodeScoreKeysetCursor('!!!'));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('nopipes')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('12|5')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('abc|5|id-1')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('12|xyz|id-1')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('-1|5|id-1')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('12|-1|id-1')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('12|5|')));
+  }
+
+  #[Group('unit')]
+  public function testEncodeAndDecodeScoreKeysetCursorRoundtrip(): void
+  {
+    $cursor = $this->encodeScoreKeysetCursor(20, 42, 'proj-123');
+    $decoded = $this->decodeScoreKeysetCursor($cursor);
+
+    $this->assertSame([
+      'score' => 20,
+      'downloads' => 42,
+      'id' => 'proj-123',
+    ], $decoded);
+  }
+
+  #[Group('unit')]
+  public function testDecodeScoreKeysetCursorPreservesZeroValuesAndPipesInId(): void
+  {
+    $cursor = $this->encodeScoreKeysetCursor(0, 0, 'id|with|pipes');
+    $decoded = $this->decodeScoreKeysetCursor($cursor);
+
+    $this->assertSame([
+      'score' => 0,
+      'downloads' => 0,
+      'id' => 'id|with|pipes',
+    ], $decoded);
   }
 }

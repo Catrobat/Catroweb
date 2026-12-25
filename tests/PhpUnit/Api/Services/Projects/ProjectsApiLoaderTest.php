@@ -301,6 +301,85 @@ class ProjectsApiLoaderTest extends TestCase
     $this->assertSame([ProjectZipReconstructor::lockName($project_id)], $seen_locks->getArrayCopy());
   }
 
+  #[Group('unit')]
+  public function testGetSimilarProjectsKeysetReturnsEmptyWhenProjectMissingOrExampleHasNullBase(): void
+  {
+    $orphan_example = $this->createStub(Project::class);
+    $orphan_example->method('isExample')->willReturn(true);
+    $orphan_example->method('getProject')->willReturn(null);
+
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->expects($this->exactly(2))
+      ->method('getProjectByID')
+      ->willReturnMap([
+        ['missing', true, []],
+        ['ex-orphan', true, [$orphan_example]],
+      ])
+    ;
+    $project_manager->expects($this->never())->method('getSimilarProjectsKeyset');
+
+    $loader = $this->loader($this->createStub(LoggerInterface::class), $project_manager);
+
+    $this->assertSame(['projects' => [], 'scores' => []], $loader->getSimilarProjectsKeyset('missing', '1.0', 10, 'pocketcode'));
+    $this->assertSame(['projects' => [], 'scores' => []], $loader->getSimilarProjectsKeyset('ex-orphan', '1.0', 10, 'pocketcode'));
+  }
+
+  #[Group('unit')]
+  public function testGetSimilarProjectsKeysetResolvesExampleBaseProjectAndForwardsCursor(): void
+  {
+    $owner = $this->createStub(User::class);
+    $owner->method('getId')->willReturn('user-1');
+
+    $base = $this->createStub(Project::class);
+    $base->method('isExample')->willReturn(false);
+    $base->method('getId')->willReturn('base-42');
+    $base->method('getUser')->willReturn($owner);
+
+    $example = $this->createStub(Project::class);
+    $example->method('isExample')->willReturn(true);
+    $example->method('getProject')->willReturn($base);
+
+    $similar = $this->createStub(Project::class);
+    $expected = ['projects' => [$similar], 'scores' => ['sim-1' => 14]];
+
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->expects($this->exactly(2))->method('getProjectByID')->with('ex-1', true)->willReturn([$example]);
+    $project_manager->expects($this->exactly(2))
+      ->method('getSimilarProjectsKeyset')
+      ->willReturnCallback(function (
+        string $source_id,
+        ?string $exclude_user_id,
+        string $flavor,
+        string $max_version,
+        int $limit,
+        ?int $cursor_score,
+        ?int $cursor_downloads,
+        ?string $cursor_id,
+        array $excluded,
+      ) use ($expected): array {
+        $this->assertSame('base-42', $source_id);
+        $this->assertSame('user-1', $exclude_user_id);
+        $this->assertSame('pocketcode', $flavor);
+        $this->assertSame('1.5', $max_version);
+        $this->assertSame(10, $limit);
+        $this->assertSame(['ex-1'], $excluded);
+
+        if (null !== $cursor_id) {
+          $this->assertSame(16, $cursor_score);
+          $this->assertSame(40, $cursor_downloads);
+          $this->assertSame('prev-9', $cursor_id);
+        }
+
+        return $expected;
+      })
+    ;
+
+    $loader = $this->loader($this->createStub(LoggerInterface::class), $project_manager);
+
+    $this->assertSame($expected, $loader->getSimilarProjectsKeyset('ex-1', '1.5', 10, 'pocketcode', 16, 40, 'prev-9'));
+    $this->assertSame([$similar], $loader->getRecommendedProjectsKeyset('ex-1', 'similar', '1.5', 10, 'pocketcode'));
+  }
+
   private function loader(LoggerInterface $logger, ?ProjectManager $project_manager = null, ?RequestStack $request_stack = null): ProjectsApiLoader
   {
     return new ProjectsApiLoader(

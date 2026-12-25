@@ -604,6 +604,7 @@ admin:
     removableObjects: Odstranitelné objekty
 recommender:
   moreFromThisUser: Další od %username%
+  similarProjects: Podobné projekty
 codeview:
   title: 'Code View'
 codeView:
