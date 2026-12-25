@@ -132,7 +132,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   /**
    * @var Collection<int, User>
    */
-  #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'followers')]
+  #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'followers', fetch: 'EXTRA_LAZY')]
   protected Collection $following;
 
   /**
