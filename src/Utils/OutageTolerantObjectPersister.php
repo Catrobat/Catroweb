@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Utils;
 
+use App\System\Log\ExceptionReporter;
 use Elastic\Elasticsearch\Exception\ClientResponseException;
 use Elastic\Elasticsearch\Exception\ServerResponseException;
 use Elastic\Transport\Exception\NoNodeAvailableException;
@@ -17,7 +18,8 @@ use Symfony\Component\DependencyInjection\Attribute\Exclude;
  * Wraps the object persister of an index's Doctrine listener (see Kernel::process()), so that the search index being
  * unreachable only costs the search: the listener runs in the request right after the database was written, and an
  * exception here would end a login, a registration or an upload that already succeeded. The failure is logged and the
- * index is out of date until `fos:elastica:populate` rebuilds it (docs/operations/Search-Index.md).
+ * index is out of date until `fos:elastica:populate` rebuilds it (docs/operations/Search-Index.md). Bugsnag does not
+ * listen to the log, so the outage is also handed to the ExceptionReporter.
  *
  * Only outages are swallowed: an unreachable cluster, a timeout, a 5xx answer or a 429 (too many requests). Elasticsearch
  * can also answer 200 and fail single entries, e.g. with a 503 while a shard is not ready: that is swallowed when every
@@ -29,6 +31,7 @@ final readonly class OutageTolerantObjectPersister implements ObjectPersisterInt
   public function __construct(
     private ObjectPersisterInterface $inner,
     private LoggerInterface $logger,
+    private ExceptionReporter $reporter,
   ) {
   }
 
@@ -99,6 +102,7 @@ final readonly class OutageTolerantObjectPersister implements ObjectPersisterInt
         'The search index could not be updated (Elasticsearch is unavailable); run fos:elastica:populate to rebuild it.',
         ['operation' => $operation, 'exception' => $exception]
       );
+      $this->reporter->report($exception);
     }
   }
 

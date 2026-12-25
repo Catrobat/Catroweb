@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\PhpUnit\Utils;
 
+use App\System\Log\ExceptionReporter;
 use App\Utils\OutageTolerantObjectPersister;
+use Bugsnag\Client;
+use Bugsnag\Report;
 use Elastic\Elasticsearch\Exception\ClientResponseException;
 use Elastic\Elasticsearch\Exception\ServerResponseException;
 use Elastic\Transport\Exception\NoNodeAvailableException;
@@ -15,12 +18,14 @@ use Elastica\Exception\Bulk\ResponseException as BulkResponseException;
 use Elastica\Exception\BulkException;
 use Elastica\Response;
 use FOS\ElasticaBundle\Persister\ObjectPersisterInterface;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\NetworkExceptionInterface;
-use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 /**
  * @internal
@@ -30,20 +35,45 @@ final class OutageTolerantObjectPersisterTest extends TestCase
 {
   private Stub&ObjectPersisterInterface $inner;
 
+  private TestHandler $log;
+
+  /** @var list<Report> */
+  private array $reports = [];
+
+  private ExceptionReporter $reporter;
+
   #[\Override]
   protected function setUp(): void
   {
     $this->inner = $this->createStub(ObjectPersisterInterface::class);
+    $this->log = new TestHandler();
+
+    $bugsnag = Client::make('0123456789abcdef0123456789abcdef');
+    // Returning false keeps the report from being sent.
+    $bugsnag->registerCallback(function (Report $report): bool {
+      $this->reports[] = $report;
+
+      return false;
+    });
+    $this->reporter = new ExceptionReporter(new NullLogger(), $bugsnag);
+  }
+
+  private function persister(ObjectPersisterInterface $inner): OutageTolerantObjectPersister
+  {
+    return new OutageTolerantObjectPersister($inner, new Logger('test', [$this->log]), $this->reporter);
   }
 
   #[DataProvider('outages')]
-  public function testAnOutageIsLoggedInsteadOfThrown(\Throwable $outage): void
+  public function testAnOutageIsLoggedAndReportedInsteadOfThrown(\Throwable $outage): void
   {
     $this->inner->method('replaceMany')->willThrowException($outage);
-    $logger = $this->createMock(LoggerInterface::class);
-    $logger->expects($this->once())->method('error')->with($this->stringContains('fos:elastica:populate'));
 
-    new OutageTolerantObjectPersister($this->inner, $logger)->replaceMany([new \stdClass()]);
+    $this->persister($this->inner)->replaceMany([new \stdClass()]);
+
+    $this->assertCount(1, $this->log->getRecords());
+    $this->assertTrue($this->log->hasErrorThatContains('fos:elastica:populate'));
+    $this->assertCount(1, $this->reports, 'Bugsnag does not see the log, so the outage is reported too');
+    $this->assertSame($outage, $this->reports[0]->getOriginalError());
   }
 
   /**
@@ -70,12 +100,16 @@ final class OutageTolerantObjectPersisterTest extends TestCase
   public function testABugStillSurfaces(\Throwable $bug): void
   {
     $this->inner->method('replaceMany')->willThrowException($bug);
-    $logger = $this->createMock(LoggerInterface::class);
-    $logger->expects($this->never())->method('error');
 
-    $this->expectException($bug::class);
+    try {
+      $this->persister($this->inner)->replaceMany([new \stdClass()]);
+      $this->fail('A bug must not be swallowed');
+    } catch (\Throwable $surfaced) {
+      $this->assertSame($bug, $surfaced);
+    }
 
-    new OutageTolerantObjectPersister($this->inner, $logger)->replaceMany([new \stdClass()]);
+    $this->assertSame([], $this->log->getRecords());
+    $this->assertSame([], $this->reports);
   }
 
   /**
@@ -118,9 +152,7 @@ final class OutageTolerantObjectPersisterTest extends TestCase
     $this->inner->method('deleteById')->willThrowException($outage);
     $this->inner->method('deleteManyByIdentifiers')->willThrowException($outage);
 
-    $logger = $this->createMock(LoggerInterface::class);
-    $logger->expects($this->exactly(8))->method('error');
-    $persister = new OutageTolerantObjectPersister($this->inner, $logger);
+    $persister = $this->persister($this->inner);
     $object = new \stdClass();
 
     $persister->insertOne($object);
@@ -131,22 +163,26 @@ final class OutageTolerantObjectPersisterTest extends TestCase
     $persister->replaceMany([$object]);
     $persister->deleteMany([$object]);
     $persister->deleteManyByIdentifiers(['1']);
+
+    $this->assertCount(8, $this->log->getRecords());
+    $this->assertCount(8, $this->reports);
   }
 
   public function testASuccessfulWriteReachesTheInnerPersisterWithoutLogging(): void
   {
     $inner = $this->createMock(ObjectPersisterInterface::class);
     $inner->expects($this->once())->method('deleteManyByIdentifiers')->with(['a', 'b'], 'routing');
-    $logger = $this->createMock(LoggerInterface::class);
-    $logger->expects($this->never())->method('error');
 
-    new OutageTolerantObjectPersister($inner, $logger)->deleteManyByIdentifiers(['a', 'b'], 'routing');
+    $this->persister($inner)->deleteManyByIdentifiers(['a', 'b'], 'routing');
+
+    $this->assertSame([], $this->log->getRecords());
+    $this->assertSame([], $this->reports);
   }
 
   public function testItHandlesWhatTheInnerPersisterHandles(): void
   {
     $this->inner->method('handlesObject')->willReturn(true);
 
-    $this->assertTrue(new OutageTolerantObjectPersister($this->inner, $this->createStub(LoggerInterface::class))->handlesObject(new \stdClass()));
+    $this->assertTrue($this->persister($this->inner)->handlesObject(new \stdClass()));
   }
 }
