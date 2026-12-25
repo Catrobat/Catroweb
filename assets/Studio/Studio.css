@@ -287,8 +287,9 @@ md-tabs {
   outline: none;
   height: 100px;
 }
+/* LegacyBase.css hides every placeholder with !important */
 #studio-comments #user-comment-wrapper .comment-message textarea::placeholder {
-  color: light-dark(#5a6374, #a0aec0);
+  color: light-dark(#5a6374, #a0aec0) !important;
 }
 #studio-comments #user-comment-wrapper .comment-buttons-container {
   display: flex;
