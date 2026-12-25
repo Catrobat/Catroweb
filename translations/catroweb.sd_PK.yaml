@@ -608,6 +608,7 @@ admin:
     removableObjects: 'هٽائڻ لائق شيون'
 recommender:
   moreFromThisUser: '%username% جا وڌيڪ پروجيڪٽ'
+  similarProjects: ساڳيا پروجيڪٽ
 codeview:
   title: 'ڪوڊ ڏيک'
 codeView:

@@ -586,6 +586,7 @@ admin:
     removableObjects: "Abubuwan da za a iya cirewa"
 recommender:
   moreFromThisUser: "Ƙari daga %username%"
+  similarProjects: Ayyuka masu kama
 codeview:
   title: 'Code View'
 codeView:

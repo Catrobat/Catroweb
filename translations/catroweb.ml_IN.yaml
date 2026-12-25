@@ -608,6 +608,7 @@ admin:
     removableObjects: നീക്കം ചെയ്യാവുന്ന വസ്തുക്കൾ
 recommender:
   moreFromThisUser: '%username%-ൽ നിന്ന് കൂടുതൽ'
+  similarProjects: സമാന പ്രോജക്ടുകൾ
 codeview:
   title: 'കോഡ് കാഴ്ച'
 codeView:

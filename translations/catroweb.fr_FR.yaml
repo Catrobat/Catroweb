@@ -608,6 +608,7 @@ admin:
     removableObjects: Objets amovibles
 recommender:
   moreFromThisUser: Plus de %username%
+  similarProjects: Projets similaires
 codeview:
   title: 'Vue de code'
 codeView:

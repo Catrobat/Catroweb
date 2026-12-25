@@ -586,6 +586,7 @@ admin:
     removableObjects: "Obiecte care pot fi eliminate"
 recommender:
   moreFromThisUser: "Mai multe de la %username%"
+  similarProjects: Proiecte similare
 codeview:
   title: "Vizualizare cod"
 codeView:

@@ -98,4 +98,40 @@ trait KeysetCursorTrait
   {
     return $this->encodeKeysetCursor((string) $value, $id);
   }
+
+  /**
+   * Decode a keyset cursor of format: base64("score|downloads|id").
+   *
+   * @return array{score: int, downloads: int, id: string}|null
+   */
+  protected function decodeScoreKeysetCursor(?string $cursor): ?array
+  {
+    if (null === $cursor || '' === $cursor) {
+      return null;
+    }
+
+    $decoded = base64_decode($cursor, true);
+    if (false === $decoded) {
+      return null;
+    }
+
+    $parts = explode('|', $decoded, 3);
+    if (3 !== count($parts) || !ctype_digit($parts[0]) || !ctype_digit($parts[1]) || '' === $parts[2]) {
+      return null;
+    }
+
+    return [
+      'score' => (int) $parts[0],
+      'downloads' => (int) $parts[1],
+      'id' => $parts[2],
+    ];
+  }
+
+  /**
+   * Encode a keyset cursor from a similarity score, download count, and ID.
+   */
+  protected function encodeScoreKeysetCursor(int $score, int $downloads, string $id): string
+  {
+    return base64_encode($score.'|'.$downloads.'|'.$id);
+  }
 }

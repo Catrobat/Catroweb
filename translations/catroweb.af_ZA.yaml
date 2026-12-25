@@ -609,6 +609,7 @@ admin:
     removableObjects: Verwyderbare objekte
 recommender:
   moreFromThisUser: Meer van %username%
+  similarProjects: Soortgelyke projekte
 codeview:
   title: 'Kode-aansig'
 codeView:

@@ -608,6 +608,7 @@ admin:
     removableObjects: 'Objektu ezabagarriak'
 recommender:
   moreFromThisUser: '%username%-(r)en gehiago'
+  similarProjects: Antzeko proiektuak
 codeview:
   title: 'Kode-ikuspegia'
 codeView:

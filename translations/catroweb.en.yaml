@@ -658,6 +658,7 @@ admin:
 
 recommender:
   moreFromThisUser: More from %username%
+  similarProjects: Similar projects
 
 
 codeview:

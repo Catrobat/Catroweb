@@ -588,6 +588,7 @@ admin:
     removableObjects: அகற்றக்கூடிய பொருள்கள்
 recommender:
   moreFromThisUser: '%username% விடம் இருந்து மேலும்'
+  similarProjects: ஒத்த திட்டங்கள்
 codeview:
   title: 'குறியீடு பார்வை'
 codeView:

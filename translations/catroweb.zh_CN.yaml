@@ -591,6 +591,7 @@ admin:
     removableObjects: 可移动对象
 recommender:
   moreFromThisUser: 来自 %username% 的更多
+  similarProjects: 相似项目
 codeview:
   title: '代码视图'
 codeView:

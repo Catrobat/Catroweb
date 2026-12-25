@@ -586,6 +586,7 @@ admin:
     removableObjects: "Tiɣawsiwin ara yettwakksen"
 recommender:
   moreFromThisUser: "Ugar sɣur %username%"
+  similarProjects: Isenfaren yettemcabin
 codeview:
   title: "Timeẓriwt n tengalt"
 codeView:

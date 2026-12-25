@@ -608,6 +608,7 @@ admin:
     removableObjects: 'દૂર કરી શકાય તેવી વસ્તુઓ'
 recommender:
   moreFromThisUser: '%username% તરફથી વધુ'
+  similarProjects: સમાન પ્રોજેક્ટ્સ
 codeview:
   title: 'કોડ વ્યૂ'
 codeView:

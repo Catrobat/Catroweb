@@ -588,6 +588,7 @@ admin:
     removableObjects: 삭제 가능한 오브젝트
 recommender:
   moreFromThisUser: '%username% 의 항목 더보기'
+  similarProjects: 비슷한 프로젝트
 codeview:
   title: '코드 보기'
 codeView:

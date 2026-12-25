@@ -696,7 +696,8 @@ function initProjectScreenshotUpload() {
 
 function initProjects() {
   const recommendedProjectsElement = document.querySelector('#recommended-projects')
-  document.querySelectorAll('.project-list', recommendedProjectsElement).forEach((element) => {
+  if (!recommendedProjectsElement) return
+  recommendedProjectsElement.querySelectorAll('.project-list').forEach((element) => {
     const id = element.dataset.projectId
     const category = element.dataset.category
     const property = element.dataset.property
@@ -704,10 +705,10 @@ function initProjects() {
     const flavor = element.dataset.flavor
     const elBaseUrl = element.dataset.baseUrl
 
-    let url = `${elBaseUrl}/api/projects/${id}/recommendations?category=${category}`
+    let url = `${elBaseUrl}/api/projects/${encodeURIComponent(id)}/recommendations?category=${encodeURIComponent(category)}`
 
     if (flavor !== 'pocketcode' || category === 'example') {
-      url += `&flavor=${flavor}`
+      url += `&flavor=${encodeURIComponent(flavor)}`
     }
 
     new ProjectList(element, category, url, property, theme)

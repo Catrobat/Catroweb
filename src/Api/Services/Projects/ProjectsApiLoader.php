@@ -172,19 +172,55 @@ class ProjectsApiLoader extends AbstractApiLoader
    */
   public function getRecommendedProjectsKeyset(string $project_id, string $category, string $max_version, int $limit, string $flavor, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null): array
   {
+    if ('similar' === $category) {
+      return $this->getSimilarProjectsKeyset($project_id, $max_version, $limit, $flavor)['projects'];
+    }
+
     if ('more_from_user' !== $category) {
       return [];
     }
 
-    $user_id = $this->resolveProjectOwnerId($project_id);
-    if (null === $user_id) {
+    $source = $this->resolveBaseRecommendationSource($project_id);
+    if (null === $source || null === $source['owner_id']) {
       return [];
     }
 
     return $this->project_manager->filterNotSafeForMinors(
       $this->project_manager->getMoreProjectsFromUserKeyset(
-        $user_id, $project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id
+        $source['owner_id'], $project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id
       )
+    );
+  }
+
+  /**
+   * @return array{projects: list<Project>, scores: array<string, int>}
+   */
+  public function getSimilarProjectsKeyset(
+    string $project_id,
+    string $max_version,
+    int $limit,
+    string $flavor,
+    ?int $cursor_score = null,
+    ?int $cursor_downloads = null,
+    ?string $cursor_id = null,
+  ): array {
+    $source = $this->resolveBaseRecommendationSource($project_id);
+    if (null === $source) {
+      return ['projects' => [], 'scores' => []];
+    }
+
+    $excluded = $source['source_id'] !== $project_id ? [$project_id] : [];
+
+    return $this->project_manager->getSimilarProjectsKeyset(
+      $source['source_id'],
+      $source['owner_id'],
+      $flavor,
+      $max_version,
+      $limit,
+      $cursor_score,
+      $cursor_downloads,
+      $cursor_id,
+      $excluded,
     );
   }
 
@@ -258,7 +294,10 @@ class ProjectsApiLoader extends AbstractApiLoader
     return $this->code_statistics_service->getStatistics($project);
   }
 
-  private function resolveProjectOwnerId(string $project_id): ?string
+  /**
+   * @return array{source_id: string, owner_id: ?string}|null
+   */
+  private function resolveBaseRecommendationSource(string $project_id): ?array
   {
     $project = $this->findProjectByID($project_id, true);
     if (null === $project) {
@@ -266,7 +305,18 @@ class ProjectsApiLoader extends AbstractApiLoader
     }
 
     $base_project = $project->isExample() ? $project->getProject() : $project;
+    if (!$base_project instanceof Project) {
+      return null;
+    }
 
-    return $base_project?->getUser()?->getId();
+    return [
+      'source_id' => $base_project->getId() ?? $project_id,
+      'owner_id' => $base_project->getUser()?->getId(),
+    ];
+  }
+
+  private function resolveProjectOwnerId(string $project_id): ?string
+  {
+    return $this->resolveBaseRecommendationSource($project_id)['owner_id'] ?? null;
   }
 }

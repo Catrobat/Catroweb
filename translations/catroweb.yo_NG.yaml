@@ -586,6 +586,7 @@ admin:
     removableObjects: "Àwọn ohun tí a lè yọ kúrò"
 recommender:
   moreFromThisUser: "Púpọ̀ sí i láti ọ̀dọ̀ %username%"
+  similarProjects: Àwọn iṣẹ́ tó jọra
 codeview:
   title: "Ìwò kóòdù"
 codeView:

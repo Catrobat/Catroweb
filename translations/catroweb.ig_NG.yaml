@@ -586,6 +586,7 @@ admin:
     removableObjects: 'Ihe a ga-ewepụ'
 recommender:
   moreFromThisUser: "Ndị ọzọ site n'aka %username%"
+  similarProjects: Ọrụ ndị yiri ya
 codeview:
   title: 'Code View'
 codeView:

@@ -609,6 +609,7 @@ admin:
     removableObjects: Кетірілетін обьекттер
 recommender:
   moreFromThisUser: '%username% басқа жобалары'
+  similarProjects: Ұқсас жобалар
 codeview:
   title: "Код көрінісі"
 codeView:

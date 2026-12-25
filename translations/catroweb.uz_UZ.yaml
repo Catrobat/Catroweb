@@ -586,6 +586,7 @@ admin:
     removableObjects: "Oʻchiriladigan obyektlar"
 recommender:
   moreFromThisUser: "%username% dan yana"
+  similarProjects: 'O''xshash loyihalar'
 codeview:
   title: 'Code View'
 codeView:

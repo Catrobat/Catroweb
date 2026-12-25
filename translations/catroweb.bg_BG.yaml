@@ -609,6 +609,7 @@ admin:
     removableObjects: Обекти за премахване
 recommender:
   moreFromThisUser: Още от %username%
+  similarProjects: Подобни проекти
 codeview:
   title: 'Преглед на кода'
 codeView:

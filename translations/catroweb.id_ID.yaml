@@ -588,6 +588,7 @@ admin:
     removableObjects: Benda yang bisa dilepas
 recommender:
   moreFromThisUser: Lainnya dari %username%
+  similarProjects: Proyek serupa
 codeview:
   title: 'Tampilan kode'
 codeView:

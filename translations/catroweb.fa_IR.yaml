@@ -611,6 +611,7 @@ admin:
     removableObjects: اشیاء قابل جابجایی
 recommender:
   moreFromThisUser: بیشتر مورد %username%
+  similarProjects: پروژه‌های مشابه
 codeview:
   title: 'مشاهده کد  '
 codeView:

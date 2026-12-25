@@ -608,6 +608,7 @@ admin:
     removableObjects: Flyttbare objekter
 recommender:
   moreFromThisUser: Mer fra %username%
+  similarProjects: Lignende prosjekter
 codeview:
   title: 'Kodevisning'
 codeView:

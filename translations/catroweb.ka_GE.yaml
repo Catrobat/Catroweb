@@ -586,6 +586,7 @@ admin:
     removableObjects: "წასაშლელი ობიექტები"
 recommender:
   moreFromThisUser: "მეტი %username%-ისგან"
+  similarProjects: მსგავსი პროექტები
 codeview:
   title: "კოდის ხედი"
 codeView:

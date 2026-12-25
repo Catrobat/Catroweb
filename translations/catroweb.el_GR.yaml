@@ -608,6 +608,7 @@ admin:
     removableObjects: 'Αντικείμενα προς αφαίρεση'
 recommender:
   moreFromThisUser: 'Περισσότερα από τον χρήστη %username%'
+  similarProjects: Παρόμοια έργα
 codeview:
   title: 'Προβολή κώδικα'
 codeView:

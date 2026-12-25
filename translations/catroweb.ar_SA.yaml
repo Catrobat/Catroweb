@@ -608,6 +608,7 @@ admin:
     removableObjects: كائنات قابلة للإزالة
 recommender:
   moreFromThisUser: المزيد من %username%
+  similarProjects: مشاريع مشابهة
 codeview:
   title: 'عرض الكود'
 codeView:

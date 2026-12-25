@@ -627,6 +627,36 @@ class ProjectManager
   }
 
   /**
+   * @param list<string> $extra_excluded_project_ids
+   *
+   * @return array{projects: list<Project>, scores: array<string, int>}
+   */
+  public function getSimilarProjectsKeyset(
+    string $source_project_id,
+    ?string $exclude_user_id,
+    ?string $flavor,
+    string $max_version,
+    int $limit,
+    ?int $cursor_score = null,
+    ?int $cursor_downloads = null,
+    ?string $cursor_id = null,
+    array $extra_excluded_project_ids = [],
+  ): array {
+    return $this->project_repository->findSimilarProjectsKeyset(
+      $source_project_id,
+      $exclude_user_id,
+      $flavor,
+      $max_version,
+      $limit,
+      $cursor_score,
+      $cursor_downloads,
+      $cursor_id,
+      $this->getCurrentMinorId(),
+      $extra_excluded_project_ids,
+    );
+  }
+
+  /**
    * As many as the user's project list shows the current user.
    */
   public function countUserProjectsVisibleToCurrentUser(string $user_id): int

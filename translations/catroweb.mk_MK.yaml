@@ -586,6 +586,7 @@ admin:
     removableObjects: 'Објекти за отстранување'
 recommender:
   moreFromThisUser: 'Повеќе од %username%'
+  similarProjects: Слични проекти
 codeview:
   title: 'Приказ на кодот'
 codeView:

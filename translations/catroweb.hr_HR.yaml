@@ -608,6 +608,7 @@ admin:
     removableObjects: Uklonjivi objekti
 recommender:
   moreFromThisUser: Više od korisnika %username%
+  similarProjects: Slični projekti
 codeview:
   title: 'Prikaz koda'
 codeView:
