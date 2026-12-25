@@ -229,6 +229,9 @@ class RemixManager
     do {
       $previous_descendant_ids = $catrobat_ids_of_whole_graph;
       $catrobat_ids_of_whole_graph = $this->project_remix_repository->getGraphDescendantIds($catrobat_ids_of_whole_graph);
+      if (!in_array($project_id, $catrobat_ids_of_whole_graph, true)) {
+        $catrobat_ids_of_whole_graph[] = $project_id;
+      }
 
       $diff_new = array_diff($catrobat_ids_of_whole_graph, $previous_descendant_ids);
       $diff_previous = array_diff($previous_descendant_ids, $catrobat_ids_of_whole_graph);

@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\DB\EntityRepository\Project;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\Remix\ProjectRemixRelation;
+use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ProjectRemixRepository;
 use App\Storage\StorageLifecycleService;
 use App\System\Testing\DataFixtures\ProjectDataFixtures;
@@ -61,6 +62,116 @@ final class ProjectRemixRepositoryTest extends KernelTestCase
           $storage->hardDeleteProject($project);
         }
       }
+    }
+  }
+
+  public function testHardDeleteProjectPromotesOrphanedDirectRemixToRootAndKeepsMultiParentRemixNonRoot(): void
+  {
+    self::bootKernel();
+    $container = self::getContainer();
+
+    $em = $container->get(EntityManagerInterface::class);
+    $this->assertInstanceOf(EntityManagerInterface::class, $em);
+
+    $projects = $container->get(ProjectDataFixtures::class);
+    $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
+
+    $repository = $container->get(ProjectRemixRepository::class);
+    $this->assertInstanceOf(ProjectRemixRepository::class, $repository);
+
+    $storage = $container->get(StorageLifecycleService::class);
+    $this->assertInstanceOf(StorageLifecycleService::class, $storage);
+
+    $owner = new User();
+    $owner->setUsername('remix-owner-'.uniqid());
+    $owner->setEmail('remix-owner-'.uniqid().'@localhost.org');
+    $owner->setPassword('hash');
+    $owner->setEnabled(true);
+    $em->persist($owner);
+
+    $otherOwner = new User();
+    $otherOwner->setUsername('remix-other-'.uniqid());
+    $otherOwner->setEmail('remix-other-'.uniqid().'@localhost.org');
+    $otherOwner->setPassword('hash');
+    $otherOwner->setEnabled(true);
+    $em->persist($otherOwner);
+    $em->flush();
+
+    $deletedRoot = $projects->insertProject(['name' => 'root-a '.uniqid(), 'owned by' => $owner->getUsername(), 'remix_root' => 'true']);
+    $otherRoot = $projects->insertProject(['name' => 'root-d '.uniqid(), 'owned by' => $otherOwner->getUsername(), 'remix_root' => 'true']);
+    $orphanedRemix = $projects->insertProject(['name' => 'remix-b '.uniqid(), 'owned by' => $otherOwner->getUsername(), 'remix_root' => 'false']);
+    $grandchildRemix = $projects->insertProject(['name' => 'remix-c '.uniqid(), 'owned by' => $otherOwner->getUsername(), 'remix_root' => 'false']);
+    $sharedRemix = $projects->insertProject(['name' => 'remix-e '.uniqid(), 'owned by' => $otherOwner->getUsername(), 'remix_root' => 'false']);
+
+    $ownerId = (string) $owner->getId();
+    $otherOwnerId = (string) $otherOwner->getId();
+    $deletedRootId = (string) $deletedRoot->getId();
+    $otherRootId = (string) $otherRoot->getId();
+    $orphanedRemixId = (string) $orphanedRemix->getId();
+    $grandchildRemixId = (string) $grandchildRemix->getId();
+    $sharedRemixId = (string) $sharedRemix->getId();
+
+    try {
+      foreach ([
+        [$deletedRoot, $deletedRoot, 0],
+        [$otherRoot, $otherRoot, 0],
+        [$orphanedRemix, $orphanedRemix, 0],
+        [$grandchildRemix, $grandchildRemix, 0],
+        [$sharedRemix, $sharedRemix, 0],
+        [$deletedRoot, $orphanedRemix, 1],
+        [$orphanedRemix, $grandchildRemix, 1],
+        [$deletedRoot, $grandchildRemix, 2],
+        [$deletedRoot, $sharedRemix, 1],
+        [$otherRoot, $sharedRemix, 1],
+      ] as [$ancestor, $descendant, $depth]) {
+        $em->persist(new ProjectRemixRelation($ancestor, $descendant, $depth));
+      }
+      $em->flush();
+      $em->clear();
+
+      // Deleting B first leaves C under A, so C stays non-root.
+      $orphanedRemixToDelete = $em->find(Project::class, $orphanedRemixId);
+      $this->assertInstanceOf(Project::class, $orphanedRemixToDelete);
+      $storage->hardDeleteProject($orphanedRemixToDelete);
+      $em->clear();
+
+      $reloadedGrandchild = $em->find(Project::class, $grandchildRemixId);
+      $this->assertInstanceOf(Project::class, $reloadedGrandchild);
+      $this->assertFalse($reloadedGrandchild->isRemixRoot());
+
+      // Deleting A's user account removes A without hardDeleteProject() and must promote C to root,
+      // while keeping E non-root because it still has D as a parent.
+      $ownerToDelete = $em->find(User::class, $ownerId);
+      $this->assertInstanceOf(User::class, $ownerToDelete);
+      $em->remove($ownerToDelete);
+      $em->flush();
+      $em->clear();
+
+      $reloadedGrandchild = $em->find(Project::class, $grandchildRemixId);
+      $this->assertInstanceOf(Project::class, $reloadedGrandchild);
+      $this->assertTrue($reloadedGrandchild->isRemixRoot());
+
+      $reloadedShared = $em->find(Project::class, $sharedRemixId);
+      $this->assertInstanceOf(Project::class, $reloadedShared);
+      $this->assertFalse($reloadedShared->isRemixRoot());
+
+      $descendants = $repository->getGraphDescendantIds([$grandchildRemixId]);
+      $this->assertSame([$grandchildRemixId], $descendants);
+    } finally {
+      $em->clear();
+      foreach ([$sharedRemixId, $grandchildRemixId, $orphanedRemixId, $otherRootId, $deletedRootId] as $projectId) {
+        $project = $em->find(Project::class, $projectId);
+        if ($project instanceof Project) {
+          $storage->hardDeleteProject($project);
+        }
+      }
+      foreach ([$ownerId, $otherOwnerId] as $userId) {
+        $userToCleanup = $em->find(User::class, $userId);
+        if ($userToCleanup instanceof User) {
+          $em->remove($userToCleanup);
+        }
+      }
+      $em->flush();
     }
   }
 }
