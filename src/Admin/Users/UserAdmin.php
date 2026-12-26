@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin\Users;
 
+use App\Admin\AutocompleteAccessTrait;
 use App\DB\Entity\User\User;
 use App\User\UserManager;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
@@ -18,6 +19,8 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
  */
 class UserAdmin extends AbstractAdmin
 {
+  use AutocompleteAccessTrait;
+
   #[\Override]
   protected $classnameLabel = 'user';
 

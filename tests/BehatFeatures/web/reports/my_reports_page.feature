@@ -76,7 +76,7 @@ Feature: My Reports page shows user's filed reports
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "Project report"
-    And I should see "spam"
+    And I should see "Category: Spam"
     And I should see "Pending"
 
   Scenario: User sees accepted report with correct badge
@@ -88,6 +88,7 @@ Feature: My Reports page shows user's filed reports
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "Accepted"
+    And I should see "Resolved:"
 
   Scenario: User sees rejected report with correct badge
     Given there are moderation reports:

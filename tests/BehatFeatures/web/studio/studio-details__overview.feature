@@ -109,6 +109,17 @@ Feature: Every Studio should have an overview containing the most necessary info
     And I wait for AJAX to finish
     And  the element ".studio-detail__header__details__declined-button" should be visible
 
+  Scenario: A leftover join request does not block joining a public studio
+    Given there are studio join requests:
+      | User      | Studio           | Status  |
+      | Catrobat1 | CatrobatStudio01 | pending |
+    And I log in as "Catrobat1"
+    And I am on "/app/studio/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element ".studio-detail__header__details__join-button" should be visible
+    And the element ".studio-detail__header__details__pending-button" should not exist
+
   Scenario: User is logged in and tries to join the the private studio
     Given I log in as "Catrobat"
     And I am on "/app/studio/2"

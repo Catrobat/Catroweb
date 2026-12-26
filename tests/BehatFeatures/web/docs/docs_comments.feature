@@ -42,6 +42,7 @@ Feature: Comments and tips below a docs page, moderated like every comment
 
   Scenario: A logged-in user comments and replies
     Given I log in as "User2"
+    And I wait for the element "#home-projects" to be visible
     When I go to "/app/docs/tutorials/jump"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -54,6 +55,11 @@ Feature: Comments and tips below a docs page, moderated like every comment
     And I activate the button ".docs-comments__send"
     And I wait for AJAX to finish
     Then I wait for the element "#comment-00000000-0000-0000-0000-000000000010 .docs-comments__replies" to contain "my reply"
+    And the element "#comment-00000000-0000-0000-0000-000000000010 .comment-replies-button" should contain "2"
+    When I click "#comment-00000000-0000-0000-0000-000000000010 .comment-replies-button"
+    And I wait for the element "#comment-00000000-0000-0000-0000-000000000010 .docs-comments__replies" to contain "jump reply"
+    Then I should see 2 "#comment-00000000-0000-0000-0000-000000000010 .single-reply"
+    And the element "#comment-00000000-0000-0000-0000-000000000010 .single-reply:last-child" should contain "my reply"
 
   Scenario: A reader reports a comment into the moderation queue
     Given I log in as "User2"

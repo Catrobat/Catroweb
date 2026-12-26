@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Admin\Projects\ApproveProjects;
 
 use App\Admin\Projects\ProjectPreUpdateTrait;
+use App\Admin\Users\UserAdmin;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
@@ -16,6 +17,7 @@ use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\AdminBundle\Form\Type\ModelAutocompleteType;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\AdminBundle\Show\ShowMapper;
 use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
@@ -187,7 +189,12 @@ class ApproveProjectsAdmin extends AbstractAdmin
   {
     $form
       ->add('name', TextType::class, ['label' => 'Program name'])
-      ->add('user', EntityType::class, ['class' => User::class])
+      ->add('user', ModelAutocompleteType::class, [
+        'property' => 'username',
+        'target_admin_access_action' => UserAdmin::AUTOCOMPLETE,
+        'btn_add' => false,
+        'strict' => true,
+      ])
     ;
   }
 

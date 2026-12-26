@@ -39,7 +39,17 @@ export default class extends AjaxController {
       email: document.getElementById('email').value,
       captcha_token: this.captchaWidget?.getToken() ?? '',
     }
-    const response = await this.fetchPost(this.apiPathValue, data)
+    let response
+    try {
+      response = await this.fetchPost(this.apiPathValue, data)
+    } catch {
+      showSnackbar(
+        '#share-snackbar',
+        'Oops, that did not work. Please try again!',
+        SnackbarDuration.error,
+      )
+      return
+    }
 
     if (response.status === 429) {
       showSnackbar(

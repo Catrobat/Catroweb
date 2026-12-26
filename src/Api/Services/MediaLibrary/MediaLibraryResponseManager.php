@@ -334,6 +334,7 @@ class MediaLibraryResponseManager extends AbstractResponseManager
             'priority' => $category->getPriority(),
             'assets_count' => $total_assets,
             'preview_assets' => $preview_responses,
+            'category_matched' => false,
           ]);
         },
         $categories
@@ -381,6 +382,7 @@ class MediaLibraryResponseManager extends AbstractResponseManager
           'priority' => $category->getPriority(),
           'assets_count' => $total_assets,
           'preview_assets' => $preview_responses,
+          'category_matched' => $name_match || $desc_match,
         ]);
       }
 

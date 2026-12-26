@@ -39,7 +39,16 @@ class TwigExtension extends AbstractExtension
     return [
       new TwigFilter('decamelize', $this->decamelizeFilter(...)),
       new TwigFilter('humanFriendlyNumber', $this->humanFriendlyNumberFilter(...)),
+      new TwigFilter('language_tag', self::languageTag(...)),
     ];
+  }
+
+  public static function languageTag(string $locale): string
+  {
+    $tag = str_replace('_', '-', $locale);
+
+    // The internal Kabyle locale has a placeholder region.
+    return 0 === strcasecmp($tag, 'kab-KAB') ? 'kab' : $tag;
   }
 
   /**

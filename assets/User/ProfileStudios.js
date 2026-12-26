@@ -62,7 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const isMember = studio.is_member === true
     const detailUrl = studioDetailsPath.replace('__ID__', id)
     const userRole = studio.user_role || null
-    const joinRequestStatus = studio.join_request_status || null
+    // Join requests only apply to private studios; a leftover one on a public studio is ignored.
+    const joinRequestStatus = isPublic ? null : studio.join_request_status || null
 
     // Pills
     let pills = ''

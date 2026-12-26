@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 {% set page_locale = docs_ui_locale is defined and (docs_only is not defined or docs_only) ? docs_ui_locale : app.request.locale %}
-{# Kabyle uses a legacy internal locale identifier; its language tag is kab. #}
-{% set page_language_tag = page_locale|replace({_: '-'})|replace({'kab-KAB': 'kab'}) %}
+{% set page_language_tag = page_locale|language_tag %}
 <html prefix="og: https://ogp.me/ns#" lang="{{ page_language_tag }}">
 <head>
   <meta charset="UTF-8">

@@ -6,7 +6,7 @@
        batchAddProjectsUrl: app.request.getBaseURL() ~ '/api/studios/' ~ studio.id ~ '/batch-add-projects',
        removeProjectUrl: app.request.getBaseURL() ~ '/api/studios/' ~ studio.id ~ '/projects/__PROJECT_ID__',
        userRole: user_role|default(''),
-       isLoggedIn: user_name is defined and user_name ? true : false,
+       userId: app.user ? app.user.id : '',
      }) }}
      data-trans-are-you-sure="{{ 'studio.details.are_you_sure'|trans({}, 'catroweb')|default('Are you sure?') }}"
      data-trans-no-way-of-return="{{ 'studio.details.no_way_of_return'|trans({}, 'catroweb')|default('This cannot be undone.') }}"

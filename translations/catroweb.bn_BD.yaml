@@ -153,6 +153,7 @@ project:
     হ্যাঁ, মুছে ফেলো!
     বাতিল
   my_projects: আমার শেয়ার করা প্রকল্প
+  following: 'আপনি যাদের অনুসরণ করেন তাদের নতুন প্রকল্প'
   trending: ট্রেন্ডিং প্রকল্প
   popular: জনপ্রিয় প্রকল্প
   random: এলোমেলো প্রকল্প
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'মেশিন অনুবাদ দিয়ে পূরণ করো'
   machineTranslationFailed: 'মেশিন অনুবাদ এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো।'
   machineTranslationUnsupported: 'এই ভাষার জন্য মেশিন অনুবাদ পাওয়া যায় না।'
-  signApp:
-    generate_key: কী তৈরি করুন
-    help: সাহায্য
 remixGraph:
   showRemixGraph: 'রিমিক্স গ্রাফ'
   by: 'নির্মাতা'
@@ -469,6 +467,10 @@ registration:
     helpTitle: "ইমেইল পাওনি?"
     hint: "তোমার স্প্যাম ফোল্ডার দেখো। লিংকটি ২৪ ঘণ্টা বৈধ থাকবে।"
     resendButton: "যাচাইয়ের ইমেইল আবার পাঠাও"
+    wrongEmail: 'ভুল ইমেইল ঠিকানা দিয়েছ?'
+    changeButton: 'ইমেইল ঠিকানা পরিবর্তন করো'
+    changed: 'হয়ে গেছে! সংশোধন করা ঠিকানায় আমরা নতুন যাচাইয়ের ইমেইল পাঠিয়েছি।'
+    rateLimited: 'আজ তুমি অনেকবার ইমেইল ঠিকানা বদলেছ। অনুগ্রহ করে কাল আবার চেষ্টা করো।'
   consentPending:
     title: "বাবা-মায়ের সম্মতির অপেক্ষায়"
     message: "তোমার ইমেইল যাচাই হয়েছে! প্ল্যাটফর্মটি পুরোপুরি ব্যবহার করার আগে বাবা-মা বা অভিভাবকের সম্মতি দিতে হবে।"
@@ -607,6 +609,7 @@ admin:
     removableObjects: অপসারণযোগ্য বস্তু
 recommender:
   moreFromThisUser: '%username%-এর আরও প্রকল্প'
+  similarProjects: অনুরূপ প্রকল্প
 codeview:
   title: 'কোড ভিউ'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: "মনে হচ্ছে তোমার কোনো প্রকল্পের বিজ্ঞপ্তি নেই।"
   studio-deletion-warning:
     message: 'তোমার স্টুডিও "%studio_name%"-এ কোনো প্রকল্প নেই এবং 90 দিন ধরে এতে কিছুই হয়নি। তুমি কোনো প্রকল্প যোগ না করলে এটি %days% দিন পর মুছে ফেলা হবে।'
+    requester: 'তুমি যে স্টুডিও "%studio_name%"-এ যোগ দেওয়ার অনুরোধ করেছ, তাতে কোনো প্রকল্প নেই এবং 90 দিন ধরে এতে কিছুই হয়নি। %days% দিন পর তোমার অনুরোধসহ এটি মুছে ফেলা হবে।'
   project-files-lost:
     message: 'একটি সার্ভার ত্রুটির কারণে তোমার %count%টি প্রকল্পের ফাইল হারিয়ে গেছে: %projects%। তুমি Pocket Code থেকে আবার আপলোড না করা পর্যন্ত এগুলো লুকানো থাকবে। 14 দিনের মধ্যে আবার আপলোড না করা প্রকল্পগুলো মুছে ফেলা হবে।'
     more: 'এবং আরও %count%টি'
@@ -1039,7 +1043,26 @@ notForKids:
   confirmYes: 'হ্যাঁ, এগিয়ে যাও!'
 moderation:
   report:
-    title: "এই %content_type% রিপোর্ট করো"
+    title_project: "এই প্রজেক্টটি রিপোর্ট করো"
+    title_comment: "এই মন্তব্যটি রিপোর্ট করো"
+    title_user: "এই ব্যবহারকারীকে রিপোর্ট করো"
+    title_studio: "এই স্টুডিওটি রিপোর্ট করো"
+    note_label: "অতিরিক্ত তথ্য"
+    select_category: "একটি বিভাগ বেছে নাও"
+    category:
+      copyright: "কপিরাইট"
+      sexual_content: "যৌন কনটেন্ট"
+      graphic_violence: "ভয়াবহ সহিংসতা"
+      hateful_content: "ঘৃণামূলক কনটেন্ট"
+      improper_rating: "ভুল রেটিং"
+      spam: "স্প্যাম"
+      other: "অন্যান্য"
+      inappropriate: "অনুপযুক্ত"
+      harassment: "হয়রানি"
+      impersonation: "ছদ্মবেশ ধারণ"
+      inappropriate_profile: "অনুপযুক্ত প্রোফাইল"
+      spam_account: "স্প্যাম অ্যাকাউন্ট"
+      inappropriate_content: "অনুপযুক্ত কনটেন্ট"
     reason_placeholder: "তুমি কেন এটি রিপোর্ট করছ তা লেখো..."
     submit: "রিপোর্ট জমা দাও"
     success: "তোমার রিপোর্ট জমা হয়েছে। ধন্যবাদ।"
@@ -1049,6 +1072,22 @@ moderation:
     unverified: "নিশ্চিত করো যে তুমি লগ ইন করেছ এবং তোমার অ্যাকাউন্টের ইমেইল যাচাই করা আছে।"
     rate_limited: "তুমি খুব তাড়াতাড়ি রিপোর্ট পাঠাচ্ছ। একটু অপেক্ষা করে আবার চেষ্টা করো।"
     suspended: "তোমার অ্যাকাউন্ট স্থগিত করা হয়েছে।"
+  my_reports:
+    title: "আমার রিপোর্টগুলো"
+    all: "সব"
+    pending: "অপেক্ষমাণ"
+    accepted: "গৃহীত"
+    rejected: "প্রত্যাখ্যাত"
+    empty_all: "তুমি এখনো কোনো রিপোর্ট করোনি।"
+    empty_pending: "কোনো অপেক্ষমাণ রিপোর্ট নেই।"
+    empty_accepted: "কোনো গৃহীত রিপোর্ট নেই।"
+    empty_rejected: "কোনো প্রত্যাখ্যাত রিপোর্ট নেই।"
+    report_project: "প্রজেক্ট রিপোর্ট"
+    report_comment: "মন্তব্য রিপোর্ট"
+    report_user: "ব্যবহারকারী রিপোর্ট"
+    report_studio: "স্টুডিও রিপোর্ট"
+    category: "বিভাগ: %category%"
+    resolved: "নিষ্পত্তি: %date%"
   appeal:
     button: "আপিল করো"
     title: "এই সিদ্ধান্তের বিরুদ্ধে আপিল করো"
@@ -1110,6 +1149,8 @@ docs:
   video: "ভিডিও চালাও (YouTube থেকে লোড হয়)"
   comments: "মন্তব্য ও পরামর্শ"
   comments_empty: "এখনও কোনো মন্তব্য নেই। কিছু অস্পষ্ট, নাকি তোমার কোনো পরামর্শ আছে? এখানে লেখো।"
+  show_replies: "উত্তরগুলো দেখাও (%count%)"
+  loading_replies: "উত্তরগুলো লোড হচ্ছে…"
   reference_jump:
     start: "শুরু করো"
     move: "নড়াচড়া করো"

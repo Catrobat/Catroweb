@@ -32,7 +32,7 @@ export function getCookie(cname) {
 }
 
 export function setCookie(name, value, expires, path) {
-  let cookie = `${name}=${value}`
+  let cookie = `${name}=${encodeURIComponent(value)}`
   if (expires) {
     cookie += `;expires=${expires}`
   }

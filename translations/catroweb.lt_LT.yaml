@@ -153,6 +153,7 @@ project:
     Taip, ištrink!
     Atšaukti
   my_projects: 'Mano bendrinami projektai'
+  following: 'Naujienos iš žmonių, kuriuos sekate'
   trending: 'Populiarėjantys projektai'
   popular: 'Populiarūs projektai'
   random: 'Atsitiktiniai projektai'
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Užpildyti mašininiu vertimu'
   machineTranslationFailed: 'Mašininis vertimas šiuo metu nepasiekiamas. Bandyk dar kartą vėliau.'
   machineTranslationUnsupported: 'Mašininis vertimas šiai kalbai nepasiekiamas.'
-  signApp:
-    generate_key: Generuoti raktą
-    help: Pagalba
 remixGraph:
   showRemixGraph: 'Remiksų grafas'
   by: 'autorius'
@@ -469,6 +467,10 @@ registration:
     helpTitle: 'Negavai laiško?'
     hint: 'Patikrink šlamšto aplanką. Nuoroda galioja 24 valandas.'
     resendButton: 'Siųsti patvirtinimo laišką dar kartą'
+    wrongEmail: 'Įvedei neteisingą el. pašto adresą?'
+    changeButton: 'Pakeisti el. pašto adresą'
+    changed: 'Atlikta! Išsiuntėme naują patvirtinimo laišką ištaisytu adresu.'
+    rateLimited: 'Šiandien per daug kartų pakeitei el. pašto adresą. Pabandyk dar kartą rytoj.'
   consentPending:
     title: 'Laukiama tėvų sutikimo'
     message: 'Tavo el. paštas patvirtintas! Kad galėtum visavertiškai naudotis platforma, tėvai arba globėjas turi duoti sutikimą.'
@@ -607,6 +609,7 @@ admin:
     removableObjects: 'Šalintini objektai'
 recommender:
   moreFromThisUser: 'Daugiau iš %username%'
+  similarProjects: Panašūs projektai
 codeview:
   title: 'Kodo peržiūra'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: 'Panašu, kad neturi jokių pranešimų apie projektus.'
   studio-deletion-warning:
     message: 'Tavo studijoje „%studio_name%“ nėra projektų ir 90 dienų joje nieko nevyko. Ji bus ištrinta po %days% d., nebent pridėsi projektą.'
+    requester: 'Studijoje „%studio_name%“, prie kurios paprašei prisijungti, nėra projektų ir 90 dienų joje nieko nevyko. Ji bus ištrinta po %days% d. kartu su tavo prašymu.'
   project-files-lost:
     message: 'Dėl serverio klaidos prarasti %count% tavo projektų failai: %projects%. Jie paslėpti, kol iš naujo juos įkelsi iš Pocket Code. Projektai, kurie nebus įkelti iš naujo per 14 dienų, bus ištrinti.'
     more: 'ir dar %count%'
@@ -1039,7 +1043,26 @@ notForKids:
   confirmYes: 'Taip, tęsti!'
 moderation:
   report:
-    title: 'Pranešti apie: %content_type%'
+    title_project: "Pranešti apie šį projektą"
+    title_comment: "Pranešti apie šį komentarą"
+    title_user: "Pranešti apie šį naudotoją"
+    title_studio: "Pranešti apie šią studiją"
+    note_label: "Papildoma informacija"
+    select_category: "Pasirink kategoriją"
+    category:
+      copyright: "Autorių teisės"
+      sexual_content: "Seksualinis turinys"
+      graphic_violence: "Grafinis smurtas"
+      hateful_content: "Neapykantą skatinantis turinys"
+      improper_rating: "Netinkamas įvertinimas"
+      spam: "Šlamštas"
+      other: "Kita"
+      inappropriate: "Netinkama"
+      harassment: "Priekabiavimas"
+      impersonation: "Apsimetinėjimas kitu asmeniu"
+      inappropriate_profile: "Netinkamas profilis"
+      spam_account: "Šlamšto paskyra"
+      inappropriate_content: "Netinkamas turinys"
     reason_placeholder: 'Aprašyk, kodėl apie tai pranešai...'
     submit: 'Pateikti pranešimą'
     success: 'Tavo pranešimas pateiktas. Ačiū.'
@@ -1049,6 +1072,22 @@ moderation:
     unverified: 'Įsitikink, kad esi prisijungęs ir tavo paskyros el. pašto adresas patvirtintas.'
     rate_limited: 'Pranešimus teiki per greitai. Palauk ir bandyk dar kartą.'
     suspended: 'Tavo paskyra sustabdyta.'
+  my_reports:
+    title: "Mano pranešimai"
+    all: "Visi"
+    pending: "Laukiama"
+    accepted: "Priimta"
+    rejected: "Atmesta"
+    empty_all: "Dar nesi pateikęs(usi) jokių pranešimų."
+    empty_pending: "Nėra laukiančių pranešimų."
+    empty_accepted: "Nėra priimtų pranešimų."
+    empty_rejected: "Nėra atmestų pranešimų."
+    report_project: "Pranešimas apie projektą"
+    report_comment: "Pranešimas apie komentarą"
+    report_user: "Pranešimas apie naudotoją"
+    report_studio: "Pranešimas apie studiją"
+    category: "Kategorija: %category%"
+    resolved: "Išnagrinėta: %date%"
   appeal:
     button: 'Apskųsti'
     title: 'Apskųsti šį sprendimą'
@@ -1110,6 +1149,8 @@ docs:
   video: "Paleisti vaizdo įrašą (įkeliamas iš YouTube)"
   comments: "Komentarai ir patarimai"
   comments_empty: "Komentarų dar nėra. Kažkas neaišku, ar turi patarimą? Parašyk jį čia."
+  show_replies: "Rodyti atsakymus (%count%)"
+  loading_replies: "Įkeliami atsakymai…"
   reference_jump:
     start: "Pradėk"
     move: "Judėk"

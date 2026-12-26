@@ -158,6 +158,13 @@ final class ProjectModel
     return $this->names[$key];
   }
 
+  public function spriteObjectName(string $scratch_name): ?string
+  {
+    $key = $this->keys_by_name[$scratch_name] ?? null;
+
+    return null === $key ? null : $this->objectName($key);
+  }
+
   // ---- looks and sounds ----
 
   public function lookElement(string $key, int $index): \DOMElement

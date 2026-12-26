@@ -408,6 +408,11 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
 
       return;
     }
+    if ('forbidden' === $result) {
+      $responseCode = Response::HTTP_FORBIDDEN;
+
+      return;
+    }
 
     $responseCode = Response::HTTP_CREATED;
   }

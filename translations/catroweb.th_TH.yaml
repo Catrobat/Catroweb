@@ -154,6 +154,7 @@ project:
     ใช่ ลบมัน!
     ยกเลิก
   my_projects: โครงการของฉัน
+  following: 'ใหม่จากคนที่คุณติดตาม'
   trending: โครงการที่กำลังมาแรง
   popular: โครงการยอดนิยม
   random: โครงการสุ่ม
@@ -226,9 +227,6 @@ project:
   prefillMachineTranslation: 'ใส่คำแปลด้วยเครื่อง'
   machineTranslationFailed: 'การแปลด้วยเครื่องยังใช้ไม่ได้ในตอนนี้ ลองใหม่อีกครั้งภายหลังนะ'
   machineTranslationUnsupported: 'ภาษานี้ไม่รองรับการแปลด้วยเครื่อง'
-  signApp:
-    generate_key: สร้างคีย์
-    help: ช่วยเหลือ
 remixGraph:
   showRemixGraph: 'แสดงกราฟรีมิกซ์'
   by: 'โดย'
@@ -470,6 +468,10 @@ registration:
     helpTitle: "ไม่ได้รับอีเมลใช่ไหม?"
     hint: "ลองดูในโฟลเดอร์สแปม ลิงก์ใช้ได้ 24 ชั่วโมง"
     resendButton: "ส่งอีเมลยืนยันอีกครั้ง"
+    wrongEmail: 'ใส่ที่อยู่อีเมลผิดหรือเปล่า?'
+    changeButton: 'เปลี่ยนที่อยู่อีเมล'
+    changed: 'เรียบร้อย! เราส่งอีเมลยืนยันฉบับใหม่ไปยังที่อยู่ที่แก้ไขแล้ว'
+    rateLimited: 'วันนี้คุณเปลี่ยนที่อยู่อีเมลบ่อยเกินไป โปรดลองอีกครั้งพรุ่งนี้'
   consentPending:
     title: "กำลังรอความยินยอมจากผู้ปกครอง"
     message: "ยืนยันอีเมลของคุณแล้ว! ก่อนที่จะใช้แพลตฟอร์มได้เต็มที่ ผู้ปกครองต้องให้ความยินยอมก่อน"
@@ -607,6 +609,7 @@ admin:
     removableObjects: วัตถุที่ถอดออกได้
 recommender:
   moreFromThisUser: เพิ่มเติมจาก %username%
+  similarProjects: โปรเจกต์ที่คล้ายกัน
 codeview:
   title: 'ดูโคด'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: "ดูเหมือนคุณยังไม่มีการแจ้งเตือนเกี่ยวกับโปรเจกต์เลย"
   studio-deletion-warning:
     message: 'สตูดิโอ "%studio_name%" ของคุณไม่มีโปรเจกต์และไม่มีความเคลื่อนไหวมา 90 วัน สตูดิโอจะถูกลบในอีก %days% วัน เว้นแต่คุณจะเพิ่มโปรเจกต์'
+    requester: 'สตูดิโอ "%studio_name%" ที่คุณขอเข้าร่วมไม่มีโปรเจกต์และไม่มีความเคลื่อนไหวมา 90 วัน สตูดิโอจะถูกลบในอีก %days% วัน พร้อมกับคำขอของคุณ'
   project-files-lost:
     message: 'ข้อผิดพลาดของเซิร์ฟเวอร์ทำให้ไฟล์ของโปรเจกต์ของคุณ %count% รายการสูญหาย: %projects% โปรเจกต์เหล่านี้จะถูกซ่อนไว้จนกว่าคุณจะอัปโหลดอีกครั้งจาก Pocket Code โปรเจกต์ที่ไม่ได้อัปโหลดอีกครั้งภายใน 14 วันจะถูกลบ'
     more: 'และอีก %count% รายการ'
@@ -1039,7 +1043,26 @@ notForKids:
   confirmYes: "ใช่ ดำเนินการเลย!"
 moderation:
   report:
-    title: "รายงาน%content_type%นี้"
+    title_project: "รายงานโปรเจกต์นี้"
+    title_comment: "รายงานความคิดเห็นนี้"
+    title_user: "รายงานผู้ใช้นี้"
+    title_studio: "รายงานสตูดิโอนี้"
+    note_label: "รายละเอียดเพิ่มเติม"
+    select_category: "กรุณาเลือกหมวดหมู่"
+    category:
+      copyright: "ลิขสิทธิ์"
+      sexual_content: "เนื้อหาทางเพศ"
+      graphic_violence: "ความรุนแรงที่โจ่งแจ้ง"
+      hateful_content: "เนื้อหาที่แสดงความเกลียดชัง"
+      improper_rating: "การให้คะแนนไม่เหมาะสม"
+      spam: "สแปม"
+      other: "อื่น ๆ"
+      inappropriate: "ไม่เหมาะสม"
+      harassment: "การคุกคาม"
+      impersonation: "การแอบอ้างตัวตน"
+      inappropriate_profile: "โปรไฟล์ที่ไม่เหมาะสม"
+      spam_account: "บัญชีสแปม"
+      inappropriate_content: "เนื้อหาที่ไม่เหมาะสม"
     reason_placeholder: "บอกเราหน่อยว่าทำไมถึงรายงานสิ่งนี้..."
     submit: "ส่งรายงาน"
     success: "ส่งรายงานของคุณแล้ว ขอบคุณนะ"
@@ -1049,6 +1072,22 @@ moderation:
     unverified: "ตรวจสอบให้แน่ใจว่าคุณเข้าสู่ระบบแล้ว และยืนยันอีเมลของบัญชีแล้วนะ"
     rate_limited: "คุณส่งรายงานเร็วเกินไป รอสักครู่แล้วลองใหม่นะ"
     suspended: "บัญชีของคุณถูกระงับ"
+  my_reports:
+    title: "รายงานของฉัน"
+    all: "ทั้งหมด"
+    pending: "รอดำเนินการ"
+    accepted: "รับเรื่องแล้ว"
+    rejected: "ปฏิเสธแล้ว"
+    empty_all: "คุณยังไม่ได้ส่งรายงานใด ๆ"
+    empty_pending: "ไม่มีรายงานที่รอดำเนินการ"
+    empty_accepted: "ไม่มีรายงานที่รับเรื่องแล้ว"
+    empty_rejected: "ไม่มีรายงานที่ถูกปฏิเสธ"
+    report_project: "รายงานโปรเจกต์"
+    report_comment: "รายงานความคิดเห็น"
+    report_user: "รายงานผู้ใช้"
+    report_studio: "รายงานสตูดิโอ"
+    category: "หมวดหมู่: %category%"
+    resolved: "ดำเนินการเมื่อ: %date%"
   appeal:
     button: "อุทธรณ์"
     title: "อุทธรณ์การตัดสินนี้"
@@ -1110,6 +1149,8 @@ docs:
   video: "เล่นวิดีโอ (โหลดจาก YouTube)"
   comments: "ความคิดเห็นและเคล็ดลับ"
   comments_empty: "ยังไม่มีความคิดเห็น มีอะไรที่ไม่ชัดเจน หรือมีเคล็ดลับไหม? เขียนไว้ที่นี่"
+  show_replies: "แสดงการตอบกลับ (%count%)"
+  loading_replies: "กำลังโหลดการตอบกลับ…"
   reference_jump:
     start: "เริ่ม"
     move: "ขยับ"

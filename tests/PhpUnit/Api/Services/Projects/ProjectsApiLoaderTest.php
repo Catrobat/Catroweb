@@ -28,6 +28,9 @@ use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Lock\Key;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 /**
  * @internal
@@ -94,6 +97,7 @@ class ProjectsApiLoaderTest extends TestCase
   public function testUnexpectedFailureLogsErrorWithException(): void
   {
     new Filesystem()->mkdir($this->extract_dir.'broken');
+    file_put_contents($this->extract_dir.'broken/code.xml', '<program/>');
     $failure = new \RuntimeException('zip failed');
     $this->file_repository->method('checkIfProjectZipFileExists')->willReturn(false);
     $this->file_repository->method('zipProject')->willThrowException($failure);
@@ -213,6 +217,167 @@ class ProjectsApiLoaderTest extends TestCase
     $stack->push(Request::create('/', 'GET', server: ['REMOTE_ADDR' => '192.0.2.10']));
     $loader_with_request = $this->loader($this->createStub(LoggerInterface::class), request_stack: $stack);
     $this->assertSame('192.0.2.10', $loader_with_request->getClientIp());
+  }
+
+  #[Group('unit')]
+  public function testGetProjectCatrobatZipFileDoesNotZipWithoutCodeXml(): void
+  {
+    $project_id = 'missing-code-xml';
+    $extracted_dir = $this->extract_dir.$project_id;
+    (new Filesystem())->mkdir($extracted_dir);
+
+    $this->reconstructor->method('reconstruct')->willReturn(null);
+
+    $file_repository = $this->createMock(ProjectFileRepository::class);
+    $file_repository->method('checkIfProjectZipFileExists')->willReturn(false);
+    $file_repository->expects($this->never())->method('zipProject');
+
+    $loader = new ProjectsApiLoader(
+      $this->createStub(ProjectManager::class),
+      $this->createStub(ProjectSearchService::class),
+      $this->createStub(FeaturedRepository::class),
+      $this->createStub(TagRepository::class),
+      $this->createStub(ExtensionRepository::class),
+      new RequestStack(),
+      $this->createStub(CodeStatisticsService::class),
+      $file_repository,
+      $this->extracted_file_repository,
+      $this->createStub(LoggerInterface::class),
+      $this->reconstructor,
+    );
+
+    $this->assertNull($loader->getProjectCatrobatZipFile($project_id));
+  }
+
+  #[Group('unit')]
+  public function testGetProjectCatrobatZipFileZipsWhenCodeXmlExistsWithoutMappings(): void
+  {
+    $project_id = 'no-mappings-with-code';
+    $extracted_dir = $this->extract_dir.$project_id;
+    (new Filesystem())->mkdir($extracted_dir);
+    file_put_contents($extracted_dir.'/code.xml', '<program/>');
+    $zip_path = $this->extract_dir.$project_id.'.catrobat';
+    file_put_contents($zip_path, 'zip');
+
+    $this->reconstructor->method('reconstruct')->willReturn(null);
+
+    $file_repository = $this->createMock(ProjectFileRepository::class);
+    $file_repository->method('checkIfProjectZipFileExists')->willReturn(false);
+    $file_repository->expects($this->once())->method('zipProject')->with($extracted_dir.'/', $project_id);
+    $file_repository->method('getProjectZipFile')->willReturn(new File($zip_path));
+
+    /** @var \ArrayObject<int, string> $seen_locks */
+    $seen_locks = new \ArrayObject();
+    $locks = new LockFactory(new class($seen_locks) extends InMemoryStore {
+      /** @param \ArrayObject<int, string> $seen_locks */
+      public function __construct(private readonly \ArrayObject $seen_locks)
+      {
+      }
+
+      #[\Override]
+      public function save(Key $key): void
+      {
+        $this->seen_locks->append((string) $key);
+        parent::save($key);
+      }
+    });
+
+    $loader = new ProjectsApiLoader(
+      $this->createStub(ProjectManager::class),
+      $this->createStub(ProjectSearchService::class),
+      $this->createStub(FeaturedRepository::class),
+      $this->createStub(TagRepository::class),
+      $this->createStub(ExtensionRepository::class),
+      new RequestStack(),
+      $this->createStub(CodeStatisticsService::class),
+      $file_repository,
+      $this->extracted_file_repository,
+      $this->createStub(LoggerInterface::class),
+      $this->reconstructor,
+      $locks,
+    );
+
+    $this->assertInstanceOf(File::class, $loader->getProjectCatrobatZipFile($project_id));
+    $this->assertSame([ProjectZipReconstructor::lockName($project_id)], $seen_locks->getArrayCopy());
+  }
+
+  #[Group('unit')]
+  public function testGetSimilarProjectsKeysetReturnsEmptyWhenProjectMissingOrExampleHasNullBase(): void
+  {
+    $orphan_example = $this->createStub(Project::class);
+    $orphan_example->method('isExample')->willReturn(true);
+    $orphan_example->method('getProject')->willReturn(null);
+
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->expects($this->exactly(2))
+      ->method('getProjectByID')
+      ->willReturnMap([
+        ['missing', true, []],
+        ['ex-orphan', true, [$orphan_example]],
+      ])
+    ;
+    $project_manager->expects($this->never())->method('getSimilarProjectsKeyset');
+
+    $loader = $this->loader($this->createStub(LoggerInterface::class), $project_manager);
+
+    $this->assertSame(['projects' => [], 'scores' => []], $loader->getSimilarProjectsKeyset('missing', '1.0', 10, 'pocketcode'));
+    $this->assertSame(['projects' => [], 'scores' => []], $loader->getSimilarProjectsKeyset('ex-orphan', '1.0', 10, 'pocketcode'));
+  }
+
+  #[Group('unit')]
+  public function testGetSimilarProjectsKeysetResolvesExampleBaseProjectAndForwardsCursor(): void
+  {
+    $owner = $this->createStub(User::class);
+    $owner->method('getId')->willReturn('user-1');
+
+    $base = $this->createStub(Project::class);
+    $base->method('isExample')->willReturn(false);
+    $base->method('getId')->willReturn('base-42');
+    $base->method('getUser')->willReturn($owner);
+
+    $example = $this->createStub(Project::class);
+    $example->method('isExample')->willReturn(true);
+    $example->method('getProject')->willReturn($base);
+
+    $similar = $this->createStub(Project::class);
+    $expected = ['projects' => [$similar], 'scores' => ['sim-1' => 14]];
+
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->expects($this->exactly(2))->method('getProjectByID')->with('ex-1', true)->willReturn([$example]);
+    $project_manager->expects($this->exactly(2))
+      ->method('getSimilarProjectsKeyset')
+      ->willReturnCallback(function (
+        string $source_id,
+        ?string $exclude_user_id,
+        string $flavor,
+        string $max_version,
+        int $limit,
+        ?int $cursor_score,
+        ?int $cursor_downloads,
+        ?string $cursor_id,
+        array $excluded,
+      ) use ($expected): array {
+        $this->assertSame('base-42', $source_id);
+        $this->assertSame('user-1', $exclude_user_id);
+        $this->assertSame('pocketcode', $flavor);
+        $this->assertSame('1.5', $max_version);
+        $this->assertSame(10, $limit);
+        $this->assertSame(['ex-1'], $excluded);
+
+        if (null !== $cursor_id) {
+          $this->assertSame(16, $cursor_score);
+          $this->assertSame(40, $cursor_downloads);
+          $this->assertSame('prev-9', $cursor_id);
+        }
+
+        return $expected;
+      })
+    ;
+
+    $loader = $this->loader($this->createStub(LoggerInterface::class), $project_manager);
+
+    $this->assertSame($expected, $loader->getSimilarProjectsKeyset('ex-1', '1.5', 10, 'pocketcode', 16, 40, 'prev-9'));
+    $this->assertSame([$similar], $loader->getRecommendedProjectsKeyset('ex-1', 'similar', '1.5', 10, 'pocketcode'));
   }
 
   private function loader(LoggerInterface $logger, ?ProjectManager $project_manager = null, ?RequestStack $request_stack = null): ProjectsApiLoader

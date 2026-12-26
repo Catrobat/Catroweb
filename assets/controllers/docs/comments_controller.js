@@ -73,6 +73,7 @@ export default class extends Controller {
     el.className = comment.parent_id ? 'single-reply' : 'single-comment'
     el.id = `comment-${comment.id}`
     el.dataset.commentId = comment.id
+    el.dataset.createdAt = comment.created_at
 
     const profile = this.profileUrlValue.replace(
       '__USER_ID__',
@@ -129,7 +130,11 @@ export default class extends Controller {
       replies.className = 'docs-comments__replies'
       if (comment.reply_count > 0) {
         const toggle = this.button('replies', 'forum', '')
-        toggle.append(String(comment.reply_count))
+        toggle.dataset.replyCount = comment.reply_count
+        const label = document.createElement('span')
+        label.className = 'docs-comments__replies-label'
+        label.textContent = this.replyCountLabel(comment.reply_count)
+        toggle.append(label)
         replies.append(toggle)
       }
       body.append(replies)
@@ -181,22 +186,48 @@ export default class extends Controller {
     this.element.querySelector('.docs-comments__title').after(this.formTarget)
   }
 
-  async showReplies(comment, toggle) {
-    toggle.remove()
-    const container = comment.querySelector('.docs-comments__replies')
-    let cursor = null
-    do {
-      const data = await this.fetchPage(
-        `${this.commentsUrlValue}/${comment.dataset.commentId}/replies`,
-        cursor,
-      )
-      if (!data) return
-      // The API lists newest first; a thread reads oldest first.
-      for (const reply of data.data) {
-        container.prepend(this.render(reply))
+  showReplies(comment, toggle) {
+    return withDisabledButton(toggle, async () => {
+      const container = comment.querySelector('.docs-comments__replies')
+      const url = `${this.commentsUrlValue}/${comment.dataset.commentId}/replies`
+      const label = toggle.querySelector('.docs-comments__replies-label')
+      label.textContent = this.element.dataset.transLoadingReplies
+      toggle.setAttribute('aria-busy', 'true')
+      let cursor = toggle.dataset.nextCursor || null
+      try {
+        do {
+          const data = await this.fetchPage(url, cursor)
+          if (!data) return
+          for (const reply of data.data) {
+            this.insertReply(container, reply)
+          }
+          cursor = data.has_more ? data.next_cursor : null
+          toggle.dataset.nextCursor = cursor ?? ''
+        } while (cursor)
+        toggle.remove()
+      } finally {
+        // A reply posted while loading changed the count.
+        label.textContent = this.replyCountLabel(toggle.dataset.replyCount)
+        toggle.removeAttribute('aria-busy')
       }
-      cursor = data.has_more ? data.next_cursor : null
-    } while (cursor)
+    })
+  }
+
+  replyCountLabel(count) {
+    return this.element.dataset.transShowReplies.replace('%count%', String(count))
+  }
+
+  // Replies read oldest first, the API's order (date, then id) reversed. Pages and a reply posted
+  // meanwhile can arrive in any order, so each reply goes into its place, once.
+  insertReply(container, reply) {
+    const shown = [...container.children].filter((el) => el.dataset.createdAt)
+    if (shown.some((el) => el.dataset.commentId === reply.id)) return
+    const date = Date.parse(reply.created_at)
+    const next = shown.find((el) => {
+      const shownDate = Date.parse(el.dataset.createdAt)
+      return shownDate > date || (shownDate === date && el.dataset.commentId > reply.id)
+    })
+    container.insertBefore(this.render(reply), next ?? null)
   }
 
   post(event) {
@@ -235,9 +266,20 @@ export default class extends Controller {
     if (response.status === 201) {
       const comment = await response.json()
       if (comment.parent_id) {
-        document
-          .querySelector(`#comment-${CSS.escape(comment.parent_id)} .docs-comments__replies`)
-          ?.append(this.render(comment))
+        const replies = document.querySelector(
+          `#comment-${CSS.escape(comment.parent_id)} .docs-comments__replies`,
+        )
+        // Replies not opened yet: count the new one too.
+        const toggle = replies?.querySelector('[data-comment-action="replies"]')
+        if (toggle) {
+          toggle.dataset.replyCount = Number(toggle.dataset.replyCount) + 1
+          // While loading, the label stays "Loading replies…"; it is rebuilt when loading ends.
+          if (!toggle.hasAttribute('aria-busy')) {
+            toggle.querySelector('.docs-comments__replies-label').textContent =
+              this.replyCountLabel(toggle.dataset.replyCount)
+          }
+        }
+        if (replies) this.insertReply(replies, comment)
       } else {
         this.listTarget.prepend(this.render(comment))
       }
@@ -284,7 +326,7 @@ export default class extends Controller {
 
   report(id) {
     const data = this.element.dataset
-    import('../../Moderation/ReportDialog').then(({ showReportDialog }) =>
+    import('../../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) =>
       showReportDialog({
         contentType: 'comment',
         contentId: id,
@@ -303,6 +345,7 @@ export default class extends Controller {
           suspended: data.transSuspended,
           rateLimited: data.transReportRateLimited,
           notePlaceholder: data.transReportPlaceholder,
+          ...reportDialogTexts(data),
         },
       }),
     )

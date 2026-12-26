@@ -153,9 +153,11 @@ class RegistrationController extends AbstractController
 
     $user->setParentEmail($newEmail);
     $this->entity_manager->flush();
-    $this->parental_consent_service->sendConsentRequest($user);
-
-    $this->addFlash('success', 'Consent request sent to '.$newEmail);
+    if ($this->parental_consent_service->sendConsentRequest($user)) {
+      $this->addFlash('success', 'Consent request sent to '.$newEmail);
+    } else {
+      $this->addFlash('error', 'Consent request could not be sent. Please try again later.');
+    }
 
     return $this->redirectToRoute('consent_pending');
   }
@@ -182,8 +184,11 @@ class RegistrationController extends AbstractController
       return $this->redirectToRoute('consent_pending');
     }
 
-    $this->parental_consent_service->sendConsentRequest($user);
-    $this->addFlash('success', 'Consent email resent to '.$user->getParentEmail());
+    if ($this->parental_consent_service->sendConsentRequest($user)) {
+      $this->addFlash('success', 'Consent email resent to '.$user->getParentEmail());
+    } else {
+      $this->addFlash('error', 'Consent email could not be sent. Please try again later.');
+    }
 
     return $this->redirectToRoute('consent_pending');
   }

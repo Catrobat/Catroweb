@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api\Services\Search;
 
 use App\Api\Services\Base\AbstractResponseManager;
+use App\Api\Services\Followers\FollowersApiLoader;
 use App\Api\Services\Projects\ProjectsResponseManager;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
@@ -18,6 +19,7 @@ use OpenAPI\Server\Model\SearchResponse;
 use OpenAPI\Server\Model\SearchResponseScratchProjectsInner;
 use OpenAPI\Server\Model\SearchResponseStudiosInner;
 use OpenAPI\Server\Service\SerializerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SearchResponseManager extends AbstractResponseManager
@@ -30,6 +32,8 @@ class SearchResponseManager extends AbstractResponseManager
     protected StudioManager $studioManager,
     private readonly UserAvatarService $user_avatar_service,
     private readonly ProjectManager $project_manager,
+    private readonly FollowersApiLoader $followers_api_loader,
+    private readonly Security $security,
   ) {
     parent::__construct($translator, $serializer, $cache);
   }
@@ -48,30 +52,49 @@ class SearchResponseManager extends AbstractResponseManager
     ]);
   }
 
+  /**
+   * @param User[] $users
+   */
   public function getUsersSearchResponse(array $users, int $total): array
   {
-    $users_data_response = [];
-    $users_data_response['users'] = [];
-    $users_data_response['users_total'] = $total;
+    $users_data_response = [
+      'users' => [],
+      'users_total' => $total,
+    ];
+
+    if ([] === $users) {
+      return $users_data_response;
+    }
+
+    $user_ids = array_values(array_filter(
+      array_map(static fn (User $user): ?string => $user->getId(), $users),
+      static fn (?string $id): bool => null !== $id
+    ));
+    $viewer = $this->security->getUser();
+    $viewer_id = $viewer instanceof User ? $viewer->getId() : null;
+    $minor_id = $this->project_manager->getCurrentMinorId();
+
+    $project_counts = $this->followers_api_loader->getProjectCountsForUsers($user_ids, $minor_id);
+    $follower_counts = $this->followers_api_loader->getFollowerCountsForUsers($user_ids);
+    $following_counts = $this->followers_api_loader->getFollowingCountsForUsers($user_ids);
 
     foreach ($users as $user) {
-      $user_data = $this->getBasicUserDataResponse($user);
-      $users_data_response['users'][] = $user_data;
+      $user_id = (string) $user->getId();
+      $projects_count = (null !== $viewer_id && $viewer_id === $user_id)
+        ? $this->project_manager->countUserProjectsVisibleToCurrentUser($user_id)
+        : ($project_counts[$user_id] ?? 0);
+
+      $users_data_response['users'][] = new BasicUserDataResponse([
+        'id' => $user->getId(),
+        'username' => $user->getUsername(),
+        'avatar' => $this->user_avatar_service->getVariants($user),
+        'projects' => $projects_count,
+        'followers' => $follower_counts[$user_id] ?? 0,
+        'following' => $following_counts[$user_id] ?? 0,
+      ]);
     }
 
     return $users_data_response;
-  }
-
-  public function getBasicUserDataResponse(User $user): BasicUserDataResponse
-  {
-    return new BasicUserDataResponse([
-      'id' => $user->getId(),
-      'username' => $user->getUsername(),
-      'avatar' => $this->user_avatar_service->getVariants($user),
-      'projects' => $this->project_manager->countUserProjectsVisibleToCurrentUser((string) $user->getId()),
-      'followers' => $user->getFollowers()->count(),
-      'following' => $user->getFollowing()->count(),
-    ]);
   }
 
   /**

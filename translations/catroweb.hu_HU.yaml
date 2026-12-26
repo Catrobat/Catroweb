@@ -153,6 +153,7 @@ project:
     Igen, töröld!
     Mégse
   my_projects: 'Megosztott projektjeim'
+  following: 'Újdonságok azoktól, akiket követsz'
   trending: 'Felkapott projektek'
   popular: 'Népszerű projektek'
   random: 'Véletlenszerű projektek'
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Kitöltés gépi fordítással'
   machineTranslationFailed: 'A gépi fordítás most nem érhető el. Próbáld újra később.'
   machineTranslationUnsupported: 'Ehhez a nyelvhez nem érhető el gépi fordítás.'
-  signApp:
-    generate_key: Kulcs létrehozása
-    help: Súgó
 remixGraph:
   showRemixGraph: 'Remixgráf'
   by: 'készítette:'
@@ -469,6 +467,10 @@ registration:
     helpTitle: 'Nem kaptad meg az e-mailt?'
     hint: 'Nézd meg a spam mappát. A link 24 óráig érvényes.'
     resendButton: 'Megerősítő e-mail újraküldése'
+    wrongEmail: 'Rossz e-mail-címet adtál meg?'
+    changeButton: 'E-mail-cím módosítása'
+    changed: 'Kész! Új megerősítő e-mailt küldtünk a javított címre.'
+    rateLimited: 'Ma túl sokszor módosítottad az e-mail-címedet. Próbáld újra holnap.'
   consentPending:
     title: 'Várakozás szülői beleegyezésre'
     message: 'Az e-mail-címed megerősítve! Mielőtt teljes mértékben használhatnád a platformot, egy szülőnek vagy gondviselőnek bele kell egyeznie.'
@@ -607,6 +609,7 @@ admin:
     removableObjects: 'Eltávolítható objektumok'
 recommender:
   moreFromThisUser: 'Továbbiak tőle: %username%'
+  similarProjects: Hasonló projektek
 codeview:
   title: 'Kódnézet'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: 'Úgy tűnik, nincsenek projektekkel kapcsolatos értesítéseid.'
   studio-deletion-warning:
     message: 'A(z) "%studio_name%" stúdiódban nincsenek projektek, és 90 napja nem történt benne semmi. %days% nap múlva törlődik, hacsak nem adsz hozzá egy projektet.'
+    requester: 'A(z) "%studio_name%" stúdióban, amelyhez csatlakozni szeretnél, nincsenek projektek, és 90 napja nem történt benne semmi. %days% nap múlva törlődik, a kérelmeddel együtt.'
   project-files-lost:
     message: 'Egy szerverhiba miatt elvesztek %count% projekted fájljai: %projects%. Rejtve maradnak, amíg újra fel nem töltöd őket a Pocket Code-ból. Azokat a projekteket, amelyeket 14 napon belül nem töltesz fel újra, töröljük.'
     more: 'és még %count%'
@@ -1039,7 +1043,26 @@ notForKids:
   confirmYes: 'Igen, folytatom!'
 moderation:
   report:
-    title: '%content_type% jelentése'
+    title_project: "Projekt jelentése"
+    title_comment: "Hozzászólás jelentése"
+    title_user: "Felhasználó jelentése"
+    title_studio: "Stúdió jelentése"
+    note_label: "További részletek"
+    select_category: "Válassz egy kategóriát"
+    category:
+      copyright: "Szerzői jog"
+      sexual_content: "Szexuális tartalom"
+      graphic_violence: "Brutális erőszak"
+      hateful_content: "Gyűlöletkeltő tartalom"
+      improper_rating: "Helytelen besorolás"
+      spam: "Spam"
+      other: "Egyéb"
+      inappropriate: "Nem megfelelő"
+      harassment: "Zaklatás"
+      impersonation: "Megszemélyesítés"
+      inappropriate_profile: "Nem megfelelő profil"
+      spam_account: "Spam fiók"
+      inappropriate_content: "Nem megfelelő tartalom"
     reason_placeholder: 'Írd le, miért jelented ezt...'
     submit: 'Jelentés beküldése'
     success: 'A jelentésedet beküldtük. Köszönjük!'
@@ -1049,6 +1072,22 @@ moderation:
     unverified: 'Győződj meg róla, hogy be vagy jelentkezve, és a fiókod e-mail-címe meg van erősítve.'
     rate_limited: 'Túl gyorsan küldöd a jelentéseket. Várj egy kicsit, és próbáld újra.'
     suspended: 'A fiókod fel van függesztve.'
+  my_reports:
+    title: "Jelentéseim"
+    all: "Mind"
+    pending: "Függőben"
+    accepted: "Elfogadva"
+    rejected: "Elutasítva"
+    empty_all: "Még nem küldtél be jelentést."
+    empty_pending: "Nincs függőben lévő jelentés."
+    empty_accepted: "Nincs elfogadott jelentés."
+    empty_rejected: "Nincs elutasított jelentés."
+    report_project: "Projektjelentés"
+    report_comment: "Hozzászólás-jelentés"
+    report_user: "Felhasználójelentés"
+    report_studio: "Stúdiójelentés"
+    category: "Kategória: %category%"
+    resolved: "Elbírálva: %date%"
   appeal:
     button: 'Fellebbezés'
     title: 'Fellebbezés a döntés ellen'
@@ -1110,6 +1149,8 @@ docs:
   video: "Videó lejátszása (a YouTube-ról töltődik be)"
   comments: "Hozzászólások és tippek"
   comments_empty: "Még nincs hozzászólás. Valami nem világos, vagy van egy tipped? Írd ide."
+  show_replies: "Válaszok megjelenítése (%count%)"
+  loading_replies: "Válaszok betöltése…"
   reference_jump:
     start: "Indítás"
     move: "Mozgás"

@@ -10,8 +10,6 @@ use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\Notifications\CatroNotification;
 use App\DB\Entity\User\Notifications\FollowNotification;
 use App\DB\Entity\User\Notifications\LikeNotification;
-use App\DB\Entity\User\RecommenderSystem\UserLikeSimilarityRelation;
-use App\DB\Entity\User\RecommenderSystem\UserRemixSimilarityRelation;
 use App\DB\EntityRepository\User\UserRepository;
 use App\DB\Generator\MyUuidGenerator;
 use App\Utils\CanonicalFieldsUpdater;
@@ -132,7 +130,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   /**
    * @var Collection<int, User>
    */
-  #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'followers')]
+  #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'followers', fetch: 'EXTRA_LAZY')]
   protected Collection $following;
 
   /**
@@ -140,30 +138,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
    */
   #[ORM\OneToMany(targetEntity: ProjectLike::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
   protected Collection $likes;
-
-  /**
-   * @var Collection<int, UserLikeSimilarityRelation>
-   */
-  #[ORM\OneToMany(targetEntity: UserLikeSimilarityRelation::class, mappedBy: 'first_user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-  protected Collection $relations_of_similar_users_based_on_likes;
-
-  /**
-   * @var Collection<int, UserLikeSimilarityRelation>
-   */
-  #[ORM\OneToMany(targetEntity: UserLikeSimilarityRelation::class, mappedBy: 'second_user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-  protected Collection $reverse_relations_of_similar_users_based_on_likes;
-
-  /**
-   * @var Collection<int, UserRemixSimilarityRelation>
-   */
-  #[ORM\OneToMany(targetEntity: UserRemixSimilarityRelation::class, mappedBy: 'first_user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-  protected Collection $relations_of_similar_users_based_on_remixes;
-
-  /**
-   * @var Collection<int, UserRemixSimilarityRelation>
-   */
-  #[ORM\OneToMany(targetEntity: UserRemixSimilarityRelation::class, mappedBy: 'second_user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-  protected Collection $reverse_relations_of_similar_users_based_on_remixes;
 
   #[ORM\Column(type: Types::STRING, length: 300, nullable: true)]
   protected ?string $google_id = null;
@@ -298,10 +272,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
     $this->followers = new ArrayCollection();
     $this->following = new ArrayCollection();
     $this->likes = new ArrayCollection();
-    $this->relations_of_similar_users_based_on_likes = new ArrayCollection();
-    $this->reverse_relations_of_similar_users_based_on_likes = new ArrayCollection();
-    $this->relations_of_similar_users_based_on_remixes = new ArrayCollection();
-    $this->reverse_relations_of_similar_users_based_on_remixes = new ArrayCollection();
   }
 
   public function getAppleId(): ?string

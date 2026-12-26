@@ -153,6 +153,7 @@ project:
     Ναι, διάγραψέ τον!
     Ακύρωση
   my_projects: 'Τα κοινοποιημένα έργα μου'
+  following: 'Νέα από άτομα που ακολουθείτε'
   trending: 'Δημοφιλή τώρα'
   popular: 'Δημοφιλή έργα'
   random: 'Τυχαία έργα'
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Συμπλήρωση με αυτόματη μετάφραση'
   machineTranslationFailed: 'Η αυτόματη μετάφραση δεν είναι διαθέσιμη αυτή τη στιγμή. Δοκίμασε ξανά αργότερα.'
   machineTranslationUnsupported: 'Η αυτόματη μετάφραση δεν είναι διαθέσιμη για αυτή τη γλώσσα.'
-  signApp:
-    generate_key: Δημιουργία κλειδιού
-    help: Βοήθεια
 remixGraph:
   showRemixGraph: 'Γράφημα ανακατασκευών'
   by: 'από'
@@ -469,6 +467,10 @@ registration:
     helpTitle: 'Δεν έλαβες το email;'
     hint: 'Έλεγξε τον φάκελο ανεπιθύμητων. Ο σύνδεσμος ισχύει για 24 ώρες.'
     resendButton: 'Επαναποστολή email επαλήθευσης'
+    wrongEmail: 'Έβαλες λάθος διεύθυνση email;'
+    changeButton: 'Αλλαγή διεύθυνσης email'
+    changed: 'Έτοιμο! Στείλαμε νέο email επιβεβαίωσης στη διορθωμένη διεύθυνση.'
+    rateLimited: 'Άλλαξες τη διεύθυνση email σου πάρα πολλές φορές σήμερα. Δοκίμασε ξανά αύριο.'
   consentPending:
     title: 'Αναμονή για γονική συγκατάθεση'
     message: 'Το email σου επαληθεύτηκε! Για να μπορείς να χρησιμοποιείς πλήρως την πλατφόρμα, πρέπει πρώτα να δώσει συγκατάθεση ένας γονέας ή κηδεμόνας.'
@@ -607,6 +609,7 @@ admin:
     removableObjects: 'Αντικείμενα προς αφαίρεση'
 recommender:
   moreFromThisUser: 'Περισσότερα από τον χρήστη %username%'
+  similarProjects: Παρόμοια έργα
 codeview:
   title: 'Προβολή κώδικα'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: 'Φαίνεται ότι δεν έχεις ειδοποιήσεις για έργα.'
   studio-deletion-warning:
     message: 'Το στούντιό σου «%studio_name%» δεν έχει έργα και δεν έχει γίνει τίποτα σε αυτό εδώ και 90 ημέρες. Θα διαγραφεί σε %days% ημέρες, εκτός αν προσθέσεις ένα έργο.'
+    requester: 'Το στούντιο «%studio_name%», στο οποίο ζήτησες να γίνεις μέλος, δεν έχει έργα και δεν έχει γίνει τίποτα σε αυτό εδώ και 90 ημέρες. Θα διαγραφεί σε %days% ημέρες, μαζί με το αίτημά σου.'
   project-files-lost:
     message: 'Ένα σφάλμα διακομιστή προκάλεσε την απώλεια των αρχείων %count% έργων σου: %projects%. Είναι κρυμμένα μέχρι να τα ανεβάσεις ξανά από το Pocket Code. Τα έργα που δεν θα ανέβουν ξανά μέσα σε 14 ημέρες θα διαγραφούν.'
     more: 'και %count% ακόμα'
@@ -1039,7 +1043,26 @@ notForKids:
   confirmYes: 'Ναι, συνέχεια!'
 moderation:
   report:
-    title: 'Αναφορά: %content_type%'
+    title_project: "Αναφορά αυτού του έργου"
+    title_comment: "Αναφορά αυτού του σχολίου"
+    title_user: "Αναφορά αυτού του χρήστη"
+    title_studio: "Αναφορά αυτού του στούντιο"
+    note_label: "Επιπλέον λεπτομέρειες"
+    select_category: "Διάλεξε μια κατηγορία"
+    category:
+      copyright: "Πνευματικά δικαιώματα"
+      sexual_content: "Σεξουαλικό περιεχόμενο"
+      graphic_violence: "Έντονη βία"
+      hateful_content: "Περιεχόμενο μίσους"
+      improper_rating: "Ακατάλληλη βαθμολογία"
+      spam: "Ανεπιθύμητο περιεχόμενο"
+      other: "Άλλο"
+      inappropriate: "Ακατάλληλο"
+      harassment: "Παρενόχληση"
+      impersonation: "Πλαστοπροσωπία"
+      inappropriate_profile: "Ακατάλληλο προφίλ"
+      spam_account: "Λογαριασμός ανεπιθύμητου περιεχομένου"
+      inappropriate_content: "Ακατάλληλο περιεχόμενο"
     reason_placeholder: 'Περίγραψε γιατί το αναφέρεις...'
     submit: 'Υποβολή αναφοράς'
     success: 'Η αναφορά σου υποβλήθηκε. Ευχαριστούμε.'
@@ -1049,6 +1072,22 @@ moderation:
     unverified: 'Βεβαιώσου ότι έχεις συνδεθεί και ότι το email του λογαριασμού σου έχει επαληθευτεί.'
     rate_limited: 'Υποβάλλεις αναφορές πολύ γρήγορα. Περίμενε λίγο και δοκίμασε ξανά.'
     suspended: 'Ο λογαριασμός σου έχει ανασταλεί.'
+  my_reports:
+    title: "Οι αναφορές μου"
+    all: "Όλες"
+    pending: "Σε εκκρεμότητα"
+    accepted: "Αποδεκτές"
+    rejected: "Απορριφθείσες"
+    empty_all: "Δεν έχεις υποβάλει ακόμα καμία αναφορά."
+    empty_pending: "Καμία αναφορά σε εκκρεμότητα."
+    empty_accepted: "Καμία αποδεκτή αναφορά."
+    empty_rejected: "Καμία απορριφθείσα αναφορά."
+    report_project: "Αναφορά έργου"
+    report_comment: "Αναφορά σχολίου"
+    report_user: "Αναφορά χρήστη"
+    report_studio: "Αναφορά στούντιο"
+    category: "Κατηγορία: %category%"
+    resolved: "Επιλύθηκε: %date%"
   appeal:
     button: 'Προσφυγή'
     title: 'Προσφυγή κατά αυτής της απόφασης'
@@ -1110,6 +1149,8 @@ docs:
   video: "Αναπαραγωγή βίντεο (φορτώνει από το YouTube)"
   comments: "Σχόλια και συμβουλές"
   comments_empty: "Δεν υπάρχουν ακόμα σχόλια. Κάτι δεν είναι σαφές ή έχεις μια συμβουλή; Γράψ' την εδώ."
+  show_replies: "Εμφάνιση απαντήσεων (%count%)"
+  loading_replies: "Φόρτωση απαντήσεων…"
   reference_jump:
     start: "Ξεκίνα"
     move: "Κινήσου"

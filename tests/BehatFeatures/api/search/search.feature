@@ -109,6 +109,41 @@ Feature: Search projects and users
       | Name        |
       | Game Makers |
 
+  Scenario: Projects, users and studios named after an English stop word can be found
+    Given there are users:
+      | name | id |
+      | Will | 5  |
+    And there are projects:
+      | id | name     | description | owned by | downloads | views | upload time      | version |
+      | 11 | Will     |             | Fritz    | 3         | 12    | 01.01.2013 12:00 | 0.8.5   |
+      | 12 | The Will |             | Fritz    | 3         | 12    | 01.01.2013 12:00 | 0.8.5   |
+    And there are studios:
+      | id | name | description    | allow_comments | is_public |
+      | 1  | Will | Building games | true           | true      |
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I wait for the search index to be updated
+    And I request "GET" "/api/search?query=Will"
+    Then the response code should be "200"
+    And the search response should contain 2 projects
+    And the search response should contain the following projects:
+      | Name     |
+      | Will     |
+      | The Will |
+    And the search response should contain 1 users
+    And the search response should contain the following users:
+      | Name |
+      | Will |
+    And the search response should contain 1 studios
+    And the search response should contain the following studios:
+      | Name |
+      | Will |
+    When I request "GET" "/api/search?query=The+Will&type=projects"
+    Then the response code should be "200"
+    And the search response should contain 1 projects
+    And the search response should contain the following projects:
+      | Name     |
+      | The Will |
+
   Scenario: A cursor beyond Elasticsearch's result window returns an empty page instead of an error
     Given I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/search?query=Fritz&cursor=MTAwMDA%3D"

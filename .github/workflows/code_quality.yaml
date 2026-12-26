@@ -194,20 +194,6 @@ jobs:
       - name: 'Setup PHP and composer packages'
         uses: ./.github/actions/setup-php-composer
       - run: vendor/vimeo/psalm/psalm
-  #
-  # phpdd (Php Code Fixer):
-  #
-  #  - to search issues with deprecated functionality in newer interpreter versions.
-  #  - More information at: https://github.com/wapmorgan/PhpDeprecationDetector
-  #
-  #  phpdd:
-  #    name: PHP Static Analysis [Phpdd]
-  #    runs-on: ubuntu-latest
-  #    steps:
-  #      - uses: actions/checkout@v7.0.1
-  #      - name: "Setup PHP and composer packages"
-  #        uses: ./.github/actions/setup-php-composer
-  #      - run: bin/phpdd src tests                                                   # Currently disabled: https://github.com/wapmorgan/PhpDeprecationDetector/issues
 
   # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   # ** Twig **

@@ -88,13 +88,13 @@
 
 .report-date {
   font-size: 0.75rem;
-  color: light-dark(#999, #888);
+  color: light-dark(#5a6374, #a0aec0);
   margin-top: 0.25rem;
 }
 
 .report-resolved {
   font-size: 0.75rem;
-  color: light-dark(#999, #888);
+  color: light-dark(#5a6374, #a0aec0);
   margin-top: 0.125rem;
 }
 

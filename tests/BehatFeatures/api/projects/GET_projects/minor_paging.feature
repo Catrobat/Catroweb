@@ -103,3 +103,24 @@ Feature: Minors page through public project lists without losing pages to hidden
     Then the response status code should be "200"
     And the client response should contain "OwnPublic"
     And the client response should not contain "MidAdult"
+
+  Scenario: A hidden project inside the first page does not end "similar" recommendations early
+    Given there are projects:
+      | id | name      | owned by  | not_for_kids | upload time      |
+      | 6  | OwnPublic | MinorUser | 0            | 05.01.2026 10:00 |
+    And there are project code statistics:
+      | project_id | brick_counts |
+      | 1          | SetXBrick:1  |
+      | 2          | SetXBrick:1  |
+      | 3          | SetXBrick:1  |
+      | 6          | SetXBrick:1  |
+    When I request "GET" "/api/projects/6/recommendations?category=similar&limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"NewSafe"'
+    And the JSON response field "has_more" should be "true"
+    And I save the next_cursor from the response
+    When I request page 2 with the saved cursor at "/api/projects/6/recommendations?category=similar&limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"OldSafe"'
+    And the JSON response field "has_more" should be "false"
+    And the client response should not contain "MidAdult"

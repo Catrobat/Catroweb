@@ -12,9 +12,13 @@ use App\Api\Services\Studio\StudioResponseManager;
 use App\Api\Services\User\UserApiFacade;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
+use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\Project\ProjectLike;
+use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Entity\User\Notifications\CatroNotification;
 use App\DB\Entity\User\User;
+use App\DB\Enum\ReportState;
 use App\Security\Authentication\JwtRefresh\RefreshTokenService;
 use App\Security\Authentication\PasswordSessionService;
 use App\Security\Captcha\CaptchaVerifier;
@@ -28,9 +32,12 @@ use OpenAPI\Server\Model\UpdateUserRequest;
 use OpenAPI\Server\Model\UserDataExportResponse;
 use OpenAPI\Server\Model\UserDataExportResponseCommentsInner;
 use OpenAPI\Server\Model\UserDataExportResponseFollowersInner;
+use OpenAPI\Server\Model\UserDataExportResponseNotificationsInner;
 use OpenAPI\Server\Model\UserDataExportResponseProfile;
 use OpenAPI\Server\Model\UserDataExportResponseProjectsInner;
 use OpenAPI\Server\Model\UserDataExportResponseReactionsInner;
+use OpenAPI\Server\Model\UserDataExportResponseReportsInner;
+use OpenAPI\Server\Model\UserDataExportResponseStudiosInner;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
@@ -234,10 +241,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     $is_own_profile = $viewer instanceof User && $viewer->getId() === $user->getId();
     $page = $this->studio_api_loader->loadUserStudiosPage($user, $limit, $cursor_id, $is_own_profile);
 
-    $studio_responses = [];
-    foreach ($page['studios'] as $studio) {
-      $studio_responses[] = $this->studio_response_manager->createStudioResponseWithUserContext($studio, $viewer);
-    }
+    $studio_responses = $this->studio_response_manager->createStudioResponses($page['studios'], $viewer);
 
     $next_cursor = null;
     if ($page['has_more'] && [] !== $page['studios']) {
@@ -512,6 +516,9 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       'about' => $user->getAbout(),
       'currently_working_on' => $user->getCurrentlyWorkingOn(),
       'created_at' => $this->toDateTime($user->getCreatedAt()),
+      'date_of_birth' => $user->getDateOfBirth()?->format('Y-m-d'),
+      'parent_email' => $user->getParentEmail(),
+      'consent_status' => $user->getConsentStatus(),
     ]);
 
     $projects = [];
@@ -544,6 +551,8 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
         'text' => $comment->getText(),
         'posted_at' => $comment->getUploadDate(),
         'parent_id' => $comment->getParentId(),
+        'project_id' => $comment->getProject()?->getId(),
+        'studio_id' => $comment->getStudio()?->getId(),
       ]);
     }
 
@@ -567,7 +576,74 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       'reactions' => $reactions,
       'followers' => $followers,
       'following' => $following,
+      'reports' => $this->loadReports($user),
+      'notifications' => $this->loadNotifications($user),
+      'studios' => $this->loadStudios($user),
     ]);
+  }
+
+  /**
+   * @return UserDataExportResponseReportsInner[]
+   */
+  private function loadReports(User $user): array
+  {
+    /** @var ContentReport[] $reports */
+    $reports = $this->entity_manager->getRepository(ContentReport::class)->findBy(['reporter' => $user], ['created_at' => 'ASC']);
+
+    return array_map(
+      fn (ContentReport $report): UserDataExportResponseReportsInner => new UserDataExportResponseReportsInner([
+        'id' => $report->getId(),
+        'content_type' => $report->getContentType(),
+        'content_id' => $report->getContentId(),
+        'category' => $report->getCategory(),
+        'note' => $report->getNote(),
+        'state' => strtolower(ReportState::from($report->getState())->name),
+        'created_at' => $report->getCreatedAt(),
+        'resolved_at' => $report->getResolvedAt(),
+      ]),
+      $reports,
+    );
+  }
+
+  /**
+   * @return UserDataExportResponseNotificationsInner[]
+   */
+  private function loadNotifications(User $user): array
+  {
+    /** @var CatroNotification[] $notifications */
+    $notifications = $this->entity_manager->getRepository(CatroNotification::class)->findBy(['user' => $user], ['created_at' => 'ASC']);
+
+    return array_map(
+      fn (CatroNotification $notification): UserDataExportResponseNotificationsInner => new UserDataExportResponseNotificationsInner([
+        'id' => $notification->getId(),
+        'type' => $notification->getType(),
+        'title' => $notification->getTitle(),
+        'message' => $notification->getMessage(),
+        'seen' => $notification->getSeen(),
+        'created_at' => $this->toDateTime($notification->getCreatedAt()),
+      ]),
+      $notifications,
+    );
+  }
+
+  /**
+   * @return UserDataExportResponseStudiosInner[]
+   */
+  private function loadStudios(User $user): array
+  {
+    /** @var StudioUser[] $memberships */
+    $memberships = $this->entity_manager->getRepository(StudioUser::class)->findBy(['user' => $user], ['created_on' => 'ASC']);
+
+    return array_map(
+      static fn (StudioUser $membership): UserDataExportResponseStudiosInner => new UserDataExportResponseStudiosInner([
+        'studio_id' => $membership->getStudio()->getId(),
+        'studio_name' => $membership->getStudio()->getName(),
+        'role' => $membership->getRole(),
+        'status' => $membership->getStatus(),
+        'joined_at' => $membership->getCreatedOn(),
+      ]),
+      $memberships,
+    );
   }
 
   /**

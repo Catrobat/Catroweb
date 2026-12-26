@@ -323,6 +323,41 @@ class ProjectsResponseManager extends AbstractResponseManager
    */
   public function createProjectsKeysetResponse(array $projects, int $limit, string $sort_by, ?string $attributes = null): ProjectsListResponse
   {
+    return $this->finalizeProjectsKeysetResponse(
+      $projects,
+      $limit,
+      $attributes,
+      fn (Project $last, string $last_id): string => match ($sort_by) {
+        'views' => $this->encodeIntKeysetCursor($last->getViews(), $last_id),
+        'downloads' => $this->encodeIntKeysetCursor($last->getDownloads(), $last_id),
+        default => $this->encodeDateKeysetCursor($last->getUploadedAt(), $last_id),
+      },
+    );
+  }
+
+  /**
+   * @param array<string, int> $scores
+   */
+  public function createSimilarProjectsKeysetResponse(array $projects, array $scores, int $limit, ?string $attributes = null): ProjectsListResponse
+  {
+    return $this->finalizeProjectsKeysetResponse(
+      $projects,
+      $limit,
+      $attributes,
+      fn (Project $last, string $last_id): string => $this->encodeScoreKeysetCursor(
+        $scores[$last_id] ?? 0,
+        $last->getDownloads(),
+        $last_id,
+      ),
+    );
+  }
+
+  /**
+   * @param array<Project>                    $projects
+   * @param callable(Project, string): string $build_cursor
+   */
+  private function finalizeProjectsKeysetResponse(array $projects, int $limit, ?string $attributes, callable $build_cursor): ProjectsListResponse
+  {
     $has_more = count($projects) > $limit;
     if ($has_more) {
       array_pop($projects);
@@ -340,11 +375,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       /** @var Project $last */
       $last = end($projects);
       $last_id = (string) $last->getId();
-      $next_cursor = match ($sort_by) {
-        'views' => $this->encodeIntKeysetCursor($last->getViews(), $last_id),
-        'downloads' => $this->encodeIntKeysetCursor($last->getDownloads(), $last_id),
-        default => $this->encodeDateKeysetCursor($last->getUploadedAt(), $last_id),
-      };
+      $next_cursor = $build_cursor($last, $last_id);
     }
 
     return new ProjectsListResponse([
