@@ -9,7 +9,10 @@ const mocks = new Map([
   ],
   ['../Layout/BadgeCache', 'export function clearSidebarBadge() {}'],
   ['../Layout/ImageVariants', 'export function buildPictureHTML() { return "<img>" }'],
-  ['../Layout/Snackbar', 'export const SnackbarDuration = {}; export function showSnackbar() {}'],
+  [
+    '../Layout/Snackbar',
+    'export const SnackbarDuration = {}; export function showSnackbar(...args) { globalThis.notificationSnackbars.push(args) }',
+  ],
 ])
 
 const hooks = registerHooks({
@@ -47,6 +50,7 @@ globalThis.document = {
   getElementById: (id) => (id.startsWith('no-notif') ? null : element),
 }
 globalThis.window = { addEventListener() {} }
+globalThis.notificationSnackbars = []
 
 await import('../../assets/User/NotificationsPage.js')
 hooks.deregister()
@@ -69,15 +73,7 @@ async function loadPages(t, pages) {
   }
   const empty = { parentElement: { classList } }
   t.mock.method(document, 'getElementById', (id) => (id === 'no-notif-all' ? empty : element))
-  let scroll
-  t.mock.method(window, 'addEventListener', (_event, callback) => {
-    scroll = callback
-  })
-  window.scrollY = 800
-  window.innerHeight = 1000
-  document.documentElement = { scrollHeight: 2000 }
-  globalThis.requestAnimationFrame = (callback) => callback()
-  t.after(() => delete globalThis.requestAnimationFrame)
+  const scroll = mockScroll(t)
   t.mock.method(globalThis, 'setTimeout', () => 0)
   start()
   await new Promise(setImmediate)
@@ -87,6 +83,19 @@ async function loadPages(t, pages) {
   }
   assert.equal(pages.length, 0)
   return classes
+}
+
+function mockScroll(t) {
+  let scroll
+  t.mock.method(window, 'addEventListener', (_event, callback) => {
+    scroll = callback
+  })
+  window.scrollY = 800
+  window.innerHeight = 1000
+  document.documentElement = { scrollHeight: 2000 }
+  globalThis.requestAnimationFrame = (callback) => callback()
+  t.after(() => delete globalThis.requestAnimationFrame)
+  return () => scroll()
 }
 
 test('an empty final page keeps the empty message hidden when earlier cards exist', async (t) => {
@@ -133,9 +142,11 @@ test('a notification with a sender links to their profile', async (t) => {
   assert.match(page, /<a href="\/app\/user\/user-1">Ada<\/a> commented in studio A\./)
 })
 
-test('Show more retries a failed first page and hides when the feed ends', async (t) => {
+test('scrolling pauses after a failed load and resumes after Show more succeeds', async (t) => {
   t.mock.method(globalThis, 'setTimeout', () => 0)
+  const scroll = mockScroll(t)
   html = ''
+  globalThis.notificationSnackbars.length = 0
   let click
   const showMore = {
     addEventListener: (_event, callback) => {
@@ -147,7 +158,12 @@ test('Show more retries a failed first page and hides when the feed ends', async
   )
   globalThis.notificationPages = [
     new Error('Network unavailable'),
-    { data: [{ id: '1', type: 'studio', message: 'Recovered' }], has_more: false },
+    {
+      data: [{ id: '1', type: 'studio', message: 'Recovered' }],
+      has_more: true,
+      next_cursor: 'next',
+    },
+    { data: [], has_more: false },
   ]
 
   start()
@@ -156,8 +172,42 @@ test('Show more retries a failed first page and hides when the feed ends', async
   assert.equal(showMore.hidden, false)
   assert.equal(showMore.disabled, false)
 
+  scroll()
+  await new Promise(setImmediate)
+  scroll()
+  await new Promise(setImmediate)
+  assert.equal(globalThis.notificationPages.length, 2)
+  assert.equal(globalThis.notificationSnackbars.length, 1)
+
   click()
   await new Promise(setImmediate)
   assert.match(html, /Recovered/)
+  assert.equal(showMore.hidden, false)
+
+  scroll()
+  await new Promise(setImmediate)
+  assert.equal(globalThis.notificationPages.length, 0)
   assert.equal(showMore.hidden, true)
+})
+
+test('a failed background mark-as-read request stays silent when the feed loads', async (t) => {
+  let markAsRead
+  t.mock.method(globalThis, 'setTimeout', (callback) => {
+    markAsRead = callback
+  })
+  html = ''
+  globalThis.notificationSnackbars.length = 0
+  globalThis.notificationPages = [
+    { data: [{ id: '1', type: 'studio', message: 'Studio warning' }], has_more: false },
+    new Error('Network unavailable'),
+  ]
+
+  start()
+  await new Promise(setImmediate)
+  markAsRead()
+  await new Promise(setImmediate)
+
+  assert.match(html, /Studio warning/)
+  assert.equal(globalThis.notificationPages.length, 0)
+  assert.equal(globalThis.notificationSnackbars.length, 0)
 })

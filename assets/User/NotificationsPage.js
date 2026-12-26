@@ -100,6 +100,7 @@ class UserNotifications {
     this.imgAsset = imgAsset
     this.unknownUser = unknownUser
     this.showMore = document.getElementById('notifications-show-more')
+    this.failedTabs = new Set()
 
     this.cursors = {
       all: null,
@@ -158,7 +159,7 @@ class UserNotifications {
         const position = window.scrollY
         const bottom = document.documentElement.scrollHeight - window.innerHeight
         const pctVertical = position / bottom
-        if (pctVertical >= 0.7) this.fetchActiveTab()
+        if (pctVertical >= 0.7 && !this.failedTabs.has(this.activeTab)) this.fetchActiveTab()
         scrollTicking = false
       })
     })
@@ -188,8 +189,10 @@ class UserNotifications {
         this.cursors[type] = data.next_cursor
         this.hasMore[type] = data.has_more
         this.updateNoNotificationsPlaceholder(type)
+        this.failedTabs.delete(type)
       })
       .catch((error) => {
+        this.failedTabs.add(type)
         this._removeSkeletons(container)
         this.handleError(error)
       })
@@ -357,8 +360,8 @@ class UserNotifications {
       new ApiFetch(this.markAllSeenUrl, 'PUT')
         .run()
         .then(() => this.hideBadge())
-        .catch((error) => {
-          this.handleError(error)
+        .catch(() => {
+          // Leave the badge alone if this background request fails.
         })
     }, 2000)
   }
