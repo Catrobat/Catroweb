@@ -14,6 +14,7 @@ use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -55,6 +56,7 @@ class StorageLifecycleService
     private readonly ScreenshotRepository $screenshot_repository,
     private readonly LoggerInterface $logger,
     private readonly ContentModerationActionRepository $moderation_actions,
+    private readonly ManagerRegistry $doctrine,
     #[Autowire('%catrobat.file.storage.dir%')]
     private readonly string $storage_dir = '',
   ) {
@@ -103,23 +105,23 @@ class StorageLifecycleService
   }
 
   /**
-   * True if disk pressure alone moved the deadline of a project into the past: at normal disk usage it would still run.
-   * Its owner had no chance to be warned a week before, see EXPIRY_WARNING_DAYS.
+   * True if the deadline of a visible project is past. Disk pressure can move it there at once, and a project can
+   * wait behind one that failed to delete: its owner may never have been warned a week before, see EXPIRY_WARNING_DAYS.
+   * Hidden projects go at once, the owner can't see them anyway.
    */
-  private function isOverdueByDiskPressure(Project $project, int $tier, float $disk_ratio, \DateTime $now): bool
+  private function isOverdue(int $tier, \DateTime $expiry, \DateTime $now): bool
   {
-    return $disk_ratio >= self::DISK_PRESSURE_THRESHOLD
-      && $this->getExpiryDate($project, $tier, $disk_ratio) < $now
-      && $this->getExpiryDate($project, $tier) >= $now;
+    return self::HIDDEN_DAYS !== $tier && $expiry < $now;
   }
 
   /**
-   * The earliest creation time of a warning that is about the current, pressured deadline.
+   * The earliest creation time of a warning that is about the current, overdue deadline. The warning of the daily run
+   * can come a day early (it counts whole days), see sendExpiryWarnings().
    */
-  private function getPressureWarningSince(Project $project, \DateTime $expiry, \DateTime $now): \DateTime
+  private function getOverdueWarningSince(Project $project, \DateTime $expiry, \DateTime $now): \DateTime
   {
     return max(
-      (clone $expiry)->modify('-'.self::EXPIRY_WARNING_DAYS.' days'),
+      (clone $expiry)->modify('-'.(self::EXPIRY_WARNING_DAYS + 1).' days'),
       (clone $now)->modify('-'.self::EXPIRY_WARNING_VALID_DAYS.' days'),
       $project->getUploadedAt(),
     );
@@ -357,7 +359,7 @@ class StorageLifecycleService
       $held_ids = array_flip($this->moderation_actions->findHeldProjectIds());
 
       /** @var Project $project */
-      foreach ($projects as $project) {
+      foreach ($projects as $index => $project) {
         ++$checked;
 
         // Kept as evidence, also when the owner deleted it. The tier doesn't say so: the owner can see it.
@@ -387,10 +389,10 @@ class StorageLifecycleService
             continue;
           }
 
-          // Disk pressure moved the deadline into the past: the owner has the warning period first, as promised.
+          // Overdue: the owner has the warning period first, as promised, also when no earlier run could warn them.
           $owner = $project->getUser();
-          if ($owner instanceof User && $this->isOverdueByDiskPressure($project, $tier, $disk_ratio, $now)) {
-            $since = $this->getPressureWarningSince($project, $expiry, $now);
+          if ($owner instanceof User && $this->isOverdue($tier, $expiry, $now)) {
+            $since = $this->getOverdueWarningSince($project, $expiry, $now);
             $warned_until = (clone $now)->modify('-'.self::EXPIRY_WARNING_DAYS.' days');
             if (!$this->hasExpiryWarning($project, $owner, $since, $warned_until)) {
               continue;
@@ -417,9 +419,8 @@ class StorageLifecycleService
           $user = $project->getUser();
           // The lost-files notice already told the owner; "removed due to inactivity" would be wrong.
           if ($user instanceof User && !$lost_files_due) {
-            $notification = new ProjectDeletedNotification($user, $projectName);
-            $this->entity_manager->persist($notification);
-            $this->entity_manager->flush();
+            // Saved with the delete, not before it: a delete that fails must not leave a notice that repeats every run.
+            $this->entity_manager->persist(new ProjectDeletedNotification($user, $projectName));
           }
           $this->hardDeleteProject($project);
           ++$deleted;
@@ -435,9 +436,13 @@ class StorageLifecycleService
             'error' => $e->getMessage(),
             'exception' => $e,
           ]);
-          // A failed flush closes the EntityManager; every later delete would fail the same way.
+          // A failed flush closes the EntityManager and detaches the rest of the batch: start over with a fresh one,
+          // past the rows that stay (the ones before this project that were deleted are gone from the query).
           if (!$this->entity_manager->isOpen()) {
-            break 2;
+            $this->doctrine->resetManager();
+            $offset += $index + 1 - $deleted_in_batch;
+
+            continue 2;
           }
         }
       }
@@ -528,8 +533,15 @@ class StorageLifecycleService
         break;
       }
 
+      // Asked for every batch, as in deleteExpiredProjects(): nothing is deleted under a hold, so nothing to warn about.
+      $held_ids = array_flip($this->moderation_actions->findHeldProjectIds());
+
       /** @var Project $project */
       foreach ($projects as $project) {
+        if (isset($held_ids[$project->getId() ?? ''])) {
+          continue;
+        }
+
         $tier = $this->getRetentionTier($project);
         $retention_days = $this->applyDiskPressure($tier, $disk_ratio);
 
@@ -540,9 +552,9 @@ class StorageLifecycleService
         $expiry = $this->getExpiryDate($project, $tier, $disk_ratio);
         $days_left = (int) $now->diff($expiry)->format('%r%a');
 
-        // Disk pressure can move the deadline into the past at once: warn now, the deletion waits for the warning period.
-        $overdue_by_pressure = $this->isOverdueByDiskPressure($project, $tier, $disk_ratio, $now);
-        if (!$overdue_by_pressure && ($days_left <= 0 || $days_left > $warning_days)) {
+        // Already past the deadline (disk pressure, or a failed delete held it up): warn now, the deletion waits for the warning period.
+        $overdue = $this->isOverdue($tier, $expiry, $now);
+        if (!$overdue && ($days_left <= 0 || $days_left > $warning_days)) {
           continue;
         }
 
@@ -552,15 +564,15 @@ class StorageLifecycleService
         }
 
         // One warning per deadline. An older one is about a deadline that a login or re-upload has moved since.
-        $window_start = $overdue_by_pressure
-          ? $this->getPressureWarningSince($project, $expiry, $now)
+        $window_start = $overdue
+          ? $this->getOverdueWarningSince($project, $expiry, $now)
           : max((clone $now)->modify('-'.($warning_days + 1).' days'), $project->getUploadedAt());
 
         if ($this->hasExpiryWarning($project, $user, $window_start)) {
           continue;
         }
 
-        $notification = new ProjectExpiringNotification($user, $project, $overdue_by_pressure ? $warning_days : $days_left);
+        $notification = new ProjectExpiringNotification($user, $project, $overdue ? $warning_days : $days_left);
         $this->entity_manager->persist($notification);
         ++$warned;
       }

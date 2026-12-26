@@ -32,7 +32,7 @@ The avatar files (`public/resources/images/users/{avatar_key}-*`) are deleted wi
 
 `StorageLifecycleService` shortens project retention as the disk holding the projects fills: usage of 70% is logged as a warning, retention is halved at 85% and quartered at 95%. Uploads are not paused; one that no longer fits on the disk fails. `catrobat:storage:lifecycle` deletes expired projects daily. The retention shown in the admin project list and the API is the shortened one. `/admin/system/maintenance/list` shows disk usage and the pressure level (it follows the symlinks to the real disk).
 
-Shortened retention can put a deadline into the past at once. The owner still gets the week: the daily run warns them then, and deletes the project once that warning is 7 days old. A warning older than 14 days is stale (the pressure went and came back): the owner is warned again. Projects that are overdue without disk pressure are deleted as before.
+Shortened retention can put a deadline into the past at once, and a project can wait behind one that failed to delete. The owner still gets the week: for every visible project past its deadline that has an owner, the daily run warns them first and deletes the project once that warning is 7 days old. A warning older than 14 days is stale: the owner is warned again. Hidden projects are deleted at once. A project whose delete fails (a database row still refers to it) is logged and skipped; the run goes on with the next one.
 
 ## Projects with lost files
 

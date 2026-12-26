@@ -173,6 +173,10 @@ final class PurgeHiddenContentCommandTest extends KernelTestCase
 
     $storage = self::getContainer()->get(StorageLifecycleService::class);
     $this->assertInstanceOf(StorageLifecycleService::class, $storage);
+    // An overdue project goes once its owner was warned a week ago.
+    $storage->sendExpiryWarnings();
+    $this->em->getConnection()->executeStatement('UPDATE CatroNotification SET created_at = ? WHERE notification_type = ?', [new \DateTime('-8 days')->format('Y-m-d H:i:s'), 'project_expiring']);
+    $this->em->clear();
     $storage->deleteExpiredProjects();
     $this->em->clear();
 

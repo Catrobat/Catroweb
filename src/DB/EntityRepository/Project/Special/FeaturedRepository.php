@@ -36,7 +36,7 @@ class FeaturedRepository extends ServiceEntityRepository
     ;
     $qb->orderBy('e.priority', \SortDirection::Descending);
     $qb->leftJoin('e.project', 'project');
-    $qb->andWhere('project.id IS NULL OR (project.has_missing_files = false AND project.auto_hidden = false)');
+    $this->addShowableCondition($qb);
     $qb = $this->addMaxVersionCondition($qb, $max_version);
     $qb = $this->addFeaturedExampleFlavorCondition($qb, $flavor);
     $qb = $this->addPlatformCondition($qb, $platform);
@@ -54,7 +54,7 @@ class FeaturedRepository extends ServiceEntityRepository
       ->where('e.active = true')
     ;
     $qb->leftJoin('e.project', 'project');
-    $qb->andWhere('project.id IS NULL OR (project.has_missing_files = false AND project.auto_hidden = false)');
+    $this->addShowableCondition($qb);
     if (null !== $minor_id) {
       // In the query, so limit + 1 still sees whether more rows exist
       $qb->andWhere('project.id IS NULL OR project.not_for_kids = 0 OR project.user = :minor_id')
@@ -95,6 +95,14 @@ class FeaturedRepository extends ServiceEntityRepository
     } catch (NonUniqueResultException|NoResultException) {
       return false;
     }
+  }
+
+  /**
+   * An entry whose project is gone (deleted) shows only with a link of its own: without one it has nothing to show.
+   */
+  private function addShowableCondition(QueryBuilder $query_builder): void
+  {
+    $query_builder->andWhere("(project.id IS NULL AND e.url IS NOT NULL AND e.url <> '') OR (project.has_missing_files = false AND project.auto_hidden = false)");
   }
 
   private function addPlatformCondition(QueryBuilder $query_builder, ?string $platform = null): QueryBuilder
