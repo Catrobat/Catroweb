@@ -25,6 +25,15 @@ Feature: Project list to provides users with different categories of projects
       | "#home-projects__trending .project-list__title__btn-toggle__icon"     | "/"  |
       | "#home-projects__popular .project-list__title__btn-toggle__icon"      | "/"  |
 
+  Scenario Outline: The show more control of a project list is a button
+    Given I am on <page>
+    And I wait for the page to be loaded
+    Then the element <button> should be visible
+    Examples:
+      | button                                                            | page |
+      | "#home-projects__trending button.project-list__title__btn-toggle" | "/"  |
+      | "#home-projects__popular button.project-list__title__btn-toggle"  | "/"  |
+
   Scenario Outline: Each project list has its own container
     Given I am on <page>
     And I wait for the page to be loaded
