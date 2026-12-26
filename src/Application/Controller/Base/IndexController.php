@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Controller\Base;
 
+use App\Api\Services\Followers\FollowersApiLoader;
 use App\Api\Services\Utility\UtilityApiLoader;
 use App\Api\Services\Utility\UtilityResponseManager;
 use App\Application\Locale\LocaleEventListener;
@@ -28,6 +29,7 @@ class IndexController extends AbstractController
     private readonly UtilityResponseManager $utilityResponseManager,
     private readonly RequestStack $requestStack,
     private readonly ParameterBagInterface $parameterBag,
+    private readonly ?FollowersApiLoader $followersApiLoader = null,
   ) {
   }
 
@@ -43,6 +45,7 @@ class IndexController extends AbstractController
     return $this->render('Index/IndexPage.html.twig', [
       'is_first_oauth_login' => null !== $user && $user->isOauthUser() && !$user->isOauthPasswordCreated(),
       'first_banner' => $first_banner,
+      'has_following' => null !== $user && null !== $this->followersApiLoader && $this->followersApiLoader->countFollowing($user) > 0,
     ]);
   }
 

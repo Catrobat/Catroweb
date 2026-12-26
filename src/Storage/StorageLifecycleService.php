@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Storage;
 
+use App\DB\Entity\FeaturedBanner;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\Special\ExampleProject;
 use App\DB\Entity\Project\Special\FeaturedProject;
@@ -44,11 +45,8 @@ class StorageLifecycleService
   /** Days an owner has to re-upload a project whose files were lost, counted from the lost-files notice. */
   public const int LOST_FILES_GRACE_DAYS = 14;
 
-  /** @var string[]|null */
-  private ?array $featured_project_ids = null;
-
-  /** @var string[]|null */
-  private ?array $example_project_ids = null;
+  /** @var array<string, true>|null ids of the projects a featured, example or banner entry points at */
+  private ?array $protected_project_ids = null;
 
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
@@ -187,7 +185,7 @@ class StorageLifecycleService
   }
 
   /**
-   * Protected: featured, example, or admin-approved projects. Never deleted.
+   * Protected: featured (also as a banner), example, or admin-approved projects. Never deleted.
    */
   public function isProtected(Project $project): bool
   {
@@ -200,29 +198,21 @@ class StorageLifecycleService
       return false;
     }
 
-    if (null === $this->featured_project_ids) {
-      $this->featured_project_ids = $this->entity_manager->createQueryBuilder()
-        ->select('IDENTITY(f.project)')
-        ->from(FeaturedProject::class, 'f')
-        ->getQuery()
-        ->getSingleColumnResult()
-      ;
+    if (null === $this->protected_project_ids) {
+      $this->protected_project_ids = [];
+      foreach ([[FeaturedProject::class, 'f.project'], [ExampleProject::class, 'e.project'], [FeaturedBanner::class, 'b.project']] as [$entity, $field]) {
+        $ids = $this->entity_manager->createQueryBuilder()
+          ->select('IDENTITY('.$field.')')
+          ->from($entity, $field[0])
+          ->where($field.' IS NOT NULL') // entries whose project is gone
+          ->getQuery()
+          ->getSingleColumnResult()
+        ;
+        $this->protected_project_ids += array_fill_keys($ids, true);
+      }
     }
 
-    if (in_array($projectId, $this->featured_project_ids, true)) {
-      return true;
-    }
-
-    if (null === $this->example_project_ids) {
-      $this->example_project_ids = $this->entity_manager->createQueryBuilder()
-        ->select('IDENTITY(e.project)')
-        ->from(ExampleProject::class, 'e')
-        ->getQuery()
-        ->getSingleColumnResult()
-      ;
-    }
-
-    return in_array($projectId, $this->example_project_ids, true);
+    return isset($this->protected_project_ids[$projectId]);
   }
 
   /**
@@ -417,8 +407,9 @@ class StorageLifecycleService
 
         try {
           $user = $project->getUser();
-          // The lost-files notice already told the owner; "removed due to inactivity" would be wrong.
-          if ($user instanceof User && !$lost_files_due) {
+          // Only a visible project that moderation did not hide expired from inactivity. An invisible one was deleted
+          // by its owner or hidden by an admin, and the lost-files notice already told the owner about the other case.
+          if ($user instanceof User && $project->getVisible() && !$project->getAutoHidden() && !$lost_files_due) {
             // Saved with the delete, not before it: a delete that fails must not leave a notice that repeats every run.
             $this->entity_manager->persist(new ProjectDeletedNotification($user, $projectName));
           }

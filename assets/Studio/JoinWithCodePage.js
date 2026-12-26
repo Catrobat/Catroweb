@@ -13,6 +13,8 @@ function showError(message) {
 
 form?.addEventListener('submit', async (event) => {
   event.preventDefault()
+  if (submitButton.disabled) return
+
   const code = form.querySelector('#studio-join-code').value.trim()
   if (code === '') {
     showError(form.dataset.transInvalid)

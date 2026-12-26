@@ -239,6 +239,44 @@ class ProjectsResponseManagerTest extends TestCase
     $this->assertEquals($expected_expiry, $response->getRetentionExpiry());
   }
 
+  public function testCreateSimilarProjectsKeysetResponseEncodesScoreCursorAndSetsHasMore(): void
+  {
+    $first = $this->createProject('project-1');
+    $first->setDownloads(15);
+    $second = $this->createProject('project-2');
+    $second->setDownloads(7);
+    $third = $this->createProject('project-3');
+    $third->setDownloads(99);
+
+    $response = $this->response_manager->createSimilarProjectsKeysetResponse(
+      [$first, $second, $third],
+      ['project-1' => 20, 'project-2' => 8, 'project-3' => 2],
+      2,
+      'id,name',
+    );
+
+    $this->assertSame(['project-1', 'project-2'], array_map(static fn ($entry) => $entry->getId(), $response->getData() ?? []));
+    $this->assertTrue($response->isHasMore());
+    $this->assertSame(base64_encode('8|7|project-2'), $response->getNextCursor());
+  }
+
+  public function testCreateSimilarProjectsKeysetResponseWithoutMoreHasNullCursor(): void
+  {
+    $only = $this->createProject('project-1');
+    $only->setDownloads(3);
+
+    $response = $this->response_manager->createSimilarProjectsKeysetResponse(
+      [$only],
+      ['project-1' => 12],
+      2,
+      'id',
+    );
+
+    $this->assertSame(['project-1'], array_map(static fn ($entry) => $entry->getId(), $response->getData() ?? []));
+    $this->assertFalse($response->isHasMore());
+    $this->assertNull($response->getNextCursor());
+  }
+
   private function createResponseManager(ProjectManager $project_manager): ProjectsResponseManager
   {
     $url_generator = $this->createStub(UrlGeneratorInterface::class);

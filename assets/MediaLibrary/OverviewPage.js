@@ -1,5 +1,6 @@
 import './OverviewPage.css'
 
+import { getHorizontalScrollPosition, scrollTowardsEnd } from '../Components/HorizontalScroll'
 import { createPictureElement } from '../Layout/ImageVariants'
 import { showTopBarDefault, showTopBarDownload } from '../Layout/TopBar'
 import { getFileTypeFilter } from './FileTypeFilter'
@@ -207,18 +208,17 @@ if (overviewContainer) {
         })
 
         assetsGrid.addEventListener('scroll', () => {
+          updateChevronVisibility(assetsGrid, leftChevron, rightChevron)
+
           const activeState = categoryStates.get(category.id)
           if (!activeState || activeState.isLoading || !activeState.hasMore) {
             return
           }
 
           const threshold = 120
-          const rightEdge = assetsGrid.scrollLeft + assetsGrid.clientWidth
-          if (rightEdge >= assetsGrid.scrollWidth - threshold) {
+          if (getHorizontalScrollPosition(assetsGrid).end <= threshold) {
             loadMoreAssets(category.id, assetsGrid)
           }
-
-          updateChevronVisibility(assetsGrid, leftChevron, rightChevron)
         })
 
         assetsGrid.addEventListener(
@@ -227,7 +227,7 @@ if (overviewContainer) {
             if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
               return
             }
-            assetsGrid.scrollLeft += event.deltaY
+            scrollTowardsEnd(assetsGrid, event.deltaY)
             event.preventDefault()
           },
           { passive: false },
@@ -467,22 +467,21 @@ if (overviewContainer) {
   }
 
   function updateChevronVisibility(assetsGrid, leftChevron, rightChevron) {
-    const scrollWidth = assetsGrid.scrollWidth
-    const clientWidth = assetsGrid.clientWidth
+    const { max, left, right } = getHorizontalScrollPosition(assetsGrid)
 
-    if (scrollWidth <= clientWidth + 1) {
+    if (max <= 1) {
       leftChevron.style.display = 'none'
       rightChevron.style.display = 'none'
       return
     }
 
-    if (assetsGrid.scrollLeft <= 0) {
+    if (left <= 0) {
       leftChevron.style.display = 'none'
     } else {
       leftChevron.style.display = 'inline-flex'
     }
 
-    if (assetsGrid.scrollLeft + clientWidth >= scrollWidth - 1) {
+    if (right <= 1) {
       rightChevron.style.display = 'none'
     } else {
       rightChevron.style.display = 'inline-flex'

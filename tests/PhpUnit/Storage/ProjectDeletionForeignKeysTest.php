@@ -45,8 +45,13 @@ final class ProjectDeletionForeignKeysTest extends KernelTestCase
     $em->clear();
 
     $this->assertNull($em->find(Project::class, $project_id));
-    $this->assertNull($em->find(FeaturedProject::class, $featured_id)?->getProject());
-    $this->assertNull($em->find(ExampleProject::class, $example_id)?->getProject());
+    // The entries stay, only without the project: the foreign keys must not cascade.
+    $kept_featured = $em->find(FeaturedProject::class, $featured_id);
+    $kept_example = $em->find(ExampleProject::class, $example_id);
+    $this->assertInstanceOf(FeaturedProject::class, $kept_featured);
+    $this->assertInstanceOf(ExampleProject::class, $kept_example);
+    $this->assertNull($kept_featured->getProject());
+    $this->assertNull($kept_example->getProject());
   }
 
   public function testUserWhoApprovedAProjectCanBeDeleted(): void
@@ -66,7 +71,9 @@ final class ProjectDeletionForeignKeysTest extends KernelTestCase
     $em->clear();
 
     $this->assertNull($em->find(User::class, $moderator_id));
-    $this->assertNull($em->find(Project::class, $project_id)?->getApprovedByUser());
+    $kept_project = $em->find(Project::class, $project_id);
+    $this->assertInstanceOf(Project::class, $kept_project);
+    $this->assertNull($kept_project->getApprovedByUser());
   }
 
   private function entityManager(): EntityManagerInterface

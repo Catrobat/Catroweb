@@ -28,7 +28,7 @@ class FeaturedStudio
   protected ?int $id = null;
 
   #[ORM\ManyToOne(targetEntity: Studio::class, fetch: 'EAGER')]
-  #[ORM\JoinColumn(name: 'studio_id', referencedColumnName: 'id', nullable: false)]
+  #[ORM\JoinColumn(name: 'studio_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
   protected ?Studio $studio = null;
 
   #[ORM\Column(type: Types::STRING)]

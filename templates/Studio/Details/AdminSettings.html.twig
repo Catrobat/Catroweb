@@ -1,4 +1,4 @@
-<div class="modal fade modal-full" id="studio-admin-settings-modal" tabindex="-1" role="dialog" aria-hidden="true"
+<div class="modal fade modal-full" id="studio-admin-settings-modal" tabindex="-1" role="dialog" aria-labelledby="studio-admin-settings-modal-title" aria-hidden="true"
      data-studio-id="{{ studio.id }}"
      data-trans-save-success="{{ 'studio.details.admin_settings.save_success'|trans({}, 'catroweb') }}"
      data-trans-save-error="{{ 'studio.details.admin_settings.save_error'|trans({}, 'catroweb') }}">
@@ -12,7 +12,7 @@
                   aria-label="Back to top bar">
             close
           </button>
-          <span class="mdc-top-app-bar__title">{{ 'studio.details.admin_settings.title'|trans({}, 'catroweb') }}</span>
+          <span id="studio-admin-settings-modal-title" class="mdc-top-app-bar__title">{{ 'studio.details.admin_settings.title'|trans({}, 'catroweb') }}</span>
         </section>
         <section class="mdc-top-app-bar__section mdc-top-app-bar__section--align-end">
           <button id="studio-settings__submit-button" class="material-icons mdc-top-app-bar__action-item mdc-icon-button"

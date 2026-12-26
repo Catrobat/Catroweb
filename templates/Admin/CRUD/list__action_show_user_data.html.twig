@@ -64,7 +64,8 @@
 
           <div class="lrow">ID</div><div class="rrow">{{ user.id }}</div>
           <div class="lrow">Username</div><div class="rrow">{{ user.userName }}</div>
-          <div class="lrow">Avatar</div><div class="rrow">{% if user.avatar is not empty %}<img alt="avatar" class="user-avatar" src="{{ user.avatar }}"/>{% else %} Not uploaded {% endif %}</div>
+          {% set avatar_variants = user_avatar_variants(user) %}
+          <div class="lrow">Avatar</div><div class="rrow">{% if avatar_variants and avatar_variants.card.webp1x %}<img alt="avatar" class="user-avatar" src="{{ avatar_variants.card.webp1x }}"/>{% elseif user.avatar is not empty %}<img alt="avatar" class="user-avatar" src="{{ user.avatar }}"/>{% else %} Not uploaded {% endif %}</div>
           <div class="lrow">Created at</div><div class="rrow">{{ user.createdAt ? user.createdAt|date('Y-m-d H:i:s') : '' }}</div>
           <div class="lrow">Email</div><div class="rrow">{{ user.email }}</div>
           <div class="lrow">Followers</div><div class="rrow">

@@ -9,7 +9,6 @@ use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Notifications\StudioDeletionWarningNotification;
 use App\DB\Entity\User\User;
-use App\Studio\StudioManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -34,7 +33,6 @@ class CleanEmptyStudiosCommand extends Command
 
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
-    private readonly StudioManager $studio_manager,
     private readonly LoggerInterface $cleanupLogger,
   ) {
     parent::__construct();
@@ -67,9 +65,7 @@ class CleanEmptyStudiosCommand extends Command
       $studio->setDeletionWarnedAt(null);
     }
 
-    $covers = [];
     foreach ($this->studios($deleted) as $studio) {
-      $covers[] = $studio->getCoverAssetPath();
       $this->entity_manager->remove($studio);
     }
 
@@ -88,10 +84,7 @@ class CleanEmptyStudiosCommand extends Command
       }
     }
 
-    $this->entity_manager->flush();
-    foreach ($covers as $cover) {
-      $this->studio_manager->deleteCoverImage($cover); // after the rows are gone, never before
-    }
+    $this->entity_manager->flush(); // the covers go with the rows, see StudioCoverRemovalListener
 
     $warned_count = count($warned) - $unwarnable;
     $this->cleanupLogger->info('cleanup_run', ['rule' => 'empty_studios', 'deleted' => count($deleted), 'warned' => $warned_count, 'kept' => count($kept), 'no_one_to_warn' => $unwarnable]);

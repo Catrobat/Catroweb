@@ -1,5 +1,6 @@
 import { normalizeApiResponse } from '../Api/ResponseHelper'
 import { shareOrCopy } from '../Components/ClipboardHelper'
+import { getHorizontalScrollPosition } from '../Components/HorizontalScroll'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { buildPictureHTML, createPictureElement } from '../Layout/ImageVariants'
 import { showCustomTopBarTitle, showDefaultTopBarTitle } from '../Layout/TopBar'
@@ -254,6 +255,7 @@ export class ProjectList {
     const transSetPublic = ds.transSetPublic || 'Set public'
     const transDelete = ds.transDelete || 'Delete'
     const transReport = ds.transReport || 'Report'
+    const transMoreOptions = ds.transMoreOptions || 'More options'
     const transMarkNotForKids = ds.transMarkNotForKids || 'Mark not for kids'
     const transMarkSafeForKids = ds.transMarkSafeForKids || 'Mark safe for kids'
     const isPrivate = data.private || false
@@ -382,10 +384,12 @@ export class ProjectList {
       '</div>' +
       '</a>' +
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-project-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(transMoreOptions) +
+      '" data-project-id="' +
       id +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +
@@ -745,14 +749,14 @@ export class ProjectList {
     return propDiv
   }
 
+  // The chevrons stay on their physical side: each one shows while the list continues in its direction
   updateChevronVisibility() {
-    if (!this.$chevronRight) {
-      return
+    const { left, right } = getHorizontalScrollPosition(this.projectsContainer)
+    if (this.$chevronLeft) {
+      this.$chevronLeft.style.display = left <= 0 ? 'none' : 'block'
     }
-    if (this.projectsContainer.scrollWidth > this.projectsContainer.clientWidth) {
-      this.$chevronRight.style.display = 'block'
-    } else {
-      this.$chevronRight.style.display = 'none'
+    if (this.$chevronRight) {
+      this.$chevronRight.style.display = right <= 0 ? 'none' : 'block'
     }
   }
 
@@ -792,18 +796,10 @@ export class ProjectList {
   }
 
   handleHorizontalScroll() {
-    const pctHorizontal =
-      this.projectsContainer.scrollLeft /
-      (this.projectsContainer.scrollWidth - this.projectsContainer.clientWidth)
-    if (pctHorizontal >= 0.8) {
+    if (getHorizontalScrollPosition(this.projectsContainer).progress >= 0.8) {
       this.fetchMore()
     }
-    if (this.$chevronLeft) {
-      this.$chevronLeft.style.display = pctHorizontal === 0 ? 'none' : 'block'
-    }
-    if (this.$chevronRight) {
-      this.$chevronRight.style.display = pctHorizontal >= 1 ? 'none' : 'block'
-    }
+    this.updateChevronVisibility()
   }
 
   handleVerticalScroll() {

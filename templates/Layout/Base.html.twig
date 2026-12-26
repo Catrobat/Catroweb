@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 {% set page_locale = docs_ui_locale is defined and (docs_only is not defined or docs_only) ? docs_ui_locale : app.request.locale %}
 {% set page_language_tag = page_locale|language_tag %}
-<html prefix="og: https://ogp.me/ns#" lang="{{ page_language_tag }}">
+<html prefix="og: https://ogp.me/ns#" lang="{{ page_language_tag }}" dir="{{ textDirection(page_locale) }}">
 <head>
   <meta charset="UTF-8">
   <script>
@@ -40,6 +40,7 @@
   {% endif %}
 
   {% block stylesheets %}
+    {{ vite_entry_link_tags('rtl' == textDirection(page_locale) ? 'bootstrap_rtl' : 'bootstrap_ltr') }}
     {{ vite_entry_link_tags('base_layout') }}
     {{ vite_entry_link_tags('color_scheme') }}
     {{ vite_entry_link_tags(themeAssets()) }}

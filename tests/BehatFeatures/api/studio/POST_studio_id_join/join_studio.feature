@@ -51,3 +51,15 @@ Feature: Join a studio
     Given I use a valid JWT Bearer token for "User1"
     When I POST "/api/studios/2/join"
     Then the response status code should be "200"
+
+  Scenario: Joining a public studio removes a leftover join request
+    Given there are studio join requests:
+      | User  | Studio  | Status  |
+      | User1 | Studio1 | pending |
+    And I use a valid JWT Bearer token for "User1"
+    When I POST "/api/studios/1/join"
+    Then the response status code should be "200"
+    When I request "GET" "/api/studios/1"
+    Then the response status code should be "200"
+    And the client response should contain "is_member"
+    And the client response should not contain "pending"

@@ -16,13 +16,13 @@ To move storage to another disk, move the data and update the last symlink. Path
 
 1. Invisible (deleted by its owner or an admin): deleted in the next run.
 2. Debug build: 7 days after the upload.
-3. Featured, example or storage-protected: never deleted.
+3. Featured (also as a home page banner), example or storage-protected: never deleted.
 4. At least 10 downloads: 365 days after the upload or the owner's last login, whichever is later.
 5. The owner logged in within the last 365 days: 365 days after that login, or the days of rule 6 or 7 if those end later.
 6. Verified owner, and not hidden by moderation: 90 days after the upload.
 7. Everything else: 30 days after the upload.
 
-The owner is warned a week before.
+The owner is warned a week before, and told afterwards that the project was removed due to inactivity, but only if it was still visible and not hidden by moderation: nobody is told about a project they deleted themselves or that an admin or moderation hid. The notice is saved after the deletion succeeded.
 
 ## Avatars of deleted accounts
 

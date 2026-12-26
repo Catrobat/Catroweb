@@ -52,7 +52,7 @@
     {% endif %}
 
     {% if previous or next %}
-      <nav dir="{{ docs_ui_direction }}" class="docs-pager{% if page.path != 'index' and docs_nav.pages is empty %} docs-pager--lesson{% endif %}" aria-label="{{ ('previous'|trans({}, 'catroweb', docs_ui_locale) ~ ' / ' ~ 'next'|trans({}, 'catroweb', docs_ui_locale))|e('html_attr') }}">
+      <nav dir="{{ textDirection(docs_ui_locale) }}" class="docs-pager{% if page.path != 'index' and docs_nav.pages is empty %} docs-pager--lesson{% endif %}" aria-label="{{ ('previous'|trans({}, 'catroweb', docs_ui_locale) ~ ' / ' ~ 'next'|trans({}, 'catroweb', docs_ui_locale))|e('html_attr') }}">
         {% if previous %}
           <a class="docs-pager__link docs-pager__link--previous" rel="prev" href="{{ path('docs', {path: previous.path == 'index' ? '' : previous.path}|merge(docs_locale_query)) }}">
             <span class="docs-pager__arrow material-icons" aria-hidden="true">arrow_back</span>

@@ -22,22 +22,13 @@ runs:
           bin/phpunit
           bin/phpstan
           bin/php-cs-fixer
-          bin/phpdd
           bin/psalm
           bin/dep
         key: ${{ runner.os }}-php--${{ hashFiles('**/composer.lock') }}
         restore-keys: |
           ${{ runner.os }}-php--
 
-    - name: 'Only install packages if there is no cache hit'
-      # "If" not yet supported: https://github.com/actions/runner/issues/834 -> shell workaround
-      #      - if: steps.composer-cache.outputs.cache-hit != 'true'
-      #        run: composer install --prefer-dist --no-progress
+    - name: 'Install packages when the cache is not an exact hit'
+      if: steps.composer-cache.outputs.cache-hit != 'true'
       shell: bash
-      run: |
-        if echo ${{ steps.composer-cache.outputs.cache-hit }} | grep -c "true"
-        then
-          echo "Cache hit - skipping dependency installation"
-        else
-          composer install --prefer-dist --no-progress
-        fi
+      run: composer install --prefer-dist --no-progress

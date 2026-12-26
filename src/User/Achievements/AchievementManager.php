@@ -142,7 +142,9 @@ class AchievementManager
    */
   public function unlockAchievementPerfectProfile(User $user): ?UserAchievement
   {
-    if (is_null($user->getAvatar())) {
+    $has_avatar_key = null !== $user->getAvatarKey() && '' !== $user->getAvatarKey();
+    $has_legacy_avatar = null !== $user->getAvatar() && '' !== $user->getAvatar();
+    if (!$has_avatar_key && !$has_legacy_avatar) {
       return null;
     }
 

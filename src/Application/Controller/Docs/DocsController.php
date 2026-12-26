@@ -401,7 +401,6 @@ class DocsController extends AbstractController
   {
     return $this->locale_switcher->runWithLocale($ui_locale, fn (): Response => $this->render($template, [
       'docs_ui_locale' => $ui_locale,
-      'docs_ui_direction' => \in_array(substr($ui_locale, 0, 2), ['ar', 'fa', 'he', 'ps', 'sd', 'ur'], true) ? 'rtl' : 'ltr',
     ] + $parameters));
   }
 

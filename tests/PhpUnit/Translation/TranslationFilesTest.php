@@ -82,6 +82,26 @@ class TranslationFilesTest extends TestCase
   }
 
   /**
+   * The API answers with the raw key when English lacks it, e.g. for a rejected upload.
+   * Only literal keys are checked: a key built at runtime ('prefix.'.$name) is skipped.
+   */
+  public function testPhpCodeOnlyUsesKeysEnglishDefines(): void
+  {
+    $english = self::messages('en');
+    $missing = [];
+    foreach (new Finder()->files()->in(__DIR__.'/../../../src')->name('*.php')->notPath('Api/OpenAPI') as $file) {
+      preg_match_all('/(?:->(?:trans|__)|new InvalidCatrobatFileException)\(\s*\'([^\']+)\'\s*[,)]/', $file->getContents(), $matches);
+      foreach ($matches[1] as $key) {
+        if (!isset($english[$key])) {
+          $missing[$key] = $file->getRelativePathname();
+        }
+      }
+    }
+
+    $this->assertSame([], $missing, 'Translation keys used in PHP code but missing from catroweb.en.yaml (key => file)');
+  }
+
+  /**
    * @return array<string, string>
    */
   private static function messages(string $locale): array

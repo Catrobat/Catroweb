@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\PhpUnit\Storage;
 
+use App\DB\Entity\FeaturedBanner;
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\Project\Special\ExampleProject;
+use App\DB\Entity\Project\Special\FeaturedProject;
 use App\DB\Entity\User\Notifications\ProjectDeletedNotification;
 use App\DB\Entity\User\Notifications\ProjectExpiringNotification;
 use App\DB\Entity\User\Notifications\ProjectFilesLostNotification;
@@ -58,6 +61,16 @@ class StorageLifecycleServiceTest extends TestCase
   public function testProtectedTierForExampleProject(): void
   {
     $service = $this->buildServiceWithCounts(0, 1);
+
+    $project = $this->createProjectStub();
+
+    self::assertTrue($service->isProtected($project));
+    self::assertSame(StorageLifecycleService::PROTECTED_DAYS, $service->getRetentionTier($project));
+  }
+
+  public function testProtectedTierForProjectWithAFeaturedBanner(): void
+  {
+    $service = $this->buildServiceWithCounts(0, 0, 1);
 
     $project = $this->createProjectStub();
 
@@ -325,6 +338,57 @@ class StorageLifecycleServiceTest extends TestCase
 
     self::assertSame(['checked' => 250, 'deleted' => 249, 'errors' => 1], $result);
     self::assertSame([$failing], $table);
+  }
+
+  public function testNotifiesTheOwnerWhenAVisibleProjectExpires(): void
+  {
+    $table = [$this->createProjectStub()];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, warnings: [new \DateTime('-8 days')], persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertCount(1, $persisted);
+    self::assertInstanceOf(ProjectDeletedNotification::class, $persisted[0]);
+  }
+
+  public function testDoesNotNotifyTheOwnerOfAnInvisibleProject(): void
+  {
+    // Deleted by the owner or hidden by an admin: "removed due to inactivity" would be wrong.
+    $table = [$this->createProjectStub(visible: false)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+    self::assertSame([], $persisted);
+  }
+
+  public function testDoesNotNotifyTheOwnerOfAProjectHiddenByModeration(): void
+  {
+    // Still visible, but hidden by moderation: the notice invites the owner to upload the rejected content again.
+    $table = [$this->createProjectStub(autoHidden: true)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, warnings: [new \DateTime('-8 days')], persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+    self::assertSame([], $persisted);
+  }
+
+  public function testDoesNotNotifyTheOwnerWhenTheDeletionFails(): void
+  {
+    $project = $this->createProjectStub();
+    $table = [$project];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, $project, warnings: [new \DateTime('-8 days')], persisted: $persisted)->deleteExpiredProjects();
+
+    // The notice is saved with the delete: both fail together, nothing is left that every run would repeat.
+    self::assertSame(['checked' => 1, 'deleted' => 0, 'errors' => 1], $result);
+    self::assertSame([$project], $table);
   }
 
   public function testDeletesProjectWithLostFilesFifteenDaysAfterTheNotice(): void
@@ -806,22 +870,25 @@ class StorageLifecycleServiceTest extends TestCase
     return $project;
   }
 
-  private function buildServiceWithCounts(int $featured, int $example): StorageLifecycleService
+  private function buildServiceWithCounts(int $featured, int $example, int $banner = 0): StorageLifecycleService
   {
+    $counts = [FeaturedProject::class => $featured, ExampleProject::class => $example, FeaturedBanner::class => $banner];
+    $queried = new \ArrayObject(); // the entity the query being built selects from
+
     $query = $this->createStub(Query::class);
-
-    $callCount = 0;
     $query->method('getSingleColumnResult')
-      ->willReturnCallback(function () use (&$callCount, $featured, $example): array {
-        $count = 0 === $callCount++ % 2 ? $featured : $example;
-
-        return $count > 0 ? ['test-project-id'] : [];
+      ->willReturnCallback(static function () use ($queried, $counts): array {
+        return ($counts[$queried['entity'] ?? ''] ?? 0) > 0 ? ['test-project-id'] : [];
       })
     ;
 
     $qb = $this->createStub(QueryBuilder::class);
     $qb->method('select')->willReturnSelf();
-    $qb->method('from')->willReturnSelf();
+    $qb->method('from')->willReturnCallback(static function (string $from) use ($queried, $qb): QueryBuilder {
+      $queried['entity'] = $from;
+
+      return $qb;
+    });
     $qb->method('where')->willReturnSelf();
     $qb->method('setParameter')->willReturnSelf();
     $qb->method('getQuery')->willReturn($query);

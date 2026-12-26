@@ -111,6 +111,8 @@
 }
 
 .media-assets-chevrons {
+  /* The chevrons stay on the side their arrow points to, also in right-to-left languages */
+  direction: ltr;
   position: absolute;
   inset: 0;
   display: flex;
