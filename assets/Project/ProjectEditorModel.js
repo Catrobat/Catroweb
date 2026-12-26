@@ -1,6 +1,7 @@
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { extractFieldErrors } from '../Api/ResponseHelper'
+import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 
 export const DIALOG = {
@@ -290,10 +291,21 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
                 textField.setError(errors[textField.programSection] ?? '')
               }
             })
+          } else if (!response.ok) {
+            showSnackbar(
+              '#share-snackbar',
+              document.getElementById('edit-text-ui')?.dataset.transError,
+              SnackbarDuration.error,
+            )
           }
         })
         .catch((reason) => {
           console.error(`Unexpected error on updating project: ${reason}`)
+          showSnackbar(
+            '#share-snackbar',
+            document.getElementById('edit-text-ui')?.dataset.transError,
+            SnackbarDuration.error,
+          )
         })
       return trackWrite(write)
     } else {

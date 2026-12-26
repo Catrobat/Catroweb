@@ -12,6 +12,13 @@ const hooks = registerHooks({
         shortCircuit: true,
       }
     }
+    if (specifier === '../Layout/Snackbar') {
+      return {
+        url: 'data:text/javascript,export const SnackbarDuration = { error: 5000 }; export function showSnackbar() {}',
+        format: 'module',
+        shortCircuit: true,
+      }
+    }
     const path =
       /^\.\.\/(Api|Security)\//.test(specifier) || specifier === '../Components/HtmlEscape'
         ? `${specifier}.js`

@@ -5,6 +5,13 @@ import test from 'node:test'
 // Resolve the editor's extensionless API imports as Vite does.
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === '../Layout/Snackbar') {
+      return {
+        url: 'data:text/javascript,export const SnackbarDuration = { error: 5000 }; export function showSnackbar() {}',
+        format: 'module',
+        shortCircuit: true,
+      }
+    }
     const path = /^\.\.\/(Api|Security)\//.test(specifier) ? `${specifier}.js` : specifier
     return { ...next(path, context), format: 'module' }
   },
