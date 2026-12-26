@@ -3,7 +3,6 @@
 return [
   Symfony\Bundle\FrameworkBundle\FrameworkBundle::class => ['all' => true],
   Doctrine\Bundle\DoctrineBundle\DoctrineBundle::class => ['all' => true],
-  Doctrine\Bundle\FixturesBundle\DoctrineFixturesBundle::class => ['dev' => true, 'test' => true],
   Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle::class => ['all' => true],
   FriendsOfBehat\SymfonyExtension\Bundle\FriendsOfBehatSymfonyExtensionBundle::class => ['test' => true],
   Knp\Bundle\MenuBundle\KnpMenuBundle::class => ['all' => true],
@@ -30,7 +29,6 @@ return [
   Sonata\Twig\Bridge\Symfony\SonataTwigBundle::class => ['all' => true],
   Symfony\UX\StimulusBundle\StimulusBundle::class => ['all' => true],
   Bugsnag\BugsnagBundle\BugsnagBundle::class => ['all' => true],
-  Http\HttplugBundle\HttplugBundle::class => ['all' => true],
   Presta\SitemapBundle\PrestaSitemapBundle::class => ['all' => true],
   Pentatrion\ViteBundle\PentatrionViteBundle::class => ['all' => true],
 ];

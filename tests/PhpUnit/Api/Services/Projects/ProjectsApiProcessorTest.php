@@ -6,12 +6,16 @@ namespace Tests\PhpUnit\Api\Services\Projects;
 
 use App\Api\Services\Projects\ProjectsApiProcessor;
 use App\Api\Services\Projects\ProjectsRequestValidator;
+use App\DB\Entity\Project\Project;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\EntityRepository\System\BackgroundJobRepository;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
+use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\ExtractedFileRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
+use App\Project\CatrobatFile\ProjectZipReconstructor;
+use App\Project\CodeView\CodeViewExportStore;
 use App\Project\ProjectManager;
 use App\Storage\ScreenshotRepository;
 use App\User\UserManager;
@@ -22,6 +26,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Lock\Key;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -92,18 +99,191 @@ final class ProjectsApiProcessorTest extends TestCase
     $this->assertNull($request->getCredits());
   }
 
-  private function createProcessor(): ProjectsApiProcessor
+  #[Group('unit')]
+  public function testUpdateProjectAcquiresSharedProjectZipLockBeforeLoadingExtractedFile(): void
   {
+    $project = new Project();
+    $project->setId('proj-1');
+
+    /** @var \ArrayObject<int, string> $events */
+    $events = new \ArrayObject();
+    $locks = new LockFactory(new class($events) extends InMemoryStore {
+      /** @param \ArrayObject<int, string> $events */
+      public function __construct(private readonly \ArrayObject $events)
+      {
+      }
+
+      #[\Override]
+      public function save(Key $key): void
+      {
+        $this->events->append('lock:'.(string) $key);
+        parent::save($key);
+      }
+
+      #[\Override]
+      public function delete(Key $key): void
+      {
+        $this->events->append('unlock:'.(string) $key);
+        parent::delete($key);
+      }
+    });
+
+    $extracted_file = $this->createStub(ExtractedCatrobatFile::class);
+    $extracted_repo = $this->createMock(ExtractedFileRepository::class);
+    $extracted_repo->expects($this->once())
+      ->method('loadProjectExtractedFile')
+      ->with($project)
+      ->willReturnCallback(static function () use ($events, $extracted_file): ExtractedCatrobatFile {
+        $events->append('load');
+
+        return $extracted_file;
+      })
+    ;
+    $extracted_repo->expects($this->once())
+      ->method('saveProjectExtractedFile')
+      ->willReturnCallback(static function () use ($events): void {
+        $events->append('save');
+      })
+    ;
+
+    $file_repo = $this->createMock(ProjectFileRepository::class);
+    $file_repo->expects($this->once())
+      ->method('deleteProjectZipFileIfExists')
+      ->with('proj-1')
+      ->willReturnCallback(static function () use ($events): void {
+        $events->append('delete_zip');
+      })
+    ;
+
+    $processor = new ProjectsApiProcessor(
+      $this->createStub(ProjectManager::class),
+      $this->createStub(EntityManagerInterface::class),
+      $extracted_repo,
+      $file_repo,
+      $this->createStub(ScreenshotRepository::class),
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(BackgroundJobRepository::class),
+      $this->createStub(MessageBusInterface::class),
+      $this->createStub(AutoModerationService::class),
+      locks: $locks,
+    );
+
+    $this->assertTrue($processor->updateProject($project, new UpdateProjectRequest(['name' => 'New name'])));
+    $lock_name = ProjectZipReconstructor::lockName('proj-1');
+    $this->assertSame(['lock:'.$lock_name, 'load', 'save', 'delete_zip', 'unlock:'.$lock_name], $events->getArrayCopy());
+  }
+
+  #[Group('unit')]
+  public function testEditingDescriptionQueuesOneCodeViewExport(): void
+  {
+    $project = new Project();
+    $project->setId('proj-1');
+    $project->setName('Old name');
+
+    $extracted_file = $this->createStub(ExtractedCatrobatFile::class);
+    $extracted_file->method('getName')->willReturn('Old name');
+    $extracted_file->method('getDescription')->willReturn('Old description');
+    $extracted_file->method('getNotesAndCredits')->willReturn('Old credits');
+
+    $extracted_repo = $this->createMock(ExtractedFileRepository::class);
+    $extracted_repo->expects($this->once())->method('loadProjectExtractedFile')->with($project)->willReturn($extracted_file);
+    $extracted_repo->expects($this->once())->method('saveProjectExtractedFile')->with($extracted_file);
+
+    $export_store = $this->createMock(CodeViewExportStore::class);
+    $export_store->expects($this->once())->method('queue')->with($project);
+
+    $processor = $this->createProcessor($extracted_repo, $export_store);
+
+    $this->assertTrue($processor->updateProject($project, new UpdateProjectRequest(['description' => 'New description'])));
+  }
+
+  #[Group('unit')]
+  public function testEditingWithoutCodeXmlChangesQueuesNoCodeViewExport(): void
+  {
+    $project = new Project();
+    $project->setId('proj-1');
+    $project->setName('Old name');
+
+    $extracted_file = $this->createStub(ExtractedCatrobatFile::class);
+    $extracted_file->method('getName')->willReturn('Same name');
+    $extracted_file->method('getDescription')->willReturn('Same description');
+    $extracted_file->method('getNotesAndCredits')->willReturn('Same credits');
+
+    $extracted_repo = $this->createMock(ExtractedFileRepository::class);
+    $extracted_repo->expects($this->once())->method('loadProjectExtractedFile')->with($project)->willReturn($extracted_file);
+    $extracted_repo->expects($this->never())->method('saveProjectExtractedFile');
+
+    $export_store = $this->createMock(CodeViewExportStore::class);
+    $export_store->expects($this->never())->method('queue');
+
+    $processor = $this->createProcessor($extracted_repo, $export_store);
+
+    $this->assertTrue($processor->updateProject($project, new UpdateProjectRequest([
+      'name' => 'Same name',
+      'description' => 'Same description',
+      'credits' => 'Same credits',
+    ])));
+  }
+
+  #[Group('unit')]
+  public function testFailedScreenshotQueuesNoCodeViewExport(): void
+  {
+    $project = new Project();
+    $project->setId('proj-1');
+    $project->setName('Old name');
+
+    $extracted_file = $this->createStub(ExtractedCatrobatFile::class);
+    $extracted_file->method('getName')->willReturn('Old name');
+    $extracted_file->method('getDescription')->willReturn('Old description');
+    $extracted_file->method('getNotesAndCredits')->willReturn('Old credits');
+
+    $extracted_repo = $this->createMock(ExtractedFileRepository::class);
+    $extracted_repo->expects($this->exactly(2))->method('loadProjectExtractedFile')->with($project)->willReturn($extracted_file);
+    $extracted_repo->expects($this->once())->method('saveProjectExtractedFile')->with($extracted_file);
+
+    $screenshot_repo = $this->createMock(ScreenshotRepository::class);
+    $screenshot_repo->expects($this->once())->method('updateProjectAssets')->willThrowException(new \RuntimeException('screenshot error'));
+
+    $export_store = $this->createMock(CodeViewExportStore::class);
+    $export_store->expects($this->never())->method('queue');
+
+    $processor = new ProjectsApiProcessor(
+      $this->createStub(ProjectManager::class),
+      $this->createStub(EntityManagerInterface::class),
+      $extracted_repo,
+      $this->createStub(ProjectFileRepository::class),
+      $screenshot_repo,
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(BackgroundJobRepository::class),
+      $this->createStub(MessageBusInterface::class),
+      $this->createStub(AutoModerationService::class),
+      $export_store,
+    );
+
+    $this->assertSame(
+      ProjectsApiProcessor::SERVER_ERROR_SCREENSHOT,
+      $processor->updateProject($project, new UpdateProjectRequest([
+        'description' => 'New description',
+        'screenshot' => 'invalid-image',
+      ]))
+    );
+  }
+
+  private function createProcessor(
+    ?ExtractedFileRepository $extracted_repo = null,
+    ?CodeViewExportStore $export_store = null,
+  ): ProjectsApiProcessor {
     return new ProjectsApiProcessor(
       $this->createStub(ProjectManager::class),
       $this->createStub(EntityManagerInterface::class),
-      $this->createStub(ExtractedFileRepository::class),
+      $extracted_repo ?? $this->createStub(ExtractedFileRepository::class),
       $this->createStub(ProjectFileRepository::class),
       $this->createStub(ScreenshotRepository::class),
       new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
       $this->createStub(BackgroundJobRepository::class),
       $this->createStub(MessageBusInterface::class),
       $this->createStub(AutoModerationService::class),
+      $export_store,
     );
   }
 

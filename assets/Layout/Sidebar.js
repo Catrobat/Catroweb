@@ -1,4 +1,5 @@
 import { ApiFetch } from '../Api/ApiHelper'
+import { BadgeCache } from './BadgeCache'
 
 import './Sidebar.css'
 
@@ -7,34 +8,7 @@ const sidebarJs = document.querySelector('.js-sidebar')
 
 const sidebarToggleBtn = document.getElementById('top-app-bar__btn-sidebar-toggle')
 
-const BADGE_CACHE_TTL = 60000 // 60 seconds
 const BADGE_ERROR_RETRY = 60000 // 60 seconds
-
-const BadgeCache = {
-  get(badgeID) {
-    try {
-      const raw = localStorage.getItem(`badge_cache_${badgeID}`)
-      if (!raw) return null
-      const cached = JSON.parse(raw)
-      if (Date.now() - cached.timestamp < BADGE_CACHE_TTL) {
-        return cached.count
-      }
-    } catch {
-      // Corrupted cache entry; ignore
-    }
-    return null
-  },
-  set(badgeID, count) {
-    try {
-      localStorage.setItem(
-        `badge_cache_${badgeID}`,
-        JSON.stringify({ count, timestamp: Date.now() }),
-      )
-    } catch {
-      // localStorage full or unavailable; ignore
-    }
-  },
-}
 
 document.addEventListener('DOMContentLoaded', () => {
   initSidebarBadges()
@@ -80,6 +54,7 @@ function updateBadge(
     return
   }
 
+  const acknowledgment = BadgeCache.getAcknowledgment(badgeID)
   const cachedCount = BadgeCache.get(badgeID)
   if (cachedCount !== null) {
     displayBadge(badge, cachedCount, maxAmountToFetch)
@@ -94,8 +69,23 @@ function updateBadge(
       return response.json()
     })
     .then((data) => {
+      // Discard responses that started before a mark-as-read, even after the cache expires.
+      if (acknowledgment !== BadgeCache.getAcknowledgment(badgeID)) {
+        const latestCount = BadgeCache.get(badgeID)
+        displayBadge(badge, latestCount ?? 0, maxAmountToFetch)
+        setTimeout(
+          updateBadge,
+          latestCount === null ? 0 : refreshRate,
+          url,
+          badgeID,
+          countField,
+          maxAmountToFetch,
+          refreshRate,
+        )
+        return
+      }
       const count = data[countField]
-      BadgeCache.set(badgeID, count)
+      BadgeCache.set(badgeID, count, acknowledgment)
       displayBadge(badge, count, maxAmountToFetch)
       setTimeout(updateBadge, refreshRate, url, badgeID, countField, maxAmountToFetch, refreshRate)
     })

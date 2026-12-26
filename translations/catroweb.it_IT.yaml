@@ -153,6 +153,7 @@ project:
     Sì, eliminalo!
     Annulla
   my_projects: I miei progetti
+  following: 'Novità dalle persone che segui'
   trending: 'Progetti di tendenza'
   popular: 'Progetti popolari'
   random: 'Progetti casuali'
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Compila con traduzione automatica'
   machineTranslationFailed: 'La traduzione automatica non è disponibile al momento. Riprova più tardi.'
   machineTranslationUnsupported: 'La traduzione automatica non è disponibile per questa lingua.'
-  signApp:
-    generate_key: Genera chiave
-    help: Aiuto
 remixGraph:
   showRemixGraph: 'Visualizza il grafo dei Remix'
   by: 'di'
@@ -288,7 +286,7 @@ parent:
       text: 'In base alle norme UE sulla tutela dei minori (GDPR) e alla COPPA, hai il diritto di: consultare i dati che conserviamo su tuo figlio, richiederne una copia, revocare il tuo consenso in qualsiasi momento (il che limita l''account) e richiedere la cancellazione definitiva dell''account di tuo figlio e di tutti i dati associati.'
     minorRestrictions:
       title: 'Quali restrizioni si applicano agli account dei minori?'
-      text: 'Gli utenti sotto i 16 anni non possono pubblicare o leggere commenti, seguire altri utenti né vedere contenuti contrassegnati come non adatti ai bambini. Possono comunque creare e caricare progetti, sfogliare i progetti pubblici e reagire ai progetti con i "Mi piace". Queste restrizioni servono a offrire un ambiente di apprendimento sicuro.'
+      text: 'Gli utenti sotto i 14 anni non possono pubblicare o leggere commenti, seguire altri utenti né vedere contenuti contrassegnati come non adatti ai bambini. Possono comunque creare e caricare progetti, sfogliare i progetti pubblici e reagire ai progetti con i "Mi piace". Queste restrizioni servono a offrire un ambiente di apprendimento sicuro.'
     manageButton: 'Gestisci l''account di tuo figlio'
   portal:
     title: 'Portale per i genitori'
@@ -469,6 +467,10 @@ registration:
     helpTitle: 'Non hai ricevuto l''email?'
     hint: 'Controlla la cartella spam. Il link è valido per 24 ore.'
     resendButton: 'Invia di nuovo l''email di verifica'
+    wrongEmail: 'Hai inserito l''indirizzo email sbagliato?'
+    changeButton: 'Cambia indirizzo email'
+    changed: 'Fatto! Abbiamo inviato una nuova email di verifica all''indirizzo corretto.'
+    rateLimited: 'Oggi hai cambiato il tuo indirizzo email troppe volte. Riprova domani.'
   consentPending:
     title: 'In attesa del consenso dei genitori'
     message: 'La tua email è verificata! Prima di poter usare la piattaforma al completo, un genitore o tutore deve dare il consenso.'
@@ -607,6 +609,7 @@ admin:
     removableObjects: Oggetti rimovibili
 recommender:
   moreFromThisUser: Altro da %username%
+  similarProjects: Progetti simili
 codeview:
   title: 'Vista codice'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: 'Sembra che tu non abbia notifiche dei progetti.'
   studio-deletion-warning:
     message: 'Il tuo studio "%studio_name%" non ha progetti e non è successo nulla per 90 giorni. Verrà eliminato tra %days% giorni a meno che tu non aggiunga un progetto.'
+    requester: 'Lo studio "%studio_name%" a cui hai chiesto di unirti non ha progetti e non è successo nulla per 90 giorni. Verrà eliminato tra %days% giorni, insieme alla tua richiesta.'
   project-files-lost:
     message: 'Un errore del server ha fatto perdere i file di %count% dei tuoi progetti: %projects%. Rimangono nascosti finché non li carichi di nuovo da Pocket Code. I progetti non ricaricati entro 14 giorni verranno eliminati.'
     more: 'e altri %count%'
@@ -706,6 +710,8 @@ catro-notifications:
     deletion: 'Il contenuto nascosto verrà eliminato %days% giorni dopo essere stato nascosto, a meno che tu non lo corregga o faccia appello.'
   moderation-hidden:
     message: 'Un moderatore ha esaminato una segnalazione sui tuoi contenuti e li ha nascosti perché violano le regole della nostra community.'
+  moderation-avatar-removed:
+    message: 'La tua immagine del profilo è stata rimossa perché sembrava un contenuto per adulti. Puoi caricarne un''altra.'
   moderation-reason:
     image: '{1}Un''immagine (%names%) sembrava un contenuto per adulti.|]1,Inf]Alcune immagini (%names%) sembravano contenuti per adulti.'
     screenshot: 'Lo screenshot sembrava un contenuto per adulti.'
@@ -1027,8 +1033,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informazioni aggiuntive: additionalInfo'
     feature_1: 'La funzione featureName non è disponibile da maintenanceStart fino a maintenanceEnd'
-    feature_2: 'La funzione'
-    feature_3: 'La funzione'
+    feature_2: 'La funzione featureName non è attualmente disponibile'
 MarkNotForKids: 'Contrassegna come non adatto ai bambini'
 MarkSafeForKids: 'Contrassegna come adatto ai bambini'
 notForKids:
@@ -1038,7 +1043,26 @@ notForKids:
   confirmYes: 'Sì, procedi!'
 moderation:
   report:
-    title: 'Segnala questo %content_type%'
+    title_project: "Segnala questo progetto"
+    title_comment: "Segnala questo commento"
+    title_user: "Segnala questo utente"
+    title_studio: "Segnala questo studio"
+    note_label: "Ulteriori dettagli"
+    select_category: "Seleziona una categoria"
+    category:
+      copyright: "Diritto d'autore"
+      sexual_content: "Contenuto sessuale"
+      graphic_violence: "Violenza esplicita"
+      hateful_content: "Contenuto d'odio"
+      improper_rating: "Valutazione non corretta"
+      spam: "Spam"
+      other: "Altro"
+      inappropriate: "Inappropriato"
+      harassment: "Molestie"
+      impersonation: "Furto d'identità"
+      inappropriate_profile: "Profilo inappropriato"
+      spam_account: "Account spam"
+      inappropriate_content: "Contenuto inappropriato"
     reason_placeholder: 'Descrivi perché lo stai segnalando...'
     submit: 'Invia segnalazione'
     success: 'La tua segnalazione è stata inviata. Grazie.'
@@ -1048,6 +1072,22 @@ moderation:
     unverified: "Assicurati di aver effettuato l'accesso e che l'email del tuo account sia verificata."
     rate_limited: 'Stai inviando segnalazioni troppo velocemente. Attendi e riprova.'
     suspended: 'Il tuo account è sospeso.'
+  my_reports:
+    title: "Le mie segnalazioni"
+    all: "Tutte"
+    pending: "In attesa"
+    accepted: "Accettate"
+    rejected: "Rifiutate"
+    empty_all: "Non hai ancora inviato nessuna segnalazione."
+    empty_pending: "Nessuna segnalazione in attesa."
+    empty_accepted: "Nessuna segnalazione accettata."
+    empty_rejected: "Nessuna segnalazione rifiutata."
+    report_project: "Segnalazione di progetto"
+    report_comment: "Segnalazione di commento"
+    report_user: "Segnalazione di utente"
+    report_studio: "Segnalazione di studio"
+    category: "Categoria: %category%"
+    resolved: "Risolta il: %date%"
   appeal:
     button: 'Fai ricorso'
     title: 'Fai ricorso contro questa decisione'
@@ -1109,6 +1149,8 @@ docs:
   video: "Riproduci video (caricato da YouTube)"
   comments: "Commenti e suggerimenti"
   comments_empty: "Ancora nessun commento. Qualcosa non è chiaro o hai un suggerimento? Scrivilo qui."
+  show_replies: "Mostra le risposte (%count%)"
+  loading_replies: "Caricamento delle risposte…"
   reference_jump:
     start: "Inizia"
     move: "Muovi"

@@ -22,6 +22,8 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 class ProjectsApiLoader extends AbstractApiLoader
 {
@@ -37,6 +39,7 @@ class ProjectsApiLoader extends AbstractApiLoader
     protected ExtractedFileRepository $extracted_file_repository,
     protected LoggerInterface $logger,
     private readonly ProjectZipReconstructor $zip_reconstructor,
+    private readonly LockFactory $locks = new LockFactory(new InMemoryStore()),
   ) {
   }
 
@@ -60,9 +63,14 @@ class ProjectsApiLoader extends AbstractApiLoader
     return $this->project_manager->findProjectIfVisibleToCurrentUser($id);
   }
 
-  public function searchProjects(string $query, int $limit, int $offset, string $max_version, string $flavor): array
+  /**
+   * Not filtered for minors here: createProjectsListResponse() does that after it has seen whether there is a next page.
+   *
+   * @return array{items: list<mixed>, has_more: bool}
+   */
+  public function searchProjectsPage(string $query, int $limit, int $offset, string $max_version, string $flavor): array
   {
-    return $this->project_manager->filterNotSafeForMinors($this->project_search_service->search($query, $limit, $offset, $max_version, $flavor));
+    return $this->project_search_service->searchPage($query, $limit, $offset, $max_version, $flavor);
   }
 
   public function getProjectsFromCategory(string $category, string $max_version, int $limit, int $offset, string $flavor, ?User $user = null): array
@@ -103,6 +111,17 @@ class ProjectsApiLoader extends AbstractApiLoader
    */
   public function getProjectsKeyset(string $category, string $max_version, int $limit, string $flavor, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?User $user = null): array
   {
+    if ('following' === $category) {
+      $user_id = $user instanceof User ? $user->getId() : null;
+      if (null === $user_id) {
+        return [];
+      }
+
+      return $this->project_manager->filterNotSafeForMinors(
+        $this->project_manager->getFollowingProjectsKeyset($user_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id)
+      );
+    }
+
     $order_by = match ($category) {
       'most_viewed' => 'views',
       'most_downloaded' => 'downloads',
@@ -164,19 +183,55 @@ class ProjectsApiLoader extends AbstractApiLoader
    */
   public function getRecommendedProjectsKeyset(string $project_id, string $category, string $max_version, int $limit, string $flavor, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null): array
   {
+    if ('similar' === $category) {
+      return $this->getSimilarProjectsKeyset($project_id, $max_version, $limit, $flavor)['projects'];
+    }
+
     if ('more_from_user' !== $category) {
       return [];
     }
 
-    $user_id = $this->resolveProjectOwnerId($project_id);
-    if (null === $user_id) {
+    $source = $this->resolveBaseRecommendationSource($project_id);
+    if (null === $source || null === $source['owner_id']) {
       return [];
     }
 
     return $this->project_manager->filterNotSafeForMinors(
       $this->project_manager->getMoreProjectsFromUserKeyset(
-        $user_id, $project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id
+        $source['owner_id'], $project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id
       )
+    );
+  }
+
+  /**
+   * @return array{projects: list<Project>, scores: array<string, int>}
+   */
+  public function getSimilarProjectsKeyset(
+    string $project_id,
+    string $max_version,
+    int $limit,
+    string $flavor,
+    ?int $cursor_score = null,
+    ?int $cursor_downloads = null,
+    ?string $cursor_id = null,
+  ): array {
+    $source = $this->resolveBaseRecommendationSource($project_id);
+    if (null === $source) {
+      return ['projects' => [], 'scores' => []];
+    }
+
+    $excluded = $source['source_id'] !== $project_id ? [$project_id] : [];
+
+    return $this->project_manager->getSimilarProjectsKeyset(
+      $source['source_id'],
+      $source['owner_id'],
+      $flavor,
+      $max_version,
+      $limit,
+      $cursor_score,
+      $cursor_downloads,
+      $cursor_id,
+      $excluded,
     );
   }
 
@@ -212,8 +267,23 @@ class ProjectsApiLoader extends AbstractApiLoader
         // Try reconstructing from content-addressable store first
         $reconstructed = $this->zip_reconstructor->reconstruct($id);
         if (null === $reconstructed) {
-          // Fall back to existing behavior: zip from extracted files
-          $this->file_repository->zipProject($extracted_dir, $id);
+          $lock = $this->locks->createLock(ProjectZipReconstructor::lockName($id));
+          $lock->acquire(true);
+          try {
+            if (!$this->file_repository->checkIfProjectZipFileExists($id)) {
+              $code_xml = $extracted_dir.'/code.xml';
+              if (!is_file($code_xml) || 0 === (int) filesize($code_xml)) {
+                $this->logger->warning('Project code.xml missing, cannot provide .catrobat download', ['project_id' => $id]);
+
+                return null;
+              }
+
+              // Fall back to existing behavior: zip from extracted files
+              $this->file_repository->zipProject($extracted_dir, $id);
+            }
+          } finally {
+            $lock->release();
+          }
         }
       }
 
@@ -235,7 +305,10 @@ class ProjectsApiLoader extends AbstractApiLoader
     return $this->code_statistics_service->getStatistics($project);
   }
 
-  private function resolveProjectOwnerId(string $project_id): ?string
+  /**
+   * @return array{source_id: string, owner_id: ?string}|null
+   */
+  private function resolveBaseRecommendationSource(string $project_id): ?array
   {
     $project = $this->findProjectByID($project_id, true);
     if (null === $project) {
@@ -243,7 +316,18 @@ class ProjectsApiLoader extends AbstractApiLoader
     }
 
     $base_project = $project->isExample() ? $project->getProject() : $project;
+    if (!$base_project instanceof Project) {
+      return null;
+    }
 
-    return $base_project?->getUser()?->getId();
+    return [
+      'source_id' => $base_project->getId() ?? $project_id,
+      'owner_id' => $base_project->getUser()?->getId(),
+    ];
+  }
+
+  private function resolveProjectOwnerId(string $project_id): ?string
+  {
+    return $this->resolveBaseRecommendationSource($project_id)['owner_id'] ?? null;
   }
 }

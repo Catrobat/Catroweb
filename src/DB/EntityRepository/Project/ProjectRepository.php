@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\DB\EntityRepository\Project;
 
 use App\Admin\System\FeatureFlag\FeatureFlagManager;
+use App\DB\Entity\Project\Extension;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectBrickUsage;
 use App\DB\Entity\Project\Scratch\ScratchProjectRemixRelation;
@@ -12,6 +13,9 @@ use App\DB\Entity\User\Comment\UserComment;
 use App\Utils\ElasticsearchPagination;
 use App\Utils\RequestHelper;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query\Expr\Join;
@@ -28,6 +32,15 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 class ProjectRepository extends ServiceEntityRepository
 {
+  private const int SIMILAR_EXTENSION_WEIGHT = 12;
+
+  private const int SIMILAR_TAG_WEIGHT = 8;
+
+  private const int SIMILAR_BRICK_WEIGHT = 2;
+
+  /** Bounds fanout on massive projects while keeping the rarest discriminating brick types. */
+  private const int MAX_SIMILAR_BRICK_TYPES = 20;
+
   public function __construct(
     ManagerRegistry $managerRegistry,
     protected RequestHelper $app_request,
@@ -156,10 +169,7 @@ class ProjectRepository extends ServiceEntityRepository
     $this->excludeNotForKidsOfOthers($qb, $minor_id);
     $qb = $this->setPagination($qb, $limit, $offset);
     $qb = $this->setOrderBy($qb, 'views');
-    $qb
-      ->innerJoin(ScratchProjectRemixRelation::class, 'rp')
-      ->andWhere($qb->expr()->eq('e.id', 'rp.catrobat_child'))
-    ;
+    $this->onlyScratchRemixes($qb);
 
     return $qb->getQuery()->getResult();
   }
@@ -168,12 +178,17 @@ class ProjectRepository extends ServiceEntityRepository
   {
     $qb = $this->createQueryCountBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
-    $qb
-      ->innerJoin(ScratchProjectRemixRelation::class, 'rp')
-      ->where($qb->expr()->eq('e.id', 'rp.catrobat_child'))
-    ;
+    $this->onlyScratchRemixes($qb);
 
     return $this->getQueryCount($qb);
+  }
+
+  /**
+   * EXISTS instead of a join: a remix with several Scratch originals would fill several rows of a page.
+   */
+  private function onlyScratchRemixes(QueryBuilder $qb): void
+  {
+    $qb->andWhere($qb->expr()->exists('SELECT 1 FROM '.ScratchProjectRemixRelation::class.' rp WHERE rp.catrobat_child = e'));
   }
 
   public function getPublicUserProjects(string $user_id, ?string $flavor, string $max_version, ?int $limit, ?int $offset): array
@@ -190,10 +205,11 @@ class ProjectRepository extends ServiceEntityRepository
     return $qb->getQuery()->getResult();
   }
 
-  public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = ''): int
+  public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = '', ?string $minor_id = null): int
   {
     $qb = $this->createQueryCountBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
     $qb
       ->andWhere($qb->expr()->eq('e.user', ':user_id'))
       ->setParameter('user_id', $user_id)
@@ -225,62 +241,6 @@ class ProjectRepository extends ServiceEntityRepository
     $qb
       ->andWhere($qb->expr()->eq('e.user', ':user_id'))
       ->setParameter('user_id', $user_id)
-    ;
-
-    return $this->getQueryCount($qb);
-  }
-
-  public function getProjectsByTagInternalTitle(string $internal_title, ?int $limit = 20, ?int $offset = 0, ?string $flavor = null, string $max_version = ''): array
-  {
-    $qb = $this->createQueryAllBuilder();
-    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
-    $qb = $this->setPagination($qb, $limit, $offset);
-    $qb = $this->setOrderBy($qb, 'uploaded_at');
-    $qb
-      ->leftJoin('e.tags', 'f')
-      ->andWhere($qb->expr()->eq('f.internal_title', ':internal_title'))
-      ->setParameter('internal_title', $internal_title)
-    ;
-
-    return $qb->getQuery()->getResult();
-  }
-
-  public function getProjectsByExtensionInternalTitle(string $internal_title, ?int $limit = 20, ?int $offset = 0): array
-  {
-    $qb = $this->createQueryAllBuilder();
-    $qb = $this->excludeUnavailableAndPrivateProjects($qb);
-    $qb = $this->setPagination($qb, $limit, $offset);
-    $qb = $this->setOrderBy($qb, 'uploaded_at');
-    $qb
-      ->leftJoin('e.extensions', 'f')
-      ->andWhere($qb->expr()->eq('f.internal_title', ':internal_title'))
-      ->setParameter('internal_title', $internal_title)
-    ;
-
-    return $qb->getQuery()->getResult();
-  }
-
-  public function searchTagCount(string $tag_name, ?string $flavor = null, string $max_version = ''): int
-  {
-    $qb = $this->createQueryCountBuilder();
-    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
-    $qb
-      ->leftJoin('e.tags', 'f')
-      ->andWhere($qb->expr()->eq('f.internal_title', ':internal_title'))
-      ->setParameter('internal_title', $tag_name)
-    ;
-
-    return $this->getQueryCount($qb);
-  }
-
-  public function searchExtensionCount(string $extension_internal_title, ?string $flavor = null, string $max_version = ''): int
-  {
-    $qb = $this->createQueryCountBuilder();
-    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
-    $qb
-      ->leftJoin('e.extensions', 'f')
-      ->andWhere($qb->expr()->eq('f.internal_title', ':internal_title'))
-      ->setParameter('internal_title', $extension_internal_title)
     ;
 
     return $this->getQueryCount($qb);
@@ -324,6 +284,30 @@ class ProjectRepository extends ServiceEntityRepository
     $qb->orderBy($sort_field, \SortDirection::Descending)->addOrderBy('e.id', \SortDirection::Descending);
     $cursor_value_param = 'uploaded_at' === $order_by ? $cursor_date : $cursor_value;
     $this->applyKeysetCursor($qb, $sort_field, $cursor_value_param, $cursor_id);
+    $qb->setMaxResults($limit);
+
+    return $qb->getQuery()->getResult();
+  }
+
+  /**
+   * @return Project[]
+   */
+  public function getFollowingProjectsKeyset(string $follower_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null, ?string $minor_id = null): array
+  {
+    $qb = $this->createQueryAllBuilder();
+    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
+
+    $qb->innerJoin('u.followers', 'follower', Join::WITH, 'follower.id = :follower_id')
+      ->andWhere('(u.enabled = true OR u.scratch_user_id IS NOT NULL)')
+      ->andWhere('u.profile_hidden = false')
+      ->andWhere('u.consent_status NOT IN (:blocked_consent)')
+      ->setParameter('follower_id', $follower_id)
+      ->setParameter('blocked_consent', \App\User\UserManager::BLOCKED_CONSENT)
+      ->orderBy('e.uploaded_at', \SortDirection::Descending)
+      ->addOrderBy('e.id', \SortDirection::Descending)
+    ;
+    $this->applyKeysetCursor($qb, 'e.uploaded_at', $cursor_date, $cursor_id);
     $qb->setMaxResults($limit);
 
     return $qb->getQuery()->getResult();
@@ -409,6 +393,225 @@ class ProjectRepository extends ServiceEntityRepository
   }
 
   /**
+   * Projects ranked by shared extensions, tags, and brick types, excluding the source project and its author.
+   *
+   * @param list<string> $extra_excluded_project_ids
+   *
+   * @return array{projects: list<Project>, scores: array<string, int>}
+   */
+  public function findSimilarProjectsKeyset(
+    string $source_project_id,
+    ?string $exclude_user_id = null,
+    ?string $flavor = null,
+    string $max_version = '',
+    int $limit = 20,
+    ?int $cursor_score = null,
+    ?int $cursor_downloads = null,
+    ?string $cursor_id = null,
+    ?string $minor_id = null,
+    array $extra_excluded_project_ids = [],
+    ?bool $is_debug_build_request = null,
+  ): array {
+    if ($limit <= 0) {
+      return ['projects' => [], 'scores' => []];
+    }
+
+    $conn = $this->getEntityManager()->getConnection();
+    $signals = $this->fetchProjectSimilaritySignals($conn, $source_project_id);
+
+    $signal_branches = [];
+    $params = [];
+    $types = [];
+
+    if ([] !== $signals['tag_ids']) {
+      $signal_branches[] = 'SELECT pt.program_id AS project_id, '.self::SIMILAR_TAG_WEIGHT.' AS weight FROM program_tag pt WHERE pt.tag_id IN (:tag_ids)';
+      $params['tag_ids'] = $signals['tag_ids'];
+      $types['tag_ids'] = ArrayParameterType::INTEGER;
+    }
+    if ([] !== $signals['extension_ids']) {
+      $signal_branches[] = 'SELECT pe.program_id AS project_id, '.self::SIMILAR_EXTENSION_WEIGHT.' AS weight FROM program_extension pe WHERE pe.extension_id IN (:extension_ids)';
+      $params['extension_ids'] = $signals['extension_ids'];
+      $types['extension_ids'] = ArrayParameterType::INTEGER;
+    }
+    if ([] !== $signals['brick_types']) {
+      $signal_branches[] = 'SELECT pbu.project_id AS project_id, '.self::SIMILAR_BRICK_WEIGHT.' AS weight FROM project_brick_usage pbu WHERE pbu.brick_type IN (:brick_types)';
+      $params['brick_types'] = $signals['brick_types'];
+      $types['brick_types'] = ArrayParameterType::STRING;
+    }
+
+    if ([] === $signal_branches) {
+      return ['projects' => [], 'scores' => []];
+    }
+
+    $excluded_ids = array_values(array_unique(array_filter([$source_project_id, ...$extra_excluded_project_ids])));
+    $where = [
+      'p.id NOT IN (:excluded_ids)',
+      'p.visible = 1',
+      'p.auto_hidden = 0',
+      'p.private = 0',
+      'p.has_missing_files = 0',
+    ];
+    $params['excluded_ids'] = $excluded_ids;
+    $types['excluded_ids'] = ArrayParameterType::STRING;
+
+    if (null !== $exclude_user_id && '' !== $exclude_user_id) {
+      $where[] = 'p.user_id <> :exclude_user_id';
+      $params['exclude_user_id'] = $exclude_user_id;
+    }
+
+    $include_debug = $is_debug_build_request ?? ($this->app_request->isDebugBuildRequest() || 'dev' === ($_ENV['APP_ENV'] ?? ''));
+    if (!$include_debug) {
+      $where[] = 'p.debug_build = 0';
+    }
+
+    $trimmed_flavor = trim((string) $flavor);
+    if ('' !== $trimmed_flavor) {
+      if ('!' === $trimmed_flavor[0]) {
+        $excluded_flavor = substr($trimmed_flavor, 1);
+        if ('' !== $excluded_flavor) {
+          $where[] = 'p.flavor <> :excluded_flavor';
+          $params['excluded_flavor'] = $excluded_flavor;
+        }
+      } else {
+        $where[] = '(LOWER(p.flavor) LIKE :flavor_like OR EXISTS ('
+          .'SELECT 1 FROM program_extension pe_f '
+          .'INNER JOIN extension ext_f ON ext_f.id = pe_f.extension_id '
+          .'WHERE pe_f.program_id = p.id AND LOWER(ext_f.internal_title) LIKE :flavor_like'
+          .'))';
+        $params['flavor_like'] = strtolower($trimmed_flavor);
+      }
+    }
+
+    if ('' !== $max_version) {
+      $where[] = 'p.language_version <= :max_version';
+      $params['max_version'] = $max_version;
+    }
+
+    if (null !== $minor_id) {
+      $where[] = '(p.not_for_kids = 0 OR p.user_id = :minor_id)';
+      $params['minor_id'] = $minor_id;
+    }
+
+    $having = '';
+    if (null !== $cursor_score && null !== $cursor_downloads && null !== $cursor_id) {
+      $having = 'HAVING similarity_score < :cursor_score '
+        .'OR (similarity_score = :cursor_score AND ('
+        .'p.downloads < :cursor_downloads OR (p.downloads = :cursor_downloads AND p.id < :cursor_id)'
+        .'))';
+      $params['cursor_score'] = $cursor_score;
+      $types['cursor_score'] = ParameterType::INTEGER;
+      $params['cursor_downloads'] = $cursor_downloads;
+      $types['cursor_downloads'] = ParameterType::INTEGER;
+      $params['cursor_id'] = $cursor_id;
+    }
+
+    $params['limit'] = $limit;
+    $types['limit'] = ParameterType::INTEGER;
+
+    $sql = sprintf(
+      'SELECT p.id, CAST(SUM(s.weight) AS SIGNED) AS similarity_score '
+      .'FROM (%s) s '
+      .'INNER JOIN program p ON p.id = s.project_id '
+      .'WHERE %s '
+      .'GROUP BY p.id, p.downloads '
+      .'%s '
+      .'ORDER BY similarity_score DESC, p.downloads DESC, p.id DESC '
+      .'LIMIT :limit',
+      implode(' UNION ALL ', $signal_branches),
+      implode(' AND ', $where),
+      $having,
+    );
+
+    $rows = $conn->fetchAllAssociative($sql, $params, $types);
+    if ([] === $rows) {
+      return ['projects' => [], 'scores' => []];
+    }
+
+    $scores = [];
+    $ordered_ids = [];
+    foreach ($rows as $row) {
+      $id = (string) $row['id'];
+      $ordered_ids[] = $id;
+      $scores[$id] = (int) $row['similarity_score'];
+    }
+
+    return [
+      'projects' => $this->hydrateProjectsInOrder($ordered_ids),
+      'scores' => $scores,
+    ];
+  }
+
+  /**
+   * @return array{tag_ids: list<int>, extension_ids: list<int>, brick_types: list<string>}
+   */
+  private function fetchProjectSimilaritySignals(Connection $conn, string $project_id): array
+  {
+    $tag_ids = array_map(
+      intval(...),
+      $conn->fetchFirstColumn('SELECT tag_id FROM program_tag WHERE program_id = ?', [$project_id])
+    );
+    $extension_ids = array_map(
+      intval(...),
+      $conn->fetchFirstColumn('SELECT extension_id FROM program_extension WHERE program_id = ?', [$project_id])
+    );
+    $brick_types = array_map(
+      strval(...),
+      $conn->fetchFirstColumn('SELECT brick_type FROM project_brick_usage WHERE project_id = ?', [$project_id])
+    );
+
+    if (count($brick_types) > self::MAX_SIMILAR_BRICK_TYPES) {
+      $brick_types = array_map(
+        strval(...),
+        $conn->fetchFirstColumn(
+          'SELECT brick_type FROM project_brick_usage WHERE brick_type IN (:brick_types) '
+          .'GROUP BY brick_type ORDER BY COUNT(*) ASC, brick_type ASC LIMIT '.self::MAX_SIMILAR_BRICK_TYPES,
+          ['brick_types' => $brick_types],
+          ['brick_types' => ArrayParameterType::STRING],
+        )
+      );
+    }
+
+    return [
+      'tag_ids' => $tag_ids,
+      'extension_ids' => $extension_ids,
+      'brick_types' => $brick_types,
+    ];
+  }
+
+  /**
+   * @param list<string> $ordered_ids
+   *
+   * @return list<Project>
+   */
+  private function hydrateProjectsInOrder(array $ordered_ids): array
+  {
+    /** @var list<Project> $entities */
+    $entities = $this->createQueryAllBuilder()
+      ->andWhere('e.id IN (:ids)')
+      ->setParameter('ids', $ordered_ids)
+      ->getQuery()
+      ->getResult()
+    ;
+
+    $by_id = [];
+    foreach ($entities as $entity) {
+      $id = $entity->getId();
+      if (null !== $id) {
+        $by_id[$id] = $entity;
+      }
+    }
+
+    $ordered = [];
+    foreach ($ordered_ids as $id) {
+      if (isset($by_id[$id])) {
+        $ordered[] = $by_id[$id];
+      }
+    }
+
+    return $ordered;
+  }
+
+  /**
    * For a minor, leaves out other users' not-for-kids projects. In the query, so limit + 1 still sees
    * whether more rows exist.
    */
@@ -491,44 +694,6 @@ class ProjectRepository extends ServiceEntityRepository
   }
 
   /**
-   * @internal
-   * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function markAllProjectsAsNotYetMigrated(): void
-  {
-    $query_builder = $this->createQueryBuilder('p');
-
-    $query_builder
-      ->update()
-      ->set('p.remix_migrated_at', ':remix_migrated_at')
-      ->setParameter(':remix_migrated_at', null)
-      ->getQuery()
-      ->execute()
-    ;
-  }
-
-  /**
-   * @throws NonUniqueResultException
-   * @throws NoResultException
-   *
-   * @internal
-   * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function findNext(string $previous_program_id): mixed
-  {
-    $query_builder = $this->createQueryBuilder('p');
-
-    return $query_builder
-      ->select('min(p.id)')
-      ->where($query_builder->expr()->gt('p.id', ':previous_program_id'))
-      ->setParameter('previous_program_id', $previous_program_id)
-      ->distinct()
-      ->getQuery()
-      ->getSingleScalarResult()
-    ;
-  }
-
-  /**
    * Fetches project data without visibility filtering — used by the remix graph
    * which must show all connected projects regardless of visibility state.
    */
@@ -539,7 +704,7 @@ class ProjectRepository extends ServiceEntityRepository
     }
 
     return $this->createQueryBuilder('e')
-      ->select(['e.id', 'e.name', 'e.uploaded_at', 'e.not_for_kids', 'u.username', 'u.id as ownerId', 'e.visible', 'e.auto_hidden'])
+      ->select(['e.id', 'e.name', 'e.uploaded_at', 'e.not_for_kids', 'u.username', 'u.id as ownerId', 'e.visible', 'e.auto_hidden', 'e.has_missing_files'])
       ->innerJoin('e.user', 'u')
       ->andWhere('e.id IN (:program_ids)')
       ->setParameter('program_ids', $program_ids)
@@ -547,11 +712,6 @@ class ProjectRepository extends ServiceEntityRepository
       ->getQuery()
       ->getResult()
     ;
-  }
-
-  public function getOtherMostDownloadedProjectsOfUsersThatAlsoDownloadedGivenProject(string $flavor, Project $project, ?int $limit, int $offset): array
-  {
-    return []; // disabled
   }
 
   //
@@ -638,10 +798,11 @@ class ProjectRepository extends ServiceEntityRepository
     }
 
     // Extensions are very similar to Flavors. (E.g. it does not care if a project has embroidery flavor or extension)
-    return $query_builder->leftJoin($alias.'.extensions', 'ext')
+    // EXISTS instead of a join: a project with several extensions would fill several rows of a page.
+    return $query_builder
       ->andWhere($query_builder->expr()->orX()->addMultiple([
         $query_builder->expr()->like('lower('.$alias.'.flavor)', ':flavor'),
-        $query_builder->expr()->like('lower(ext.internal_title)', ':extension'),
+        $query_builder->expr()->exists('SELECT 1 FROM '.Extension::class.' ext WHERE ext MEMBER OF '.$alias.'.extensions AND lower(ext.internal_title) LIKE :extension'),
       ]))
       ->setParameter('flavor', strtolower($flavor))
       ->setParameter('extension', strtolower($flavor))

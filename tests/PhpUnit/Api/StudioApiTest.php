@@ -66,11 +66,11 @@ final class StudioApiTest extends TestCase
     $this->api = $this->createApi();
   }
 
-  private function createApi(?RateLimiterFactory $invite_redeem = null, ?RateLimiterFactory $project_add = null): StudiosApi
+  private function createApi(?RateLimiterFactory $invite_redeem = null, ?RateLimiterFactory $project_add = null, ?RateLimiterFactory $create_daily = null): StudiosApi
   {
     $no_limit = new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage());
 
-    return new StudiosApi($this->facade, $no_limit, $no_limit, $invite_redeem ?? $no_limit, $no_limit, $no_limit, $project_add ?? $no_limit);
+    return new StudiosApi($this->facade, $create_daily ?? $no_limit, $no_limit, $invite_redeem ?? $no_limit, $no_limit, $no_limit, $project_add ?? $no_limit);
   }
 
   #[Group('unit')]
@@ -382,6 +382,38 @@ final class StudioApiTest extends TestCase
     $this->api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testCreateOnlyCountsValidAttemptsTowardsTheDailyLimit(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->processor->method('sanitizeText')->willReturnArgument(0);
+    $this->processor->method('create')->willReturn($this->createStub(Studio::class));
+
+    $invalid = (new ValidationWrapper())->addError('too long', 'name');
+    $request_validator = $this->createStub(StudioRequestValidator::class);
+    $request_validator->method('validateCreate')->willReturnOnConsecutiveCalls($invalid, $invalid, new ValidationWrapper(), new ValidationWrapper());
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $api = $this->createApi(create_daily: new RateLimiterFactory(['id' => 'create', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], new InMemoryStorage()));
+    $response_headers = [];
+
+    for ($attempt = 0; $attempt < 2; ++$attempt) {
+      $response_code = 200;
+      $api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+      $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+    }
+
+    $response_code = 200;
+    $api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+    $this->assertSame(Response::HTTP_CREATED, $response_code);
+
+    $response_code = 200;
+    $api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+    $this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $response_code);
   }
 
   #[Group('unit')]

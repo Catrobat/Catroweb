@@ -153,6 +153,7 @@ project:
     Da, izbriši!
     Odustani
   my_projects: Moji podijeljeni projekti
+  following: 'Novo od ljudi koje pratite'
   trending: Projekti u trendu
   popular: Popularni projekti
   random: Nasumični projekti
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Popuni mašinskim prijevodom'
   machineTranslationFailed: 'Mašinski prijevod trenutno nije dostupan. Pokušaj ponovo kasnije.'
   machineTranslationUnsupported: 'Mašinski prijevod nije dostupan za ovaj jezik.'
-  signApp:
-    generate_key: Generiši ključ
-    help: Pomoć
 remixGraph:
   showRemixGraph: Graf remiksa
   by: 'od'
@@ -288,7 +286,7 @@ parent:
       text: 'Prema propisima EU o zaštiti djece (GDPR) i COPPA-i imaš pravo da: pregledaš podatke koje čuvamo o tvom djetetu, zatražiš kopiju tih podataka, povučeš saglasnost u bilo kojem trenutku (što ograničava račun) i zatražiš trajno brisanje računa tvog djeteta i svih povezanih podataka.'
     minorRestrictions:
       title: Koja ograničenja važe za račune maloljetnika?
-      text: Korisnici mlađi od 16 godina ne mogu pisati ni čitati komentare, pratiti druge korisnike niti gledati sadržaj označen kao neprikladan za djecu. I dalje mogu praviti i otpremati projekte, pregledati javne projekte i reagovati na projekte lajkovima. Ova ograničenja postoje kako bi se osiguralo sigurno okruženje za učenje.
+      text: Korisnici mlađi od 14 godina ne mogu pisati ni čitati komentare, pratiti druge korisnike niti gledati sadržaj označen kao neprikladan za djecu. I dalje mogu praviti i otpremati projekte, pregledati javne projekte i reagovati na projekte lajkovima. Ova ograničenja postoje kako bi se osiguralo sigurno okruženje za učenje.
     manageButton: Upravljaj računom svog djeteta
   portal:
     title: Portal za roditelje
@@ -469,6 +467,10 @@ registration:
     helpTitle: Nisi dobio/la e-mail?
     hint: Provjeri folder za neželjenu poštu. Link važi 24 sata.
     resendButton: Ponovo pošalji e-mail za potvrdu
+    wrongEmail: 'Unio si pogrešnu e-mail adresu?'
+    changeButton: 'Promijeni e-mail adresu'
+    changed: 'Gotovo! Poslali smo novu e-poruku za potvrdu na ispravljenu adresu.'
+    rateLimited: 'Danas si previše puta promijenio e-mail adresu. Pokušaj ponovo sutra.'
   consentPending:
     title: Čeka se saglasnost roditelja
     message: Tvoj e-mail je potvrđen! Prije nego što možeš u potpunosti koristiti platformu, roditelj ili staratelj mora dati saglasnost.
@@ -607,6 +609,7 @@ admin:
     removableObjects: Objekti za uklanjanje
 recommender:
   moreFromThisUser: Više od korisnika %username%
+  similarProjects: Slični projekti
 codeview:
   title: Prikaz koda
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: Izgleda da nemaš obavještenja o projektima.
   studio-deletion-warning:
     message: 'Tvoj studio "%studio_name%" nema projekata i u njemu se ništa nije dešavalo 90 dana. Bit će obrisan za %days% dana ako ne dodaš projekat.'
+    requester: 'Studio "%studio_name%" za koji je poslan tvoj zahtjev za pridruživanje nema projekata i u njemu se ništa nije dešavalo 90 dana. Bit će obrisan za %days% dana, zajedno s tvojim zahtjevom.'
   project-files-lost:
     message: 'Zbog greške na serveru izgubljeni su fajlovi %count% tvojih projekata: %projects%. Sakriveni su dok ih ponovo ne otpremiš iz Pocket Code. Projekti koji ne budu ponovo otpremljeni u roku od 14 dana bit će obrisani.'
     more: 'i još %count%'
@@ -706,6 +710,8 @@ catro-notifications:
     deletion: 'Sakriveni sadržaj bit će obrisan %days% dana nakon što je sakriven, osim ako ga ne popraviš ili se ne žališ.'
   moderation-hidden:
     message: 'Moderator je pregledao prijavu o tvom sadržaju i sakrio ga jer krši pravila naše zajednice.'
+  moderation-avatar-removed:
+    message: 'Tvoja profilna slika je uklonjena jer je izgledala kao sadržaj za odrasle. Možeš učitati drugu.'
   moderation-reason:
     image: '{1}Jedna slika (%names%) je izgledala kao sadržaj za odrasle.|]1,Inf]Neke slike (%names%) su izgledale kao sadržaj za odrasle.'
     screenshot: 'Snimak ekrana je izgledao kao sadržaj za odrasle.'
@@ -1027,8 +1033,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Dodatne informacije: additionalInfo'
     feature_1: Funkcija featureName nije dostupna od maintenanceStart do maintenanceEnd
-    feature_2: Funkcija
-    feature_3: Funkcija
+    feature_2: 'Funkcija featureName trenutno nije dostupna'
 MarkNotForKids: Označi kao neprikladno za djecu
 MarkSafeForKids: Označi kao prikladno za djecu
 notForKids:
@@ -1038,7 +1043,26 @@ notForKids:
   confirmYes: Da, nastavi!
 moderation:
   report:
-    title: 'Prijavi ovo: %content_type%'
+    title_project: "Prijavi ovaj projekt"
+    title_comment: "Prijavi ovaj komentar"
+    title_user: "Prijavi ovog korisnika"
+    title_studio: "Prijavi ovaj studio"
+    note_label: "Dodatni detalji"
+    select_category: "Odaberi kategoriju"
+    category:
+      copyright: "Autorska prava"
+      sexual_content: "Seksualni sadržaj"
+      graphic_violence: "Grafičko nasilje"
+      hateful_content: "Sadržaj koji potiče mržnju"
+      improper_rating: "Neispravna ocjena"
+      spam: "Spam"
+      other: "Ostalo"
+      inappropriate: "Neprimjereno"
+      harassment: "Uznemiravanje"
+      impersonation: "Lažno predstavljanje"
+      inappropriate_profile: "Neprimjeren profil"
+      spam_account: "Spam račun"
+      inappropriate_content: "Neprimjeren sadržaj"
     reason_placeholder: Opiši zašto ovo prijavljuješ...
     submit: Pošalji prijavu
     success: Tvoja prijava je poslana. Hvala ti.
@@ -1048,6 +1072,22 @@ moderation:
     unverified: Provjeri jesi li prijavljen/a i je li e-mail adresa tvog računa potvrđena.
     rate_limited: Prebrzo šalješ prijave. Sačekaj malo i pokušaj ponovo.
     suspended: Tvoj račun je suspendovan.
+  my_reports:
+    title: "Moje prijave"
+    all: "Sve"
+    pending: "Na čekanju"
+    accepted: "Prihvaćene"
+    rejected: "Odbijene"
+    empty_all: "Još nisi podnio/la nijednu prijavu."
+    empty_pending: "Nema prijava na čekanju."
+    empty_accepted: "Nema prihvaćenih prijava."
+    empty_rejected: "Nema odbijenih prijava."
+    report_project: "Prijava projekta"
+    report_comment: "Prijava komentara"
+    report_user: "Prijava korisnika"
+    report_studio: "Prijava studija"
+    category: "Kategorija: %category%"
+    resolved: "Riješeno: %date%"
   appeal:
     button: Žalba
     title: Žali se na ovu odluku
@@ -1109,6 +1149,8 @@ docs:
   video: "Pokreni video (učitava se s YouTubea)"
   comments: "Komentari i savjeti"
   comments_empty: "Još nema komentara. Je li nešto nejasno ili imaš savjet? Napiši ga ovdje."
+  show_replies: "Prikaži odgovore (%count%)"
+  loading_replies: "Učitavanje odgovora…"
   reference_jump:
     start: "Počni"
     move: "Pomjeri"

@@ -17,8 +17,6 @@ use App\DB\Entity\Project\Special\ExampleProject;
 use App\DB\Entity\Project\Special\FeaturedProject;
 use App\DB\Entity\Project\Tag;
 use App\DB\Entity\User\Comment\UserComment;
-use App\DB\Entity\User\RecommenderSystem\UserLikeSimilarityRelation;
-use App\DB\Entity\User\RecommenderSystem\UserRemixSimilarityRelation;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\FlavorRepository;
 use App\DB\EntityRepository\Project\ExtensionRepository;
@@ -30,8 +28,6 @@ use App\DB\EntityRepository\Project\TagRepository;
 use App\DB\EntityRepository\System\CronJobRepository;
 use App\DB\EntityRepository\System\StatisticRepository;
 use App\DB\EntityRepository\User\Notification\NotificationRepository;
-use App\DB\EntityRepository\User\RecommenderSystem\UserLikeSimilarityRelationRepository;
-use App\DB\EntityRepository\User\RecommenderSystem\UserRemixSimilarityRelationRepository;
 use App\DB\Generator\MyUuidGenerator;
 use App\Project\CatrobatFile\CatrobatFileCompressor;
 use App\Project\CatrobatFile\ExtractedFileRepository;
@@ -200,16 +196,6 @@ trait ContextTrait
     return $this->service(ExtractedFileRepository::class);
   }
 
-  public function getUserLikeSimilarityRelationRepository(): UserLikeSimilarityRelationRepository
-  {
-    return $this->service(UserLikeSimilarityRelationRepository::class);
-  }
-
-  public function getUserRemixSimilarityRelationRepository(): UserRemixSimilarityRelationRepository
-  {
-    return $this->service(UserRemixSimilarityRelationRepository::class);
-  }
-
   public function getCatroNotificationRepository(): NotificationRepository
   {
     return $this->service(NotificationRepository::class);
@@ -298,46 +284,6 @@ trait ContextTrait
   public function assertUser(array $config = []): void
   {
     $this->getUserDataFixtures()->assertUser($config);
-  }
-
-  public function insertUserLikeSimilarity(array $config = [], bool $andFlush = true): UserLikeSimilarityRelation
-  {
-    $user_manager = $this->getUserManager();
-
-    /** @var User $first_user */
-    $first_user = $user_manager->find($config['first_user_id']);
-
-    /** @var User $second_user */
-    $second_user = $user_manager->find($config['second_user_id']);
-
-    $relation = new UserLikeSimilarityRelation($first_user, $second_user, $config['similarity']);
-
-    $this->getManager()->persist($relation);
-    if ($andFlush) {
-      $this->getManager()->flush();
-    }
-
-    return $relation;
-  }
-
-  public function insertUserRemixSimilarity(array $config = [], bool $andFlush = true): UserRemixSimilarityRelation
-  {
-    $user_manager = $this->getUserManager();
-
-    /** @var User $first_user */
-    $first_user = $user_manager->find($config['first_user_id']);
-
-    /** @var User $second_user */
-    $second_user = $user_manager->find($config['second_user_id']);
-
-    $relation = new UserRemixSimilarityRelation($first_user, $second_user, $config['similarity']);
-
-    $this->getManager()->persist($relation);
-    if ($andFlush) {
-      $this->getManager()->flush();
-    }
-
-    return $relation;
   }
 
   /**

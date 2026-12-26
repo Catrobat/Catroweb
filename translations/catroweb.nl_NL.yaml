@@ -153,6 +153,7 @@ project:
     Ja, verwijderen!
     Annuleren
   my_projects: 'Mijn gedeelde projecten'
+  following: 'Nieuw van mensen die je volgt'
   trending: 'Populaire projecten van dit moment'
   popular: 'Populaire projecten'
   random: 'Willekeurige projecten'
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Automatische vertaling invullen'
   machineTranslationFailed: 'Automatische vertaling is nu niet beschikbaar. Probeer het later opnieuw.'
   machineTranslationUnsupported: 'Automatische vertaling is niet beschikbaar voor deze taal.'
-  signApp:
-    generate_key: Sleutel genereren
-    help: Help
 remixGraph:
   showRemixGraph: 'Remixdiagram'
   by: 'met'
@@ -288,7 +286,7 @@ parent:
       text: 'Volgens de EU-regels voor kinderbescherming (AVG/GDPR) en COPPA heb je het recht om: de gegevens die we over je kind hebben in te zien, een kopie van die gegevens aan te vragen, je toestemming op elk moment in te trekken (waardoor het account wordt beperkt) en het account van je kind en alle bijbehorende gegevens definitief te laten verwijderen.'
     minorRestrictions:
       title: 'Welke beperkingen gelden voor accounts van minderjarigen?'
-      text: 'Gebruikers jonger dan 16 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
+      text: 'Gebruikers jonger dan 14 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
     manageButton: 'Account van je kind beheren'
   portal:
     title: 'Ouderportaal'
@@ -469,6 +467,10 @@ registration:
     helpTitle: 'Geen e-mail ontvangen?'
     hint: 'Kijk in je spammap. De link is 24 uur geldig.'
     resendButton: 'Bevestigingsmail opnieuw versturen'
+    wrongEmail: 'Een verkeerd e-mailadres ingevoerd?'
+    changeButton: 'E-mailadres wijzigen'
+    changed: 'Klaar! We hebben een nieuwe bevestigingsmail naar het gecorrigeerde adres gestuurd.'
+    rateLimited: 'Je hebt je e-mailadres vandaag te vaak gewijzigd. Probeer het morgen opnieuw.'
   consentPending:
     title: 'Wachten op toestemming van ouders'
     message: 'Je e-mailadres is bevestigd! Voordat je het platform volledig kunt gebruiken, moet een ouder of voogd toestemming geven.'
@@ -607,6 +609,7 @@ admin:
     removableObjects: 'Verwijderbare objecten'
 recommender:
   moreFromThisUser: 'Meer van %username%'
+  similarProjects: Vergelijkbare projecten
 codeview:
   title: 'Codeweergave'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: 'Het lijkt erop dat je geen meldingen over projecten hebt.'
   studio-deletion-warning:
     message: 'Je studio "%studio_name%" heeft geen projecten en er is 90 dagen niets in gebeurd. Hij wordt over %days% dagen verwijderd, tenzij je een project toevoegt.'
+    requester: 'De studio "%studio_name%" waarvan je lid wilt worden heeft geen projecten en er is 90 dagen niets in gebeurd. Hij wordt over %days% dagen verwijderd, samen met je verzoek.'
   project-files-lost:
     message: 'Door een serverfout zijn de bestanden van %count% van je projecten verloren gegaan: %projects%. Ze zijn verborgen tot je ze opnieuw uploadt vanuit Pocket Code. Projecten die niet binnen 14 dagen opnieuw worden geüpload, worden verwijderd.'
     more: 'en nog %count%'
@@ -706,6 +710,8 @@ catro-notifications:
     deletion: 'De verborgen inhoud wordt %days% dagen nadat hij verborgen is verwijderd, tenzij je het oplost of bezwaar maakt.'
   moderation-hidden:
     message: 'Een moderator heeft een melding over je inhoud bekeken en hem verborgen omdat hij onze communityregels overtreedt.'
+  moderation-avatar-removed:
+    message: 'Je profielfoto is verwijderd omdat die op inhoud voor volwassenen leek. Je kunt een andere uploaden.'
   moderation-reason:
     image: '{1}Een afbeelding (%names%) leek inhoud voor volwassenen.|]1,Inf]Enkele afbeeldingen (%names%) leken inhoud voor volwassenen.'
     screenshot: 'De schermafbeelding leek inhoud voor volwassenen.'
@@ -1027,8 +1033,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Aanvullende informatie: additionalInfo'
     feature_1: 'De functie featureName is niet beschikbaar van maintenanceStart tot maintenanceEnd'
-    feature_2: 'De functie'
-    feature_3: 'De functie'
+    feature_2: 'De functie featureName is momenteel niet beschikbaar'
 MarkNotForKids: 'Markeren als niet geschikt voor kinderen'
 MarkSafeForKids: 'Markeren als geschikt voor kinderen'
 notForKids:
@@ -1038,7 +1043,26 @@ notForKids:
   confirmYes: 'Ja, doorgaan!'
 moderation:
   report:
-    title: 'Deze %content_type% rapporteren'
+    title_project: "Dit project rapporteren"
+    title_comment: "Deze reactie rapporteren"
+    title_user: "Deze gebruiker rapporteren"
+    title_studio: "Deze studio rapporteren"
+    note_label: "Extra details"
+    select_category: "Kies een categorie"
+    category:
+      copyright: "Auteursrecht"
+      sexual_content: "Seksuele inhoud"
+      graphic_violence: "Grof geweld"
+      hateful_content: "Haatdragende inhoud"
+      improper_rating: "Onjuiste beoordeling"
+      spam: "Spam"
+      other: "Anders"
+      inappropriate: "Ongepast"
+      harassment: "Pesterijen"
+      impersonation: "Zich voordoen als iemand anders"
+      inappropriate_profile: "Ongepast profiel"
+      spam_account: "Spamaccount"
+      inappropriate_content: "Ongepaste inhoud"
     reason_placeholder: 'Beschrijf waarom je dit rapporteert...'
     submit: 'Melding versturen'
     success: 'Je melding is verstuurd. Bedankt.'
@@ -1048,6 +1072,22 @@ moderation:
     unverified: 'Zorg ervoor dat je bent ingelogd en dat het e-mailadres van je account is geverifieerd.'
     rate_limited: 'Je verstuurt te snel meldingen. Wacht even en probeer het opnieuw.'
     suspended: 'Je account is geschorst.'
+  my_reports:
+    title: "Mijn meldingen"
+    all: "Alle"
+    pending: "In behandeling"
+    accepted: "Geaccepteerd"
+    rejected: "Afgewezen"
+    empty_all: "Je hebt nog geen meldingen gedaan."
+    empty_pending: "Geen meldingen in behandeling."
+    empty_accepted: "Geen geaccepteerde meldingen."
+    empty_rejected: "Geen afgewezen meldingen."
+    report_project: "Projectmelding"
+    report_comment: "Reactiemelding"
+    report_user: "Gebruikersmelding"
+    report_studio: "Studiomelding"
+    category: "Categorie: %category%"
+    resolved: "Afgehandeld op: %date%"
   appeal:
     button: 'Bezwaar maken'
     title: 'Bezwaar maken tegen deze beslissing'
@@ -1109,6 +1149,8 @@ docs:
   video: "Video afspelen (laadt van YouTube)"
   comments: "Reacties en tips"
   comments_empty: "Nog geen reacties. Is iets onduidelijk, of heb je een tip? Schrijf het hier."
+  show_replies: "Antwoorden tonen (%count%)"
+  loading_replies: "Antwoorden laden…"
   reference_jump:
     start: "Start"
     move: "Beweeg"

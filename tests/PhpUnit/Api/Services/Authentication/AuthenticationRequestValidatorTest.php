@@ -71,6 +71,73 @@ class AuthenticationRequestValidatorTest extends TestCase
     $this->assertNull($this->validator()->verify('google', $token));
   }
 
+  public function testGoogleTokenFromAnotherIssuerIsInvalid(): void
+  {
+    $token = $this->sign(['iss' => 'https://evil.example.com', 'aud' => self::GOOGLE_ID, 'sub' => 'g-1', 'email' => 'g@example.com'] + $this->times());
+
+    $this->assertNull($this->validator()->verify('google', $token));
+  }
+
+  public function testGoogleTokenWithTheIssuerWithoutSchemeIsValid(): void
+  {
+    $token = $this->sign(['iss' => 'accounts.google.com', 'aud' => self::GOOGLE_ID, 'sub' => 'g-1', 'email' => 'g@example.com'] + $this->times());
+
+    $this->assertSame(
+      ['id' => 'g-1', 'email' => 'g@example.com', 'name' => null, 'email_verified' => false],
+      $this->validator()->verify('google', $token),
+    );
+  }
+
+  public function testGoogleTokenWithoutExpirationIsInvalid(): void
+  {
+    $token = $this->sign(['iss' => 'https://accounts.google.com', 'aud' => self::GOOGLE_ID, 'sub' => 'g-1', 'email' => 'g@example.com', 'iat' => time() - 60]);
+
+    $this->assertNull($this->validator()->verify('google', $token));
+  }
+
+  public function testGoogleTokenWithoutSubjectIsInvalid(): void
+  {
+    $token = $this->sign(['iss' => 'https://accounts.google.com', 'aud' => self::GOOGLE_ID, 'email' => 'g@example.com'] + $this->times());
+
+    $this->assertNull($this->validator()->verify('google', $token));
+  }
+
+  public function testGoogleTokenSignedWithAnUnknownKeyIsInvalid(): void
+  {
+    $token = $this->sign(['iss' => 'https://accounts.google.com', 'aud' => self::GOOGLE_ID, 'sub' => 'g-1', 'email' => 'g@example.com'] + $this->times(), 'other-key');
+
+    $this->assertNull($this->validator()->verify('google', $token));
+  }
+
+  public function testGoogleTokenSignedWithAnotherPrivateKeyIsInvalid(): void
+  {
+    $attacker = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+    self::assertInstanceOf(\OpenSSLAsymmetricKey::class, $attacker);
+    // Right key id, claims and algorithm, but not signed by the provider's key
+    $token = JWT::encode(['iss' => 'https://accounts.google.com', 'aud' => self::GOOGLE_ID, 'sub' => 'g-1', 'email' => 'g@example.com'] + $this->times(), $attacker, 'RS256', self::KID);
+
+    $this->assertNull($this->validator()->verify('google', $token));
+  }
+
+  public function testGoogleTokenWithAnotherAlgorithmIsInvalid(): void
+  {
+    // Algorithm confusion: an HS256 token "signed" with the public key's modulus must not pass an RS256 key
+    $details = openssl_pkey_get_details(self::$key);
+    self::assertIsArray($details);
+    $token = JWT::encode(['iss' => 'https://accounts.google.com', 'aud' => self::GOOGLE_ID, 'sub' => 'g-1', 'email' => 'g@example.com'] + $this->times(), $details['rsa']['n'], 'HS256', self::KID);
+
+    $this->assertNull($this->validator()->verify('google', $token));
+  }
+
+  public function testGoogleTokenWithoutKeyIdIsInvalidWithoutDownloadingTheKeys(): void
+  {
+    $token = JWT::encode(['iss' => 'https://accounts.google.com', 'aud' => self::GOOGLE_ID, 'sub' => 'g-1'] + $this->times(), self::$key, 'RS256');
+    // An empty mock queue throws on any request
+    $http = new Client(['handler' => HandlerStack::create(new MockHandler([]))]);
+
+    $this->assertNull((new AuthenticationRequestValidator(self::GOOGLE_ID, self::APPLE_ID, $http))->verify('google', $token));
+  }
+
   public function testValidAppleTokenReturnsItsClaimsAndFetchesTheKeysOnce(): void
   {
     $token = $this->sign(['iss' => 'https://appleid.apple.com', 'aud' => self::APPLE_ID, 'sub' => '001234.abcd', 'email' => 'a@example.com', 'email_verified' => 'true'] + $this->times());

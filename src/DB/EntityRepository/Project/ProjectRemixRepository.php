@@ -158,30 +158,6 @@ class ProjectRemixRepository extends ServiceEntityRepository
     $this->getEntityManager()->flush();
   }
 
-  public function removeAllRelations(): void
-  {
-    $qb = $this->createQueryBuilder('r');
-
-    $qb
-      ->delete()
-      ->getQuery()
-      ->execute()
-    ;
-  }
-
-  public function markAllUnseenRelationsAsSeen(\DateTime $seen_at): void
-  {
-    $qb = $this->createQueryBuilder('r');
-
-    $qb
-      ->update()
-      ->set('r.seen_at', ':seen_at')
-      ->setParameter(':seen_at', $seen_at)
-      ->getQuery()
-      ->execute()
-    ;
-  }
-
   public function remixCount(string $program_id): int
   {
     $qb = $this->createQueryBuilder('r');

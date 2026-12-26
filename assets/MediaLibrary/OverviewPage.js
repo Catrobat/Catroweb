@@ -196,6 +196,8 @@ if (overviewContainer) {
         const state = {
           nextCursor: initialCursor,
           total: category.assets_count,
+          // The files of a category whose name or description matched are not filtered by the search text
+          searchQuery: category.category_matched ? null : searchQuery,
           isLoading: false,
           hasMore: category.assets_count > category.preview_assets.length,
         }
@@ -254,7 +256,7 @@ if (overviewContainer) {
       // View all link
       const viewAllLink = document.createElement('a')
       const viewAllParams = new URLSearchParams()
-      if (searchQuery) {
+      if (searchQuery && !category.category_matched) {
         viewAllParams.set('search', searchQuery)
       }
       if (fileType) {
@@ -431,8 +433,8 @@ if (overviewContainer) {
     if (state.nextCursor) {
       url.searchParams.set('cursor', state.nextCursor)
     }
-    if (searchQuery) {
-      url.searchParams.set('search', searchQuery)
+    if (state.searchQuery) {
+      url.searchParams.set('search', state.searchQuery)
     }
     if (fileType) {
       url.searchParams.set('file_type', fileType)

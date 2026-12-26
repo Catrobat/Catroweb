@@ -21,12 +21,14 @@ services:
         condition: service_healthy
     ports:
       - '8080:80'
-    environment:
-      # Only reachable with the "translation" profile, see the libretranslate service.
+    # Only reachable with the "translation" profile, see the libretranslate service.
+    environment: &app-environment
       - LIBRETRANSLATE_URL=http://libretranslate:5000
       # Only reachable with the "docs-search" profile, see the embeddings service. Without it: keyword search only.
       - DOCS_EMBEDDING_URL=http://embeddings
-    volumes:
+      # Server-to-server Cap verification inside Docker (browser still uses http://localhost:3000 via CAPTCHA_PUBLIC_URL)
+      - CAPTCHA_API_ENDPOINT=http://cap.catroweb:3000
+    volumes: &app-volumes
       #
       # Changes to the following files are shared between host and container. No rebuild needed!
       # Make sure the Dockerfile does not generate content in these paths: the mount hides it.
@@ -65,6 +67,44 @@ services:
       - ./../composer.json:/var/www/catroweb/composer.json
       - ./../composer.lock:/var/www/catroweb/composer.lock
       - ./../symfony.lock:/var/www/catroweb/symfony.lock
+      - ./../phpstan.neon:/var/www/catroweb/phpstan.neon:ro
+      - ./../psalm.xml:/var/www/catroweb/psalm.xml:ro
+      - ./../psalm-baseline.xml:/var/www/catroweb/psalm-baseline.xml:ro
+      - ./../.php-cs-fixer.dist.php:/var/www/catroweb/.php-cs-fixer.dist.php:ro
+      - ./../deploy.php:/var/www/catroweb/deploy.php:ro
+      - ./../rector.php:/var/www/catroweb/rector.php:ro
+      - ./../.github:/var/www/catroweb/.github:ro
+      - app-resources:/var/www/catroweb/public/resources
+
+  # Background worker for queued emails, notifications, and async jobs
+  worker.catroweb:
+    container_name: worker.catroweb
+    image: app.catroweb
+    user: www-data
+    depends_on:
+      app.catroweb:
+        condition: service_started
+      db.catroweb.dev:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    command:
+      [
+        'php',
+        'bin/console',
+        'messenger:consume',
+        'mail',
+        'default',
+        'scratch',
+        'uploads',
+        'cleanup',
+        'translation',
+        '--time-limit=3600',
+        '--memory-limit=512M',
+      ]
+    environment: *app-environment
+    volumes: *app-volumes
+    restart: unless-stopped
 
   db.catroweb.dev:
     image: mariadb:10.11
@@ -125,7 +165,7 @@ services:
   # --- CAPTCHA (Cap - self-hosted, proof-of-work):
 
   cap.catroweb:
-    image: tiago2/cap:4.1.1
+    image: tiago2/cap:4.1.4
     container_name: cap.catroweb
     ports:
       - '127.0.0.1:3000:3000'
@@ -269,6 +309,8 @@ services:
       start_period: 30s
 
 volumes:
+  app-resources:
+    driver: local
   esdata1:
     driver: local
   cap-data:

@@ -153,6 +153,7 @@ project:
     Evet, sil!
     İptal
   my_projects: Projelerim
+  following: 'Takip ettiğiniz kişilerden yeniler'
   trending: Trend projeler
   popular: Popüler projeler
   random: Rastgele projeler
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Makine çevirisini doldur'
   machineTranslationFailed: 'Makine çevirisi şu anda kullanılamıyor. Lütfen daha sonra tekrar dene.'
   machineTranslationUnsupported: 'Bu dil için makine çevirisi kullanılamıyor.'
-  signApp:
-    generate_key: Anahtar oluştur
-    help: Yardım
 remixGraph:
   showRemixGraph: 'Remixleri'
   by: 'değiştir'
@@ -288,7 +286,7 @@ parent:
       text: "AB çocuk koruma düzenlemeleri (GDPR) ve COPPA kapsamında şu haklara sahipsiniz: çocuğunuz hakkında tuttuğumuz verileri incelemek, bu verilerin bir kopyasını istemek, onayınızı istediğiniz zaman geri çekmek (bu hesabı kısıtlar) ve çocuğunuzun hesabının ve ilişkili tüm verilerin kalıcı olarak silinmesini istemek."
     minorRestrictions:
       title: "Reşit olmayanların hesaplarına hangi kısıtlamalar uygulanır?"
-      text: "16 yaşından küçük kullanıcılar yorum yazamaz veya okuyamaz, diğer kullanıcıları takip edemez ve çocuklar için uygun değil olarak işaretlenmiş içerikleri göremez. Yine de proje oluşturup yükleyebilir, herkese açık projelere göz atabilir ve projelere beğeniyle tepki verebilirler. Bu kısıtlamalar güvenli bir öğrenme ortamı sağlamak içindir."
+      text: "14 yaşından küçük kullanıcılar yorum yazamaz veya okuyamaz, diğer kullanıcıları takip edemez ve çocuklar için uygun değil olarak işaretlenmiş içerikleri göremez. Yine de proje oluşturup yükleyebilir, herkese açık projelere göz atabilir ve projelere beğeniyle tepki verebilirler. Bu kısıtlamalar güvenli bir öğrenme ortamı sağlamak içindir."
     manageButton: "Çocuğunuzun hesabını yönetin"
   portal:
     title: "Ebeveyn Portalı"
@@ -469,6 +467,10 @@ registration:
     helpTitle: "E-posta gelmedi mi?"
     hint: "Spam klasörünü kontrol et. Bağlantı 24 saat geçerlidir."
     resendButton: "Doğrulama e-postasını tekrar gönder"
+    wrongEmail: 'Yanlış e-posta adresi mi girdin?'
+    changeButton: 'E-posta adresini değiştir'
+    changed: 'Tamam! Düzelttiğin adrese yeni bir doğrulama e-postası gönderdik.'
+    rateLimited: 'Bugün e-posta adresini çok sık değiştirdin. Lütfen yarın tekrar dene.'
   consentPending:
     title: "Ebeveyn onayı bekleniyor"
     message: "E-postan doğrulandı! Platformu tam olarak kullanabilmen için bir ebeveynin veya velinin onay vermesi gerekiyor."
@@ -606,6 +608,7 @@ admin:
     removableObjects: Çıkarılabilir nesneler
 recommender:
   moreFromThisUser: '%username%''den daha fazlası'
+  similarProjects: Benzer projeler
 codeview:
   title: 'Kodları göster'
 codeView:
@@ -697,6 +700,7 @@ catro-notifications:
   noProjects: "Görünüşe göre hiç proje bildirimin yok."
   studio-deletion-warning:
     message: '“%studio_name%” stüdyonda hiç proje yok ve 90 gündür içinde hiçbir şey olmadı. Bir proje eklemezsen %days% gün içinde silinecek.'
+    requester: 'Katılmak istediğin “%studio_name%” stüdyosunda hiç proje yok ve 90 gündür içinde hiçbir şey olmadı. %days% gün içinde isteğinle birlikte silinecek.'
   project-files-lost:
     message: 'Bir sunucu hatası, %count% projenin dosyalarının kaybolmasına neden oldu: %projects%. Pocket Code''dan tekrar yükleyene kadar gizli kalacaklar. 14 gün içinde tekrar yüklenmeyen projeler silinecek.'
     more: 've %count% tane daha'
@@ -705,6 +709,8 @@ catro-notifications:
     deletion: 'Gizlenen içerik, düzeltmez veya itiraz etmezsen gizlendikten %days% gün sonra silinecek.'
   moderation-hidden:
     message: 'Bir moderatör içeriğinle ilgili bir bildirimi inceledi ve topluluk kurallarımızı çiğnediği için gizledi.'
+  moderation-avatar-removed:
+    message: 'Profil resmin yetişkin içeriği gibi göründüğü için kaldırıldı. Başka bir resim yükleyebilirsin.'
   moderation-reason:
     image: '{1}Bir görsel (%names%) yetişkin içeriği gibi görünüyordu.|]1,Inf]Bazı görseller (%names%) yetişkin içeriği gibi görünüyordu.'
     screenshot: 'Ekran görüntüsü yetişkin içeriği gibi görünüyordu.'
@@ -1026,8 +1032,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ek bilgi: additionalInfo'
     feature_1: 'featureName özelliği maintenanceStart ile maintenanceEnd arasında kullanılamaz'
-    feature_2: 'Özellik'
-    feature_3: 'Özellik'
+    feature_2: 'featureName özelliği şu anda kullanılamıyor'
 MarkNotForKids: Çocuklar için uygun değil olarak işaretle
 MarkSafeForKids: Çocuklar için uygun olarak işaretle
 notForKids:
@@ -1037,7 +1042,26 @@ notForKids:
   confirmYes: 'Evet, devam et!'
 moderation:
   report:
-    title: "Bu %content_type% içeriğini bildir"
+    title_project: "Bu projeyi bildir"
+    title_comment: "Bu yorumu bildir"
+    title_user: "Bu kullanıcıyı bildir"
+    title_studio: "Bu stüdyoyu bildir"
+    note_label: "Ek ayrıntılar"
+    select_category: "Lütfen bir kategori seç"
+    category:
+      copyright: "Telif hakkı"
+      sexual_content: "Cinsel içerik"
+      graphic_violence: "Aşırı şiddet"
+      hateful_content: "Nefret içeren içerik"
+      improper_rating: "Uygunsuz derecelendirme"
+      spam: "Spam"
+      other: "Diğer"
+      inappropriate: "Uygunsuz"
+      harassment: "Taciz"
+      impersonation: "Kimliğe bürünme"
+      inappropriate_profile: "Uygunsuz profil"
+      spam_account: "Spam hesap"
+      inappropriate_content: "Uygunsuz içerik"
     reason_placeholder: "Lütfen bunu neden bildirdiğini açıkla..."
     submit: "Bildirimi gönder"
     success: "Bildirimin gönderildi. Teşekkürler."
@@ -1047,6 +1071,22 @@ moderation:
     unverified: "Lütfen giriş yaptığından ve hesabının e-posta adresinin doğrulandığından emin ol."
     rate_limited: "Çok hızlı bildirim gönderiyorsun. Lütfen biraz bekle ve tekrar dene."
     suspended: "Hesabın askıya alındı."
+  my_reports:
+    title: "Bildirimlerim"
+    all: "Tümü"
+    pending: "Beklemede"
+    accepted: "Kabul edildi"
+    rejected: "Reddedildi"
+    empty_all: "Henüz hiç bildirim göndermedin."
+    empty_pending: "Bekleyen bildirim yok."
+    empty_accepted: "Kabul edilen bildirim yok."
+    empty_rejected: "Reddedilen bildirim yok."
+    report_project: "Proje bildirimi"
+    report_comment: "Yorum bildirimi"
+    report_user: "Kullanıcı bildirimi"
+    report_studio: "Stüdyo bildirimi"
+    category: "Kategori: %category%"
+    resolved: "Çözüldü: %date%"
   appeal:
     button: "İtiraz et"
     title: "Bu karara itiraz et"
@@ -1108,6 +1148,8 @@ docs:
   video: "Videoyu oynat (YouTube'dan yüklenir)"
   comments: "Yorumlar ve ipuçları"
   comments_empty: "Henüz yorum yok. Anlaşılmayan bir şey mi var, yoksa bir ipucun mu var? Buraya yaz."
+  show_replies: "Yanıtları göster (%count%)"
+  loading_replies: "Yanıtlar yükleniyor…"
   reference_jump:
     start: "Başla"
     move: "Hareket et"

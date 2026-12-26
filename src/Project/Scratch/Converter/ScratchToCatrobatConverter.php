@@ -17,9 +17,9 @@ class ScratchToCatrobatConverter
   /**
    * Raise when a change should reach projects converted before it: older copies are converted again on their next
    * import, or all at once with catro:scratch:reconvert. 2: loops yield a frame per pass, like Scratch. 4: "create
-   * clone of <sprite>" is a native CloneBrick.
+   * clone of <sprite>" is a native CloneBrick. 5: collision checks use converted sprite names.
    */
-  public const int VERSION = 4;
+  public const int VERSION = 5;
 
   private const string SCENE = 'Scene';
   private const int MAX_BLOCKS = 100_000;
@@ -207,8 +207,8 @@ class ScratchToCatrobatConverter
 
     XStreamReferences::resolve($doc);
 
-    // Scratch allows control characters in names and texts; XML 1.0 does not, and Pocket Code would reject the file.
-    $xml = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', (string) $doc->saveXML());
+    // Scratch allows control characters (and U+FFFE, U+FFFF) in names and texts; XML 1.0 does not, and Pocket Code would reject the file.
+    $xml = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]/u', '', (string) $doc->saveXML());
     $this->writeArchive($archive_path, $xml, $files, $thumbnail);
 
     return $model->unsupportedOpcodes();
@@ -525,7 +525,8 @@ class ScratchToCatrobatConverter
   {
     $author = (string) ($metadata['author']['username'] ?? '');
     $description = trim(implode("\n\n", array_filter([(string) ($metadata['instructions'] ?? ''), (string) ($metadata['description'] ?? '')])));
-    $credits = 'Converted from Scratch project https://scratch.mit.edu/projects/'.$scratch_id.('' !== $author ? ' by '.$author : '').'.';
+    $scratch_url = 'https://scratch.mit.edu/projects/'.$scratch_id;
+    $credits = 'Converted from Scratch project '.$scratch_url.('' !== $author ? ' by '.$author : '').'.';
     $unsupported = array_sum($model->unsupportedOpcodes());
     if ($unsupported > 0) {
       $credits .= ' '.$unsupported.' Scratch blocks have no Pocket Code equivalent and are marked with notes.';
@@ -539,9 +540,9 @@ class ScratchToCatrobatConverter
       'mediaLicense' => 'https://developer.catrobat.org/ccbysa_v4', 'notesAndCredits' => mb_strcut($credits, 0, self::MAX_CREDITS_BYTES),
       'platform' => 'Android', 'platformVersion' => '33', 'programLicense' => 'https://developer.catrobat.org/agpl_v3',
       'programName' => '' !== trim((string) ($metadata['title'] ?? '')) ? (string) $metadata['title'] : 'Scratch project '.$scratch_id,
-      'remixOf' => 'https://scratch.mit.edu/projects/'.$scratch_id, 'scenesEnabled' => 'true',
+      'remixOf' => $scratch_url, 'scenesEnabled' => 'true',
       'screenHeight' => '360', 'screenMode' => 'MAXIMIZE', 'screenWidth' => '480',
-      'tags' => '', 'url' => '', 'userHandle' => $author,
+      'tags' => '', 'url' => $scratch_url, 'userHandle' => $author,
     ];
 
     $header = $doc->createElement('header');

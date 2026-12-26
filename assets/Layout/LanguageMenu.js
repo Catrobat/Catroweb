@@ -1,4 +1,4 @@
-import { getCookie, setCookie } from '../Security/CookieHelper'
+import { setCookie } from '../Security/CookieHelper'
 import './LanguageMenu.css'
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -17,12 +17,9 @@ function hideLanguageMenu() {
 function resetLanguageMenu() {
   document.body.style.overflow = ''
 
-  const lang = getCookie('hl')
   const radioButtons = document.querySelectorAll('.language-option-radio')
   radioButtons.forEach((radio) => {
-    if (lang != null && radio.value === lang) {
-      radio.checked = true
-    }
+    radio.checked = radio.defaultChecked
   })
   updateLanguageSelection()
 }

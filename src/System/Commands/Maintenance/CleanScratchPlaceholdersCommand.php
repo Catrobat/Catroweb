@@ -86,7 +86,8 @@ class CleanScratchPlaceholdersCommand extends Command
   }
 
   /**
-   * Placeholders without projects. One a real user follows stays: the follow would vanish with it.
+   * Placeholders without projects. One a real user follows stays: the follow would vanish with it. So does a suspended
+   * one, with its suspension.
    */
   private function placeholders(): QueryBuilder
   {
@@ -94,6 +95,7 @@ class CleanScratchPlaceholdersCommand extends Command
       ->select('u')
       ->from(User::class, 'u')
       ->where('u.scratch_user_id IS NOT NULL')
+      ->andWhere('u.profile_hidden = false')
       ->andWhere('u.lastLogin IS NULL')
       ->andWhere('u.updatedAt < :grace')
       ->andWhere('u.followers IS EMPTY')

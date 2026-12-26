@@ -67,10 +67,13 @@ class CleanUnverifiedUsersCommand extends Command
 
     // Only registrations nobody completed. A new email address makes an old account unverified too: it gets the days
     // from that change or its last verification mail, and it stays if there is anything in it, which only a verified user can add.
+    // A suspended or disabled account stays too, so the decision about it holds.
     $qb = $this->entity_manager->createQueryBuilder()
       ->select('u')
       ->from(User::class, 'u')
       ->where('u.verified = :verified')
+      ->andWhere('u.profile_hidden = false')
+      ->andWhere('u.enabled = true')
       ->andWhere('u.createdAt < :cutoff')
       ->andWhere('u.unverified_since IS NULL OR u.unverified_since < :cutoff_utc')
       ->andWhere('u.verification_requested_at IS NULL OR u.verification_requested_at < :cutoff')

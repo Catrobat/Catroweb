@@ -38,11 +38,13 @@ class ExtensionsAdminController extends CRUDController
   /**
    * @throws \Exception
    */
-  public function updateExtensionsAction(): RedirectResponse
+  public function updateExtensionsAction(Request $request): RedirectResponse
   {
     if (!$this->admin->isGranted('TAGS')) {
       throw new AccessDeniedException();
     }
+
+    $this->validateCsrfToken($request, 'admin_action');
 
     $output = new BufferedOutput();
     $result = CommandHelper::executeShellCommand(
@@ -52,7 +54,7 @@ class ExtensionsAdminController extends CRUDController
     if (0 === $result) {
       $this->addFlash('sonata_flash_success', 'Extensions have been successfully updated');
     } else {
-      $this->addFlash('sonata_flash_error', "Updating extensions failed!\n".$output->fetch());
+      $this->addFlash('sonata_flash_error', "Updating extensions failed!\n".$this->escapeHtml($output->fetch()));
     }
 
     return new RedirectResponse($this->admin->generateUrl('list'));

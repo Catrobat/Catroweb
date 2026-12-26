@@ -14,6 +14,9 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusExce
 #[AsEventListener(event: 'lexik_jwt_authentication.on_authentication_failure')]
 class SuspensionAuthenticationFailureEventListener
 {
+  /** Every app sign-in answers a suspended account with this body and a 401. */
+  public const array RESPONSE_BODY = ['code' => Response::HTTP_UNAUTHORIZED, 'message' => 'Account suspended.', 'error_code' => SuspendedUserChecker::ERROR_CODE];
+
   public function __invoke(AuthenticationFailureEvent $event): void
   {
     $exception = $event->getException();
@@ -25,9 +28,6 @@ class SuspensionAuthenticationFailureEventListener
       return;
     }
 
-    $event->setResponse(new JsonResponse(
-      ['code' => Response::HTTP_UNAUTHORIZED, 'message' => 'Account suspended.', 'error_code' => SuspendedUserChecker::ERROR_CODE],
-      Response::HTTP_UNAUTHORIZED
-    ));
+    $event->setResponse(new JsonResponse(self::RESPONSE_BODY, Response::HTTP_UNAUTHORIZED));
   }
 }

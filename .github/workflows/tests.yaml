@@ -292,7 +292,7 @@ jobs:
 
           # --- Web suites ---
           - web-achievements
-          - web-admin-1 # split: projects_overview, featured_programs, approve_projects, login, moderation, maintenance (~7m)
+          - web-admin-1 # split: projects_overview, featured_programs, approve_projects, login, moderation, search_fields, maintenance (~7m)
           - web-admin-2 # split: db_updater, example, feature_flag, mail, media_library, survey, upload, users (~7m)
           - web-authentication web-media-library # ~8m combined
           - web-code web-project web-scratch-integration web-system web-recommendations # ~8m combined
@@ -383,17 +383,22 @@ jobs:
         #   "tee" always returns 0, even if the behat test fails. Therefore, we need to exit with the first entry of
         #   the pipe status, which contains the correct exit code.
         run: |
+          echo "test-run-exit-code=1" >> "$GITHUB_ENV"
+          echo "failed-suites=${{ matrix.testSuite }}" >> "$GITHUB_ENV"
           docker exec app.catroweb chmod -R 777 var
           OVERALL_EXIT=0
+          failed=""
           for suite in ${{ matrix.testSuite }}; do
             docker exec app.catroweb bin/behat -s "$suite" -f pretty --xdebug \
             |& tee -a tests/TestReports/Behat/${{ steps.suite-vars.outputs.slug }}.log; \
             EXIT_CODE=${PIPESTATUS[0]}
             if [ "$EXIT_CODE" -ne 0 ]; then
               OVERALL_EXIT=$EXIT_CODE
+              failed="$failed $suite"
             fi
           done
-          echo "test-run-exit-code=$OVERALL_EXIT" > $GITHUB_ENV
+          echo "test-run-exit-code=$OVERALL_EXIT" >> "$GITHUB_ENV"
+          echo "failed-suites=$failed" >> "$GITHUB_ENV"
           ( exit $OVERALL_EXIT )
 
       # Missing steps are not rerun by behat, without this step they will be lost in the process
@@ -451,14 +456,15 @@ jobs:
         id: test-rerun-1
         continue-on-error: true
         run: |
+          echo "test-run-exit-code=1" >> "$GITHUB_ENV"
           docker exec app.catroweb chmod -R 777 var
           OVERALL_EXIT=0
-          for suite in ${{ matrix.testSuite }}; do
-            docker exec app.catroweb bin/behat -s "$suite" --rerun
-            EXIT_CODE=$?
-            if [ "$EXIT_CODE" -ne 0 ]; then OVERALL_EXIT=$EXIT_CODE; fi
+          failed=""
+          for suite in ${{ env.failed-suites }}; do
+            docker exec app.catroweb bin/behat -s "$suite" --rerun || { OVERALL_EXIT=1; failed="$failed $suite"; }
           done
-          echo "test-run-exit-code=$OVERALL_EXIT" > $GITHUB_ENV
+          echo "test-run-exit-code=$OVERALL_EXIT" >> "$GITHUB_ENV"
+          echo "failed-suites=$failed" >> "$GITHUB_ENV"
           ( exit $OVERALL_EXIT )
 
       - name: Rerun Behat Tests (2nd Attempt)
@@ -466,20 +472,21 @@ jobs:
         id: test-rerun-2
         continue-on-error: true
         run: |
+          echo "test-run-exit-code=1" >> "$GITHUB_ENV"
           OVERALL_EXIT=0
-          for suite in ${{ matrix.testSuite }}; do
-            docker exec app.catroweb bin/behat -s "$suite" --rerun
-            EXIT_CODE=$?
-            if [ "$EXIT_CODE" -ne 0 ]; then OVERALL_EXIT=$EXIT_CODE; fi
+          failed=""
+          for suite in ${{ env.failed-suites }}; do
+            docker exec app.catroweb bin/behat -s "$suite" --rerun || { OVERALL_EXIT=1; failed="$failed $suite"; }
           done
-          echo "test-run-exit-code=$OVERALL_EXIT" > $GITHUB_ENV
+          echo "test-run-exit-code=$OVERALL_EXIT" >> "$GITHUB_ENV"
+          echo "failed-suites=$failed" >> "$GITHUB_ENV"
           ( exit $OVERALL_EXIT )
 
       - name: Rerun Behat Tests (3rd Attempt)
         if: env.test-run-exit-code != '0'
         id: test-rerun-3
         run: |
-          for suite in ${{ matrix.testSuite }}; do
+          for suite in ${{ env.failed-suites }}; do
             docker exec app.catroweb bin/behat -f pretty -s "$suite" --rerun || exit 1
           done
 

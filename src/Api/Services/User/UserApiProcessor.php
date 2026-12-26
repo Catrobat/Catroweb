@@ -6,13 +6,16 @@ namespace App\Api\Services\User;
 
 use App\Api\Services\Base\AbstractApiProcessor;
 use App\DB\Entity\User\User;
+use App\DB\Enum\ContentType;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\System\Mail\MailerAdapter;
+use App\User\ReindexUserProjects;
 use App\User\UserAvatarService;
 use App\User\UserManager;
 use OpenAPI\Server\Model\RegisterRequest;
 use OpenAPI\Server\Model\UpdateUserRequest;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class UserApiProcessor extends AbstractApiProcessor
@@ -24,13 +27,16 @@ class UserApiProcessor extends AbstractApiProcessor
     private readonly AutoModerationService $auto_moderation,
     private readonly MailerAdapter $mailer,
     private readonly TranslatorInterface $translator,
+    private readonly MessageBusInterface $bus,
   ) {
   }
 
   /**
+   * @param bool $scan_picture the picture could not be scanned at validation (UserRequestValidator::isPictureScanPending)
+   *
    * @throws \Exception
    */
-  public function registerUser(RegisterRequest $request): User
+  public function registerUser(RegisterRequest $request, bool $scan_picture = false): User
   {
     $user = $this->user_manager->create();
     $user->setUsername($request->getUsername());
@@ -75,6 +81,9 @@ class UserApiProcessor extends AbstractApiProcessor
 
     $this->user_manager->updateUser($user);
     $this->auto_moderation->flagUserProfile($user);
+    if ($scan_picture) {
+      $this->auto_moderation->queueImageScan(ContentType::User, (string) $user->getId());
+    }
 
     return $user;
   }
@@ -84,7 +93,10 @@ class UserApiProcessor extends AbstractApiProcessor
     $this->user_manager->delete($user);
   }
 
-  public function updateUser(User $user, UpdateUserRequest $request): void
+  /**
+   * @param bool $scan_picture see registerUser()
+   */
+  public function updateUser(User $user, UpdateUserRequest $request, bool $scan_picture = false): void
   {
     $previous_email = $user->getEmail();
     $previous_email_verified = $user->isVerified();
@@ -123,8 +135,17 @@ class UserApiProcessor extends AbstractApiProcessor
     }
 
     $this->user_manager->updateUser($user);
+    if ($previous_username !== $user->getUsername()) {
+      // The search index of each project carries the owner's username.
+      $this->bus->dispatch(new ReindexUserProjects((string) $user->getId()));
+    }
+
     if (null !== $request->getUsername() || null !== $request->getAbout() || null !== $request->getCurrentlyWorkingOn()) {
       $this->auto_moderation->flagUserProfile($user);
+    }
+
+    if ($scan_picture) {
+      $this->auto_moderation->queueImageScan(ContentType::User, (string) $user->getId());
     }
 
     // Tells the previous address about the change, in case someone else made it. A new spelling of the same address is no change.

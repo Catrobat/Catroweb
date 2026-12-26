@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'studio_join_requests')]
 #[ORM\Index(name: 'idx_join_request_studio_status', columns: ['studio', 'status'])]
+#[ORM\UniqueConstraint(name: 'unique_studio_join_request', columns: ['studio', 'user'])]
 #[ORM\Entity(repositoryClass: StudioJoinRequestRepository::class)]
 class StudioJoinRequest
 {

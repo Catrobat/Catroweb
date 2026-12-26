@@ -15,6 +15,15 @@ use Symfony\Component\Process\Process;
 #[CoversClass(AssetNormalizer::class)]
 final class AssetNormalizerTest extends TestCase
 {
+  public function testSvgDimensionsIgnoreHyphenatedAttributes(): void
+  {
+    $method = new \ReflectionMethod(AssetNormalizer::class, 'svgSize');
+
+    $this->assertSame([24, 32], $method->invoke(null, '<svg width="24" height="32" stroke-width="2" line-height="3"></svg>'));
+    $this->assertSame([40, 60], $method->invoke(null, '<svg viewBox="0 0 40 60" stroke-width="2" line-height="3"></svg>'));
+    $this->assertSame([24, 32], $method->invoke(null, "<svg\nwidth='24px'\theight='32px'></svg>"));
+  }
+
   public function testLongSoundsBecomeMp3AndShortOnesStayWav(): void
   {
     $sox = new Process(['sox', '-h']);

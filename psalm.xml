@@ -18,10 +18,11 @@
         <directory name="templates" />
         <directory name="tests" />
         <directory name="translations" />
-        <ignoreFiles>
+        <ignoreFiles allowMissingFiles="true">
             <directory name="vendor" />
             <!-- Generated code -->
             <directory name="src/Api/OpenAPI/Server"/>
+            <!-- Ignored by git, so it may not exist yet -->
             <file name="config/reference.php"/>
         </ignoreFiles>
     </projectFiles>

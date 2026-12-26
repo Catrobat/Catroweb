@@ -20,12 +20,14 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\TransportInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeExceptionInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * An account nobody logged in to for two years that has nothing in it (no projects, comments or studio
  * memberships) is mailed a warning, and deleted 30 days later unless someone logged in since.
- * Staff (any stored role) and Scratch placeholders are never touched.
+ * Staff (any stored role), Scratch placeholders and suspended or disabled accounts are never touched.
  */
 #[AsCommand(
   name: 'catrobat:clean:inactive-users',
@@ -108,10 +110,11 @@ class CleanInactiveUsersCommand extends Command
       $this->entityManager()->clear();
     }
 
+    $max_warnings = max(0, (int) $input->getOption('max-warnings'));
     $warned = 0;
     $undelivered = 0;
-    foreach (array_slice($to_warn, 0, max(0, (int) $input->getOption('max-warnings'))) as $id) {
-      if (!$this->budget->canSendBulk($this->queuedMails()) || $undelivered >= self::MAX_UNDELIVERED) {
+    foreach ($to_warn as $id) {
+      if ($warned >= $max_warnings || !$this->budget->canSendBulk($this->queuedMails()) || $undelivered >= self::MAX_UNDELIVERED) {
         break; // the rest wait for the next run
       }
 
@@ -120,8 +123,13 @@ class CleanInactiveUsersCommand extends Command
         continue;
       }
 
+      $email = (string) $user->getEmail();
+      if (!self::hasDeliverableAddress($email)) {
+        continue;
+      }
+
       // Recorded only once a provider took the mail: no deletion without a warning that went out.
-      if (!$this->warn($user)) {
+      if (!$this->warn($user, $email)) {
         ++$undelivered;
         continue;
       }
@@ -137,11 +145,24 @@ class CleanInactiveUsersCommand extends Command
     return Command::SUCCESS;
   }
 
-  private function warn(User $user): bool
+  private static function hasDeliverableAddress(string $email): bool
   {
-    $email = (string) $user->getEmail();
+    if ('' === $email || str_ends_with(strtolower($email), '@localhost')) {
+      return false;
+    }
 
-    return '' !== $email && $this->mailer->sendNow(
+    try {
+      new Address($email);
+
+      return true;
+    } catch (MimeExceptionInterface) {
+      return false;
+    }
+  }
+
+  private function warn(User $user, string $email): bool
+  {
+    return $this->mailer->sendNow(
       $email,
       $this->translator->trans('inactiveAccount.subject', [], 'catroweb'),
       'Security/InactiveAccount/InactiveAccountEmail.html.twig',
@@ -156,11 +177,13 @@ class CleanInactiveUsersCommand extends Command
   }
 
   /**
-   * SQL condition on fos_user u: an ordinary account with nothing in it, and no login since $since (an SQL expression).
+   * SQL condition on fos_user u: an ordinary account in good standing with nothing in it, and no login since $since (an SQL expression).
    */
   private static function idleSince(string $since): string
   {
     return "(u.scratch_user_id IS NULL
+      AND u.profile_hidden = 0
+      AND u.enabled = 1
       AND u.roles NOT LIKE '%ROLE%'
       AND COALESCE(u.last_login, u.created_at) < {$since}
       AND NOT EXISTS (SELECT 1 FROM program p WHERE p.user_id = u.id)

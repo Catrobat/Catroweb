@@ -153,6 +153,7 @@ project:
     Ano, smazat!
     Zrušit
   my_projects: Moje sdílené projekty
+  following: 'Novinky od lidí, které sledujete'
   trending: Populární teď
   popular: Oblíbené projekty
   random: Náhodné projekty
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Vyplnit strojovým překladem'
   machineTranslationFailed: 'Strojový překlad teď není k dispozici. Zkus to prosím později.'
   machineTranslationUnsupported: 'Strojový překlad není pro tento jazyk k dispozici.'
-  signApp:
-    generate_key: Vygenerovat klíč
-    help: Nápověda
 remixGraph:
   showRemixGraph: 'Zobrazit graf Remixů'
   by: 'o'
@@ -288,7 +286,7 @@ parent:
       text: "Podle předpisů EU na ochranu dětí (GDPR) a COPPA máš právo: nahlédnout do dat, která o tvém dítěti uchováváme, požádat o kopii těchto dat, kdykoli odvolat svůj souhlas (čímž se účet omezí) a požádat o trvalé smazání účtu tvého dítěte a všech souvisejících dat."
     minorRestrictions:
       title: "Jaká omezení platí pro účty nezletilých?"
-      text: "Uživatelé mladší 16 let nemohou psát ani číst komentáře, sledovat jiné uživatele ani zobrazovat obsah označený jako nevhodný pro děti. Stále mohou vytvářet a nahrávat projekty, procházet veřejné projekty a reagovat na projekty lajky. Tato omezení zajišťují bezpečné prostředí pro učení."
+      text: "Uživatelé mladší 14 let nemohou psát ani číst komentáře, sledovat jiné uživatele ani zobrazovat obsah označený jako nevhodný pro děti. Stále mohou vytvářet a nahrávat projekty, procházet veřejné projekty a reagovat na projekty lajky. Tato omezení zajišťují bezpečné prostředí pro učení."
     manageButton: "Spravovat účet svého dítěte"
   portal:
     title: "Portál pro rodiče"
@@ -469,6 +467,10 @@ registration:
     helpTitle: "Nepřišel ti e-mail?"
     hint: "Zkontroluj složku se spamem. Odkaz platí 24 hodin."
     resendButton: "Znovu poslat ověřovací e-mail"
+    wrongEmail: 'Zadal jsi špatnou e-mailovou adresu?'
+    changeButton: 'Změnit e-mailovou adresu'
+    changed: 'Hotovo! Poslali jsme nový ověřovací e-mail na opravenou adresu.'
+    rateLimited: 'Dnes jsi svou e-mailovou adresu změnil příliš často. Zkus to znovu zítra.'
   consentPending:
     title: "Čeká se na souhlas rodiče"
     message: "Tvůj e-mail je ověřený! Než budeš moci platformu plně používat, musí rodič nebo opatrovník dát souhlas."
@@ -607,6 +609,7 @@ admin:
     removableObjects: Odstranitelné objekty
 recommender:
   moreFromThisUser: Další od %username%
+  similarProjects: Podobné projekty
 codeview:
   title: 'Code View'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: "Vypadá to, že nemáš žádná oznámení o projektech."
   studio-deletion-warning:
     message: 'Tvé studio „%studio_name%“ nemá žádné projekty a 90 dní se v něm nic nedělo. Za %days% dní bude smazáno, pokud do něj nepřidáš projekt.'
+    requester: 'Studio „%studio_name%“, o vstup do kterého máš zažádáno, nemá žádné projekty a 90 dní se v něm nic nedělo. Za %days% dní bude smazáno i s tvou žádostí.'
   project-files-lost:
     message: 'Kvůli chybě serveru se ztratily soubory %count% tvých projektů: %projects%. Jsou skryté, dokud je znovu nenahraješ z Pocket Code. Projekty, které nebudou do 14 dní znovu nahrány, budou smazány.'
     more: 'a %count% dalších'
@@ -706,6 +710,8 @@ catro-notifications:
     deletion: 'Skrytý obsah bude smazán %days% dní po skrytí, pokud ho neopravíš nebo se neodvoláš.'
   moderation-hidden:
     message: 'Moderátor zkontroloval nahlášení tvého obsahu a skryl ho, protože porušuje pravidla naší komunity.'
+  moderation-avatar-removed:
+    message: 'Tvůj profilový obrázek byl odstraněn, protože vypadal jako obsah pro dospělé. Můžeš nahrát jiný.'
   moderation-reason:
     image: '{1}Obrázek (%names%) vypadal jako obsah pro dospělé.|]1,Inf]Některé obrázky (%names%) vypadaly jako obsah pro dospělé.'
     screenshot: 'Snímek obrazovky vypadal jako obsah pro dospělé.'
@@ -1027,8 +1033,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Další informace: additionalInfo'
     feature_1: 'Funkce featureName není dostupná od maintenanceStart do maintenanceEnd'
-    feature_2: 'Funkce'
-    feature_3: 'Funkce'
+    feature_2: 'Funkce featureName není momentálně dostupná'
 MarkNotForKids: Označit jako nevhodné pro děti
 MarkSafeForKids: Označit jako vhodné pro děti
 notForKids:
@@ -1038,7 +1043,26 @@ notForKids:
   confirmYes: 'Ano, pokračovat!'
 moderation:
   report:
-    title: "Nahlásit: %content_type%"
+    title_project: "Nahlásit tento projekt"
+    title_comment: "Nahlásit tento komentář"
+    title_user: "Nahlásit tohoto uživatele"
+    title_studio: "Nahlásit toto studio"
+    note_label: "Další podrobnosti"
+    select_category: "Vyber kategorii"
+    category:
+      copyright: "Autorská práva"
+      sexual_content: "Sexuální obsah"
+      graphic_violence: "Explicitní násilí"
+      hateful_content: "Nenávistný obsah"
+      improper_rating: "Nesprávné hodnocení"
+      spam: "Spam"
+      other: "Jiné"
+      inappropriate: "Nevhodné"
+      harassment: "Obtěžování"
+      impersonation: "Vydávání se za někoho jiného"
+      inappropriate_profile: "Nevhodný profil"
+      spam_account: "Spamový účet"
+      inappropriate_content: "Nevhodný obsah"
     reason_placeholder: "Popiš prosím, proč to nahlašuješ..."
     submit: "Odeslat nahlášení"
     success: "Tvé nahlášení bylo odesláno. Děkujeme."
@@ -1048,6 +1072,22 @@ moderation:
     unverified: "Ujisti se, že jsi přihlášený a e-mail tvého účtu je ověřený."
     rate_limited: "Odesíláš nahlášení příliš rychle. Chvíli počkej a zkus to znovu."
     suspended: "Tvůj účet je pozastavený."
+  my_reports:
+    title: "Moje hlášení"
+    all: "Všechna"
+    pending: "Čekající"
+    accepted: "Přijatá"
+    rejected: "Zamítnutá"
+    empty_all: "Zatím jsi neodeslal(a) žádné hlášení."
+    empty_pending: "Žádná čekající hlášení."
+    empty_accepted: "Žádná přijatá hlášení."
+    empty_rejected: "Žádná zamítnutá hlášení."
+    report_project: "Hlášení projektu"
+    report_comment: "Hlášení komentáře"
+    report_user: "Hlášení uživatele"
+    report_studio: "Hlášení studia"
+    category: "Kategorie: %category%"
+    resolved: "Vyřešeno: %date%"
   appeal:
     button: "Odvolat se"
     title: "Odvolat se proti tomuto rozhodnutí"
@@ -1109,6 +1149,8 @@ docs:
   video: "Přehrát video (načte se z YouTube)"
   comments: "Komentáře a tipy"
   comments_empty: "Zatím žádné komentáře. Je něco nejasné, nebo máš tip? Napiš ho sem."
+  show_replies: "Zobrazit odpovědi (%count%)"
+  loading_replies: "Načítání odpovědí…"
   reference_jump:
     start: "Začni"
     move: "Pohni"

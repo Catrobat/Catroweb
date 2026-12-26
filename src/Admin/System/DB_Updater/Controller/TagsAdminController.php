@@ -38,11 +38,13 @@ class TagsAdminController extends CRUDController
   /**
    * @throws \Exception
    */
-  public function updateTagsAction(): RedirectResponse
+  public function updateTagsAction(Request $request): RedirectResponse
   {
     if (!$this->admin->isGranted('TAGS')) {
       throw new AccessDeniedException();
     }
+
+    $this->validateCsrfToken($request, 'admin_action');
 
     $output = new BufferedOutput();
     $result = CommandHelper::executeShellCommand(
@@ -52,7 +54,7 @@ class TagsAdminController extends CRUDController
     if (0 === $result) {
       $this->addFlash('sonata_flash_success', 'Tags have been successfully updated');
     } else {
-      $this->addFlash('sonata_flash_error', "Updating tags failed!\n".$output->fetch());
+      $this->addFlash('sonata_flash_error', "Updating tags failed!\n".$this->escapeHtml($output->fetch()));
     }
 
     return new RedirectResponse($this->admin->generateUrl('list'));

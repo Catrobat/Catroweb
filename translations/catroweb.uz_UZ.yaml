@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Bu izohni oʻchirmoqchimisan?"
   deleteAccountConfirmation: "Hisobni oʻchirish?\nHisobingni oʻchirmoqchimisan? Bu yuklagan loyihalaring va izohlaringni ham oʻchiradi!\nBu amalni qaytarib boʻlmaydi!\nHa, oʻchir!\nBekor qilish\n"
   my_projects: "Men ulashgan loyihalar"
+  following: 'Siz kuzatayotgan odamlardan yangilar'
   trending: "Ommabop loyihalar"
   popular: "Mashhur loyihalar"
   random: "Tasodifiy loyihalar"
@@ -208,9 +209,6 @@ project:
   prefillMachineTranslation: 'Mashina tarjimasi bilan toʻldirish'
   machineTranslationFailed: 'Mashina tarjimasi hozir mavjud emas. Iltimos, keyinroq qayta urinib koʻr.'
   machineTranslationUnsupported: 'Bu til uchun mashina tarjimasi mavjud emas.'
-  signApp:
-    generate_key: Kalit yaratish
-    help: Yordam
 remixGraph:
   showRemixGraph: "Remiks grafigi"
   by: 'by'
@@ -271,7 +269,7 @@ parent:
       text: "YeI bolalarni himoya qilish qoidalari (GDPR) va COPPA'ga koʻra, siz quyidagi huquqlarga egasiz: farzandingiz haqida saqlanayotgan maʼlumotlarni koʻrish, ularning nusxasini soʻrash, roziligingizni istalgan vaqtda qaytarib olish (bu hisobni cheklaydi) va farzandingiz hisobi hamda unga bogʻliq barcha maʼlumotlarni butunlay oʻchirishni soʻrash."
     minorRestrictions:
       title: "Voyaga yetmaganlar hisoblariga qanday cheklovlar qoʻllaniladi?"
-      text: "16 yoshgacha boʻlgan foydalanuvchilar izoh yoza olmaydi va oʻqiy olmaydi, boshqa foydalanuvchilarga obuna boʻla olmaydi yoki bolalar uchun mos emas deb belgilangan kontentni koʻra olmaydi. Ular baribir loyihalar yaratib yuklashi, ommaviy loyihalarni koʻrishi va loyihalarga layk bilan reaksiya bildirishi mumkin. Bu cheklovlar xavfsiz oʻquv muhitini taʼminlash uchun joriy qilingan."
+      text: "14 yoshgacha boʻlgan foydalanuvchilar izoh yoza olmaydi va oʻqiy olmaydi, boshqa foydalanuvchilarga obuna boʻla olmaydi yoki bolalar uchun mos emas deb belgilangan kontentni koʻra olmaydi. Ular baribir loyihalar yaratib yuklashi, ommaviy loyihalarni koʻrishi va loyihalarga layk bilan reaksiya bildirishi mumkin. Bu cheklovlar xavfsiz oʻquv muhitini taʼminlash uchun joriy qilingan."
     manageButton: "Farzandingiz hisobini boshqarish"
   portal:
     title: "Ota-onalar portali"
@@ -449,6 +447,10 @@ registration:
     helpTitle: "Xat kelmadimi?"
     hint: "Spam jildingni tekshir. Havola 24 soat amal qiladi."
     resendButton: "Tasdiqlash xatini qayta yuborish"
+    wrongEmail: 'Elektron pochta manzilini xato kiritdingmi?'
+    changeButton: 'Elektron pochta manzilini o''zgartirish'
+    changed: 'Tayyor! Tuzatilgan manzilga yangi tasdiqlash xatini yubordik.'
+    rateLimited: 'Bugun elektron pochta manzilingni juda ko''p marta o''zgartirding. Iltimos, ertaga qayta urinib ko''r.'
   consentPending:
     title: "Ota-ona roziligi kutilmoqda"
     message: "E-pochtang tasdiqlandi! Platformadan toʻliq foydalanishdan oldin ota-onang yoki vasiying rozilik berishi kerak."
@@ -585,6 +587,7 @@ admin:
     removableObjects: "Oʻchiriladigan obyektlar"
 recommender:
   moreFromThisUser: "%username% dan yana"
+  similarProjects: 'O''xshash loyihalar'
 codeview:
   title: 'Code View'
 codeView:
@@ -676,6 +679,7 @@ catro-notifications:
   noProjects: "Koʻrinishidan, loyihalar haqida bildirishnomalaring yoʻq."
   studio-deletion-warning:
     message: '“%studio_name%” studiyangda loyihalar yoʻq va 90 kun davomida unda hech narsa sodir boʻlmadi. Agar loyiha qoʻshmasang, u %days% kundan keyin oʻchiriladi.'
+    requester: 'Qoʻshilishni soʻragan “%studio_name%” studiyasida loyihalar yoʻq va 90 kun davomida unda hech narsa sodir boʻlmadi. U %days% kundan keyin soʻroving bilan birga oʻchiriladi.'
   project-files-lost:
     message: 'Server xatosi tufayli %count% ta loyihangning fayllari yoʻqoldi: %projects%. Ularni Pocket Code''dan qayta yuklamaguningcha ular yashirin boʻladi. 14 kun ichida qayta yuklanmagan loyihalar oʻchiriladi.'
     more: 'va yana %count% ta'
@@ -684,6 +688,8 @@ catro-notifications:
     deletion: 'Yashirilgan kontent, agar uni tuzatmasang yoki eʼtiroz bildirmasang, yashirilganidan %days% kun oʻtib oʻchiriladi.'
   moderation-hidden:
     message: 'Moderator kontenting haqidagi shikoyatni koʻrib chiqdi va u hamjamiyat qoidalarimizni buzgani uchun uni yashirdi.'
+  moderation-avatar-removed:
+    message: 'Profil rasming olib tashlandi, chunki u kattalar uchun kontentga oʻxshardi. Boshqa rasm yuklashing mumkin.'
   moderation-reason:
     image: '{1}Rasm (%names%) kattalar uchun kontentga oʻxshardi.|]1,Inf]Baʼzi rasmlar (%names%) kattalar uchun kontentga oʻxshardi.'
     screenshot: 'Skrinshot kattalar uchun kontentga oʻxshardi.'
@@ -1005,8 +1011,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Qoʻshimcha maʼlumot: additionalInfo"
     feature_1: "featureName funksiyasi maintenanceStart dan maintenanceEnd gacha mavjud emas"
-    feature_2: "Funksiya"
-    feature_3: "Funksiya"
+    feature_2: 'featureName funksiyasi hozircha mavjud emas'
 MarkNotForKids: "Bolalar uchun xavfsiz emas deb belgilash"
 MarkSafeForKids: "Bolalar uchun xavfsiz deb belgilash"
 notForKids:
@@ -1016,7 +1021,26 @@ notForKids:
   confirmYes: "Ha, davom et!"
 moderation:
   report:
-    title: "Bu %content_type% ustidan shikoyat qilish"
+    title_project: "Bu loyiha ustidan shikoyat qilish"
+    title_comment: "Bu izoh ustidan shikoyat qilish"
+    title_user: "Bu foydalanuvchi ustidan shikoyat qilish"
+    title_studio: "Bu studiya ustidan shikoyat qilish"
+    note_label: "Qo'shimcha ma'lumotlar"
+    select_category: "Iltimos, toifani tanlang"
+    category:
+      copyright: "Mualliflik huquqi"
+      sexual_content: "Jinsiy kontent"
+      graphic_violence: "Shafqatsiz zo'ravonlik"
+      hateful_content: "Nafratni targ'ib qiluvchi kontent"
+      improper_rating: "Noto'g'ri reyting"
+      spam: "Spam"
+      other: "Boshqa"
+      inappropriate: "Nomaqbul"
+      harassment: "Bezovta qilish"
+      impersonation: "Boshqa odam nomidan harakat qilish"
+      inappropriate_profile: "Nomaqbul profil"
+      spam_account: "Spam akkaunt"
+      inappropriate_content: "Nomaqbul kontent"
     reason_placeholder: "Iltimos, nega shikoyat qilayotganingni tushuntir..."
     submit: "Shikoyat yuborish"
     success: "Shikoyating yuborildi. Rahmat."
@@ -1026,6 +1050,22 @@ moderation:
     unverified: "Iltimos, tizimga kirganingga va hisobing e-pochtasi tasdiqlanganiga ishonch hosil qil."
     rate_limited: "Shikoyatlarni juda tez yuboryapsan. Iltimos, biroz kutib, qaytadan urinib koʻr."
     suspended: "Hisobing toʻxtatilgan."
+  my_reports:
+    title: "Mening shikoyatlarim"
+    all: "Hammasi"
+    pending: "Kutilmoqda"
+    accepted: "Qabul qilingan"
+    rejected: "Rad etilgan"
+    empty_all: "Siz hali birorta shikoyat yubormagansiz."
+    empty_pending: "Kutilayotgan shikoyatlar yo'q."
+    empty_accepted: "Qabul qilingan shikoyatlar yo'q."
+    empty_rejected: "Rad etilgan shikoyatlar yo'q."
+    report_project: "Loyiha shikoyati"
+    report_comment: "Izoh shikoyati"
+    report_user: "Foydalanuvchi shikoyati"
+    report_studio: "Studiya shikoyati"
+    category: "Toifa: %category%"
+    resolved: "Ko'rib chiqildi: %date%"
   appeal:
     button: "Eʼtiroz bildirish"
     title: "Bu qarorga eʼtiroz bildirish"
@@ -1087,6 +1127,8 @@ docs:
   video: "Videoni ijro etish (YouTube'dan yuklanadi)"
   comments: "Izohlar va maslahatlar"
   comments_empty: "Hali izohlar yo‘q. Biror narsa tushunarsizmi yoki maslahatingiz bormi? Shu yerga yozing."
+  show_replies: "Javoblarni ko‘rsatish (%count%)"
+  loading_replies: "Javoblar yuklanmoqda…"
   reference_jump:
     start: "Boshla"
     move: "Harakatlantir"

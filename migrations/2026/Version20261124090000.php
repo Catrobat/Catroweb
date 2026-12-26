@@ -21,7 +21,7 @@ final class Version20261124090000 extends AbstractMigration
   #[\Override]
   public function up(Schema $schema): void
   {
-    $this->addSql('CREATE TABLE doc_embedding (text_hash VARCHAR(32) NOT NULL, vector JSON NOT NULL, PRIMARY KEY (text_hash)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
+    $this->addSql('CREATE TABLE doc_embedding (text_hash VARCHAR(32) NOT NULL, `vector` JSON NOT NULL, PRIMARY KEY (text_hash)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci`');
   }
 
   #[\Override]

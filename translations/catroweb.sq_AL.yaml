@@ -153,6 +153,7 @@ project:
     Po, fshije!
     Anulo
   my_projects: Programet e mia
+  following: 'Të reja nga njerëzit që ndiqni'
   trending: Projekte në trend
   popular: Projekte të njohura
   random: Projekte të rastësishme
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Plotëso me përkthim automatik'
   machineTranslationFailed: 'Përkthimi automatik nuk është i disponueshëm tani. Provo përsëri më vonë.'
   machineTranslationUnsupported: 'Përkthimi automatik nuk është i disponueshëm për këtë gjuhë.'
-  signApp:
-    generate_key: Gjenero çelës
-    help: Ndihmë
 remixGraph:
   showRemixGraph: 'Ripërziej grafikun'
   by: 'nga'
@@ -288,7 +286,7 @@ parent:
       text: "Sipas rregulloreve të BE-së për mbrojtjen e fëmijëve (GDPR) dhe COPPA, ke të drejtë: të shqyrtosh të dhënat që mbajmë për fëmijën tënd, të kërkosh një kopje të tyre, ta tërheqësh pëlqimin në çdo kohë (gjë që e kufizon llogarinë) dhe të kërkosh fshirjen përfundimtare të llogarisë së fëmijës tënd dhe të gjitha të dhënave përkatëse."
     minorRestrictions:
       title: "Çfarë kufizimesh vlejnë për llogaritë e të miturve?"
-      text: "Përdoruesit nën 16 vjeç nuk mund të postojnë ose lexojnë komente, të ndjekin përdorues të tjerë ose të shohin përmbajtje të shënuar si të papërshtatshme për fëmijë. Ata mund të krijojnë dhe ngarkojnë projekte, të shfletojnë projekte publike dhe të reagojnë ndaj projekteve me pëlqime. Këto kufizime ekzistojnë për të ofruar një mjedis mësimi të sigurt."
+      text: "Përdoruesit nën 14 vjeç nuk mund të postojnë ose lexojnë komente, të ndjekin përdorues të tjerë ose të shohin përmbajtje të shënuar si të papërshtatshme për fëmijë. Ata mund të krijojnë dhe ngarkojnë projekte, të shfletojnë projekte publike dhe të reagojnë ndaj projekteve me pëlqime. Këto kufizime ekzistojnë për të ofruar një mjedis mësimi të sigurt."
     manageButton: "Menaxho llogarinë e fëmijës tënd"
   portal:
     title: "Portali për prindër"
@@ -469,6 +467,10 @@ registration:
     helpTitle: "Nuk e more emailin?"
     hint: "Kontrollo dosjen e spam-it. Linku është i vlefshëm për 24 orë."
     resendButton: "Ridërgo emailin e verifikimit"
+    wrongEmail: 'Fute një adresë emaili të gabuar?'
+    changeButton: 'Ndrysho adresën e emailit'
+    changed: 'U krye! Dërguam një email të ri verifikimi te adresa e korrigjuar.'
+    rateLimited: 'Sot e ke ndryshuar adresën e emailit shumë herë. Provo përsëri nesër.'
   consentPending:
     title: "Në pritje të pëlqimit prindëror"
     message: "Emaili yt u verifikua! Para se ta përdorësh plotësisht platformën, një prind ose kujdestar duhet të japë pëlqimin."
@@ -607,6 +609,7 @@ admin:
     removableObjects: Objekte të heqshme
 recommender:
   moreFromThisUser: Më shumë nga %username% 
+  similarProjects: Projekte të ngjashme
 codeview:
   title: 'Pamja e kodit '
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: "Duket se nuk ke asnjë njoftim për projektet."
   studio-deletion-warning:
     message: 'Studioja jote "%studio_name%" nuk ka projekte dhe në të nuk ka ndodhur asgjë prej 90 ditësh. Do të fshihet pas %days% ditësh, përveç nëse shton një projekt.'
+    requester: 'Studioja "%studio_name%", së cilës kërkove t''i bashkohesh, nuk ka projekte dhe në të nuk ka ndodhur asgjë prej 90 ditësh. Do të fshihet pas %days% ditësh, bashkë me kërkesën tënde.'
   project-files-lost:
     message: 'Një gabim i serverit humbi skedarët e %count% projekteve të tua: %projects%. Ato janë të fshehura derisa t''i ngarkosh sërish nga Pocket Code. Projektet që nuk ngarkohen sërish brenda 14 ditëve do të fshihen.'
     more: 'dhe %count% të tjerë'
@@ -706,6 +710,8 @@ catro-notifications:
     deletion: 'Përmbajtja e fshehur do të fshihet %days% ditë pasi u fsheh, përveç nëse e rregullon ose e apelon.'
   moderation-hidden:
     message: 'Një moderator shqyrtoi një raportim për përmbajtjen tënde dhe e fshehu sepse shkel rregullat e komunitetit.'
+  moderation-avatar-removed:
+    message: 'Fotoja jote e profilit u hoq sepse dukej si përmbajtje për të rritur. Mund të ngarkosh një tjetër.'
   moderation-reason:
     image: '{1}Një imazh (%names%) dukej si përmbajtje për të rritur.|]1,Inf]Disa imazhe (%names%) dukeshin si përmbajtje për të rritur.'
     screenshot: 'Pamja e ekranit dukej si përmbajtje për të rritur.'
@@ -1027,8 +1033,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informacion shtesë: additionalInfo'
     feature_1: 'Veçoria featureName nuk është e disponueshme nga maintenanceStart deri në maintenanceEnd'
-    feature_2: 'Veçoria'
-    feature_3: 'Veçoria'
+    feature_2: 'Veçoria featureName nuk është e disponueshme aktualisht'
 MarkNotForKids: Shëno si jo të sigurt për fëmijë
 MarkSafeForKids: Shëno si të sigurt për fëmijë
 notForKids:
@@ -1038,7 +1043,26 @@ notForKids:
   confirmYes: 'Po, vazhdo!'
 moderation:
   report:
-    title: "Raporto këtë %content_type%"
+    title_project: "Raporto këtë projekt"
+    title_comment: "Raporto këtë koment"
+    title_user: "Raporto këtë përdorues"
+    title_studio: "Raporto këtë studio"
+    note_label: "Detaje shtesë"
+    select_category: "Zgjidh një kategori"
+    category:
+      copyright: "Të drejtat e autorit"
+      sexual_content: "Përmbajtje seksuale"
+      graphic_violence: "Dhunë grafike"
+      hateful_content: "Përmbajtje urrejtjeje"
+      improper_rating: "Vlerësim i gabuar"
+      spam: "Spam"
+      other: "Tjetër"
+      inappropriate: "E papërshtatshme"
+      harassment: "Ngacmim"
+      impersonation: "Imitim identiteti"
+      inappropriate_profile: "Profil i papërshtatshëm"
+      spam_account: "Llogari spam"
+      inappropriate_content: "Përmbajtje e papërshtatshme"
     reason_placeholder: "Të lutem përshkruaj pse po e raporton këtë..."
     submit: "Dërgo raportin"
     success: "Raporti yt u dërgua. Faleminderit."
@@ -1048,6 +1072,22 @@ moderation:
     unverified: "Të lutem sigurohu që je i identifikuar dhe që emaili i llogarisë tënde është verifikuar."
     rate_limited: "Po dërgon raportime shumë shpejt. Të lutem prit dhe provo përsëri."
     suspended: "Llogaria jote është pezulluar."
+  my_reports:
+    title: "Raportimet e mia"
+    all: "Të gjitha"
+    pending: "Në pritje"
+    accepted: "Të pranuara"
+    rejected: "Të refuzuara"
+    empty_all: "Nuk ke bërë ende asnjë raportim."
+    empty_pending: "Nuk ka raportime në pritje."
+    empty_accepted: "Nuk ka raportime të pranuara."
+    empty_rejected: "Nuk ka raportime të refuzuara."
+    report_project: "Raportim projekti"
+    report_comment: "Raportim komenti"
+    report_user: "Raportim përdoruesi"
+    report_studio: "Raportim studioje"
+    category: "Kategoria: %category%"
+    resolved: "Zgjidhur më: %date%"
   appeal:
     button: "Apelo"
     title: "Apelo këtë vendim"
@@ -1109,6 +1149,8 @@ docs:
   video: "Luaj videon (ngarkohet nga YouTube)"
   comments: "Komente dhe këshilla"
   comments_empty: "Ende nuk ka komente. A ka diçka të paqartë, apo ke një këshillë? Shkruaje këtu."
+  show_replies: "Shfaq përgjigjet (%count%)"
+  loading_replies: "Po ngarkohen përgjigjet…"
   reference_jump:
     start: "Fillo"
     move: "Lëviz"

@@ -36,27 +36,7 @@ class ProjectsResponseManagerTest extends TestCase
   #[\Override]
   protected function setUp(): void
   {
-    $url_generator = $this->createStub(UrlGeneratorInterface::class);
-    $url_generator->method('generate')->willReturnCallback(
-      static fn (string $name, array $parameters): string => 'https://share.test/'.$parameters['theme'].'/project/'.$parameters['id']
-    );
-
-    $parameter_bag = $this->createStub(ParameterBagInterface::class);
-    $parameter_bag->method('get')->willReturn('pocketcode');
-
-    $this->response_manager = new ProjectsResponseManager(
-      $this->createStub(ElapsedTimeStringFormatter::class),
-      $url_generator,
-      $parameter_bag,
-      $this->createStub(TranslatorInterface::class),
-      $this->createStub(SerializerInterface::class),
-      $this->createStub(ProjectManager::class),
-      $this->createStub(CacheItemPoolInterface::class),
-      $this->createStub(ImageRepository::class),
-      $this->createStub(StorageLifecycleService::class),
-      $this->createStub(ProjectLikeRepository::class),
-      $this->createStub(ProjectRepository::class),
-    );
+    $this->response_manager = $this->createResponseManager($this->createStub(ProjectManager::class));
   }
 
   public function testFeaturedProjectWithoutProjectAndUrlDoesNotThrow(): void
@@ -181,6 +161,23 @@ class ProjectsResponseManagerTest extends TestCase
     $this->assertSame(base64_encode('2'), $response->getNextCursor());
   }
 
+  public function testProjectsListCountsProjectsHiddenFromMinorsForTheNextPage(): void
+  {
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('isHiddenFromCurrentMinor')->willReturnCallback(static fn (Project $project): bool => 'hidden' === $project->getId());
+
+    // Limit 2 plus the look-ahead row: the hidden row is consumed but not shown.
+    $response = $this->createResponseManager($project_manager)->createProjectsListResponse(
+      [$this->createProject('hidden'), $this->createProject('project-2'), $this->createProject('project-3')],
+      2,
+      'id',
+    );
+
+    $this->assertSame(['project-2'], array_map(static fn ($entry) => $entry->getId(), $response->getData() ?? []));
+    $this->assertTrue($response->isHasMore());
+    $this->assertSame(base64_encode('2'), $response->getNextCursor());
+  }
+
   public function testProjectsListWithLimitZeroOffersNoCursor(): void
   {
     $response = $this->response_manager->createProjectsListResponse([$this->createProject('project-1')], 0, 'id', 3);
@@ -199,6 +196,110 @@ class ProjectsResponseManagerTest extends TestCase
 
     $this->assertCount(1, $response);
     $this->assertSame('project-1', $response[0]->getId());
+  }
+
+  public function testRetentionExpiryUsesLifecycleExpiryDateForOlderProject(): void
+  {
+    $uploaded_at = new \DateTime('-45 days');
+    $expected_expiry = (clone $uploaded_at)->modify('+90 days');
+
+    $project = $this->createProject('project-45-days');
+    $project->setUploadedAt($uploaded_at);
+
+    $storage_lifecycle = $this->createMock(StorageLifecycleService::class);
+    $storage_lifecycle
+      ->expects($this->once())
+      ->method('getRetentionInfo')
+      ->with($project)
+      ->willReturn(['remaining' => 45, 'tier' => StorageLifecycleService::STANDARD_DAYS, 'expiry' => $expected_expiry])
+    ;
+
+    $url_generator = $this->createStub(UrlGeneratorInterface::class);
+    $url_generator->method('generate')->willReturn('https://share.test/pocketcode/project/project-45-days');
+    $parameter_bag = $this->createStub(ParameterBagInterface::class);
+    $parameter_bag->method('get')->willReturn('pocketcode');
+
+    $manager = new ProjectsResponseManager(
+      $this->createStub(ElapsedTimeStringFormatter::class),
+      $url_generator,
+      $parameter_bag,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(SerializerInterface::class),
+      $this->createStub(ProjectManager::class),
+      $this->createStub(CacheItemPoolInterface::class),
+      $this->createStub(ImageRepository::class),
+      $storage_lifecycle,
+      $this->createStub(ProjectLikeRepository::class),
+      $this->createStub(ProjectRepository::class),
+    );
+
+    $response = $manager->createProjectDataResponse($project, 'retention_days,retention_expiry');
+
+    $this->assertSame(45, $response->getRetentionDays());
+    $this->assertEquals($expected_expiry, $response->getRetentionExpiry());
+  }
+
+  public function testCreateSimilarProjectsKeysetResponseEncodesScoreCursorAndSetsHasMore(): void
+  {
+    $first = $this->createProject('project-1');
+    $first->setDownloads(15);
+    $second = $this->createProject('project-2');
+    $second->setDownloads(7);
+    $third = $this->createProject('project-3');
+    $third->setDownloads(99);
+
+    $response = $this->response_manager->createSimilarProjectsKeysetResponse(
+      [$first, $second, $third],
+      ['project-1' => 20, 'project-2' => 8, 'project-3' => 2],
+      2,
+      'id,name',
+    );
+
+    $this->assertSame(['project-1', 'project-2'], array_map(static fn ($entry) => $entry->getId(), $response->getData() ?? []));
+    $this->assertTrue($response->isHasMore());
+    $this->assertSame(base64_encode('8|7|project-2'), $response->getNextCursor());
+  }
+
+  public function testCreateSimilarProjectsKeysetResponseWithoutMoreHasNullCursor(): void
+  {
+    $only = $this->createProject('project-1');
+    $only->setDownloads(3);
+
+    $response = $this->response_manager->createSimilarProjectsKeysetResponse(
+      [$only],
+      ['project-1' => 12],
+      2,
+      'id',
+    );
+
+    $this->assertSame(['project-1'], array_map(static fn ($entry) => $entry->getId(), $response->getData() ?? []));
+    $this->assertFalse($response->isHasMore());
+    $this->assertNull($response->getNextCursor());
+  }
+
+  private function createResponseManager(ProjectManager $project_manager): ProjectsResponseManager
+  {
+    $url_generator = $this->createStub(UrlGeneratorInterface::class);
+    $url_generator->method('generate')->willReturnCallback(
+      static fn (string $name, array $parameters): string => 'https://share.test/'.$parameters['theme'].'/project/'.$parameters['id']
+    );
+
+    $parameter_bag = $this->createStub(ParameterBagInterface::class);
+    $parameter_bag->method('get')->willReturn('pocketcode');
+
+    return new ProjectsResponseManager(
+      $this->createStub(ElapsedTimeStringFormatter::class),
+      $url_generator,
+      $parameter_bag,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(SerializerInterface::class),
+      $project_manager,
+      $this->createStub(CacheItemPoolInterface::class),
+      $this->createStub(ImageRepository::class),
+      $this->createStub(StorageLifecycleService::class),
+      $this->createStub(ProjectLikeRepository::class),
+      $this->createStub(ProjectRepository::class),
+    );
   }
 
   private function createProject(string $id): Project

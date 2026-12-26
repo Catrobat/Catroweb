@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Application\Controller\Base;
 
+use App\Api\Services\Followers\FollowersApiLoader;
 use App\Api\Services\Utility\UtilityApiLoader;
 use App\Api\Services\Utility\UtilityResponseManager;
+use App\Application\Locale\LocaleEventListener;
 use App\DB\Entity\System\MaintenanceInformation;
 use App\DB\Entity\User\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,6 +29,7 @@ class IndexController extends AbstractController
     private readonly UtilityResponseManager $utilityResponseManager,
     private readonly RequestStack $requestStack,
     private readonly ParameterBagInterface $parameterBag,
+    private readonly ?FollowersApiLoader $followersApiLoader = null,
   ) {
   }
 
@@ -42,6 +45,7 @@ class IndexController extends AbstractController
     return $this->render('Index/IndexPage.html.twig', [
       'is_first_oauth_login' => null !== $user && $user->isOauthUser() && !$user->isOauthPasswordCreated(),
       'first_banner' => $first_banner,
+      'has_following' => null !== $user && null !== $this->followersApiLoader && $this->followersApiLoader->countFollowing($user) > 0,
     ]);
   }
 
@@ -49,7 +53,7 @@ class IndexController extends AbstractController
   {
     try {
       $flavor = $this->getCurrentFlavor();
-      $banners = $this->utilityApiLoader->getActiveBannersKeyset(1, flavor: $flavor, locale: $this->requestStack->getCurrentRequest()?->getLocale());
+      $banners = $this->utilityApiLoader->getActiveBannersKeyset(1, flavor: $flavor, locale: $this->requestStack->getCurrentRequest()?->attributes->get(LocaleEventListener::VISITOR_LOCALE));
       if ([] === $banners) {
         return null;
       }
@@ -83,10 +87,15 @@ class IndexController extends AbstractController
     $result = [];
     foreach ($maintenanceInformation as $info) {
       if ($info->isActive() && !$request->getSession()->has((string) $info->getId())) {
+        $hasDates = null !== $info->getLtmMaintenanceStart() && null !== $info->getLtmMaintenanceEnd();
+        $translationKey = $hasDates
+          ? 'maintenanceinformations.maintenance_information.feature_1'
+          : 'maintenanceinformations.maintenance_information.feature_2';
+
         $result[] = [
           'id' => $info->getId(),
           'icon' => $info->getIcon(),
-          'message' => $this->translator->trans((string) $info->getLtmCode(), [], 'catroweb'),
+          'message' => $this->translator->trans($translationKey, [], 'catroweb'),
           'feature_name' => $info->getInternalTitle(),
           'maintenance_start' => $info->getLtmMaintenanceStart()?->format('Y-m-d'),
           'maintenance_end' => $info->getLtmMaintenanceEnd()?->format('Y-m-d'),

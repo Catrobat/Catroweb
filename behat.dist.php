@@ -247,7 +247,9 @@ return (new Config())
         'tests/BehatFeatures/web/admin/approve_projects.feature',
         'tests/BehatFeatures/web/admin/login_basics.feature',
         'tests/BehatFeatures/web/admin/moderation_queue.feature',
-        'tests/BehatFeatures/web/admin/server_maintenance.feature'
+        'tests/BehatFeatures/web/admin/search_fields.feature',
+        'tests/BehatFeatures/web/admin/server_maintenance.feature',
+        'tests/BehatFeatures/web/admin/studios_overview.feature'
       ))
     ->withSuite((new Suite('web-admin-2'))
       ->withContexts(
@@ -348,7 +350,8 @@ return (new Config())
         'tests/BehatFeatures/web/profile/profile.feature',
         'tests/BehatFeatures/web/profile/profile_image.feature',
         'tests/BehatFeatures/web/profile/profile_data_export.feature',
-        'tests/BehatFeatures/web/profile/password_refresh_sessions.feature'
+        'tests/BehatFeatures/web/profile/password_refresh_sessions.feature',
+        'tests/BehatFeatures/web/profile/profile_user_projects_paging.feature'
       ))
     ->withSuite((new Suite('web-profile-2'))
       ->withContexts(
@@ -362,6 +365,7 @@ return (new Config())
         'tests/BehatFeatures/web/profile/follower_pagination.feature',
         'tests/BehatFeatures/web/profile/profile_user_projects.feature',
         'tests/BehatFeatures/web/profile/profile_verification.feature',
+        'tests/BehatFeatures/web/profile/profile_verify_account.feature',
         'tests/BehatFeatures/web/profile/profile_suspended.feature',
         'tests/BehatFeatures/web/profile/many_follower.feature',
         'tests/BehatFeatures/web/profile/profile_studios.feature'

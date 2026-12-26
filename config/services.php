@@ -122,6 +122,11 @@ return static function (ContainerConfigurator $containerConfigurator): void {
   $parameters->set('catrobat.media.path', 'resources/media/');
   $parameters->set('catrobat.media.sample.dir', '%kernel.project_dir%/tests/TestData/DataFixtures/Media/SampleMedia/');
   $parameters->set('catrobat.media.sample.path', 'tests/TestData/DataFixtures/Media/SampleMedia/');
+  // One per translation file, read when the container is built.
+  $parameters->set('catrobat.ui_locales', array_map(
+    static fn (string $file): string => explode('.', basename($file))[1],
+    glob(dirname(__DIR__).'/translations/catroweb.*.yaml') ?: []
+  ));
   $parameters->set('catrobat.pubdir', '%kernel.project_dir%/public/');
   $parameters->set('catrobat.resources.dir', '%kernel.project_dir%/public/resources/');
   $parameters->set('catrobat.resources.path', '%catrobat.pubdir%resources/');

@@ -14,6 +14,7 @@ use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\Api\Services\Projects\ProjectsResponseManager;
 use App\Api\Services\Reactions\ReactionsApiFacade;
 use App\Api\Services\ValidationWrapper;
+use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\System\BackgroundJobRepository;
@@ -36,6 +37,8 @@ use Monolog\Logger;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\ProjectResponse;
 use OpenAPI\Server\Model\ProjectsListResponse;
+use OpenAPI\Server\Model\ProjectUploadSessionRequest;
+use OpenAPI\Server\Model\ProjectUploadSessionResponse;
 use OpenAPI\Server\Model\UpdateProjectRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -770,10 +773,106 @@ final class ProjectsApiTest extends KernelTestCase
     $this->assertInstanceOf(ProjectsListResponse::class, $response);
   }
 
+  #[Group('unit')]
+  public function testProjectsIdRecommendationsGetSimilarRejectsMalformedCursor(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $loader = $this->createMock(ProjectsApiLoader::class);
+    $loader->method('findProjectByID')->willReturn($this->createStub(Project::class));
+    $loader->expects($this->never())->method('getSimilarProjectsKeyset');
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $response = $this->object->projectsIdRecommendationsGet('id', 'similar', 'en', '', 20, 'not-valid-base64!!!', '', '', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+    $this->assertInstanceOf(ProjectsListResponse::class, $response);
+    $this->assertSame([], $response->getData());
+    $this->assertFalse($response->isHasMore());
+  }
+
+  #[Group('unit')]
+  public function testProjectsIdRecommendationsGetSimilarDelegatesToSimilarLoaderAndResponseManager(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $source = $this->createStub(Project::class);
+    $source->method('getPrivate')->willReturn(false);
+    $candidate = $this->createStub(Project::class);
+
+    $loader = $this->createMock(ProjectsApiLoader::class);
+    $loader->expects($this->once())->method('findProjectByID')->with('src-1', true)->willReturn($source);
+    $loader->expects($this->once())
+      ->method('getSimilarProjectsKeyset')
+      ->with('src-1', '1.0', 6, 'pocketcode', 14, 9, 'prev-1')
+      ->willReturn(['projects' => [$candidate], 'scores' => ['cand-1' => 12]])
+    ;
+
+    $expected = new ProjectsListResponse(['data' => [], 'has_more' => false, 'next_cursor' => null]);
+    $response_manager = $this->createMock(ProjectsResponseManager::class);
+    $response_manager->method('sanitizeLocale')->willReturn('en');
+    $response_manager->expects($this->once())
+      ->method('createSimilarProjectsKeysetResponse')
+      ->with([$candidate], ['cand-1' => 12], 5, 'id')
+      ->willReturn($expected)
+    ;
+
+    $this->facade->method('getLoader')->willReturn($loader);
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    $cursor = base64_encode('14|9|prev-1');
+    $response = $this->object->projectsIdRecommendationsGet('src-1', 'similar', 'en', '1.0', 5, $cursor, 'id', 'pocketcode', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame($expected, $response);
+  }
+
+  #[Group('unit')]
+  public function testProjectsIdRecommendationsGetSimilarBypassesCacheForPrivateProjects(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $private_source = $this->createStub(Project::class);
+    $private_source->method('getPrivate')->willReturn(true);
+
+    $loader = $this->createMock(ProjectsApiLoader::class);
+    $loader->expects($this->once())->method('findProjectByID')->with('priv-1', true)->willReturn($private_source);
+    $loader->expects($this->once())
+      ->method('getSimilarProjectsKeyset')
+      ->willReturn(['projects' => [], 'scores' => []])
+    ;
+
+    $expected = new ProjectsListResponse(['data' => [], 'has_more' => false, 'next_cursor' => null]);
+    $response_manager = $this->createMock(ProjectsResponseManager::class);
+    $response_manager->method('sanitizeLocale')->willReturn('en');
+    $response_manager->expects($this->never())->method('getCachedResponse');
+    $response_manager->expects($this->never())->method('cacheResponse');
+    $response_manager->expects($this->once())
+      ->method('createSimilarProjectsKeysetResponse')
+      ->with([], [], 10, '')
+      ->willReturn($expected)
+    ;
+
+    $this->facade->method('getLoader')->willReturn($loader);
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    $response = $this->object->projectsIdRecommendationsGet('priv-1', 'similar', 'en', '1.0', 10, null, '', 'pocketcode', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame($expected, $response);
+  }
+
   /** @throws \Exception */
   #[Group('unit')]
   public function testProjectsSearchGet(): void
   {
+    $loader = $this->createStub(ProjectsApiLoader::class);
+    $loader->method('searchProjectsPage')->willReturn(['items' => [], 'has_more' => false]);
+    $this->facade->method('getLoader')->willReturn($loader);
+
     $response_code = 200;
     $response_headers = [];
 
@@ -787,7 +886,7 @@ final class ProjectsApiTest extends KernelTestCase
   public function testProjectsSearchGetRejectsOversizedQueriesBeforeSearching(string $query): void
   {
     $loader = $this->createMock(ProjectsApiLoader::class);
-    $loader->expects($this->never())->method('searchProjects');
+    $loader->expects($this->never())->method('searchProjectsPage');
     $this->facade->method('getLoader')->willReturn($loader);
     $response_code = 200;
     $response_headers = [];
@@ -809,7 +908,11 @@ final class ProjectsApiTest extends KernelTestCase
   public function testProjectsSearchGetSearchesForTheNormalizedQuery(): void
   {
     $loader = $this->createMock(ProjectsApiLoader::class);
-    $loader->expects($this->once())->method('searchProjects')->with('cat jump', 21, 0, '', '')->willReturn([]);
+    $loader->expects($this->once())
+      ->method('searchProjectsPage')
+      ->with('cat jump', 20, 0, '', '')
+      ->willReturn(['items' => [], 'has_more' => false])
+    ;
     $this->facade->method('getLoader')->willReturn($loader);
     $response_code = 200;
     $response_headers = [];
@@ -1123,5 +1226,49 @@ final class ProjectsApiTest extends KernelTestCase
     $this->assertStringNotContainsString('/', $disposition);
 
     unlink($tmp);
+  }
+
+  public function testProjectsUploadsPostFallsBackToPocketcodeForUnknownFlavor(): void
+  {
+    $root = sys_get_temp_dir().'/projects-api-flavor-'.bin2hex(random_bytes(4));
+    $this->upload_root = $root;
+    $store = new ResumableUploadStore($root, 1000);
+
+    $authentication = $this->createStub(AuthenticationManager::class);
+    $authentication->method('getAuthenticatedUser')->willReturn($this->uploader());
+    $facade = $this->createStub(ProjectsApiFacade::class);
+    $facade->method('getAuthenticationManager')->willReturn($authentication);
+
+    $api = new ProjectsApi(
+      $facade,
+      $this->reactions_facade,
+      $this->createStub(CodeTreeBuilder::class),
+      $this->createStub(RemixManager::class),
+      $this->createStub(ScreenshotRepository::class),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_upload_daily_flavor'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_reaction_burst_flavor'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_download_burst_flavor'),
+      new RequestStack(),
+      new \Psr\Log\NullLogger(),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_open_burst_flavor'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_burst_flavor'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_daily_flavor'),
+      $this->createStub(ScratchManager::class),
+      $store,
+    );
+
+    $responseCode = 0;
+    $responseHeaders = [];
+    $invalidRequest = new ProjectUploadSessionRequest(['file_size' => 10, 'flavor' => 'foo']);
+    $invalidResponse = $api->projectsUploadsPost($invalidRequest, $responseCode, $responseHeaders);
+    $this->assertSame(Response::HTTP_CREATED, $responseCode);
+    $this->assertInstanceOf(ProjectUploadSessionResponse::class, $invalidResponse);
+    $this->assertSame(Flavor::POCKETCODE, $store->find((string) $invalidResponse->getId(), $this->uploader())?->flavor);
+
+    $validRequest = new ProjectUploadSessionRequest(['file_size' => 10, 'flavor' => Flavor::LUNA]);
+    $validResponse = $api->projectsUploadsPost($validRequest, $responseCode, $responseHeaders);
+    $this->assertSame(Response::HTTP_CREATED, $responseCode);
+    $this->assertInstanceOf(ProjectUploadSessionResponse::class, $validResponse);
+    $this->assertSame(Flavor::LUNA, $store->find((string) $validResponse->getId(), $this->uploader())?->flavor);
   }
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { shareOrCopy } from '../../assets/Components/ClipboardHelper.js'
+import { copyToClipboard, shareOrCopy } from '../../assets/Components/ClipboardHelper.js'
 
 const URL = 'https://share.catrobat.org/app/project/123'
 
@@ -214,6 +214,35 @@ test('a successful native share does not copy or notify', async () => {
         () => assert.fail('Unexpected failure'),
       )
       assert.deepEqual(shared, [{ url: URL }])
+    },
+  )
+})
+
+test('the legacy copy uses the given container and gives the focus back', async () => {
+  const children = []
+  const modal = {
+    appendChild(element) {
+      children.push(element)
+      element.remove = () => children.splice(children.indexOf(element), 1)
+    },
+  }
+  let copied = []
+  let focused = 0
+
+  await withBrowser(
+    {},
+    () => {
+      copied = children.map((element) => element.value)
+      return true
+    },
+    async (textareas) => {
+      globalThis.document.activeElement = { focus: () => focused++ }
+
+      assert.equal(await copyToClipboard(URL, modal), true)
+      assert.deepEqual(copied, [URL])
+      assert.equal(children.length, 0)
+      assert.equal(textareas.length, 0)
+      assert.equal(focused, 1)
     },
   )
 })

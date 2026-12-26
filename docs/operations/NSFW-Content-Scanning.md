@@ -17,7 +17,7 @@ Offline on the reviewed reports, a cut-off of 0.25 cleared 32 of the 33 false al
 
 The scanner composites transparent images (alpha, palette transparency) onto white before classifying: `convert("RGB")` alone turns transparent pixels black, and a sprite cut out on black scored as nudity (0.99; 0.53 on white). `python3 docker/nsfw-scanner/test_flatten.py` checks it (Pillow only).
 
-**Fail-open by design:** if the scanner is down or times out (5 s), the upload goes through, nothing is hidden and `Content safety scanner unavailable` is logged, so the scanner can't take down uploads.
+**Fail-open by design:** if the scanner is down or times out (5 s), the upload goes through, nothing is hidden and `Content safety scanner unavailable` is logged, so the scanner can't take down uploads. The scan is made up for once the scanner is back, see [Scanner down](./Content-Moderation.md#scanner-down).
 
 ## Configuration
 

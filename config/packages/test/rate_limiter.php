@@ -55,10 +55,16 @@ return static function (ContainerConfigurator $containerConfigurator): void {
       'login_global' => [
         'policy' => 'no_limit',
       ],
+      'registration_attempt_burst' => [
+        'policy' => 'no_limit',
+      ],
       'registration_burst' => [
         'policy' => 'no_limit',
       ],
       'password_reset_burst' => [
+        'policy' => 'no_limit',
+      ],
+      'account_change_burst' => [
         'policy' => 'no_limit',
       ],
       'email_change_daily' => [

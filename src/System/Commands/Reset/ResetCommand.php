@@ -249,37 +249,22 @@ class ResetCommand extends Command
    */
   private function importProjectsFromShare(int $limit, array $user_array, int $remix_layout, OutputInterface $output): bool
   {
-    if ($limit < 0) {
-      $limit = 0;
-    }
-
-    $projects_to_download = $limit;
-    while ($projects_to_download > 0) {
-      $amount = random_int(1, max(1, intval(floor($projects_to_download / 5)) + 1));
-      $this->userUploadProjects($amount, $user_array[random_int(0, count($user_array) - 1)], $remix_layout, $output);
-      $projects_to_download -= $amount;
+    if ($limit > 0) {
+      CommandHelper::executeSymfonyCommand(
+        'catrobat:import:share',
+        $this->getApplicationOrFail(),
+        [
+          '--limit' => $limit,
+          '--user' => implode(',', $user_array),
+          '--remix-layout' => $remix_layout,
+        ],
+        $output
+      );
     }
 
     $projects_count = count($this->program_manager->findAll());
 
     return $projects_count > 0;
-  }
-
-  /**
-   * @throws ExceptionInterface
-   */
-  private function userUploadProjects(int $limit, string $username, int $remix_layout, OutputInterface $output): int
-  {
-    return CommandHelper::executeSymfonyCommand(
-      'catrobat:import:share',
-      $this->getApplicationOrFail(),
-      [
-        '--limit' => $limit,
-        '--user' => $username,
-        '--remix-layout' => $remix_layout,
-      ],
-      $output
-    );
   }
 
   private function randomCommentGenerator(): string

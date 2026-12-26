@@ -153,6 +153,7 @@ project:
     Oui, supprimer !
     Annuler
   my_projects: Mes projets
+  following: 'Nouveautés des personnes que vous suivez'
   trending: Projets tendance
   popular: Projets populaires
   random: Projets au hasard
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Remplir avec la traduction automatique'
   machineTranslationFailed: 'La traduction automatique n''est pas disponible pour le moment. Veuillez réessayer plus tard.'
   machineTranslationUnsupported: 'La traduction automatique n''est pas disponible pour cette langue.'
-  signApp:
-    generate_key: Générer une clé
-    help: Aide
 remixGraph:
   showRemixGraph: 'Graphique de remix'
   by: 'par'
@@ -288,7 +286,7 @@ parent:
       text: "Conformément à la réglementation européenne sur la protection des enfants (RGPD) et à la COPPA, vous avez le droit de : consulter les données que nous détenons sur votre enfant, en demander une copie, retirer votre consentement à tout moment (ce qui restreint le compte) et demander la suppression définitive du compte de votre enfant et de toutes les données associées."
     minorRestrictions:
       title: "Quelles restrictions s'appliquent aux comptes de mineurs ?"
-      text: "Les utilisateurs de moins de 16 ans ne peuvent pas publier ni lire de commentaires, suivre d'autres utilisateurs ou voir les contenus marqués comme inadaptés aux enfants. Ils peuvent toujours créer et publier des projets, parcourir les projets publics et réagir aux projets avec des « j'aime ». Ces restrictions visent à offrir un environnement d'apprentissage sûr."
+      text: "Les utilisateurs de moins de 14 ans ne peuvent pas publier ni lire de commentaires, suivre d'autres utilisateurs ou voir les contenus marqués comme inadaptés aux enfants. Ils peuvent toujours créer et publier des projets, parcourir les projets publics et réagir aux projets avec des « j'aime ». Ces restrictions visent à offrir un environnement d'apprentissage sûr."
     manageButton: "Gérer le compte de votre enfant"
   portal:
     title: "Espace parents"
@@ -469,6 +467,10 @@ registration:
     helpTitle: "Vous n'avez pas reçu l'e-mail ?"
     hint: "Vérifiez votre dossier de spam. Le lien est valable 24 heures."
     resendButton: "Renvoyer l'e-mail de vérification"
+    wrongEmail: 'Tu as saisi une mauvaise adresse e-mail ?'
+    changeButton: 'Changer l''adresse e-mail'
+    changed: 'C''est fait ! Nous avons envoyé un nouvel e-mail de vérification à l''adresse corrigée.'
+    rateLimited: 'Tu as changé ton adresse e-mail trop souvent aujourd''hui. Réessaie demain.'
   consentPending:
     title: "En attente du consentement parental"
     message: "Votre adresse e-mail est vérifiée ! Avant de pouvoir utiliser pleinement la plateforme, un parent ou tuteur doit donner son consentement."
@@ -607,6 +609,7 @@ admin:
     removableObjects: Objets amovibles
 recommender:
   moreFromThisUser: Plus de %username%
+  similarProjects: Projets similaires
 codeview:
   title: 'Vue de code'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: "Il semble que vous n'ayez aucune notification de projet."
   studio-deletion-warning:
     message: 'Votre studio « %studio_name% » ne contient aucun projet et rien ne s''y est passé depuis 90 jours. Il sera supprimé dans %days% jours si vous n''y ajoutez pas de projet.'
+    requester: 'Le studio « %studio_name% » que vous avez demandé à rejoindre ne contient aucun projet et rien ne s''y est passé depuis 90 jours. Il sera supprimé dans %days% jours, et votre demande avec lui.'
   project-files-lost:
     message: 'Une erreur du serveur a fait perdre les fichiers de %count% de vos projets : %projects%. Ils restent masqués jusqu''à ce que vous les publiiez à nouveau depuis Pocket Code. Les projets qui ne sont pas republiés dans les 14 jours seront supprimés.'
     more: 'et %count% de plus'
@@ -706,6 +710,8 @@ catro-notifications:
     deletion: 'Le contenu masqué sera supprimé %days% jours après avoir été masqué, sauf si vous le corrigez ou contestez la décision.'
   moderation-hidden:
     message: 'Un modérateur a examiné un signalement concernant votre contenu et l''a masqué, car il enfreint nos règles de la communauté.'
+  moderation-avatar-removed:
+    message: 'Ta photo de profil a été supprimée, car elle semblait être du contenu pour adultes. Tu peux en envoyer une autre.'
   moderation-reason:
     image: '{1}Une image (%names%) semblait être du contenu pour adultes.|]1,Inf]Certaines images (%names%) semblaient être du contenu pour adultes.'
     screenshot: 'La capture d''écran semblait être du contenu pour adultes.'
@@ -1027,8 +1033,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informations complémentaires : additionalInfo'
     feature_1: 'La fonctionnalité featureName n''est pas disponible de maintenanceStart à maintenanceEnd'
-    feature_2: 'La fonctionnalité'
-    feature_3: 'La fonctionnalité'
+    feature_2: 'La fonctionnalité featureName est actuellement indisponible'
 MarkNotForKids: Marquer comme inadapté aux enfants
 MarkSafeForKids: Marquer comme adapté aux enfants
 notForKids:
@@ -1038,7 +1043,26 @@ notForKids:
   confirmYes: 'Oui, continuer !'
 moderation:
   report:
-    title: "Signaler ce %content_type%"
+    title_project: "Signaler ce projet"
+    title_comment: "Signaler ce commentaire"
+    title_user: "Signaler cet utilisateur"
+    title_studio: "Signaler ce studio"
+    note_label: "Détails supplémentaires"
+    select_category: "Choisissez une catégorie"
+    category:
+      copyright: "Droit d'auteur"
+      sexual_content: "Contenu sexuel"
+      graphic_violence: "Violence explicite"
+      hateful_content: "Contenu haineux"
+      improper_rating: "Classification inappropriée"
+      spam: "Spam"
+      other: "Autre"
+      inappropriate: "Inapproprié"
+      harassment: "Harcèlement"
+      impersonation: "Usurpation d'identité"
+      inappropriate_profile: "Profil inapproprié"
+      spam_account: "Compte de spam"
+      inappropriate_content: "Contenu inapproprié"
     reason_placeholder: "Veuillez expliquer pourquoi vous faites ce signalement..."
     submit: "Envoyer le signalement"
     success: "Votre signalement a été envoyé. Merci."
@@ -1048,6 +1072,22 @@ moderation:
     unverified: "Veuillez vérifier que vous êtes connecté(e) et que l'adresse e-mail de votre compte est vérifiée."
     rate_limited: "Vous envoyez des signalements trop rapidement. Veuillez patienter et réessayer."
     suspended: "Votre compte est suspendu."
+  my_reports:
+    title: "Mes signalements"
+    all: "Tous"
+    pending: "En attente"
+    accepted: "Acceptés"
+    rejected: "Refusés"
+    empty_all: "Vous n'avez encore envoyé aucun signalement."
+    empty_pending: "Aucun signalement en attente."
+    empty_accepted: "Aucun signalement accepté."
+    empty_rejected: "Aucun signalement refusé."
+    report_project: "Signalement de projet"
+    report_comment: "Signalement de commentaire"
+    report_user: "Signalement d'utilisateur"
+    report_studio: "Signalement de studio"
+    category: "Catégorie : %category%"
+    resolved: "Traité le : %date%"
   appeal:
     button: "Contester"
     title: "Contester cette décision"
@@ -1109,6 +1149,8 @@ docs:
   video: "Lire la vidéo (chargée depuis YouTube)"
   comments: "Commentaires et astuces"
   comments_empty: "Pas encore de commentaires. Quelque chose n’est pas clair, ou tu as une astuce ? Écris-la ici."
+  show_replies: "Afficher les réponses (%count%)"
+  loading_replies: "Chargement des réponses…"
   reference_jump:
     start: "Démarrer"
     move: "Bouger"

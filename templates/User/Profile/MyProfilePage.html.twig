@@ -42,9 +42,9 @@
     {% set my_avatar_variants = user_avatar_variants(app.user) %}
     <div class="profile__basic-info__avatar">
       {{ responsive_image.picture(my_avatar_variants, 'profile.picture'|trans({}, 'catroweb'), {class: 'profile__basic-info__avatar__img', loading: 'eager', fallback: (app.user.avatar is not empty ? app.user.avatar : asset('images/default/avatar_default-thumb@1x.webp'))}) }}
-      <div class="profile__basic-info__avatar__btn-change"
-           aria-label="{{ 'profile.changePicture'|trans({}, 'catroweb') }}"><span
-            class="material-icons">photo_camera</span></div>
+      <button type="button" class="profile__basic-info__avatar__btn-change"
+              aria-label="{{ 'profile.changePicture'|trans({}, 'catroweb') }}"><span
+            class="material-icons" aria-hidden="true">photo_camera</span></button>
     </div>
     <div class="profile__basic-info__text">
       <div class="profile__basic-info__text__name" aria-label="{{ 'username'|trans({}, 'catroweb') }}">
@@ -219,6 +219,8 @@
        data-trans-cancel-request-confirm-title="{{ 'studio.overview.cancel_request_confirm_title'|trans({}, 'catroweb')|default('Cancel join request?')|e('html_attr') }}"
        data-trans-load-more="{{ 'project.browse.load_more'|trans({}, 'catroweb')|e('html_attr') }}"
        data-trans-something-went-wrong="{{ 'somethingWentWrong'|trans({}, 'catroweb')|e('html_attr') }}"
+       data-trans-account-not-verified="{{ 'accountNotVerified'|trans({}, 'catroweb')|e('html_attr') }}"
+       data-trans-account-suspended="{{ 'accountSuspended'|trans({}, 'catroweb')|e('html_attr') }}"
   ></div>
 
   <template id="profile-loading-spinner-template" class="d-none">
@@ -280,8 +282,8 @@
   }
   const projectConfiguration = { {# read by Api/ProjectApi.js #}
     messages: {
-      forbidden: '{{ 'api.updateProject.forbidden'|trans({}, 'catroweb') }}',
-      notFound: '{{ 'api.updateProject.notFound'|trans({}, 'catroweb') }}',
+      forbidden: '{{ 'api.updateProject.forbidden'|trans({}, 'catroweb')|escape('js')|raw }}',
+      notFound: '{{ 'api.updateProject.notFound'|trans({}, 'catroweb')|escape('js')|raw }}',
     }
   }
 </script>

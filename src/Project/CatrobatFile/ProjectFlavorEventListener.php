@@ -26,7 +26,9 @@ readonly class ProjectFlavorEventListener
   {
     $request = $this->request_stack->getCurrentRequest();
     if (null === $request) {
-      $project->setFlavor(Flavor::POCKETCODE);
+      if (null === $project->getFlavor() || '' === $project->getFlavor()) {
+        $project->setFlavor(Flavor::POCKETCODE);
+      }
     } else {
       $project->setFlavor($request->attributes->get('flavor'));
     }

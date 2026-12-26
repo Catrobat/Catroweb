@@ -104,11 +104,17 @@ final class CleanUnverifiedUsersCommandTest extends KernelTestCase
     $this->assertInstanceOf(StudioManager::class, $studios);
     $studios->createStudio($member, 'studio '.uniqid(), 'test');
 
+    $suspended = $this->user('-31 days');
+    $suspended->setProfileHidden(true);
+    $disabled = $this->user('-31 days');
+    $disabled->setEnabled(false);
+    $em->flush();
+
     $this->clean();
 
     $this->assertNull($em->find(User::class, $abandoned->getId()));
     $this->assertNull($em->find(User::class, $mailed_back_then->getId()));
-    foreach (['registered 29 days ago' => $recent, 'mailed 29 days ago' => $mailed_again, 'verified' => $verified, 'has a project' => $creator, 'has a comment' => $commenter, 'is in a studio' => $member] as $case => $user) {
+    foreach (['registered 29 days ago' => $recent, 'mailed 29 days ago' => $mailed_again, 'verified' => $verified, 'has a project' => $creator, 'has a comment' => $commenter, 'is in a studio' => $member, 'suspended' => $suspended, 'disabled' => $disabled] as $case => $user) {
       $this->assertNotNull($em->find(User::class, $user->getId()), $case.': kept');
     }
   }

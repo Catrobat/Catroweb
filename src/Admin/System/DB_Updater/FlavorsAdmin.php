@@ -34,7 +34,7 @@ class FlavorsAdmin extends AbstractAdmin
       ->remove('acl')
       ->remove('delete')
       ->remove('create')
-      ->add('update_flavors')
+      ->add('update_flavors', methods: ['POST'])
     ;
   }
 

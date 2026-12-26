@@ -153,6 +153,7 @@ project:
     ¡Sí, eliminarla!
     Cancelar
   my_projects: Mis proyectos
+  following: 'Nuevo de personas a las que sigues'
   trending: 'Proyectos en tendencia'
   popular: 'Proyectos populares'
   random: 'Proyectos aleatorios'
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Rellenar con traducción automática'
   machineTranslationFailed: 'La traducción automática no está disponible ahora mismo. Inténtalo de nuevo más tarde.'
   machineTranslationUnsupported: 'La traducción automática no está disponible para este idioma.'
-  signApp:
-    generate_key: Generar clave
-    help: Ayuda
 remixGraph:
   showRemixGraph: 'Mostrar gráfico de remixes'
   by: 'por'
@@ -288,7 +286,7 @@ parent:
       text: 'Según la normativa de la UE sobre protección de menores (RGPD) y la COPPA, tienes derecho a: revisar los datos que tenemos sobre tu hijo, solicitar una copia de esos datos, revocar tu consentimiento en cualquier momento (lo que restringe la cuenta) y solicitar la eliminación definitiva de la cuenta de tu hijo y de todos los datos asociados.'
     minorRestrictions:
       title: '¿Qué restricciones se aplican a las cuentas de menores?'
-      text: 'Los usuarios menores de 16 años no pueden publicar ni leer comentarios, seguir a otros usuarios ni ver contenido marcado como no apto para niños. Sí pueden crear y subir proyectos, explorar proyectos públicos y reaccionar a proyectos con «me gusta». Estas restricciones existen para ofrecer un entorno de aprendizaje seguro.'
+      text: 'Los usuarios menores de 14 años no pueden publicar ni leer comentarios, seguir a otros usuarios ni ver contenido marcado como no apto para niños. Sí pueden crear y subir proyectos, explorar proyectos públicos y reaccionar a proyectos con «me gusta». Estas restricciones existen para ofrecer un entorno de aprendizaje seguro.'
     manageButton: 'Gestionar la cuenta de tu hijo'
   portal:
     title: 'Portal para padres'
@@ -469,6 +467,10 @@ registration:
     helpTitle: '¿No te ha llegado el correo?'
     hint: 'Revisa tu carpeta de spam. El enlace es válido durante 24 horas.'
     resendButton: 'Reenviar correo de verificación'
+    wrongEmail: '¿Has escrito una dirección de correo incorrecta?'
+    changeButton: 'Cambiar la dirección de correo'
+    changed: '¡Listo! Hemos enviado un nuevo correo de verificación a la dirección corregida.'
+    rateLimited: 'Hoy has cambiado tu dirección de correo demasiadas veces. Inténtalo de nuevo mañana.'
   consentPending:
     title: 'Esperando el consentimiento parental'
     message: '¡Tu correo electrónico está verificado! Antes de que puedas usar la plataforma por completo, tu padre, madre o tutor tiene que dar su consentimiento.'
@@ -607,6 +609,7 @@ admin:
     removableObjects: Objetos extraíbles
 recommender:
   moreFromThisUser: Más de %username%
+  similarProjects: Proyectos similares
 codeview:
   title: 'Vista de código'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: 'Parece que no tienes notificaciones de proyectos.'
   studio-deletion-warning:
     message: 'Tu estudio "%studio_name%" no tiene proyectos y no ha tenido actividad en 90 días. Se eliminará dentro de %days% días si no añades un proyecto.'
+    requester: 'El estudio "%studio_name%" al que has pedido unirte no tiene proyectos y no ha tenido actividad en 90 días. Se eliminará dentro de %days% días, junto con tu solicitud.'
   project-files-lost:
     message: 'Un error del servidor ha hecho que se pierdan los archivos de %count% de tus proyectos: %projects%. Estarán ocultos hasta que los vuelvas a subir desde Pocket Code. Los proyectos que no se vuelvan a subir en 14 días se eliminarán.'
     more: 'y %count% más'
@@ -706,6 +710,8 @@ catro-notifications:
     deletion: 'El contenido oculto se eliminará %days% días después de ocultarse, a menos que lo corrijas o lo apeles.'
   moderation-hidden:
     message: 'Un moderador ha revisado una denuncia sobre tu contenido y lo ha ocultado porque incumple nuestras normas de la comunidad.'
+  moderation-avatar-removed:
+    message: 'Tu imagen de perfil se ha eliminado porque parecía contenido para adultos. Puedes subir otra.'
   moderation-reason:
     image: '{1}Una imagen (%names%) parecía contenido para adultos.|]1,Inf]Algunas imágenes (%names%) parecían contenido para adultos.'
     screenshot: 'La captura de pantalla parecía contenido para adultos.'
@@ -1027,8 +1033,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Información adicional: additionalInfo'
     feature_1: 'La función featureName no está disponible desde maintenanceStart hasta maintenanceEnd'
-    feature_2: 'La función'
-    feature_3: 'La función'
+    feature_2: 'La función featureName no está disponible actualmente'
 MarkNotForKids: 'Marcar como no apto para niños'
 MarkSafeForKids: 'Marcar como apto para niños'
 notForKids:
@@ -1038,7 +1043,26 @@ notForKids:
   confirmYes: '¡Sí, continuar!'
 moderation:
   report:
-    title: 'Denunciar este %content_type%'
+    title_project: "Denunciar este proyecto"
+    title_comment: "Denunciar este comentario"
+    title_user: "Denunciar a este usuario"
+    title_studio: "Denunciar este estudio"
+    note_label: "Detalles adicionales"
+    select_category: "Selecciona una categoría"
+    category:
+      copyright: "Derechos de autor"
+      sexual_content: "Contenido sexual"
+      graphic_violence: "Violencia explícita"
+      hateful_content: "Contenido de odio"
+      improper_rating: "Calificación incorrecta"
+      spam: "Spam"
+      other: "Otro"
+      inappropriate: "Inapropiado"
+      harassment: "Acoso"
+      impersonation: "Suplantación de identidad"
+      inappropriate_profile: "Perfil inapropiado"
+      spam_account: "Cuenta de spam"
+      inappropriate_content: "Contenido inapropiado"
     reason_placeholder: 'Describe por qué lo denuncias...'
     submit: 'Enviar denuncia'
     success: 'Tu denuncia se ha enviado. Gracias.'
@@ -1048,6 +1072,22 @@ moderation:
     unverified: 'Asegúrate de haber iniciado sesión y de que el correo electrónico de tu cuenta esté verificado.'
     rate_limited: 'Estás enviando denuncias demasiado rápido. Espera un poco e inténtalo de nuevo.'
     suspended: 'Tu cuenta está suspendida.'
+  my_reports:
+    title: "Mis denuncias"
+    all: "Todas"
+    pending: "Pendientes"
+    accepted: "Aceptadas"
+    rejected: "Rechazadas"
+    empty_all: "Todavía no has enviado ninguna denuncia."
+    empty_pending: "No hay denuncias pendientes."
+    empty_accepted: "No hay denuncias aceptadas."
+    empty_rejected: "No hay denuncias rechazadas."
+    report_project: "Denuncia de proyecto"
+    report_comment: "Denuncia de comentario"
+    report_user: "Denuncia de usuario"
+    report_studio: "Denuncia de estudio"
+    category: "Categoría: %category%"
+    resolved: "Resuelta: %date%"
   appeal:
     button: 'Apelar'
     title: 'Apelar esta decisión'
@@ -1109,6 +1149,8 @@ docs:
   video: "Reproducir vídeo (se carga desde YouTube)"
   comments: "Comentarios y consejos"
   comments_empty: "Todavía no hay comentarios. ¿Hay algo que no está claro o tienes un consejo? Escríbelo aquí."
+  show_replies: "Mostrar respuestas (%count%)"
+  loading_replies: "Cargando respuestas…"
   reference_jump:
     start: "Empieza"
     move: "Mueve"

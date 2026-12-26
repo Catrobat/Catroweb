@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "你確定要刪除這則留言嗎？"
   deleteAccountConfirmation: "刪除帳號？\n你確定要刪除你的帳號嗎？這也會刪除你上傳的專案和留言！\n此操作無法復原！\n是的，刪除它！\n取消\n"
   my_projects: 我的專案
+  following: '來自你追蹤的人的新作品'
   trending: "熱門趨勢專案"
   popular: "熱門專案"
   random: "隨機專案"
@@ -208,9 +209,6 @@ project:
   prefillMachineTranslation: '填入機器翻譯'
   machineTranslationFailed: '機器翻譯目前無法使用，請稍後再試。'
   machineTranslationUnsupported: '這個語言不支援機器翻譯。'
-  signApp:
-    generate_key: 產生金鑰
-    help: 說明
 remixGraph:
   showRemixGraph: '混音圖'
   by: '為'
@@ -271,7 +269,7 @@ parent:
       text: "根據歐盟兒童保護法規（GDPR）和 COPPA，你有權：查看我們所持有關於你孩子的資料、索取這些資料的副本、隨時撤回你的同意（帳號功能將因此受限），以及要求永久刪除你孩子的帳號和所有相關資料。"
     minorRestrictions:
       title: "未成年帳號有哪些限制？"
-      text: "未滿 16 歲的使用者無法發表或閱讀留言、追蹤其他使用者，也無法查看被標記為不適合兒童的內容。他們仍然可以建立和上傳專案、瀏覽公開專案，並對專案按讚。這些限制是為了提供安全的學習環境。"
+      text: "未滿 14 歲的使用者無法發表或閱讀留言、追蹤其他使用者，也無法查看被標記為不適合兒童的內容。他們仍然可以建立和上傳專案、瀏覽公開專案，並對專案按讚。這些限制是為了提供安全的學習環境。"
     manageButton: "管理你孩子的帳號"
   portal:
     title: "家長專區"
@@ -449,6 +447,10 @@ registration:
     helpTitle: "沒收到郵件嗎？"
     hint: "請檢查你的垃圾郵件資料夾。連結在 24 小時內有效。"
     resendButton: "重新寄送驗證郵件"
+    wrongEmail: '輸入錯誤的電子郵件地址？'
+    changeButton: '變更電子郵件地址'
+    changed: '完成！我們已將新的驗證郵件寄到更正後的地址。'
+    rateLimited: '你今天變更電子郵件地址的次數太多了，請明天再試。'
   consentPending:
     title: "正在等待家長同意"
     message: "你的電子郵件已驗證！在你能完整使用平台之前，需要家長或監護人給予同意。"
@@ -587,6 +589,7 @@ admin:
     removableObjects: 可移動物件
 recommender:
   moreFromThisUser: 更多來自 %username%
+  similarProjects: 相似專案
 codeview:
   title: 'Code View'
 codeView:
@@ -678,6 +681,7 @@ catro-notifications:
   noProjects: "看起來你沒有任何專案通知。"
   studio-deletion-warning:
     message: '你的工作室「%studio_name%」沒有專案，而且 90 天內沒有任何動態。除非你新增一個專案，否則它將在 %days% 天後被刪除。'
+    requester: '你申請加入的工作室「%studio_name%」沒有專案，而且 90 天內沒有任何動態。它將在 %days% 天後被刪除，你的請求也會一併刪除。'
   project-files-lost:
     message: '一次伺服器錯誤導致你 %count% 個專案的檔案遺失：%projects%。在你從 Pocket Code 重新上傳之前，它們會被隱藏。14 天內沒有重新上傳的專案將會被刪除。'
     more: '以及另外 %count% 個'
@@ -686,6 +690,8 @@ catro-notifications:
     deletion: '被隱藏的內容將在隱藏 %days% 天後被刪除，除非你修正它或提出申訴。'
   moderation-hidden:
     message: '一位管理員審查了關於你內容的檢舉，因為它違反了我們的社群規範，已將它隱藏。'
+  moderation-avatar-removed:
+    message: '你的頭像看起來是成人內容，因此已被移除。你可以上傳其他圖片。'
   moderation-reason:
     image: '{1}一張圖片（%names%）看起來是成人內容。|]1,Inf]一些圖片（%names%）看起來是成人內容。'
     screenshot: '截圖看起來是成人內容。'
@@ -1007,8 +1013,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "其他資訊：additionalInfo"
     feature_1: "功能 featureName 從 maintenanceStart 到 maintenanceEnd 期間無法使用"
-    feature_2: "功能"
-    feature_3: "功能"
+    feature_2: '功能 featureName 目前無法使用'
 MarkNotForKids: "標記為不適合兒童"
 MarkSafeForKids: "標記為適合兒童"
 notForKids:
@@ -1018,7 +1023,26 @@ notForKids:
   confirmYes: "是的，繼續！"
 moderation:
   report:
-    title: "檢舉這個%content_type%"
+    title_project: "檢舉這個專案"
+    title_comment: "檢舉這則留言"
+    title_user: "檢舉這位使用者"
+    title_studio: "檢舉這個工作室"
+    note_label: "補充說明"
+    select_category: "請選擇一個類別"
+    category:
+      copyright: "版權"
+      sexual_content: "色情內容"
+      graphic_violence: "血腥暴力"
+      hateful_content: "仇恨內容"
+      improper_rating: "分級不當"
+      spam: "垃圾訊息"
+      other: "其他"
+      inappropriate: "不當內容"
+      harassment: "騷擾"
+      impersonation: "冒充他人"
+      inappropriate_profile: "不當個人檔案"
+      spam_account: "垃圾帳號"
+      inappropriate_content: "不當內容"
     reason_placeholder: "請說明你檢舉的原因……"
     submit: "送出檢舉"
     success: "你的檢舉已送出，謝謝你。"
@@ -1028,6 +1052,22 @@ moderation:
     unverified: "請確認你已登入，而且帳號的電子郵件已經驗證。"
     rate_limited: "你送出檢舉的速度太快了，請稍等一下再試。"
     suspended: "你的帳號已被停權。"
+  my_reports:
+    title: "我的檢舉"
+    all: "全部"
+    pending: "待處理"
+    accepted: "已受理"
+    rejected: "已駁回"
+    empty_all: "你還沒有提交過任何檢舉。"
+    empty_pending: "沒有待處理的檢舉。"
+    empty_accepted: "沒有已受理的檢舉。"
+    empty_rejected: "沒有已駁回的檢舉。"
+    report_project: "專案檢舉"
+    report_comment: "留言檢舉"
+    report_user: "使用者檢舉"
+    report_studio: "工作室檢舉"
+    category: "類別：%category%"
+    resolved: "處理時間：%date%"
   appeal:
     button: "申訴"
     title: "對這項決定提出申訴"
@@ -1089,6 +1129,8 @@ docs:
   video: "播放影片（從 YouTube 載入）"
   comments: "留言與小技巧"
   comments_empty: "還沒有留言。有不清楚的地方，或是有小技巧嗎？寫在這裡吧。"
+  show_replies: "顯示回覆（%count%）"
+  loading_replies: "正在載入回覆…"
   reference_jump:
     start: "開始"
     move: "移動"

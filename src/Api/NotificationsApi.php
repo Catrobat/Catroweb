@@ -65,7 +65,7 @@ class NotificationsApi extends AbstractApiController implements NotificationsApi
     $responseCode = Response::HTTP_OK;
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
-    $responseHeaders['Cache-Control'] = 'private, max-age=60';
+    $responseHeaders['Cache-Control'] = 'private, no-store';
 
     return $response;
   }

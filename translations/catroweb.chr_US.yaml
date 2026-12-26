@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: 'ᎤᏙᎯᏳᏍᎪ ᎯᎠ ᎧᏃᎮᏛ ᎯᏍᏆᏓ ᏣᏚᎵ?'
   deleteAccountConfirmation: "ᏕᏣᏙᎥ ᎯᏍᏆᏓᏍᎪ?\nᎤᏙᎯᏳᏍᎪ ᏕᏣᏙᎥ ᎯᏍᏆᏓ ᏣᏚᎵ? ᎾᏍᏉ ᏕᏣᏅᏍᏔᏅ ᏚᎸᏫᏍᏓᏁᎸᎯ ᎠᎴ ᎧᏃᎮᏛ ᏛᎦᏛᏔᏂ!\nᎥᏝ ᏰᎵ ᏔᎵᏁ ᏱᏗᎬᏁᏗ ᏂᏣᏛᏁᎸᎢ!\nᎥᎥ, ᎯᏍᏆᏓ!\nᎯᏲᏍᏓ\n"
   my_projects: 'ᏕᏥᏁᎳᏅ ᏓᎩᎸᏫᏍᏓᏁᎸᎯ'
+  following: 'ᎢᏤ ᏗᎦᎶᎩᏍᏗ ᎯᏍᏓᏩᏗᏙᎲᎢ'
   trending: 'ᎪᎯ ᎤᎾᏓᏂᎸᏨ ᏚᎸᏫᏍᏓᏁᎸᎯ'
   popular: 'ᎤᎾᏓᏂᎸᏨ ᏚᎸᏫᏍᏓᏁᎸᎯ'
   random: 'ᎪᎱᏍᏗ ᏚᎸᏫᏍᏓᏁᎸᎯ'
@@ -208,9 +209,6 @@ project:
   prefillMachineTranslation: 'ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎯᎧᎲᏓ'
   machineTranslationFailed: 'ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎪᎯ ᎥᏝ ᏰᎭ. ᎣᏂ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
   machineTranslationUnsupported: 'ᎯᎠ ᎦᏬᏂᎯᏍᏗ ᎤᏩᏒ ᎦᏁᏟᏴᏛ ᎥᏝ ᏰᎭ.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: 'ᎢᏤ ᏂᏛᏁᎸ ᏗᏟᎶᏍᏔᏅ'
   by: 'by'
@@ -271,7 +269,7 @@ parent:
       text: 'EU ᏗᏂᏲᎵ ᏗᏍᏆᏂᎪᏗ ᏗᎧᎿᏩᏛᏍᏗ (GDPR) ᎠᎴ COPPA ᏅᏗᎦᎵᏍᏙᏗᏍᎬ, ᏰᎵ: ᏣᎪᏩᏛᏗ ᎧᏃᎮᏛ ᏣᏤᎵ ᎠᏲᎵ ᎤᏤᎵ, ᎾᏍᎩ ᎤᏠᏱ ᏣᏔᏲᎯᏍᏗ, ᏂᎪᎯᎸ ᏣᎵᏍᎨᏓ ᏣᏲᏍᏙᏗ (ᎾᏍᎩ ᏚᏙᎥ ᎤᏍᏗ ᏂᏓᏛᏁᎰ), ᎠᎴ ᏣᏔᏲᎯᏍᏗ ᏂᎪᎯᎸ ᎦᏛᏗ ᏣᏤᎵ ᎠᏲᎵ ᏚᏙᎥ ᎠᎴ ᏂᎦᏛ ᎤᏤᎵ ᎧᏃᎮᏛ.'
     minorRestrictions:
       title: 'ᎦᏙ ᏗᎧᎿᏩᏛᏍᏗ ᏗᏂᏲᎵ ᏕᎤᏂᏙᎥ ᎤᏂᏤᎵ?'
-      text: '16 ᎢᏴ ᎢᏯᏂᏛᎾ ᏴᏫ ᎥᏝ ᏰᎵ ᎧᏃᎮᏛ ᏱᏓᏃᏪᎳᏁ ᎠᎴᏱᎩ ᏱᏓᏃᎮᎵᏍᎨ, ᏅᏩᏓᎴ ᏴᏫ ᏱᏓᏂᏍᏓᏩᏗᏙᎮ, ᎠᎴᏱᎩ ᏗᏂᏲᎵ ᎥᏝ ᎣᏏᏳ ᏱᏓᏂᎪᏩᏘᏍᎨ. ᎠᏏᏉ ᏰᎵ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏓᏃᏢᏍᎨᏍᏗ ᎠᎴ ᏓᏅᏍᏗᏍᎨᏍᏗ, ᏂᎦᏛ ᎤᏂᎪᏩᏛᏗ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏓᏂᎪᏩᏘᏍᎨᏍᏗ, ᎠᎴ ᏄᏛᏁᎸ ᏓᏁᎨᏍᏗ. ᎯᎠ ᏗᎧᎿᏩᏛᏍᏗ ᏓᏍᏆᏂᎪᏗᏍᎪ ᏗᏕᎶᏆᏍᏗᏱ.'
+      text: '14 ᎢᏴ ᎢᏯᏂᏛᎾ ᏴᏫ ᎥᏝ ᏰᎵ ᎧᏃᎮᏛ ᏱᏓᏃᏪᎳᏁ ᎠᎴᏱᎩ ᏱᏓᏃᎮᎵᏍᎨ, ᏅᏩᏓᎴ ᏴᏫ ᏱᏓᏂᏍᏓᏩᏗᏙᎮ, ᎠᎴᏱᎩ ᏗᏂᏲᎵ ᎥᏝ ᎣᏏᏳ ᏱᏓᏂᎪᏩᏘᏍᎨ. ᎠᏏᏉ ᏰᎵ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏓᏃᏢᏍᎨᏍᏗ ᎠᎴ ᏓᏅᏍᏗᏍᎨᏍᏗ, ᏂᎦᏛ ᎤᏂᎪᏩᏛᏗ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏓᏂᎪᏩᏘᏍᎨᏍᏗ, ᎠᎴ ᏄᏛᏁᎸ ᏓᏁᎨᏍᏗ. ᎯᎠ ᏗᎧᎿᏩᏛᏍᏗ ᏓᏍᏆᏂᎪᏗᏍᎪ ᏗᏕᎶᏆᏍᏗᏱ.'
     manageButton: 'ᏣᏤᎵ ᎠᏲᎵ ᏚᏙᎥ ᎯᎦᏌᏯᏍᏓ'
   portal:
     title: 'ᎤᏂᏙᏓ ᎤᏂᏤᎵ ᎦᎶᎯᏍᏗ'
@@ -449,6 +447,10 @@ registration:
     helpTitle: 'Email ᎥᏝ ᏱᏣᏩᏛ?'
     hint: 'Spam ᎾᎿᎢ ᎯᎦᏔ. ᎤᏯᏅᏗ 24 ᏧᏒᎯᏛ ᎢᏳᏟᎶᏛ ᎣᏏᏳ.'
     resendButton: 'ᏔᎵᏁ ᎤᏙᎯᏳ ᏂᎬᏁᏗ email ᎯᏅᏍᏓ'
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: 'ᎤᏂᏙᏓ ᎤᏂᎵᏍᎨᏓ ᎠᎦᏘᏍᎪ'
     message: 'ᏣᏤᎵ email ᎤᏙᎯᏳ! ᎠᏏᏉ ᏂᎦᎥ ᏣᏁᏗ, ᏣᏙᏓ ᎠᎴᏱᎩ ᏣᎦᏘᏯ ᎤᎵᏍᎨᏓ ᎤᏁᏗ ᎤᏚᎵ.'
@@ -585,6 +587,7 @@ admin:
     removableObjects: 'ᎦᏛᏗ ᏧᏓᎴᏅᏓ'
 recommender:
   moreFromThisUser: '%username% ᎤᏟ ᎤᏤᎵ'
+  similarProjects: ᎾᏍᎩᏯ ᏗᏦᏢᏔᏅ
 codeview:
   title: 'Code View'
 codeView:
@@ -676,6 +679,7 @@ catro-notifications:
   noProjects: 'ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏗᎦᏃᎮᎵᏍᎩ ᏱᏣᎭ.'
   studio-deletion-warning:
     message: 'ᏣᏤᎵ ᏗᎦᎸᏫᏍᏓᏁᏗᏱ "%studio_name%" ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏱᏓᏁᎭ ᎠᎴ 90 ᏧᏒᎯᏛ ᎥᏝ ᎪᎱᏍᏗ ᏱᏄᎵᏍᏔᏅ. %days% ᏧᏒᎯᏛ ᎣᏂ ᏛᎦᏛᏔᏂ ᎢᏳᏃ ᏚᎸᏫᏍᏓᏁᎸ ᏂᏣᏟᏌᏅᎾ ᎢᎨᏎᏍᏗ.'
+    requester: 'ᏗᎦᎸᏫᏍᏓᏁᏗᏱ "%studio_name%" ᏣᏴᏍᏗ ᏣᏔᏲᏒ ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏱᏓᏁᎭ ᎠᎴ 90 ᏧᏒᎯᏛ ᎥᏝ ᎪᎱᏍᏗ ᏱᏄᎵᏍᏔᏅ. %days% ᏧᏒᎯᏛ ᎣᏂ ᏛᎦᏛᏔᏂ, ᎠᎴ ᏣᏔᏲᏒ ᎾᏍᏉ.'
   project-files-lost:
     message: 'server ᎤᏲ ᏄᎵᏍᏔᏅ ᎠᎴ %count% ᏕᏣᎸᏫᏍᏓᏁᎸᎯ ᏧᏤᎵ ᎪᏪᎵ ᏚᏲᏒ: %projects%. ᎦᏍᎦᎳ ᎨᏎᏍᏗ Pocket Code ᏅᏓᏳᏓᎴᏅᎯ ᏔᎵᏁ ᏤᏅᏍᏔᏅ ᎢᏯᏍᏗ. ᏚᎸᏫᏍᏓᏁᎸᎯ 14 ᏧᏒᎯᏛ ᎭᏫᏂ ᏔᎵᏁ ᏂᎦᏅᏍᏔᏅᎾ ᏛᎦᏛᏔᏂ.'
     more: 'ᎠᎴ %count% ᎤᏟ'
@@ -684,6 +688,8 @@ catro-notifications:
     deletion: 'ᎦᏍᎦᎳ ᎪᎱᏍᏗ %days% ᏧᏒᎯᏛ ᎦᏍᎦᎸ ᎣᏂ ᏛᎦᏛᏔᏂ, ᎢᏳᏃ ᏂᏣᏚᏓᎳᎡᎸᎾ ᎠᎴᏱᎩ ᏂᏣᏬᏂᏒᎾ ᎢᎨᏎᏍᏗ.'
   moderation-hidden:
     message: 'ᎠᎦᏘᏯ ᏣᏤᎵ ᎪᎱᏍᏗ ᎦᏃᎲᏎᎸ ᎤᎦᏔᏅ ᎠᎴ ᎤᏍᎦᎳᏅ ᎦᏚᎲ ᏗᎧᎿᏩᏛᏍᏗ ᎤᏲᏍᏔᏅ ᏅᏗᎦᎵᏍᏙᏗᏍᎬ.'
+  moderation-avatar-removed:
+    message: 'Your profile picture was removed because it looked like adult content. You can upload a different one.'
   moderation-reason:
     image: '{1}ᏌᏉ ᏗᏟᎶᏍᏔᏅ (%names%) ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.|]1,Inf]ᎢᎦᏛ ᏗᏟᎶᏍᏔᏅ (%names%) ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.'
     screenshot: 'ᏚᎸᏫᏍᏓᏁᎸ ᏗᏟᎶᏍᏔᏅ ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.'
@@ -1005,8 +1011,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'ᎤᏟ ᎧᏃᎮᏛ: additionalInfo'
     feature_1: 'featureName ᎥᏝ ᏰᎭ maintenanceStart ᏅᏓᏳᏓᎴᏅᎯ maintenanceEnd ᎢᏯᏍᏗ'
-    feature_2: 'ᎪᎱᏍᏗ ᎢᏯᏛᏁᏗ'
-    feature_3: 'ᎪᎱᏍᏗ ᎢᏯᏛᏁᏗ'
+    feature_2: 'featureName ᎪᏘᏰ ᏂᎨᏒᎾ ᎢᏳᎵᏍᏙᏗ'
 MarkNotForKids: 'ᏗᏂᏲᎵ ᎥᏝ ᎣᏏᏳ ᏂᎬᏁᎸ'
 MarkSafeForKids: 'ᏗᏂᏲᎵ ᎣᏏᏳ ᏂᎬᏁᎸ'
 notForKids:
@@ -1016,7 +1021,26 @@ notForKids:
   confirmYes: 'ᎥᎥ, ᎮᎾ!'
 moderation:
   report:
-    title: 'ᎯᎠ %content_type% ᎯᏃᎲᏏ'
+    title_project: "Report this project"
+    title_comment: "Report this comment"
+    title_user: "Report this user"
+    title_studio: "Report this studio"
+    note_label: "Additional details"
+    select_category: "Please select a category"
+    category:
+      copyright: "Copyright"
+      sexual_content: "Sexual content"
+      graphic_violence: "Graphic violence"
+      hateful_content: "Hateful content"
+      improper_rating: "Improper rating"
+      spam: "Spam"
+      other: "Other"
+      inappropriate: "Inappropriate"
+      harassment: "Harassment"
+      impersonation: "Impersonation"
+      inappropriate_profile: "Inappropriate profile"
+      spam_account: "Spam account"
+      inappropriate_content: "Inappropriate content"
     reason_placeholder: 'ᎦᏙᏃ ᎯᎠ ᎯᏃᎲᏏ ᎪᏪᎳ...'
     submit: 'ᏣᏃᎲᏎᎸ ᎯᏅᏍᏓ'
     success: 'ᏣᏃᎲᏎᎸ ᎦᏅᏍᏔᏅ. ᏩᏙ.'
@@ -1026,6 +1050,22 @@ moderation:
     unverified: 'ᏫᏴᎭ ᎠᎴ ᏣᏓᏍᏆᏂᎪᏗ ᏕᏣᏙᎥ email ᎤᏙᎯᏳ ᎨᏎᏍᏗ.'
     rate_limited: 'ᎤᏣᏘ ᏂᏣᎦᏲᎾ ᏕᎯᏃᎲᏍᎦ. ᎯᎦᏘᏓ ᎠᎴ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
     suspended: 'ᏕᏣᏙᎥ ᎠᎦᏘᏴᏒ.'
+  my_reports:
+    title: "My Reports"
+    all: "All"
+    pending: "Pending"
+    accepted: "Accepted"
+    rejected: "Rejected"
+    empty_all: "You haven't filed any reports yet."
+    empty_pending: "No pending reports."
+    empty_accepted: "No accepted reports."
+    empty_rejected: "No rejected reports."
+    report_project: "Project report"
+    report_comment: "Comment report"
+    report_user: "User report"
+    report_studio: "Studio report"
+    category: "Category: %category%"
+    resolved: "Resolved: %date%"
   appeal:
     button: 'ᎯᏬᏂᏏ'
     title: 'ᎯᎠ ᎤᏁᏨ ᎯᏬᏂᏏ'
@@ -1087,6 +1127,8 @@ docs:
   video: "Play video (loads from YouTube)"
   comments: "Comments and tips"
   comments_empty: "No comments yet. Is something unclear, or do you have a tip? Write it here."
+  show_replies: "ᏗᏁᏤᎢ ᎯᎪᏩᏛᎭ (%count%)"
+  loading_replies: "ᏗᏁᏤᎢ ᎦᎷᎯᏍᏗᎭ…"
   reference_jump:
     start: "ᎠᎴᏂᏍᏗ"
     move: "ᎠᏂᎩᏍᏗ"

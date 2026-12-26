@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-{% set _ui_locale = docs_ui_locale is defined and (docs_only is not defined or docs_only) ? docs_ui_locale : app.request.locale %}
-{% set _ui_direction = textDirection(_ui_locale) %}
-<html prefix="og: https://ogp.me/ns#" lang="{{ docs_ui_locale is defined and (docs_only is not defined or docs_only) ? docs_ui_locale|replace({_: '-'}) : app.request.locale|slice(0, 2) }}" dir="{{ _ui_direction }}">
+{% set page_locale = docs_ui_locale is defined and (docs_only is not defined or docs_only) ? docs_ui_locale : app.request.locale %}
+{% set page_language_tag = page_locale|language_tag %}
+<html prefix="og: https://ogp.me/ns#" lang="{{ page_language_tag }}" dir="{{ textDirection(page_locale) }}">
 <head>
   <meta charset="UTF-8">
   <script>
@@ -26,6 +26,7 @@
   </script>
   <script>(function(){var t=localStorage.getItem('theme');t=t==='light'||t==='dark'||t==='auto'?t:'auto';if(t==='auto'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-bs-theme',t);document.documentElement.setAttribute('data-swal2-theme',t);})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% if noindex|default(false) %}<meta name="robots" content="noindex">{% endif %}
 
   <title>
     {% block title %}{{ 'title'|trans({}, 'catroweb') }}{% endblock %}
@@ -39,7 +40,7 @@
   {% endif %}
 
   {% block stylesheets %}
-    {{ vite_entry_link_tags('rtl' == _ui_direction ? 'bootstrap_rtl' : 'bootstrap_ltr') }}
+    {{ vite_entry_link_tags('rtl' == textDirection(page_locale) ? 'bootstrap_rtl' : 'bootstrap_ltr') }}
     {{ vite_entry_link_tags('base_layout') }}
     {{ vite_entry_link_tags('color_scheme') }}
     {{ vite_entry_link_tags(themeAssets()) }}
@@ -53,6 +54,8 @@
         authenticationErrorText: '{{ 'errors.authentication.webview'|trans({}, 'catroweb')|replace({'\r': '', '\n': ' '})|trim|escape('js')|raw }}',
         unspecifiedErrorText: '{{ 'errors.unspecified'|trans({}, 'catroweb')|escape('js')|raw }}',
         retryButtonText: '{{ 'tryAgainButton'|trans({}, 'catroweb')|escape('js')|raw }}',
+        completeRegistrationText: '{{ 'register.completeRegistration.title'|trans({}, 'catroweb')|escape('js')|raw }}',
+        parentalConsentText: '{{ 'registration.consentPending.title'|trans({}, 'catroweb')|escape('js')|raw }}',
       },
       environment: '{{ app.environment }}',
     }</script>
@@ -91,7 +94,7 @@
 
   {% block hreflang %}
     {% if _canonical_url is defined %}
-      <link rel="alternate" hreflang="{{ app.request.locale|slice(0, 2) }}" href="{{ _canonical_url }}">
+      <link rel="alternate" hreflang="{{ page_language_tag }}" href="{{ _canonical_url }}">
       <link rel="alternate" hreflang="x-default" href="{{ _canonical_url }}">
     {% endif %}
   {% endblock %}
@@ -137,9 +140,10 @@
 <div id="bugsnag" data-api-key="{{ bugsnag_api_key }}" style="display: none;"></div>
 <div id="gtm-container-id" data-gtm-container-id="{{ gtm_container_id }}" style="display: none;"></div>
 <div id="app-version" data-app-version="{{ app_version }}" style="display: none;">{{ app_version }}</div>
-<div id="app-language" data-app-language="{{ app.request.locale }}"></div>
+<div id="app-language" data-app-language="{{ app.request.locale }}" data-visitor-locale="{{ app.request.attributes.get('visitor_locale') }}"></div>
 <div class="js-app-env" data-app-env="{{ app_env }}"></div>
-<div class="js-user-state" data-is-user-logged-in="{% if app.user != null %}true{% else %}false{% endif %}"></div>
+<div class="js-user-state" data-is-user-logged-in="{% if app.user != null %}true{% else %}false{% endif %}"
+     data-user-id="{{ app.user ? app.user.id : '' }}"></div>
 <div id="cookie-consent-config" style="display: none;"
      data-trans-message="{{ 'cookie-consent.message'|trans({}, 'catroweb')|escape('html_attr') }}"
      data-trans-accept="{{ 'cookie-consent.accept'|trans({}, 'catroweb')|escape('html_attr') }}"

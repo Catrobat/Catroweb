@@ -1,8 +1,5 @@
 import { MDCTopAppBar } from '@material/top-app-bar'
-import '@material/web/divider/divider.js'
 import '@material/web/iconbutton/icon-button.js'
-import '@material/web/menu/menu-item.js'
-import '@material/web/menu/menu.js'
 import { showSnackbar } from './Snackbar'
 
 import './TopBar.css'
@@ -29,6 +26,10 @@ const searchForm = document.querySelector('#top-app-bar__search-form')
 const optionsButton = document.querySelector('#top-app-bar__btn-options')
 const optionsMenuEl = document.querySelector('#top-app-bar__options-menu')
 const optionsMenu = optionsMenuEl
+
+// Pages without a menu (login, registration) don't need it. A click before it has loaded still opens it:
+// md-menu picks up `open` when it is defined.
+if (optionsMenuEl) import('./TopBarMenu')
 
 // Menu items that open Bootstrap modals (data-bs-toggle) steal focus while
 // md-menu is mid-close, leaving it stuck at open=true with its light-dismiss
@@ -151,6 +152,11 @@ function hideTopBars() {
 
 const PREVIOUS_NON_SEARCH_URL_KEY = 'previousNonSearchUrl'
 let searchBarPushedState = false
+
+// The address belongs to the search started on that page. Once another page is loaded it is outdated.
+if (!isOnSearchPage()) {
+  sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
+}
 
 function closeSearchBar() {
   searchBarPushedState = false

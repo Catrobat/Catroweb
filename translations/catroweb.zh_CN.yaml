@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "您确定要删除这条评论吗？"
   deleteAccountConfirmation: "删除帐户？\n您确定要删除您的帐户吗？这也会删除您上传的项目和评论！\n此操作无法撤销！\n是的，删除！\n取消\n"
   my_projects: 我的项目
+  following: '来自你关注的人的新作品'
   trending: "热门趋势项目"
   popular: "热门项目"
   random: 随机项目
@@ -208,9 +209,6 @@ project:
   prefillMachineTranslation: '填入机器翻译'
   machineTranslationFailed: '机器翻译暂时不可用，请稍后再试。'
   machineTranslationUnsupported: '这种语言不支持机器翻译。'
-  signApp:
-    generate_key: 生成密钥
-    help: 帮助
 remixGraph:
   showRemixGraph: '显示调制关系图'
   by: 'bởi'
@@ -271,7 +269,7 @@ parent:
       text: "根据欧盟儿童保护法规（GDPR）和 COPPA，您有权：查看我们持有的关于您孩子的数据、索取这些数据的副本、随时撤回您的同意（这会限制该帐户），以及要求永久删除您孩子的帐户和所有相关数据。"
     minorRestrictions:
       title: "未成年人帐户有哪些限制？"
-      text: "16 岁以下的用户不能发表或阅读评论、关注其他用户，也不能查看被标记为不适合儿童的内容。他们仍然可以创建和上传项目、浏览公开项目，并通过点赞对项目做出反应。这些限制是为了提供一个安全的学习环境。"
+      text: "14 岁以下的用户不能发表或阅读评论、关注其他用户，也不能查看被标记为不适合儿童的内容。他们仍然可以创建和上传项目、浏览公开项目，并通过点赞对项目做出反应。这些限制是为了提供一个安全的学习环境。"
     manageButton: "管理您孩子的帐户"
   portal:
     title: "家长门户"
@@ -452,6 +450,10 @@ registration:
     helpTitle: "没有收到邮件？"
     hint: "请检查你的垃圾邮件文件夹。该链接 24 小时内有效。"
     resendButton: "重新发送验证邮件"
+    wrongEmail: '输错了电子邮箱地址？'
+    changeButton: '更改邮箱地址'
+    changed: '完成！我们已向更正后的地址发送了新的验证邮件。'
+    rateLimited: '你今天更改邮箱地址的次数太多了，请明天再试。'
   consentPending:
     title: "正在等待家长同意"
     message: "你的电子邮箱已验证！在你完全使用本平台之前，需要家长或监护人给予同意。"
@@ -590,6 +592,7 @@ admin:
     removableObjects: 可移动对象
 recommender:
   moreFromThisUser: 来自 %username% 的更多
+  similarProjects: 相似项目
 codeview:
   title: '代码视图'
 codeView:
@@ -681,6 +684,7 @@ catro-notifications:
   noProjects: "看起来你没有任何项目通知。"
   studio-deletion-warning:
     message: '你的工作室“%studio_name%”没有项目，并且 90 天内没有任何动态。除非你添加一个项目，否则它将在 %days% 天后被删除。'
+    requester: '你申请加入的工作室“%studio_name%”没有项目，并且 90 天内没有任何动态。它将在 %days% 天后被删除，你的请求也会一并删除。'
   project-files-lost:
     message: '一次服务器错误导致你的 %count% 个项目的文件丢失：%projects%。在你从 Pocket Code 重新上传之前，它们会被隐藏。14 天内没有重新上传的项目将被删除。'
     more: '以及另外 %count% 个'
@@ -689,6 +693,8 @@ catro-notifications:
     deletion: '被隐藏的内容将在隐藏 %days% 天后被删除，除非你修改它或提出申诉。'
   moderation-hidden:
     message: '一位版主审核了关于你内容的举报，因为它违反了我们的社区规则，已将其隐藏。'
+  moderation-avatar-removed:
+    message: '你的头像看起来是成人内容，因此已被移除。你可以上传其他图片。'
   moderation-reason:
     image: '{1}一张图片（%names%）看起来是成人内容。|]1,Inf]一些图片（%names%）看起来是成人内容。'
     screenshot: '截图看起来是成人内容。'
@@ -1010,8 +1016,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "附加信息：additionalInfo"
     feature_1: "功能 featureName 在 maintenanceStart 至 maintenanceEnd 期间不可用"
-    feature_2: "功能"
-    feature_3: "功能"
+    feature_2: '功能 featureName 当前不可用'
 MarkNotForKids: 标记为对儿童不安全
 MarkSafeForKids: 标记为对儿童是安全的
 notForKids:
@@ -1021,7 +1026,26 @@ notForKids:
   confirmYes: "是的，继续！"
 moderation:
   report:
-    title: "举报此%content_type%"
+    title_project: "举报此项目"
+    title_comment: "举报此评论"
+    title_user: "举报此用户"
+    title_studio: "举报此工作室"
+    note_label: "补充说明"
+    select_category: "请选择一个类别"
+    category:
+      copyright: "版权"
+      sexual_content: "色情内容"
+      graphic_violence: "血腥暴力"
+      hateful_content: "仇恨内容"
+      improper_rating: "分级不当"
+      spam: "垃圾信息"
+      other: "其他"
+      inappropriate: "不当内容"
+      harassment: "骚扰"
+      impersonation: "冒充他人"
+      inappropriate_profile: "不当个人资料"
+      spam_account: "垃圾账号"
+      inappropriate_content: "不当内容"
     reason_placeholder: "请描述你举报的原因……"
     submit: "提交举报"
     success: "你的举报已提交。谢谢。"
@@ -1031,6 +1055,22 @@ moderation:
     unverified: "请确保你已登录，并且帐户的电子邮箱已验证。"
     rate_limited: "你提交举报的速度太快了，请稍等后再试。"
     suspended: "你的帐户已被暂停。"
+  my_reports:
+    title: "我的举报"
+    all: "全部"
+    pending: "待处理"
+    accepted: "已受理"
+    rejected: "已驳回"
+    empty_all: "你还没有提交过任何举报。"
+    empty_pending: "没有待处理的举报。"
+    empty_accepted: "没有已受理的举报。"
+    empty_rejected: "没有已驳回的举报。"
+    report_project: "项目举报"
+    report_comment: "评论举报"
+    report_user: "用户举报"
+    report_studio: "工作室举报"
+    category: "类别：%category%"
+    resolved: "处理时间：%date%"
   appeal:
     button: "申诉"
     title: "对此决定提出申诉"
@@ -1092,6 +1132,8 @@ docs:
   video: "播放视频（从 YouTube 加载）"
   comments: "评论与技巧"
   comments_empty: "还没有评论。有不清楚的地方，或者有什么技巧吗？写在这里吧。"
+  show_replies: "查看回复（%count%）"
+  loading_replies: "正在加载回复…"
   reference_jump:
     start: "开始"
     move: "移动"

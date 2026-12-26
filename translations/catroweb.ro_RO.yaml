@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Ești sigur că vrei să ștergi acest comentariu?"
   deleteAccountConfirmation: "Ștergi contul?\nEști sigur că vrei să-ți ștergi contul? Asta va șterge și proiectele și comentariile tale încărcate!\nAcțiunile tale nu pot fi anulate!\nDa, șterge!\nAnulare\n"
   my_projects: "Proiectele mele distribuite"
+  following: 'Noutăți de la persoanele pe care le urmărești'
   trending: "Proiecte în tendințe"
   popular: "Proiecte populare"
   random: "Proiecte aleatorii"
@@ -208,9 +209,6 @@ project:
   prefillMachineTranslation: 'Completează cu traducerea automată'
   machineTranslationFailed: 'Traducerea automată nu este disponibilă acum. Încearcă din nou mai târziu.'
   machineTranslationUnsupported: 'Traducerea automată nu este disponibilă pentru această limbă.'
-  signApp:
-    generate_key: Generează cheie
-    help: Ajutor
 remixGraph:
   showRemixGraph: 'Arată graficul remixului'
   by: 'cu'
@@ -271,7 +269,7 @@ parent:
       text: "Conform reglementărilor UE privind protecția copiilor (GDPR) și COPPA, ai dreptul să: vezi datele pe care le deținem despre copilul tău, ceri o copie a acestor date, îți retragi oricând acordul (ceea ce restricționează contul) și ceri ștergerea definitivă a contului copilului tău și a tuturor datelor asociate."
     minorRestrictions:
       title: "Ce restricții se aplică conturilor minorilor?"
-      text: "Utilizatorii sub 16 ani nu pot posta sau citi comentarii, nu pot urmări alți utilizatori și nu pot vedea conținut marcat ca nepotrivit pentru copii. Pot totuși să creeze și să încarce proiecte, să răsfoiască proiecte publice și să reacționeze la proiecte cu aprecieri. Aceste restricții există pentru a oferi un mediu de învățare sigur."
+      text: "Utilizatorii sub 14 ani nu pot posta sau citi comentarii, nu pot urmări alți utilizatori și nu pot vedea conținut marcat ca nepotrivit pentru copii. Pot totuși să creeze și să încarce proiecte, să răsfoiască proiecte publice și să reacționeze la proiecte cu aprecieri. Aceste restricții există pentru a oferi un mediu de învățare sigur."
     manageButton: "Gestionează contul copilului tău"
   portal:
     title: "Portalul pentru părinți"
@@ -449,6 +447,10 @@ registration:
     helpTitle: "Nu ai primit e-mailul?"
     hint: "Verifică dosarul de spam. Linkul este valabil 24 de ore."
     resendButton: "Retrimite e-mailul de verificare"
+    wrongEmail: 'Ai introdus o adresă de e-mail greșită?'
+    changeButton: 'Schimbă adresa de e-mail'
+    changed: 'Gata! Am trimis un nou e-mail de verificare la adresa corectată.'
+    rateLimited: 'Ți-ai schimbat adresa de e-mail de prea multe ori astăzi. Încearcă din nou mâine.'
   consentPending:
     title: "Se așteaptă acordul părintelui"
     message: "E-mailul tău este verificat! Înainte să poți folosi pe deplin platforma, un părinte sau tutore trebuie să-și dea acordul."
@@ -585,6 +587,7 @@ admin:
     removableObjects: "Obiecte care pot fi eliminate"
 recommender:
   moreFromThisUser: "Mai multe de la %username%"
+  similarProjects: Proiecte similare
 codeview:
   title: "Vizualizare cod"
 codeView:
@@ -676,6 +679,7 @@ catro-notifications:
   noProjects: "Se pare că nu ai nicio notificare despre proiecte."
   studio-deletion-warning:
     message: 'Studioul tău „%studio_name%” nu are proiecte și nu s-a întâmplat nimic în el timp de 90 de zile. Va fi șters în %days% zile dacă nu adaugi un proiect.'
+    requester: 'Studioul „%studio_name%”, căruia ai cerut să te alături, nu are proiecte și nu s-a întâmplat nimic în el timp de 90 de zile. Va fi șters în %days% zile, împreună cu cererea ta.'
   project-files-lost:
     message: 'O eroare de server a pierdut fișierele a %count% dintre proiectele tale: %projects%. Sunt ascunse până când le încarci din nou din Pocket Code. Proiectele care nu sunt încărcate din nou în 14 zile vor fi șterse.'
     more: 'și încă %count%'
@@ -684,6 +688,8 @@ catro-notifications:
     deletion: 'Conținutul ascuns va fi șters la %days% zile după ce a fost ascuns, dacă nu îl corectezi sau nu faci contestație.'
   moderation-hidden:
     message: 'Un moderator a analizat o raportare despre conținutul tău și l-a ascuns pentru că încalcă regulile comunității noastre.'
+  moderation-avatar-removed:
+    message: 'Poza ta de profil a fost eliminată deoarece părea conținut pentru adulți. Poți încărca alta.'
   moderation-reason:
     image: '{1}O imagine (%names%) părea conținut pentru adulți.|]1,Inf]Câteva imagini (%names%) păreau conținut pentru adulți.'
     screenshot: 'Captura de ecran părea conținut pentru adulți.'
@@ -1005,8 +1011,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Informații suplimentare: additionalInfo"
     feature_1: "Funcția featureName nu este disponibilă de la maintenanceStart până la maintenanceEnd"
-    feature_2: "Funcția"
-    feature_3: "Funcția"
+    feature_2: 'Funcția featureName nu este disponibilă momentan'
 MarkNotForKids: "Marchează ca nepotrivit pentru copii"
 MarkSafeForKids: "Marchează ca potrivit pentru copii"
 notForKids:
@@ -1016,7 +1021,26 @@ notForKids:
   confirmYes: "Da, continuă!"
 moderation:
   report:
-    title: "Raportează acest %content_type%"
+    title_project: "Raportează acest proiect"
+    title_comment: "Raportează acest comentariu"
+    title_user: "Raportează acest utilizator"
+    title_studio: "Raportează acest studio"
+    note_label: "Detalii suplimentare"
+    select_category: "Alege o categorie"
+    category:
+      copyright: "Drepturi de autor"
+      sexual_content: "Conținut sexual"
+      graphic_violence: "Violență explicită"
+      hateful_content: "Conținut care îndeamnă la ură"
+      improper_rating: "Evaluare necorespunzătoare"
+      spam: "Spam"
+      other: "Altele"
+      inappropriate: "Nepotrivit"
+      harassment: "Hărțuire"
+      impersonation: "Uzurpare de identitate"
+      inappropriate_profile: "Profil nepotrivit"
+      spam_account: "Cont de spam"
+      inappropriate_content: "Conținut nepotrivit"
     reason_placeholder: "Descrie de ce raportezi asta..."
     submit: "Trimite raportul"
     success: "Raportul tău a fost trimis. Mulțumim."
@@ -1026,6 +1050,22 @@ moderation:
     unverified: "Asigură-te că ești conectat și că adresa de e-mail a contului tău este verificată."
     rate_limited: "Trimiți rapoarte prea repede. Așteaptă puțin și încearcă din nou."
     suspended: "Contul tău este suspendat."
+  my_reports:
+    title: "Raportările mele"
+    all: "Toate"
+    pending: "În așteptare"
+    accepted: "Acceptate"
+    rejected: "Respinse"
+    empty_all: "Nu ai trimis încă nicio raportare."
+    empty_pending: "Nicio raportare în așteptare."
+    empty_accepted: "Nicio raportare acceptată."
+    empty_rejected: "Nicio raportare respinsă."
+    report_project: "Raportare de proiect"
+    report_comment: "Raportare de comentariu"
+    report_user: "Raportare de utilizator"
+    report_studio: "Raportare de studio"
+    category: "Categorie: %category%"
+    resolved: "Rezolvată la: %date%"
   appeal:
     button: "Contestă"
     title: "Contestă această decizie"
@@ -1087,6 +1127,8 @@ docs:
   video: "Redă videoclipul (se încarcă de pe YouTube)"
   comments: "Comentarii și sfaturi"
   comments_empty: "Încă nu există comentarii. E ceva neclar sau ai un sfat? Scrie-l aici."
+  show_replies: "Arată răspunsurile (%count%)"
+  loading_replies: "Se încarcă răspunsurile…"
   reference_jump:
     start: "Începe"
     move: "Mișcă"
