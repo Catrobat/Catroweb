@@ -43,8 +43,10 @@ final class RegistrationControllerTest extends TestCase
     $entity_manager->method('find')->willReturnCallback(static fn (string $class, string $id): User => $children[$id]);
     $asked = [];
     $consent_service = $this->createStub(ParentalConsentService::class);
-    $consent_service->method('sendConsentRequest')->willReturnCallback(static function (User $user) use (&$asked): void {
+    $consent_service->method('sendConsentRequest')->willReturnCallback(static function (User $user) use (&$asked): bool {
       $asked[] = $user->getId();
+
+      return true;
     });
 
     $controller = new RegistrationController(
@@ -76,7 +78,7 @@ final class RegistrationControllerTest extends TestCase
     $child = $this->createChild('child-1');
     $entity_manager = $this->createStub(EntityManagerInterface::class);
     $consent_service = $this->createMock(ParentalConsentService::class);
-    $consent_service->expects($this->once())->method('sendConsentRequest')->with($child);
+    $consent_service->expects($this->exactly(2))->method('sendConsentRequest')->with($child)->willReturn(false);
 
     $controller = new RegistrationController(
       $this->createVerifyEmailHelper(),
@@ -122,12 +124,26 @@ final class RegistrationControllerTest extends TestCase
     $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($submit('parent@example.org'))->getStatusCode());
 
     // Valid new parent email still succeeds once, and a second change on the same day is blocked.
-    $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($submit('new-parent@example.org'))->getStatusCode());
+    $valid_request = $submit('new-parent@example.org');
+    $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($valid_request)->getStatusCode());
     $this->assertSame('new-parent@example.org', $child->getParentEmail());
+    $session = $valid_request->getSession();
+    $this->assertInstanceOf(Session::class, $session);
+    $this->assertSame(['Consent request could not be sent. Please try again later.'], $session->getFlashBag()->get('error'));
+    $this->assertSame([], $session->getFlashBag()->get('success'));
 
     $blocked_request = $submit('another-parent@example.org');
     $this->assertSame(Response::HTTP_FOUND, $controller->changeParentEmail($blocked_request)->getStatusCode());
     $this->assertSame('new-parent@example.org', $child->getParentEmail());
+
+    $resend_request = Request::create('/app/consent-pending/resend', 'POST', ['_csrf_token' => 'token']);
+    $resend_request->setSession(new Session(new MockArraySessionStorage()));
+    $request_stack->push($resend_request);
+    $this->assertSame(Response::HTTP_FOUND, $controller->resendConsentEmail($resend_request)->getStatusCode());
+    $session = $resend_request->getSession();
+    $this->assertInstanceOf(Session::class, $session);
+    $this->assertSame(['Consent email could not be sent. Please try again later.'], $session->getFlashBag()->get('error'));
+    $this->assertSame([], $session->getFlashBag()->get('success'));
   }
 
   /** The interface declares validateEmailConfirmationFromRequest() only as an annotation, so a stub does not have it. */

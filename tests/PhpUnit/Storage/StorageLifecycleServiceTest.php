@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Storage;
 
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\Notifications\ProjectDeletedNotification;
 use App\DB\Entity\User\Notifications\ProjectExpiringNotification;
 use App\DB\Entity\User\Notifications\ProjectFilesLostNotification;
 use App\DB\Entity\User\User;
@@ -306,6 +307,55 @@ class StorageLifecycleServiceTest extends TestCase
     $result = $this->buildServiceOverTable($table, flushFails: true)->deleteExpiredProjects();
 
     self::assertSame(['checked' => 1, 'deleted' => 0, 'errors' => 1], $result);
+  }
+
+  public function testNotifiesTheOwnerWhenAVisibleProjectExpires(): void
+  {
+    $table = [$this->createProjectStub()];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertCount(1, $persisted);
+    self::assertInstanceOf(ProjectDeletedNotification::class, $persisted[0]);
+  }
+
+  public function testDoesNotNotifyTheOwnerOfAnInvisibleProject(): void
+  {
+    // Deleted by the owner or hidden by an admin: "removed due to inactivity" would be wrong.
+    $table = [$this->createProjectStub(visible: false)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+    self::assertSame([], $persisted);
+  }
+
+  public function testDoesNotNotifyTheOwnerOfAProjectHiddenByModeration(): void
+  {
+    // Still visible, but hidden by moderation: the notice invites the owner to upload the rejected content again.
+    $table = [$this->createProjectStub(autoHidden: true)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: false, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(1, $result['deleted']);
+    self::assertSame([], $table);
+    self::assertSame([], $persisted);
+  }
+
+  public function testDoesNotNotifyTheOwnerWhenTheDeletionFails(): void
+  {
+    $table = [$this->createProjectStub()];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, flushFails: true, persisted: $persisted)->deleteExpiredProjects();
+
+    self::assertSame(['checked' => 1, 'deleted' => 0, 'errors' => 1], $result);
+    self::assertSame([], $persisted);
   }
 
   public function testDeletesProjectWithLostFilesFifteenDaysAfterTheNotice(): void

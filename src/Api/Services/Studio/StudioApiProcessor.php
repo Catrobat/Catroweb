@@ -113,7 +113,13 @@ class StudioApiProcessor extends AbstractApiProcessor
       if (!$admin instanceof StudioUser) {
         return false;
       }
-      $this->studio_manager->addUserToStudio($admin->getUser(), $studio, $user);
+      $member = $this->studio_manager->addUserToStudio($admin->getUser(), $studio, $user);
+
+      // A request from while the studio was private is obsolete once the user is a member.
+      $joinRequest = $member instanceof StudioUser ? $this->studio_manager->findJoinRequestByUserAndStudio($user, $studio) : null;
+      if (null !== $joinRequest) {
+        $this->studio_manager->removeJoinRequest($joinRequest);
+      }
     } else {
       $this->studio_manager->setJoinRequest($user, $studio, StudioJoinRequest::STATUS_PENDING);
     }

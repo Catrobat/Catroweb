@@ -7,6 +7,8 @@ namespace App\Application\Controller\Project;
 use App\Api\Services\Projects\ProjectsRequestValidator;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Project\ExtensionRepository;
+use App\DB\EntityRepository\Project\TagRepository;
 use App\DB\EntityRepository\User\Comment\UserCommentRepository;
 use App\DB\Enum\ContentType;
 use App\Moderation\ContentVisibilityManager;
@@ -35,14 +37,36 @@ class ProjectController extends AbstractController
   }
 
   #[Route(path: '/projects', name: 'projects_browse', methods: ['GET'])]
-  public function projectsBrowse(): Response
+  public function projectsBrowse(Request $request, TagRepository $tag_repository, ExtensionRepository $extension_repository): Response
   {
     /** @var User|null $user */
     $user = $this->getUser();
+    $filter_tag = trim((string) $request->query->get('tag', ''));
+    $filter_extension = trim((string) $request->query->get('extension', ''));
+
+    $filter_tag_label = $filter_tag;
+    if ('' !== $filter_tag) {
+      $tag_entity = $tag_repository->findOneBy(['internal_title' => $filter_tag]);
+      if (null !== $tag_entity) {
+        $filter_tag_label = $this->translator->trans($tag_entity->getTitleLtmCode(), [], 'catroweb');
+      }
+    }
+
+    $filter_extension_label = $filter_extension;
+    if ('' !== $filter_extension) {
+      $extension_entity = $extension_repository->findOneBy(['internal_title' => $filter_extension]);
+      if (null !== $extension_entity) {
+        $filter_extension_label = $this->translator->trans($extension_entity->getTitleLtmCode(), [], 'catroweb');
+      }
+    }
 
     return $this->render('Project/ProjectsBrowse.html.twig', [
       'is_logged_in' => null !== $user,
       'user_id' => null !== $user ? ($user->getId() ?? '') : '',
+      'filter_tag' => $filter_tag,
+      'filter_tag_label' => $filter_tag_label,
+      'filter_extension' => $filter_extension,
+      'filter_extension_label' => $filter_extension_label,
     ]);
   }
 

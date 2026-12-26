@@ -30,7 +30,7 @@
         {{ include('Security/OauthRegistration.html.twig') }}
 
         <div id="registration_form" role="form"
-            {{ stimulus_controller('security--registration', {apiPath: path('open_api_server_users_userspost'), baseUrl: path('index'), captchaEndpoint: captcha_enabled ? (captcha_public_url ~ '/' ~ captcha_site_key ~ '/') : ''}) }}>
+            {{ stimulus_controller('security--registration', {apiPath: path('open_api_server_users_userspost'), baseUrl: path('index'), captchaEndpoint: captcha_enabled ? (captcha_public_url ~ '/' ~ captcha_site_key ~ '/') : '', rateLimitedMessage: 'registration.rateLimited'|trans({}, 'catroweb'), captchaFailedMessage: 'captcha.failed'|trans({}, 'catroweb'), errorMessage: 'somethingWentWrong'|trans({}, 'catroweb')}) }}>
 
           {{ include('Components/TextField.html.twig', {
             text_field:

@@ -6,7 +6,7 @@ const hooks = registerHooks({
   resolve(specifier, context, next) {
     if (specifier.startsWith('.') && !specifier.endsWith('ProjectList.js')) {
       return {
-        url: `data:text/javascript,${encodeURIComponent('export const normalizeApiResponse = (data) => data; export const shareOrCopy = () => {}; export const escapeAttr = () => ""; export const escapeHtml = () => ""; export const buildPictureHTML = () => ""; export const createPictureElement = () => ({}); export const showCustomTopBarTitle = () => {}; export const showDefaultTopBarTitle = () => {}')}`,
+        url: `data:text/javascript,${encodeURIComponent('export const normalizeApiResponse = (data) => data; export const shareOrCopy = () => {}; export const escapeAttr = () => ""; export const escapeHtml = () => ""; export const buildPictureHTML = () => ""; export const createPictureElement = () => ({}); export const showCustomTopBarTitle = () => {}; export const showDefaultTopBarTitle = () => {}; export const getHorizontalScrollPosition = () => ({ left: 0, right: 0, progress: 0 })')}`,
         shortCircuit: true,
       }
     }

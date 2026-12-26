@@ -85,10 +85,13 @@ export default class extends Controller {
       noJoined: this.element.dataset.transNoJoined || "You haven't joined any studios yet",
       joined: this.element.dataset.transJoined || 'Joined',
       open: this.element.dataset.transOpen || 'Open',
+      moreOptions: this.element.dataset.transMoreOptions || 'More options',
       share: this.element.dataset.transShare || 'Share',
       shareSuccess: this.element.dataset.transShareSuccess || 'Link copied to clipboard!',
       leaveConfirmTitle: this.element.dataset.transLeaveConfirmTitle || 'Leave this studio?',
       cancel: this.element.dataset.transCancel || 'Cancel',
+      adminsCannotLeave:
+        this.element.dataset.transAdminsCannotLeave || 'Admins cannot leave the studio',
       cancelRequest: this.element.dataset.transCancelRequest || 'Cancel Request',
       cancelRequestConfirmTitle:
         this.element.dataset.transCancelRequestConfirmTitle || 'Cancel join request?',
@@ -227,7 +230,8 @@ export default class extends Controller {
       this.exploreCursor = json.next_cursor || null
 
       if (this.isLoggedInValue) {
-        studios = studios.filter((s) => s.is_member !== true && s.join_request_status !== 'pending')
+        // Studios with a pending request stay here: My Studios only lists active memberships.
+        studios = studios.filter((s) => s.is_member !== true)
       }
 
       this._removeSkeletons(container)
@@ -283,7 +287,8 @@ export default class extends Controller {
     const isPublic = studio.is_public !== false
     const isMember = studio.is_member === true
     const userRole = studio.user_role || null
-    const joinRequestStatus = studio.join_request_status || null
+    // Join requests only apply to private studios; a leftover one on a public studio is ignored.
+    const joinRequestStatus = isPublic ? null : studio.join_request_status || null
     const isBanned = studio.is_banned === true
 
     const detailUrl = this.studioDetailsPathValue.replace('__ID__', id)
@@ -426,10 +431,12 @@ export default class extends Controller {
     return (
       '<div class="studios-list-item--buttons">' +
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-studio-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(this.translations.moreOptions) +
+      '" data-studio-id="' +
       escapeAttr(studioId) +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +
@@ -589,8 +596,8 @@ export default class extends Controller {
 
         // Re-fetch to get the card with correct user_role and membership state
         await this._fetchMyStudios({ reset: true })
-
-        this._showEmptyExploreIfNeeded()
+        // A private studio now has a pending request and belongs in Explore, not in My Studios
+        await this._resetAndRefetchExplore()
       } else if (response.status === 409) {
         // Already a member
       } else if (response.status === 403) {
@@ -629,7 +636,7 @@ export default class extends Controller {
         this._removeCardFromMyStudios(studioId)
         await this._resetAndRefetchExplore()
       } else if (isLeave && response.status === 422) {
-        showSnackbar('#share-snackbar', 'Admins cannot leave the studio', SnackbarDuration.error)
+        showSnackbar('#share-snackbar', this.translations.adminsCannotLeave, SnackbarDuration.error)
       } else {
         console.error(isLeave ? 'Leave failed:' : 'Cancel request failed:', response.status)
       }
@@ -648,7 +655,10 @@ export default class extends Controller {
       wrapper.remove()
     }
 
-    if (this.myStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0) {
+    if (
+      this.myStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0 &&
+      !this.myStudiosTarget.querySelector('.studios-empty-message')
+    ) {
       this.myStudiosTarget.insertAdjacentHTML(
         'beforeend',
         this._emptyMessageHtml(this.translations.noJoined),
@@ -658,17 +668,6 @@ export default class extends Controller {
 
   async _resetAndRefetchExplore() {
     await this._fetchExploreStudios({ reset: true })
-  }
-
-  _showEmptyExploreIfNeeded() {
-    if (!this.isLoggedInValue || !this.hasExploreStudiosTarget) return
-
-    if (this.exploreStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0) {
-      this.exploreStudiosTarget.insertAdjacentHTML(
-        'beforeend',
-        this._emptyMessageHtml(this.translations.noStudios),
-      )
-    }
   }
 
   _updateLoadMoreButton() {

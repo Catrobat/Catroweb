@@ -455,6 +455,9 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
            data-trans-ban-failed="${escapeHtml(header.dataset.transBanFailed)}"
            data-trans-demote-member="${escapeHtml(header.dataset.transDemoteMember)}"
            data-trans-demotion-failed="${escapeHtml(header.dataset.transDemotionFailed)}"
+           data-trans-demote-confirm-title="${escapeHtml(header.dataset.transDemoteConfirmTitle)}"
+           data-trans-demote-confirm="${escapeHtml(header.dataset.transDemoteConfirm)}"
+           data-trans-cancel="${escapeHtml(header.dataset.transCancel)}"
            data-trans-no-studio-projects="${escapeHtml(header.dataset.transNoStudioProjects)}"
            data-trans-one-studio-project="${escapeHtml(header.dataset.transOneStudioProject)}"
            data-trans-n-studio-projects="${escapeHtml(header.dataset.transNStudioProjects)}"
@@ -637,13 +640,14 @@ function renderActionButton(header, studio, baseUrl, studioId, isLoggedIn, isAdm
         ${escapeHtml(header.dataset.transBanned)}
       </p>
     `
-  } else if (studio.join_request_status === 'pending') {
+  } else if (studio.is_public === false && studio.join_request_status === 'pending') {
+    // Join requests only exist for private studios; a leftover one on a public studio is ignored.
     container.innerHTML = `
       <button class="studio-detail__header__details__pending-button btn btn-outline-primary btn-block requestPending" disabled>
         ${escapeHtml(header.dataset.transPending)}
       </button>
     `
-  } else if (studio.join_request_status === 'declined') {
+  } else if (studio.is_public === false && studio.join_request_status === 'declined') {
     container.innerHTML = `
       <button class="studio-detail__header__details__declined-button btn btn-outline-danger btn-block requestDecline" disabled>
         ${escapeHtml(header.dataset.transDeclined)}

@@ -31,7 +31,8 @@ Feature: Searching for projects with extensions
     When I press on the extension "__mindstorms"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
-    Then I should see "Results for"
-    Then I should see "project 1"
+    Then I should see "Explore Projects"
+    And I should see "__mindstorms"
+    And I should see "project 1"
     And I should see "project 2"
     And I should not see "project 3"

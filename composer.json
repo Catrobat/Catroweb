@@ -30,7 +30,6 @@
     "league/commonmark": "2.10.*",
     "lexik/jwt-authentication-bundle": "3.2.*",
     "pentatrion/vite-bundle": "^8.2",
-    "php-http/httplug-bundle": "^2.0",
     "presta/sitemap-bundle": "^4.3",
     "ramsey/uuid": "4.10.*",
     "ramsey/uuid-doctrine": "2.1.*",
@@ -104,12 +103,10 @@
     "symfony/browser-kit": "8.2.*",
     "symfony/http-client": "8.2.*",
     "symfony/maker-bundle": "1.68.*",
-    "symfony/phpunit-bridge": "8.2.*",
     "symfony/stopwatch": "8.2.*",
     "symfony/web-profiler-bundle": "8.2.*",
     "vimeo/psalm": "7.44.0",
-    "vincentlanglet/twig-cs-fixer": "^4.0",
-    "wapmorgan/php-deprecation-detector": "2.0.*"
+    "vincentlanglet/twig-cs-fixer": "^4.0"
   },
   "config": {
     "platform": {

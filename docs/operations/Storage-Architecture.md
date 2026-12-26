@@ -22,7 +22,7 @@ To move storage to another disk, move the data and update the last symlink. Path
 6. Verified owner, and not hidden by moderation: 90 days after the upload.
 7. Everything else: 30 days after the upload.
 
-The owner is warned a week before.
+The owner is warned a week before, and told afterwards that the project was removed due to inactivity, but only if it was still visible and not hidden by moderation: nobody is told about a project they deleted themselves or that an admin or moderation hid. The notice is saved after the deletion succeeded.
 
 ## Avatars of deleted accounts
 

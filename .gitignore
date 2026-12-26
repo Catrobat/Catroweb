@@ -68,6 +68,10 @@ var/log/**
 /vendor/
 ###< symfony/framework-bundle ###
 
+# Symfony rewrites these on every debug container build, for IDE autocompletion only
+/config/reference.php
+/config/schema.json
+
 ###> behat/symfony2-extension ###
 behat.yaml
 ###< behat/symfony2-extension ###

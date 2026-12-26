@@ -188,11 +188,6 @@
       <code><![CDATA[getUsername]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/System/Commands/DBUpdater/CronJobs/UpdateRandomProjectCategoryCommand.php">
-    <PossiblyNullReference>
-      <code><![CDATA[setRand]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/System/Commands/Helpers/CommandHelper.php">
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$_ENV['APP_ENV']]]></code>

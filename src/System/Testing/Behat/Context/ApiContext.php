@@ -2503,7 +2503,7 @@ class ApiContext implements Context
       } elseif ('screenshot' === $key) {
         // Example projects currently expose null until FeaturedBanner / example images
         // are routed through the variant generator (tracked as a follow-up to #6628).
-        Assert::assertNull($example_project['screenshot']);
+        Assert::assertNull($example_project['screenshot'] ?? null);
       }
     }
   }

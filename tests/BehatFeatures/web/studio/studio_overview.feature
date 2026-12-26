@@ -25,6 +25,7 @@ Feature: There is a page to create new studios and also see a list of all availa
 
   Scenario: A Link in the sidebar is redirecting me to this overview page
     Given I am on the homepage
+    And I open the menu
     When I click "#btn-studio"
     Then I should be on "app/studios"
 
@@ -44,6 +45,41 @@ Feature: There is a page to create new studios and also see a list of all availa
     And I wait for the element ".studios-list-item-wrapper[data-studio-id='1'] .projects-list-item--menu-btn" to be visible
     When I click ".studios-list-item-wrapper[data-studio-id='1'] .projects-list-item--menu-btn"
     Then I wait for the element "[data-action='join'][data-studio-id='1']" to be visible
+
+  Scenario: A studio with a pending join request stays in Explore and the request can be cancelled
+    Given there are studio join requests:
+      | User    | Studio           | Status  |
+      | NewUser | CatrobatStudio02 | pending |
+    And I log in as "NewUser"
+    And I am on "/app/studios"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn" to be visible
+    When I click ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn"
+    And I wait for the element "[data-action='cancel-request'][data-studio-id='2']" to be visible
+    And I click "[data-action='cancel-request'][data-studio-id='2']"
+    And I wait 500 milliseconds
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    And I wait 2000 milliseconds
+    And I wait for the element ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn" to be visible
+    When I click ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn"
+    Then I wait for the element "[data-action='join'][data-studio-id='2']" to be visible
+
+  Scenario: Joining a private studio moves it to a pending request that can be cancelled
+    Given I log in as "NewUser"
+    And I am on "/app/studios"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn" to be visible
+    When I click ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn"
+    And I wait for the element "[data-action='join'][data-studio-id='2']" to be visible
+    And I click "[data-action='join'][data-studio-id='2']"
+    And I wait for AJAX to finish
+    And I wait 2000 milliseconds
+    And I wait for the element ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn" to be visible
+    When I click ".studios-list-item-wrapper[data-studio-id='2'] .projects-list-item--menu-btn"
+    Then I wait for the element "[data-action='cancel-request'][data-studio-id='2']" to be visible
 
   Scenario: Catrobat is logged in and tries to leave a studio
     Given I log in as "Catrobat"
