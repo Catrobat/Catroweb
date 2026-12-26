@@ -46,20 +46,19 @@ export default class extends AjaxController {
     try {
       response = await this.fetchPost(this.apiPathValue, data)
     } catch {
-      showSnackbar(
-        '#share-snackbar',
-        'Oops, that did not work. Please try again!',
-        SnackbarDuration.error,
-      )
+      showValidationMessage('', 'email')
+      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
       return
     }
 
     if (response.status === 429) {
+      showValidationMessage('', 'email')
       showSnackbar('#share-snackbar', this.rateLimitedMessageValue, SnackbarDuration.error)
       return
     }
 
     if (response.status === 403) {
+      showValidationMessage('', 'email')
       showSnackbar('#share-snackbar', this.captchaFailedMessageValue, SnackbarDuration.error)
       return
     }
@@ -70,21 +69,30 @@ export default class extends AjaxController {
     }
 
     if (response.status === 422) {
-      response.text().then((text) => {
-        this.handleValidationError(text)
-      })
+      const text = await response.text().catch(() => '')
+      this.handleValidationError(text)
       return
     }
 
     response.text().then((text) => {
       console.error(`Password reset error: ${response.status}${text}`)
     })
+    showValidationMessage('', 'email')
     showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
   }
 
   handleValidationError(responseText) {
-    const responseObj = JSON.parse(responseText)
-    const byField = extractFieldErrors(responseObj)
-    showValidationMessage(byField.email, 'email')
+    try {
+      const responseObj = JSON.parse(responseText)
+      const byField = extractFieldErrors(responseObj)
+      if (byField?.email) {
+        showValidationMessage(byField.email, 'email')
+        return
+      }
+    } catch {
+      // Fall through to generic error snackbar on invalid JSON
+    }
+    showValidationMessage('', 'email')
+    showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
   }
 }
