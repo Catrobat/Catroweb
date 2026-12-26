@@ -36,9 +36,15 @@ class UpdateRandomProjectCategoryCommand extends Command
       ->getQuery()
       ->getSingleColumnResult()
     ;
+    // Only projects that public lists show: the lists drop the others, and fill up with the rest by name.
     $random_ids = $this->entity_manager->createQueryBuilder()
       ->select('p.id')
       ->from(Project::class, 'p')
+      ->where('p.visible = true')
+      ->andWhere('p.auto_hidden = false')
+      ->andWhere('p.private = false')
+      ->andWhere('p.has_missing_files = false')
+      ->andWhere('p.debug_build = false')
       ->setMaxResults(self::LIMIT)
       ->orderBy('RAND()', \SortDirection::Descending)
       ->getQuery()
