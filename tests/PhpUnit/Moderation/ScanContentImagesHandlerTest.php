@@ -414,11 +414,10 @@ class ScanContentImagesHandlerTest extends TestCase
 
   public function testALaterAvatarScanRemovesWhatTheUploadWouldHaveRejected(): void
   {
-    foreach ([[new ContentSafetyResult(safe: false, nsfwScore: 0.95), null], [new ContentSafetyResult(safe: true, nsfwScore: 0.1), 'data:image/png;base64,AAAA']] as [$result, $avatar]) {
-      $user = new User();
-      $user->setAvatar('data:image/png;base64,AAAA');
+    foreach ([[new ContentSafetyResult(safe: false, nsfwScore: 0.95), null], [new ContentSafetyResult(safe: true, nsfwScore: 0.1), 'k1']] as [$result, $avatar_key]) {
+      $user = $this->userWithAvatarFile();
       $scanner = $this->createStub(ContentSafetyScanner::class);
-      $scanner->method('scanDataUri')->willReturn($result);
+      $scanner->method('scanImageBlob')->willReturn($result);
       $auto_moderation = $this->createMock(AutoModerationService::class);
       $auto_moderation->expects($this->never())->method('queueImageScan');
 
@@ -427,9 +426,9 @@ class ScanContentImagesHandlerTest extends TestCase
         $persisted[] = $entity;
       })(new ScanContentImages('user', 'u1'));
 
-      $this->assertSame($avatar, $user->getAvatar());
+      $this->assertSame($avatar_key, $user->getAvatarKey());
       // Only the user whose picture was removed is told.
-      $this->assertCount(null === $avatar ? 1 : 0, $persisted);
+      $this->assertCount(null === $avatar_key ? 1 : 0, $persisted);
       foreach ($persisted as $notification) {
         $this->assertInstanceOf(ModerationNotification::class, $notification);
         $this->assertSame($user, $notification->getUser());
@@ -440,30 +439,51 @@ class ScanContentImagesHandlerTest extends TestCase
 
   public function testAnAvatarReplacedDuringTheScanStays(): void
   {
-    $user = new User();
-    $user->setAvatar('data:image/png;base64,AAAA');
+    $user = $this->userWithAvatarFile();
     $scanner = $this->createStub(ContentSafetyScanner::class);
-    $scanner->method('scanDataUri')->willReturn(new ContentSafetyResult(safe: false, nsfwScore: 0.95));
+    $scanner->method('scanImageBlob')->willReturn(new ContentSafetyResult(safe: false, nsfwScore: 0.95));
 
     $this->handler($scanner, $this->createStub(AutoModerationService::class), user: $user, on_refresh: static function (User $user): void {
-      $user->setAvatar('data:image/png;base64,BBBB');
+      $user->setAvatarKey('k2');
     })(new ScanContentImages('user', 'u1'));
 
-    $this->assertSame('data:image/png;base64,BBBB', $user->getAvatar());
+    $this->assertSame('k2', $user->getAvatarKey());
   }
 
   public function testAnAvatarScanIsQueuedAgainWhileTheScannerIsDown(): void
   {
-    $user = new User();
-    $user->setAvatar('data:image/png;base64,AAAA');
+    $user = $this->userWithAvatarFile();
     $scanner = $this->createStub(ContentSafetyScanner::class);
-    $scanner->method('scanDataUri')->willReturn(ContentSafetyResult::unavailable());
+    $scanner->method('scanImageBlob')->willReturn(ContentSafetyResult::unavailable());
     $auto_moderation = $this->createMock(AutoModerationService::class);
     $auto_moderation->expects($this->once())->method('queueImageScan')->with(ContentType::User, 'u1', ScanContentImagesHandler::RETRY_DELAY_MS, 1);
 
     $this->handler($scanner, $auto_moderation, user: $user)(new ScanContentImages('user', 'u1'));
 
-    $this->assertNotNull($user->getAvatar());
+    $this->assertSame('k1', $user->getAvatarKey());
+  }
+
+  public function testAnAvatarWithoutFilesIsNotScanned(): void
+  {
+    $user = new User();
+    $user->setAvatarKey('missing');
+    $scanner = $this->createMock(ContentSafetyScanner::class);
+    $scanner->expects($this->never())->method('scanImageBlob');
+    $auto_moderation = $this->createMock(AutoModerationService::class);
+    $auto_moderation->expects($this->never())->method('queueImageScan');
+
+    $this->handler($scanner, $auto_moderation, user: $user)(new ScanContentImages('user', 'u1'));
+
+    $this->assertSame('missing', $user->getAvatarKey());
+  }
+
+  private function userWithAvatarFile(): User
+  {
+    (new Filesystem())->dumpFile($this->dir.'k1-card@1x.webp', 'avatar');
+    $user = new User();
+    $user->setAvatarKey('k1');
+
+    return $user;
   }
 
   private function handler(ContentSafetyScanner $scanner, AutoModerationService $auto_moderation, float $threshold = 0.9, float $hide_threshold = 0.995, int $hide_min_images = 2, ?LoggerInterface $logger = null, ?User $user = null, ?\Closure $on_refresh = null, ?\Closure $on_persist = null): ScanContentImagesHandler
@@ -485,6 +505,12 @@ class ScanContentImagesHandlerTest extends TestCase
     $screenshot_repository->method('getScreenshotDir')->willReturnMap([['p1', $this->dir.'missing/']]); // a hidden project has its own folder
     $screenshot_repository->method('getScreenshotVariantBasename')->willReturn('screen_p1');
 
+    $user_avatar_service = $this->createStub(UserAvatarService::class);
+    $user_avatar_service->method('getStorageDir')->willReturn($this->dir);
+    $user_avatar_service->method('clearStoredAvatar')->willReturnCallback(static function (User $user): void {
+      $user->setAvatarKey(null);
+    });
+
     return new ScanContentImagesHandler(
       $entity_manager,
       $extracted_file_repository,
@@ -492,7 +518,7 @@ class ScanContentImagesHandlerTest extends TestCase
       $this->createStub(StudioManager::class),
       $scanner,
       $auto_moderation,
-      $this->createStub(UserAvatarService::class),
+      $user_avatar_service,
       $logger ?? new NullLogger(),
       $threshold,
       $hide_threshold,
