@@ -42,6 +42,11 @@ export default class extends Controller {
       }
     } catch (e) {
       console.error('Failed to load members:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transError || 'Failed to load members.',
+        SnackbarDuration.error,
+      )
     }
   }
 
@@ -53,6 +58,11 @@ export default class extends Controller {
       await this._fetchMembers()
     } catch (e) {
       console.error('Failed to load more members:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transError || 'Failed to load members.',
+        SnackbarDuration.error,
+      )
     } finally {
       button.disabled = false
     }
@@ -65,7 +75,16 @@ export default class extends Controller {
     if (this.memberCursor) url.searchParams.set('cursor', this.memberCursor)
 
     const response = await fetch(url, { credentials: 'same-origin' })
-    if (!response.ok) return false
+    if (!response.ok) {
+      if (generation === this.membersGeneration) {
+        showSnackbar(
+          '#share-snackbar',
+          this.element.dataset.transError || 'Failed to load members.',
+          SnackbarDuration.error,
+        )
+      }
+      return false
+    }
 
     const data = await response.json()
     // The dialog was reopened meanwhile: this page belongs to the old list.

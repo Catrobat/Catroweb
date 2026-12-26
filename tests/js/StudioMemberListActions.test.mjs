@@ -108,3 +108,29 @@ test('banUserFromStudio reloads on 204 and skips fetch when cancelled', async ()
   assert.equal(reloaded, true)
   assert.equal(button.disabled, false)
 })
+
+test('loadMoreMembers shows error snackbar on non-ok response and network error', async () => {
+  snackbars.length = 0
+  globalThis.window = { location: { origin: 'https://share.catrobat.org' } }
+  const loadMoreTarget = { disabled: false }
+  const controller = new MemberListController()
+  controller.membersUrlValue = '/api/studios/1/members'
+  controller.membersGeneration = 1
+  controller.element = { dataset: { transError: 'Load failed' } }
+  Object.defineProperty(controller, 'loadMoreTarget', { get: () => loadMoreTarget })
+
+  globalThis.fetch = async () => ({ ok: false, status: 500 })
+  await controller.loadMoreMembers()
+  assert.equal(loadMoreTarget.disabled, false)
+
+  globalThis.fetch = async () => {
+    throw new Error('Network error')
+  }
+  await controller.loadMoreMembers()
+  assert.equal(loadMoreTarget.disabled, false)
+
+  assert.deepEqual(snackbars, [
+    ['#share-snackbar', 'Load failed', 5000],
+    ['#share-snackbar', 'Load failed', 5000],
+  ])
+})
