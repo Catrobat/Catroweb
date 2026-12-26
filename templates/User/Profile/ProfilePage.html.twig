@@ -42,10 +42,8 @@
       </h1>
 
       <div class="button-container w-100 mt-3">
-        <a id="scratch-link" class="d-none" href="">
-          <button class="btn btn-outline-primary profile-goto-scratch mt-0 ms-auto">
-            {{ 'profile.goToScratchProfile'|trans({}, 'catroweb') }}
-          </button>
+        <a id="scratch-link" class="btn btn-outline-primary profile-goto-scratch mt-0 ms-auto d-none" href="">
+          {{ 'profile.goToScratchProfile'|trans({}, 'catroweb') }}
         </a>
         <span class="skeleton skeleton--button js-skeleton" style="width: 100px; height: 36px;"></span>
       </div>
@@ -108,6 +106,7 @@
            data-is-logged-in="{{ app.user is not null ? 'true' : 'false' }}"
            data-project-detail-path="{{ path('project', {id: '__ID__'}) }}"
            data-trans-open="{{ 'project.open'|trans({}, 'catroweb')|default('Open')|e('html_attr') }}"
+           data-trans-more-options="{{ 'moreOptions'|trans({}, 'catroweb')|e('html_attr') }}"
            data-trans-download="{{ 'project.download'|trans({}, 'catroweb')|default('Download')|e('html_attr') }}"
            data-trans-share="{{ 'project.shareAction'|trans({}, 'catroweb')|default('Share')|e('html_attr') }}"
            data-trans-delete="{{ 'project.deleteAction'|trans({}, 'catroweb')|default('Delete')|e('html_attr') }}"
@@ -183,6 +182,7 @@
        data-is-logged-in="{{ app.user is not null ? 'true' : 'false' }}"
        data-is-own-profile="{{ app.user is not null and app.user.id == profile.id ? 'true' : 'false' }}"
        data-trans-open="{{ 'project.open'|trans({}, 'catroweb')|default('Open')|e('html_attr') }}"
+       data-trans-more-options="{{ 'moreOptions'|trans({}, 'catroweb')|e('html_attr') }}"
        data-trans-share="{{ 'project.shareAction'|trans({}, 'catroweb')|default('Share')|e('html_attr') }}"
        data-trans-leave="{{ 'studio.details.leave'|trans({}, 'catroweb')|default('Leave')|e('html_attr') }}"
        data-trans-share-success="{{ 'share.success'|trans({}, 'catroweb')|default('Link copied!')|e('html_attr') }}"

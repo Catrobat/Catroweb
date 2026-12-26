@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   cursor: pointer;
-  margin-left: 2px;
+  margin-inline-start: 2px;
   vertical-align: middle;
 }
 
@@ -95,8 +95,12 @@
   display: flex;
   flex-direction: row;
 }
+/* "Show more" points to where the list continues: left in right-to-left languages */
+[dir='rtl'] .project-list__title__btn-toggle__icon {
+  transform: scaleX(-1);
+}
 .project-list__title__btn-toggle__text {
-  padding-right: 0.5rem;
+  padding-inline-end: 0.5rem;
   font-size: 0.95rem;
 }
 @media (max-width: 575.98px) {
@@ -147,7 +151,7 @@
   font-size: 1.25rem;
 }
 .project-list__project__property__value {
-  padding-left: 0.3rem;
+  padding-inline-start: 0.3rem;
   font-size: 0.9rem;
   color: light-dark(#5a6374, #a0aec0);
   overflow: hidden;
@@ -174,7 +178,7 @@
 }
 .project-list.project-list--full .project-list__project + .project-list__project,
 .project-list.horizontal .project-list__project + .project-list__project {
-  margin-left: 1.5rem;
+  margin-inline-start: 1.5rem;
 }
 .project-list.project-list--full .projects-container {
   flex-wrap: wrap;

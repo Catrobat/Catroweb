@@ -363,7 +363,7 @@ class ExtractedCatrobatFile
   {
     $header = $this->project_xml_properties->header;
     if (null === $header) {
-      throw new InvalidCatrobatFileException('errors.xml.missing.header', 509);
+      throw new InvalidCatrobatFileException('errors.xml.header_missing', 509);
     }
 
     return $header;

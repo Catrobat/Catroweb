@@ -81,6 +81,7 @@ Feature: Users can choose between multiple languages. Text should be automatical
     And I wait for the page to be loaded
     Then the element "html" should have a attribute "dir" with value "rtl"
     And the element "html" should have a attribute "lang" with value "ar"
+    And the page should not scroll horizontally
     When I switch the language to "English"
     And I wait for the page to be loaded
     Then the element "html" should have a attribute "dir" with value "ltr"

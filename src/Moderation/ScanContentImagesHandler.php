@@ -113,18 +113,25 @@ final readonly class ScanContentImagesHandler
   private function scanAvatar(string $user_id): bool
   {
     $user = $this->entity_manager->find(User::class, $user_id);
-    $avatar = $user?->getAvatar();
-    if (null === $user || null === $avatar || '' === $avatar) {
+    $key = $user?->getAvatarKey();
+    if (null === $user || null === $key || '' === $key) {
       return false; // account or avatar deleted meanwhile
     }
 
-    $result = $this->scanner->scanDataUri($avatar);
+    $path = rtrim($this->user_avatar_service->getStorageDir(), '/').'/'
+      .ImageVariantLayout::filename($key, ImageVariantLayout::VARIANT_CARD, ImageVariantLayout::DPR_1X, ImageVariantLayout::FORMAT_WEBP);
+    $blob = is_file($path) ? @file_get_contents($path) : false;
+    if (false === $blob) {
+      return false; // the files are gone
+    }
+
+    $result = $this->scanner->scanImageBlob($blob);
     if ($result->safe) {
       return $result->unavailable;
     }
 
     $this->entity_manager->refresh($user);
-    if ($user->getAvatar() === $avatar) { // not replaced during the scan
+    if ($user->getAvatarKey() === $key) { // not replaced during the scan
       $user->setAvatar(null);
       $this->user_avatar_service->clearStoredAvatar($user);
       $this->entity_manager->persist(new ModerationNotification($user, ContentType::User->value, $user_id, self::NOTIFICATION_AVATAR_REMOVED));

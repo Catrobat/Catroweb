@@ -97,6 +97,7 @@ Feature: Project list automatically loads more projects on scrolling
     And the "#home-projects__trending .projects-container" element should not contain "project 31"
     When I scroll horizontal on "home-projects__trending" "projects-container" using a value of "-300000"
     And I wait for the page to be loaded
+    And I wait 1000 milliseconds
     Then the "#home-projects__trending .projects-container" element should contain "project 31"
     And the "#home-projects__trending .projects-container" element should contain "project 34"
     When I switch the language to "English"

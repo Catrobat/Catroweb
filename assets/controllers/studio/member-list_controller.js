@@ -342,7 +342,7 @@ export default class extends Controller {
 
     const { default: Swal } = await import('sweetalert2')
     const result = await Swal.fire({
-      title: 'Demote this admin to member?',
+      title: this.element.dataset.transDemoteConfirmTitle || 'Demote this admin to member?',
       icon: 'warning',
       showCancelButton: true,
       allowOutsideClick: false,
@@ -351,8 +351,8 @@ export default class extends Controller {
         cancelButton: 'btn btn-outline-primary',
       },
       buttonsStyling: false,
-      confirmButtonText: 'Demote',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: this.element.dataset.transDemoteConfirm || 'Demote',
+      cancelButtonText: this.element.dataset.transCancel || 'Cancel',
     })
 
     if (!result.isConfirmed) {

@@ -10,7 +10,7 @@
 
 .skip-to-content {
   position: absolute;
-  left: -9999px;
+  inset-inline-start: -9999px;
   z-index: 9999;
   padding: 0.5rem 1rem;
   color: #fff;
@@ -20,5 +20,5 @@
 
 .skip-to-content:focus {
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
 }

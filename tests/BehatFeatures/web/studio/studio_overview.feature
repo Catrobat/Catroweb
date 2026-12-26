@@ -25,6 +25,7 @@ Feature: There is a page to create new studios and also see a list of all availa
 
   Scenario: A Link in the sidebar is redirecting me to this overview page
     Given I am on the homepage
+    And I open the menu
     When I click "#btn-studio"
     Then I should be on "app/studios"
 

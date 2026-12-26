@@ -5,6 +5,7 @@ Feature:
   Scenario: Register via the web should work
     Given I am on homepage
     And I wait for the page to be loaded
+    And I open the menu
     Then I should see an "#btn-login" element
     When I click "#btn-login"
     And I wait for the page to be loaded

@@ -17,7 +17,8 @@ every key is added there first.
 3. Remove a key from every locale when the code stops using it.
 
 `tests/PhpUnit/Translation/TranslationFilesTest.php` fails when a locale misses an English key, has a key
-English no longer has, or changes a placeholder. At runtime a missing key silently falls back to English,
+English no longer has, or changes a placeholder. It also fails when a template or PHP code uses a literal key
+English does not define, which the user would otherwise see as the raw key. At runtime a missing key silently falls back to English,
 which is how about 94 keys once went untranslated in every locale.
 
 ## Improving a translation
