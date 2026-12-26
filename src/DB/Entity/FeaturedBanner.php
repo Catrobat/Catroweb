@@ -37,11 +37,11 @@ class FeaturedBanner
   protected string $type = 'project';
 
   #[ORM\ManyToOne(targetEntity: Project::class, fetch: 'EAGER')]
-  #[ORM\JoinColumn(name: 'program_id', referencedColumnName: 'id', nullable: true)]
+  #[ORM\JoinColumn(name: 'program_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
   protected ?Project $project = null;
 
   #[ORM\ManyToOne(targetEntity: Studio::class, fetch: 'EAGER')]
-  #[ORM\JoinColumn(name: 'studio_id', referencedColumnName: 'id', nullable: true)]
+  #[ORM\JoinColumn(name: 'studio_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
   protected ?Studio $studio = null;
 
   #[ORM\Column(type: Types::STRING, nullable: true)]

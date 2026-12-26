@@ -225,7 +225,7 @@ final class PurgeHiddenContentCommandTest extends KernelTestCase
     $doctrine = self::getContainer()->get('doctrine');
     $this->assertInstanceOf(ManagerRegistry::class, $doctrine);
 
-    return new PurgeHiddenContentCommand($this->em, $storage, $this->studios, new NullLogger(), $doctrine, $this->createStub(SuspendedEmails::class));
+    return new PurgeHiddenContentCommand($this->em, $storage, new NullLogger(), $doctrine, $this->createStub(SuspendedEmails::class));
   }
 
   private function user(): User

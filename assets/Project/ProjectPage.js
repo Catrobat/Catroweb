@@ -298,13 +298,13 @@ function renderTagsAndExtensions(data) {
 
   if (!hasTags && !hasExtensions) return
 
-  const searchUrl = projectElement.dataset.searchUrl || '/search?q=__QUERY__'
+  const browseUrl = projectElement.dataset.browseUrl || '/projects'
 
-  const renderPillSection = (id, titleOne, titleOther, items, keys) => {
+  const renderPillSection = (id, titleOne, titleOther, items, keys, queryParam) => {
     const title = keys.length === 1 ? titleOne : titleOther
     let sectionHtml = `<div id="${id}"><p>${escapeHtml(title)}:</p><div class="list">`
     keys.forEach((key) => {
-      const url = searchUrl.replace('__QUERY__', encodeURIComponent(key))
+      const url = `${browseUrl}?${queryParam}=${encodeURIComponent(key)}`
       sectionHtml += `<a href="${url}"><span class="badge rounded-pill bg-primary">${escapeHtml(items[key])}</span></a>`
     })
     sectionHtml += '</div></div>'
@@ -320,6 +320,7 @@ function renderTagsAndExtensions(data) {
       projectElement.dataset.transExtensionsTitleOther || 'Extensions',
       extensions,
       extensionKeys,
+      'extension',
     )
   }
 
@@ -330,6 +331,7 @@ function renderTagsAndExtensions(data) {
       projectElement.dataset.transTagsTitleOther || 'Tags',
       tags,
       tagKeys,
+      'tag',
     )
   }
 

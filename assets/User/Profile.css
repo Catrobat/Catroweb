@@ -34,7 +34,7 @@
   align-self: flex-end;
   text-align: right;
 }
-.button-container button {
+.button-container .btn {
   margin-bottom: 0.2em;
 }
 
@@ -93,11 +93,11 @@
   border-radius: 100%;
 }
 
-#user-information .button-container button {
+#user-information .button-container .btn {
   min-width: 150px;
 }
 @media (max-width: 575.98px) {
-  #user-information .button-container button {
+  #user-information .button-container .btn {
     display: block;
     width: 100%;
   }

@@ -137,7 +137,7 @@ class MediaLibraryApiProcessor extends AbstractApiProcessor
 
   public function deleteAsset(MediaAsset $asset): void
   {
-    $this->asset_repository->removeFile($asset->getId(), $asset->getExtension());
+    // The files go with the row, see MediaAssetFileRemovalListener.
     $this->entity_manager->remove($asset);
     $this->entity_manager->flush();
   }

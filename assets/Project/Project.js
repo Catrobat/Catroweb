@@ -766,24 +766,32 @@ async function editCustomUrl(item) {
     confirmButtonText: item.dataset.transSave,
     cancelButtonText: item.dataset.transCancel,
     showLoaderOnConfirm: true,
-    preConfirm: async (value) => {
-      const slug = value.trim().toLowerCase()
-      const response = await fetch(`${baseUrl}/api/projects/${item.dataset.projectId}`, {
-        method: 'PATCH',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug }),
-      })
-      if (response.ok) return slug
-      const data = await response.json().catch(() => ({}))
-      const detail = data?.error?.details?.find((d) => d.field === 'slug')
-      Swal.showValidationMessage(detail?.message || item.dataset.transError)
-      return false
-    },
+    preConfirm: (value) =>
+      submitCustomSlug(baseUrl, item.dataset.projectId, value, item.dataset.transError, Swal),
   }).then((result) => {
     if (!result.isConfirmed) return
     window.location.href = item.dataset.urlPrefix + (result.value || item.dataset.projectId)
   })
+}
+
+export async function submitCustomSlug(baseUrl, projectId, value, errorMessage, Swal) {
+  const slug = value.trim().toLowerCase()
+  try {
+    const response = await fetch(`${baseUrl}/api/projects/${projectId}`, {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug }),
+    })
+    if (response.ok) return slug
+    const data = await response.json().catch(() => ({}))
+    const detail = data?.error?.details?.find((d) => d.field === 'slug')
+    Swal.showValidationMessage(detail?.message || errorMessage)
+    return false
+  } catch {
+    Swal.showValidationMessage(errorMessage)
+    return false
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

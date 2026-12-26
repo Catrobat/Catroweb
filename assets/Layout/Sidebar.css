@@ -1,17 +1,29 @@
 #sidebar {
   position: fixed;
   top: 0;
-  left: -300px;
+  inset-inline-start: -300px;
   z-index: 9999;
   width: 250px;
   height: 100vh;
   overflow-y: auto;
   background: var(--theme-background, #fff);
   box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s;
+  /* Closed: out of the tab order and the accessibility tree once the slide-out ended */
+  visibility: hidden;
+  transition:
+    inset-inline-start 0.3s,
+    visibility 0s linear 0.3s;
+}
+[dir='rtl'] #sidebar {
+  box-shadow: -3px 3px 3px rgba(0, 0, 0, 0.2);
 }
 #sidebar.active {
-  left: 0;
+  inset-inline-start: 0;
+  visibility: visible;
+  /* No delay on open: the sidebar moves focus into itself right away */
+  transition:
+    inset-inline-start 0.3s,
+    visibility 0s;
 }
 #sidebar .logo {
   display: block;
@@ -27,7 +39,7 @@
   background: none;
   border: 0;
   font: inherit;
-  text-align: left;
+  text-align: start;
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -48,8 +60,12 @@
 #sidebar .sidebar-link-icon {
   flex-shrink: 0;
   width: 2rem;
-  padding-right: 0.75rem;
+  padding-inline-end: 0.75rem;
   text-align: center;
+}
+/* The icon font is always left-to-right, so its inline end is the left in right-to-left languages: the text is on that side */
+[dir='rtl'] #sidebar .sidebar-link-icon {
+  padding-inline: 0.75rem 0;
 }
 #sidebar .sidebar-link-text {
   hyphens: auto;
@@ -59,28 +75,32 @@
 }
 @media (min-width: 768px) {
   #sidebar:not(.inactive) {
-    left: 0;
+    inset-inline-start: 0;
+    visibility: visible;
+    transition:
+      inset-inline-start 0.3s,
+      visibility 0s;
   }
 }
 
 @media (min-width: 768px) {
   .body-with-sidebar .body-content {
-    margin-left: 250px;
+    margin-inline-start: 250px;
     width: calc(100% - 250px);
   }
   .body-with-sidebar.modal-open .modal {
-    border-left: 250px solid transparent;
+    border-inline-start: 250px solid transparent;
   }
   .body-with-sidebar .project-list.vertical {
-    left: 250px;
+    inset-inline-start: 250px;
     width: calc(100vw - 250px);
   }
   .body-with-sidebar .full-screen {
-    left: 250px;
+    inset-inline-start: 250px;
     width: calc(100vw - 250px);
   }
   .body-with-sidebar #top-app-bar__search {
-    left: 250px;
+    inset-inline-start: 250px;
     width: calc(100% - 250px);
   }
 }
@@ -91,7 +111,7 @@
 #sidebar-overlay {
   position: fixed;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   /* middle layer, i.e. appears below the sidebar */
   z-index: 9998;
   display: none;
@@ -112,7 +132,8 @@
 
 /* On a docs page: the docs sections under "Documentation" */
 #sidebar .sidebar-docs-sections .nav-link {
-  padding: 0.5rem 1rem 0.5rem 3rem;
+  padding-block: 0.5rem;
+  padding-inline: 3rem 1rem;
   font-size: 0.9rem;
 }
 
@@ -120,4 +141,8 @@
   box-shadow: inset 3px 0 0 var(--primary);
   color: var(--primary);
   font-weight: 600;
+}
+
+[dir='rtl'] #sidebar .sidebar-docs-sections .sidebar-docs-section--current {
+  box-shadow: inset -3px 0 0 var(--primary);
 }

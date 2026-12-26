@@ -15,6 +15,7 @@ use OpenAPI\Server\Model\ExtendedUserDataResponse;
 use OpenAPI\Server\Model\JWTResponse;
 use OpenAPI\Server\Model\UsersListResponse;
 use OpenAPI\Server\Service\SerializerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class UserResponseManager extends AbstractResponseManager
@@ -27,21 +28,29 @@ class UserResponseManager extends AbstractResponseManager
     private readonly UserAvatarService $user_avatar_service,
     private readonly ProjectManager $project_manager,
     private readonly FollowersApiLoader $followers_api_loader,
+    private readonly ?Security $security = null,
   ) {
     parent::__construct($translator, $serializer, $cache);
   }
 
   public function createBasicUserDataResponse(User $user, ?string $attributes = null): BasicUserDataResponse
   {
+    return new BasicUserDataResponse($this->createBasicUserDataArray($user, $this->parseBasicUserAttributes($attributes)));
+  }
+
+  /**
+   * @return list<string>
+   */
+  private function parseBasicUserAttributes(?string $attributes): array
+  {
     if (null === $attributes || '' === $attributes || '0' === $attributes) {
-      $attributes_list = ['id', 'username'];
-    } elseif ('ALL' === $attributes) {
-      $attributes_list = ['id', 'username', 'avatar', 'about', 'currently_working_on', 'projects', 'followers', 'following', 'ranking_score'];
-    } else {
-      $attributes_list = explode(',', $attributes);
+      return ['id', 'username'];
+    }
+    if ('ALL' === $attributes) {
+      return ['id', 'username', 'avatar', 'about', 'currently_working_on', 'projects', 'followers', 'following', 'ranking_score'];
     }
 
-    return new BasicUserDataResponse($this->createBasicUserDataArray($user, $attributes_list));
+    return explode(',', $attributes);
   }
 
   public function createExtendedUserDataResponse(User $user, ?string $attributes = null): ExtendedUserDataResponse
@@ -62,7 +71,10 @@ class UserResponseManager extends AbstractResponseManager
     return new ExtendedUserDataResponse($data);
   }
 
-  private function createBasicUserDataArray(User $user, array $attributes_list): array
+  /**
+   * @param array{projects?: int, followers?: int, following?: int} $batched_counts
+   */
+  private function createBasicUserDataArray(User $user, array $attributes_list, array $batched_counts = []): array
   {
     $data = [];
     if (in_array('id', $attributes_list, true)) {
@@ -86,15 +98,15 @@ class UserResponseManager extends AbstractResponseManager
     }
 
     if (in_array('projects', $attributes_list, true)) {
-      $data['projects'] = $this->project_manager->countUserProjectsVisibleToCurrentUser((string) $user->getId());
+      $data['projects'] = $batched_counts['projects'] ?? $this->project_manager->countUserProjectsVisibleToCurrentUser((string) $user->getId());
     }
 
     if (in_array('followers', $attributes_list, true)) {
-      $data['followers'] = $this->followers_api_loader->countFollowers($user);
+      $data['followers'] = $batched_counts['followers'] ?? $this->followers_api_loader->countFollowers($user);
     }
 
     if (in_array('following', $attributes_list, true)) {
-      $data['following'] = $this->followers_api_loader->countFollowing($user);
+      $data['following'] = $batched_counts['following'] ?? $this->followers_api_loader->countFollowing($user);
     }
 
     if (in_array('ranking_score', $attributes_list, true)) {
@@ -120,11 +132,48 @@ class UserResponseManager extends AbstractResponseManager
     return new BasicUserDataResponse($data);
   }
 
+  /**
+   * @param User[] $users
+   */
   public function createUsersListResponse(array $users, bool $has_more, ?string $next_cursor, ?string $attributes = null): UsersListResponse
   {
+    $attributes_list = $this->parseBasicUserAttributes($attributes);
     $users_data = [];
-    foreach ($users as $user) {
-      $users_data[] = $this->createBasicUserDataResponse($user, $attributes);
+
+    if ([] !== $users) {
+      $user_ids = array_values(array_filter(
+        array_map(static fn (User $user): ?string => $user->getId(), $users),
+        static fn (?string $id): bool => null !== $id
+      ));
+      $viewer = $this->security?->getUser();
+      $viewer_id = $viewer instanceof User ? $viewer->getId() : null;
+
+      $project_counts = in_array('projects', $attributes_list, true)
+        ? $this->followers_api_loader->getProjectCountsForUsers($user_ids, $this->project_manager->getCurrentMinorId())
+        : [];
+      $follower_counts = in_array('followers', $attributes_list, true)
+        ? $this->followers_api_loader->getFollowerCountsForUsers($user_ids)
+        : [];
+      $following_counts = in_array('following', $attributes_list, true)
+        ? $this->followers_api_loader->getFollowingCountsForUsers($user_ids)
+        : [];
+
+      foreach ($users as $user) {
+        $user_id = (string) $user->getId();
+        $batched = [];
+        if (in_array('projects', $attributes_list, true)) {
+          $batched['projects'] = (null !== $viewer_id && $viewer_id === $user_id)
+            ? $this->project_manager->countUserProjectsVisibleToCurrentUser($user_id)
+            : ($project_counts[$user_id] ?? 0);
+        }
+        if (in_array('followers', $attributes_list, true)) {
+          $batched['followers'] = $follower_counts[$user_id] ?? 0;
+        }
+        if (in_array('following', $attributes_list, true)) {
+          $batched['following'] = $following_counts[$user_id] ?? 0;
+        }
+        $users_data[] = new BasicUserDataResponse($this->createBasicUserDataArray($user, $attributes_list, $batched));
+      }
     }
 
     $response = new UsersListResponse();

@@ -187,12 +187,15 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
    * @throws \Psr\Cache\InvalidArgumentException
    */
   #[\Override]
-  public function projectsGet(string $accept_language, ?string $category, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders): ProjectsListResponse
+  public function projectsGet(string $accept_language, ?string $category, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders, ?string $tag = null, ?string $extension = null): ProjectsListResponse
   {
     $category = $category ?? 'recent';
+    $tag = null !== $tag && '' !== trim($tag) ? trim($tag) : null;
+    $extension = null !== $extension && '' !== trim($extension) ? trim($extension) : null;
+    $has_tag_or_extension = null !== $tag || null !== $extension;
 
     // Categories that must stay offset-based (Elasticsearch, random, or no stable sort)
-    if (in_array($category, ['random', 'example', 'scratch', 'trending', 'popular'], true)) {
+    if (!$has_tag_or_extension && in_array($category, ['random', 'example', 'scratch', 'trending', 'popular'], true)) {
       $offset = $this->decodeCursorToOffset($cursor);
       $locale = $this->facade->getResponseManager()->sanitizeLocale($accept_language);
       $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%d_%s', $category, $locale, $flavor, $max_version, $limit, $offset, md5($attributes)), $flavor, $max_version);
@@ -254,7 +257,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
 
     // Cache most_viewed/most_downloaded but not recent or per-user following
     $cache_id = null;
-    if ('recent' !== $category && 'following' !== $category) {
+    if ('recent' !== $category && 'following' !== $category && !$has_tag_or_extension) {
       $locale = $this->facade->getResponseManager()->sanitizeLocale($accept_language);
       $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%s_%s', $category, $locale, $flavor, $max_version, $limit, $cursor ?? '', md5($attributes)), $flavor, $max_version);
     }
@@ -277,7 +280,9 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       $cursor_date,
       $cursor_value,
       $cursor_id,
-      $user
+      $user,
+      $tag,
+      $extension
     );
 
     $responseCode = Response::HTTP_OK;

@@ -15,6 +15,8 @@ export default class extends Controller {
     loginPath: String,
     isLoggedIn: Boolean,
     userId: String,
+    tag: String,
+    extension: String,
   }
 
   static targets = [
@@ -40,7 +42,7 @@ export default class extends Controller {
 
     this._readTranslations()
 
-    if (this.isLoggedInValue) {
+    if (this.isLoggedInValue && !this.tagValue && !this.extensionValue) {
       this._fetchMyProjects()
     }
 
@@ -139,12 +141,19 @@ export default class extends Controller {
 
     this.exploreLoading = true
 
+    const hasFilter = Boolean(this.tagValue || this.extensionValue)
     const params = new URLSearchParams({
-      category: 'random',
+      category: hasFilter ? 'recent' : 'random',
       limit: '20',
       attributes:
         'id,name,author,screenshot,downloads,views,uploaded_string,retention_days,retention_expiry,private,not_for_kids',
     })
+    if (this.tagValue) {
+      params.set('tag', this.tagValue)
+    }
+    if (this.extensionValue) {
+      params.set('extension', this.extensionValue)
+    }
     if (this.exploreCursor) {
       params.set('cursor', this.exploreCursor)
     }
@@ -178,13 +187,15 @@ export default class extends Controller {
         this.hasMoreExplore = projects.length >= 20
       }
 
+      const isFirstPage = !this.exploreCursor
+
       if (envelope.next_cursor) {
         this.exploreCursor = envelope.next_cursor
       } else {
         this.exploreCursor = String(parseInt(this.exploreCursor || '0', 10) + projects.length)
       }
 
-      this._renderExploreProjects(projects)
+      this._renderExploreProjects(projects, isFirstPage)
       this._updateLoadMoreButton()
     } catch (error) {
       console.error('Error fetching explore projects:', error)
@@ -227,7 +238,7 @@ export default class extends Controller {
     this.myProjectsLoaded = true
   }
 
-  _renderExploreProjects(projects) {
+  _renderExploreProjects(projects, isFirstPage = false) {
     if (this.hasExploreProjectsHeaderTarget) {
       this.exploreProjectsHeaderTarget.textContent = this.translations.explore
     }
@@ -237,7 +248,7 @@ export default class extends Controller {
     // Remove skeleton placeholders on first render
     this._removeExploreSkeletons()
 
-    if (projects.length === 0 && !this.exploreCursor) {
+    if (projects.length === 0 && isFirstPage) {
       container.innerHTML = `<p class="text-muted text-center py-4">${escapeHtml(this.translations.noExplore)}</p>`
       return
     }
@@ -268,6 +279,7 @@ export default class extends Controller {
     const transShare = this.element.dataset.transShare || 'Share'
     const transDelete = this.element.dataset.transDelete || 'Delete'
     const transReport = this.element.dataset.transReport || 'Report'
+    const transMoreOptions = this.element.dataset.transMoreOptions || 'More options'
 
     // Compact one-line metadata with inline icons
     let meta =
@@ -368,10 +380,12 @@ export default class extends Controller {
 
     const menuHtml =
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-project-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(transMoreOptions) +
+      '" data-project-id="' +
       id +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +

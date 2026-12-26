@@ -6,6 +6,7 @@ namespace App\Project;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectDownloads;
+use App\DB\Entity\Project\Special\SpecialProject;
 use App\DB\Entity\Project\Tag;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ExtensionRepository;
@@ -139,13 +140,17 @@ class ProjectManager
   }
 
   /**
-   * @param array<Project> $projects
+   * Special projects (e.g. the curated example projects) are not filtered, like in the API response manager.
    *
-   * @return array<Project>
+   * @template T
+   *
+   * @param array<T> $projects
+   *
+   * @return array<T>
    */
   public function filterNotSafeForMinors(array $projects): array
   {
-    return array_values(array_filter($projects, fn (Project $p): bool => !$this->isHiddenFromCurrentMinor($p)));
+    return array_values(array_filter($projects, fn (Project|SpecialProject $p): bool => !$p instanceof Project || !$this->isHiddenFromCurrentMinor($p)));
   }
 
   /**
@@ -587,9 +592,9 @@ class ProjectManager
    *
    * @return Project[]
    */
-  public function getProjectsKeyset(string $order_by, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null): array
+  public function getProjectsKeyset(string $order_by, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?string $tag = null, ?string $extension = null): array
   {
-    return $this->project_repository->getProjectsKeyset($flavor, $max_version, $limit, $order_by, $cursor_date, $cursor_value, $cursor_id, $this->getCurrentMinorId());
+    return $this->project_repository->getProjectsKeyset($flavor, $max_version, $limit, $order_by, $cursor_date, $cursor_value, $cursor_id, $this->getCurrentMinorId(), $tag, $extension);
   }
 
   /**
@@ -689,14 +694,14 @@ class ProjectManager
   public function getExampleProjects(?string $flavor = null, ?int $limit = null, int $offset = 0, string $max_version = ''): array
   {
     return $this->example_repository->getExampleProjects(
-      $this->request_helper->isDebugBuildRequest(), $flavor, $limit, $offset, $max_version
+      $this->request_helper->isDebugBuildRequest(), $flavor, $limit, $offset, null, $max_version, $this->getCurrentMinorId()
     );
   }
 
   public function getExampleProjectsCount(?string $flavor = null, string $max_version = ''): int
   {
     return $this->example_repository->getExampleProjectsCount(
-      $this->request_helper->isDebugBuildRequest(), $flavor, $max_version
+      $this->request_helper->isDebugBuildRequest(), $flavor, $max_version, $this->getCurrentMinorId()
     );
   }
 

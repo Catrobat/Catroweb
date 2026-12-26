@@ -85,10 +85,13 @@ export default class extends Controller {
       noJoined: this.element.dataset.transNoJoined || "You haven't joined any studios yet",
       joined: this.element.dataset.transJoined || 'Joined',
       open: this.element.dataset.transOpen || 'Open',
+      moreOptions: this.element.dataset.transMoreOptions || 'More options',
       share: this.element.dataset.transShare || 'Share',
       shareSuccess: this.element.dataset.transShareSuccess || 'Link copied to clipboard!',
       leaveConfirmTitle: this.element.dataset.transLeaveConfirmTitle || 'Leave this studio?',
       cancel: this.element.dataset.transCancel || 'Cancel',
+      adminsCannotLeave:
+        this.element.dataset.transAdminsCannotLeave || 'Admins cannot leave the studio',
       cancelRequest: this.element.dataset.transCancelRequest || 'Cancel Request',
       cancelRequestConfirmTitle:
         this.element.dataset.transCancelRequestConfirmTitle || 'Cancel join request?',
@@ -428,10 +431,12 @@ export default class extends Controller {
     return (
       '<div class="studios-list-item--buttons">' +
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-studio-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(this.translations.moreOptions) +
+      '" data-studio-id="' +
       escapeAttr(studioId) +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +
@@ -634,6 +639,7 @@ export default class extends Controller {
         showSnackbar('#share-snackbar', 'Admins cannot leave the studio', SnackbarDuration.error)
       } else if (response.status === 403) {
         await handleAccountState403(response, this.translations, this.translations.error)
+        showSnackbar('#share-snackbar', this.translations.adminsCannotLeave, SnackbarDuration.error)
       } else {
         console.error(isLeave ? 'Leave failed:' : 'Cancel request failed:', response.status)
         showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)

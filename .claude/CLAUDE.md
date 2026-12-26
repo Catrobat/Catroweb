@@ -56,6 +56,7 @@ MariaDB (`db.catroweb.dev` / `catroweb_dev`, `root`/`root`) and headless Chrome 
 - New page-level UI behavior goes into Stimulus controllers. Migrate existing vanilla files incrementally when touching them; no new `DOMContentLoaded` bootstrapping where a controller can own the lifecycle.
 - Stimulus controllers are not registered globally: the entry of the page that renders the markup calls `app.register('<identifier>', Controller)` (`app` from `assets/bootstrap.js`), or the markup stays inert without an error. A page that needs a component (e.g. `md-filled-text-field`) imports it in its own entry; nothing global defines it.
 - Event delegation: use `.closest()`, not `.matches()`.
+- Horizontal scroll math goes through `assets/Components/HorizontalScroll.js`: in right-to-left pages `scrollLeft` is 0 at the start and negative towards the end, so never compare it with `scrollWidth` directly.
 - Nothing may download alongside the render-blocking CSS: `modulepreload` is off (`config/packages/pentatrion_vite.php`) and Early Hints carry only stylesheets. Why: the comment in that file. Render the LCP text in Twig, not from an API fetch.
 - A new or removed translation key goes into **every** `translations/catroweb.*.yaml` in the same PR (AI translation is fine, say so in the PR); `TranslationFilesTest` fails otherwise. See `docs/contributor-guide/Translations.md`.
 - Twig → JS data: `data-trans-*` for translations, `data-base-url` for the API prefix; escape with `escapeHtml()`/`escapeAttr()`.
@@ -73,6 +74,7 @@ MariaDB (`db.catroweb.dev` / `catroweb_dev`, `root`/`root`) and headless Chrome 
 - `--primary` adapts to dark mode (text/borders/links); `--primary-bg` is always dark for filled surfaces with `--on-primary` (#fff) text. MDC uses `--mdc-theme-primary: var(--primary-bg, var(--primary))`.
 - WCAG AA: Bootstrap `text-muted` (#6c757d on white, 4.48:1) fails. Use `light-dark(#5a6374, #a0aec0)`. Bootstrap `*-subtle` badges can fail in dark mode; override with explicit `light-dark()` colors.
 - No empty rule blocks.
+- Right-to-left locales (`textDirection()` Twig function sets `<html dir>`) load Bootstrap's mirrored build (`bootstrap_rtl` entry instead of `bootstrap_ltr`, both before `base_layout`). In our own CSS use logical properties (`inset-inline-start`, `margin-inline-start`, `text-align: start`), not `left`/`right`; box shadows have none, override them under `[dir='rtl']`.
 - Themes are the CSS entries in `vite/entries.mjs`. **Keep the identical pocketcode copies** (phirocode, pocketalice, mindstorms, pocketgalaxy): Rollup dedupes them, and `cssEntryWrappers` in `vite/plugins.mjs` keeps one manifest entry per theme.
 
 ## PHP

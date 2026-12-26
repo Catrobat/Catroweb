@@ -48,6 +48,9 @@ export const jsEntries = {
 }
 
 export const cssEntries = {
+  // Bootstrap loads before base_layout; right-to-left locales get its mirrored build instead of the default one.
+  bootstrap_ltr: './assets/Layout/Bootstrap.css',
+  bootstrap_rtl: './assets/Layout/BootstrapRtl.css',
   layout_multi_column_article: './assets/Layout/MultiColumnArticle.css',
   twig_bundle_error: './assets/bundles/TwigBundle/Exception/error.css',
   admin_system_management_db_updater_achievements: './assets/User/Achievements.css',

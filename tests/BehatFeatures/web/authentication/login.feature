@@ -10,6 +10,7 @@ Feature:
   Scenario: Login and logout
     Given I am on homepage
     And I wait for the page to be loaded
+    And I open the menu
     Then I should see an "#btn-login" element
     When I click "#btn-login"
     And I wait for the page to be loaded
@@ -20,7 +21,8 @@ Feature:
     Then I press "Login"
     And I wait for the page to be loaded
     Then I should be logged in
-    And I should see "Catrobat"
+    When I open the menu
+    Then I should see "Catrobat"
     And I should see "Logout"
     When I click "#btn-logout"
     And I wait for the page to be loaded
@@ -38,6 +40,7 @@ Feature:
   Scenario: The referer should work even after one failed login
     Given I am on homepage
     And I wait for the page to be loaded
+    And I open the menu
     Then I should see an "#btn-login" element
     When I click "#btn-login"
     And I wait for the page to be loaded

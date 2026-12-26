@@ -44,6 +44,7 @@ doesNotExist: Traženi resurs ne postoji.
 pleaseTryAgain: Pokušaj ponovo!
 tryAgainButton: Pokušaj ponovo
 more: 'više'
+moreOptions: 'Više opcija'
 show-more: 'Prikaži više'
 more-information: 'Više informacija'
 less-information: Manje informacija
@@ -1167,3 +1168,32 @@ docs:
     no_prose: "Niko još nije objasnio ovaj blok. Možeš napisati prvo objašnjenje."
     setting: "Da vidiš ovaj blok u aplikaciji, uključi „%setting%“ u postavkama."
     empty: "Pregled blokova trenutno nije dostupan."
+
+registration.rateLimited: 'Previše pokušaja registracije. Sačekaj malo i pokušaj ponovo.'
+resetPassword.rateLimited: 'Previše pokušaja resetiranja lozinke. Sačekaj malo i pokušaj ponovo.'
+parent.portal.emailRequired: 'Unesi svoju e-mail adresu'
+parent.portal.sending: 'Šalje se...'
+parent.portal.rateLimited: 'Možeš zatražiti samo jedan link za upravljanje dnevno. Pokušaj ponovo sutra.'
+errors.name.missing: 'Projekat treba ime.'
+errors.name.toolong: 'Naziv projekta je predug.'
+errors.description.toolong: 'Opis projekta je predug.'
+errors.notesAndCredits.toolong: 'Bilješke i zahvale su predugi.'
+errors.platform.unsupported: 'Ova platforma nije podržana.'
+errors.xml.header_missing: 'Kod projekta nema zaglavlje.'
+errors.file.malware: 'Projekat je odbijen jer možda sadrži zlonamjerni softver.'
+errors.file.too_many_files: 'Projekat sadrži previše datoteka.'
+errors.file.too_large_unpacked: 'Projekat je prevelik nakon raspakivanja.'
+api.projectsPost.invalid_file_extension: 'Neispravan tip datoteke. Učitaj .catrobat datoteku.'
+api.projectsPost.file_too_large: 'Datoteka je prevelika. Maksimalna veličina je 100 MB.'
+api.registerUser.pictureNsfw: 'Tvoja profilna slika izgleda kao sadržaj za odrasle. Odaberi drugu.'
+studio.details.members_list.demote_confirm_title: 'Spustiti ovog administratora na člana?'
+studio.details.members_list.demote_confirm: 'Spusti'
+studio.overview.admins_cannot_leave: 'Administratori ne mogu napustiti studio'
+captcha.failed: 'CAPTCHA provjera nije prošla. Pokušaj ponovo!'
+a11y.back: 'Nazad na prethodnu stranicu'
+a11y.open_sidebar: 'Otvori bočni navigacijski meni'
+a11y.search: 'Traži'
+a11y.save: 'Sačuvaj'
+a11y.slide_of: 'Slajd %current% od %total%'
+a11y.pause_slideshow: 'Pauziraj prikaz slajdova'
+a11y.play_slideshow: 'Pokreni prikaz slajdova'
