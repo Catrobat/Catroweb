@@ -327,3 +327,19 @@ for (const [action, isLeave] of [
     })
   }
 }
+
+test('overview tells an admin that they cannot leave the studio', async (t) => {
+  const messages = []
+  globalThis.onMessage = (text) => messages.push(text)
+  t.after(() => delete globalThis.onMessage)
+  globalThis.fetch = async () => ({ ok: false, status: 422 })
+
+  const controller = new OverviewController()
+  controller.apiBaseUrlValue = '/api'
+  controller.isLoggedInValue = true
+  controller.translations = { error: 'Error', adminsCannotLeave: 'Admins cannot leave' }
+
+  await controller._removeMembership('studio-a', true)
+
+  assert.deepEqual(messages, ['Admins cannot leave'])
+})

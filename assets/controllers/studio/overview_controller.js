@@ -636,10 +636,9 @@ export default class extends Controller {
         this._removeCardFromMyStudios(studioId)
         await this._resetAndRefetchExplore()
       } else if (isLeave && response.status === 422) {
-        showSnackbar('#share-snackbar', 'Admins cannot leave the studio', SnackbarDuration.error)
+        showSnackbar('#share-snackbar', this.translations.adminsCannotLeave, SnackbarDuration.error)
       } else if (response.status === 403) {
         await handleAccountState403(response, this.translations, this.translations.error)
-        showSnackbar('#share-snackbar', this.translations.adminsCannotLeave, SnackbarDuration.error)
       } else {
         console.error(isLeave ? 'Leave failed:' : 'Cancel request failed:', response.status)
         showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
