@@ -44,6 +44,7 @@ doesNotExist: "요청한 항목이 존재하지 않아요."
 pleaseTryAgain: '다시 시도하세요!'
 tryAgainButton: "다시 시도"
 more: '자세히'
+moreOptions: '옵션 더 보기'
 show-more: '더 보기'
 more-information: '자세한 정보 보기'
 less-information: '작은 정보보기'

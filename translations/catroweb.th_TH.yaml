@@ -44,6 +44,7 @@ doesNotExist: 'ไม่มีทรัพยากรที่ร้องข�
 pleaseTryAgain: 'กรุณาลองอีกครั้ง!'
 tryAgainButton: "ลองอีกครั้ง"
 more: 'เพิ่มเติม'
+moreOptions: 'ตัวเลือกเพิ่มเติม'
 show-more: 'ดูเพิ่มเติม'
 more-information: 'ข้อมูลมากกว่านี้'
 less-information: 'ข้อมูลน้อยลง'

@@ -44,6 +44,7 @@ doesNotExist: "მოთხოვნილი რესურსი არ ა�
 pleaseTryAgain: "გთხოვ, სცადე თავიდან!"
 tryAgainButton: "ხელახლა ცდა"
 more: "მეტი"
+moreOptions: 'მეტი პარამეტრი'
 show-more: "მეტის ჩვენება"
 more-information: "მეტი ინფორმაცია"
 less-information: "ნაკლები ინფორმაცია"

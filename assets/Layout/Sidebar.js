@@ -192,6 +192,8 @@ function initSidebarSwipe() {
     const left = curX >= sidebarWidth ? 0 : curX - sidebarWidth
     sidebar.style.transition = 'none'
     sidebar.style.left = `${left}px`
+    // A dragged sidebar must be visible while it is still closed (visibility: hidden in the CSS)
+    sidebar.style.visibility = 'visible'
     if (!desktop) {
       const opacity = curX >= sidebarWidth ? 1 : curX / sidebarWidth
       sidebarOverlay.style.transition = 'all 10ms ease-in-out'
@@ -295,6 +297,7 @@ function initSidebarSwipe() {
 
   function reset() {
     sidebar.style.left = ''
+    sidebar.style.visibility = ''
     sidebar.style.transition = ''
     sidebarOverlay.style.display = ''
     sidebarOverlay.style.opacity = ''

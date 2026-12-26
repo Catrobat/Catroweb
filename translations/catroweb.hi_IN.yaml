@@ -44,6 +44,7 @@ doesNotExist: 'अनुरोधित संसाधन मौजूद न�
 pleaseTryAgain: "कृपया फिर से कोशिश करो!"
 tryAgainButton: "फिर से कोशिश करो"
 more: 'अधिक'
+moreOptions: 'अधिक विकल्प'
 show-more: 'और दिखाओ'
 more-information: 'अधिक जानकारी'
 less-information: 'कम जानकारी'

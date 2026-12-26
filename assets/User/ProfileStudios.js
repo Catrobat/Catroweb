@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const trans = {
     open: container.dataset.transOpen || 'Open',
+    moreOptions: container.dataset.transMoreOptions || 'More options',
     share: container.dataset.transShare || 'Share',
     leave: container.dataset.transLeave || 'Leave',
     shareSuccess: container.dataset.transShareSuccess || 'Link copied!',
@@ -121,10 +122,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const actionArea =
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-studio-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(trans.moreOptions) +
+      '" data-studio-id="' +
       id +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +

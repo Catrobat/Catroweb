@@ -44,6 +44,7 @@ doesNotExist: 'Наведеного ресурсу не існує.'
 pleaseTryAgain: 'Будь ласка, спробуй ще раз!'
 tryAgainButton: "Спробувати ще раз"
 more: 'більше'
+moreOptions: 'Додаткові параметри'
 show-more: 'Показати більше'
 more-information: 'Більше інформації'
 less-information: 'Менше інформації'

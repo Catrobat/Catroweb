@@ -279,6 +279,7 @@ export default class extends Controller {
     const transShare = this.element.dataset.transShare || 'Share'
     const transDelete = this.element.dataset.transDelete || 'Delete'
     const transReport = this.element.dataset.transReport || 'Report'
+    const transMoreOptions = this.element.dataset.transMoreOptions || 'More options'
 
     // Compact one-line metadata with inline icons
     let meta =
@@ -379,10 +380,12 @@ export default class extends Controller {
 
     const menuHtml =
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-project-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(transMoreOptions) +
+      '" data-project-id="' +
       id +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +

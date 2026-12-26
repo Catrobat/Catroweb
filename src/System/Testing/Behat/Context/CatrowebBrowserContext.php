@@ -253,6 +253,7 @@ class CatrowebBrowserContext extends BrowserContext
   #[\Behat\Step\When('/^I logout$/')]
   public function iLogout(): void
   {
+    $this->iOpenTheMenu();
     $this->assertElementOnPage('#btn-logout');
     $this->getSession()->getPage()->find('css', '#btn-logout')->click();
     $this->getUserDataFixtures()->setCurrentUser(null);

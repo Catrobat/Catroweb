@@ -44,6 +44,7 @@ doesNotExist: 'ആവശ്യപ്പെട്ട ഉറവിടം നില
 pleaseTryAgain: 'ദയവായി വീണ്ടും ശ്രമിക്കുക!'
 tryAgainButton: 'വീണ്ടും ശ്രമിക്കുക'
 more: 'കൂടുതൽ'
+moreOptions: 'കൂടുതൽ ഓപ്ഷനുകൾ'
 show-more: 'കൂടുതൽ വിവരങ്ങൾ'
 more-information: 'കൂടുതൽ വിവരങ്ങൾ'
 less-information: 'കുറച്ച് വിവരങ്ങൾ'

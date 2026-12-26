@@ -254,6 +254,7 @@ export class ProjectList {
     const transSetPublic = ds.transSetPublic || 'Set public'
     const transDelete = ds.transDelete || 'Delete'
     const transReport = ds.transReport || 'Report'
+    const transMoreOptions = ds.transMoreOptions || 'More options'
     const transMarkNotForKids = ds.transMarkNotForKids || 'Mark not for kids'
     const transMarkSafeForKids = ds.transMarkSafeForKids || 'Mark safe for kids'
     const isPrivate = data.private || false
@@ -382,10 +383,12 @@ export class ProjectList {
       '</div>' +
       '</a>' +
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-project-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(transMoreOptions) +
+      '" data-project-id="' +
       id +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +
