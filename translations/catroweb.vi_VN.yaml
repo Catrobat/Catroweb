@@ -170,6 +170,7 @@ project:
     tooltip: 'Dự án sẽ tự động bị xóa sau một thời gian không hoạt động. Hãy có thêm lượt tải về hoặc đăng nhập thường xuyên để giữ dự án lâu hơn.'
     tooltip_protected: 'Dự án này được bảo vệ và sẽ không bị tự động xóa.'
   downloads: '%downloads% lượt tải về'
+  recent_downloads: '30 ngày qua: %downloads% (chỉ tính người dùng đã đăng nhập)'
   views: '%views% lượt xem'
   likes:
     likersTitle: 'Những người đã bày tỏ cảm xúc với dự án này'

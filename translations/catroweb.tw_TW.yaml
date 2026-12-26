@@ -153,6 +153,7 @@ project:
     tooltip: 'Sɛ wɔamfa nnwuma anyɛ hwee bere bi a, wɔyi fi hɔ. Ma nnipa ntwe pii anaa wura mu daa na ɛntena hɔ nkyɛ.'
     tooltip_protected: 'Wɔabɔ adwuma yi ho ban na wɔrenyi mfi hɔ.'
   downloads: 'Wɔatwe no mprɛ %downloads%'
+  recent_downloads: 'Nna 30 a atwam: %downloads% (wɔn a wɔakɔ wɔn akɔnte mu nko ara)'
   views: 'Wɔahwɛ no mprɛ %views%'
   likes:
     likersTitle: 'Nnipa a wɔamua adwuma no'

@@ -153,6 +153,7 @@ project:
     tooltip: "Proiectele sunt șterse automat după o perioadă de inactivitate. Adună mai multe descărcări sau conectează-te regulat ca să prelungești păstrarea."
     tooltip_protected: "Acest proiect este protejat și nu va fi șters automat."
   downloads: "%downloads% descărcări"
+  recent_downloads: 'Ultimele 30 de zile: %downloads% (doar utilizatori autentificați)'
   views: "%views% vizualizări"
   likes:
     likersTitle: "Persoane care au reacționat la acest proiect"

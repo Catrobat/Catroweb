@@ -170,6 +170,7 @@ project:
     tooltip: 'Projekty sa po čase nečinnosti automaticky odstránia. Získavaj viac stiahnutí alebo sa pravidelne prihlasuj, aby zostali dlhšie.'
     tooltip_protected: 'Tento projekt je chránený a nebude automaticky vymazaný.'
   downloads: 'Stiahnutia: %downloads%'
+  recent_downloads: 'Za posledných 30 dní: %downloads% (iba prihlásení používatelia)'
   views: 'Zobrazenia: %views%'
   likes:
     likersTitle: "Ľudia, ktorí reagovali na tento projekt"

@@ -170,6 +170,7 @@ project:
     tooltip: 'Projekti se po določenem obdobju nedejavnosti samodejno odstranijo. Pridobi več prenosov ali se redno prijavljaj, da podaljšaš hrambo.'
     tooltip_protected: 'Ta projekt je zaščiten in ne bo samodejno izbrisan.'
   downloads: '%downloads% prenosov'
+  recent_downloads: 'Zadnjih 30 dni: %downloads% (samo prijavljeni uporabniki)'
   views: '%views% ogledov'
   likes:
     likersTitle: "Ljudje, ki so se odzvali na ta projekt"

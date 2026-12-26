@@ -153,6 +153,7 @@ project:
     tooltip: "Isenfaren ttwakksen s wudem awurman deffir yiwet n tallit n warmud. Awi-d ugar n yisadaren neɣ qqen yal tikkelt akken ad yeqqim ugar."
     tooltip_protected: "Asenfar-a yettwaḥrez u ur yettwakkes ara s wudem awurman."
   downloads: "%downloads% n yisadaren"
+  recent_downloads: '30 n wussan ineggura: %downloads% (anagar iseqdacen i ikecmen ɣer umiḍan-nsen)'
   views: "%views% n tmuɣliwin"
   likes:
     likersTitle: "Imdanen i yesserwen ɣef usenfar-a"

@@ -170,6 +170,7 @@ project:
     tooltip: 'Projecten worden na een periode van inactiviteit automatisch verwijderd. Zorg voor meer downloads of log regelmatig in om ze langer te bewaren.'
     tooltip_protected: 'Dit project is beschermd en wordt niet automatisch verwijderd.'
   downloads: '%downloads% downloads'
+  recent_downloads: 'Afgelopen 30 dagen: %downloads% (alleen ingelogde gebruikers)'
   views: '%views% keer bekeken'
   likes:
     likersTitle: 'Mensen die op dit project hebben gereageerd'

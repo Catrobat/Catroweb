@@ -170,6 +170,7 @@ project:
     tooltip: 'Projektit poistetaan automaattisesti, jos niitä ei käytetä vähään aikaan. Hanki lisää latauksia tai kirjaudu säännöllisesti pidentääksesi säilytysaikaa.'
     tooltip_protected: 'Tämä projekti on suojattu, eikä sitä poisteta automaattisesti.'
   downloads: '%downloads% latausta'
+  recent_downloads: 'Viimeiset 30 päivää: %downloads% (vain kirjautuneet käyttäjät)'
   views: '%views% katselua'
   likes:
     likersTitle: "Projektiin reagoineet"

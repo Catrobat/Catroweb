@@ -170,6 +170,7 @@ project:
     tooltip: 'Os proxectos elimínanse automaticamente despois dun período de inactividade. Consegue máis descargas ou inicia sesión regularmente para prolongar a súa conservación.'
     tooltip_protected: 'Este proxecto está protexido e non se eliminará automaticamente.'
   downloads: '%downloads% descargas'
+  recent_downloads: 'Últimos 30 días: %downloads% (só usuarios coa sesión iniciada)'
   views: '%views% visualizacións'
   likes:
     likersTitle: 'Persoas que reaccionaron a este proxecto'

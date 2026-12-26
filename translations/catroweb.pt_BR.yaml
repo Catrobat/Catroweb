@@ -170,6 +170,7 @@ project:
     tooltip: 'Projetos são removidos automaticamente após um período de inatividade. Consiga mais downloads ou entre regularmente para que ele fique guardado por mais tempo.'
     tooltip_protected: 'Este projeto está protegido e não será excluído automaticamente.'
   downloads: '%downloads% downloads'
+  recent_downloads: 'Últimos 30 dias: %downloads% (somente usuários conectados)'
   views: '%views% visualizações'
   likes:
     likersTitle: "Pessoas que reagiram a este projeto"

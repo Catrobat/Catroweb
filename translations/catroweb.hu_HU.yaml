@@ -170,6 +170,7 @@ project:
     tooltip: 'A projekteket egy idő utáni inaktivitás esetén automatikusan eltávolítjuk. Gyűjts több letöltést, vagy jelentkezz be rendszeresen, hogy tovább megmaradjon.'
     tooltip_protected: 'Ez a projekt védett, és nem törlődik automatikusan.'
   downloads: '%downloads% letöltés'
+  recent_downloads: 'Az elmúlt 30 nap: %downloads% (csak bejelentkezett felhasználók)'
   views: '%views% megtekintés'
   likes:
     likersTitle: 'Akik reagáltak erre a projektre'

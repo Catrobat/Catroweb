@@ -170,6 +170,7 @@ project:
     tooltip: 'Proiektuak automatikoki ezabatzen dira jarduerarik gabeko denboraldi baten ondoren. Lortu deskarga gehiago edo hasi saioa maiz hura gehiago gordetzeko.'
     tooltip_protected: 'Proiektu hau babestuta dago eta ez da automatikoki ezabatuko.'
   downloads: '%downloads% deskarga'
+  recent_downloads: 'Azken 30 egunak: %downloads% (saioa hasi duten erabiltzaileak soilik)'
   views: '%views% ikustaldi'
   likes:
     likersTitle: 'Proiektu horri erreakzionatu dioten pertsonak'

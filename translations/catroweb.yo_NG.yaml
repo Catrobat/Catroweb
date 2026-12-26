@@ -153,6 +153,7 @@ project:
     tooltip: "A máa ń yọ àwọn iṣẹ́ kúrò fúnra rẹ̀ lẹ́yìn àkókò àìṣiṣẹ́. Gba ìgbàsílẹ̀ púpọ̀ sí i tàbí máa wọlé déédéé láti fa àkókò ìpamọ́ gùn."
     tooltip_protected: "Iṣẹ́ yìí wà ní ààbò, a kò sì ní pa á rẹ́ fúnra rẹ̀."
   downloads: "Ìgbàsílẹ̀ %downloads%"
+  recent_downloads: 'Ọjọ́ 30 tó kọjá: %downloads% (àwọn olùlò tó wọlé sí àkọọ́lẹ̀ wọn nìkan)'
   views: "Ìwò %views%"
   likes:
     likersTitle: "Àwọn ènìyàn tí ó hùwà sí iṣẹ́ yẹn"

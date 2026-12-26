@@ -170,6 +170,7 @@ project:
     tooltip: "Projek dibuang secara automatik selepas tempoh tidak aktif. Dapatkan lebih banyak muat turun atau log masuk dengan kerap untuk melanjutkan tempoh simpanan."
     tooltip_protected: "Projek ini dilindungi dan tidak akan dipadam secara automatik."
   downloads: "%downloads% muat turun"
+  recent_downloads: '30 hari yang lalu: %downloads% (pengguna yang telah log masuk sahaja)'
   views: "%views% tontonan"
   likes:
     likersTitle: "Orang yang memberi reaksi kepada projek itu"

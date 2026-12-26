@@ -170,6 +170,7 @@ project:
     tooltip: 'Projeler bir süre etkinlik olmazsa otomatik olarak kaldırılır. Daha uzun süre kalması için daha fazla indirme topla veya düzenli olarak giriş yap.'
     tooltip_protected: 'Bu proje korumalı ve otomatik olarak silinmeyecek.'
   downloads: '%downloads% indirme'
+  recent_downloads: 'Son 30 gün: %downloads% (yalnızca oturum açmış kullanıcılar)'
   views: '%views% görüntülenme'
   likes:
     likersTitle: "Bu projeye tepki verenler"

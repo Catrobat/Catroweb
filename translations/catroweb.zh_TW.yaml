@@ -153,6 +153,7 @@ project:
     tooltip: "專案在一段時間沒有活動後會被自動移除。獲得更多下載或定期登入，就能延長保留時間。"
     tooltip_protected: "這個專案受到保護，不會被自動刪除。"
   downloads: "%downloads% 次下載"
+  recent_downloads: '過去 30 天：%downloads%（僅統計已登入的使用者）'
   views: "%views% 次瀏覽"
   likes:
     likersTitle: "對這個專案做出反應的人"

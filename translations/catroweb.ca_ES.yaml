@@ -170,6 +170,7 @@ project:
     tooltip: 'Els projectes s''eliminen automàticament després d''un període d''inactivitat. Aconsegueix més descàrregues o inicia sessió regularment per allargar-ne la conservació.'
     tooltip_protected: 'Aquest projecte està protegit i no s''eliminarà automàticament.'
   downloads: '%downloads% descàrregues'
+  recent_downloads: 'Últims 30 dies: %downloads% (només usuaris amb sessió iniciada)'
   views: '%views% visualitzacions'
   likes:
     likersTitle: "Persones que han reaccionat a aquest projecte"

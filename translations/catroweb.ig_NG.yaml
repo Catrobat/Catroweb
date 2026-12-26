@@ -153,6 +153,7 @@ project:
     tooltip: 'A na-ewepụ ọrụ na-akpaghị aka mgbe oge enweghị ọrụ gachara. Nweta nbudata ndị ọzọ ma ọ bụ na-abanye mgbe niile iji gbatịa oge ọ ga-anọ.'
     tooltip_protected: 'E chebere ọrụ a, a gaghịkwa ehichapụ ya na-akpaghị aka.'
   downloads: 'Nbudata %downloads%'
+  recent_downloads: 'Ụbọchị 30 gara aga: %downloads% (naanị ndị ọrụ banyere na akaụntụ ha)'
   views: 'Nleba anya %views%'
   likes:
     likersTitle: "Ndị meghachiri omume n'ọrụ ahụ"

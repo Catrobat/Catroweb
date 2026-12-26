@@ -153,6 +153,7 @@ project:
     tooltip: "프로젝트는 일정 기간 활동이 없으면 자동으로 삭제돼요. 다운로드를 더 받거나 꾸준히 로그인하면 보관 기간이 늘어나요."
     tooltip_protected: "이 프로젝트는 보호되어 있어서 자동으로 삭제되지 않아요."
   downloads: "다운로드 %downloads%회"
+  recent_downloads: '최근 30일: %downloads% (로그인한 사용자만)'
   views: "조회수 %views%회"
   likes:
     likersTitle: "이 프로젝트에 반응한 사람들"

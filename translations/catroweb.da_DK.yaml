@@ -170,6 +170,7 @@ project:
     tooltip: 'Projekter fjernes automatisk efter en periode uden aktivitet. Få flere downloads eller log på regelmæssigt for at forlænge, hvor længe de bliver gemt.'
     tooltip_protected: 'Dette projekt er beskyttet og bliver ikke slettet automatisk.'
   downloads: '%downloads% downloads'
+  recent_downloads: 'Seneste 30 dage: %downloads% (kun brugere, der er logget ind)'
   views: '%views% visninger'
   likes:
     likersTitle: "Personer, der har reageret på projektet"

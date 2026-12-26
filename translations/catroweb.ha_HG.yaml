@@ -153,6 +153,7 @@ project:
     tooltip: "Ana cire ayyuka ta atomatik bayan wani lokaci na rashin aiki. Samu ƙarin saukewa ko shiga akai-akai don tsawaita adanawa."
     tooltip_protected: "An kare wannan aikin kuma ba za a goge shi ta atomatik ba."
   downloads: "Saukewa %downloads%"
+  recent_downloads: 'Kwanaki 30 da suka gabata: %downloads% (masu amfani da suka shiga asusunsu kawai)'
   views: "Kallo %views%"
   likes:
     likersTitle: "Mutanen da suka yi martani ga wannan aikin"
