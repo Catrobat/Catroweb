@@ -41,6 +41,7 @@
        data-flavor="{{ flavor() }}"
        data-is-guest="{{ app.user ? '0' : '1' }}"
        data-is-webview="{{ isWebview() ? '1' : '0' }}"
+       data-trans-play-video="{{ 'docs.video'|trans({}, 'catroweb')|e('html_attr') }}"
        data-trans-featured="{{ 'project.featured'|trans({}, 'catroweb') }}"
        data-trans-slide-of="{{ 'a11y.slide_of'|trans({}, 'catroweb') }}"
        data-trans-pause="{{ 'a11y.pause_slideshow'|trans({}, 'catroweb') }}"

@@ -326,6 +326,21 @@ body:has(#home-projects) {
   box-shadow: 0 4px 16px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.25));
 }
 
+.featured-video-slide {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.featured-video-slide:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+}
+
 .featured-video-slide__play {
   position: absolute;
   top: 50%;
@@ -337,7 +352,7 @@ body:has(#home-projects) {
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
 }
 
-.featured-video-slide:hover .featured-video-slide__play {
+.featured-video-slide:is(:hover, :focus-visible) .featured-video-slide__play {
   opacity: 1;
 }
 
