@@ -587,9 +587,9 @@ class ProjectManager
    *
    * @return Project[]
    */
-  public function getProjectsKeyset(string $order_by, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null): array
+  public function getProjectsKeyset(string $order_by, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?string $tag = null, ?string $extension = null): array
   {
-    return $this->project_repository->getProjectsKeyset($flavor, $max_version, $limit, $order_by, $cursor_date, $cursor_value, $cursor_id, $this->getCurrentMinorId());
+    return $this->project_repository->getProjectsKeyset($flavor, $max_version, $limit, $order_by, $cursor_date, $cursor_value, $cursor_id, $this->getCurrentMinorId(), $tag, $extension);
   }
 
   /**

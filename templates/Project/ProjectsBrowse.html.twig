@@ -13,6 +13,8 @@
     loginPath: path('login'),
     isLoggedIn: is_logged_in,
     userId: user_id,
+    tag: filter_tag|default(''),
+    extension: filter_extension|default(''),
   }) }}
     data-trans-my-projects="{{ 'project.my_projects'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-explore="{{ 'project.browse.explore'|trans({}, 'catroweb')|e('html_attr') }}"
@@ -59,7 +61,8 @@
     data-trans-nfk-moderator-locked="{{ 'project.nfkModeratorLocked'|trans({}, 'catroweb')|e('html_attr') }}"
     data-login-url="{{ path('login') }}"
   >
-    {% if is_logged_in %}
+    {% set has_filter = (filter_tag|default('') is not empty) or (filter_extension|default('') is not empty) %}
+    {% if is_logged_in and not has_filter %}
       <section class="projects-section">
         <h2 class="projects-section__title" data-project--browse-target="myProjectsHeader">{{ 'project.my_projects'|trans({}, 'catroweb') }}</h2>
         <div data-project--browse-target="myProjects">
@@ -86,6 +89,26 @@
 
     <section class="projects-section">
       <h2 class="projects-section__title" data-project--browse-target="exploreProjectsHeader">{{ 'project.browse.explore'|trans({}, 'catroweb') }}</h2>
+      {% if has_filter %}
+        <div class="projects-filter-chips">
+          {% if filter_tag|default('') is not empty %}
+            <a href="{{ filter_extension|default('') is not empty ? path('projects_browse', {extension: filter_extension}) : path('projects_browse') }}"
+               class="projects-filter-chip"
+               aria-label="{{ ('Remove filter: ' ~ filter_tag_label|default(filter_tag))|e('html_attr') }}">
+              <span>{{ filter_tag_label|default(filter_tag) }}</span>
+              <span class="projects-filter-chip__close" aria-hidden="true">&times;</span>
+            </a>
+          {% endif %}
+          {% if filter_extension|default('') is not empty %}
+            <a href="{{ filter_tag|default('') is not empty ? path('projects_browse', {tag: filter_tag}) : path('projects_browse') }}"
+               class="projects-filter-chip"
+               aria-label="{{ ('Remove filter: ' ~ filter_extension_label|default(filter_extension))|e('html_attr') }}">
+              <span>{{ filter_extension_label|default(filter_extension) }}</span>
+              <span class="projects-filter-chip__close" aria-hidden="true">&times;</span>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
       <div data-project--browse-target="exploreProjects">
         {% for i in range(0, 7) %}
           <div class="projects-list-item-wrapper projects-browse-skeleton">
