@@ -77,10 +77,22 @@ test('a refused save shows the reason and keeps the project editor open', async 
   elements['edit-text-ui'] = { dataset: { transError: 'Error' } }
   elements['.js-project'] = { dataset: { transAccountNotVerified: 'Verify' } }
   answer = () => refusal('Email verification required.')
-  const editor = new ProjectEditorModel(1, [{ collectChanges: () => ({ name: 'New' }) }])
+  const editor = new ProjectEditorModel(1, [
+    {
+      collectChanges: () => ({ name: 'New' }),
+      fetchText: async () => {},
+      areChangesSaved: () => false,
+    },
+  ])
+  const calls = []
+  editor.setOnReload(() => calls.push('reload'))
+  editor.setOnClose(() => calls.push('close'))
+  editor.setOnButtonEnabled(() => {})
+  editor.show('default')
 
   await editor.save()
 
+  assert.deepEqual(calls, [])
   assert.equal(dialogs[0].text, 'Verify')
   assert.equal(window.location.href, undefined)
 })

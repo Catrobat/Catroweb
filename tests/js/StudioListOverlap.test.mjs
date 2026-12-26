@@ -12,9 +12,12 @@ const modules = new Map([
   ['../../Layout/ImageVariants', 'export function buildPictureHTML() { return "" }'],
   [
     '../../Layout/Snackbar',
-    'export const SnackbarDuration = { error: 5000 }; export function showSnackbar() {}',
+    'export const SnackbarDuration = { error: 5000 }; export function showSnackbar(_id, text) { globalThis.onMessage?.(text) }',
   ],
-  ['../../Security/AccountStateErrorHandler', 'export async function handleAccountState403() {}'],
+  [
+    '../../Security/AccountStateErrorHandler',
+    'export async function handleAccountState403(_response, _translations, text) { globalThis.onMessage?.("403: " + text) }',
+  ],
   ['../../Api/AcceptLanguage', 'export default class { get() { return "en" } }'],
 ])
 
@@ -285,3 +288,42 @@ test('overview quick consecutive joins do not skip the second My Studios reload'
   assert.equal(controller.myStudiosTarget.children.length, 2)
   assert.equal(controller.myLoading, false)
 })
+
+for (const [action, isLeave] of [
+  ['leave', true],
+  ['cancelled join request', false],
+]) {
+  for (const [reason, answer, message] of [
+    ['is refused', async () => ({ ok: false, status: 403 }), '403: Error'],
+    ['fails on the server', async () => ({ ok: false, status: 500 }), 'Error'],
+    [
+      'does not reach the server',
+      async () => {
+        throw new TypeError('Failed to fetch')
+      },
+      'Error',
+    ],
+  ]) {
+    test(`overview shows a message and keeps the card when a ${action} ${reason}`, async (t) => {
+      const messages = []
+      let removed = false
+      globalThis.onMessage = (text) => messages.push(text)
+      t.after(() => delete globalThis.onMessage)
+      t.mock.method(console, 'error', () => {})
+      globalThis.fetch = answer
+
+      const controller = new OverviewController()
+      controller.apiBaseUrlValue = '/api'
+      controller.isLoggedInValue = true
+      controller.translations = { error: 'Error', banned: 'Banned' }
+      controller._removeCardFromMyStudios = () => {
+        removed = true
+      }
+
+      await controller._removeMembership('studio-a', isLeave)
+
+      assert.deepEqual(messages, [message])
+      assert.equal(removed, false)
+    })
+  }
+}
