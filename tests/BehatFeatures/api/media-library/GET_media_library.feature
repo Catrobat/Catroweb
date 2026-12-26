@@ -40,6 +40,7 @@ Feature: Get media library overview
     And I request "GET" "/api/media/library?search=space"
     Then the response status code should be "200"
     And the client response should contain "media_library.category.space"
+    And the JSON response field "data.0.category_matched" should be 'true'
     And the client response should not contain "media_library.category.animals"
 
   Scenario: Search media library by asset name
@@ -48,6 +49,7 @@ Feature: Get media library overview
     Then the response status code should be "200"
     And the client response should contain "media_library.category.animals"
     And the client response should contain "Dog Image"
+    And the JSON response field "data.0.category_matched" should be 'false'
     And the client response should not contain "Meow Sound"
 
   Scenario: Search media library with no results

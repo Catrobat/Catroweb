@@ -12,6 +12,7 @@ use App\Api\Services\MediaLibrary\MediaLibraryApiProcessor;
 use App\Api\Services\MediaLibrary\MediaLibraryRequestValidator;
 use App\Api\Services\MediaLibrary\MediaLibraryResponseManager;
 use App\Api\Services\Search\SearchQuery;
+use App\DB\Entity\Flavor;
 use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaCategory;
 use App\DB\Entity\User\User;
@@ -54,7 +55,11 @@ final class MediaLibraryApiTest extends TestCase
   protected function setUp(): void
   {
     $this->facade = $this->createStub(MediaLibraryApiFacade::class);
+    $pocketcode = $this->createStub(Flavor::class);
     $flavor_repository = $this->createStub(\App\DB\EntityRepository\FlavorRepository::class);
+    $flavor_repository->method('findOneBy')->willReturnCallback(
+      static fn (array $criteria): ?Flavor => 'pocketcode' === ($criteria['name'] ?? null) ? $pocketcode : null
+    );
     $no_limit = new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage());
     $request_stack = new \Symfony\Component\HttpFoundation\RequestStack();
     $this->api = new MediaLibraryApi($this->facade, $flavor_repository, $no_limit, $request_stack);
@@ -775,5 +780,101 @@ final class MediaLibraryApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertSame($asset_response, $response);
+  }
+
+  #[Group('unit')]
+  public function testMediaAssetsIdPatchClearsFlavorsOnEmptyList(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $user = $this->createStub(User::class);
+    $user->method('hasRole')->willReturn(true);
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($authentication_manager);
+
+    $asset = $this->createStub(MediaAsset::class);
+    $loader = $this->createStub(MediaLibraryApiLoader::class);
+    $loader->method('getAssetById')->willReturn($asset);
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $processor = $this->createMock(MediaLibraryApiProcessor::class);
+    $processor->expects($this->once())
+      ->method('updateAsset')
+      ->with($asset, null, null, null, [], null, null)
+    ;
+    $this->facade->method('getProcessor')->willReturn($processor);
+
+    $response_manager = $this->createStub(MediaLibraryResponseManager::class);
+    $asset_response = $this->createStub(MediaAssetResponse::class);
+    $response_manager->method('createAssetResponse')->willReturn($asset_response);
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    $response = $this->api->mediaAssetsIdPatch('asset-1', new MediaAssetUpdateRequest(['flavors' => []]), 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame($asset_response, $response);
+  }
+
+  #[Group('unit')]
+  public function testMediaAssetsIdPatchRejectsUnknownFlavorWithUnprocessableEntity(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $user = $this->createStub(User::class);
+    $user->method('hasRole')->willReturn(true);
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($authentication_manager);
+
+    $asset = $this->createStub(MediaAsset::class);
+    $loader = $this->createStub(MediaLibraryApiLoader::class);
+    $loader->method('getAssetById')->willReturn($asset);
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $processor = $this->createMock(MediaLibraryApiProcessor::class);
+    $processor->expects($this->never())->method('updateAsset');
+    $this->facade->method('getProcessor')->willReturn($processor);
+
+    $response = $this->api->mediaAssetsIdPatch('asset-1', new MediaAssetUpdateRequest(['flavors' => ['pocketcod']]), 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+    $this->assertNull($response);
+  }
+
+  #[Group('unit')]
+  public function testMediaAssetsPostRejectsUnknownFlavorWithUnprocessableEntity(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $user = $this->createStub(User::class);
+    $user->method('hasRole')->willReturn(true);
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($authentication_manager);
+
+    $category = $this->createStub(MediaCategory::class);
+    $loader = $this->createStub(MediaLibraryApiLoader::class);
+    $loader->method('getCategoryById')->willReturn($category);
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $validator = $this->createStub(MediaLibraryRequestValidator::class);
+    $validator->method('validateFile')->willReturn([]);
+    $this->facade->method('getRequestValidator')->willReturn($validator);
+
+    $processor = $this->createMock(MediaLibraryApiProcessor::class);
+    $processor->expects($this->never())->method('createAsset');
+    $this->facade->method('getProcessor')->willReturn($processor);
+
+    $file = $this->createStub(UploadedFile::class);
+    $file->method('getMimeType')->willReturn('image/png');
+
+    $response = $this->api->mediaAssetsPost($file, 'Dog Image', 'uuid', ['pocketcod'], 'en', null, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+    $this->assertNull($response);
   }
 }

@@ -13,6 +13,9 @@ Feature:
     And I wait for AJAX to finish
     Then I should see "Profile"
 
+  Scenario: the change picture control is a keyboard-operable button
+    Then the element "button.profile__basic-info__avatar__btn-change[type='button'][aria-label]" should exist
+
   Scenario: uploading avatar should work
     When I attach the avatar "logo.png" to "own-profile-picture-upload-field"
     And I wait for AJAX to finish

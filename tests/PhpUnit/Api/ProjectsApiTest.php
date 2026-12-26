@@ -773,6 +773,98 @@ final class ProjectsApiTest extends KernelTestCase
     $this->assertInstanceOf(ProjectsListResponse::class, $response);
   }
 
+  #[Group('unit')]
+  public function testProjectsIdRecommendationsGetSimilarRejectsMalformedCursor(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $loader = $this->createMock(ProjectsApiLoader::class);
+    $loader->method('findProjectByID')->willReturn($this->createStub(Project::class));
+    $loader->expects($this->never())->method('getSimilarProjectsKeyset');
+    $this->facade->method('getLoader')->willReturn($loader);
+
+    $response = $this->object->projectsIdRecommendationsGet('id', 'similar', 'en', '', 20, 'not-valid-base64!!!', '', '', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+    $this->assertInstanceOf(ProjectsListResponse::class, $response);
+    $this->assertSame([], $response->getData());
+    $this->assertFalse($response->isHasMore());
+  }
+
+  #[Group('unit')]
+  public function testProjectsIdRecommendationsGetSimilarDelegatesToSimilarLoaderAndResponseManager(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $source = $this->createStub(Project::class);
+    $source->method('getPrivate')->willReturn(false);
+    $candidate = $this->createStub(Project::class);
+
+    $loader = $this->createMock(ProjectsApiLoader::class);
+    $loader->expects($this->once())->method('findProjectByID')->with('src-1', true)->willReturn($source);
+    $loader->expects($this->once())
+      ->method('getSimilarProjectsKeyset')
+      ->with('src-1', '1.0', 6, 'pocketcode', 14, 9, 'prev-1')
+      ->willReturn(['projects' => [$candidate], 'scores' => ['cand-1' => 12]])
+    ;
+
+    $expected = new ProjectsListResponse(['data' => [], 'has_more' => false, 'next_cursor' => null]);
+    $response_manager = $this->createMock(ProjectsResponseManager::class);
+    $response_manager->method('sanitizeLocale')->willReturn('en');
+    $response_manager->expects($this->once())
+      ->method('createSimilarProjectsKeysetResponse')
+      ->with([$candidate], ['cand-1' => 12], 5, 'id')
+      ->willReturn($expected)
+    ;
+
+    $this->facade->method('getLoader')->willReturn($loader);
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    $cursor = base64_encode('14|9|prev-1');
+    $response = $this->object->projectsIdRecommendationsGet('src-1', 'similar', 'en', '1.0', 5, $cursor, 'id', 'pocketcode', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame($expected, $response);
+  }
+
+  #[Group('unit')]
+  public function testProjectsIdRecommendationsGetSimilarBypassesCacheForPrivateProjects(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $private_source = $this->createStub(Project::class);
+    $private_source->method('getPrivate')->willReturn(true);
+
+    $loader = $this->createMock(ProjectsApiLoader::class);
+    $loader->expects($this->once())->method('findProjectByID')->with('priv-1', true)->willReturn($private_source);
+    $loader->expects($this->once())
+      ->method('getSimilarProjectsKeyset')
+      ->willReturn(['projects' => [], 'scores' => []])
+    ;
+
+    $expected = new ProjectsListResponse(['data' => [], 'has_more' => false, 'next_cursor' => null]);
+    $response_manager = $this->createMock(ProjectsResponseManager::class);
+    $response_manager->method('sanitizeLocale')->willReturn('en');
+    $response_manager->expects($this->never())->method('getCachedResponse');
+    $response_manager->expects($this->never())->method('cacheResponse');
+    $response_manager->expects($this->once())
+      ->method('createSimilarProjectsKeysetResponse')
+      ->with([], [], 10, '')
+      ->willReturn($expected)
+    ;
+
+    $this->facade->method('getLoader')->willReturn($loader);
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    $response = $this->object->projectsIdRecommendationsGet('priv-1', 'similar', 'en', '1.0', 10, null, '', 'pocketcode', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame($expected, $response);
+  }
+
   /** @throws \Exception */
   #[Group('unit')]
   public function testProjectsSearchGet(): void

@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\UserInterface;
+use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
 /**
@@ -81,7 +82,9 @@ class SendMailToUserController extends CRUDController
       return new Response('User has no parent email set', Response::HTTP_BAD_REQUEST);
     }
 
-    $this->parental_consent_service->sendConsentRequest($user);
+    if (!$this->parental_consent_service->sendConsentRequest($user)) {
+      return new Response('Consent email was not sent (mailer error or daily budget used up)', Response::HTTP_SERVICE_UNAVAILABLE);
+    }
 
     return new Response('OK - consent email sent to '.htmlspecialchars($parentEmail), Response::HTTP_OK);
   }
@@ -93,14 +96,22 @@ class SendMailToUserController extends CRUDController
       return new Response('User has no parent email set', Response::HTTP_BAD_REQUEST);
     }
 
-    $this->parental_consent_service->sendManagementLink($parentEmail);
+    if (!$this->parental_consent_service->sendManagementLink($parentEmail)) {
+      return new Response('Management email was not sent (mailer error, no matching parent, or daily budget used up)', Response::HTTP_SERVICE_UNAVAILABLE);
+    }
 
     return new Response('OK - management email sent to '.htmlspecialchars($parentEmail), Response::HTTP_OK);
   }
 
   private function sendResetPasswordEmail(User $user): Response
   {
-    $this->reset_password_email->init($user, '')->send();
+    try {
+      $this->reset_password_email->init($user, '')->send();
+    } catch (\RuntimeException|ResetPasswordExceptionInterface $exception) {
+      $this->logger->error('Can\'t send the password reset mail: '.$exception->getMessage(), ['exception' => $exception]);
+
+      return new Response('Reset password email was not sent', Response::HTTP_SERVICE_UNAVAILABLE);
+    }
 
     return new Response('OK - reset password email sent to '.htmlspecialchars($user->getEmail() ?? ''), Response::HTTP_OK);
   }

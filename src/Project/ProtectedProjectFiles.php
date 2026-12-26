@@ -138,11 +138,16 @@ final class ProtectedProjectFiles
   private function safePath(string $path): bool
   {
     // A backslash is an ordinary filename character here (Catroid keeps imported names such as "Files\Enter.ogg").
-    if ('' === $path || str_contains($path, '%') || preg_match('/[\x00-\x1f\x7f]/', $path)) {
+    if ('' === $path || preg_match('/[\x00-\x1f\x7f]/', $path)) {
       return false;
     }
-    foreach (explode('/', $path) as $part) {
+    $parts = explode('/', $path);
+    foreach ($parts as $index => $part) {
       if ('' === $part || '.' === $part || '..' === $part) {
+        return false;
+      }
+      // Only a scene folder holds a literal "%" (Catroid names the scene "A: B" folder "A%3A B"): a path is never decoded here.
+      if (str_contains($part, '%') && !(0 === $index && 3 === count($parts))) {
         return false;
       }
     }

@@ -153,6 +153,7 @@ project:
     بله، حذفش کن!
     انصراف
   my_projects: پروژه های من
+  following: 'جدید از افرادی که دنبال می‌کنید'
   trending: 'پروژه‌های پرطرفدار'
   popular: 'پروژه‌های محبوب'
   random: 'پروژه‌های تصادفی'
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'پر کردن با ترجمهٔ ماشینی'
   machineTranslationFailed: 'ترجمهٔ ماشینی الان در دسترس نیست. لطفاً بعداً دوباره امتحان کن.'
   machineTranslationUnsupported: 'ترجمهٔ ماشینی برای این زبان در دسترس نیست.'
-  signApp:
-    generate_key: ساخت کلید
-    help: راهنما
 remixGraph:
   showRemixGraph: 'گراف ریمیکس'
   by: 'به وسیله'
@@ -472,6 +470,10 @@ registration:
     helpTitle: 'ایمیل به دستت نرسید؟'
     hint: 'پوشه هرزنامه‌ات را بررسی کن. لینک ۲۴ ساعت معتبر است.'
     resendButton: 'ارسال دوباره ایمیل تأیید'
+    wrongEmail: 'آدرس ایمیل را اشتباه وارد کرده‌ای؟'
+    changeButton: 'تغییر آدرس ایمیل'
+    changed: 'انجام شد! یک ایمیل تأیید جدید به آدرس اصلاح‌شده فرستادیم.'
+    rateLimited: 'امروز آدرس ایمیل خود را بیش از حد تغییر داده‌ای. لطفاً فردا دوباره امتحان کن.'
   consentPending:
     title: 'در انتظار رضایت والدین'
     message: 'ایمیلت تأیید شد! پیش از آنکه بتوانی به‌طور کامل از پلتفرم استفاده کنی، یکی از والدین یا سرپرستت باید رضایت بدهد.'
@@ -610,6 +612,7 @@ admin:
     removableObjects: اشیاء قابل جابجایی
 recommender:
   moreFromThisUser: بیشتر مورد %username%
+  similarProjects: پروژه‌های مشابه
 codeview:
   title: 'مشاهده کد  '
 codeView:
@@ -701,6 +704,7 @@ catro-notifications:
   noProjects: 'به نظر می‌رسد هیچ اعلان پروژه‌ای نداری.'
   studio-deletion-warning:
     message: 'استودیوی تو «%studio_name%» هیچ پروژه‌ای ندارد و ۹۰ روز است که هیچ اتفاقی در آن نیفتاده. اگر پروژه‌ای به آن اضافه نکنی، تا %days% روز دیگر حذف می‌شود.'
+    requester: 'استودیو «%studio_name%» که درخواست پیوستن به آن را داده‌ای هیچ پروژه‌ای ندارد و ۹۰ روز است که هیچ اتفاقی در آن نیفتاده. این استودیو تا %days% روز دیگر همراه با درخواستت حذف می‌شود.'
   project-files-lost:
     message: 'به‌خاطر یک خطای سرور، فایل‌های %count% پروژه از پروژه‌هایت از بین رفت: %projects%. این پروژه‌ها تا وقتی دوباره از Pocket Code بارگذاری‌شان کنی پنهان می‌مانند. پروژه‌هایی که تا ۱۴ روز دوباره بارگذاری نشوند حذف خواهند شد.'
     more: 'و %count% مورد دیگر'
@@ -1042,7 +1046,26 @@ notForKids:
   confirmYes: 'بله، ادامه بده!'
 moderation:
   report:
-    title: 'گزارش این %content_type%'
+    title_project: "گزارش این پروژه"
+    title_comment: "گزارش این نظر"
+    title_user: "گزارش این کاربر"
+    title_studio: "گزارش این استودیو"
+    note_label: "جزئیات بیشتر"
+    select_category: "لطفاً یک دسته‌بندی انتخاب کن"
+    category:
+      copyright: "حق نشر"
+      sexual_content: "محتوای جنسی"
+      graphic_violence: "خشونت شدید"
+      hateful_content: "محتوای نفرت‌پراکن"
+      improper_rating: "امتیازدهی نادرست"
+      spam: "هرزنامه"
+      other: "سایر"
+      inappropriate: "نامناسب"
+      harassment: "آزار و اذیت"
+      impersonation: "جعل هویت"
+      inappropriate_profile: "نمایه نامناسب"
+      spam_account: "حساب هرزنامه"
+      inappropriate_content: "محتوای نامناسب"
     reason_placeholder: 'لطفاً توضیح بده چرا این را گزارش می‌کنی...'
     submit: 'ارسال گزارش'
     success: 'گزارشت ارسال شد. ممنون.'
@@ -1052,6 +1075,22 @@ moderation:
     unverified: 'لطفاً مطمئن شو که وارد شده‌ای و ایمیل حسابت تأیید شده است.'
     rate_limited: 'خیلی سریع گزارش می‌فرستی. لطفاً کمی صبر کن و دوباره امتحان کن.'
     suspended: 'حسابت تعلیق شده است.'
+  my_reports:
+    title: "گزارش‌های من"
+    all: "همه"
+    pending: "در انتظار"
+    accepted: "پذیرفته‌شده"
+    rejected: "ردشده"
+    empty_all: "هنوز هیچ گزارشی ثبت نکرده‌ای."
+    empty_pending: "گزارش در انتظاری وجود ندارد."
+    empty_accepted: "گزارش پذیرفته‌شده‌ای وجود ندارد."
+    empty_rejected: "گزارش ردشده‌ای وجود ندارد."
+    report_project: "گزارش پروژه"
+    report_comment: "گزارش نظر"
+    report_user: "گزارش کاربر"
+    report_studio: "گزارش استودیو"
+    category: "دسته‌بندی: %category%"
+    resolved: "رسیدگی‌شده در: %date%"
   appeal:
     button: 'اعتراض'
     title: 'به این تصمیم اعتراض کن'
@@ -1113,6 +1152,8 @@ docs:
   video: "پخش ویدیو (از YouTube بارگذاری می‌شود)"
   comments: "نظرها و نکته‌ها"
   comments_empty: "هنوز نظری نیست. چیزی واضح نیست یا نکته‌ای داری؟ اینجا بنویس."
+  show_replies: "نمایش پاسخ‌ها (%count%)"
+  loading_replies: "در حال بارگیری پاسخ‌ها…"
   reference_jump:
     start: "شروع کن"
     move: "حرکت بده"

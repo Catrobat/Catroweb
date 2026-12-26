@@ -132,27 +132,33 @@ async function uploadCoverImage(url, file) {
   }
 
   if (response.status === 200) {
-    response.json().then((data) => {
-      const uploadedImg = document.querySelector('#studio-img-container img')
-      if (uploadedImg) {
-        updatePictureSources(
-          uploadedImg,
-          data.cover,
-          'detail',
-          '/images/default/thumbnail-card@1x.webp',
-        )
-      }
-    })
-  } else if (response.status === 422) {
-    response.json().then((data) => {
+    const data = await response.json().catch(() => null)
+    if (!data?.cover) {
       showSnackbar(
         '#share-snackbar',
-        extractFieldErrors(data).image_file ||
-          header?.dataset.transError ||
-          'Oops, something did not work. Please try again!',
+        header?.dataset.transError || 'Oops, something did not work. Please try again!',
         SnackbarDuration.error,
       )
-    })
+      return
+    }
+    const uploadedImg = document.querySelector('#studio-img-container img')
+    if (uploadedImg) {
+      updatePictureSources(
+        uploadedImg,
+        data.cover,
+        'detail',
+        '/images/default/thumbnail-card@1x.webp',
+      )
+    }
+  } else if (response.status === 422) {
+    const data = await response.json().catch(() => null)
+    showSnackbar(
+      '#share-snackbar',
+      extractFieldErrors(data)?.image_file ||
+        header?.dataset.transError ||
+        'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
   } else if (response.status === 403) {
     handleAccountState403(response, {
       unverified: header?.dataset.transAccountNotVerified,
@@ -171,7 +177,7 @@ async function uploadCoverImage(url, file) {
 // Report studio button
 const reportStudioBtn = document.getElementById('top-app-bar__btn-report-studio')
 if (reportStudioBtn) {
-  import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+  import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
     reportStudioBtn.addEventListener('click', () => {
       showReportDialog({
         contentType: reportStudioBtn.dataset.contentType,
@@ -191,6 +197,7 @@ if (reportStudioBtn) {
           notePlaceholder: reportStudioBtn.dataset.transReportPlaceholder,
           unverified: reportStudioBtn.dataset.transReportUnverified,
           suspended: reportStudioBtn.dataset.transReportSuspended,
+          ...reportDialogTexts(reportStudioBtn.dataset),
         },
       })
     })
@@ -514,6 +521,7 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
            data-trans-join-studio="${escapeHtml(header.dataset.transJoinStudio)}"
            data-trans-add-project="${escapeHtml(header.dataset.transAddProject)}"
            data-trans-add-comment="${escapeHtml(header.dataset.transAddComment)}"
+           data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
         <a type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--activity"
@@ -524,7 +532,16 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
           <span class="material-icons">schedule</span>
           <span id="activity_count" class="ms-2 activity_count">${studio.activities_count ?? 0}</span>
         </a>
-        ${createModalHtml(modalId, header.dataset.transActivityTitle, listId)}
+        ${createModalHtml(
+          modalId,
+          header.dataset.transActivityTitle,
+          listId,
+          `<button type="button" class="btn btn-outline-primary" aria-controls="${listId}"
+                   data-studio--activity-list-target="loadMore"
+                   data-action="studio--activity-list#loadMoreActivities" hidden>
+             ${escapeHtml(header.dataset.transLoadMore)}
+           </button>`,
+        )}
       </div>
     `
   } else {
@@ -620,13 +637,14 @@ function renderActionButton(header, studio, baseUrl, studioId, isLoggedIn, isAdm
         ${escapeHtml(header.dataset.transBanned)}
       </p>
     `
-  } else if (studio.join_request_status === 'pending') {
+  } else if (studio.is_public === false && studio.join_request_status === 'pending') {
+    // Join requests only exist for private studios; a leftover one on a public studio is ignored.
     container.innerHTML = `
       <button class="studio-detail__header__details__pending-button btn btn-outline-primary btn-block requestPending" disabled>
         ${escapeHtml(header.dataset.transPending)}
       </button>
     `
-  } else if (studio.join_request_status === 'declined') {
+  } else if (studio.is_public === false && studio.join_request_status === 'declined') {
     container.innerHTML = `
       <button class="studio-detail__header__details__declined-button btn btn-outline-danger btn-block requestDecline" disabled>
         ${escapeHtml(header.dataset.transDeclined)}
@@ -720,22 +738,23 @@ function inviteError() {
 }
 
 async function loadInvites() {
-  let response
+  let data
   try {
-    response = await fetch(invitesUrl(), {
+    const response = await fetch(invitesUrl(), {
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     })
+    if (!response.ok) {
+      inviteError()
+      return
+    }
+    ;({ data } = await response.json())
+    if (!Array.isArray(data)) throw new TypeError('The answer contains no list of invites')
   } catch (error) {
     console.error('Loading studio invites failed:', error)
     inviteError()
     return
   }
-  if (!response.ok) {
-    inviteError()
-    return
-  }
-  const { data } = await response.json()
   const list = document.getElementById('studio-invite-list')
   list.replaceChildren(...data.map(renderInvite))
   if (data.length === 0) {

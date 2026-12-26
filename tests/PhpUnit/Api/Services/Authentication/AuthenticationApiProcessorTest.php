@@ -151,6 +151,38 @@ class AuthenticationApiProcessorTest extends TestCase
     $this->processor($user_manager)->connectUserToAccount(['id' => 'g-1', 'email' => 'banned@example.com', 'email_verified' => true], 'google');
   }
 
+  #[DataProvider('providers')]
+  public function testANewAccountIsSavedBeforeItsVerificationAchievementIsUnlocked(string $provider): void
+  {
+    $user = new User();
+    $user_manager = $this->createMock(UserManager::class);
+    $user_manager->method('findOneBy')->willReturn(null);
+    $user_manager->method('findUserByEmail')->willReturn(null);
+    $user_manager->method('findUserByUsername')->willReturn(null);
+    $user_manager->method('isEmailSuspended')->willReturn(false);
+    $user_manager->method('create')->willReturn($user);
+    $user_manager->expects($this->once())->method('updateUser')->with($user)
+      ->willReturnCallback(static function (User $user): void { $user->setId('saved-id'); })
+    ;
+    $achievement_manager = $this->createMock(AchievementManager::class);
+    $achievement_manager->expects($this->once())->method('unlockAchievementAccountVerification')
+      ->with($this->callback(static fn (User $user): bool => 'saved-id' === $user->getId()))
+    ;
+
+    $payload = ['id' => 'id-1', 'email' => 'someone@example.com', 'email_verified' => true];
+
+    $this->assertSame($user, $this->processor($user_manager, $achievement_manager)->connectUserToAccount($payload, $provider));
+    $this->assertTrue($user->isVerified());
+  }
+
+  /**
+   * @return array<string, array{string}>
+   */
+  public static function providers(): array
+  {
+    return ['google' => ['google'], 'apple' => ['apple']];
+  }
+
   private function userManagerFindingByEmail(User $user): UserManager&MockObject
   {
     $user_manager = $this->createMock(UserManager::class);
@@ -160,8 +192,8 @@ class AuthenticationApiProcessorTest extends TestCase
     return $user_manager;
   }
 
-  private function processor(UserManager $user_manager): AuthenticationApiProcessor
+  private function processor(UserManager $user_manager, ?AchievementManager $achievement_manager = null): AuthenticationApiProcessor
   {
-    return new AuthenticationApiProcessor($user_manager, $this->createStub(AuthenticationManager::class), $this->createStub(AchievementManager::class));
+    return new AuthenticationApiProcessor($user_manager, $this->createStub(AuthenticationManager::class), $achievement_manager ?? $this->createStub(AchievementManager::class));
   }
 }

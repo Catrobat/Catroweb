@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Ṣé o dájú pé o fẹ́ pa àsọyé yìí rẹ́?"
   deleteAccountConfirmation: "Pípa àkáǹtì rẹ́?\nṢé o dájú pé o fẹ́ pa àkáǹtì rẹ rẹ́? Èyí yóò tún pa àwọn iṣẹ́ tí o gbé sókè àti àwọn àsọyé rẹ rẹ́!\nKò sí ọ̀nà láti mú ìgbésẹ̀ rẹ padà!\nBẹ́ẹ̀ ni, pa á rẹ́!\nFagilé\n"
   my_projects: "Àwọn iṣẹ́ tí mo pín"
+  following: 'Tuntun láti ọ̀dọ̀ àwọn tí o ń tẹ̀lé'
   trending: "Àwọn iṣẹ́ tí ń gbajúmọ̀"
   popular: "Àwọn iṣẹ́ olókìkí"
   random: "Àwọn iṣẹ́ àìròtẹ́lẹ̀"
@@ -208,9 +209,6 @@ project:
   prefillMachineTranslation: 'Fi ìtumọ̀ ẹ̀rọ kún un'
   machineTranslationFailed: 'Ìtumọ̀ ẹ̀rọ kò sí lọ́wọ́lọ́wọ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i nígbà míì.'
   machineTranslationUnsupported: 'Ìtumọ̀ ẹ̀rọ kò sí fún èdè yìí.'
-  signApp:
-    generate_key: Ṣẹ̀dá kọ́kọ́rọ́
-    help: Ìrànlọ́wọ́
 remixGraph:
   showRemixGraph: "Àwòrán àtúnṣe"
   by: 'by'
@@ -449,6 +447,10 @@ registration:
     helpTitle: "Ṣé o kò rí ímeèlì náà gbà?"
     hint: "Ṣàyẹ̀wò fódà spam rẹ. Ìjápọ̀ náà wúlò fún wákàtí 24."
     resendButton: "Tún ímeèlì ìjẹ́rìísí ránṣẹ́"
+    wrongEmail: 'Ṣé o tẹ àdírẹ́sì ímeèlì tí kò tọ́ sílẹ̀?'
+    changeButton: 'Yí àdírẹ́sì ímeèlì padà'
+    changed: 'Ó ti parí! A ti fi ímeèlì ìjẹ́rìísí tuntun ránṣẹ́ sí àdírẹ́sì tí a tún ṣe.'
+    rateLimited: 'O ti yí àdírẹ́sì ímeèlì rẹ padà ní ìgbà púpọ̀ jù lónìí. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i lọ́la.'
   consentPending:
     title: "À ń dúró de ìfọwọ́sí òbí"
     message: "A ti jẹ́rìí ímeèlì rẹ! Kí o tó lè lo pẹpẹ náà ní kíkún, òbí tàbí alágbàtọ́ kan gbọ́dọ̀ fún ní ìfọwọ́sí."
@@ -585,6 +587,7 @@ admin:
     removableObjects: "Àwọn ohun tí a lè yọ kúrò"
 recommender:
   moreFromThisUser: "Púpọ̀ sí i láti ọ̀dọ̀ %username%"
+  similarProjects: Àwọn iṣẹ́ tó jọra
 codeview:
   title: "Ìwò kóòdù"
 codeView:
@@ -676,6 +679,7 @@ catro-notifications:
   noProjects: "Ó dàbí pé o kò ní ìfitónilétí iṣẹ́ kankan."
   studio-deletion-warning:
     message: 'Ilé-iṣẹ́ ọnà rẹ "%studio_name%" kò ní iṣẹ́ kankan, kò sì sí ohun tó ṣẹlẹ̀ nínú rẹ̀ fún ọjọ́ 90. A óò pa á rẹ́ ní ọjọ́ %days% àyàfi tí o bá fi iṣẹ́ kan kún un.'
+    requester: 'Ilé-iṣẹ́ ọnà "%studio_name%" tí o béèrè láti darapọ̀ mọ́ kò ní iṣẹ́ kankan, kò sì sí ohun tó ṣẹlẹ̀ nínú rẹ̀ fún ọjọ́ 90. A óò pa á rẹ́ ní ọjọ́ %days%, pẹ̀lú ìbéèrè rẹ.'
   project-files-lost:
     message: 'Àṣìṣe sáfà kan mú kí àwọn fáìlì %count% nínú àwọn iṣẹ́ rẹ sọnù: %projects%. A ti fi wọ́n pamọ́ títí tí o fi máa tún gbé wọn sókè láti Pocket Code. A óò pa àwọn iṣẹ́ tí a kò tún gbé sókè láàárín ọjọ́ 14 rẹ́.'
     more: 'àti %count% mìíràn'
@@ -1017,7 +1021,26 @@ notForKids:
   confirmYes: "Bẹ́ẹ̀ ni, tẹ̀síwájú!"
 moderation:
   report:
-    title: "Jábọ̀ %content_type% yìí"
+    title_project: "Jábọ̀ iṣẹ́ àkànṣe yìí"
+    title_comment: "Jábọ̀ ọ̀rọ̀ yìí"
+    title_user: "Jábọ̀ olùlò yìí"
+    title_studio: "Jábọ̀ ilé-iṣẹ́ yìí"
+    note_label: "Àlàyé afikún"
+    select_category: "Jọ̀wọ́ yan ẹ̀ka kan"
+    category:
+      copyright: "Ẹ̀tọ́ àwòkọ"
+      sexual_content: "Àkóónú ìbálòpọ̀"
+      graphic_violence: "Ìwà ipá líle"
+      hateful_content: "Àkóónú ìkórìíra"
+      improper_rating: "Ìdíwọ̀n tí kò tọ́"
+      spam: "Àwúrúju"
+      other: "Òmíràn"
+      inappropriate: "Kò yẹ"
+      harassment: "Ìyọlẹ́nu"
+      impersonation: "Ìpẹ́ra bí ẹlòmíràn"
+      inappropriate_profile: "Àkọọ́lẹ̀ tí kò yẹ"
+      spam_account: "Àkọọ́lẹ̀ àwúrúju"
+      inappropriate_content: "Àkóónú tí kò yẹ"
     reason_placeholder: "Jọ̀wọ́ ṣàlàyé ìdí tí o fi ń jábọ̀ èyí..."
     submit: "Fi Ìròyìn Ránṣẹ́"
     success: "A ti fi ìròyìn rẹ ránṣẹ́. O ṣé."
@@ -1027,6 +1050,22 @@ moderation:
     unverified: "Jọ̀wọ́ rí i dájú pé o ti wọlé àti pé a ti jẹ́rìí ímeèlì àkáǹtì rẹ."
     rate_limited: "Ò ń fi ìròyìn ránṣẹ́ ní kíákíá jù. Jọ̀wọ́ dúró kí o sì gbìyànjú lẹ́ẹ̀kan sí i."
     suspended: "A ti dá àkáǹtì rẹ dúró."
+  my_reports:
+    title: "Àwọn ìjábọ̀ mi"
+    all: "Gbogbo wọn"
+    pending: "Ń dúró"
+    accepted: "Ti gbà"
+    rejected: "Ti kọ̀"
+    empty_all: "O kò tíì jábọ̀ nǹkankan."
+    empty_pending: "Kò sí ìjábọ̀ tó ń dúró."
+    empty_accepted: "Kò sí ìjábọ̀ tí a gbà."
+    empty_rejected: "Kò sí ìjábọ̀ tí a kọ̀."
+    report_project: "Ìjábọ̀ iṣẹ́ àkànṣe"
+    report_comment: "Ìjábọ̀ ọ̀rọ̀"
+    report_user: "Ìjábọ̀ olùlò"
+    report_studio: "Ìjábọ̀ ilé-iṣẹ́"
+    category: "Ẹ̀ka: %category%"
+    resolved: "Ti yanjú: %date%"
   appeal:
     button: "Pe ẹjọ́"
     title: "Pe ẹjọ́ ìpinnu yìí"
@@ -1088,6 +1127,8 @@ docs:
   video: "Ṣe fídíò (ó ń gbé wọlé láti YouTube)"
   comments: "Àwọn àsọyé àti ìmọ̀ràn"
   comments_empty: "Kò sí àsọyé kankan síbẹ̀. Ṣé ohun kan kò yé ọ, tàbí o ní ìmọ̀ràn kan? Kọ ọ́ síbí."
+  show_replies: "Fi àwọn ìdáhùn hàn (%count%)"
+  loading_replies: "Àwọn ìdáhùn ń wọlé…"
   reference_jump:
     start: "Bẹ̀rẹ̀"
     move: "Gbé"

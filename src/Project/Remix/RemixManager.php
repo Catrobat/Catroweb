@@ -144,7 +144,7 @@ class RemixManager
         'username' => $catrobat_nodes_data[$node_id]['username'] ?? null,
         '_ownerId' => $catrobat_nodes_data[$node_id]['ownerId'] ?? null,
         'notForKids' => ($catrobat_nodes_data[$node_id]['not_for_kids'] ?? 0) > 0,
-        '_hidden' => isset($catrobat_nodes_data[$node_id]) && (!$catrobat_nodes_data[$node_id]['visible'] || $catrobat_nodes_data[$node_id]['auto_hidden']),
+        '_hidden' => isset($catrobat_nodes_data[$node_id]) && (!$catrobat_nodes_data[$node_id]['visible'] || $catrobat_nodes_data[$node_id]['auto_hidden'] || ($catrobat_nodes_data[$node_id]['has_missing_files'] ?? false)),
       ];
     }
 
@@ -196,19 +196,6 @@ class RemixManager
     ];
   }
 
-  public function removeAllRelations(): void
-  {
-    $this->project_remix_repository->removeAllRelations();
-    $this->project_remix_backward_repository->removeAllRelations();
-    $this->scratch_project_remix_repository->removeAllRelations();
-  }
-
-  public function markAllUnseenRemixRelationsAsSeen(\DateTime $seen_at): void
-  {
-    $this->project_remix_repository->markAllUnseenRelationsAsSeen($seen_at);
-    $this->project_remix_backward_repository->markAllUnseenRelationsAsSeen($seen_at);
-  }
-
   public function getProjectRepository(): ProjectRepository
   {
     return $this->project_repository;
@@ -229,6 +216,9 @@ class RemixManager
     do {
       $previous_descendant_ids = $catrobat_ids_of_whole_graph;
       $catrobat_ids_of_whole_graph = $this->project_remix_repository->getGraphDescendantIds($catrobat_ids_of_whole_graph);
+      if (!in_array($project_id, $catrobat_ids_of_whole_graph, true)) {
+        $catrobat_ids_of_whole_graph[] = $project_id;
+      }
 
       $diff_new = array_diff($catrobat_ids_of_whole_graph, $previous_descendant_ids);
       $diff_previous = array_diff($previous_descendant_ids, $catrobat_ids_of_whole_graph);

@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\File\File;
 
 class ProjectFileRepository
 {
+  final public const string STAGED_SUFFIX = '.catrobat.upload';
+
   public string $zip_dir;
 
   protected string $extract_dir;
@@ -69,11 +71,33 @@ class ProjectFileRepository
     $this->filesystem->copy($file->getPathname(), $this->zip_dir.$id.'.catrobat');
   }
 
+  /**
+   * Copies the zip next to the stored ones, so that publishing it is only a rename and needs no more disk space.
+   */
+  public function stageProjectZipFile(File $file): string
+  {
+    $staged_path = $this->zip_dir.bin2hex(random_bytes(16)).self::STAGED_SUFFIX;
+    try {
+      $this->filesystem->copy($file->getPathname(), $staged_path);
+    } catch (\Throwable $throwable) {
+      $this->filesystem->remove($staged_path);
+      throw $throwable;
+    }
+
+    return $staged_path;
+  }
+
+  public function publishStagedZipFile(string $staged_path, string $id): void
+  {
+    $this->filesystem->rename($staged_path, $this->zip_dir.$id.'.catrobat', true);
+  }
+
   public function getProjectZipFile(string $id): File
   {
     return new File($this->zip_dir.$id.'.catrobat');
   }
 
+  /** @phpstan-impure */
   public function checkIfProjectZipFileExists(string $id): bool
   {
     return file_exists($this->zip_dir.$id.'.catrobat');

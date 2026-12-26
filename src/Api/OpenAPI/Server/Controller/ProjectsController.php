@@ -482,7 +482,7 @@ class ProjectsController extends Controller
       return $response;
     }
     $asserts = [];
-    $asserts[] = new Assert\Choice(choices: ['recent', 'random', 'most_viewed', 'most_downloaded', 'example', 'scratch', 'recommended', 'trending', 'popular']);
+    $asserts[] = new Assert\Choice(choices: ['recent', 'following', 'random', 'most_viewed', 'most_downloaded', 'example', 'scratch', 'recommended', 'trending', 'popular']);
     $asserts[] = new Assert\Type('string');
     $response = $this->validate($category, $asserts);
     if ($response instanceof Response) {

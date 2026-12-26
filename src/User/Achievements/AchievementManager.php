@@ -42,11 +42,6 @@ class AchievementManager
     return $this->achievement_repository->findAll();
   }
 
-  public function countAllEnabledAchievements(): int
-  {
-    return $this->achievement_repository->countAllEnabledAchievements();
-  }
-
   /**
    * @return UserAchievement[]
    */
@@ -105,11 +100,6 @@ class AchievementManager
     return $this->mapUserAchievementsToAchievements($this->findUserAchievements($user));
   }
 
-  public function findMostRecentUserAchievement(User $user): ?UserAchievement
-  {
-    return $this->user_achievement_repository->findMostRecentUserAchievement($user);
-  }
-
   /**
    * @throws \Exception
    */
@@ -152,8 +142,9 @@ class AchievementManager
    */
   public function unlockAchievementPerfectProfile(User $user): ?UserAchievement
   {
-    // A legacy base64 avatar counts until the backfill (catro:migrate:avatars) has given it a key.
-    if (is_null($user->getAvatarKey()) && is_null($user->getAvatar())) {
+    $has_avatar_key = null !== $user->getAvatarKey() && '' !== $user->getAvatarKey();
+    $has_legacy_avatar = null !== $user->getAvatar() && '' !== $user->getAvatar();
+    if (!$has_avatar_key && !$has_legacy_avatar) {
       return null;
     }
 

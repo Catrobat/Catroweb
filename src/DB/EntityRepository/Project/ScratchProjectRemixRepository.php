@@ -52,15 +52,4 @@ class ScratchProjectRemixRepository extends ServiceEntityRepository
       ->execute()
     ;
   }
-
-  public function removeAllRelations(): void
-  {
-    $qb = $this->createQueryBuilder('s');
-
-    $qb
-      ->delete()
-      ->getQuery()
-      ->execute()
-    ;
-  }
 }

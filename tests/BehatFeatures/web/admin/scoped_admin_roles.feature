@@ -25,9 +25,79 @@ Feature: Scoped admin roles
     Examples:
       | role              | page                          |
       | ROLE_FEATURED     | /admin/user/list              |
+      | ROLE_FEATURED     | /admin/project/list           |
+      | ROLE_FEATURED     | /admin/studio/list            |
       | ROLE_APPROVE      | /admin/moderation/report/list |
+      | ROLE_APPROVE      | /admin/user/list              |
       | ROLE_MEDIAPACKAGE | /admin/featured/banner/list   |
       | ROLE_STATISTICS   | /admin/project/list           |
+
+  Scenario Outline: A scoped admin can search the users, projects and studios the own forms link to
+    Given there are users:
+      | id | name  |
+      | 2  | Owner |
+    And there are projects:
+      | id | name         | owned by |
+      | 1  | find project | Owner    |
+    And there are studios:
+      | id | name        |
+      | 1  | find studio |
+    And I am a user with role "<role>"
+    When I GET "/admin/core/get-autocomplete-items?_sonata_admin=<admin>&field=<field>&q=<query>"
+    Then the response status code should be "200"
+    And the client response should contain "<found>"
+
+    Examples:
+      | role            | admin                                             | field   | query | found        |
+      | ROLE_FEATURED   | admin.block.featured.banners                      | project | find  | find project |
+      | ROLE_FEATURED   | admin.block.featured.banners                      | studio  | find  | find studio  |
+      | ROLE_APPROVE    | admin.block.projects.overview                     | user    | Own   | Owner        |
+      | ROLE_APPROVE    | admin.block.projects.approve                      | user    | Own   | Owner        |
+      | ROLE_STATISTICS | admin.block.statistics.project_custom_translation | project | find  | find project |
+
+  Scenario Outline: A scoped admin cannot search through another section's form
+    Given there are users:
+      | id | name  |
+      | 2  | Owner |
+    And there are projects:
+      | id | name         | owned by |
+      | 1  | find project | Owner    |
+    And I am a user with role "<role>"
+    When I GET "/admin/core/get-autocomplete-items?_sonata_admin=<admin>&field=<field>&q=<query>"
+    Then the response status code should be "403"
+
+    Examples:
+      | role              | admin                                             | field   | query |
+      | ROLE_FEATURED     | admin.block.projects.overview                     | user    | Own   |
+      | ROLE_STATISTICS   | admin.block.featured.banners                      | project | find  |
+      | ROLE_MEDIAPACKAGE | admin.block.statistics.project_custom_translation | project | find  |
+
+  Scenario Outline: A scoped admin's search ignores other filters in the URL, which would reveal more than names
+    Given there are users:
+      | id | name  | email             |
+      | 2  | Owner | owner@example.com |
+    And there are projects:
+      | id | name         | owned by |
+      | 1  | find project | Owner    |
+    And I am a user with role "<role>"
+    When I GET "/admin/core/get-autocomplete-items?_sonata_admin=<admin>&field=<field>&q=<query>&<filter>"
+    Then the response status code should be "200"
+    And the client response should contain "<found>"
+
+    Examples:
+      | role            | admin                                             | field   | query | filter                                  | found        |
+      | ROLE_APPROVE    | admin.block.projects.overview                     | user    | Own   | filter[email][value]=nobody@example.com | Owner        |
+      | ROLE_FEATURED   | admin.block.featured.banners                      | project | find  | filter[user__username][value]=Nobody    | find project |
+      | ROLE_STATISTICS | admin.block.statistics.project_custom_translation | project | find  | filter[user__username][value]=Nobody    | find project |
+
+  Scenario: The search keeps the URL filters for an admin who may open the list
+    Given there are users:
+      | id | name  | email             |
+      | 2  | Owner | owner@example.com |
+    And I am a logged in as super admin
+    When I GET "/admin/core/get-autocomplete-items?_sonata_admin=admin.block.projects.overview&field=user&q=Own&filter[email][value]=nobody@example.com"
+    Then the response status code should be "200"
+    And the client response should not contain "Owner"
 
   Scenario Outline: A scoped admin sees the admin button
     Given I am a user with role "<role>"

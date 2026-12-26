@@ -10,12 +10,15 @@ use App\DB\Enum\ContentType;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\System\Mail\MailerAdapter;
+use App\User\ReindexUserProjects;
 use App\User\UserAvatarService;
 use App\User\UserManager;
 use OpenAPI\Server\Model\UpdateUserRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -46,6 +49,26 @@ class UserApiProcessorTest extends TestCase
     ;
 
     $this->updateUser($mailer, ['username' => 'Renamed', 'email' => 'new@example.com']);
+  }
+
+  public function testRenamingTheUserReindexesTheirProjects(): void
+  {
+    $bus = $this->createMock(MessageBusInterface::class);
+    $bus->expects($this->once())
+      ->method('dispatch')
+      ->with($this->callback(static fn (object $message): bool => $message instanceof ReindexUserProjects && 'u1' === $message->user_id))
+      ->willReturn(new Envelope(new \stdClass()))
+    ;
+
+    $this->updateUser($this->createStub(MailerAdapter::class), ['username' => 'Renamed'], bus: $bus);
+  }
+
+  public function testAnUpdateWithoutANewUsernameDoesNotReindexTheProjects(): void
+  {
+    $bus = $this->createMock(MessageBusInterface::class);
+    $bus->expects($this->never())->method('dispatch');
+
+    $this->updateUser($this->createStub(MailerAdapter::class), ['username' => 'Catrobat', 'about' => 'Hello'], bus: $bus);
   }
 
   public function testAnUpdateWithoutANewEmailSendsNoNotice(): void
@@ -148,12 +171,22 @@ class UserApiProcessorTest extends TestCase
       $auto_moderation ?? $this->createStub(AutoModerationService::class),
       $this->createStub(MailerAdapter::class),
       $this->createStub(TranslatorInterface::class),
+      $this->createBus(),
     );
   }
 
-  private function updateUser(MailerAdapter $mailer, array $request_data, bool $verified = true): void
+  private function createBus(): MessageBusInterface
+  {
+    $bus = $this->createStub(MessageBusInterface::class);
+    $bus->method('dispatch')->willReturn(new Envelope(new \stdClass()));
+
+    return $bus;
+  }
+
+  private function updateUser(MailerAdapter $mailer, array $request_data, bool $verified = true, ?MessageBusInterface $bus = null): void
   {
     $user = new User();
+    $user->setId('u1');
     $user->setUsername('Catrobat');
     $user->setEmail('old@example.com');
     $user->setVerified($verified);
@@ -165,6 +198,7 @@ class UserApiProcessorTest extends TestCase
       $this->createStub(AutoModerationService::class),
       $mailer,
       $this->createStub(TranslatorInterface::class),
+      $bus ?? $this->createBus(),
     );
 
     $processor->updateUser($user, new UpdateUserRequest($request_data));

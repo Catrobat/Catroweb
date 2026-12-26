@@ -165,7 +165,7 @@ services:
   # --- CAPTCHA (Cap - self-hosted, proof-of-work):
 
   cap.catroweb:
-    image: tiago2/cap:4.1.3
+    image: tiago2/cap:4.1.4
     container_name: cap.catroweb
     ports:
       - '127.0.0.1:3000:3000'

@@ -153,6 +153,7 @@ project:
     Áno, vymazať!
     Zrušiť
   my_projects: Moje zdieľané projekty
+  following: 'Novinky od ľudí, ktorých sledujete'
   trending: Populárne práve teraz
   popular: Populárne projekty
   random: Náhodné projekty
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Vyplniť strojovým prekladom'
   machineTranslationFailed: 'Strojový preklad momentálne nie je dostupný. Skús to neskôr.'
   machineTranslationUnsupported: 'Strojový preklad pre tento jazyk nie je dostupný.'
-  signApp:
-    generate_key: Vygenerovať kľúč
-    help: Pomoc
 remixGraph:
   showRemixGraph: 'Graf remixov'
   by: 'od'
@@ -470,6 +468,10 @@ registration:
     helpTitle: "Neprišiel ti e-mail?"
     hint: "Pozri sa do priečinka so spamom. Odkaz platí 24 hodín."
     resendButton: "Znova poslať overovací e-mail"
+    wrongEmail: 'Zadal si nesprávnu e-mailovú adresu?'
+    changeButton: 'Zmeniť e-mailovú adresu'
+    changed: 'Hotovo! Poslali sme nový overovací e-mail na opravenú adresu.'
+    rateLimited: 'Dnes si svoju e-mailovú adresu zmenil príliš veľakrát. Skús to znova zajtra.'
   consentPending:
     title: "Čaká sa na súhlas rodiča"
     message: "Tvoj e-mail je overený! Skôr než budeš môcť platformu naplno používať, musí rodič alebo zákonný zástupca udeliť súhlas."
@@ -608,6 +610,7 @@ admin:
     removableObjects: Odstrániteľné objekty
 recommender:
   moreFromThisUser: Viac od používateľa %username%
+  similarProjects: Podobné projekty
 codeview:
   title: 'Zobrazenie kódu'
 codeView:
@@ -699,6 +702,7 @@ catro-notifications:
   noProjects: "Zdá sa, že nemáš žiadne upozornenia na projekty."
   studio-deletion-warning:
     message: 'Tvoje štúdio „%studio_name%“ nemá žiadne projekty a 90 dní sa v ňom nič nedialo. Ak doň nepridáš projekt, bude vymazané o %days% dní.'
+    requester: 'Štúdio „%studio_name%“, o pripojenie ku ktorému máš požiadané, nemá žiadne projekty a 90 dní sa v ňom nič nedialo. Bude vymazané o %days% dní aj s tvojou žiadosťou.'
   project-files-lost:
     message: 'Chyba servera spôsobila stratu súborov %count% tvojich projektov: %projects%. Sú skryté, kým ich znova nenahráš z Pocket Code. Projekty, ktoré do 14 dní znova nenahráš, budú vymazané.'
     more: 'a ďalšie (%count%)'
@@ -1040,7 +1044,26 @@ notForKids:
   confirmYes: 'Áno, pokračovať!'
 moderation:
   report:
-    title: "Nahlásiť: %content_type%"
+    title_project: "Nahlásiť tento projekt"
+    title_comment: "Nahlásiť tento komentár"
+    title_user: "Nahlásiť tohto používateľa"
+    title_studio: "Nahlásiť toto štúdio"
+    note_label: "Ďalšie podrobnosti"
+    select_category: "Vyber kategóriu"
+    category:
+      copyright: "Autorské práva"
+      sexual_content: "Sexuálny obsah"
+      graphic_violence: "Explicitné násilie"
+      hateful_content: "Nenávistný obsah"
+      improper_rating: "Nesprávne hodnotenie"
+      spam: "Spam"
+      other: "Iné"
+      inappropriate: "Nevhodné"
+      harassment: "Obťažovanie"
+      impersonation: "Vydávanie sa za niekoho iného"
+      inappropriate_profile: "Nevhodný profil"
+      spam_account: "Spamový účet"
+      inappropriate_content: "Nevhodný obsah"
     reason_placeholder: "Popíš, prečo to nahlasuješ..."
     submit: "Odoslať nahlásenie"
     success: "Tvoje nahlásenie bolo odoslané. Ďakujeme."
@@ -1050,6 +1073,22 @@ moderation:
     unverified: "Uisti sa, že si prihlásený a e-mail tvojho účtu je overený."
     rate_limited: "Posielaš nahlásenia príliš rýchlo. Chvíľu počkaj a skús to znova."
     suspended: "Tvoj účet je pozastavený."
+  my_reports:
+    title: "Moje hlásenia"
+    all: "Všetky"
+    pending: "Čakajúce"
+    accepted: "Prijaté"
+    rejected: "Zamietnuté"
+    empty_all: "Zatiaľ si neodoslal(a) žiadne hlásenie."
+    empty_pending: "Žiadne čakajúce hlásenia."
+    empty_accepted: "Žiadne prijaté hlásenia."
+    empty_rejected: "Žiadne zamietnuté hlásenia."
+    report_project: "Hlásenie projektu"
+    report_comment: "Hlásenie komentára"
+    report_user: "Hlásenie používateľa"
+    report_studio: "Hlásenie štúdia"
+    category: "Kategória: %category%"
+    resolved: "Vyriešené: %date%"
   appeal:
     button: "Odvolať sa"
     title: "Odvolať sa proti tomuto rozhodnutiu"
@@ -1111,6 +1150,8 @@ docs:
   video: "Prehrať video (načíta sa z YouTube)"
   comments: "Komentáre a tipy"
   comments_empty: "Zatiaľ žiadne komentáre. Je niečo nejasné, alebo máš tip? Napíš ho sem."
+  show_replies: "Zobraziť odpovede (%count%)"
+  loading_replies: "Načítavajú sa odpovede…"
   reference_jump:
     start: "Začni"
     move: "Pohni"

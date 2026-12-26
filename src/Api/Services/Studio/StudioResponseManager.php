@@ -71,22 +71,24 @@ class StudioResponseManager extends AbstractResponseManager
       ->setIsPublic($studio->isIsPublic())
       ->setEnableComments($studio->isAllowComments())
       ->setCover($this->studio_manager->getCoverVariants($studio))
-      ->setMembersCount($preloaded_counts['users'][$id] ?? $this->studio_manager->countStudioUsers($studio))
-      ->setProjectsCount($preloaded_counts['projects'][$id] ?? $this->studio_manager->countStudioProjects($studio, $viewer))
-      ->setActivitiesCount($preloaded_counts['activities'][$id] ?? $this->studio_manager->countStudioActivities($studio))
-      ->setCommentsCount($preloaded_counts['comments'][$id] ?? $this->studio_manager->countStudioComments($studio))
+      ->setMembersCount(null === $preloaded_counts ? $this->studio_manager->countStudioUsers($studio) : ($preloaded_counts['users'][$id] ?? 0))
+      ->setProjectsCount(null === $preloaded_counts ? $this->studio_manager->countStudioProjects($studio, $viewer) : ($preloaded_counts['projects'][$id] ?? 0))
+      ->setActivitiesCount(null === $preloaded_counts ? $this->studio_manager->countStudioActivities($studio) : ($preloaded_counts['activities'][$id] ?? 0))
+      ->setCommentsCount(null === $preloaded_counts ? $this->studio_manager->countStudioComments($studio) : ($preloaded_counts['comments'][$id] ?? 0))
     ;
   }
 
   /**
-   * @param array{users: array<string, int>, projects: array<string, int>, activities: array<string, int>, comments: array<string, int>}|null $preloaded_counts
+   * @param array{users: array<string, int>, projects: array<string, int>, activities: array<string, int>, comments: array<string, int>}|null  $preloaded_counts
+   * @param array{memberships: array<string, StudioUser>, requests: array<string, StudioJoinRequest>, pending_counts: array<string, int>}|null $preloaded_context
    */
-  public function createStudioResponseWithUserContext(Studio $studio, ?User $user, ?array $preloaded_counts = null): StudioResponse
+  public function createStudioResponseWithUserContext(Studio $studio, ?User $user, ?array $preloaded_counts = null, ?array $preloaded_context = null): StudioResponse
   {
     $response = $this->createStudioResponse($studio, $preloaded_counts, $user);
 
     if ($user instanceof User) {
-      $studio_user = $this->studio_manager->findStudioUser($user, $studio);
+      $id = $studio->getId() ?? '';
+      $studio_user = null === $preloaded_context ? $this->studio_manager->findStudioUser($user, $studio) : ($preloaded_context['memberships'][$id] ?? null);
       $userRole = true === $studio_user?->isActive() ? $studio_user->getRole() : null;
       $response->setIsMember(null !== $userRole);
       $response->setIsBanned(StudioUser::STATUS_BANNED === $studio_user?->getStatus());
@@ -94,11 +96,11 @@ class StudioResponseManager extends AbstractResponseManager
 
       if ('admin' === $userRole) {
         $response->setPendingJoinRequestsCount(
-          count($this->studio_manager->findPendingJoinRequests($studio))
+          null === $preloaded_context ? $this->studio_manager->countPendingJoinRequests($studio) : ($preloaded_context['pending_counts'][$id] ?? 0)
         );
       }
 
-      $joinRequest = $this->studio_manager->findJoinRequestByUserAndStudio($user, $studio);
+      $joinRequest = null === $preloaded_context ? $this->studio_manager->findJoinRequestByUserAndStudio($user, $studio) : ($preloaded_context['requests'][$id] ?? null);
       $response->setJoinRequestStatus($joinRequest?->getStatus());
     }
 
@@ -107,16 +109,30 @@ class StudioResponseManager extends AbstractResponseManager
 
   /**
    * @param Studio[] $studios
+   *
+   * @return StudioResponse[]
    */
-  public function createStudioListResponse(array $studios, bool $has_more, ?User $user = null, ?int $current_offset = null): StudioListResponse
+  public function createStudioResponses(array $studios, ?User $user = null): array
   {
     $studioIds = array_filter(array_map(static fn (Studio $s) => $s->getId(), $studios));
     $preloaded_counts = $this->studio_manager->countStudioStatsBatch($studioIds, $user);
 
+    $preloaded_context = null === $user ? null : $this->studio_manager->findStudioUserContextBatch($studioIds, $user);
+
     $data = [];
     foreach ($studios as $studio) {
-      $data[] = $this->createStudioResponseWithUserContext($studio, $user, $preloaded_counts);
+      $data[] = $this->createStudioResponseWithUserContext($studio, $user, $preloaded_counts, $preloaded_context);
     }
+
+    return $data;
+  }
+
+  /**
+   * @param Studio[] $studios
+   */
+  public function createStudioListResponse(array $studios, bool $has_more, ?User $user = null, ?int $current_offset = null): StudioListResponse
+  {
+    $data = $this->createStudioResponses($studios, $user);
 
     $next_cursor = null;
     if ($has_more && [] !== $studios) {

@@ -42,9 +42,9 @@
     {% set my_avatar_variants = user_avatar_variants(app.user) %}
     <div class="profile__basic-info__avatar">
       {{ responsive_image.picture(my_avatar_variants, 'profile.picture'|trans({}, 'catroweb'), {class: 'profile__basic-info__avatar__img', loading: 'eager', fallback: (app.user.avatar is not empty ? app.user.avatar : asset('images/default/avatar_default-thumb@1x.webp'))}) }}
-      <div class="profile__basic-info__avatar__btn-change"
-           aria-label="{{ 'profile.changePicture'|trans({}, 'catroweb') }}"><span
-            class="material-icons">photo_camera</span></div>
+      <button type="button" class="profile__basic-info__avatar__btn-change"
+              aria-label="{{ 'profile.changePicture'|trans({}, 'catroweb') }}"><span
+            class="material-icons" aria-hidden="true">photo_camera</span></button>
     </div>
     <div class="profile__basic-info__text">
       <div class="profile__basic-info__text__name" aria-label="{{ 'username'|trans({}, 'catroweb') }}">

@@ -98,6 +98,39 @@ class UserDataExportResponseProfile
   protected ?\DateTime $created_at = null;
 
   /**
+   * Format: YYYY-MM-DD.
+   *
+   * @SerializedName("date_of_birth")
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $date_of_birth = null;
+
+  /**
+   * Email address of the parent or guardian, if there is one.
+   *
+   * @SerializedName("parent_email")
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $parent_email = null;
+
+  /**
+   * State of the parental consent.
+   *
+   * @SerializedName("consent_status")
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $consent_status = null;
+
+  /**
    * Constructor.
    *
    * @param array|null $data Associated array of property values initializing the model
@@ -111,6 +144,9 @@ class UserDataExportResponseProfile
       $this->about = array_key_exists('about', $data) ? $data['about'] : $this->about;
       $this->currently_working_on = array_key_exists('currently_working_on', $data) ? $data['currently_working_on'] : $this->currently_working_on;
       $this->created_at = array_key_exists('created_at', $data) ? $data['created_at'] : $this->created_at;
+      $this->date_of_birth = array_key_exists('date_of_birth', $data) ? $data['date_of_birth'] : $this->date_of_birth;
+      $this->parent_email = array_key_exists('parent_email', $data) ? $data['parent_email'] : $this->parent_email;
+      $this->consent_status = array_key_exists('consent_status', $data) ? $data['consent_status'] : $this->consent_status;
     }
   }
 
@@ -230,6 +266,72 @@ class UserDataExportResponseProfile
   public function setCreatedAt(?\DateTime $created_at = null): self
   {
     $this->created_at = $created_at;
+
+    return $this;
+  }
+
+  /**
+   * Gets date_of_birth.
+   */
+  public function getDateOfBirth(): ?string
+  {
+    return $this->date_of_birth;
+  }
+
+  /**
+   * Sets date_of_birth.
+   *
+   * @param string|null $date_of_birth Format: YYYY-MM-DD
+   *
+   * @return $this
+   */
+  public function setDateOfBirth(?string $date_of_birth = null): self
+  {
+    $this->date_of_birth = $date_of_birth;
+
+    return $this;
+  }
+
+  /**
+   * Gets parent_email.
+   */
+  public function getParentEmail(): ?string
+  {
+    return $this->parent_email;
+  }
+
+  /**
+   * Sets parent_email.
+   *
+   * @param string|null $parent_email Email address of the parent or guardian, if there is one
+   *
+   * @return $this
+   */
+  public function setParentEmail(?string $parent_email = null): self
+  {
+    $this->parent_email = $parent_email;
+
+    return $this;
+  }
+
+  /**
+   * Gets consent_status.
+   */
+  public function getConsentStatus(): ?string
+  {
+    return $this->consent_status;
+  }
+
+  /**
+   * Sets consent_status.
+   *
+   * @param string|null $consent_status State of the parental consent
+   *
+   * @return $this
+   */
+  public function setConsentStatus(?string $consent_status = null): self
+  {
+    $this->consent_status = $consent_status;
 
     return $this;
   }

@@ -95,8 +95,15 @@ export function MediaLib(
       }
 
       isLoading = true
+      let loadedSuccessfully = false
       fetch(buildUrl(nextCursor))
-        .then((response) => response.json())
+        .then((response) => {
+          // An error answer (e.g. 500) can carry a JSON body too: it is no empty page
+          if (!response.ok) {
+            throw new Error(`Unexpected response status ${response.status}`)
+          }
+          return response.json()
+        })
         .then((responseData) => {
           // API returns {data: [], next_cursor, has_more}
           const envelope = normalizeApiResponse(responseData)
@@ -114,12 +121,15 @@ export function MediaLib(
             let fileFlavorArray = []
             if ('flavors' in file && Array.isArray(file.flavors)) {
               fileFlavorArray = file.flavors
-            } else if ('flavor' in file) {
+            } else if (file.flavor) {
               fileFlavorArray.push(file.flavor)
             }
 
-            const isFlavored = !fileFlavorArray.includes('pocketcode')
-            const flavorFound = fileFlavorArray.some((item) => acceptedFlavors.includes(item))
+            // A file without any flavor fits every flavor, like in the overview.
+            const hasFlavors = fileFlavorArray.length > 0
+            const isFlavored = hasFlavors && !fileFlavorArray.includes('pocketcode')
+            const flavorFound =
+              !hasFlavors || fileFlavorArray.some((item) => acceptedFlavors.includes(item))
             if (!flavorFound) {
               return
             }
@@ -220,9 +230,14 @@ export function MediaLib(
 
           const searchResultsEl = document.getElementById('search-results')
           const searchResultsText = document.getElementById('search-results-text')
-          if (searchQuery && searchResultsEl && searchResultsText) {
+          if (searchResultsEl && searchResultsText) {
             if (displayedAssets === 0 && !hasMore) {
               searchResultsText.textContent = translations.noResults
+              // The "search results" heading only fits a search
+              const heading = searchResultsEl.querySelector('h1')
+              if (heading) {
+                heading.style.display = searchQuery ? '' : 'none'
+              }
               searchResultsEl.style.display = 'block'
             } else {
               searchResultsEl.style.display = 'none'
@@ -230,6 +245,7 @@ export function MediaLib(
           }
 
           showCategoryContent()
+          loadedSuccessfully = true
         })
         .catch((error) => {
           console.error(`Error loading media library category ${categoryName}`, error)
@@ -237,17 +253,26 @@ export function MediaLib(
         })
         .finally(() => {
           isLoading = false
+          // The files of a page may all be filtered out by flavor. Then the page can't be
+          // scrolled, so no scroll event would ever load the next one.
+          if (loadedSuccessfully && isNearPageEnd()) {
+            loadMoreAssets()
+          }
         })
+    }
+
+    function isNearPageEnd() {
+      const threshold = 240
+      const scrollPosition = window.innerHeight + window.scrollY
+      const pageHeight = document.documentElement.scrollHeight
+      return scrollPosition >= pageHeight - threshold
     }
 
     window.addEventListener('scroll', () => {
       if (isLoading || !hasMore) {
         return
       }
-      const threshold = 240
-      const scrollPosition = window.innerHeight + window.scrollY
-      const pageHeight = document.documentElement.scrollHeight
-      if (scrollPosition >= pageHeight - threshold) {
+      if (isNearPageEnd()) {
         loadMoreAssets()
       }
     })
@@ -289,13 +314,18 @@ export function MediaLib(
       imageContainer.appendChild(buildImageFromFile(file))
     } else if (file.file_type === 'sound') {
       imageContainer.setAttribute('data-filetype', 'audio')
-      audio = new Audio(file.download_url)
+      // Every request to the download URL counts as a download, so nothing is loaded before the sound is played.
+      audio = new Audio()
+      audio.preload = 'none'
+      audio.src = file.download_url
 
       previewBtn = document.createElement('i')
       previewBtn.classList.add('audio-control', 'material-icons')
       previewBtn.textContent = 'play_arrow'
 
-      previewBtn.addEventListener('click', () => {
+      previewBtn.addEventListener('click', (event) => {
+        // The file around the button is selected by a click.
+        event.stopPropagation()
         if (audio.paused) {
           previewBtn.textContent = 'pause'
           audio.play()
@@ -303,7 +333,6 @@ export function MediaLib(
           previewBtn.textContent = 'play_arrow'
           audio.pause()
         }
-        return false
       })
 
       audio.onended = () => {

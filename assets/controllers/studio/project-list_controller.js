@@ -13,7 +13,7 @@ export default class extends Controller {
     batchAddProjectsUrl: String,
     removeProjectUrl: String,
     userRole: String,
-    isLoggedIn: Boolean,
+    userId: String,
   }
 
   static targets = ['container', 'loadMore', 'noProjects', 'description']
@@ -38,9 +38,9 @@ export default class extends Controller {
   // When userRole value is updated dynamically (e.g., from StudioDetailPage.js after API),
   // show/hide pre-rendered remove buttons
   userRoleValueChanged() {
-    const show = this._canRemove()
     this.containerTarget.querySelectorAll('.js-remove-action').forEach((el) => {
-      el.style.display = show ? '' : 'none'
+      const { authorId } = el.closest('.projects-list-item-wrapper').dataset
+      el.style.display = this._canRemove(authorId) ? '' : 'none'
     })
   }
 
@@ -113,14 +113,13 @@ export default class extends Controller {
     }
   }
 
-  _canRemove() {
-    return (
-      this.userRoleValue === 'admin' || (this.isLoggedInValue && this.userRoleValue === 'member')
-    )
+  // Same rule as the API: studio admins, and the owner of the project (member or not)
+  _canRemove(authorId) {
+    return this.userRoleValue === 'admin' || (!!authorId && authorId === this.userIdValue)
   }
 
   renderProject(project) {
-    const canRemove = this._canRemove()
+    const canRemove = this._canRemove(project.author_id)
     const id = escapeAttr(String(project.id))
     const name = escapeHtml(project.name || '')
     const author = escapeHtml(project.author || project.added_by || '')
@@ -207,6 +206,7 @@ export default class extends Controller {
     const wrapper = document.createElement('div')
     wrapper.className = 'projects-list-item-wrapper'
     wrapper.dataset.projectId = project.id
+    wrapper.dataset.authorId = project.author_id || ''
     wrapper.innerHTML =
       '<a href="' +
       projectUrl +
@@ -461,6 +461,13 @@ export default class extends Controller {
       }
       const data = await response.json()
       this.updateCount(data.added.length)
+      if (Array.isArray(data.failed) && data.failed.length > 0) {
+        showSnackbar(
+          '#share-snackbar',
+          this.element.dataset.transAddError || 'Failed to add projects.',
+          SnackbarDuration.error,
+        )
+      }
     } catch (e) {
       console.error('Failed to batch add projects:', e)
       showSnackbar(

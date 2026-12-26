@@ -1,5 +1,7 @@
 {% extends 'Layout/Base.html.twig' %}
 
+{% from 'Project/RecommendationCarousel.html.twig' import recommendation_carousel %}
+
 {% block title %}{{ project_name }} – Catrobat{% endblock %}
 
 {% block meta_description %}{% if project_description is not empty %}{{ project_description|striptags|slice(0, 200) }}{% else %}{{ 'project.checkout_this_project'|trans({}, 'catroweb') }}{% endif %}{% endblock %}
@@ -102,9 +104,10 @@
       </div>
       {% if my_project %}
         <div class="position-relative">
-          <div id="change-project-thumbnail-button" class="upload-project-image align-items-center justify-content-center d-flex">
-              <span class="material-icons md-light">camera_alt</span>
-          </div>
+          <button type="button" id="change-project-thumbnail-button" class="upload-project-image align-items-center justify-content-center d-flex"
+                  aria-label="{{ 'profile.changePicture'|trans({}, 'catroweb') }}">
+              <span class="material-icons md-light" aria-hidden="true">camera_alt</span>
+          </button>
         </div>
         <div class="text-center">
           <i class="material-icons text-start d-none" id="upload-image-spinner">
@@ -115,35 +118,39 @@
 
     <div class="col-7 col-sm-8 col-md-8 col-lg-5">
       <div class="name-wrapper">
-        <span id="name" class="h2 project-name">{{ project_name }}</span>
-        <span id="name-translation" class="h2 project-name" style="display: none;" lang=""></span>
+        <h1 class="project-title h2 m-0 no-textfill">
+          <span id="name" class="h2 project-name">{{ project_name }}</span>
+          <span id="name-translation" class="h2 project-name" style="display: none;" lang=""></span>
+        </h1>
 
         {% if app.user and my_project %}
           <span>
-            <i id="edit-project-button" class="ms-3 material-icons catro-icon-button align-bottom"
-               data-bs-toggle="tooltip" title="{{ 'project.editProject'|trans({}, 'catroweb') }}">
-              edit
-            </i>
+            <button type="button" id="edit-project-button" class="ms-3 catro-icon-button align-bottom"
+                    aria-label="{{ 'project.editProject'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.editProject'|trans({}, 'catroweb') }}">
+              <i class="material-icons" aria-hidden="true">edit</i>
+            </button>
           </span>
         {% else %}
           <span class="translate-project-button-wrapper">
-            <span id="project-translation-button" class="project-translation-button catro-icon-button"
-                  data-bs-toggle="tooltip" title="{{ 'project.showTranslation'|trans({}, 'catroweb') }}">
-              <i class="ms-2 material-icons">
+            <button type="button" id="project-translation-button" class="project-translation-button catro-icon-button"
+                    aria-label="{{ 'project.showTranslation'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.showTranslation'|trans({}, 'catroweb') }}">
+              <i class="ms-2 material-icons" aria-hidden="true">
                 translate
               </i>
-            </span>
+            </button>
             <span id="project-translation-loading-spinner" style="display: none;">
               <i class="ms-2 material-icons">
                 {{ include('Components/LoadingSpinner.html.twig', {size: 'small'}) }}
               </i>
             </span>
-            <span id="remove-project-translation-button" class="remove-project-translation-button catro-icon-button"
-                  style="display: none;" role="button"
-                  aria-label="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}"
-                  data-bs-toggle="tooltip" title="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}">
+            <button type="button" id="remove-project-translation-button" class="remove-project-translation-button catro-icon-button"
+                    style="display: none;"
+                    aria-label="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.hideTranslation'|trans({}, 'catroweb') }}">
               <i class="ms-2 material-icons" aria-hidden="true">close</i>
-            </span>
+            </button>
           </span>
         {% endif %}
       </div>
@@ -180,9 +187,6 @@
     <div class="d-none d-lg-block col-lg-4 mt-4">
       <div id="download-button-wrapper">
         <div class="skeleton skeleton--button js-skeleton"></div>
-      </div>
-      <div class="mt-3">
-        {{ include('Project/SignAppButton.html.twig') }}
       </div>
     </div>
   </div>
@@ -262,15 +266,6 @@
     </div></div></div>
   </div>
 
-  {% if isFeatureFlagEnabled('sign-apk') %}
-     <div class="row d-lg-none">
-      <div class="col-12 mt-3 mb-3">
-        {{ include('Project/SignAppButton.html.twig') }}
-      </div>
-    </div>
-    {{ include('Project/SignAppModal.html.twig') }}
-  {% endif %}
-
   {% if my_project|default(false) and player_origin and project.languageVersion < player_min_language_version %}
     <div id="old-version-hint" class="alert alert-info d-flex align-items-start mb-3" role="note">
       <i class="material-icons me-2">update</i>
@@ -333,47 +328,8 @@
   {% set placeholder_svg = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20360%20360'%3E%3Crect%20width='360'%20height='360'%20fill='%23E8E8E8'%20/%3E%3C/svg%3E" %}
   <div id="recommended-projects">
     {# Recommended projects -- JS fills the title with author name after API fetch #}
-    <div id="recommended-projects__more_from_user" data-category="more_from_user"
-         data-property="views" class="project-list loading horizontal"
-         data-theme="{{ theme() }}"
-         data-flavor="{{ flavor() }}"
-         data-base-url="{{ app.request.getBaseURL() }}"
-         data-project-id="{{ project_id }}"
-    >
-      <div class="container">
-        <div class="project-list__title">
-          <h2 id="recommended-projects-title"></h2>
-          <div class="project-list__title__btn-toggle btn-view-open">
-            <div class="project-list__title__btn-toggle__text">{{ 'show-more'|trans({}, 'catroweb') }}</div>
-            <div class="project-list__title__btn-toggle__icon material-icons">arrow_forward</div>
-          </div>
-        </div>
-        <div class="lazyload project-list__wrapper">
-          <div class="lazyload projects-container">
-            {% for i in range(0, 10) %}
-              <div class="project-list__project">
-                <img src="{{ placeholder_svg }}" class="project-list__project__image" alt="">
-                <span class="project-list__project__name"></span>
-                <div class="project-list__project__property project-list__project__property-views lazyloaded">
-                  <i class="material-icons"></i>
-                  <span class="project-list__project__property__value"></span>
-                </div>
-                <div class="project-list__project__property project-list__project__property__not-for-kids lazyloaded">
-                  <img class="project-list__not-for-kids-logo" style="display: none" alt="">
-                  <span class="project-list__project__property__value"></span>
-                </div>
-              </div>
-            {% endfor %}
-          </div>
-          <div class="lazyload project-list__chevrons">
-            <div class="lazyload project-list__chevrons__left material-icons mdc-icon-button" style="display: none;">
-              chevron_left
-            </div>
-            <div class="lazyload project-list__chevrons__right material-icons mdc-icon-button">chevron_right</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    {{ recommendation_carousel('recommended-projects__more_from_user', 'more_from_user', 'recommended-projects-title', '', project_id, placeholder_svg) }}
+    {{ recommendation_carousel('recommended-projects__similar', 'similar', 'similar-projects-title', 'recommender.similarProjects'|trans({}, 'catroweb'), project_id, placeholder_svg) }}
   </div>
 
   {{ include('Project/Comment/Overview.html.twig') }}

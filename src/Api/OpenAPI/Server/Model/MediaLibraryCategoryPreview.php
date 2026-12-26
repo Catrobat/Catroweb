@@ -109,6 +109,17 @@ class MediaLibraryCategoryPreview
   protected ?array $preview_assets = null;
 
   /**
+   * True if the search text matched the category name or description. The category then lists all its assets, so clients must not send the search text when they load more of them.
+   *
+   * @SerializedName("category_matched")
+   *
+   * @Assert\Type("bool")
+   *
+   * @Type("bool")
+   */
+  protected ?bool $category_matched = null;
+
+  /**
    * Constructor.
    *
    * @param array|null $data Associated array of property values initializing the model
@@ -122,6 +133,7 @@ class MediaLibraryCategoryPreview
       $this->priority = array_key_exists('priority', $data) ? $data['priority'] : $this->priority;
       $this->assets_count = array_key_exists('assets_count', $data) ? $data['assets_count'] : $this->assets_count;
       $this->preview_assets = array_key_exists('preview_assets', $data) ? $data['preview_assets'] : $this->preview_assets;
+      $this->category_matched = array_key_exists('category_matched', $data) ? $data['category_matched'] : $this->category_matched;
     }
   }
 
@@ -251,6 +263,28 @@ class MediaLibraryCategoryPreview
   public function setPreviewAssets(?array $preview_assets = null): self
   {
     $this->preview_assets = $preview_assets;
+
+    return $this;
+  }
+
+  /**
+   * Gets category_matched.
+   */
+  public function isCategoryMatched(): ?bool
+  {
+    return $this->category_matched;
+  }
+
+  /**
+   * Sets category_matched.
+   *
+   * @param bool|null $category_matched True if the search text matched the category name or description. The category then lists all its assets, so clients must not send the search text when they load more of them.
+   *
+   * @return $this
+   */
+  public function setCategoryMatched(?bool $category_matched = null): self
+  {
+    $this->category_matched = $category_matched;
 
     return $this;
   }

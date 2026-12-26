@@ -9,7 +9,6 @@ use App\Api\Services\Search\SearchResponseManager;
 use App\Api\Services\User\UserResponseManager;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
-use App\Project\ProjectManager;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -54,41 +53,28 @@ final class ProjectCountVisibilityTest extends KernelTestCase
         $this->assertSame($count, $users->createUserProfileResponse($owner, $viewer)->getProjects(), $name.', profile');
         $list = $users->createUsersListResponse([$owner], false, null, 'ALL')->getData();
         $this->assertSame($count, ($list[0] ?? null)?->getProjects(), $name.', user list');
-        $this->assertSame($count, $this->service(SearchResponseManager::class)->getBasicUserDataResponse($owner)->getProjects(), $name.', search');
+        $search_users = $this->service(SearchResponseManager::class)->getUsersSearchResponse([$owner], 1)['users'];
+        $this->assertSame($count, ($search_users[0] ?? null)?->getProjects(), $name.', search');
       }
 
       $followers = $this->service(FollowersApiLoader::class);
       $owner_id = (string) $owner->getId();
       $this->assertSame([$owner_id => 2], $followers->getProjectCountsForUsers([$owner_id]));
       $this->assertSame([$owner_id => 1], $followers->getProjectCountsForUsers([$owner_id], $minor->getId()));
-    } finally {
-      $entity_manager->rollback();
-      $entity_manager->clear();
-    }
-  }
 
-  public function testDebugBuildsCountOnlyForDebugClients(): void
-  {
-    $entity_manager = $this->service(EntityManagerInterface::class);
-    $entity_manager->beginTransaction();
-    $request_stack = $this->service(RequestStack::class);
-
-    try {
-      $owner = $this->createUser($entity_manager);
-      $this->createProject($entity_manager, $owner);
+      // Debug projects are included for BuildType/debug clients in batched search counts.
       $this->createProject($entity_manager, $owner)->setDebugBuild(true);
       $entity_manager->flush();
-      $owner_id = (string) $owner->getId();
-
-      foreach (['release client' => ['Catrobat/1.0', 1], 'debug client' => ['Catrobat/1.0 BuildType/debug', 2]] as $name => [$user_agent, $count]) {
-        $request_stack->push(new Request(server: ['HTTP_USER_AGENT' => $user_agent]));
-
-        try {
-          $this->assertSame($count, $this->service(ProjectManager::class)->countUserProjectsVisibleToCurrentUser($owner_id), $name.', single count');
-          $this->assertSame([$owner_id => $count], $this->service(FollowersApiLoader::class)->getProjectCountsForUsers([$owner_id]), $name.', batch count');
-        } finally {
-          $request_stack->pop();
-        }
+      $this->service(TokenStorageInterface::class)->setToken(null);
+      $debug_request = new Request(server: ['HTTP_USER_AGENT' => 'Catrobat/1.0 BuildType/debug']);
+      $request_stack = $this->service(RequestStack::class);
+      $request_stack->push($debug_request);
+      try {
+        $this->assertSame([$owner_id => 3], $followers->getProjectCountsForUsers([$owner_id]));
+        $debug_search_users = $this->service(SearchResponseManager::class)->getUsersSearchResponse([$owner], 1)['users'];
+        $this->assertSame(3, ($debug_search_users[0] ?? null)?->getProjects(), 'debug client, search');
+      } finally {
+        $request_stack->pop();
       }
     } finally {
       $entity_manager->rollback();

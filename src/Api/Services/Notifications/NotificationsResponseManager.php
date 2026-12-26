@@ -405,7 +405,7 @@ class NotificationsResponseManager extends AbstractResponseManager
         'seen' => $notification->getSeen(),
         'studio' => $notification->getStudio()?->getId(),
         'studio_name' => $notification->getStudioName(),
-        'message' => $this->trans('catro-notifications.studio-deletion-warning.message', [
+        'message' => $this->trans('catro-notifications.studio-deletion-warning.'.($notification->isForRequester() ? 'requester' : 'message'), [
           '%studio_name%' => $notification->getStudioName(),
           '%days%' => (string) StudioDeletionWarningNotification::DAYS_UNTIL_DELETION,
         ]),
