@@ -83,6 +83,25 @@ Feature: Project list automatically loads more projects on scrolling
     And the "#home-projects__trending .projects-container" element should contain "project 33"
     And the "#home-projects__trending .projects-container" element should contain "project 34"
 
+  Scenario: A right-to-left project list scrolls with its arrow and loads more projects towards the left
+    Given I use a 1280 x 900 viewport
+    And I am on homepage
+    And I wait for the page to be loaded
+    When I switch the language to "Arabic"
+    And I wait for the page to be loaded
+    Then the element "#home-projects__trending .project-list__chevrons__left" should be visible
+    And the element "#home-projects__trending .project-list__chevrons__right" should not be visible
+    When I click "#home-projects__trending .project-list__chevrons__left"
+    And I wait 1000 milliseconds
+    Then the element "#home-projects__trending .project-list__chevrons__right" should be visible
+    And the "#home-projects__trending .projects-container" element should not contain "project 31"
+    When I scroll horizontal on "home-projects__trending" "projects-container" using a value of "-300000"
+    And I wait for the page to be loaded
+    And I wait 1000 milliseconds
+    Then the "#home-projects__trending .projects-container" element should contain "project 31"
+    And the "#home-projects__trending .projects-container" element should contain "project 34"
+    When I switch the language to "English"
+
   Scenario: The project list show more page presents all projects while scrolling down
     Given I am on homepage
     And I wait for the page to be loaded

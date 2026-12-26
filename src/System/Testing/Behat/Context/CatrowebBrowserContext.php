@@ -377,6 +377,16 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertEquals($to_id, $result[0]['to']);
   }
 
+  #[\Behat\Step\Then('the page should not scroll horizontally')]
+  public function thePageShouldNotScrollHorizontally(): void
+  {
+    $widths = $this->getSession()->evaluateScript(
+      'return [document.documentElement.scrollWidth, document.documentElement.clientWidth];'
+    );
+    Assert::assertIsArray($widths);
+    Assert::assertLessThanOrEqual($widths[1], $widths[0], 'The page is wider than the screen');
+  }
+
   #[\Behat\Step\Given('I enter :value into the :fieldName field')]
   public function iEnterValueIntoNamedField(string $value, string $fieldName): void
   {
@@ -489,6 +499,7 @@ class CatrowebBrowserContext extends BrowserContext
       'Russisch' => $this->getSession()->setCookie('hl', 'ru_RU'),
       'French' => $this->getSession()->setCookie('hl', 'fr_FR'),
       'Italian' => $this->getSession()->setCookie('hl', 'it_IT'),
+      'Arabic' => $this->getSession()->setCookie('hl', 'ar_SA'),
       default => throw new \InvalidArgumentException('Invalid language: '.$arg1),
     };
     $this->reload();
