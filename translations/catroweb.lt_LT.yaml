@@ -171,6 +171,7 @@ project:
     tooltip: 'Projektai automatiškai pašalinami po tam tikro neaktyvumo laikotarpio. Surink daugiau atsisiuntimų arba reguliariai prisijunk, kad projektas būtų saugomas ilgiau.'
     tooltip_protected: 'Šis projektas apsaugotas ir nebus automatiškai ištrintas.'
   downloads: 'Atsisiuntimai: %downloads%'
+  recent_downloads: 'Per pastarąsias 30 dienų: %downloads% (tik prisijungę naudotojai)'
   views: 'Peržiūros: %views%'
   likes:
     likersTitle: 'Žmonės, sureagavę į šį projektą'

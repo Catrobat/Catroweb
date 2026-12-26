@@ -171,6 +171,7 @@ project:
     tooltip: Projekti se automatski uklanjaju nakon perioda neaktivnosti. Skupi više preuzimanja ili se redovno prijavljuj da produžiš čuvanje.
     tooltip_protected: Ovaj projekat je zaštićen i neće biti automatski izbrisan.
   downloads: '%downloads% preuzimanja'
+  recent_downloads: 'Posljednjih 30 dana: %downloads% (samo prijavljeni korisnici)'
   views: '%views% pregleda'
   likes:
     likersTitle: Ljudi koji su reagovali na ovaj projekat

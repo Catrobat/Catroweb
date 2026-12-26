@@ -171,6 +171,7 @@ project:
     tooltip: 'Projektet hiqen automatikisht pas një periudhe pasiviteti. Merr më shumë shkarkime ose hyr rregullisht që të zgjatet ruajtja.'
     tooltip_protected: 'Ky projekt është i mbrojtur dhe nuk do të fshihet automatikisht.'
   downloads: '%downloads% shkarkime'
+  recent_downloads: '30 ditët e fundit: %downloads% (vetëm përdoruesit që kanë hyrë në llogari)'
   views: '%views% shikime'
   likes:
     likersTitle: "Njerëzit që reaguan ndaj këtij projekti"

@@ -171,6 +171,7 @@ project:
     tooltip: 'Projekty są automatycznie usuwane po okresie braku aktywności. Zbieraj więcej pobrań lub loguj się regularnie, aby wydłużyć czas przechowywania.'
     tooltip_protected: 'Ten projekt jest chroniony i nie zostanie automatycznie usunięty.'
   downloads: '%downloads% pobrań'
+  recent_downloads: 'Ostatnie 30 dni: %downloads% (tylko zalogowani użytkownicy)'
   views: '%views% odsłon'
   likes:
     likersTitle: "Osoby, które zareagowały na ten projekt"

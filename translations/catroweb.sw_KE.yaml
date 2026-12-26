@@ -154,6 +154,7 @@ project:
     tooltip: "Miradi huondolewa kiotomatiki baada ya kipindi cha kutotumika. Pata vipakuliwa zaidi au ingia mara kwa mara ili kuongeza muda wa kuhifadhiwa."
     tooltip_protected: "Mradi huu umelindwa na hautafutwa kiotomatiki."
   downloads: "Vipakuliwa %downloads%"
+  recent_downloads: 'Siku 30 zilizopita: %downloads% (watumiaji walioingia katika akaunti zao pekee)'
   views: "Mitazamo %views%"
   likes:
     likersTitle: "Watu walioitikia mradi huo"

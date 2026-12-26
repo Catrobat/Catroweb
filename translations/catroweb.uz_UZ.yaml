@@ -154,6 +154,7 @@ project:
     tooltip: "Loyihalar maʼlum muddat faolsizlikdan soʻng avtomatik oʻchiriladi. Saqlanish muddatini uzaytirish uchun koʻproq yuklab olinishlarga erish yoki muntazam tizimga kir."
     tooltip_protected: "Bu loyiha himoyalangan va avtomatik oʻchirilmaydi."
   downloads: "%downloads% marta yuklab olingan"
+  recent_downloads: 'Soʻnggi 30 kun: %downloads% (faqat hisobiga kirgan foydalanuvchilar)'
   views: "%views% marta koʻrilgan"
   likes:
     likersTitle: "Bu loyihaga reaksiya bildirganlar"

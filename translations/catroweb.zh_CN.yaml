@@ -154,6 +154,7 @@ project:
     tooltip: "项目在一段时间不活跃后会被自动删除。获得更多下载或定期登录即可延长保留时间。"
     tooltip_protected: "此项目受保护，不会被自动删除。"
   downloads: "%downloads% 次下载"
+  recent_downloads: '过去 30 天：%downloads%（仅统计已登录用户）'
   views: "%views% 次浏览"
   likes:
     likersTitle: "对此项目做出反应的人"

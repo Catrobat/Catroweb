@@ -171,6 +171,7 @@ project:
     tooltip: 'Awtomatikong binubura ang mga proyekto pagkatapos ng isang panahon ng kawalan ng aktibidad. Magkaroon ng mas maraming download o mag-login nang regular para mas tumagal ito.'
     tooltip_protected: 'Protektado ang proyektong ito at hindi awtomatikong mabubura.'
   downloads: '%downloads% download'
+  recent_downloads: 'Nakaraang 30 araw: %downloads% (mga user na naka-sign in lang)'
   views: '%views% view'
   likes:
     likersTitle: 'Mga taong nag-react sa proyektong iyon'

@@ -171,6 +171,7 @@ project:
     tooltip: 'Layihələr müəyyən müddət aktivlik olmadıqda avtomatik silinir. Saxlanma müddətini uzatmaq üçün daha çox endirmə topla və ya mütəmadi daxil ol.'
     tooltip_protected: 'Bu layihə qorunur və avtomatik silinməyəcək.'
   downloads: '%downloads% endirmə'
+  recent_downloads: 'Son 30 gün: %downloads% (yalnız hesabına daxil olmuş istifadəçilər)'
   views: '%views% baxış'
   likes:
     likersTitle: 'Bu layihəyə reaksiya verənlər'

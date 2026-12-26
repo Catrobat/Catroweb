@@ -154,6 +154,7 @@ project:
     tooltip: 'Proyek dihapus otomatis setelah tidak aktif selama beberapa waktu. Dapatkan lebih banyak unduhan atau masuklah secara rutin agar proyek disimpan lebih lama.'
     tooltip_protected: 'Proyek ini dilindungi dan tidak akan dihapus secara otomatis.'
   downloads: '%downloads% unduhan'
+  recent_downloads: '30 hari terakhir: %downloads% (hanya pengguna yang sudah masuk)'
   views: '%views% kali dilihat'
   likes:
     likersTitle: 'Orang yang bereaksi pada proyek ini'

@@ -154,6 +154,7 @@ project:
     tooltip: 'ᏚᎸᏫᏍᏓᏁᎸᎯ ᎤᏩᏒ ᏓᎦᏛᏔᏂ ᎢᏳᏃ ᎪᎯᏗᏳ ᎥᏝ ᎪᎱᏍᏗ ᏱᏄᎵᏍᏔᏁᎮᏍᏗ. ᎤᏟ ᎤᏂᏯᏅ ᎨᏎᏍᏗ ᎠᎴᏱᎩ ᏂᎪᎯᎸ ᏫᏴᎭ ᎤᏟ ᎪᎯᏗᏳ ᎤᏍᏆᏂᎪᏙᏗ.'
     tooltip_protected: 'ᎯᎠ ᏚᎸᏫᏍᏓᏁᎸ ᎦᏍᏆᏂᎪᏛ ᎠᎴ ᎥᏝ ᎤᏩᏒ ᏴᎦᏛᏔᏂ.'
   downloads: '%downloads% ᎤᏂᏯᏅ'
+  recent_downloads: '30 ᎢᎦ ᎢᎬᏱ: %downloads% (ᎤᏂᏴᎩ ᎤᏂᏅᏖᏍᎬᎢ ᎤᏩᏒ)'
   views: '%views% ᎤᏂᎪᎲ'
   likes:
     likersTitle: 'ᏴᏫ ᎯᎠ ᏚᎸᏫᏍᏓᏁᎸ ᏄᏛᏁᎸ'
