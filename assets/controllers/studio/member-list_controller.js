@@ -254,39 +254,11 @@ export default class extends Controller {
    * @returns {Promise<void>}
    */
   async promoteMemberToAdmin(event) {
-    const { url, errorMessage, confirmButton, cancelButton, confirmText } =
-      event.currentTarget.dataset
-
-    const { default: Swal } = await import('sweetalert2')
-    const result = await Swal.fire({
-      title: confirmText || 'Promote this member to admin?',
-      icon: 'warning',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-      confirmButtonText: confirmButton || 'Promote',
-      cancelButtonText: cancelButton || 'Cancel',
+    await this._confirmAndPostMemberAction(event.currentTarget, {
+      defaultTitle: 'Promote this member to admin?',
+      defaultConfirm: 'Promote',
+      defaultCancel: 'Cancel',
     })
-
-    if (!result.isConfirmed) {
-      return
-    }
-
-    const response = await fetch(url, {
-      method: 'POST',
-      credentials: 'same-origin',
-    })
-
-    if (response.status !== 204) {
-      showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
-      return
-    }
-
-    window.location.reload()
   }
 
   /**
@@ -296,39 +268,11 @@ export default class extends Controller {
    * @returns {Promise<void>}
    */
   async banUserFromStudio(event) {
-    const { url, errorMessage, confirmButton, cancelButton, confirmText } =
-      event.currentTarget.dataset
-
-    const { default: Swal } = await import('sweetalert2')
-    const result = await Swal.fire({
-      title: confirmText || 'Remove this member from the studio?',
-      icon: 'warning',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-      confirmButtonText: confirmButton || 'Remove',
-      cancelButtonText: cancelButton || 'Cancel',
+    await this._confirmAndPostMemberAction(event.currentTarget, {
+      defaultTitle: 'Remove this member from the studio?',
+      defaultConfirm: 'Remove',
+      defaultCancel: 'Cancel',
     })
-
-    if (!result.isConfirmed) {
-      return
-    }
-
-    const response = await fetch(url, {
-      method: 'POST',
-      credentials: 'same-origin',
-    })
-
-    if (response.status !== 204) {
-      showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
-      return
-    }
-
-    window.location.reload()
   }
 
   /**
@@ -338,11 +282,20 @@ export default class extends Controller {
    * @returns {Promise<void>}
    */
   async demoteAdminToMember(event) {
-    const { url, errorMessage } = event.currentTarget.dataset
+    await this._confirmAndPostMemberAction(event.currentTarget, {
+      defaultTitle: 'Demote this admin to member?',
+      defaultConfirm: 'Demote',
+      defaultCancel: 'Cancel',
+    })
+  }
+
+  async _confirmAndPostMemberAction(button, { defaultTitle, defaultConfirm, defaultCancel }) {
+    if (button.disabled) return
+    const { url, errorMessage, confirmButton, cancelButton, confirmText } = button.dataset
 
     const { default: Swal } = await import('sweetalert2')
     const result = await Swal.fire({
-      title: 'Demote this admin to member?',
+      title: confirmText || defaultTitle,
       icon: 'warning',
       showCancelButton: true,
       allowOutsideClick: false,
@@ -351,24 +304,32 @@ export default class extends Controller {
         cancelButton: 'btn btn-outline-primary',
       },
       buttonsStyling: false,
-      confirmButtonText: 'Demote',
-      cancelButtonText: 'Cancel',
+      confirmButtonText: confirmButton || defaultConfirm,
+      cancelButtonText: cancelButton || defaultCancel,
     })
 
     if (!result.isConfirmed) {
       return
     }
 
-    const response = await fetch(url, {
-      method: 'POST',
-      credentials: 'same-origin',
-    })
+    button.disabled = true
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+      })
 
-    if (response.status !== 204) {
+      if (response.status !== 204) {
+        showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
+        return
+      }
+
+      window.location.reload()
+    } catch (error) {
+      console.error('Studio member action failed:', error)
       showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
-      return
+    } finally {
+      button.disabled = false
     }
-
-    window.location.reload()
   }
 }
