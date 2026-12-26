@@ -16,6 +16,7 @@ use App\Project\AddProjectRequest;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\ExtractedFileRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
+use App\Project\CatrobatFile\ProjectZipReconstructor;
 use App\Project\CodeView\CodeViewExportStore;
 use App\Project\ProjectManager;
 use App\Project\Upload\CompleteProjectUpload;
@@ -23,6 +24,8 @@ use App\Storage\ScreenshotRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use OpenAPI\Server\Model\UpdateProjectRequest;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 class ProjectsApiProcessor extends AbstractApiProcessor
@@ -40,7 +43,8 @@ class ProjectsApiProcessor extends AbstractApiProcessor
     private readonly BackgroundJobRepository $job_repository,
     private readonly MessageBusInterface $message_bus,
     private readonly AutoModerationService $auto_moderation,
-    private readonly ?CodeViewExportStore $code_view_export_store = null)
+    private readonly ?CodeViewExportStore $code_view_export_store = null,
+    private readonly LockFactory $locks = new LockFactory(new InMemoryStore()))
   {
   }
 
@@ -82,8 +86,8 @@ class ProjectsApiProcessor extends AbstractApiProcessor
     $project_touched = false;
     $text_touched = false;
     $xml_changed = false;
-    $extracted_file = null;
     $extracted_file_properties_before_update = [];
+    $written_properties = [];
 
     if (!is_null($request->getName()) || !is_null($request->getDescription()) || !is_null($request->getCredits())) {
       $name = $request->getName();
@@ -105,35 +109,44 @@ class ProjectsApiProcessor extends AbstractApiProcessor
         $project->setCredits($credits);
       }
 
-      $extracted_file = $this->extracted_file_repository->loadProjectExtractedFile($project);
-      if ($extracted_file instanceof ExtractedCatrobatFile) {
-        if (!is_null($name) && $name !== $extracted_file->getName()) {
-          $extracted_file_properties_before_update['name'] = $extracted_file->getName();
-          $extracted_file->setName($name);
-          $xml_changed = true;
-        }
-
-        if (!is_null($description) && $description !== $extracted_file->getDescription()) {
-          $extracted_file_properties_before_update['description'] = $extracted_file->getDescription();
-          $extracted_file->setDescription($description);
-          $xml_changed = true;
-        }
-
-        if (!is_null($credits) && $credits !== $extracted_file->getNotesAndCredits()) {
-          $extracted_file_properties_before_update['credits'] = $extracted_file->getNotesAndCredits();
-          $extracted_file->setNotesAndCredits($credits);
-          $xml_changed = true;
-        }
-
-        if ($xml_changed) {
-          try {
-            $this->extracted_file_repository->saveProjectExtractedFile($extracted_file);
-          } catch (\Exception) {
-            return self::SERVER_ERROR_SAVE_XML;
+      $lock = $this->locks->createLock(ProjectZipReconstructor::lockName((string) $project->getId()));
+      $lock->acquire(true);
+      try {
+        $extracted_file = $this->extracted_file_repository->loadProjectExtractedFile($project);
+        if ($extracted_file instanceof ExtractedCatrobatFile) {
+          if (!is_null($name) && $name !== $extracted_file->getName()) {
+            $extracted_file_properties_before_update['name'] = $extracted_file->getName();
+            $written_properties['name'] = $name;
+            $extracted_file->setName($name);
+            $xml_changed = true;
           }
 
-          $this->file_repository->deleteProjectZipFileIfExists($project->getId());
+          if (!is_null($description) && $description !== $extracted_file->getDescription()) {
+            $extracted_file_properties_before_update['description'] = $extracted_file->getDescription();
+            $written_properties['description'] = $description;
+            $extracted_file->setDescription($description);
+            $xml_changed = true;
+          }
+
+          if (!is_null($credits) && $credits !== $extracted_file->getNotesAndCredits()) {
+            $extracted_file_properties_before_update['credits'] = $extracted_file->getNotesAndCredits();
+            $written_properties['credits'] = $credits;
+            $extracted_file->setNotesAndCredits($credits);
+            $xml_changed = true;
+          }
+
+          if ($xml_changed) {
+            try {
+              $this->extracted_file_repository->saveProjectExtractedFile($extracted_file);
+            } catch (\Exception) {
+              return self::SERVER_ERROR_SAVE_XML;
+            }
+
+            $this->file_repository->deleteProjectZipFileIfExists((string) $project->getId());
+          }
         }
+      } finally {
+        $lock->release();
       }
     }
 
@@ -159,26 +172,48 @@ class ProjectsApiProcessor extends AbstractApiProcessor
       try {
         $this->screenshot_repository->updateProjectAssets($request->getScreenshot(), $project->getId());
       } catch (\Exception) {
-        if ($extracted_file instanceof ExtractedCatrobatFile) {
-          // restore old values
-          foreach ($extracted_file_properties_before_update as $key => $value) {
-            switch ($key) {
-              case 'name':
-                $extracted_file->setName($value);
-                break;
-              case 'description':
-                $extracted_file->setDescription($value);
-                break;
-              case 'credits':
-                $extracted_file->setNotesAndCredits($value);
-                break;
-            }
-          }
-
+        if ([] !== $extracted_file_properties_before_update) {
+          $lock = $this->locks->createLock(ProjectZipReconstructor::lockName((string) $project->getId()));
+          $lock->acquire(true);
           try {
-            $extracted_file->saveProjectXmlProperties();
-          } catch (\Exception) {
-            // ignore
+            $reloaded_file = $this->extracted_file_repository->loadProjectExtractedFile($project);
+            if ($reloaded_file instanceof ExtractedCatrobatFile) {
+              // Restore only fields that still hold what this request wrote, so concurrent edits are preserved.
+              $restored = false;
+              foreach ($extracted_file_properties_before_update as $key => $value) {
+                switch ($key) {
+                  case 'name':
+                    if ($reloaded_file->getName() === ($written_properties['name'] ?? null)) {
+                      $reloaded_file->setName($value);
+                      $restored = true;
+                    }
+                    break;
+                  case 'description':
+                    if ($reloaded_file->getDescription() === ($written_properties['description'] ?? null)) {
+                      $reloaded_file->setDescription($value);
+                      $restored = true;
+                    }
+                    break;
+                  case 'credits':
+                    if ($reloaded_file->getNotesAndCredits() === ($written_properties['credits'] ?? null)) {
+                      $reloaded_file->setNotesAndCredits($value);
+                      $restored = true;
+                    }
+                    break;
+                }
+              }
+
+              if ($restored) {
+                try {
+                  $reloaded_file->saveProjectXmlProperties();
+                  $this->file_repository->deleteProjectZipFileIfExists((string) $project->getId());
+                } catch (\Exception) {
+                  // ignore
+                }
+              }
+            }
+          } finally {
+            $lock->release();
           }
         }
 

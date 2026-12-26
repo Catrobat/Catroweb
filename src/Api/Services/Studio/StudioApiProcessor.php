@@ -17,6 +17,7 @@ use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -112,7 +113,13 @@ class StudioApiProcessor extends AbstractApiProcessor
       if (!$admin instanceof StudioUser) {
         return false;
       }
-      $this->studio_manager->addUserToStudio($admin->getUser(), $studio, $user);
+      $member = $this->studio_manager->addUserToStudio($admin->getUser(), $studio, $user);
+
+      // A request from while the studio was private is obsolete once the user is a member.
+      $joinRequest = $member instanceof StudioUser ? $this->studio_manager->findJoinRequestByUserAndStudio($user, $studio) : null;
+      if (null !== $joinRequest) {
+        $this->studio_manager->removeJoinRequest($joinRequest);
+      }
     } else {
       $this->studio_manager->setJoinRequest($user, $studio, StudioJoinRequest::STATUS_PENDING);
     }
@@ -165,9 +172,15 @@ class StudioApiProcessor extends AbstractApiProcessor
   {
     $added = [];
     $failed = [];
+    $em_closed = false;
 
     foreach ($project_ids as $project_id) {
-      $result = $this->addProject($user, $studio, $project_id);
+      if ($em_closed) {
+        $failed[] = ['project_id' => $project_id, 'reason' => 'error'];
+        continue;
+      }
+
+      $result = $this->addProjectResult($user, $studio, $project_id, $em_closed);
       if ('ok' === $result) {
         $added[] = $project_id;
       } else {
@@ -179,9 +192,17 @@ class StudioApiProcessor extends AbstractApiProcessor
   }
 
   /**
-   * @return string 'ok'|'not_found'|'conflict'
+   * @return string 'ok'|'not_found'|'conflict'|'forbidden'
    */
   public function addProject(User $user, Studio $studio, string $project_id): string
+  {
+    return $this->addProjectResult($user, $studio, $project_id);
+  }
+
+  /**
+   * @return string 'ok'|'not_found'|'conflict'|'forbidden'
+   */
+  private function addProjectResult(User $user, Studio $studio, string $project_id, bool &$em_closed = false): string
   {
     $project = $this->project_manager->find($project_id);
     if (!$project instanceof Project) {
@@ -199,7 +220,16 @@ class StudioApiProcessor extends AbstractApiProcessor
       return 'conflict';
     }
 
-    $this->studio_manager->addProjectToStudio($user, $studio, $project);
+    try {
+      if (null === $this->studio_manager->addProjectToStudio($user, $studio, $project)) {
+        return 'forbidden';
+      }
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the project between the check above and the insert.
+      $em_closed = true;
+
+      return 'conflict';
+    }
 
     return 'ok';
   }

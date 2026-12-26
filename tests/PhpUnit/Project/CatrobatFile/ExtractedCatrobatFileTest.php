@@ -115,6 +115,28 @@ class ExtractedCatrobatFileTest extends TestCase
     $this->assertSame($new_credits, (string) $xml->header->notesAndCredits);
   }
 
+  public function testAFailedSaveLeavesCodeXmlUnchanged(): void
+  {
+    $target_dir = BootstrapExtension::$CACHE_DIR.'base_failed_save/';
+    $filesystem = new Filesystem();
+    $filesystem->mirror(BootstrapExtension::$GENERATED_FIXTURES_DIR.'base/', $target_dir);
+    $before = file_get_contents($target_dir.'code.xml');
+
+    $this->extracted_catrobat_file = new ExtractedCatrobatFile($target_dir, '/webpath', 'hash');
+    // U+FFFE is not allowed in XML: it can be written, but not read back
+    $this->extracted_catrobat_file->setDescription("new\u{FFFE}description");
+
+    try {
+      $this->extracted_catrobat_file->saveProjectXmlProperties();
+      $this->fail('Expected the save to be refused');
+    } catch (\Exception $e) {
+      $this->assertSame("Can't serialize code.xml file", $e->getMessage());
+    }
+
+    $this->assertSame($before, file_get_contents($target_dir.'code.xml'));
+    $filesystem->remove($target_dir);
+  }
+
   public function testGetsTheLanguageVersionFromXml(): void
   {
     $this->assertSame('0.92', $this->extracted_catrobat_file->getLanguageVersion());

@@ -7,13 +7,19 @@ namespace App\Api\Services\Followers;
 use App\Api\Services\Base\AbstractApiLoader;
 use App\DB\Entity\User\User;
 use App\User\UserManager;
+use App\Utils\RequestHelper;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 
 class FollowersApiLoader extends AbstractApiLoader
 {
+  // Leaves out the accounts whose profile is not found for the public, see UserManager::canAccessProfile().
+  private const string VISIBLE_RELATED_USER_DQL = '(f.enabled = true OR f.scratch_user_id IS NOT NULL) AND f.profile_hidden = false AND f.consent_status NOT IN (:blocked_consent)';
+
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
+    private readonly ?RequestHelper $app_request = null,
   ) {
   }
 
@@ -72,6 +78,16 @@ class FollowersApiLoader extends AbstractApiLoader
     return array_values($users);
   }
 
+  public function countFollowers(User $user): int
+  {
+    return $this->countRelatedUsers($user, 'f.following');
+  }
+
+  public function countFollowing(User $user): int
+  {
+    return $this->countRelatedUsers($user, 'f.followers');
+  }
+
   private function countRelatedUsers(User $user, string $joinRelation): int
   {
     return (int) $this->createRelatedUsersQueryBuilder($user, $joinRelation)
@@ -90,10 +106,7 @@ class FollowersApiLoader extends AbstractApiLoader
       ->from(User::class, 'f')
       ->join($joinRelation, 'u')
       ->where('u.id = :userId')
-      // Scratch authors are never enabled, but their profiles are public.
-      ->andWhere('f.enabled = true OR f.scratch_user_id IS NOT NULL')
-      ->andWhere('f.profile_hidden = false')
-      ->andWhere('f.consent_status NOT IN (:blocked_consent)')
+      ->andWhere(self::VISIBLE_RELATED_USER_DQL)
       ->setParameter('userId', $user->getId())
       ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
     ;
@@ -174,6 +187,28 @@ class FollowersApiLoader extends AbstractApiLoader
    */
   public function getFollowerCountsForUsers(array $user_ids): array
   {
+    return $this->getRelatedUserCountsForUsers($user_ids, 'followers');
+  }
+
+  /**
+   * Batch-count following users for multiple users in a single query.
+   *
+   * @param string[] $user_ids
+   *
+   * @return array<string, int> user_id => following count
+   */
+  public function getFollowingCountsForUsers(array $user_ids): array
+  {
+    return $this->getRelatedUserCountsForUsers($user_ids, 'following');
+  }
+
+  /**
+   * @param string[] $user_ids
+   *
+   * @return array<string, int>
+   */
+  private function getRelatedUserCountsForUsers(array $user_ids, string $relation): array
+  {
     if ([] === $user_ids) {
       return [];
     }
@@ -181,9 +216,10 @@ class FollowersApiLoader extends AbstractApiLoader
     $qb = $this->entity_manager->createQueryBuilder();
     $rows = $qb->select('u.id AS user_id, COUNT(f.id) AS cnt')
       ->from(User::class, 'u')
-      ->leftJoin('u.followers', 'f')
+      ->leftJoin('u.'.$relation, 'f', Join::WITH, self::VISIBLE_RELATED_USER_DQL)
       ->where('u.id IN (:userIds)')
       ->setParameter('userIds', $user_ids)
+      ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
       ->groupBy('u.id')
       ->getQuery()
       ->getArrayResult()
@@ -219,10 +255,14 @@ class FollowersApiLoader extends AbstractApiLoader
       ->andWhere('p.auto_hidden = false')
       ->andWhere('p.private = false')
       ->andWhere('p.has_missing_files = false')
-      ->andWhere('p.debug_build = false')
       ->setParameter('userIds', $user_ids)
       ->groupBy('p.user')
     ;
+    $include_debug = (null !== $this->app_request && $this->app_request->isDebugBuildRequest())
+      || 'dev' === ($_ENV['APP_ENV'] ?? '');
+    if (!$include_debug) {
+      $qb->andWhere('p.debug_build = false');
+    }
     if (null !== $minor_id) {
       $qb->andWhere('p.not_for_kids = 0 OR p.user = :minor_id')->setParameter('minor_id', $minor_id);
     }

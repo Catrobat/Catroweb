@@ -439,7 +439,7 @@ function initComponents(data, editorNavigation) {
   // Report project button
   const reportBtn = document.getElementById('top-app-bar__btn-report-project')
   if (reportBtn) {
-    import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+    import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
       const buildReportDialogConfig = () => ({
         contentType: reportBtn.dataset.contentType,
         contentId: reportBtn.dataset.contentId,
@@ -458,6 +458,7 @@ function initComponents(data, editorNavigation) {
           suspended: reportBtn.dataset.transReportSuspended,
           rateLimited: reportBtn.dataset.transReportRateLimited,
           notePlaceholder: reportBtn.dataset.transReportPlaceholder,
+          ...reportDialogTexts(reportBtn.dataset),
         },
       })
 
@@ -695,7 +696,8 @@ function initProjectScreenshotUpload() {
 
 function initProjects() {
   const recommendedProjectsElement = document.querySelector('#recommended-projects')
-  document.querySelectorAll('.project-list', recommendedProjectsElement).forEach((element) => {
+  if (!recommendedProjectsElement) return
+  recommendedProjectsElement.querySelectorAll('.project-list').forEach((element) => {
     const id = element.dataset.projectId
     const category = element.dataset.category
     const property = element.dataset.property
@@ -703,10 +705,10 @@ function initProjects() {
     const flavor = element.dataset.flavor
     const elBaseUrl = element.dataset.baseUrl
 
-    let url = `${elBaseUrl}/api/projects/${id}/recommendations?category=${category}`
+    let url = `${elBaseUrl}/api/projects/${encodeURIComponent(id)}/recommendations?category=${encodeURIComponent(category)}`
 
     if (flavor !== 'pocketcode' || category === 'example') {
-      url += `&flavor=${flavor}`
+      url += `&flavor=${encodeURIComponent(flavor)}`
     }
 
     new ProjectList(element, category, url, property, theme)

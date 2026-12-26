@@ -6,10 +6,14 @@ namespace Tests\PhpUnit\Api\Services\Studio;
 
 use App\Api\Services\Studio\StudioApiProcessor;
 use App\Api\Services\Studio\StudioRequestValidator;
+use App\DB\Entity\Project\Project;
+use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\User\User;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -91,6 +95,107 @@ final class StudioApiProcessorTest extends TestCase
     $name = str_repeat('a', 2 * StudioRequestValidator::MAX_NAME_LENGTH - 7).' x@y.io';
 
     $this->assertStringEndsWith('[contact removed]', (string) $this->createProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH));
+  }
+
+  #[Group('unit')]
+  public function testAddProjectTreatsUniqueConstraintViolationAsConflict(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+
+    $project = $this->createStub(Project::class);
+    $project->method('getUser')->willReturn($user);
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('find')->willReturn($project);
+
+    $studio = $this->createStub(Studio::class);
+    $studio_manager = $this->createMock(StudioManager::class);
+    $studio_manager->expects($this->once())->method('findStudioProject')->with($studio, $project)->willReturn(null);
+    $studio_manager->expects($this->once())
+      ->method('addProjectToStudio')
+      ->with($user, $studio, $project)
+      ->willThrowException($this->createStub(UniqueConstraintViolationException::class))
+    ;
+
+    $processor = new StudioApiProcessor(
+      $studio_manager,
+      $project_manager,
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(AutoModerationService::class),
+    );
+
+    $this->assertSame('conflict', $processor->addProject($user, $studio, 'proj-1'));
+  }
+
+  #[Group('unit')]
+  public function testAddProjectsStopsBatchAfterUniqueConstraintViolationAndMarksRemainingAsFailed(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+
+    $project = $this->createStub(Project::class);
+    $project->method('getUser')->willReturn($user);
+
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->expects($this->once())->method('find')->with('proj-1')->willReturn($project);
+
+    $studio = $this->createStub(Studio::class);
+    $studio_manager = $this->createMock(StudioManager::class);
+    $studio_manager->expects($this->once())->method('findStudioProject')->with($studio, $project)->willReturn(null);
+    $studio_manager->expects($this->once())
+      ->method('addProjectToStudio')
+      ->with($user, $studio, $project)
+      ->willThrowException($this->createStub(UniqueConstraintViolationException::class))
+    ;
+
+    $processor = new StudioApiProcessor(
+      $studio_manager,
+      $project_manager,
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(AutoModerationService::class),
+    );
+
+    $this->assertSame(
+      [
+        'added' => [],
+        'failed' => [
+          ['project_id' => 'proj-1', 'reason' => 'conflict'],
+          ['project_id' => 'proj-2', 'reason' => 'error'],
+        ],
+      ],
+      $processor->addProjects($user, $studio, ['proj-1', 'proj-2']),
+    );
+  }
+
+  public function testAddProjectReturnsForbiddenWhenAddProjectToStudioReturnsNull(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+
+    $project = $this->createStub(Project::class);
+    $project->method('getUser')->willReturn($user);
+
+    $project_manager = $this->createMock(ProjectManager::class);
+    $project_manager->expects($this->once())->method('find')->with('proj-1')->willReturn($project);
+
+    $studio = $this->createStub(Studio::class);
+    $studio_manager = $this->createMock(StudioManager::class);
+    $studio_manager->expects($this->once())->method('findStudioProject')->with($studio, $project)->willReturn(null);
+    $studio_manager->expects($this->once())
+      ->method('addProjectToStudio')
+      ->with($user, $studio, $project)
+      ->willReturn(null)
+    ;
+
+    $processor = new StudioApiProcessor(
+      $studio_manager,
+      $project_manager,
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(AutoModerationService::class),
+    );
+
+    $this->assertSame('forbidden', $processor->addProject($user, $studio, 'proj-1'));
   }
 
   private function createProcessor(): StudioApiProcessor

@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Ị ji n'aka na ịchọrọ ihichapụ nkọwa a?"
   deleteAccountConfirmation: "Ihichapụ akaụntụ?\nỊ ji n'aka na ịchọrọ ihichapụ akaụntụ gị? Nke a ga-ehichapụkwa ọrụ na nkọwa i bulitere!\nỌ dịghị ụzọ isi weghachi ihe i mere!\nEe, hichapụ ya!\nKagbuo\n"
   my_projects: 'Ọrụ m kesara'
+  following: 'Ọhụrụ sitere naka ndị ị na-eso'
   trending: 'Ọrụ na-ewu ewu ugbu a'
   popular: 'Ọrụ a ma ama'
   random: 'Ọrụ na-enweghị usoro'
@@ -208,9 +209,6 @@ project:
   prefillMachineTranslation: 'Jupụta ya na ntụgharị igwe'
   machineTranslationFailed: 'Ntụgharị igwe adịghị ugbu a. Biko nwaa ọzọ ma emechaa.'
   machineTranslationUnsupported: 'Ntụgharị igwe adịghị maka asụsụ a.'
-  signApp:
-    generate_key: Mepụta igodo
-    help: Enyemaka
 remixGraph:
   showRemixGraph: 'Eserese remix'
   by: 'by'
@@ -449,6 +447,10 @@ registration:
     helpTitle: 'Ị nataghị ozi-e ahụ?'
     hint: 'Lelee folda spam gị. Njikọ ahụ dị irè ruo awa 24.'
     resendButton: 'Zigharịa ozi-e nyocha'
+    wrongEmail: 'Ị tinyere adreesị imeèlì na-ezighị ezi?'
+    changeButton: 'Gbanwee adreesị imeèlì'
+    changed: 'Emechala! Anyị zigara imeèlì nkwenye ọhụrụ na adreesị ahụ edozịrị.'
+    rateLimited: 'Ị gbanwela adreesị imeèlì gị ugboro ugboro taa. Biko nwaa ọzọ echi.'
   consentPending:
     title: 'Na-echere nkwenye nne na nna'
     message: 'E nyochala ozi-e gị! Tupu i nwee ike iji ikpo okwu ahụ nke ọma, nne, nna ma ọ bụ onye nlekọta ga-enye nkwenye.'
@@ -585,6 +587,7 @@ admin:
     removableObjects: 'Ihe a ga-ewepụ'
 recommender:
   moreFromThisUser: "Ndị ọzọ site n'aka %username%"
+  similarProjects: Ọrụ ndị yiri ya
 codeview:
   title: 'Code View'
 codeView:
@@ -676,6 +679,7 @@ catro-notifications:
   noProjects: 'Ọ dị ka ị nweghị ọkwa ọrụ.'
   studio-deletion-warning:
     message: 'Studio gị "%studio_name%" enweghị ọrụ ọ bụla, ọ dịghịkwa ihe mere na ya ụbọchị 90. A ga-ehichapụ ya n''ime ụbọchị %days% ma ọ bụrụ na ị tinyeghị ọrụ.'
+    requester: 'Studio "%studio_name%" ị rịọrọ isonye na ya enweghị ọrụ ọ bụla, ọ dịghịkwa ihe mere na ya ụbọchị 90. A ga-ehichapụ ya na arịrịọ gị n''ime ụbọchị %days%.'
   project-files-lost:
     message: 'Njehie sava mere ka faịlụ nke %count% n''ime ọrụ gị furu efu: %projects%. E zoro ha ruo mgbe ị bulitere ha ọzọ site na Pocket Code. A ga-ehichapụ ọrụ ndị a na-ebulitegharịghị n''ime ụbọchị 14.'
     more: 'na %count% ọzọ'
@@ -1017,7 +1021,26 @@ notForKids:
   confirmYes: "Ee, gaa n'ihu!"
 moderation:
   report:
-    title: 'Kọọ %content_type% a'
+    title_project: "Kọọ ọrụ a"
+    title_comment: "Kọọ nkwupụta a"
+    title_user: "Kọọ onye ọrụ a"
+    title_studio: "Kọọ studio a"
+    note_label: "Ozi ndị ọzọ"
+    select_category: "Biko họrọ otu ụdị"
+    category:
+      copyright: "Ikike nwebisiinka"
+      sexual_content: "Ọdịnaya mmekọahụ"
+      graphic_violence: "Ime ihe ike dị egwu"
+      hateful_content: "Ọdịnaya ịkpọasị"
+      improper_rating: "Nkọwa ọkwa na-ezighi ezi"
+      spam: "Spam"
+      other: "Ndị ọzọ"
+      inappropriate: "Adịghị mma"
+      harassment: "Mkpagbu"
+      impersonation: "Ịmanye onwe gị dị ka onye ọzọ"
+      inappropriate_profile: "Profaịlụ adịghị mma"
+      spam_account: "Akaụntụ spam"
+      inappropriate_content: "Ọdịnaya adịghị mma"
     reason_placeholder: 'Biko kọwaa ihe kpatara i ji akọ nke a...'
     submit: 'Zipu akụkọ'
     success: 'E zipụla akụkọ gị. Daalụ.'
@@ -1027,6 +1050,22 @@ moderation:
     unverified: 'Biko hụ na i banyela nakwa na e nyochala ozi-e akaụntụ gị.'
     rate_limited: 'Ị na-ezipu akụkọ ngwa ngwa nke ukwuu. Biko chere ma nwaa ọzọ.'
     suspended: 'E kwụsịtụla akaụntụ gị.'
+  my_reports:
+    title: "Akụkọ m kọrọ"
+    all: "Ha niile"
+    pending: "Na-eche"
+    accepted: "A nabatara"
+    rejected: "A jụrụ"
+    empty_all: "Ị kọbeghị akụkọ ọ bụla."
+    empty_pending: "Enweghị akụkọ na-eche."
+    empty_accepted: "Enweghị akụkọ a nabatara."
+    empty_rejected: "Enweghị akụkọ a jụrụ."
+    report_project: "Akụkọ banyere ọrụ"
+    report_comment: "Akụkọ banyere nkwupụta"
+    report_user: "Akụkọ banyere onye ọrụ"
+    report_studio: "Akụkọ banyere studio"
+    category: "Ụdị: %category%"
+    resolved: "Edoziri: %date%"
   appeal:
     button: 'Rịọ ka e leghachi anya'
     title: 'Rịọ ka e leghachi anya na mkpebi a'
@@ -1088,6 +1127,8 @@ docs:
   video: "Kpọọ vidiyo (na-ebunye site na YouTube)"
   comments: "Nkọwa na ndụmọdụ"
   comments_empty: "Enweghị nkọwa ọ bụla ugbu a. Ọ dị ihe na-edoghị anya, ka ị nwere ndụmọdụ? Dee ya ebe a."
+  show_replies: "Gosi azịza (%count%)"
+  loading_replies: "Na-ebulite azịza…"
   reference_jump:
     start: "Malite"
     move: "Megharịa"

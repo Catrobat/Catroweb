@@ -115,24 +115,26 @@ export default class extends Controller {
       !isOwnComment && !comment.is_deleted && !comment.user_approved && !this.isMinorValue
 
     const reportBtn = showReport
-      ? `<a id="comment-report-button-${escapeAttr(String(comment.id))}"
+      ? `<button type="button" id="comment-report-button-${escapeAttr(String(comment.id))}"
             class="comment-report-button"
             data-action="click->studio--comment#reportComment"
             data-comment-id="${escapeAttr(String(comment.id))}"
             data-bs-toggle="tooltip"
+            aria-label="${escapeAttr(this.element.dataset.transReport || 'Report')}"
             title="${escapeAttr(this.element.dataset.transReport || 'Report')}">
-          <i class="material-icons">report</i>
-        </a>`
+          <i class="material-icons" aria-hidden="true">report</i>
+        </button>`
       : ''
 
     const deleteBtn = canDelete
-      ? `<a class="comment-delete-button"
+      ? `<button type="button" class="comment-delete-button"
             data-action="click->studio--comment#confirmDeleteComment"
             data-comment-id="${escapeAttr(String(comment.id))}"
             data-bs-toggle="tooltip"
+            aria-label="${escapeAttr(this.element.dataset.transRemoveComment || 'Remove comment')}"
             title="${escapeAttr(this.element.dataset.transRemoveComment || 'Remove comment')}">
-          <i class="material-icons text-danger">delete</i>
-        </a>`
+          <i class="material-icons text-danger" aria-hidden="true">delete</i>
+        </button>`
       : ''
 
     const replyInfo =
@@ -276,7 +278,7 @@ export default class extends Controller {
 
     const apiUrl = `/api/comments/${encodeURIComponent(commentId)}/report`
 
-    import('../../Moderation/ReportDialog').then(({ showReportDialog }) =>
+    import('../../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) =>
       showReportDialog({
         contentType: 'comment',
         contentId: commentId,
@@ -304,6 +306,7 @@ export default class extends Controller {
           notePlaceholder:
             this.element.dataset.transReportPlaceholder ||
             'Please describe why you are reporting this...',
+          ...reportDialogTexts(this.element.dataset),
         },
       }),
     )

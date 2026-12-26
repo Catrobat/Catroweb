@@ -58,12 +58,12 @@ class ProjectSearchService
 
   private function projectSearchQuery(string $query, string $max_version = '', ?string $flavor = null, bool $is_debug_request = false): ?BoolQuery
   {
-    $words = preg_split('/\s+/u', trim($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $words = preg_split('/\s+/u', trim(Util::escapeTerm($query)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     if ([] === $words) {
       return null;
     }
 
-    $query = implode(' ', array_map(static fn (string $word): string => Util::escapeTerm($word).'*', $words));
+    $query = implode(' ', array_map(static fn (string $word): string => $word.'*', $words));
 
     $query_string = new QueryString();
     $query_string->setQuery($query);

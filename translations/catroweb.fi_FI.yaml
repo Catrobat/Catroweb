@@ -153,6 +153,7 @@ project:
     Kyllä, poista se!
     Peruuta
   my_projects: Jakamani projektit
+  following: 'Uutta seuraamiltasi henkilöiltä'
   trending: Nousussa olevat projektit
   popular: Suositut projektit
   random: Satunnaiset projektit
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Täytä konekäännöksellä'
   machineTranslationFailed: 'Konekäännös ei ole juuri nyt käytettävissä. Yritä myöhemmin uudelleen.'
   machineTranslationUnsupported: 'Konekäännös ei ole käytettävissä tälle kielelle.'
-  signApp:
-    generate_key: Luo avain
-    help: Ohje
 remixGraph:
   showRemixGraph: 'Remiksikaavio'
   by: 'tekijältä'
@@ -469,6 +467,10 @@ registration:
     helpTitle: "Etkö saanut sähköpostia?"
     hint: "Tarkista roskapostikansiosi. Linkki on voimassa 24 tuntia."
     resendButton: "Lähetä vahvistussähköposti uudelleen"
+    wrongEmail: 'Kirjoititko väärän sähköpostiosoitteen?'
+    changeButton: 'Vaihda sähköpostiosoite'
+    changed: 'Valmis! Lähetimme uuden vahvistussähköpostin korjattuun osoitteeseen.'
+    rateLimited: 'Olet vaihtanut sähköpostiosoitettasi liian monta kertaa tänään. Yritä huomenna uudelleen.'
   consentPending:
     title: "Odotetaan huoltajan suostumusta"
     message: "Sähköpostiosoitteesi on vahvistettu! Ennen kuin voit käyttää alustaa täysipainoisesti, vanhemman tai huoltajan täytyy antaa suostumuksensa."
@@ -607,6 +609,7 @@ admin:
     removableObjects: Poistettavat kohteet
 recommender:
   moreFromThisUser: Lisää käyttäjältä %username%
+  similarProjects: Samankaltaiset projektit
 codeview:
   title: 'Koodinäkymä'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: "Sinulla ei näytä olevan projekti-ilmoituksia."
   studio-deletion-warning:
     message: 'Studiossasi "%studio_name%" ei ole projekteja, eikä siellä ole tapahtunut mitään 90 päivään. Se poistetaan %days% päivän kuluttua, ellei siihen lisätä projektia.'
+    requester: 'Studiossa "%studio_name%", johon pyysit liittyä, ei ole projekteja, eikä siellä ole tapahtunut mitään 90 päivään. Se poistetaan %days% päivän kuluttua, ja pyyntösi poistuu sen mukana.'
   project-files-lost:
     message: 'Palvelinvirheen vuoksi %count% projektisi tiedostot katosivat: %projects%. Ne ovat piilossa, kunnes lataat ne uudelleen Pocket Codesta. Projektit, joita ei ladata uudelleen 14 päivän kuluessa, poistetaan.'
     more: 'ja %count% muuta'
@@ -1039,7 +1043,26 @@ notForKids:
   confirmYes: 'Kyllä, jatka!'
 moderation:
   report:
-    title: "Ilmoita tästä: %content_type%"
+    title_project: "Ilmoita tästä projektista"
+    title_comment: "Ilmoita tästä kommentista"
+    title_user: "Ilmoita tästä käyttäjästä"
+    title_studio: "Ilmoita tästä studiosta"
+    note_label: "Lisätietoja"
+    select_category: "Valitse luokka"
+    category:
+      copyright: "Tekijänoikeus"
+      sexual_content: "Seksuaalinen sisältö"
+      graphic_violence: "Graafinen väkivalta"
+      hateful_content: "Vihamielinen sisältö"
+      improper_rating: "Virheellinen ikäraja"
+      spam: "Roskaposti"
+      other: "Muu"
+      inappropriate: "Sopimaton"
+      harassment: "Häirintä"
+      impersonation: "Toisena esiintyminen"
+      inappropriate_profile: "Sopimaton profiili"
+      spam_account: "Roskapostitili"
+      inappropriate_content: "Sopimaton sisältö"
     reason_placeholder: "Kerro, miksi teet ilmoituksen..."
     submit: "Lähetä ilmoitus"
     success: "Ilmoituksesi on lähetetty. Kiitos."
@@ -1049,6 +1072,22 @@ moderation:
     unverified: "Varmista, että olet kirjautunut sisään ja tilisi sähköpostiosoite on vahvistettu."
     rate_limited: "Lähetät ilmoituksia liian nopeasti. Odota hetki ja yritä uudelleen."
     suspended: "Tilisi on jäädytetty."
+  my_reports:
+    title: "Omat ilmoitukseni"
+    all: "Kaikki"
+    pending: "Odottaa"
+    accepted: "Hyväksytty"
+    rejected: "Hylätty"
+    empty_all: "Et ole vielä tehnyt yhtään ilmoitusta."
+    empty_pending: "Ei odottavia ilmoituksia."
+    empty_accepted: "Ei hyväksyttyjä ilmoituksia."
+    empty_rejected: "Ei hylättyjä ilmoituksia."
+    report_project: "Projektiilmoitus"
+    report_comment: "Kommenttiilmoitus"
+    report_user: "Käyttäjäilmoitus"
+    report_studio: "Studioilmoitus"
+    category: "Luokka: %category%"
+    resolved: "Käsitelty: %date%"
   appeal:
     button: "Valita"
     title: "Valita tästä päätöksestä"
@@ -1110,6 +1149,8 @@ docs:
   video: "Toista video (ladataan YouTubesta)"
   comments: "Kommentit ja vinkit"
   comments_empty: "Ei vielä kommentteja. Onko jokin epäselvää, vai onko sinulla vinkki? Kirjoita se tähän."
+  show_replies: "Näytä vastaukset (%count%)"
+  loading_replies: "Ladataan vastauksia…"
   reference_jump:
     start: "Aloita"
     move: "Liiku"

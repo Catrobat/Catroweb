@@ -247,6 +247,7 @@ return (new Config())
         'tests/BehatFeatures/web/admin/approve_projects.feature',
         'tests/BehatFeatures/web/admin/login_basics.feature',
         'tests/BehatFeatures/web/admin/moderation_queue.feature',
+        'tests/BehatFeatures/web/admin/search_fields.feature',
         'tests/BehatFeatures/web/admin/server_maintenance.feature',
         'tests/BehatFeatures/web/admin/studios_overview.feature'
       ))

@@ -22,7 +22,7 @@
 
     {% if prose %}
       {{ translation_note(prose, fallback, docs_ui_locale) }}
-      <div class="docs-content" lang="{{ prose.locale|replace({_: '-'}) }}">{{ body_html|raw }}</div>
+      <div class="docs-content" lang="{{ prose.locale|language_tag }}">{{ body_html|raw }}</div>
     {% else %}
       <p class="docs-note docs-note--quiet">{{ 'docs.reference.no_prose'|trans({}, 'catroweb') }}</p>
     {% endif %}

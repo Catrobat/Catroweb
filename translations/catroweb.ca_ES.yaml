@@ -153,6 +153,7 @@ project:
     Sí, elimina-ho!
     Cancel·la
   my_projects: Els meus projectes compartits
+  following: 'Novetats de les persones que segueixes'
   trending: Projectes en tendència
   popular: Projectes populars
   random: Projectes aleatoris
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Omple amb traducció automàtica'
   machineTranslationFailed: 'Ara mateix la traducció automàtica no està disponible. Torna-ho a provar més tard.'
   machineTranslationUnsupported: 'La traducció automàtica no està disponible per a aquest idioma.'
-  signApp:
-    generate_key: Genera una clau
-    help: Ajuda
 remixGraph:
   showRemixGraph: 'Mostra el gràfic de remixos'
   by: 'de'
@@ -469,6 +467,10 @@ registration:
     helpTitle: "No t'ha arribat el correu?"
     hint: "Revisa la carpeta de correu brossa. L'enllaç és vàlid durant 24 hores."
     resendButton: "Torna a enviar el correu de verificació"
+    wrongEmail: 'Has introduït una adreça electrònica incorrecta?'
+    changeButton: 'Canvia l''adreça electrònica'
+    changed: 'Fet! Hem enviat un nou correu de verificació a l''adreça corregida.'
+    rateLimited: 'Avui has canviat massa vegades l''adreça electrònica. Torna-ho a provar demà.'
   consentPending:
     title: "Esperant el consentiment parental"
     message: "El teu correu està verificat! Abans de poder fer servir del tot la plataforma, un pare, mare o tutor ha de donar el seu consentiment."
@@ -607,6 +609,7 @@ admin:
     removableObjects: Objectes eliminables
 recommender:
   moreFromThisUser: Més de %username%
+  similarProjects: Projectes similars
 codeview:
   title: 'Vista del codi'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: "Sembla que no tens cap notificació de projectes."
   studio-deletion-warning:
     message: 'El teu estudi "%studio_name%" no té projectes i fa 90 dies que no hi passa res. S''eliminarà d''aquí a %days% dies si no hi afegeixes un projecte.'
+    requester: 'L''estudi "%studio_name%" al qual has demanat unir-te no té projectes i fa 90 dies que no hi passa res. S''eliminarà d''aquí a %days% dies, juntament amb la teva sol·licitud.'
   project-files-lost:
     message: 'Un error del servidor ha fet perdre els fitxers de %count% dels teus projectes: %projects%. Estaran amagats fins que els tornis a pujar des de Pocket Code. Els projectes que no es tornin a pujar en 14 dies s''eliminaran.'
     more: 'i %count% més'
@@ -1039,7 +1043,26 @@ notForKids:
   confirmYes: 'Sí, continua!'
 moderation:
   report:
-    title: "Denuncia aquest contingut (%content_type%)"
+    title_project: "Denuncia aquest projecte"
+    title_comment: "Denuncia aquest comentari"
+    title_user: "Denuncia aquest usuari"
+    title_studio: "Denuncia aquest estudi"
+    note_label: "Detalls addicionals"
+    select_category: "Selecciona una categoria"
+    category:
+      copyright: "Drets d'autor"
+      sexual_content: "Contingut sexual"
+      graphic_violence: "Violència explícita"
+      hateful_content: "Contingut d'odi"
+      improper_rating: "Classificació incorrecta"
+      spam: "Correu brossa"
+      other: "Altres"
+      inappropriate: "Inapropiat"
+      harassment: "Assetjament"
+      impersonation: "Suplantació d'identitat"
+      inappropriate_profile: "Perfil inapropiat"
+      spam_account: "Compte de correu brossa"
+      inappropriate_content: "Contingut inapropiat"
     reason_placeholder: "Explica per què ho denuncies..."
     submit: "Envia la denúncia"
     success: "S'ha enviat la teva denúncia. Gràcies."
@@ -1049,6 +1072,22 @@ moderation:
     unverified: "Assegura't que has iniciat sessió i que el correu electrònic del teu compte està verificat."
     rate_limited: "Envies denúncies massa ràpid. Espera una mica i torna-ho a provar."
     suspended: "El teu compte està suspès."
+  my_reports:
+    title: "Les meves denúncies"
+    all: "Totes"
+    pending: "Pendents"
+    accepted: "Acceptades"
+    rejected: "Rebutjades"
+    empty_all: "Encara no has enviat cap denúncia."
+    empty_pending: "No hi ha denúncies pendents."
+    empty_accepted: "No hi ha denúncies acceptades."
+    empty_rejected: "No hi ha denúncies rebutjades."
+    report_project: "Denúncia de projecte"
+    report_comment: "Denúncia de comentari"
+    report_user: "Denúncia d'usuari"
+    report_studio: "Denúncia d'estudi"
+    category: "Categoria: %category%"
+    resolved: "Resolta el: %date%"
   appeal:
     button: "Recorre"
     title: "Recorre aquesta decisió"
@@ -1110,6 +1149,8 @@ docs:
   video: "Reprodueix el vídeo (es carrega des de YouTube)"
   comments: "Comentaris i consells"
   comments_empty: "Encara no hi ha comentaris. Hi ha alguna cosa que no és clara o tens un consell? Escriu-lo aquí."
+  show_replies: "Mostra les respostes (%count%)"
+  loading_replies: "S'estan carregant les respostes…"
   reference_jump:
     start: "Comença"
     move: "Mou"

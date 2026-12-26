@@ -153,6 +153,7 @@ project:
     Bai, ezabatu!
     Utzi
   my_projects: Nire proiektuak
+  following: 'Jarraitzen duzun jendearen berriak'
   trending: 'Joerako proiektuak'
   popular: 'Proiektu ezagunak'
   random: 'Ausazko proiektuak'
@@ -225,9 +226,6 @@ project:
   prefillMachineTranslation: 'Bete itzulpen automatikoarekin'
   machineTranslationFailed: 'Itzulpen automatikoa ez dago erabilgarri une honetan. Saiatu berriro geroago.'
   machineTranslationUnsupported: 'Itzulpen automatikoa ez dago erabilgarri hizkuntza honetarako.'
-  signApp:
-    generate_key: Sortu gakoa
-    help: Laguntza
 remixGraph:
   showRemixGraph: 'Remix grafikoa'
   by: 'by'
@@ -469,6 +467,10 @@ registration:
     helpTitle: 'Ez duzu mezua jaso?'
     hint: 'Begiratu zure spam karpeta. Esteka 24 orduz da baliozkoa.'
     resendButton: 'Bidali berriro egiaztapen-mezua'
+    wrongEmail: 'Posta elektroniko okerra idatzi duzu?'
+    changeButton: 'Aldatu posta elektronikoaren helbidea'
+    changed: 'Eginda! Egiaztatze-mezu berri bat bidali dugu zuzendutako helbidera.'
+    rateLimited: 'Gaur askotan aldatu duzu posta elektronikoaren helbidea. Saiatu berriro bihar.'
   consentPending:
     title: 'Gurasoen baimenaren zain'
     message: 'Zure helbide elektronikoa egiaztatuta dago! Plataforma guztiz erabili aurretik, guraso edo tutore batek baimena eman behar du.'
@@ -607,6 +609,7 @@ admin:
     removableObjects: 'Objektu ezabagarriak'
 recommender:
   moreFromThisUser: '%username%-(r)en gehiago'
+  similarProjects: Antzeko proiektuak
 codeview:
   title: 'Kode-ikuspegia'
 codeView:
@@ -698,6 +701,7 @@ catro-notifications:
   noProjects: 'Badirudi ez duzula proiektuen jakinarazpenik.'
   studio-deletion-warning:
     message: 'Zure "%studio_name%" estudioak ez du proiekturik eta 90 egunetan ez da ezer gertatu bertan. %days% egun barru ezabatuko da, proiektu bat gehitzen ez baduzu.'
+    requester: 'Batzeko eskatu duzun "%studio_name%" estudioak ez du proiekturik eta 90 egunetan ez da ezer gertatu bertan. %days% egun barru ezabatuko da, zure eskaerarekin batera.'
   project-files-lost:
     message: 'Zerbitzariko errore baten ondorioz, zure %count% proiekturen fitxategiak galdu dira: %projects%. Ezkutatuta egongo dira Pocket Code-tik berriro igotzen dituzun arte. 14 egunen buruan berriro igotzen ez diren proiektuak ezabatu egingo dira.'
     more: 'eta beste %count%'
@@ -1039,7 +1043,26 @@ notForKids:
   confirmYes: 'Bai, aurrera!'
 moderation:
   report:
-    title: 'Salatu %content_type% hau'
+    title_project: "Salatu proiektu hau"
+    title_comment: "Salatu iruzkin hau"
+    title_user: "Salatu erabiltzaile hau"
+    title_studio: "Salatu estudio hau"
+    note_label: "Xehetasun gehigarriak"
+    select_category: "Hautatu kategoria bat"
+    category:
+      copyright: "Egile-eskubideak"
+      sexual_content: "Eduki sexuala"
+      graphic_violence: "Indarkeria bortitza"
+      hateful_content: "Gorroto-edukia"
+      improper_rating: "Sailkapen okerra"
+      spam: "Spama"
+      other: "Beste bat"
+      inappropriate: "Desegokia"
+      harassment: "Jazarpena"
+      impersonation: "Nortasun faltsua"
+      inappropriate_profile: "Profil desegokia"
+      spam_account: "Spam kontua"
+      inappropriate_content: "Eduki desegokia"
     reason_placeholder: 'Azaldu zergatik salatzen duzun hau...'
     submit: 'Bidali salaketa'
     success: 'Zure salaketa bidali da. Eskerrik asko.'
@@ -1049,6 +1072,22 @@ moderation:
     unverified: 'Ziurtatu saioa hasita duzula eta zure kontuaren helbide elektronikoa egiaztatuta dagoela.'
     rate_limited: 'Salaketak azkarregi bidaltzen ari zara. Itxaron eta saiatu berriro.'
     suspended: 'Zure kontua etenda dago.'
+  my_reports:
+    title: "Nire salaketak"
+    all: "Denak"
+    pending: "Zain"
+    accepted: "Onartuta"
+    rejected: "Baztertuta"
+    empty_all: "Oraindik ez duzu salaketarik bidali."
+    empty_pending: "Ez dago zain dagoen salaketarik."
+    empty_accepted: "Ez dago onartutako salaketarik."
+    empty_rejected: "Ez dago baztertutako salaketarik."
+    report_project: "Proiektuaren salaketa"
+    report_comment: "Iruzkinaren salaketa"
+    report_user: "Erabiltzailearen salaketa"
+    report_studio: "Estudioaren salaketa"
+    category: "Kategoria: %category%"
+    resolved: "Ebatzita: %date%"
   appeal:
     button: 'Errekurritu'
     title: 'Errekurritu erabaki hau'
@@ -1110,6 +1149,8 @@ docs:
   video: "Erreproduzitu bideoa (YouTubetik kargatzen da)"
   comments: "Iruzkinak eta aholkuak"
   comments_empty: "Oraindik ez dago iruzkinik. Zerbait ez dago argi, ala aholkuren bat duzu? Idatzi hemen."
+  show_replies: "Erakutsi erantzunak (%count%)"
+  loading_replies: "Erantzunak kargatzen…"
   reference_jump:
     start: "Hasi"
     move: "Mugitu"

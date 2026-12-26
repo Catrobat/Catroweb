@@ -136,6 +136,7 @@ project:
   deleteCommentConfirmation: "Tetḥeqqeḍ tebɣiḍ ad tekkseḍ awennit-a?"
   deleteAccountConfirmation: "Tukksa n umiḍan?\nTetḥeqqeḍ tebɣiḍ ad tekkseḍ amiḍan-ik? Aya ad yekkes daɣen isenfaren d yiwenniten-ik!\nUlac abrid ad d-terreḍ tigawin-ik!\nIh, kkes-it!\nSefsex\n"
   my_projects: "Isenfaren-iw yettwabḍan"
+  following: 'Amaynut seg yimdanen i tḍefreḍ'
   trending: "Isenfaren n tura"
   popular: "Isenfaren yettwassnen"
   random: "Isenfaren igacuranen"
@@ -208,9 +209,6 @@ project:
   prefillMachineTranslation: 'Ččar s tsuqilt tawurmant'
   machineTranslationFailed: 'Tasuqilt tawurmant ulac-itt akka tura. Ttxil-k ɛreḍ ticki.'
   machineTranslationUnsupported: 'Tasuqilt tawurmant ulac-itt i tutlayt-a.'
-  signApp:
-    generate_key: Generate key
-    help: Help
 remixGraph:
   showRemixGraph: "Udlif n yiremixen"
   by: 'by'
@@ -449,6 +447,10 @@ registration:
     helpTitle: "Ur d-teṭṭifeḍ ara imayl?"
     hint: "Senqed akaram n uspam. Aseɣwen ameɣtu i 24 n yisragen."
     resendButton: "Ales tuzna n yimayl n usenqed"
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: "Aṛaǧu n tesrigt n yimawlan"
     message: "Imayl-ik yettwasenqed! Send ad tesqedceḍ tiɣerɣert s lekmal, ilaq amawal neɣ ameḥraz ad yefk tasiregt."
@@ -585,6 +587,7 @@ admin:
     removableObjects: "Tiɣawsiwin ara yettwakksen"
 recommender:
   moreFromThisUser: "Ugar sɣur %username%"
+  similarProjects: Isenfaren yettemcabin
 codeview:
   title: "Timeẓriwt n tengalt"
 codeView:
@@ -676,6 +679,7 @@ catro-notifications:
   noProjects: "Yettban-d ulac ɣur-k ilɣa n yisenfaren."
   studio-deletion-warning:
     message: 'Asudyu-ik "%studio_name%" ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan ma yella ur ternuḍ ara asenfar.'
+    requester: 'Asudyu "%studio_name%" i tessutreḍ ad ternuḍ ɣer-s ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan, akked usuter-ik.'
   project-files-lost:
     message: 'Tuccḍa n uqeddac tesṛuḥ ifuyla n %count% seg yisenfaren-ik: %projects%. Ffren alamma tessaliḍ-ten tikkelt-nniḍen seg Pocket Code. Isenfaren ur nettwasali ara tikkelt-nniḍen deg 14 n wussan ad ttwakksen.'
     more: 'd %count% nniḍen'
@@ -1017,7 +1021,26 @@ notForKids:
   confirmYes: "Ih, kemmel!"
 moderation:
   report:
-    title: "Mmel %content_type%-a"
+    title_project: "Mmel ambaɣ-a"
+    title_comment: "Mmel awennit-a"
+    title_user: "Mmel aseqdac-a"
+    title_studio: "Mmel asenfar-a"
+    note_label: "Talqayt-nniḍen"
+    select_category: "Fren taggayt"
+    category:
+      copyright: "Izerfan n umeskar"
+      sexual_content: "Agbur n tewtilt"
+      graphic_violence: "Tuccḍa tuẓẓiḍt"
+      hateful_content: "Agbur n kṛaha"
+      improper_rating: "Aktazal arameɣtu"
+      spam: "Spam"
+      other: "Nniḍen"
+      inappropriate: "Ur yelhi ara"
+      harassment: "Asḍunnu"
+      impersonation: "Tuɣal d wayeḍ"
+      inappropriate_profile: "Amaɣnu ur yelhi ara"
+      spam_account: "Amiḍan n spam"
+      inappropriate_content: "Agbur ur yelhi ara"
     reason_placeholder: "Ttxil-k glem acuɣer i tmmleḍ aya..."
     submit: "Azen aneqqis"
     success: "Aneqqis-ik yettwazen. Tanemmirt."
@@ -1027,6 +1050,22 @@ moderation:
     unverified: "Ttxil-k selken belli teqqneḍ u imayl n umiḍan-ik yettwasenqed."
     rate_limited: "Tettazneḍ ineqqisen s tazzla aṭas. Ttxil-k rǧu u ɛreḍ tikkelt-nniḍen."
     suspended: "Amiḍan-ik yettwaḥbes."
+  my_reports:
+    title: "Iznan-iw"
+    all: "Akk"
+    pending: "Deg uṛaǧu"
+    accepted: "Yettwaqbel"
+    rejected: "Yettwagi"
+    empty_all: "Ur ternuḍ ara iznan akka tura."
+    empty_pending: "Ulac iznan deg uṛaǧu."
+    empty_accepted: "Ulac iznan yettwaqblen."
+    empty_rejected: "Ulac iznan yettwagin."
+    report_project: "Askan n ubdar"
+    report_comment: "Askan n uwennit"
+    report_user: "Askan n useqdac"
+    report_studio: "Askan n usenfar"
+    category: "Taggayt: %category%"
+    resolved: "Yettwafru: %date%"
   appeal:
     button: "Ssuter aɛiwed"
     title: "Ssuter aɛiwed n tegzemt-a"
@@ -1088,6 +1127,8 @@ docs:
   video: "Urar tavidyut (tettali-d seg YouTube)"
   comments: "Iwenniten d iwellihen"
   comments_empty: "Ulac iwenniten ar tura. Yella kra ur nban ara, neɣ tesɛiḍ awellih? Aru-t da."
+  show_replies: "Zken tiririyin (%count%)"
+  loading_replies: "Asali n tiririyin…"
   reference_jump:
     start: "Bdu"
     move: "Smutti"

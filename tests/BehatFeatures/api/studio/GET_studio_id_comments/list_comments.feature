@@ -77,3 +77,21 @@ Feature: List studio comments
     Given I use a valid JWT Bearer token for "Admin"
     When I GET "/api/studios/2/comments"
     Then the response status code should be "200"
+
+  Scenario: Comments show the current name of an author who renamed the account
+    Given I use a valid JWT Bearer token for "Member"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "username": "Renamed"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response status code should be "204"
+    Given I use a valid JWT Bearer token for "Renamed"
+    When I GET "/api/studios/1/comments"
+    Then the response status code should be "200"
+    And the client response should contain "Nice studio"
+    And the client response should contain "Renamed"

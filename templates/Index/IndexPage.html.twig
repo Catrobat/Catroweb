@@ -85,7 +85,14 @@
         ['example', 'example', 'author'],
       ] %}
     {% elseif app.user %}
-      {% set categories = [
+      {% set categories = has_following|default(false) ? [
+        ['following', 'following', 'author'],
+        ['trending', 'trending', 'author'],
+        ['_studios_', null, null],
+        ['popular', 'popular', 'author'],
+        ['_top_users_', null, null],
+        ['example', 'example', 'author'],
+      ] : [
         ['trending', 'trending', 'author'],
         ['_studios_', null, null],
         ['popular', 'popular', 'author'],

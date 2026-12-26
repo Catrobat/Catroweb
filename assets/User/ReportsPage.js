@@ -4,6 +4,7 @@ import { ApiFetch } from '../Api/ApiHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { getPageLocales } from '../Components/PageLocale'
 import { showSnackbar } from '../Layout/Snackbar'
+import { reportDialogTexts } from '../Moderation/ReportCategories'
 import './ReportsPage.css'
 
 const TAB_CONFIG = [
@@ -26,15 +27,20 @@ document.addEventListener('DOMContentLoaded', () => {
     reportsElement.dataset.baseUrl,
     reportsElement.dataset.errorMessage,
     {
-      project: reportsElement.dataset.transProject,
-      comment: reportsElement.dataset.transComment,
-      user: reportsElement.dataset.transUser,
-      studio: reportsElement.dataset.transStudio,
+      project: reportsElement.dataset.transReportProject,
+      comment: reportsElement.dataset.transReportComment,
+      user: reportsElement.dataset.transReportUser,
+      studio: reportsElement.dataset.transReportStudio,
     },
     {
       pending: reportsElement.dataset.transPending,
       accepted: reportsElement.dataset.transAccepted,
       rejected: reportsElement.dataset.transRejected,
+    },
+    {
+      category: reportsElement.dataset.transCategory,
+      resolved: reportsElement.dataset.transResolved,
+      categories: reportDialogTexts(reportsElement.dataset),
     },
   )
 
@@ -65,12 +71,13 @@ document.addEventListener('DOMContentLoaded', () => {
 })
 
 class UserReports {
-  constructor(baseUrl, errorMessage, contentTypeLabels, statusLabels) {
+  constructor(baseUrl, errorMessage, contentTypeLabels, statusLabels, texts) {
     this.activeTab = 'all'
     this.baseUrl = baseUrl
     this.errorMessage = errorMessage
     this.contentTypeLabels = contentTypeLabels
     this.statusLabels = statusLabels
+    this.texts = texts
 
     this.cursor = null
     this.hasMore = true
@@ -126,13 +133,13 @@ class UserReports {
   _renderCard(report, container) {
     const contentType = report.content_type || ''
     const contentTypeIcon = CONTENT_TYPE_ICONS[contentType] || 'flag'
-    const contentTypeLabel = this.contentTypeLabels[contentType] || escapeHtml(contentType)
-    const category = escapeHtml(report.category || '')
+    const reportTitle = this.contentTypeLabels[contentType] || contentType
+    const category = this._categoryLabel(report.category || '')
     const status = report.status || 'pending'
     const statusLabel = escapeHtml(this.statusLabels[status] || status)
     const createdAt = this._formatDate(report.created_at)
     const resolvedHtml = report.resolved_at
-      ? `<div class="report-resolved">Resolved: ${escapeHtml(this._formatDate(report.resolved_at))}</div>`
+      ? `<div class="report-resolved">${escapeHtml(this.texts.resolved.replace('%date%', () => this._formatDate(report.resolved_at)))}</div>`
       : ''
 
     container.insertAdjacentHTML(
@@ -143,8 +150,8 @@ class UserReports {
             <span class="material-icons">${escapeHtml(contentTypeIcon)}</span>
           </div>
           <div class="report-content">
-            <div class="report-title">${escapeHtml(contentTypeLabel)} report</div>
-            <div class="report-category">Category: ${category}</div>
+            <div class="report-title">${escapeHtml(reportTitle)}</div>
+            <div class="report-category">${escapeHtml(this.texts.category.replace('%category%', () => category))}</div>
             <div class="report-date">${escapeHtml(createdAt)}</div>
             ${resolvedHtml}
           </div>
@@ -154,6 +161,11 @@ class UserReports {
         </div>
       </div>`,
     )
+  }
+
+  // Unknown categories (e.g. added by the API later) fall back to the raw value.
+  _categoryLabel(category) {
+    return this.texts.categories[`category_${category}`] || category
   }
 
   _formatDate(dateString) {

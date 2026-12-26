@@ -57,21 +57,4 @@ class StudioActivityRepository extends ServiceEntityRepository
 
     return $map;
   }
-
-  public function findAllStudioActivitiesCombined(Studio $studio, ?int $limit = null): array
-  {
-    $qb = $this->getEntityManager()->createQueryBuilder();
-
-    $qb->addselect('a')->from(StudioActivity::class, 'a')
-      ->where($qb->expr()->eq('a.studio', ':studio'))
-      ->setParameter('studio', $studio)
-      ->orderBy('a.created_on', \SortDirection::Descending)
-    ;
-
-    if (null !== $limit) {
-      $qb->setMaxResults($limit);
-    }
-
-    return $qb->getQuery()->getResult();
-  }
 }

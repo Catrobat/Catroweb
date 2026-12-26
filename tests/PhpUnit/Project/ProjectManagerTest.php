@@ -14,11 +14,13 @@ use App\DB\EntityRepository\Project\Special\ExampleRepository;
 use App\DB\EntityRepository\Project\Special\FeaturedRepository;
 use App\DB\EntityRepository\Project\TagRepository;
 use App\Project\AddProjectRequest;
+use App\Project\CatrobatFile\CatrobatFileCompressor;
 use App\Project\CatrobatFile\CatrobatFileExtractor;
 use App\Project\CatrobatFile\CatrobatFileSanitizer;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
 use App\Project\CatrobatFile\ProjectFileRepository;
+use App\Project\CatrobatFile\ProjectZipReconstructor;
 use App\Project\Event\ProjectAfterInsertEvent;
 use App\Project\Event\ProjectBeforeInsertEvent;
 use App\Project\Event\ProjectBeforePersistEvent;
@@ -42,7 +44,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\Lock\Key;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 /**
  * @internal
@@ -133,6 +139,7 @@ class ProjectManagerTest extends TestCase
     ?ProjectDeduplicationService $deduplication_service = null,
     string $extract_dir = '',
     ?Security $security = null,
+    ?LockFactory $locks = null,
     ?ExampleRepository $example_repository = null,
   ): ProjectManager {
     $file_extractor = $this->createStub(CatrobatFileExtractor::class);
@@ -179,6 +186,7 @@ class ProjectManagerTest extends TestCase
       $malware_scanner,
       $deduplication_service ?? $this->createStub(ProjectDeduplicationService::class),
       $this->createStub(\App\Storage\Images\ImageVariantUrlBuilder::class),
+      $locks ?? new LockFactory(new InMemoryStore()),
     );
   }
 
@@ -381,6 +389,53 @@ class ProjectManagerTest extends TestCase
     }
   }
 
+  #[DataProvider('provideNewUploadAndUpdate')]
+  public function testAnUploadWhoseZipCannotBeStoredChangesNothing(bool $is_update): void
+  {
+    $old_project = new Project();
+    $old_project->setId('1');
+    $old_project->setName('TestProject');
+    $old_project->setDescription('old description');
+    $repository = $this->createStub(ProjectRepository::class);
+    $repository->method('findBy')->willReturn($is_update ? [$old_project] : []);
+    $committed = false;
+    $entity_manager = $this->createStub(EntityManager::class);
+    $entity_manager->method('persist')->willReturnCallback(static fn (Project $project) => $project->setId('1'));
+    $entity_manager->method('commit')->willReturnCallback(static function () use (&$committed): void {
+      $committed = true;
+    });
+    $event_dispatcher = $this->createStub(EventDispatcherInterface::class);
+    $event_dispatcher->method('dispatch')->willReturn($this->programBeforeInsertEvent);
+
+    $zip_dir = sys_get_temp_dir().'/catroweb_no_zip_'.uniqid();
+    mkdir($zip_dir);
+    $file_repository = new ProjectFileRepository($zip_dir.'/', $zip_dir.'/', new CatrobatFileCompressor());
+    // A file in place of the directory: nothing can be stored there.
+    rmdir($zip_dir);
+    touch($zip_dir);
+
+    try {
+      $this->createProjectManagerWithMocks(
+        file_repository: $file_repository,
+        entity_manager: $entity_manager,
+        event_dispatcher: $event_dispatcher,
+        program_repository: $repository,
+      )->addProject($this->request);
+      $this->fail('The upload was accepted');
+    } catch (IOException) {
+      $this->assertFalse($committed, 'The project was saved without its files');
+      $this->assertSame('old description', $old_project->getDescription());
+    } finally {
+      unlink($zip_dir);
+    }
+  }
+
+  public static function provideNewUploadAndUpdate(): \Generator
+  {
+    yield 'new upload' => [false];
+    yield 'update' => [true];
+  }
+
   public function testARejectedUploadLeavesNoExtractionBehind(): void
   {
     $private = sys_get_temp_dir().'/catroweb_rejected_'.uniqid().'/';
@@ -503,7 +558,8 @@ class ProjectManagerTest extends TestCase
 
     $file_repository = $this->createMock(ProjectFileRepository::class);
     $file_repository->zip_dir = sys_get_temp_dir().'/catroweb_test_zips/';
-    $file_repository->expects($this->atLeastOnce())->method('saveProjectZipFile')->with($file, 1);
+    $file_repository->expects($this->once())->method('stageProjectZipFile')->with($file)->willReturn('/tmp/staged-zip');
+    $file_repository->expects($this->once())->method('publishStagedZipFile')->with('/tmp/staged-zip', '1');
 
     $event_dispatcher = $this->createMock(EventDispatcherInterface::class);
     $event_dispatcher->expects($this->atLeastOnce())->method('dispatch')->willReturn($this->programBeforeInsertEvent);
@@ -606,7 +662,9 @@ class ProjectManagerTest extends TestCase
     $event_dispatcher->method('dispatch')->willReturn($this->programBeforeInsertEvent);
 
     $file_repository = $this->createMock(ProjectFileRepository::class);
-    $file_repository->expects($this->never())->method('saveProjectZipFile');
+    $staged_zip = (string) tempnam(sys_get_temp_dir(), 'staged');
+    $file_repository->expects($this->once())->method('stageProjectZipFile')->willReturn($staged_zip);
+    $file_repository->expects($this->never())->method('publishStagedZipFile');
 
     $result = $this->createProjectManagerWithMocks(
       file_repository: $file_repository,
@@ -618,6 +676,7 @@ class ProjectManagerTest extends TestCase
     )->addProject($this->request);
 
     $this->assertNull($result);
+    $this->assertFileDoesNotExist($staged_zip);
   }
 
   public static function provideScreenshotFailures(): \Generator
@@ -853,5 +912,70 @@ class ProjectManagerTest extends TestCase
     } finally {
       (new \Symfony\Component\Filesystem\Filesystem())->remove($base_dir);
     }
+  }
+
+  public function testAddProjectAcquiresSharedProjectZipLockAroundZipReplacement(): void
+  {
+    /** @var \ArrayObject<int, string> $events */
+    $events = new \ArrayObject();
+    $locks = new LockFactory(new class($events) extends InMemoryStore {
+      /** @param \ArrayObject<int, string> $events */
+      public function __construct(private readonly \ArrayObject $events)
+      {
+      }
+
+      #[\Override]
+      public function save(Key $key): void
+      {
+        $this->events->append('lock:'.(string) $key);
+        parent::save($key);
+      }
+
+      #[\Override]
+      public function delete(Key $key): void
+      {
+        $this->events->append('unlock:'.(string) $key);
+        parent::delete($key);
+      }
+    });
+
+    $entity_manager = $this->createStub(EntityManager::class);
+    $entity_manager->method('persist')->willReturnCallback(static function (Project $project): void {
+      $project->setId('1');
+    });
+
+    $file_repository = $this->createMock(ProjectFileRepository::class);
+    $file_repository->zip_dir = sys_get_temp_dir().'/';
+    $file_repository->expects($this->once())
+      ->method('stageProjectZipFile')
+      ->willReturnCallback(static function () use ($events): string {
+        $events->append('stage_zip');
+
+        return '/tmp/staged-zip';
+      })
+    ;
+    $file_repository->expects($this->once())
+      ->method('publishStagedZipFile')
+      ->with('/tmp/staged-zip', '1')
+      ->willReturnCallback(static function () use ($events): void {
+        $events->append('publish_zip');
+      })
+    ;
+
+    $event_dispatcher = $this->createStub(EventDispatcherInterface::class);
+    $event_dispatcher->method('dispatch')->willReturnCallback(
+      fn (object $event): object => $event instanceof ProjectBeforeInsertEvent ? $this->programBeforeInsertEvent : $event
+    );
+
+    $program_manager = $this->createProjectManagerWithMocks(
+      file_repository: $file_repository,
+      entity_manager: $entity_manager,
+      event_dispatcher: $event_dispatcher,
+      locks: $locks,
+    );
+
+    $this->assertInstanceOf(Project::class, $program_manager->addProject($this->request));
+    $lock_name = ProjectZipReconstructor::lockName('1');
+    $this->assertSame(['stage_zip', 'lock:'.$lock_name, 'publish_zip', 'unlock:'.$lock_name], $events->getArrayCopy());
   }
 }
