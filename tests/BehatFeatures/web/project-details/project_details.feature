@@ -23,6 +23,20 @@ Feature: As a visitor I want to see a project page
     And I should see "0.00 MB"
     And I should see "5 downloads"
     And I should see "43 views"
+    And the element "#details-recent-downloads" should not exist
+
+  Scenario: Showing recent downloads only to the project owner
+    Given there are project downloads:
+      | project   | downloaded by | days ago |
+      | project 1 | Catrobat2     | 1        |
+      | project 1 | Catrobat      | 31       |
+    And I log in as "Catrobat"
+    When I am on "/app/project/1"
+    Then the "#details-recent-downloads" element should contain "Last 30 days: 1 (signed-in users only)"
+    When I start a new session
+    And I log in as "Catrobat2"
+    And I am on "/app/project/1"
+    Then the element "#details-recent-downloads" should not exist
 
   Scenario: Downloading a project is possible
     When I download "/api/projects/1/catrobat"

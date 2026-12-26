@@ -46,6 +46,21 @@ class ProjectStatisticsService
     $this->addDownloadEntry($project, $user, ProjectDownloads::TYPE_PROJECT);
   }
 
+  public function countDownloadsSince(string $project_id, \DateTimeImmutable $since): int
+  {
+    // Guest downloads never create rows. Keep the historical count if a downloader deletes their account.
+    return (int) $this->entity_manager->createQueryBuilder()
+      ->select('COUNT(d.id)')
+      ->from(ProjectDownloads::class, 'd')
+      ->where('d.project = :project AND d.type = :type AND d.downloaded_at >= :since')
+      ->setParameter('project', $project_id)
+      ->setParameter('type', ProjectDownloads::TYPE_PROJECT)
+      ->setParameter('since', $since)
+      ->getQuery()
+      ->getSingleScalarResult()
+    ;
+  }
+
   private function addDownloadEntry(Project $project, ?User $user, string $download_type): void
   {
     $download = new ProjectDownloads();

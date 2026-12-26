@@ -303,6 +303,11 @@
         <i class="material-icons ">get_app</i>
         <span class="skeleton skeleton--text js-skeleton ms-2" style="width: 90px;"></span>
         <span class="icon-text ms-2" id="details-downloads"></span>
+        {% if recent_downloads is not null %}
+          <small class="d-block text-wrap text-body-secondary" id="details-recent-downloads">
+            {{ 'project.recent_downloads'|trans({'%downloads%': recent_downloads}, 'catroweb') }}
+          </small>
+        {% endif %}
       </div>
     </div>
     <div class="row">

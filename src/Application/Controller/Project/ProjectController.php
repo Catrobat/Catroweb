@@ -98,6 +98,9 @@ class ProjectController extends AbstractController
       'project_description' => $project->getDescription(),
       'screenshot_big' => $this->screenshot_repository->getScreenshotWebPath($projectId),
       'my_project' => $my_project,
+      'recent_downloads' => $my_project
+        ? $this->project_statistics_service->countDownloadsSince($projectId, new \DateTimeImmutable('-30 days'))
+        : null,
       'logged_in' => $logged_in,
       'is_whitelisted' => $this->content_visibility_manager->isWhitelisted(ContentType::Project, $projectId),
       'auto_hidden' => $project->getAutoHidden(),
