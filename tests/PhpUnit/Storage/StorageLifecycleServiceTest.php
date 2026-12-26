@@ -593,6 +593,18 @@ class StorageLifecycleServiceTest extends TestCase
     self::assertSame(StorageLifecycleService::EXPIRY_WARNING_DAYS, $persisted[0]->getExpiryDays());
   }
 
+  /** Nothing is deleted under a hold: a warning every two weeks would be about nothing. */
+  public function testDoesNotWarnTheOwnerOfAProjectKeptAsEvidence(): void
+  {
+    $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
+    $persisted = [];
+
+    $result = $this->buildServiceOverTable($table, persisted: $persisted, held_ids: ['pressured'])->sendExpiryWarnings();
+
+    self::assertSame(['warned' => 0], $result);
+    self::assertSame([], $persisted);
+  }
+
   public function testDoesNotWarnTheOwnerOfAnOverdueProjectTwice(): void
   {
     $table = [$this->createPressuredProjectStub(loginDaysAgo: 400)];
@@ -654,8 +666,9 @@ class StorageLifecycleServiceTest extends TestCase
    * @param list<string>                       $restoredIds ids whose zip or extracted code.xml is on disk again
    * @param list<\DateTime>                    $warnings    when the owner got an expiry warning for the project
    * @param list<object>                       $persisted
+   * @param list<string>                       $held_ids    projects kept as evidence
    */
-  private function buildServiceOverTable(array &$table, ?Project $failing = null, array $notices = [], array $restoredIds = [], float $disk_ratio = 0.0, array $warnings = [], array &$persisted = []): StorageLifecycleService
+  private function buildServiceOverTable(array &$table, ?Project $failing = null, array $notices = [], array $restoredIds = [], float $disk_ratio = 0.0, array $warnings = [], array &$persisted = [], array $held_ids = []): StorageLifecycleService
   {
     $offset = 0;
     $removed = null;
@@ -741,7 +754,10 @@ class StorageLifecycleServiceTest extends TestCase
       return $this->createStub(ObjectManager::class);
     });
 
-    return new class($em, $file_repository, $this->createStub(ScreenshotRepository::class), new NullLogger(), $this->createStub(ContentModerationActionRepository::class), $doctrine, $disk_ratio) extends StorageLifecycleService {
+    $moderation_actions = $this->createStub(ContentModerationActionRepository::class);
+    $moderation_actions->method('findHeldProjectIds')->willReturn($held_ids);
+
+    return new class($em, $file_repository, $this->createStub(ScreenshotRepository::class), new NullLogger(), $moderation_actions, $doctrine, $disk_ratio) extends StorageLifecycleService {
       public function __construct(
         EntityManagerInterface $em,
         ProjectFileRepository $file_repository,

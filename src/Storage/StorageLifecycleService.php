@@ -533,8 +533,15 @@ class StorageLifecycleService
         break;
       }
 
+      // Asked for every batch, as in deleteExpiredProjects(): nothing is deleted under a hold, so nothing to warn about.
+      $held_ids = array_flip($this->moderation_actions->findHeldProjectIds());
+
       /** @var Project $project */
       foreach ($projects as $project) {
+        if (isset($held_ids[$project->getId() ?? ''])) {
+          continue;
+        }
+
         $tier = $this->getRetentionTier($project);
         $retention_days = $this->applyDiskPressure($tier, $disk_ratio);
 
