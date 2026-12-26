@@ -682,9 +682,6 @@
     "symfony/polyfill-ctype": {
         "version": "v1.14.0"
     },
-    "symfony/polyfill-iconv": {
-        "version": "v1.14.0"
-    },
     "symfony/polyfill-intl-grapheme": {
         "version": "v1.17.0"
     },
