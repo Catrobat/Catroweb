@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { registerHooks } from 'node:module'
+import test from 'node:test'
+
+const snackbars = []
+const swalResult = { isConfirmed: true }
+
+const modules = new Map([
+  ['@hotwired/stimulus', 'export class Controller {}'],
+  ['@material/web/iconbutton/icon-button.js', ''],
+  ['@material/web/menu/menu-item.js', ''],
+  ['@material/web/menu/menu.js', ''],
+  [
+    '../../Components/HtmlEscape',
+    'export const escapeHtml = (s) => String(s); export const escapeAttr = (s) => String(s);',
+  ],
+  ['../../Layout/ImageVariants', 'export function buildPictureHTML() { return "" }'],
+  [
+    '../../Layout/Snackbar',
+    'export const SnackbarDuration = { error: 5000 }; export function showSnackbar(...args) { globalThis.__snackbars.push(args); }',
+  ],
+  ['sweetalert2', 'export default { fire: async () => globalThis.__swalResult };'],
+])
+
+globalThis.__snackbars = snackbars
+globalThis.__swalResult = swalResult
+
+registerHooks({
+  resolve(specifier, context, next) {
+    if (modules.has(specifier)) {
+      return {
+        url: `data:text/javascript,${encodeURIComponent(modules.get(specifier))}`,
+        format: 'module',
+        shortCircuit: true,
+      }
+    }
+    return next(specifier, context)
+  },
+})
+
+const { default: MemberListController } = await import(
+  '../../assets/controllers/studio/member-list_controller.js'
+)
+
+test('promoteMemberToAdmin shows error snackbar and re-enables button on network error', async () => {
+  snackbars.length = 0
+  globalThis.__swalResult = { isConfirmed: true }
+  let reloaded = false
+  globalThis.window = {
+    location: {
+      reload: () => {
+        reloaded = true
+      },
+    },
+  }
+  globalThis.fetch = async () => {
+    throw new Error('Network down')
+  }
+
+  const button = {
+    disabled: false,
+    dataset: {
+      url: '/api/studios/1/members/2/promote',
+      errorMessage: 'Action failed',
+    },
+  }
+
+  const controller = new MemberListController()
+  await controller.promoteMemberToAdmin({ currentTarget: button })
+
+  assert.equal(reloaded, false)
+  assert.equal(button.disabled, false)
+  assert.deepEqual(snackbars, [['#share-snackbar', 'Action failed', 5000]])
+})
+
+test('banUserFromStudio reloads on 204 and skips fetch when cancelled', async () => {
+  snackbars.length = 0
+  let fetchCalled = false
+  let reloaded = false
+  globalThis.window = {
+    location: {
+      reload: () => {
+        reloaded = true
+      },
+    },
+  }
+  globalThis.fetch = async () => {
+    fetchCalled = true
+    return { status: 204 }
+  }
+
+  const button = {
+    disabled: false,
+    dataset: {
+      url: '/api/studios/1/members/2/ban',
+      errorMessage: 'Ban failed',
+    },
+  }
+
+  const controller = new MemberListController()
+  globalThis.__swalResult = { isConfirmed: false }
+  await controller.banUserFromStudio({ currentTarget: button })
+  assert.equal(fetchCalled, false)
+
+  globalThis.__swalResult = { isConfirmed: true }
+  await controller.banUserFromStudio({ currentTarget: button })
+  assert.equal(fetchCalled, true)
+  assert.equal(reloaded, true)
+  assert.equal(button.disabled, false)
+})
