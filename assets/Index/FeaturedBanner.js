@@ -1,4 +1,4 @@
-import { escapeHtml } from '../Components/HtmlEscape'
+import { escapeHtml } from '../Components/HtmlEscape.js'
 import { createPictureElement } from '../Layout/ImageVariants'
 
 // Keep in sync with banner_mobile_media in templates/Index/IndexPage.html.twig,
