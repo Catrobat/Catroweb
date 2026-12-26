@@ -40,6 +40,8 @@ const element = {
   },
 }
 globalThis.document = {
+  baseURI: 'http://localhost/app/notifications',
+  createElement: () => ({ content: { querySelectorAll: () => [] } }),
   addEventListener: (_event, callback) => {
     start = callback
   },
