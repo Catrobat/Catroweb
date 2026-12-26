@@ -63,7 +63,7 @@ class CatrobatFileExtractor
 
     if ($num_entries > $max_file_count) {
       $zip->close();
-      throw new InvalidCatrobatFileException('errors.file.invalid', 505, 'Too many files in archive');
+      throw new InvalidCatrobatFileException('errors.file.too_many_files', 505, 'Too many files in archive');
     }
 
     for ($i = 0; $i < $num_entries; ++$i) {
@@ -82,7 +82,7 @@ class CatrobatFileExtractor
       $total_size += $stat['size'];
       if ($total_size > $this->max_total_size) {
         $zip->close();
-        throw new InvalidCatrobatFileException('errors.file.invalid', 505, 'Uncompressed size exceeds limit');
+        throw new InvalidCatrobatFileException('errors.file.too_large_unpacked', 505, 'Uncompressed size exceeds limit');
       }
     }
 
@@ -139,7 +139,7 @@ class CatrobatFileExtractor
 
       $budget -= $written;
       if ($budget < 0) {
-        throw new InvalidCatrobatFileException('errors.file.invalid', 505, 'Uncompressed size exceeds limit');
+        throw new InvalidCatrobatFileException('errors.file.too_large_unpacked', 505, 'Uncompressed size exceeds limit');
       }
     }
   }

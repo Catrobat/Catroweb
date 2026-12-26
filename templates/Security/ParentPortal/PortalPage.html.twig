@@ -25,6 +25,11 @@
            {{ stimulus_controller('security--parent-portal', {
              sendLinkPath: path('parent_send_link'),
              captchaEndpoint: captcha_enabled ? (captcha_public_url ~ '/' ~ captcha_site_key ~ '/') : '',
+             emailRequiredMessage: 'parent.portal.emailRequired'|trans({}, 'catroweb'),
+             sendingMessage: 'parent.portal.sending'|trans({}, 'catroweb'),
+             rateLimitedMessage: 'parent.portal.rateLimited'|trans({}, 'catroweb'),
+             captchaFailedMessage: 'captcha.failed'|trans({}, 'catroweb'),
+             errorMessage: 'somethingWentWrong'|trans({}, 'catroweb'),
            }) }}>
 
         {{ include('Components/TextField.html.twig', {

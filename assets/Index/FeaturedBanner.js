@@ -1,3 +1,4 @@
+import { escapeHtml } from '../Components/HtmlEscape'
 import { createPictureElement } from '../Layout/ImageVariants'
 
 // Keep in sync with banner_mobile_media in templates/Index/IndexPage.html.twig,
@@ -69,6 +70,7 @@ export class FeaturedBanner {
 
   renderCarousel(slides, Carousel) {
     const carouselId = 'feature-slider'
+    const { transSlideOf, transPause, transPlay } = this.container.dataset
 
     const carouselDiv = document.createElement('div')
     carouselDiv.id = carouselId
@@ -83,7 +85,10 @@ export class FeaturedBanner {
       btn.type = 'button'
       btn.setAttribute('data-bs-target', `#${carouselId}`)
       btn.setAttribute('data-bs-slide-to', String(i))
-      btn.setAttribute('aria-label', `Slide ${i + 1} of ${slides.length}`)
+      btn.setAttribute(
+        'aria-label',
+        transSlideOf.replace('%current%', String(i + 1)).replace('%total%', String(slides.length)),
+      )
       if (i === 0) {
         btn.className = 'active'
         btn.setAttribute('aria-current', 'true')
@@ -163,18 +168,22 @@ export class FeaturedBanner {
       const pauseBtn = document.createElement('button')
       pauseBtn.type = 'button'
       pauseBtn.className = 'featured-banner__pause-btn'
-      pauseBtn.setAttribute('aria-label', 'Pause slideshow')
+      pauseBtn.setAttribute('aria-label', transPause)
       pauseBtn.innerHTML =
-        '<span class="visually-hidden">Pause slideshow</span>' +
+        '<span class="visually-hidden">' +
+        escapeHtml(transPause) +
+        '</span>' +
         '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
         '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>' +
         '</svg>'
 
       let isPaused = prefersReducedMotion
       if (prefersReducedMotion) {
-        pauseBtn.setAttribute('aria-label', 'Play slideshow')
+        pauseBtn.setAttribute('aria-label', transPlay)
         pauseBtn.innerHTML =
-          '<span class="visually-hidden">Play slideshow</span>' +
+          '<span class="visually-hidden">' +
+          escapeHtml(transPlay) +
+          '</span>' +
           '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
           '<path d="M4 2l10 6-10 6V2z"/>' +
           '</svg>'
@@ -184,18 +193,22 @@ export class FeaturedBanner {
         if (isPaused) {
           carouselInstance.cycle()
           isPaused = false
-          pauseBtn.setAttribute('aria-label', 'Pause slideshow')
+          pauseBtn.setAttribute('aria-label', transPause)
           pauseBtn.innerHTML =
-            '<span class="visually-hidden">Pause slideshow</span>' +
+            '<span class="visually-hidden">' +
+            escapeHtml(transPause) +
+            '</span>' +
             '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
             '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>' +
             '</svg>'
         } else {
           carouselInstance.pause()
           isPaused = true
-          pauseBtn.setAttribute('aria-label', 'Play slideshow')
+          pauseBtn.setAttribute('aria-label', transPlay)
           pauseBtn.innerHTML =
-            '<span class="visually-hidden">Play slideshow</span>' +
+            '<span class="visually-hidden">' +
+            escapeHtml(transPlay) +
+            '</span>' +
             '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
             '<path d="M4 2l10 6-10 6V2z"/>' +
             '</svg>'

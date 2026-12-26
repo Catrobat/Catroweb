@@ -9,14 +9,14 @@
             {% if top_bar_back_path is not empty %}
               <button id="top-app-bar__back__btn-back"
                       class="material-icons mdc-top-app-bar__action-item mdc-icon-button"
-                      aria-label="Back to previous page"
+                      aria-label="{{ 'a11y.back'|trans({}, 'catroweb') }}"
                       data-back-path="{{ top_bar_back_path }}">
                 {{ top_bar_back_icon|default('arrow_back') }}
               </button>
             {% else %}
             <button id="top-app-bar__btn-sidebar-toggle"
                     class="material-icons mdc-top-app-bar__navigation-icon mdc-icon-button"
-                    aria-label="Open sidebar navigation menu">
+                    aria-label="{{ 'a11y.open_sidebar'|trans({}, 'catroweb') }}">
               menu
             </button>
             {% endif %}
@@ -41,7 +41,7 @@
             {% if top_bar_search == 'enable' %}
             <button id="top-app-bar__btn-search"
                     class="material-icons mdc-top-app-bar__action-item mdc-icon-button"
-                    aria-label="Search">
+                    aria-label="{{ 'a11y.search'|trans({}, 'catroweb') }}">
               search
             </button>
             {% endif %}
@@ -49,7 +49,7 @@
             {% if top_bar_save == 'enable' %}
               <button id="top-app-bar__btn-save"
                       class="material-icons mdc-top-app-bar__action-item mdc-icon-button"
-                      aria-label="Save">
+                      aria-label="{{ 'a11y.save'|trans({}, 'catroweb') }}">
                 check
               </button>
             {% endif %}

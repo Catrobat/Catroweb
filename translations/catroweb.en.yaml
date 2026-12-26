@@ -302,6 +302,9 @@ parent:
     manageButton: "Manage Your Child's Account"
   portal:
     title: "Parent Portal"
+    emailRequired: "Please enter your email address"
+    sending: "Sending..."
+    rateLimited: "You can only request one management link per day. Please try again tomorrow."
     description: "Enter your email address to receive a secure link for managing your child's Catrobat account. The link will be sent to the email address you provided during registration."
     emailLabel: "Your email address"
     submitButton: "Send Management Link"
@@ -495,6 +498,7 @@ register:
     createAccount: Create account
 
 registration:
+  rateLimited: 'Too many registration attempts. Please wait a while and try again.'
   verifyPending:
     title: "Check your inbox!"
     message: "We've sent you a verification email. Click the link in the email to activate your account."
@@ -522,6 +526,7 @@ registration:
 
 
 resetPassword:
+  rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
   request:
     title: "Reset your password"
     description: "If you remember the email of your account we can send you a link to reset your password."
@@ -551,11 +556,24 @@ format:
 #api
 errors:
   unspecified: Something did not work. Please try again or let us know if it keeps happening!
+  name:
+    missing: 'The project needs a name.'
+    toolong: 'The project name is too long.'
+  description:
+    toolong: 'The project description is too long.'
+  notesAndCredits:
+    toolong: 'The notes and credits are too long.'
+  platform:
+    unsupported: 'This platform is not supported.'
   xml:
     invalid: invalid code xml
     missing: 'unknown error: project_xml_not_found!'
+    header_missing: 'The project code has no header.'
   file:
     invalid: invalid file
+    malware: 'The project was rejected because it may contain malware.'
+    too_many_files: 'The project contains too many files.'
+    too_large_unpacked: 'The project is too large once unpacked.'
   languageversion:
     tooold: 'Sorry, your project contains an old version of the Catrobat language! Are you using the latest version of Pocket Code?'
   projectversion:
@@ -607,6 +625,7 @@ api:
     usernameContainsEmail: "Username must not contain an email address"
     usernameContainsLink: "Username must not contain a link"
     pictureInvalid: "Profile picture invalid or not supported"
+    pictureNsfw: "Your profile picture looks like adult content. Please choose another one."
     dateOfBirthMissing: "Date of birth is required"
     dateOfBirthInvalid: "Date of birth is invalid"
     tooYoung: "You must be at least 3 years old to create an account"
@@ -632,6 +651,8 @@ api:
     invalid_checksum: 'Invalid checksum. Try uploading again!'
     upload_error: 'Error while uploading. Try uploading again!'
     creating_error: 'Error while creating project entity. Try uploading again!'
+    invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+    file_too_large: 'The file is too large. The maximum size is 100 MB.'
 
   updateProject:
     xmlError: 'Failed saving details of the project.'
@@ -991,6 +1012,7 @@ studio:
     cancel_request_confirm_title: 'Cancel join request?'
     admin: 'Admin'
     member: 'Member'
+    admins_cannot_leave: 'Admins cannot leave the studio'
 
 
   details:
@@ -1053,6 +1075,8 @@ studio:
       ban_failed: 'Something went wrong while banning this member. Try again later.'
       demote_member: 'Demote admin to member'
       demotion_failed: 'Something went wrong while demoting this admin. Try again later.'
+      demote_confirm_title: 'Demote this admin to member?'
+      demote_confirm: 'Demote'
 
     invites:
       title: 'Invite codes'
@@ -1106,6 +1130,18 @@ media_library:
   assets_count: 'assets'
   view_all: 'View all'
   back_to_app: 'Back to app'
+
+captcha:
+  failed: 'CAPTCHA check did not pass. Please try again!'
+
+a11y:
+  back: 'Back to previous page'
+  open_sidebar: 'Open sidebar navigation menu'
+  search: 'Search'
+  save: 'Save'
+  slide_of: 'Slide %current% of %total%'
+  pause_slideshow: 'Pause slideshow'
+  play_slideshow: 'Play slideshow'
 
 snackbar:
   project_not_found: 'The requested project is not available'
