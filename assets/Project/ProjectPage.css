@@ -481,16 +481,17 @@ table td:nth-child(1) {
 #project-comments .reply-button--fab {
   position: fixed;
   bottom: calc(2rem + env(safe-area-inset-bottom));
-  right: 2rem;
+  inset-inline-end: 2rem;
   z-index: 100;
+  /* Undo Bootstrap's .row > * sizing, which stretches the button across the page */
+  width: auto;
+  padding: 0;
   --md-fab-container-color: var(--primary-bg, var(--primary));
   --md-fab-icon-color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   transition: all 0.2s ease;
 }
 #project-comments .reply-button--fab:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
   --md-fab-container-color: hsl(
     var(--color-primary-h),
     var(--color-primary-s),
