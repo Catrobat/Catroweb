@@ -480,7 +480,7 @@ table td:nth-child(1) {
 }
 #project-comments .reply-button--fab {
   position: fixed;
-  bottom: 2rem;
+  bottom: calc(2rem + env(safe-area-inset-bottom));
   right: 2rem;
   z-index: 100;
   --md-fab-container-color: var(--primary-bg, var(--primary));
@@ -798,7 +798,7 @@ input[type='number'] {
   position: fixed;
   width: 60px;
   height: 60px;
-  bottom: 40px;
+  bottom: calc(40px + env(safe-area-inset-bottom));
   right: 40px;
   text-align: center;
   font-size: 40px;

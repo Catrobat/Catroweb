@@ -14,12 +14,14 @@ body {
 .footer {
   margin-top: auto;
   padding: 1rem;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   color: light-dark(#000, #fff);
   background-color: light-dark(#e1e2e1, #1e1d1e);
 }
 @media (width >= 768px) {
   .footer {
     padding: 2rem;
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
   }
 }
 .footer a {

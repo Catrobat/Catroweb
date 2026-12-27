@@ -245,7 +245,7 @@
 @media (width <= 767px) {
   .remix-graph-menu {
     right: 0.75rem !important;
-    bottom: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
     left: 0.75rem !important;
     width: auto;
     top: auto !important;
