@@ -179,7 +179,8 @@ project:
     tooltip: 'Projects are automatically removed after a period of inactivity. Get more downloads or log in regularly to extend retention.'
     tooltip_protected: 'This project is protected and will not be automatically deleted.'
   downloads: '%downloads% downloads'
-  recent_downloads: 'Last 30 days: %downloads% (signed-in users only)'
+  recent_downloads: '%downloads% in 30 days'
+  recent_downloads_scope: 'Signed-in users only'
   views: '%views% views'
   likes:
     likersTitle: "People who reacted to that project"

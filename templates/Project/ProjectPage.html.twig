@@ -304,10 +304,14 @@
         <div>
           <span class="skeleton skeleton--text js-skeleton" style="width: 90px;"></span>
           <span class="icon-text" id="details-downloads"></span>
-          {% if recent_downloads is not null %}
-            <small class="d-block text-wrap text-body-secondary" id="details-recent-downloads">
-              {{ 'project.recent_downloads'|trans({'%downloads%': recent_downloads}, 'catroweb') }}
-            </small>
+          {% if recent_downloads > 0 %}
+            <details class="small text-wrap text-body-secondary" id="details-recent-downloads">
+              <summary class="d-flex align-items-center gap-1">
+                {{ 'project.recent_downloads'|trans({'%downloads%': recent_downloads}, 'catroweb') }}
+                <i class="material-icons fs-6 flex-shrink-0" aria-hidden="true">info_outline</i>
+              </summary>
+              {{ 'project.recent_downloads_scope'|trans({}, 'catroweb') }}
+            </details>
           {% endif %}
         </div>
       </div>
