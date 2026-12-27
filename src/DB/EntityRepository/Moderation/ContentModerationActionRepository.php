@@ -7,6 +7,7 @@ namespace App\DB\EntityRepository\Moderation;
 use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Enum\AppealState;
 use App\DB\Enum\ContentType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -150,7 +151,8 @@ class ContentModerationActionRepository extends ServiceEntityRepository
 
   /**
    * Projects that are kept as evidence (catro:moderation:hold): held themselves, by a held user, or with a comment that
-   * is held or by a held user, because deleting the project deletes its comments.
+   * is held or by a held user, because deleting the project deletes its comments. And projects whose hide, or whose
+   * owner's ban, has a pending appeal: they must still be there when it is approved.
    *
    * @return list<string>
    */
@@ -164,8 +166,16 @@ class ContentModerationActionRepository extends ServiceEntityRepository
 
     return array_map(strval(...), $this->getEntityManager()->getConnection()->fetchFirstColumn(
       "SELECT p.id FROM program p WHERE p.id IN ({$held_projects}) OR p.user_id IN ({$held_users})
-        UNION SELECT c.programId FROM user_comment c WHERE c.programId IS NOT NULL AND (c.id IN ({$held_comments}) OR c.user_id IN ({$held_users}))",
-      ['hold' => ContentModerationAction::ACTION_EVIDENCE_HOLD, 'release' => ContentModerationAction::ACTION_EVIDENCE_RELEASED],
+        UNION SELECT c.programId FROM user_comment c WHERE c.programId IS NOT NULL AND (c.id IN ({$held_comments}) OR c.user_id IN ({$held_users}))
+        UNION SELECT a.content_id FROM content_appeal a WHERE a.content_type = :project AND a.state = :pending
+        UNION SELECT p.id FROM content_appeal a JOIN program p ON p.user_id = a.content_id WHERE a.content_type = :user AND a.state = :pending",
+      [
+        'hold' => ContentModerationAction::ACTION_EVIDENCE_HOLD,
+        'release' => ContentModerationAction::ACTION_EVIDENCE_RELEASED,
+        'pending' => AppealState::Pending->value,
+        'project' => ContentType::Project->value,
+        'user' => ContentType::User->value,
+      ],
     ));
   }
 }
