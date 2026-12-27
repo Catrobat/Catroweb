@@ -107,6 +107,9 @@
   .body-with-sidebar .cookie-consent-banner {
     inset-inline-start: 250px;
   }
+  .body-with-sidebar .mdc-snackbar {
+    inset-inline-start: 250px;
+  }
 }
 [data-bs-theme='dark'] #sidebar .logo {
   filter: invert(1);
