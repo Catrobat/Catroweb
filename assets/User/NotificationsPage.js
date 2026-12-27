@@ -101,6 +101,7 @@ class UserNotifications {
     this.unknownUser = unknownUser
     this.showMore = document.getElementById('notifications-show-more')
     this.failedTabs = new Set()
+    this.settledTabs = new Set()
 
     this.cursors = {
       all: null,
@@ -198,13 +199,15 @@ class UserNotifications {
       })
       .finally(() => {
         this.fetchActive[type] = false
+        this.settledTabs.add(type)
         this.updateShowMore()
       })
   }
 
   updateShowMore() {
-    this.showMore.hidden = !this.hasMore[this.activeTab]
-    this.showMore.disabled = this.fetchActive[this.activeTab]
+    const type = this.activeTab
+    this.showMore.hidden = !this.settledTabs.has(type) || !this.hasMore[type]
+    this.showMore.disabled = this.fetchActive[type]
   }
 
   updateNoNotificationsPlaceholder(type) {
