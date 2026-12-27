@@ -98,21 +98,6 @@ class ReactionsApiLoader extends AbstractApiLoader
   }
 
   /**
-   * Check if a user has a specific reaction on a project.
-   */
-  public function hasReaction(string $project_id, User $user, int $type): bool
-  {
-    $user_id = $user->getId();
-    if (null === $user_id) {
-      return false;
-    }
-
-    $likes = $this->project_like_service->findUserLikes($project_id, $user_id);
-
-    return array_any($likes, fn ($like): bool => $like->getType() === $type);
-  }
-
-  /**
    * Get paginated list of users who reacted to a project.
    *
    * @return array{data: array, next_cursor: ?string, has_more: bool}
