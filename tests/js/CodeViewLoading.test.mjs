@@ -78,17 +78,17 @@ function createView(t, fetch) {
   })
 
   initialize()
+  const click = (target) => panelEvents.get('click')({ currentTarget: panel, target })
   return {
     panel,
+    click,
+    toggleButton: elements['code-view-toggle'],
     fetch: globalThis.window.fetch,
     toggle: () => buttonEvents.get('click')(),
     retry: () =>
-      panelEvents.get('click')({
-        currentTarget: panel,
-        target: {
-          closest: (selector) =>
-            selector === '.cv-retry-btn' ? { dataset: { url: codeUrl } } : null,
-        },
+      click({
+        closest: (selector) =>
+          selector === '.cv-retry-btn' ? { dataset: { url: codeUrl } } : null,
       }),
   }
 }
@@ -154,3 +154,42 @@ test('a permanent unavailable response does not cause another request on reopeni
   await view.toggle()
   assert.equal(view.fetch.mock.callCount(), 1)
 })
+
+for (const declarationHidden of [false, true]) {
+  const target = declarationHidden ? 'Code View toggle' : 'originating declaration'
+  test(`clearing highlighted uses returns focus to the ${target}`, async (t) => {
+    const view = createView(t, async () => success())
+    await view.toggle()
+    globalThis.CSS = { escape: (value) => value }
+    t.after(() => delete globalThis.CSS)
+
+    const status = { hidden: true, querySelector: () => ({ textContent: '' }) }
+    const duplicate = { textContent: 'v02', classList: { add() {} }, focus: t.mock.fn() }
+    const declaration = {
+      dataset: { cvDeclKey: 'name-1' },
+      classList: { add() {} },
+      closest: (selector) => (selector === '.cv-decl-chip' ? declaration : null),
+      focus() {
+        if (!declarationHidden) document.activeElement = this
+      },
+    }
+    const clearButton = {
+      closest: (selector) => (selector === '.cv-uses__clear' ? clearButton : null),
+    }
+    view.toggleButton.focus = function () {
+      document.activeElement = this
+    }
+    view.panel.querySelector = (selector) => (selector === '.cv-uses' ? status : null)
+    view.panel.querySelectorAll = (selector) =>
+      selector.startsWith('.cv-decl-chip[data-') ? [duplicate, declaration] : []
+
+    view.click(declaration)
+    assert.equal(status.hidden, false)
+    document.activeElement = clearButton
+    view.click(clearButton)
+
+    assert.equal(status.hidden, true)
+    assert.equal(document.activeElement, declarationHidden ? view.toggleButton : declaration)
+    assert.equal(duplicate.focus.mock.callCount(), 0)
+  })
+}
