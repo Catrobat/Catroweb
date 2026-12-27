@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\DB\Enum\ContentType;
@@ -17,6 +18,7 @@ use Doctrine\ORM\Query\Expr\Func;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -199,5 +201,23 @@ final class ContentVisibilityManagerTest extends TestCase
 
     $this->assertTrue($setParameters->offsetExists('reported_ids'));
     $this->assertSame([$reportedCommentId], $setParameters->offsetGet('reported_ids'));
+  }
+
+  #[Group('unit')]
+  #[TestWith([false, true, true])]
+  #[TestWith([true, true, false])]
+  #[TestWith([false, false, false])]
+  public function testStudioPageOpensOnlyForAVisibleEnabledStudio(bool $hidden, bool $enabled, bool $expected): void
+  {
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getAutoHidden')->willReturn($hidden);
+    $studio->method('isIsEnabled')->willReturn($enabled);
+
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('find')->willReturn($studio);
+
+    $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class), $this->createStub(ContentModerationActionRepository::class));
+
+    $this->assertSame($expected, $manager->hasStudioPage('studio-id'));
   }
 }

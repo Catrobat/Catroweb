@@ -52,3 +52,32 @@ Feature: User gets notifications when their content is auto-hidden by community 
     Then I click "#catro-notification-1"
     And I wait for the page to be loaded
     Then I should be on "/app/project/1"
+
+  Scenario: Clicking a moderation notification about a studio opens the studio
+    Given there are studios:
+      | id | name     |
+      | 1  | studio 1 |
+    And there are catro notifications:
+      | id | user     | type       | content_type | content_id | action        | message                             |
+      | 1  | Catrobat | moderation | studio       | 1          | admin_warning | A moderator warned you about this. |
+    When I log in as "Catrobat"
+    And I am on "/app/notifications"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I click "#catro-notification-1"
+    And I wait for the page to be loaded
+    Then I should be on "/app/studio/1"
+
+  Scenario: Moderation notification about a hidden studio has no link
+    Given there are studios:
+      | id | name     | auto_hidden |
+      | 1  | studio 1 | true        |
+    And there are catro notifications:
+      | id | user     | type       | content_type | content_id | action      | message                        |
+      | 1  | Catrobat | moderation | studio       | 1          | auto_hidden | Your studio has been hidden. |
+    When I log in as "Catrobat"
+    And I am on "/app/notifications"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "Your studio has been hidden."
+    And the element "#catro-notification-1 a.notification-open" should not exist
