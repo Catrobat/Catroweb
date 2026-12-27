@@ -111,8 +111,13 @@ for (const prefersReducedMotion of [false, true]) {
     })
 
     banner.renderCarousel([{ videoUrl: 'https://www.youtube.com/embed/example' }, {}], Carousel)
+    const carousel = elements.find(({ id }) => id === 'feature-slider')
     const toggle = elements.find(({ className }) => className === 'featured-banner__pause-btn')
     const video = elements.find(({ className }) => className === 'featured-video-slide')
+    const startupCycles = prefersReducedMotion ? 0 : 1
+    assert.equal(carousel.attributes.has('data-bs-ride'), false)
+    assert.equal(banner.carouselInstance.options.ride, false)
+    assert.equal(cycle.mock.callCount(), startupCycles)
     assert.equal(
       toggle.attributes.get('aria-label'),
       prefersReducedMotion ? 'Play slideshow' : 'Pause slideshow',
@@ -124,10 +129,9 @@ for (const prefersReducedMotion of [false, true]) {
     assert.match(toggle.innerHTML, /<path /)
 
     toggle.listeners.get('click')()
-    assert.equal(cycle.mock.callCount(), 1)
+    assert.equal(cycle.mock.callCount(), startupCycles + 1)
     assert.equal(toggle.attributes.get('aria-label'), 'Pause slideshow')
     assert.match(toggle.innerHTML, /<rect /)
-    assert.equal(banner.carouselInstance.options.ride, prefersReducedMotion ? false : 'carousel')
     assert.equal(banner.carouselInstance.options.interval, 5000)
   })
 }
