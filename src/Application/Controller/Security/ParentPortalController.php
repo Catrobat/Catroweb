@@ -8,7 +8,9 @@ use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
 use App\Security\Captcha\CaptchaVerifier;
 use App\Security\ParentalConsent\ParentalConsentService;
+use App\User\UserDataExporter;
 use App\Utils\RateLimitKey;
+use OpenAPI\Server\Service\SerializerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -36,6 +38,8 @@ class ParentPortalController extends AbstractController
     private readonly LoggerInterface $logger,
     private readonly RateLimiterFactory $parentPortalDailyLimiter,
     private readonly RateLimiterFactory $parentPortalIpDailyLimiter,
+    private readonly UserDataExporter $data_exporter,
+    private readonly SerializerInterface $serializer,
   ) {
   }
 
@@ -243,24 +247,16 @@ class ParentPortalController extends AbstractController
 
     $this->consent_service->logAction($user, 'data_export_requested', $user->getParentEmail() ?? '', $request->getClientIp());
 
-    $export = [
-      'exported_at' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
-      'profile' => [
-        'username' => $user->getUsername(),
-        'email' => $user->getEmail(),
-        'about' => $user->getAbout(),
-        'date_of_birth' => $user->getDateOfBirth()?->format('Y-m-d'),
-        'created_at' => $user->getCreatedAt()?->format(\DateTimeInterface::ATOM),
-        'is_minor' => $user->isMinor(),
-        'consent_status' => $user->getConsentStatus(),
-      ],
-      'projects' => array_map(static fn ($p) => [
-        'id' => $p->getId(),
-        'name' => $p->getName(),
-        'description' => $p->getDescription(),
-        'uploaded_at' => $p->getUploadedAt()?->format(\DateTimeInterface::ATOM),
-      ], $user->getProjects()->toArray()),
-    ];
+    // The same data the child can download, so the two exports cannot drift apart.
+    /** @var array{profile: array<string, mixed>, reports: list<mixed>} $export */
+    $export = json_decode(
+      $this->serializer->serialize($this->data_exporter->export($user), 'application/json'),
+      true,
+      flags: JSON_THROW_ON_ERROR,
+    );
+    $export['profile']['is_minor'] = $user->isMinor();
+    // A child may have written something confidential in a report, so only the child gets the reports.
+    unset($export['reports']);
 
     $response = new JsonResponse($export, Response::HTTP_OK, [
       'Content-Disposition' => HeaderUtils::makeDisposition(
