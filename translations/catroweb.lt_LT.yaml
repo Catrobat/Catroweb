@@ -1023,6 +1023,7 @@ media_library:
   assets_count: 'ištekliai'
   view_all: 'Rodyti viską'
   back_to_app: 'Grįžti į programėlę'
+  play_sound: 'Leisti %name%'
 snackbar:
   project_not_found: 'Prašomas projektas nepasiekiamas'
   project_not_for_kids: 'Projektas pažymėtas kaip netinkamas vaikams!'

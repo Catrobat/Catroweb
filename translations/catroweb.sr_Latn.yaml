@@ -1023,6 +1023,7 @@ media_library:
   assets_count: 'sadržaja'
   view_all: 'Prikaži sve'
   back_to_app: 'Nazad u aplikaciju'
+  play_sound: 'Pusti %name%'
 snackbar:
   project_not_found: 'Traženi projekat nije dostupan'
   project_not_for_kids: 'Projekat je označen kao neprikladan za decu!'

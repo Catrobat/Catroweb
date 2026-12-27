@@ -1006,6 +1006,7 @@ media_library:
   assets_count: "个素材"
   view_all: "查看全部"
   back_to_app: "返回应用"
+  play_sound: '播放 %name%'
 snackbar:
   project_not_found: '请求的项目不可用'
   project_not_for_kids: '该项目被标记为对儿童不安全！'

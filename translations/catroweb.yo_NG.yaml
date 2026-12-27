@@ -1001,6 +1001,7 @@ media_library:
   assets_count: "àwọn ohun èlò"
   view_all: "Wo gbogbo rẹ̀"
   back_to_app: "Padà sí áàpù"
+  play_sound: 'Mú %name% ṣiṣẹ́'
 snackbar:
   project_not_found: "Iṣẹ́ tí o béèrè kò sí"
   project_not_for_kids: "A ti sàmì sí iṣẹ́ náà pé kò yẹ fún àwọn ọmọdé!"

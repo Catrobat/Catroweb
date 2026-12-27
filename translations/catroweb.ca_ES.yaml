@@ -1023,6 +1023,7 @@ media_library:
   assets_count: 'recursos'
   view_all: 'Mostra-ho tot'
   back_to_app: 'Torna a l''aplicació'
+  play_sound: 'Reprodueix %name%'
 snackbar:
   project_not_found: 'El projecte sol·licitat no està disponible'
   project_not_for_kids: 'El projecte s''ha marcat com a no adequat per a infants!'

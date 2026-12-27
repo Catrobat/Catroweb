@@ -1015,6 +1015,7 @@ media_library:
   assets_count: "एसेट"
   view_all: "सब देखो"
   back_to_app: "ऐप पर वापस जाओ"
+  play_sound: '%name% चलाएं'
 snackbar:
   project_not_found: "माँगा गया प्रोजेक्ट उपलब्ध नहीं है"
   project_not_for_kids: "प्रोजेक्ट को बच्चों के लिए असुरक्षित चिह्नित किया गया!"

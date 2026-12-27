@@ -183,6 +183,9 @@
 }
 .medialib-content .category .mediafile .audio-control {
   z-index: 2;
+  padding: 0;
+  background: none;
+  border: 0;
   font-size: 3rem;
   color: var(--primary);
   cursor: pointer;
@@ -191,6 +194,10 @@
 }
 .medialib-content .category .mediafile .audio-control:hover {
   transform: scale(1.08);
+}
+/* The button sits on the white image container in both color schemes. */
+.medialib-content .category .mediafile .audio-control:focus-visible {
+  outline: 2px solid var(--primary-bg, var(--primary));
 }
 .medialib-content .category .header {
   font-size: 1.5em;

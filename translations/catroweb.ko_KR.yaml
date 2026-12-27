@@ -1003,6 +1003,7 @@ media_library:
   assets_count: "개 자료"
   view_all: "모두 보기"
   back_to_app: "앱으로 돌아가기"
+  play_sound: '%name% 재생'
 snackbar:
   project_not_found: "요청한 프로젝트를 볼 수 없어요"
   project_not_for_kids: "프로젝트가 어린이에게 적합하지 않음으로 표시되었어요!"

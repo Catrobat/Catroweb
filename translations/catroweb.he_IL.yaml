@@ -1023,6 +1023,7 @@ media_library:
   assets_count: "פריטים"
   view_all: "הצג הכול"
   back_to_app: "חזרה לאפליקציה"
+  play_sound: 'נגן את %name%'
 snackbar:
   project_not_found: "הפרויקט המבוקש לא זמין"
   project_not_for_kids: "הפרויקט סומן כלא מתאים לילדים!"

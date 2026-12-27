@@ -1024,6 +1024,7 @@ media_library:
   assets_count: "ресурсів"
   view_all: "Переглянути всі"
   back_to_app: "Назад до застосунку"
+  play_sound: 'Відтворити %name%'
 snackbar:
   project_not_found: 'Потрібний проєкт недоступний'
   project_not_for_kids: 'Проєкт був позначений як не безпечний для дітей!'

@@ -1023,6 +1023,7 @@ media_library:
   assets_count: 'Medien'
   view_all: 'Alle anzeigen'
   back_to_app: 'Zurück zur App'
+  play_sound: '%name% abspielen'
 snackbar:
   project_not_found: 'Das angeforderte Projekt ist nicht verfügbar'
   project_not_for_kids: 'Das Projekt wurde für Kinder als nicht sicher markiert!'

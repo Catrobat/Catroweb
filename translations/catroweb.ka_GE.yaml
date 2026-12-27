@@ -1001,6 +1001,7 @@ media_library:
   assets_count: "ფაილი"
   view_all: "ყველას ნახვა"
   back_to_app: "აპში დაბრუნება"
+  play_sound: '%name% დაკვრა'
 snackbar:
   project_not_found: "მოთხოვნილი პროექტი მიუწვდომელია"
   project_not_for_kids: "პროექტი მოინიშნა, როგორც ბავშვებისთვის არაუსაფრთხო!"

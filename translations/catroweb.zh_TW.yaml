@@ -1003,6 +1003,7 @@ media_library:
   assets_count: "個素材"
   view_all: "查看全部"
   back_to_app: "返回應用程式"
+  play_sound: '播放 %name%'
 snackbar:
   project_not_found: "要求的專案無法使用"
   project_not_for_kids: "這個專案已被標記為不適合兒童！"

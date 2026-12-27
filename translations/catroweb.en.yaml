@@ -1131,6 +1131,7 @@ media_library:
   assets_count: 'assets'
   view_all: 'View all'
   back_to_app: 'Back to app'
+  play_sound: 'Play %name%'
 
 captcha:
   failed: 'CAPTCHA check did not pass. Please try again!'

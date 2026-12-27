@@ -1001,6 +1001,7 @@ media_library:
   assets_count: "resurse"
   view_all: "Vezi tot"
   back_to_app: "Înapoi la aplicație"
+  play_sound: 'Redă %name%'
 snackbar:
   project_not_found: "Proiectul solicitat nu este disponibil"
   project_not_for_kids: "Proiectul a fost marcat ca nepotrivit pentru copii!"

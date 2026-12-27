@@ -1001,6 +1001,7 @@ media_library:
   assets_count: "kayayyaki"
   view_all: "Duba duka"
   back_to_app: "Koma manhaja"
+  play_sound: 'Kunna %name%'
 snackbar:
   project_not_found: "Aikin da aka nema baya samuwa"
   project_not_for_kids: "An yiwa aikin alamar bai dace da yara ba!"

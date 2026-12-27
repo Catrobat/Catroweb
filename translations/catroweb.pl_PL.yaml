@@ -1023,6 +1023,7 @@ media_library:
   assets_count: 'zasobów'
   view_all: 'Pokaż wszystko'
   back_to_app: 'Wróć do aplikacji'
+  play_sound: 'Odtwórz %name%'
 snackbar:
   project_not_found: 'Żądany projekt nie jest dostępny'
   project_not_for_kids: 'Projekt został oznaczony jako niebezpieczny dla dzieci!'

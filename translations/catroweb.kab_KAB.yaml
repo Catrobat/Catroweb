@@ -1001,6 +1001,7 @@ media_library:
   assets_count: "iɣbula"
   view_all: "Wali akk"
   back_to_app: "Uɣal ɣer usnas"
+  play_sound: 'Urar %name%'
 snackbar:
   project_not_found: "Asenfar i d-yettwasutren ulac-it"
   project_not_for_kids: "Asenfar yettwacreḍ d win ur yelhin ara i yigerdan!"

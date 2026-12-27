@@ -1023,6 +1023,7 @@ media_library:
   assets_count: "موارد"
   view_all: "عرض الكل"
   back_to_app: "العودة إلى التطبيق"
+  play_sound: 'تشغيل %name%'
 snackbar:
   project_not_found: "المشروع المطلوب غير متاح"
   project_not_for_kids: "تم تصنيف المشروع بأنه غير مناسب للأطفال!"

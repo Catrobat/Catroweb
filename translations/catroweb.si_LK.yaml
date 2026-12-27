@@ -1024,6 +1024,7 @@ media_library:
   assets_count: වත්කම්
   view_all: ඔක්කොම බලන්න
   back_to_app: යෙදුමට ආපසු
+  play_sound: '%name% වාදනය කරන්න'
 snackbar:
   project_not_found: ඉල්ලපු ව්‍යාපෘතිය නැහැ
   project_not_for_kids: ව්‍යාපෘතිය ළමයින්ට ආරක්ෂිත නැහැ කියලා ලකුණු කළා!

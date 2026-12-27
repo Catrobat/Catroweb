@@ -1023,6 +1023,7 @@ media_library:
   assets_count: 'burime'
   view_all: 'Shiko të gjitha'
   back_to_app: 'Kthehu te aplikacioni'
+  play_sound: 'Luaj %name%'
 snackbar:
   project_not_found: 'Projekti i kërkuar nuk është i disponueshëm '
   project_not_for_kids: 'Projekti u shënua si jo i sigurt për fëmijë!'

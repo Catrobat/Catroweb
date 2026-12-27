@@ -1001,6 +1001,7 @@ media_library:
   assets_count: 'akụrụngwa'
   view_all: 'Lelee ha niile'
   back_to_app: 'Laghachi na ngwa'
+  play_sound: 'Kpọọ %name%'
 snackbar:
   project_not_found: 'Ọrụ a rịọrọ adịghị'
   project_not_for_kids: 'A kara ọrụ ahụ dị ka nke na-adabaghị ụmụaka!'
