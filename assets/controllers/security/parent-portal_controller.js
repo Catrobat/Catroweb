@@ -54,11 +54,6 @@ export default class extends AjaxController {
     try {
       const response = await this.fetchPost(this.sendLinkPathValue, data)
 
-      if (submitBtn) {
-        submitBtn.disabled = false
-        submitBtn.textContent = submitLabel
-      }
-
       if (response.status === 429) {
         showSnackbar('#share-snackbar', this.rateLimitedMessageValue, SnackbarDuration.error)
         return
@@ -76,19 +71,21 @@ export default class extends AjaxController {
       }
 
       if (response.status === 422) {
-        const text = await response.text()
-        const obj = JSON.parse(text)
-        showValidationMessage(obj.email, 'parent-email')
-        return
+        const obj = await response.json().catch(() => null)
+        if (obj?.email) {
+          showValidationMessage(obj.email, 'parent-email')
+          return
+        }
       }
 
       showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
     } catch {
+      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
+    } finally {
       if (submitBtn) {
         submitBtn.disabled = false
         submitBtn.textContent = submitLabel
       }
-      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
     }
   }
 }

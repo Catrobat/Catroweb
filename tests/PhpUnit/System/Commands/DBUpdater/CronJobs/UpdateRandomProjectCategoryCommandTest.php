@@ -65,6 +65,44 @@ final class UpdateRandomProjectCategoryCommandTest extends KernelTestCase
     $this->assertEquals($in_category, array_filter($reindexed));
   }
 
+  public function testPicksOnlyProjectsThatPublicListsShow(): void
+  {
+    $entity_manager = self::getContainer()->get(EntityManagerInterface::class);
+    $this->assertInstanceOf(EntityManagerInterface::class, $entity_manager);
+    $projects = self::getContainer()->get(ProjectDataFixtures::class);
+    $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
+    $users = self::getContainer()->get(UserDataFixtures::class);
+    $this->assertInstanceOf(UserDataFixtures::class, $users);
+    $owner = $users->insertUser(['name' => 'random'.uniqid()])->getUserIdentifier();
+
+    $projects->insertProject(['owned by' => $owner]);
+    // A hidden project picked last week leaves the category.
+    $hidden_id = $projects->insertProject(['owned by' => $owner, 'visible' => 'false', 'rand' => 1000])->getId();
+    foreach (['auto_hidden', 'private', 'has_missing_files', 'debug'] as $flag) {
+      $projects->insertProject(['owned by' => $owner, $flag => 'true']);
+    }
+
+    $reindexed = [];
+    $persister = $this->createMock(ObjectPersisterInterface::class);
+    $persister->expects($this->once())->method('replaceMany')->willReturnCallback(static function (array $projects) use (&$reindexed): void {
+      foreach ($projects as $project) {
+        $reindexed[$project->getId()] = $project->getRand();
+      }
+    });
+
+    $tester = new CommandTester(new UpdateRandomProjectCategoryCommand($entity_manager, $persister));
+    $tester->execute([]);
+    $tester->assertCommandIsSuccessful();
+
+    // Other tests' projects share the database: check the whole category, not single picks.
+    $rows = $entity_manager->createQuery('SELECT p.id, p.rand, p.visible, p.auto_hidden, p.private, p.has_missing_files, p.debug_build FROM '.Project::class.' p')->getArrayResult();
+    $listed = array_filter($rows, static fn (array $row): bool => $row['visible'] && !$row['auto_hidden'] && !$row['private'] && !$row['has_missing_files'] && !$row['debug_build']);
+    $in_category = array_filter(array_column($rows, 'rand', 'id'));
+    $this->assertSame([], array_diff(array_keys($in_category), array_column($listed, 'id')));
+    $this->assertCount(min(100, count($listed)), $in_category);
+    $this->assertSame(0, $reindexed[$hidden_id]);
+  }
+
   public function testKeepsTheOldCategoryWhenARunFails(): void
   {
     $entity_manager = self::getContainer()->get(EntityManagerInterface::class);

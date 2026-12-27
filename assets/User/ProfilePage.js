@@ -231,7 +231,10 @@ function initProfileAchievements() {
   fetch(`${baseUrl}/api/users/${userId}/achievements`, {
     headers: { Accept: 'application/json' },
   })
-    .then((r) => r.json())
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      return r.json()
+    })
     .then((response) => {
       const achievements = Array.isArray(response) ? response : response?.data || []
       const skeleton = container.querySelector('.js-achievements-skeleton')

@@ -70,7 +70,7 @@ export class FeaturedBanner {
 
   renderCarousel(slides, Carousel) {
     const carouselId = 'feature-slider'
-    const { transSlideOf, transPause, transPlay } = this.container.dataset
+    const { transSlideOf } = this.container.dataset
 
     const carouselDiv = document.createElement('div')
     carouselDiv.id = carouselId
@@ -154,69 +154,48 @@ export class FeaturedBanner {
     this.container.appendChild(carouselDiv)
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const carouselInstance = new Carousel(carouselDiv, {
-      interval: prefersReducedMotion ? false : 5000,
+    this.carouselInstance = new Carousel(carouselDiv, {
+      interval: 5000,
       ride: prefersReducedMotion ? false : 'carousel',
       // Keep manual pause/play deterministic: Bootstrap's default `pause: 'hover'`
       // can restart cycling on mouseleave/touchend via `_maybeEnableCycle()`.
       pause: false,
     })
-    this.carouselInstance = carouselInstance
+    this.isPaused = prefersReducedMotion
+    this.pauseButton = null
 
-    // Pause/play toggle button for auto-playing carousel (a11y)
     if (slides.length > 1) {
-      const pauseBtn = document.createElement('button')
-      pauseBtn.type = 'button'
-      pauseBtn.className = 'featured-banner__pause-btn'
-      pauseBtn.setAttribute('aria-label', transPause)
-      pauseBtn.innerHTML =
-        '<span class="visually-hidden">' +
-        escapeHtml(transPause) +
-        '</span>' +
-        '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
-        '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>' +
-        '</svg>'
-
-      let isPaused = prefersReducedMotion
-      if (prefersReducedMotion) {
-        pauseBtn.setAttribute('aria-label', transPlay)
-        pauseBtn.innerHTML =
-          '<span class="visually-hidden">' +
-          escapeHtml(transPlay) +
-          '</span>' +
-          '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
-          '<path d="M4 2l10 6-10 6V2z"/>' +
-          '</svg>'
-      }
-
-      pauseBtn.addEventListener('click', () => {
-        if (isPaused) {
-          carouselInstance.cycle()
-          isPaused = false
-          pauseBtn.setAttribute('aria-label', transPause)
-          pauseBtn.innerHTML =
-            '<span class="visually-hidden">' +
-            escapeHtml(transPause) +
-            '</span>' +
-            '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
-            '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>' +
-            '</svg>'
-        } else {
-          carouselInstance.pause()
-          isPaused = true
-          pauseBtn.setAttribute('aria-label', transPlay)
-          pauseBtn.innerHTML =
-            '<span class="visually-hidden">' +
-            escapeHtml(transPlay) +
-            '</span>' +
-            '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
-            '<path d="M4 2l10 6-10 6V2z"/>' +
-            '</svg>'
-        }
-      })
-
-      carouselDiv.appendChild(pauseBtn)
+      this.pauseButton = document.createElement('button')
+      this.pauseButton.type = 'button'
+      this.pauseButton.className = 'featured-banner__pause-btn'
+      this.updatePauseButton()
+      this.pauseButton.addEventListener('click', () => this.setPaused(!this.isPaused))
+      carouselDiv.appendChild(this.pauseButton)
     }
+  }
+
+  setPaused(isPaused) {
+    this.isPaused = isPaused
+    if (isPaused) {
+      this.carouselInstance?.pause()
+    } else {
+      this.carouselInstance?.cycle()
+    }
+    this.updatePauseButton()
+  }
+
+  updatePauseButton() {
+    if (!this.pauseButton) return
+
+    const { transPause, transPlay } = this.container.dataset
+    const label = this.isPaused ? transPlay : transPause
+    const icon = this.isPaused
+      ? '<path d="M4 2l10 6-10 6V2z"/>'
+      : '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>'
+    this.pauseButton.setAttribute('aria-label', label)
+    this.pauseButton.innerHTML =
+      `<span class="visually-hidden">${escapeHtml(label)}</span>` +
+      `<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">${icon}</svg>`
   }
 
   createSlideImage(slide, index) {
@@ -276,7 +255,7 @@ export class FeaturedBanner {
       iframe.focus()
 
       // Pause carousel auto-rotation while video plays
-      this.carouselInstance?.pause()
+      this.setPaused(true)
     })
 
     return container

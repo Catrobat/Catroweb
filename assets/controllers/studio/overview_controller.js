@@ -637,11 +637,15 @@ export default class extends Controller {
         await this._resetAndRefetchExplore()
       } else if (isLeave && response.status === 422) {
         showSnackbar('#share-snackbar', this.translations.adminsCannotLeave, SnackbarDuration.error)
+      } else if (response.status === 403) {
+        await handleAccountState403(response, this.translations, this.translations.error)
       } else {
         console.error(isLeave ? 'Leave failed:' : 'Cancel request failed:', response.status)
+        showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
       }
     } catch (error) {
       console.error(isLeave ? 'Leave error:' : 'Cancel request error:', error)
+      showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
     }
   }
 

@@ -212,7 +212,7 @@
 #project-like #project-like-buttons-small .btn:not(:first-child),
 #project-like-small #project-like-buttons .btn:not(:first-child),
 #project-like-small #project-like-buttons-small .btn:not(:first-child) {
-  margin-left: -1.2rem;
+  margin-inline-start: -1.2rem;
 }
 #project-like #project-like-buttons:hover .btn-primary,
 #project-like #project-like-buttons-small:hover .btn-primary,

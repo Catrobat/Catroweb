@@ -58,3 +58,76 @@ test('the featured video has a native play button and focuses the named player',
   assert.equal(iframe.focus.mock.callCount(), 1)
   assert.equal(banner.carouselInstance.pause.mock.callCount(), 1)
 })
+
+for (const prefersReducedMotion of [false, true]) {
+  const mode = prefersReducedMotion ? ' with reduced motion' : ''
+  test(`opening a featured video lets the slideshow resume with one press${mode}`, (t) => {
+    const elements = []
+    const makeElement = () => ({
+      style: {},
+      attributes: new Map(),
+      listeners: new Map(),
+      appendChild() {},
+      replaceWith() {},
+      focus() {},
+      setAttribute(name, value) {
+        this.attributes.set(name, value)
+      },
+      addEventListener(name, handler) {
+        this.listeners.set(name, handler)
+      },
+    })
+    const container = {
+      ...makeElement(),
+      dataset: {
+        transPause: 'Pause slideshow',
+        transPlay: 'Play slideshow',
+        transPlayVideo: 'Play video',
+        transSlideOf: 'Slide %current% of %total%',
+      },
+    }
+    globalThis.document = {
+      getElementById: () => container,
+      createElement() {
+        const element = makeElement()
+        elements.push(element)
+        return element
+      },
+    }
+    globalThis.window = { matchMedia: () => ({ matches: prefersReducedMotion }) }
+    t.after(() => {
+      delete globalThis.document
+      delete globalThis.window
+    })
+
+    const banner = new FeaturedBanner('featured-slider')
+    t.mock.method(banner, 'createSlideImage', () => ({}))
+    const pause = t.mock.fn()
+    const cycle = t.mock.fn()
+    const Carousel = t.mock.fn(function (_element, options) {
+      this.pause = pause
+      this.cycle = cycle
+      this.options = options
+    })
+
+    banner.renderCarousel([{ videoUrl: 'https://www.youtube.com/embed/example' }, {}], Carousel)
+    const toggle = elements.find(({ className }) => className === 'featured-banner__pause-btn')
+    const video = elements.find(({ className }) => className === 'featured-video-slide')
+    assert.equal(
+      toggle.attributes.get('aria-label'),
+      prefersReducedMotion ? 'Play slideshow' : 'Pause slideshow',
+    )
+
+    video.listeners.get('click')()
+    assert.equal(pause.mock.callCount(), 1)
+    assert.equal(toggle.attributes.get('aria-label'), 'Play slideshow')
+    assert.match(toggle.innerHTML, /<path /)
+
+    toggle.listeners.get('click')()
+    assert.equal(cycle.mock.callCount(), 1)
+    assert.equal(toggle.attributes.get('aria-label'), 'Pause slideshow')
+    assert.match(toggle.innerHTML, /<rect /)
+    assert.equal(banner.carouselInstance.options.ride, prefersReducedMotion ? false : 'carousel')
+    assert.equal(banner.carouselInstance.options.interval, 5000)
+  })
+}
