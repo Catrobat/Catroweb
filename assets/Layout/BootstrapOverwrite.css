@@ -21,6 +21,10 @@
   z-index: 6000;
 }
 
+.modal-dialog {
+  margin-bottom: calc(var(--bs-modal-margin) + env(safe-area-inset-bottom));
+}
+
 a {
   text-decoration: none;
 }

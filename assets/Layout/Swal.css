@@ -4,6 +4,7 @@
 
 .swal2-container {
   z-index: 10000 !important;
+  padding-bottom: calc(0.625em + env(safe-area-inset-bottom));
 }
 
 .swal2-popup {

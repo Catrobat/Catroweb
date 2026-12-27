@@ -244,6 +244,7 @@
 .project-list.vertical .projects-container {
   display: flex;
   flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 @media (min-width: 992px) {
   .project-list.vertical .projects-container {

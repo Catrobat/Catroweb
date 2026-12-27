@@ -5,6 +5,7 @@
   z-index: 9999;
   width: 250px;
   height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
   overflow-y: auto;
   background: var(--theme-background, #fff);
   box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.2);
