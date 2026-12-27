@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Security\OAuth;
 
+use App\Api\Services\User\UserRequestValidator;
 use App\DB\Entity\User\User;
 use App\Moderation\LinkDetector;
 use App\Security\PasswordGenerator;
@@ -102,11 +103,9 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
 
   private function createRandomUsername(UserResponseInterface $response): string
   {
-    $first_name = $response->getFirstName();
-    $last_name = $response->getLastName();
-    $username_base = $first_name.$last_name;
-    // The provider's display name is user-chosen, so it can carry an advertising link
-    if ('' === $username_base || '0' === $username_base || $this->link_detector->containsLink($username_base)) {
+    // The provider's display name is user-chosen, so it must meet the same rules as a name typed at registration
+    $username_base = trim($response->getFirstName().$response->getLastName());
+    if (null !== UserRequestValidator::findUsernameViolation($username_base, $this->link_detector)) {
       $username_base = 'user';
     }
 

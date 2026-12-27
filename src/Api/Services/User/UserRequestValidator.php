@@ -164,21 +164,31 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameMissing', [], $locale), $KEY);
     } elseif (self::MODE_UPDATE === $mode && '' === trim((string) $username)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameEmpty', [], $locale), $KEY);
-    } elseif (self::textLength((string) $username) < self::MIN_USERNAME_LENGTH) {
-      $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooShort', [], $locale), $KEY);
-    } elseif (self::textLength((string) $username) > self::MAX_USERNAME_LENGTH || $this->canonicalUsernameLength((string) $username) > self::MAX_USERNAME_LENGTH) {
-      $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameTooLong', [], $locale), $KEY);
-    } elseif (!self::isDisplayableUsername((string) $username)) {
-      $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameInvalid', [], $locale), $KEY);
-    } elseif (filter_var(str_replace(' ', '', (string) $username), FILTER_VALIDATE_EMAIL)) {
-      $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameContainsEmail', [], $locale), $KEY);
-    } elseif ($this->link_detector->containsLink($username)) {
-      $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameContainsLink', [], $locale), $KEY);
+    } elseif (null !== $violation = self::findUsernameViolation((string) $username, $this->link_detector)) {
+      $this->getValidationWrapper()->addError($this->__($violation, [], $locale), $KEY);
     } elseif ($this->isUsedByAnotherUser($this->user_manager->findUserByUsername($username), $current_user)) {
       $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameAlreadyInUse', [], $locale), $KEY);
-    } elseif (0 === strncasecmp($username, User::$SCRATCH_PREFIX, strlen(User::$SCRATCH_PREFIX))) {
-      $this->getValidationWrapper()->addError($this->__('api.registerUser.usernameInvalid', [], $locale), $KEY);
     }
+  }
+
+  /**
+   * The rules a username has to meet, apart from being free. An OAuth sign-up derives the name from the provider's
+   * display name, so it checks them too.
+   *
+   * @return string|null the translation key of the first broken rule
+   */
+  public static function findUsernameViolation(string $username, LinkDetector $link_detector): ?string
+  {
+    return match (true) {
+      self::textLength($username) < self::MIN_USERNAME_LENGTH => 'api.registerUser.usernameTooShort',
+      self::textLength($username) > self::MAX_USERNAME_LENGTH,
+      self::canonicalUsernameLength($username) > self::MAX_USERNAME_LENGTH => 'api.registerUser.usernameTooLong',
+      !self::isDisplayableUsername($username) => 'api.registerUser.usernameInvalid',
+      false !== filter_var(str_replace(' ', '', $username), FILTER_VALIDATE_EMAIL) => 'api.registerUser.usernameContainsEmail',
+      $link_detector->containsLink($username) => 'api.registerUser.usernameContainsLink',
+      0 === strncasecmp($username, User::$SCRATCH_PREFIX, strlen(User::$SCRATCH_PREFIX)) => 'api.registerUser.usernameInvalid',
+      default => null,
+    };
   }
 
   /**
@@ -220,7 +230,7 @@ class UserRequestValidator extends AbstractRequestValidator
    * Lowercasing can make a username longer (İ becomes i plus a combining dot), and the canonical form has its own
    * column with the same limit.
    */
-  private function canonicalUsernameLength(string $username): int
+  private static function canonicalUsernameLength(string $username): int
   {
     return mb_strlen((string) new CanonicalFieldsUpdater()->canonicalizeUsername($username), 'UTF-8');
   }

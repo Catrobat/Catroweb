@@ -183,6 +183,33 @@ class AuthenticationApiProcessorTest extends TestCase
     return ['google' => ['google'], 'apple' => ['apple']];
   }
 
+  #[DataProvider('displayNames')]
+  public function testTheUsernameOfANewAccountFollowsTheRegistrationRules(string $name, string $expected): void
+  {
+    $user = new User();
+    $user_manager = $this->createStub(UserManager::class);
+    $user_manager->method('create')->willReturn($user);
+
+    $payload = ['id' => 'g-1', 'email' => 'someone@example.com', 'email_verified' => true, 'name' => $name];
+    $this->processor($user_manager)->connectUserToAccount($payload, 'google');
+
+    $this->assertSame($expected, $user->getUsername());
+  }
+
+  /**
+   * @return array<string, array{string, string}>
+   */
+  public static function displayNames(): array
+  {
+    return [
+      'usable name' => ['Jane Doe', 'JaneDoe'],
+      'too short' => ['Al', 'user'],
+      'too long' => [str_repeat('a', 181), 'user'],
+      'invisible character' => ["admin\u{200B}", 'user'],
+      'scratch prefix' => ['Scratch: admin', 'user'],
+    ];
+  }
+
   private function userManagerFindingByEmail(User $user): UserManager&MockObject
   {
     $user_manager = $this->createMock(UserManager::class);
