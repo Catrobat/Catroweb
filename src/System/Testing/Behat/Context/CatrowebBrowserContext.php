@@ -256,6 +256,8 @@ class CatrowebBrowserContext extends BrowserContext
     $this->iOpenTheMenu();
     $this->assertElementOnPage('#btn-logout');
     $this->getSession()->getPage()->find('css', '#btn-logout')->click();
+    // The click starts a request and then a redirect; a page visited before both are done is replaced by the redirect.
+    $this->getSession()->wait(10_000, "document.readyState === 'complete' && document.querySelector('#btn-logout') === null");
     $this->getUserDataFixtures()->setCurrentUser(null);
   }
 
