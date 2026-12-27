@@ -71,12 +71,6 @@
       <code><![CDATA[getUserIdentifier]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/DB/Entity/Project/Special/SpecialProject.php">
-    <PossiblyNullReference>
-      <code><![CDATA[getName]]></code>
-      <code><![CDATA[getUser]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/DB/Entity/Studio/Studio.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function __toString(): string]]></code>
