@@ -461,6 +461,7 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
            data-trans-no-studio-projects="${escapeHtml(header.dataset.transNoStudioProjects)}"
            data-trans-one-studio-project="${escapeHtml(header.dataset.transOneStudioProject)}"
            data-trans-n-studio-projects="${escapeHtml(header.dataset.transNStudioProjects)}"
+           data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
         <a type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--member"
