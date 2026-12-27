@@ -4,6 +4,8 @@ Social login uses [HWIOAuthBundle](https://github.com/hwi/HWIOAuthBundle) (Googl
 
 The app signs in through `POST /api/authentication/oauth` with a Google or Apple id token. A sign-in only links to an existing account with the same email, or creates a new account, when the provider marks the email as verified.
 
+A new account takes its username from the provider's display name, with a number appended when it is taken. A name that breaks the registration rules (`UserRequestValidator::findUsernameViolation()`) becomes `user` instead.
+
 ## Production credentials per provider
 
 The web login buttons live in `templates/Security/OauthRegistration.html.twig`; a provider's button
