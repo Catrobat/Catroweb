@@ -104,6 +104,9 @@
     inset-inline-start: 250px;
     width: calc(100% - 250px);
   }
+  .body-with-sidebar .cookie-consent-banner {
+    inset-inline-start: 250px;
+  }
 }
 [data-bs-theme='dark'] #sidebar .logo {
   filter: invert(1);
