@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'bestanden'
   view_all: 'Alles bekijken'
   back_to_app: 'Terug naar app'
+  play_sound: '%name% afspelen'
 snackbar:
   project_not_found: 'Het gevraagde project is niet beschikbaar'
   project_not_for_kids: 'Het project is gemarkeerd als niet geschikt voor kinderen!'

@@ -1026,6 +1026,7 @@ media_library:
   assets_count: 'ресурса'
   view_all: 'Виж всички'
   back_to_app: 'Обратно към приложението'
+  play_sound: 'Пусни %name%'
 snackbar:
   project_not_found: 'Търсеният проект не е наличен'
   project_not_for_kids: 'Проектът беше отбелязан като неподходящ за деца!'

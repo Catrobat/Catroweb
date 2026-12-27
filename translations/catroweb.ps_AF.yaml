@@ -1027,6 +1027,7 @@ media_library:
   assets_count: 'توکي'
   view_all: 'ټول وګوره'
   back_to_app: 'اپ ته بېرته'
+  play_sound: '%name% غږول'
 snackbar:
   project_not_found: 'غوښتنه شوې پروژه شتون نلري'
   project_not_for_kids: 'پروژه د ماشومانو لپاره ناخوندي په نښه شوه!'

@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'vsebin'
   view_all: 'Pokaži vse'
   back_to_app: 'Nazaj v aplikacijo'
+  play_sound: 'Predvajaj %name%'
 snackbar:
   project_not_found: 'Zahtevani projekt ni na voljo'
   project_not_for_kids: 'Projekt je bil označen kot neprimeren za otroke!'

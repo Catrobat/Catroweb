@@ -1028,6 +1028,7 @@ media_library:
   assets_count: 'منبع'
   view_all: 'مشاهده همه'
   back_to_app: 'بازگشت به اپلیکیشن'
+  play_sound: 'پخش %name%'
 snackbar:
   project_not_found: 'پروژه درخواستی موجود نیست'
   project_not_for_kids: 'این پروژه به‌عنوان نامناسب برای کودکان علامت‌گذاری شد!'

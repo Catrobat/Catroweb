@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'ফাইল'
   view_all: 'সব দেখো'
   back_to_app: 'অ্যাপে ফিরে যাও'
+  play_sound: '%name% চালান'
 snackbar:
   project_not_found: 'যে প্রকল্পটি চেয়েছ সেটি পাওয়া যাচ্ছে না'
   project_not_for_kids: 'প্রকল্পটিকে শিশুদের জন্য নিরাপদ নয় বলে চিহ্নিত করা হয়েছে!'

@@ -1026,6 +1026,7 @@ media_library:
   assets_count: 'ಸಾಮಗ್ರಿಗಳು'
   view_all: 'ಎಲ್ಲವನ್ನೂ ನೋಡು'
   back_to_app: 'ಆ್ಯಪ್‌ಗೆ ಹಿಂತಿರುಗು'
+  play_sound: '%name% ಪ್ಲೇ ಮಾಡಿ'
 snackbar:
   project_not_found: 'ಕೇಳಿದ ಪ್ರಾಜೆಕ್ಟ್ ಲಭ್ಯವಿಲ್ಲ'
   project_not_for_kids: 'ಈ ಪ್ರಾಜೆಕ್ಟ್ ಅನ್ನು ಮಕ್ಕಳಿಗೆ ಸುರಕ್ಷಿತವಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ!'

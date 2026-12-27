@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'ફાઇલો'
   view_all: 'બધું જો'
   back_to_app: 'ઍપ પર પરત જા'
+  play_sound: '%name% વગાડો'
 snackbar:
   project_not_found: 'માંગેલો પ્રોજેક્ટ ઉપલબ્ધ નથી'
   project_not_for_kids: 'પ્રોજેક્ટને બાળકો માટે સુરક્ષિત નથી તરીકે ચિહ્નિત કરવામાં આવ્યો!'

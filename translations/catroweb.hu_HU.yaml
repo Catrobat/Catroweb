@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'elem'
   view_all: 'Összes megtekintése'
   back_to_app: 'Vissza az alkalmazásba'
+  play_sound: '%name% lejátszása'
 snackbar:
   project_not_found: 'A kért projekt nem érhető el'
   project_not_for_kids: 'A projektet gyerekeknek nem valóként jelölték meg!'

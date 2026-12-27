@@ -1004,6 +1004,7 @@ media_library:
   assets_count: 'ਫਾਈਲਾਂ'
   view_all: 'ਸਾਰੇ ਦੇਖ'
   back_to_app: 'ਐਪ ''ਤੇ ਵਾਪਸ ਜਾ'
+  play_sound: '%name% ਚਲਾਓ'
 snackbar:
   project_not_found: 'ਮੰਗਿਆ ਗਿਆ ਪ੍ਰੋਜੈਕਟ ਉਪਲਬਧ ਨਹੀਂ ਹੈ'
   project_not_for_kids: 'ਪ੍ਰੋਜੈਕਟ ਨੂੰ ਬੱਚਿਆਂ ਲਈ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਵਜੋਂ ਨਿਸ਼ਾਨਬੱਧ ਕਰ ਦਿੱਤਾ ਗਿਆ!'

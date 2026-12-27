@@ -1026,6 +1026,7 @@ media_library:
   assets_count: "ресурс"
   view_all: "Барлығын көру"
   back_to_app: "Қолданбаға оралу"
+  play_sound: '%name% ойнату'
 snackbar:
   project_not_found: 'Сұралған жоба қолжетімді емес'
   project_not_for_kids: "Жоба балаларға арналмаған деп белгіленді!"

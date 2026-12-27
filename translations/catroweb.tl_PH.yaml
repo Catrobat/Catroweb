@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'mga asset'
   view_all: 'Tingnan lahat'
   back_to_app: 'Bumalik sa app'
+  play_sound: 'I-play ang %name%'
 snackbar:
   project_not_found: 'Hindi available ang hinihinging proyekto'
   project_not_for_kids: 'Minarkahan ang proyekto na hindi ligtas para sa mga bata!'

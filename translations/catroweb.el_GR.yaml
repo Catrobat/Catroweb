@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'στοιχεία'
   view_all: 'Προβολή όλων'
   back_to_app: 'Πίσω στην εφαρμογή'
+  play_sound: 'Αναπαραγωγή %name%'
 snackbar:
   project_not_found: 'Το ζητούμενο έργο δεν είναι διαθέσιμο'
   project_not_for_kids: 'Το έργο σημειώθηκε ως ακατάλληλο για παιδιά!'

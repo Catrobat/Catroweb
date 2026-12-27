@@ -1027,6 +1027,7 @@ media_library:
   assets_count: 'ఫైళ్లు'
   view_all: 'అన్నీ చూడు'
   back_to_app: 'యాప్‌కు తిరిగి వెళ్ళు'
+  play_sound: '%name% ప్లే చేయి'
 snackbar:
   project_not_found: 'నువ్వు అడిగిన ప్రాజెక్ట్ అందుబాటులో లేదు'
   project_not_for_kids: 'ప్రాజెక్ట్ పిల్లలకు తగినది కాదని గుర్తించబడింది!'

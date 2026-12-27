@@ -1026,6 +1026,7 @@ media_library:
   assets_count: 'tài nguyên'
   view_all: 'Xem tất cả'
   back_to_app: 'Quay lại ứng dụng'
+  play_sound: 'Phát %name%'
 snackbar:
   project_not_found: 'Dự án được yêu cầu không có sẵn'
   project_not_for_kids: 'Dự án đã được đánh dấu là không phù hợp với trẻ em!'

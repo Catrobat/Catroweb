@@ -1012,6 +1012,7 @@ media_library:
   assets_count: "件の素材"
   view_all: "すべて表示"
   back_to_app: "アプリに戻る"
+  play_sound: '%name%を再生'
 snackbar:
   project_not_found: "リクエストされたプロジェクトは利用できません"
   project_not_for_kids: "このプロジェクトは子ども向けではないとマークされました！"

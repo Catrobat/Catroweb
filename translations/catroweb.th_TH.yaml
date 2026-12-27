@@ -1025,6 +1025,7 @@ media_library:
   assets_count: "รายการ"
   view_all: "ดูทั้งหมด"
   back_to_app: "กลับไปที่แอป"
+  play_sound: 'เล่น %name%'
 snackbar:
   project_not_found: 'ไม่มีโครงการที่ร้องขอ'
   project_not_for_kids: 'โครงการนี้ถูกระบุว่าไม่ปลอดภัยสำหรับเด็ก!'

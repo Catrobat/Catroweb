@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'filer'
   view_all: 'Vis alle'
   back_to_app: 'Tilbake til appen'
+  play_sound: 'Spill av %name%'
 snackbar:
   project_not_found: 'Det forespurte prosjektet er ikke tilgjengelig'
   project_not_for_kids: 'Prosjektet ble merket som ikke egnet for barn!'

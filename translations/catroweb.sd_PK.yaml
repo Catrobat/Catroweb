@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'اثاثا'
   view_all: 'سڀ ڏس'
   back_to_app: 'ايپ ڏانهن واپس'
+  play_sound: '%name% هلايو'
 snackbar:
   project_not_found: 'گهربل پروجيڪٽ موجود ناهي'
   project_not_for_kids: 'پروجيڪٽ کي ٻارن لاءِ غير محفوظ طور نشان لڳايو ويو!'

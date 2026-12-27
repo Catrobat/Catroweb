@@ -1003,6 +1003,7 @@ media_library:
   assets_count: 'ᏧᏓᎴᏅᏓ'
   view_all: 'ᏂᎦᏛ ᎯᎦᏔ'
   back_to_app: 'app ᏫᏤᎪᎢ'
+  play_sound: 'ᏗᏁᎶᏗ %name%'
 snackbar:
   project_not_found: 'ᏣᏲᎲ ᏚᎸᏫᏍᏓᏁᎸ ᎥᏝ ᏰᎭ'
   project_not_for_kids: 'ᏚᎸᏫᏍᏓᏁᎸ ᏗᏂᏲᎵ ᎥᏝ ᎣᏏᏳ ᏂᎬᏁᎸ!'

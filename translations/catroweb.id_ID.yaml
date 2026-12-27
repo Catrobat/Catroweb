@@ -1005,6 +1005,7 @@ media_library:
   assets_count: 'aset'
   view_all: 'Lihat semua'
   back_to_app: 'Kembali ke aplikasi'
+  play_sound: 'Putar %name%'
 snackbar:
   project_not_found: 'Proyek yang diminta tidak tersedia'
   project_not_for_kids: 'Proyek ini ditandai tidak aman untuk anak-anak!'

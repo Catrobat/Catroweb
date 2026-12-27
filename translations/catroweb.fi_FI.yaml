@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'tiedostoa'
   view_all: 'Näytä kaikki'
   back_to_app: 'Takaisin sovellukseen'
+  play_sound: 'Toista %name%'
 snackbar:
   project_not_found: 'Pyydetty projekti ei ole saatavilla'
   project_not_for_kids: 'Projekti merkittiin lapsille sopimattomaksi!'

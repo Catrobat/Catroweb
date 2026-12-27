@@ -1026,6 +1026,7 @@ media_library:
   assets_count: 'položiek'
   view_all: 'Zobraziť všetko'
   back_to_app: 'Späť do aplikácie'
+  play_sound: 'Prehrať %name%'
 snackbar:
   project_not_found: 'Požadovaný projekt nie je k dispozícii'
   project_not_for_kids: 'Projekt bol označený ako nevhodný pre deti!'

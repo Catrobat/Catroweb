@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'resurs'
   view_all: 'Hamısına bax'
   back_to_app: 'Tətbiqə qayıt'
+  play_sound: '%name% səsləndir'
 snackbar:
   project_not_found: 'İstənilən layihə mövcud deyil'
   project_not_for_kids: 'Layihə uşaqlar üçün təhlükəsiz olmayan kimi işarələndi!'

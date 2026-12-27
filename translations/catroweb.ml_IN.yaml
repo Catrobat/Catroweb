@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'ഫയലുകൾ'
   view_all: 'എല്ലാം കാണുക'
   back_to_app: 'ആപ്പിലേക്ക് മടങ്ങുക'
+  play_sound: '%name% പ്ലേ ചെയ്യുക'
 snackbar:
   project_not_found: 'ആവശ്യപ്പെട്ട പ്രോജക്റ്റ് ലഭ്യമല്ല'
   project_not_for_kids: 'ഈ പ്രോജക്റ്റ് കുട്ടികൾക്ക് സുരക്ഷിതമല്ലെന്ന് അടയാളപ്പെടുത്തി!'

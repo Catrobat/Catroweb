@@ -1003,6 +1003,7 @@ media_library:
   assets_count: "faili"
   view_all: "Tazama zote"
   back_to_app: "Rudi kwenye programu"
+  play_sound: 'Cheza %name%'
 snackbar:
   project_not_found: "Mradi ulioombwa haupatikani"
   project_not_for_kids: "Mradi umewekwa alama kuwa si salama kwa watoto!"

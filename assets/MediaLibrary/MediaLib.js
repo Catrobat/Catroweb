@@ -336,25 +336,34 @@ export function MediaLib(
       audio.preload = 'none'
       audio.src = file.download_url
 
-      previewBtn = document.createElement('i')
+      previewBtn = document.createElement('button')
+      previewBtn.type = 'button'
       previewBtn.classList.add('audio-control', 'material-icons')
-      previewBtn.textContent = 'play_arrow'
+      // The name stays the same while playing, aria-pressed tells assistive technology about the state.
+      previewBtn.setAttribute(
+        'aria-label',
+        translations.playSound.replace('%name%', () => file.name),
+      )
+
+      const setPlaying = (playing) => {
+        previewBtn.textContent = playing ? 'pause' : 'play_arrow'
+        previewBtn.setAttribute('aria-pressed', String(playing))
+      }
+      setPlaying(false)
 
       previewBtn.addEventListener('click', (event) => {
         // The file around the button is selected by a click.
         event.stopPropagation()
         if (audio.paused) {
-          previewBtn.textContent = 'pause'
+          setPlaying(true)
           audio.play()
         } else {
-          previewBtn.textContent = 'play_arrow'
+          setPlaying(false)
           audio.pause()
         }
       })
 
-      audio.onended = () => {
-        previewBtn.textContent = 'play_arrow'
-      }
+      audio.onended = () => setPlaying(false)
 
       imageContainer.appendChild(previewBtn)
     } else if (file.file_type === 'video') {

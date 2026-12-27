@@ -1025,6 +1025,7 @@ media_library:
   assets_count: اثاثے
   view_all: سب دیکھو
   back_to_app: ایپ پر واپس جاؤ
+  play_sound: '%name% چلائیں'
 snackbar:
   project_not_found: 'درخواست کردہ پروجیکٹ دستیاب نہیں ہے۔'
   project_not_for_kids: پروجیکٹ کو بچوں کے لیے غیر محفوظ نشان زد کر دیا گیا!

@@ -1003,6 +1003,7 @@ media_library:
   assets_count: "resurslar"
   view_all: "Hammasini koʻrish"
   back_to_app: "Ilovaga qaytish"
+  play_sound: '%name% ijro etish'
 snackbar:
   project_not_found: "Soʻralgan loyiha mavjud emas"
   project_not_for_kids: "Loyiha bolalar uchun xavfsiz emas deb belgilandi!"

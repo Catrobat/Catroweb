@@ -1025,6 +1025,7 @@ media_library:
   assets_count: ставки
   view_all: Прикажи све
   back_to_app: Назад у апликацију
+  play_sound: 'Пусти %name%'
 snackbar:
   project_not_found: Тражени пројекат није доступан
   project_not_for_kids: Пројекат је означен као небезбедан за децу!

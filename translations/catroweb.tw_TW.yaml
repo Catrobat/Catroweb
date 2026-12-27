@@ -1003,6 +1003,7 @@ media_library:
   assets_count: 'nneɛma'
   view_all: 'Hwɛ ne nyinaa'
   back_to_app: 'San kɔ app no mu'
+  play_sound: 'Bɔ %name%'
 snackbar:
   project_not_found: 'Adwuma a wohwehwɛ no nni hɔ'
   project_not_for_kids: 'Wɔakyerɛ sɛ adwuma no nfata mmofra!'

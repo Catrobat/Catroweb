@@ -1024,6 +1024,7 @@ media_library:
   assets_count: 'dosya'
   view_all: 'Tümünü gör'
   back_to_app: 'Uygulamaya dön'
+  play_sound: '%name% sesini çal'
 snackbar:
   project_not_found: 'İstenen proje mevcut değil'
   project_not_for_kids: 'Proje çocuklar için uygun değil olarak işaretlendi!'

@@ -1025,6 +1025,7 @@ media_library:
   assets_count: 'baliabide'
   view_all: 'Ikusi guztiak'
   back_to_app: 'Itzuli aplikaziora'
+  play_sound: 'Erreproduzitu %name%'
 snackbar:
   project_not_found: 'Eskatutako proiektua ez dago eskuragarri'
   project_not_for_kids: 'Proiektua haurrentzat egokia ez den gisa markatu da!'

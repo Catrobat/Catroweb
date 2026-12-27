@@ -1003,6 +1003,7 @@ media_library:
   assets_count: 'ресурси'
   view_all: 'Види ги сите'
   back_to_app: 'Назад во апликацијата'
+  play_sound: 'Пушти %name%'
 snackbar:
   project_not_found: 'Бараниот проект не е достапен'
   project_not_for_kids: 'Проектот е означен како небезбеден за деца!'
