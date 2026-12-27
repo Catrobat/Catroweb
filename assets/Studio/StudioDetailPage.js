@@ -708,7 +708,8 @@ function makeAjaxRequest(url, method) {
       if (!response.ok) {
         showSnackbar(
           '#share-snackbar',
-          'Oops, that did not work. Please try again!',
+          document.getElementById('studio-header')?.dataset.transError ||
+            'Oops, something did not work. Please try again!',
           SnackbarDuration.error,
         )
         console.error('Studio request failed:', response.status)
