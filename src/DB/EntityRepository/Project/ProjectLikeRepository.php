@@ -7,6 +7,7 @@ namespace App\DB\EntityRepository\Project;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectLike;
 use App\DB\Entity\User\User;
+use App\User\UserManager;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
@@ -159,10 +160,17 @@ class ProjectLikeRepository extends ServiceEntityRepository
   {
     $qb = $this->createQueryBuilder('l');
 
+    // Like the other user lists, leaves out the accounts whose profile is not found for the public, see
+    // UserManager::canAccessProfile(). Filtered here, so the page size and has_more count listed users only.
     $qb
       ->select('DISTINCT l.user_id')
+      ->join('l.user', 'u')
       ->where($qb->expr()->eq('l.program_id', ':project_id'))
+      ->andWhere('u.enabled = true')
+      ->andWhere('u.profile_hidden = false')
+      ->andWhere('u.consent_status NOT IN (:blocked_consent)')
       ->setParameter('project_id', $project_id)
+      ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
       ->orderBy('l.user_id', \SortDirection::Ascending)
     ;
 

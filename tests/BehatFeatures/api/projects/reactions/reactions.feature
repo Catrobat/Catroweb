@@ -378,6 +378,26 @@ Feature: Project reactions API
     And the JSON response should not have field "data.1"
     And the JSON response field "has_more" should be "false"
 
+  Scenario: Accounts without a public profile are not listed among the users who reacted
+    Given there are users:
+      | id | name      | enabled | consent_status |
+      | 6  | Disabled  | false   | not_required   |
+      | 7  | NoConsent | true    | pending        |
+      | 8  | Revoked   | true    | revoked        |
+    And there are project reactions:
+      | project | user      | type      |
+      | 2       | Suspended | thumbs_up |
+      | 2       | Disabled  | smile     |
+      | 2       | NoConsent | love      |
+      | 2       | Revoked   | wow       |
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/projects/2/reactions/users?limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.user.username" should be '"Catrobat"'
+    And the JSON response field "data.1.user.username" should be '"ThirdUser"'
+    And the JSON response should not have field "data.2"
+    And the JSON response field "has_more" should be "false"
+
   Scenario: Get users filtered by reaction type
     Given I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/projects/2/reactions/users?type=love"
