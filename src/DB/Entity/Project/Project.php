@@ -234,7 +234,7 @@ class Project implements \Stringable
   #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
   protected bool $approved = false;
 
-  #[ORM\JoinColumn(name: 'approved_by_user', referencedColumnName: 'id', nullable: true)]
+  #[ORM\JoinColumn(name: 'approved_by_user', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
   #[ORM\ManyToOne(targetEntity: User::class)]
   protected ?User $approved_by_user = null;
 

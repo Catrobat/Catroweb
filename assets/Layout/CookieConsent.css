@@ -7,6 +7,9 @@
   background-color: light-dark(#f8f9fa, #2d2d2d);
   border-top: 1px solid light-dark(#dee2e6, #444);
   padding: 1rem;
+  padding-right: calc(1rem + env(safe-area-inset-right));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  padding-left: calc(1rem + env(safe-area-inset-left));
   transform: translateY(100%);
   opacity: 0;
   transition:

@@ -5,11 +5,22 @@ import test from 'node:test'
 const mocks = new Map([
   [
     '../Api/ApiHelper',
-    'export class ApiFetch { async run() { return globalThis.notificationPages.shift() } }',
+    `export class ApiFetch {
+      constructor(url) { this.url = url }
+      async run() {
+        globalThis.notificationRequests.push(this.url)
+        const page = globalThis.notificationPages.shift()
+        if (page instanceof Error) throw page
+        return page
+      }
+    }`,
   ],
   ['../Layout/BadgeCache', 'export function clearSidebarBadge() {}'],
   ['../Layout/ImageVariants', 'export function buildPictureHTML() { return "<img>" }'],
-  ['../Layout/Snackbar', 'export const SnackbarDuration = {}; export function showSnackbar() {}'],
+  [
+    '../Layout/Snackbar',
+    'export const SnackbarDuration = {}; export function showSnackbar(...args) { globalThis.notificationSnackbars.push(args) }',
+  ],
 ])
 
 const hooks = registerHooks({
@@ -28,7 +39,13 @@ const hooks = registerHooks({
 let start
 let html = ''
 const element = {
-  dataset: { baseUrl: '', profilePath: '/app/user', unknownUser: 'Unknown user' },
+  dataset: {
+    baseUrl: '',
+    profilePath: '/app/user',
+    unknownUser: 'Unknown user',
+    notificationsClearError: 'Could not clear notifications',
+    somethingWentWrongError: 'Something went wrong',
+  },
   addEventListener() {},
   querySelectorAll: () => [],
   querySelector: (selector) =>
@@ -40,6 +57,8 @@ const element = {
   },
 }
 globalThis.document = {
+  baseURI: 'http://localhost/app/notifications',
+  createElement: () => ({ content: { querySelectorAll: () => [] } }),
   addEventListener: (_event, callback) => {
     start = callback
   },
@@ -47,6 +66,8 @@ globalThis.document = {
   getElementById: (id) => (id.startsWith('no-notif') ? null : element),
 }
 globalThis.window = { addEventListener() {} }
+globalThis.notificationSnackbars = []
+globalThis.notificationRequests = []
 
 await import('../../assets/User/NotificationsPage.js')
 hooks.deregister()
@@ -69,15 +90,7 @@ async function loadPages(t, pages) {
   }
   const empty = { parentElement: { classList } }
   t.mock.method(document, 'getElementById', (id) => (id === 'no-notif-all' ? empty : element))
-  let scroll
-  t.mock.method(window, 'addEventListener', (_event, callback) => {
-    scroll = callback
-  })
-  window.scrollY = 800
-  window.innerHeight = 1000
-  document.documentElement = { scrollHeight: 2000 }
-  globalThis.requestAnimationFrame = (callback) => callback()
-  t.after(() => delete globalThis.requestAnimationFrame)
+  const scroll = mockScroll(t)
   t.mock.method(globalThis, 'setTimeout', () => 0)
   start()
   await new Promise(setImmediate)
@@ -87,6 +100,32 @@ async function loadPages(t, pages) {
   }
   assert.equal(pages.length, 0)
   return classes
+}
+
+function mockScroll(t) {
+  let scroll
+  t.mock.method(window, 'addEventListener', (_event, callback) => {
+    scroll = callback
+  })
+  window.scrollY = 800
+  window.innerHeight = 1000
+  document.documentElement = { scrollHeight: 2000 }
+  globalThis.requestAnimationFrame = (callback) => callback()
+  t.after(() => delete globalThis.requestAnimationFrame)
+  return () => scroll()
+}
+
+function mockShowMore(t) {
+  const button = {
+    hidden: true,
+    addEventListener: (_event, callback) => {
+      button.click = callback
+    },
+  }
+  t.mock.method(document, 'getElementById', (id) =>
+    id === 'notifications-show-more' ? button : id.startsWith('no-notif') ? null : element,
+  )
+  return button
 }
 
 test('an empty final page keeps the empty message hidden when earlier cards exist', async (t) => {
@@ -131,4 +170,95 @@ test('a notification with a sender links to their profile', async (t) => {
   })
   assert.match(page, /<a href="\/app\/user\/user-1">\s*<img>/)
   assert.match(page, /<a href="\/app\/user\/user-1">Ada<\/a> commented in studio A\./)
+})
+
+test('scrolling pauses after a failed load and resumes after Show more succeeds', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', () => 0)
+  const scroll = mockScroll(t)
+  html = ''
+  globalThis.notificationSnackbars.length = 0
+  globalThis.notificationRequests.length = 0
+  const showMore = mockShowMore(t)
+  globalThis.notificationPages = [
+    { data: [], has_more: true, next_cursor: 'next' },
+    new Error('Network unavailable'),
+    {
+      data: [{ id: '1', type: 'studio', message: 'Recovered' }],
+      has_more: true,
+      next_cursor: 'last',
+    },
+    { data: [], has_more: false },
+  ]
+
+  start()
+  assert.equal(showMore.hidden, true)
+  assert.equal(showMore.disabled, true)
+  await new Promise(setImmediate)
+  assert.equal(showMore.hidden, false)
+  assert.equal(showMore.disabled, false)
+
+  scroll()
+  await new Promise(setImmediate)
+  scroll()
+  await new Promise(setImmediate)
+  scroll()
+  await new Promise(setImmediate)
+  assert.equal(globalThis.notificationPages.length, 2)
+  assert.equal(globalThis.notificationSnackbars.length, 1)
+
+  showMore.click()
+  await new Promise(setImmediate)
+  assert.match(html, /Recovered/)
+  assert.equal(showMore.hidden, false)
+
+  scroll()
+  await new Promise(setImmediate)
+  assert.equal(globalThis.notificationPages.length, 0)
+  assert.equal(showMore.hidden, true)
+  assert.deepEqual(
+    globalThis.notificationRequests.map((url) =>
+      new URL(url, 'https://example.test').searchParams.get('cursor'),
+    ),
+    [null, 'next', 'next', 'last'],
+  )
+})
+
+test('a first-page 404 shows only the clear error and reveals the retry button', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', () => 0)
+  const showMore = mockShowMore(t)
+  globalThis.notificationSnackbars.length = 0
+  globalThis.notificationPages = [new Error('ERROR 404: {"message":"Not found"}')]
+
+  start()
+  assert.equal(showMore.hidden, true)
+  await new Promise(setImmediate)
+
+  assert.equal(showMore.hidden, false)
+  assert.equal(showMore.disabled, false)
+  assert.deepEqual(
+    globalThis.notificationSnackbars.map(([, message]) => message),
+    [element.dataset.notificationsClearError],
+  )
+})
+
+test('a failed background mark-as-read request stays silent when the feed loads', async (t) => {
+  let markAsRead
+  t.mock.method(globalThis, 'setTimeout', (callback) => {
+    markAsRead = callback
+  })
+  html = ''
+  globalThis.notificationSnackbars.length = 0
+  globalThis.notificationPages = [
+    { data: [{ id: '1', type: 'studio', message: 'Studio warning' }], has_more: false },
+    new Error('Network unavailable'),
+  ]
+
+  start()
+  await new Promise(setImmediate)
+  markAsRead()
+  await new Promise(setImmediate)
+
+  assert.match(html, /Studio warning/)
+  assert.equal(globalThis.notificationPages.length, 0)
+  assert.equal(globalThis.notificationSnackbars.length, 0)
 })

@@ -44,6 +44,7 @@ doesNotExist: "Aɣbalu i d-yettwasutren ulac-it."
 pleaseTryAgain: 'Ttxilek ɛreḍ tikkelt nniḍen!'
 tryAgainButton: "Ɛreḍ tikkelt-nniḍen"
 more: 'ugar'
+moreOptions: 'Ugar n textiṛiyin'
 show-more: 'Zken ugar'
 more-information: "Ugar n talɣut"
 less-information: 'Qell n isallen'
@@ -153,6 +154,8 @@ project:
     tooltip: "Isenfaren ttwakksen s wudem awurman deffir yiwet n tallit n warmud. Awi-d ugar n yisadaren neɣ qqen yal tikkelt akken ad yeqqim ugar."
     tooltip_protected: "Asenfar-a yettwaḥrez u ur yettwakkes ara s wudem awurman."
   downloads: "%downloads% n yisadaren"
+  recent_downloads: '30 n wussan ineggura: %downloads%'
+  recent_downloads_scope: 'Anagar iseqdacen i ikecmen ɣer umiḍan-nsen'
   views: "%views% n tmuɣliwin"
   likes:
     likersTitle: "Imdanen i yesserwen ɣef usenfar-a"
@@ -1000,6 +1003,7 @@ media_library:
   assets_count: "iɣbula"
   view_all: "Wali akk"
   back_to_app: "Uɣal ɣer usnas"
+  play_sound: 'Urar %name%'
 snackbar:
   project_not_found: "Asenfar i d-yettwasutren ulac-it"
   project_not_for_kids: "Asenfar yettwacreḍ d win ur yelhin ara i yigerdan!"
@@ -1145,3 +1149,32 @@ docs:
     no_prose: "Ulac win yessegzan aḥedri-a ar tura. Tzemreḍ ad taruḍ asegzi amezwaru."
     setting: "Akken ad twaliḍ aḥedri-a deg usnas, rmed “%setting%” deg yiɣewwaren."
     empty: "Amuɣ n yiḥedren ulac-it tura."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

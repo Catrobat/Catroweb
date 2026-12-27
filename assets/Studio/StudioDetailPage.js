@@ -455,9 +455,13 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
            data-trans-ban-failed="${escapeHtml(header.dataset.transBanFailed)}"
            data-trans-demote-member="${escapeHtml(header.dataset.transDemoteMember)}"
            data-trans-demotion-failed="${escapeHtml(header.dataset.transDemotionFailed)}"
+           data-trans-demote-confirm-title="${escapeHtml(header.dataset.transDemoteConfirmTitle)}"
+           data-trans-demote-confirm="${escapeHtml(header.dataset.transDemoteConfirm)}"
+           data-trans-cancel="${escapeHtml(header.dataset.transCancel)}"
            data-trans-no-studio-projects="${escapeHtml(header.dataset.transNoStudioProjects)}"
            data-trans-one-studio-project="${escapeHtml(header.dataset.transOneStudioProject)}"
            data-trans-n-studio-projects="${escapeHtml(header.dataset.transNStudioProjects)}"
+           data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
         <a type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--member"
@@ -705,7 +709,8 @@ function makeAjaxRequest(url, method) {
       if (!response.ok) {
         showSnackbar(
           '#share-snackbar',
-          'Oops, that did not work. Please try again!',
+          document.getElementById('studio-header')?.dataset.transError ||
+            'Oops, something did not work. Please try again!',
           SnackbarDuration.error,
         )
         console.error('Studio request failed:', response.status)

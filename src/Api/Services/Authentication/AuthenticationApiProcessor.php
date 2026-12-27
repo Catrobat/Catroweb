@@ -6,6 +6,7 @@ namespace App\Api\Services\Authentication;
 
 use App\Api\Services\AuthenticationManager;
 use App\Api\Services\Base\AbstractApiProcessor;
+use App\Api\Services\User\UserRequestValidator;
 use App\DB\Entity\User\User;
 use App\Moderation\LinkDetector;
 use App\Security\PasswordGenerator;
@@ -120,10 +121,10 @@ class AuthenticationApiProcessor extends AbstractApiProcessor
 
   protected function createRandomUsername(?string $name = null): string
   {
-    $username_base = 'user';
-    // The provider's display name is user-chosen, so it can carry an advertising link
-    if (null !== $name && '' !== $name && '0' !== $name && !$this->link_detector->containsLink($name)) {
-      $username_base = str_replace(' ', '', $name);
+    // The provider's display name is user-chosen, so it must meet the same rules as a name typed at registration
+    $username_base = str_replace(' ', '', (string) $name);
+    if (null !== UserRequestValidator::findUsernameViolation($username_base, $this->link_detector)) {
+      $username_base = 'user';
     }
 
     $username = $username_base;

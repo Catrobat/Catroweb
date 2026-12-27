@@ -8,6 +8,11 @@ export default class extends AjaxController {
   static values = {
     sendLinkPath: String,
     captchaEndpoint: String,
+    emailRequiredMessage: String,
+    sendingMessage: String,
+    rateLimitedMessage: String,
+    captchaFailedMessage: String,
+    errorMessage: String,
   }
 
   captchaWidget = null
@@ -30,14 +35,15 @@ export default class extends AjaxController {
     const email = emailInput?.value?.trim() || ''
 
     if (!email) {
-      showValidationMessage('Please enter your email address', 'parent-email')
+      showValidationMessage(this.emailRequiredMessageValue, 'parent-email')
       return
     }
 
     const submitBtn = document.getElementById('parent-portal-submit')
+    const submitLabel = submitBtn?.textContent
     if (submitBtn) {
       submitBtn.disabled = true
-      submitBtn.textContent = 'Sending...'
+      submitBtn.textContent = this.sendingMessageValue
     }
 
     const data = {
@@ -48,26 +54,13 @@ export default class extends AjaxController {
     try {
       const response = await this.fetchPost(this.sendLinkPathValue, data)
 
-      if (submitBtn) {
-        submitBtn.disabled = false
-        submitBtn.textContent = 'Send Management Link'
-      }
-
       if (response.status === 429) {
-        showSnackbar(
-          '#share-snackbar',
-          'You can only request one management link per day. Please try again tomorrow.',
-          SnackbarDuration.error,
-        )
+        showSnackbar('#share-snackbar', this.rateLimitedMessageValue, SnackbarDuration.error)
         return
       }
 
       if (response.status === 403) {
-        showSnackbar(
-          '#share-snackbar',
-          'CAPTCHA check did not pass. Please try again!',
-          SnackbarDuration.error,
-        )
+        showSnackbar('#share-snackbar', this.captchaFailedMessageValue, SnackbarDuration.error)
         return
       }
 
@@ -78,27 +71,21 @@ export default class extends AjaxController {
       }
 
       if (response.status === 422) {
-        const text = await response.text()
-        const obj = JSON.parse(text)
-        showValidationMessage(obj.email, 'parent-email')
-        return
+        const obj = await response.json().catch(() => null)
+        if (obj?.email) {
+          showValidationMessage(obj.email, 'parent-email')
+          return
+        }
       }
 
-      showSnackbar(
-        '#share-snackbar',
-        'Something went wrong. Please try again.',
-        SnackbarDuration.error,
-      )
+      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
     } catch {
+      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
+    } finally {
       if (submitBtn) {
         submitBtn.disabled = false
-        submitBtn.textContent = 'Send Management Link'
+        submitBtn.textContent = submitLabel
       }
-      showSnackbar(
-        '#share-snackbar',
-        'Something went wrong. Please try again.',
-        SnackbarDuration.error,
-      )
     }
   }
 }

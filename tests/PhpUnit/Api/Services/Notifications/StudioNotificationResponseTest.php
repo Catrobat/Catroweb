@@ -38,6 +38,11 @@ class StudioNotificationResponseTest extends TestCase
     $translator = $this->createStub(TranslatorInterface::class);
     $translator->method('trans')->willReturnCallback(fn (string $id, array $params = []): string => $id);
 
+    $url_generator = $this->createStub(UrlGeneratorInterface::class);
+    $url_generator->method('generate')->willReturnCallback(
+      static fn (string $route, array $params = []): string => '/app/studio/'.($params['id'] ?? ''),
+    );
+
     return new NotificationsResponseManager(
       $translator,
       $this->createStub(SerializerInterface::class),
@@ -45,7 +50,7 @@ class StudioNotificationResponseTest extends TestCase
       $this->createStub(NotificationRepository::class),
       $visibility ?? $this->createStub(ContentVisibilityManager::class),
       $this->createStub(UserAvatarService::class),
-      $this->createStub(UrlGeneratorInterface::class),
+      $url_generator,
       $this->createStub(DocsLibrary::class),
     );
   }
@@ -175,5 +180,40 @@ class StudioNotificationResponseTest extends TestCase
     Assert::assertCount(1, $data);
     Assert::assertSame('studio-mod-1', $data[0]->getStudio());
     Assert::assertSame('Moderated Studio', $data[0]->getStudioName());
+    Assert::assertNull($data[0]->getUrl(), 'A studio without a page must not be linked');
+  }
+
+  public function testStudioModerationNotificationLinksTheStudioPage(): void
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('hasStudioPage')->willReturn(true);
+
+    $user = new User();
+    $user->setId('user-1');
+    $notification = new ModerationNotification($user, 'studio', 'studio-mod-2', 'admin_warning', 'Warning');
+
+    /** @var NotificationResponse[] $data */
+    $data = $this->createManager($visibility)->createNotificationListResponse([$notification], false, $user)->getData();
+
+    Assert::assertSame('/app/studio/studio-mod-2', $data[0]->getUrl());
+  }
+
+  public function testStudioCommentModerationNotificationLinksTheStudioPage(): void
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('getCommentStudioId')->willReturn('studio-mod-3');
+    $visibility->method('getContentName')->willReturn('Commented Studio');
+    $visibility->method('hasStudioPage')->willReturn(true);
+
+    $user = new User();
+    $user->setId('user-1');
+    $notification = new ModerationNotification($user, 'comment', 'comment-1', 'admin_warning', 'Warning');
+
+    /** @var NotificationResponse[] $data */
+    $data = $this->createManager($visibility)->createNotificationListResponse([$notification], false, $user)->getData();
+
+    Assert::assertSame('studio-mod-3', $data[0]->getStudio());
+    Assert::assertSame('Commented Studio', $data[0]->getStudioName());
+    Assert::assertSame('/app/studio/studio-mod-3', $data[0]->getUrl());
   }
 }

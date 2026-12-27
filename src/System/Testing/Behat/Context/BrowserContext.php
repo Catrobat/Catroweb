@@ -382,6 +382,16 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertTrue($node->isVisible(), sprintf('Element "%s" is not visible.', $element));
   }
 
+  #[\Behat\Step\Then('/^the element "([^"]*)" should have focus$/')]
+  public function theElementShouldHaveFocus(string $selector): void
+  {
+    $has_focus = $this->getSession()->evaluateScript(sprintf(
+      'return document.activeElement?.matches(%s) ?? false;',
+      json_encode($selector, JSON_THROW_ON_ERROR)
+    ));
+    Assert::assertTrue($has_focus, sprintf('Element "%s" should have focus.', $selector));
+  }
+
   #[\Behat\Step\Given('/^one of the elements "([^"]*)" or "([^"]*)" should be visible$/')]
   public function oneOfTheElementsOrShouldBeVisible(string $firstLocator, string $secondLocator): void
   {

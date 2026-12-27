@@ -430,15 +430,9 @@ class StudioManager
   public function deleteStudio(Studio $studio, User $user): void
   {
     if ($this->isUserAStudioAdmin($user, $studio)) {
-      $cover = $studio->getCoverAssetPath();
+      // The cover files go with the row, see StudioCoverRemovalListener.
       $this->entity_manager->remove($studio);
       $this->entity_manager->flush();
-      try {
-        $this->deleteCoverImage($cover); // after the row: a failed flush must not leave a studio without its cover
-      } catch (\Throwable $e) {
-        // The studio is gone: an orphaned cover file must not turn the deletion into an error response.
-        $this->logger->warning('Could not delete the cover {key} of deleted studio: {error}', ['key' => $cover, 'error' => $e->getMessage()]);
-      }
     }
   }
 
@@ -749,15 +743,15 @@ class StudioManager
    */
   public function updateJoinRequests(StudioJoinRequest $joinRequest, string $switchValue, User $user, User $admin, Studio $studio): StudioJoinRequest
   {
-    if ('pending' === $joinRequest->getStatus() && '1' === $switchValue) {
-      $joinRequest->setStatus('approved');
+    if (StudioJoinRequest::STATUS_PENDING === $joinRequest->getStatus() && '1' === $switchValue) {
+      $joinRequest->setStatus(StudioJoinRequest::STATUS_APPROVED);
       $this->addUserToStudio($admin, $studio, $user);
       $this->notification_manager->addNotification(new StudioJoinRequestNotification($user, $studio, $admin, 'accepted'));
-    } elseif ('pending' === $joinRequest->getStatus() && '0' === $switchValue) {
-      $joinRequest->setStatus('declined');
+    } elseif (StudioJoinRequest::STATUS_PENDING === $joinRequest->getStatus() && '0' === $switchValue) {
+      $joinRequest->setStatus(StudioJoinRequest::STATUS_DECLINED);
       $this->notification_manager->addNotification(new StudioJoinRequestNotification($user, $studio, $admin, 'declined'));
-    } elseif ('declined' === $joinRequest->getStatus() && '0' === $switchValue) {
-      $joinRequest->setStatus('approved');
+    } elseif (StudioJoinRequest::STATUS_DECLINED === $joinRequest->getStatus() && '0' === $switchValue) {
+      $joinRequest->setStatus(StudioJoinRequest::STATUS_APPROVED);
       $this->addUserToStudio($admin, $studio, $user);
       $this->notification_manager->addNotification(new StudioJoinRequestNotification($user, $studio, $admin, 'accepted'));
     }

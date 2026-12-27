@@ -9,7 +9,6 @@ use App\DB\Entity\RefreshToken;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
 use App\Moderation\SuspendedEmails;
-use App\Project\ProjectManager;
 use App\Security\PasswordGenerator;
 use App\Utils\CanonicalFieldsUpdater;
 use App\Utils\ElasticsearchPagination;
@@ -25,7 +24,6 @@ use Elastica\Query\Terms;
 use Elastica\Util;
 use FOS\ElasticaBundle\Finder\TransformedFinder;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 
@@ -39,8 +37,6 @@ class UserManager
     protected EntityManagerInterface $entity_manager,
     #[Autowire(service: 'fos_elastica.finder.app_user')]
     protected TransformedFinder $user_finder,
-    protected ProjectManager $project_manager,
-    protected UrlHelper $url_helper,
     protected UserRepository $user_repository,
     private readonly SuspendedEmails $suspended_emails,
   ) {

@@ -34,10 +34,18 @@ export function MediaLib(
       }
     }
 
+    // The class drives the styling, aria-pressed tells assistive technology about the state.
+    function setSelected(mediafileEl, selected) {
+      mediafileEl.classList.toggle('selected', selected)
+      mediafileEl
+        .querySelector('.mediafile__select')
+        ?.setAttribute('aria-pressed', String(selected))
+    }
+
     if (cancelBtn) {
       cancelBtn.onclick = () => {
         for (let i = 0; i < downloadList.length; i++) {
-          document.getElementById(`mediafile-${downloadList[i].id}`).classList.remove('selected')
+          setSelected(document.getElementById(`mediafile-${downloadList[i].id}`), false)
         }
         downloadList = []
         if (typeof showTopBarDefault === 'function') {
@@ -135,12 +143,21 @@ export function MediaLib(
             }
 
             // media container
-            const mediafileContainer = document.createElement('a')
+            const mediafileContainer = document.createElement('div')
             mediafileContainer.classList.add('mediafile')
             mediafileContainer.id = `mediafile-${file.id}`
+
+            // The button makes the selection reachable by keyboard; its click bubbles to the container.
+            const selectBtn = document.createElement('button')
+            selectBtn.type = 'button'
+            selectBtn.classList.add('mediafile__select')
+            selectBtn.setAttribute('aria-pressed', 'false')
+            selectBtn.setAttribute('aria-label', file.name)
+            mediafileContainer.appendChild(selectBtn)
+
             mediafileContainer.addEventListener('click', () => {
-              mediafileContainer.classList.toggle('selected')
               const indexInDownloadList = downloadList.indexOf(file)
+              setSelected(mediafileContainer, indexInDownloadList === -1)
 
               if (indexInDownloadList === -1) {
                 downloadList.push(file)
@@ -319,25 +336,34 @@ export function MediaLib(
       audio.preload = 'none'
       audio.src = file.download_url
 
-      previewBtn = document.createElement('i')
+      previewBtn = document.createElement('button')
+      previewBtn.type = 'button'
       previewBtn.classList.add('audio-control', 'material-icons')
-      previewBtn.textContent = 'play_arrow'
+      // The name stays the same while playing, aria-pressed tells assistive technology about the state.
+      previewBtn.setAttribute(
+        'aria-label',
+        translations.playSound.replace('%name%', () => file.name),
+      )
+
+      const setPlaying = (playing) => {
+        previewBtn.textContent = playing ? 'pause' : 'play_arrow'
+        previewBtn.setAttribute('aria-pressed', String(playing))
+      }
+      setPlaying(false)
 
       previewBtn.addEventListener('click', (event) => {
         // The file around the button is selected by a click.
         event.stopPropagation()
         if (audio.paused) {
-          previewBtn.textContent = 'pause'
+          setPlaying(true)
           audio.play()
         } else {
-          previewBtn.textContent = 'play_arrow'
+          setPlaying(false)
           audio.pause()
         }
       })
 
-      audio.onended = () => {
-        previewBtn.textContent = 'play_arrow'
-      }
+      audio.onended = () => setPlaying(false)
 
       imageContainer.appendChild(previewBtn)
     } else if (file.file_type === 'video') {

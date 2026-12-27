@@ -19,11 +19,6 @@ readonly class UserProvider implements UserProviderInterface
   {
   }
 
-  public function loadUserByUsername(string $username): User
-  {
-    return $this->loadUserByIdentifier($username);
-  }
-
   #[\Override]
   public function loadUserByIdentifier(string $identifier): User
   {

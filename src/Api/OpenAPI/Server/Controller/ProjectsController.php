@@ -457,6 +457,8 @@ class ProjectsController extends Controller
     $cursor = $request->query->get('cursor');
     $attributes = $request->query->get('attributes', '');
     $flavor = $request->query->get('flavor', '');
+    $tag = $request->query->get('tag');
+    $extension = $request->query->get('extension');
     $accept_language = $request->headers->get('Accept-Language', 'en');
 
     // Use the default value if no value was provided
@@ -470,6 +472,8 @@ class ProjectsController extends Controller
       $cursor = $this->deserialize($cursor, 'string', 'string');
       $attributes = $this->deserialize($attributes, 'string', 'string');
       $flavor = $this->deserialize($flavor, 'string', 'string');
+      $tag = $this->deserialize($tag, 'string', 'string');
+      $extension = $this->deserialize($extension, 'string', 'string');
     } catch (SerializerRuntimeException $exception) {
       return $this->createBadRequestResponse($exception->getMessage());
     }
@@ -520,6 +524,18 @@ class ProjectsController extends Controller
     if ($response instanceof Response) {
       return $response;
     }
+    $asserts = [];
+    $asserts[] = new Assert\Type('string');
+    $response = $this->validate($tag, $asserts);
+    if ($response instanceof Response) {
+      return $response;
+    }
+    $asserts = [];
+    $asserts[] = new Assert\Type('string');
+    $response = $this->validate($extension, $asserts);
+    if ($response instanceof Response) {
+      return $response;
+    }
 
     try {
       $handler = $this->getApiHandler();
@@ -528,7 +544,7 @@ class ProjectsController extends Controller
       $responseCode = 200;
       $responseHeaders = [];
 
-      $result = $handler->projectsGet($accept_language, $category, $max_version, $limit, $cursor, $attributes, $flavor, $responseCode, $responseHeaders);
+      $result = $handler->projectsGet($accept_language, $category, $max_version, $limit, $cursor, $attributes, $flavor, $responseCode, $responseHeaders, $tag, $extension);
 
       $message = match ($responseCode) {
         200 => 'OK',

@@ -39,7 +39,7 @@ class SpecialProject
   #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
   protected bool $for_ios = false;
 
-  #[ORM\JoinColumn(name: 'program_id', referencedColumnName: 'id', nullable: true)]
+  #[ORM\JoinColumn(name: 'program_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
   #[ORM\ManyToOne(targetEntity: Project::class, fetch: 'EAGER')]
   protected ?Project $project = null;
 
@@ -100,12 +100,12 @@ class SpecialProject
 
   public function getName(): string
   {
-    return $this->project->getName();
+    return $this->project?->getName() ?? '';
   }
 
   public function getUser(): ?User
   {
-    return $this->getProject()->getUser();
+    return $this->project?->getUser();
   }
 
   public function getNotForKids(): bool

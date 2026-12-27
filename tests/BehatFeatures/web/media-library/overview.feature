@@ -67,6 +67,22 @@ Feature: Media library overview
     And I wait 500 milliseconds
     Then I should see "Animals Asset 10"
 
+  Scenario: A right-to-left overview scrolls with its arrow and loads more assets towards the left
+    Given I use a 1280 x 900 viewport
+    And I am on "/app/media-library"
+    And I wait for the page to be loaded
+    When I switch the language to "Arabic"
+    And I wait for the page to be loaded
+    Then the element ".media-assets-chevron--left" should be visible
+    And the element ".media-assets-chevron--right" should not be visible
+    When I click ".media-assets-chevron--left"
+    And I wait 1000 milliseconds
+    Then the element ".media-assets-chevron--right" should be visible
+    When I scroll horizontal on "categories-container" "media-assets-row" using a value of "-2000"
+    And I wait 500 milliseconds
+    Then I should see "Animals Asset 10"
+    When I switch the language to "English"
+
   Scenario: Searching the overview filters categories
     Given I am on "/app/media-library"
     And I wait for the page to be loaded

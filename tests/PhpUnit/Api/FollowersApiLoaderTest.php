@@ -235,6 +235,21 @@ final class FollowersApiLoaderTest extends KernelTestCase
       $this->assertSame(1, $response['users'][1]->getFollowing());
       $this->assertSame(0, $response['users'][2]->getFollowers());
       $this->assertSame(1, $response['users'][2]->getFollowing());
+
+      $user_response_manager = self::getContainer()->get(UserResponseManager::class);
+      $this->assertInstanceOf(UserResponseManager::class, $user_response_manager);
+      $empty_list = $user_response_manager->createUsersListResponse([], false, null, 'ALL');
+      $this->assertSame([], $empty_list->getData());
+      $list = $user_response_manager->createUsersListResponse([$alice_reloaded, $bob_reloaded, $charlie_reloaded], true, 'cursor-1', 'ALL');
+      $this->assertTrue($list->isHasMore());
+      $this->assertSame('cursor-1', $list->getNextCursor());
+      $list_data = $list->getData();
+      $this->assertIsArray($list_data);
+      $this->assertCount(3, $list_data);
+      $this->assertSame(2, $list_data[0]->getFollowers());
+      $this->assertSame(1, $list_data[0]->getFollowing());
+      $this->assertSame(0, $list_data[2]->getFollowers());
+      $this->assertSame(1, $list_data[2]->getFollowing());
     } finally {
       $connection->rollBack();
       $entity_manager->clear();

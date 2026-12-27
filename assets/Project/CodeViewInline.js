@@ -437,7 +437,10 @@ function reveal(element) {
   }
 }
 
+const useTriggers = new WeakMap()
+
 function clearUses(panel) {
+  useTriggers.delete(panel)
   panel.querySelectorAll('.cv-use').forEach((el) => {
     el.classList.remove('cv-use')
   })
@@ -448,12 +451,14 @@ function clearUses(panel) {
 }
 
 // Highlights every brick part that uses a variable or list, opens what contains them and scrolls to the first
-function showUses(panel, key, container) {
+function showUses(panel, trigger, container) {
+  const key = trigger.dataset.cvDeclKey
   const wasActive = panel.querySelector(
     `.cv-decl-chip--active[data-cv-decl-key="${CSS.escape(key)}"]`,
   )
   clearUses(panel)
   if (wasActive || !key) return
+  useTriggers.set(panel, trigger)
   const selector = `[data-cv-translation-key="${CSS.escape(key)}"]`
   const uses = Array.from(panel.querySelectorAll(`.cv-block ${selector}`))
   uses.forEach((use) => {
@@ -508,20 +513,25 @@ function handleToggle(e, reload) {
 
   const more = e.target.closest('.cv-decl-more')
   if (more) {
-    more.closest('.cv-decl-group').classList.add('cv-decl-group--all')
+    const group = more.closest('.cv-decl-group')
+    group.classList.add('cv-decl-group--all')
+    group.querySelector('.cv-decl-chip--extra')?.focus()
     more.remove()
     return
   }
 
   if (e.target.closest('.cv-uses__clear')) {
+    const trigger = useTriggers.get(panel)
     clearUses(panel)
+    trigger?.focus()
+    if (document.activeElement !== trigger) document.getElementById('code-view-toggle').focus()
     return
   }
 
   // A declared name: highlight where it is used (names in bricks keep their click for the translation tooltip)
   const chip = e.target.closest('.cv-decl-chip')
   if (chip) {
-    showUses(panel, chip.dataset.cvDeclKey, container)
+    showUses(panel, chip, container)
     return
   }
 

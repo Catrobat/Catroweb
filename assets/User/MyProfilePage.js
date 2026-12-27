@@ -326,10 +326,10 @@ class OwnProfile {
         }
       } catch {
         MessageDialogs.showErrorMessage(errorText)
+      } finally {
+        btn.innerHTML = originalHTML
+        btn.disabled = false
       }
-
-      btn.innerHTML = originalHTML
-      btn.disabled = false
     })
   }
 

@@ -1,5 +1,6 @@
 import './OverviewPage.css'
 
+import { getHorizontalScrollPosition, scrollTowardsEnd } from '../Components/HorizontalScroll'
 import { createPictureElement } from '../Layout/ImageVariants'
 import { showTopBarDefault, showTopBarDownload } from '../Layout/TopBar'
 import { getFileTypeFilter } from './FileTypeFilter'
@@ -207,18 +208,17 @@ if (overviewContainer) {
         })
 
         assetsGrid.addEventListener('scroll', () => {
+          updateChevronVisibility(assetsGrid, leftChevron, rightChevron)
+
           const activeState = categoryStates.get(category.id)
           if (!activeState || activeState.isLoading || !activeState.hasMore) {
             return
           }
 
           const threshold = 120
-          const rightEdge = assetsGrid.scrollLeft + assetsGrid.clientWidth
-          if (rightEdge >= assetsGrid.scrollWidth - threshold) {
+          if (getHorizontalScrollPosition(assetsGrid).end <= threshold) {
             loadMoreAssets(category.id, assetsGrid)
           }
-
-          updateChevronVisibility(assetsGrid, leftChevron, rightChevron)
         })
 
         assetsGrid.addEventListener(
@@ -227,7 +227,7 @@ if (overviewContainer) {
             if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
               return
             }
-            assetsGrid.scrollLeft += event.deltaY
+            scrollTowardsEnd(assetsGrid, event.deltaY)
             event.preventDefault()
           },
           { passive: false },
@@ -316,7 +316,7 @@ if (overviewContainer) {
         downloadList.forEach((file) => {
           const card = document.getElementById(`media-asset-card-${file.id}`)
           if (card) {
-            card.classList.remove('selected')
+            setCardSelected(card, false)
           }
         })
         downloadList.length = 0
@@ -343,9 +343,15 @@ if (overviewContainer) {
     downloadCountEl.innerText = elementsText
   }
 
+  // The class drives the styling, aria-pressed tells assistive technology about the state.
+  function setCardSelected(assetCard, selected) {
+    assetCard.classList.toggle('selected', selected)
+    assetCard.querySelector('.asset-select')?.setAttribute('aria-pressed', String(selected))
+  }
+
   function toggleSelection(assetCard, asset) {
-    assetCard.classList.toggle('selected')
     const index = downloadList.findIndex((item) => item.id === asset.id)
+    setCardSelected(assetCard, index === -1)
     if (index === -1) {
       downloadList.push(asset)
     } else {
@@ -370,6 +376,14 @@ if (overviewContainer) {
     assetCard.classList.add('card', 'h-100', 'asset-card')
     assetCard.id = `media-asset-card-${asset.id}`
     assetCard.addEventListener('click', () => toggleSelection(assetCard, asset))
+
+    // The button makes the selection reachable by keyboard; its click bubbles to the card.
+    const selectBtn = document.createElement('button')
+    selectBtn.type = 'button'
+    selectBtn.classList.add('asset-select')
+    selectBtn.setAttribute('aria-pressed', 'false')
+    selectBtn.setAttribute('aria-label', asset.name)
+    assetCard.appendChild(selectBtn)
 
     const checkCircle = document.createElement('i')
     checkCircle.classList.add('material-icons', 'asset-check')
@@ -467,22 +481,21 @@ if (overviewContainer) {
   }
 
   function updateChevronVisibility(assetsGrid, leftChevron, rightChevron) {
-    const scrollWidth = assetsGrid.scrollWidth
-    const clientWidth = assetsGrid.clientWidth
+    const { max, left, right } = getHorizontalScrollPosition(assetsGrid)
 
-    if (scrollWidth <= clientWidth + 1) {
+    if (max <= 1) {
       leftChevron.style.display = 'none'
       rightChevron.style.display = 'none'
       return
     }
 
-    if (assetsGrid.scrollLeft <= 0) {
+    if (left <= 0) {
       leftChevron.style.display = 'none'
     } else {
       leftChevron.style.display = 'inline-flex'
     }
 
-    if (assetsGrid.scrollLeft + clientWidth >= scrollWidth - 1) {
+    if (right <= 1) {
       rightChevron.style.display = 'none'
     } else {
       rightChevron.style.display = 'inline-flex'

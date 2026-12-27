@@ -64,6 +64,7 @@ async function loadPage(t, userId, fetch, achievements = false) {
     [notificationID]: notificationBadge,
   }
   globalThis.document = {
+    documentElement: { dir: 'ltr' },
     getElementById: (id) => elements[id],
     querySelector: (selector) => {
       if (selector === '.js-user-state') return { dataset: { isUserLoggedIn: 'true', userId } }

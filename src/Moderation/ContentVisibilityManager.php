@@ -163,6 +163,24 @@ class ContentVisibilityManager
     return $this->entity_manager->find(UserComment::class, $content_id)?->getDocPath();
   }
 
+  /**
+   * For comment content, returns the ID of the studio the comment is in (null for other comments).
+   */
+  public function getCommentStudioId(string $content_id): ?string
+  {
+    return $this->entity_manager->find(UserComment::class, $content_id)?->getStudio()?->getId();
+  }
+
+  /**
+   * Whether the studio page opens: the same rule as StudioController::studioDetails().
+   */
+  public function hasStudioPage(string $studio_id): bool
+  {
+    $studio = $this->entity_manager->find(Studio::class, $studio_id);
+
+    return $studio instanceof Studio && !$studio->getAutoHidden() && $studio->isIsEnabled();
+  }
+
   public function isWhitelisted(ContentType $content_type, string $content_id): bool
   {
     $entity = $this->findEntity($content_type, $content_id);

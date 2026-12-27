@@ -16,13 +16,13 @@ To move storage to another disk, move the data and update the last symlink. Path
 
 1. Invisible (deleted by its owner or an admin): deleted in the next run.
 2. Debug build: 7 days after the upload.
-3. Featured, example or storage-protected: never deleted.
+3. Featured (also as a home page banner), example or storage-protected: never deleted.
 4. At least 10 downloads: 365 days after the upload or the owner's last login, whichever is later.
 5. The owner logged in within the last 365 days: 365 days after that login, or the days of rule 6 or 7 if those end later.
 6. Verified owner, and not hidden by moderation: 90 days after the upload.
 7. Everything else: 30 days after the upload.
 
-The owner is warned a week before.
+The owner is warned a week before, and told afterwards that the project was removed due to inactivity, but only if it was still visible and not hidden by moderation: nobody is told about a project they deleted themselves or that an admin or moderation hid. The notice is saved after the deletion succeeded.
 
 ## Avatars of deleted accounts
 
@@ -32,7 +32,7 @@ The avatar files (`public/resources/images/users/{avatar_key}-*`) are deleted wi
 
 `StorageLifecycleService` shortens project retention as the disk holding the projects fills: usage of 70% is logged as a warning, retention is halved at 85% and quartered at 95%. Uploads are not paused; one that no longer fits on the disk fails. `catrobat:storage:lifecycle` deletes expired projects daily. The retention shown in the admin project list and the API is the shortened one. `/admin/system/maintenance/list` shows disk usage and the pressure level (it follows the symlinks to the real disk).
 
-Shortened retention can put a deadline into the past at once. The owner still gets the week: the daily run warns them then, and deletes the project once that warning is 7 days old. A warning older than 14 days is stale (the pressure went and came back): the owner is warned again. Projects that are overdue without disk pressure are deleted as before.
+Shortened retention can put a deadline into the past at once, and a project can wait behind one that failed to delete. The owner still gets the week: for every visible project past its deadline that has an owner, the daily run warns them first and deletes the project once that warning is 7 days old. A warning older than 14 days is stale: the owner is warned again. Hidden projects are deleted at once. A project whose delete fails (a database row still refers to it) is logged and skipped; the run goes on with the next one.
 
 ## Projects with lost files
 

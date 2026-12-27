@@ -172,6 +172,57 @@ class TwigExtensionTest extends TestCase
     $this->assertSame('1,234', $extension->humanFriendlyNumberFilter(1234));
   }
 
+  #[DataProvider('provideTextDirectionData')]
+  public function testTextDirection(?string $locale, string $request_locale, string $direction): void
+  {
+    $request = new Request();
+    $request->setLocale($request_locale);
+    $request_stack = new RequestStack();
+    $request_stack->push($request);
+
+    $extension = new TwigExtension(
+      $request_stack,
+      $this->createStub(ParameterBag::class),
+      $this->translationPath,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(FeatureFlagManager::class),
+      $this->createStub(StatisticRepository::class),
+    );
+
+    $this->assertSame($direction, $extension->textDirection($locale));
+  }
+
+  public static function provideTextDirectionData(): array
+  {
+    return [
+      'Arabic' => ['ar_SA', 'en', 'rtl'],
+      'Persian (Iran)' => ['fa_IR', 'en', 'rtl'],
+      'Persian (Afghanistan)' => ['fa_AF', 'en', 'rtl'],
+      'Hebrew with a hyphen' => ['he-IL', 'en', 'rtl'],
+      'Pashto' => ['ps_AF', 'en', 'rtl'],
+      'Sindhi' => ['sd_PK', 'en', 'rtl'],
+      'Urdu' => ['ur', 'en', 'rtl'],
+      'German' => ['de_DE', 'ar', 'ltr'],
+      'Hindi, which only looks similar to Urdu' => ['hi_IN', 'ar', 'ltr'],
+      'Request locale by default' => [null, 'ar_SA', 'rtl'],
+      'Request locale by default (left to right)' => [null, 'en_GB', 'ltr'],
+    ];
+  }
+
+  public function testTextDirectionFallsBackToLeftToRightWithoutRequest(): void
+  {
+    $extension = new TwigExtension(
+      new RequestStack(),
+      $this->createStub(ParameterBag::class),
+      $this->translationPath,
+      $this->createStub(TranslatorInterface::class),
+      $this->createStub(FeatureFlagManager::class),
+      $this->createStub(StatisticRepository::class),
+    );
+
+    $this->assertSame('ltr', $extension->textDirection());
+  }
+
   /**
    * @throws Exception
    * @throws Exception

@@ -44,6 +44,7 @@ doesNotExist: "Ohun tí o béèrè kò sí."
 pleaseTryAgain: "Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i!"
 tryAgainButton: "Gbìyànjú lẹ́ẹ̀kan sí i"
 more: "síi"
+moreOptions: 'Àwọn àṣàyàn míì'
 show-more: "Fi púpọ̀ hàn"
 more-information: "Àlàyé síwájú sí i"
 less-information: "Àlàyé díẹ̀"
@@ -153,6 +154,8 @@ project:
     tooltip: "A máa ń yọ àwọn iṣẹ́ kúrò fúnra rẹ̀ lẹ́yìn àkókò àìṣiṣẹ́. Gba ìgbàsílẹ̀ púpọ̀ sí i tàbí máa wọlé déédéé láti fa àkókò ìpamọ́ gùn."
     tooltip_protected: "Iṣẹ́ yìí wà ní ààbò, a kò sì ní pa á rẹ́ fúnra rẹ̀."
   downloads: "Ìgbàsílẹ̀ %downloads%"
+  recent_downloads: 'Ọjọ́ 30 tó kọjá: %downloads%'
+  recent_downloads_scope: 'Àwọn olùlò tó wọlé sí àkọọ́lẹ̀ wọn nìkan'
   views: "Ìwò %views%"
   likes:
     likersTitle: "Àwọn ènìyàn tí ó hùwà sí iṣẹ́ yẹn"
@@ -1000,6 +1003,7 @@ media_library:
   assets_count: "àwọn ohun èlò"
   view_all: "Wo gbogbo rẹ̀"
   back_to_app: "Padà sí áàpù"
+  play_sound: 'Mú %name% ṣiṣẹ́'
 snackbar:
   project_not_found: "Iṣẹ́ tí o béèrè kò sí"
   project_not_for_kids: "A ti sàmì sí iṣẹ́ náà pé kò yẹ fún àwọn ọmọdé!"
@@ -1145,3 +1149,32 @@ docs:
     no_prose: "Kò sí ẹni tó ti ṣàlàyé búlọ́ọ̀kù yìí síbẹ̀. O lè kọ àlàyé àkọ́kọ́."
     setting: "Láti rí búlọ́ọ̀kù yìí nínú áàpù náà, tan “%setting%” nínú ètò."
     empty: "Ìtọ́kasí búlọ́ọ̀kù kò sí nísinsìnyí."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

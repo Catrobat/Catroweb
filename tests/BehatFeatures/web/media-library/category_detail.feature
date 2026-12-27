@@ -61,8 +61,10 @@ Feature: Media library category detail
     And I wait for the page to be loaded
     And I click "#mediafile-650e8400-e29b-41d4-a716-446655440077"
     Then the element "#mediafile-650e8400-e29b-41d4-a716-446655440077" should have a attribute "class" with value "selected"
+    And the element "#mediafile-650e8400-e29b-41d4-a716-446655440077 button.mediafile__select" should have a attribute "aria-pressed" with value "true"
     And I click "#mediafile-650e8400-e29b-41d4-a716-446655440077"
     Then the element "#mediafile-650e8400-e29b-41d4-a716-446655440077" should have no attribute "class" with value "selected"
+    And the element "#mediafile-650e8400-e29b-41d4-a716-446655440077 button.mediafile__select" should have a attribute "aria-pressed" with value "false"
 
   Scenario: Clearing selection from the download bar
     Given I am on "/app/media-library/550e8400-e29b-41d4-a716-446655440001"
@@ -70,6 +72,7 @@ Feature: Media library category detail
     And I click "#mediafile-650e8400-e29b-41d4-a716-446655440077"
     And I click "#top-app-bar__btn-cancel-download-selection"
     Then the element "#mediafile-650e8400-e29b-41d4-a716-446655440077" should have no attribute "class" with value "selected"
+    And the element "#mediafile-650e8400-e29b-41d4-a716-446655440077 button.mediafile__select" should have a attribute "aria-pressed" with value "false"
     And the element "#top-app-bar__btn-download-selection" should not be visible
 
   Scenario: Searching within a category must filter the results
@@ -172,6 +175,16 @@ Feature: Media library category detail
     And I wait for the element "#mediafile-650e8400-e29b-41d4-a716-446655440088" to be visible
     And I wait 1000 milliseconds
     Then the media asset "650e8400-e29b-41d4-a716-446655440088" should have "0" downloads
+
+  Scenario: The sound preview is a button that says which sound it plays
+    Given there are media assets:
+      | id                                   | name | extension | file_type | category                             | flavors    | file                              |
+      | 650e8400-e29b-41d4-a716-446655440088 | Duck | wav       | SOUND     | 550e8400-e29b-41d4-a716-446655440001 | pocketcode | Media/SampleMedia/Sounds/Duck.wav |
+    When I am on "/app/media-library/550e8400-e29b-41d4-a716-446655440001?file_type=SOUND"
+    And I wait for the page to be loaded
+    And I wait for the element "#mediafile-650e8400-e29b-41d4-a716-446655440088" to be visible
+    Then the element "#mediafile-650e8400-e29b-41d4-a716-446655440088 button.audio-control" should have a attribute "aria-label" with value "Play Duck"
+    And the element "#mediafile-650e8400-e29b-41d4-a716-446655440088 button.audio-control" should have a attribute "aria-pressed" with value "false"
 
   Scenario: Playing a sound does not select it for downloading
     Given there are media assets:

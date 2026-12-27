@@ -426,8 +426,8 @@ md-tabs {
 
 .studios-fab {
   position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  inset-inline-end: 1.5rem;
   z-index: 100;
   display: flex;
   align-items: center;

@@ -5,7 +5,7 @@
   display: none;
   position: fixed;
   right: 0;
-  bottom: 0;
+  bottom: env(safe-area-inset-bottom);
   left: 0;
   z-index: 7000;
   margin: 8px;

@@ -9,6 +9,7 @@
 .full-modal-content {
   width: 100%;
   height: 100%;
+  padding-bottom: env(safe-area-inset-bottom);
   overflow-y: scroll;
   border: none;
   border-radius: 0;
@@ -38,10 +39,10 @@
 
 @media only screen and (width >= 768px) {
   .modal-full {
-    left: 250px;
+    inset-inline-start: 250px;
     width: calc(100% - 250px);
-    padding-right: 0 !important;
-    border-left: none !important;
+    padding-inline-end: 0 !important;
+    border-inline-start: none !important;
   }
 }
 .modal-header {

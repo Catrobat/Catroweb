@@ -212,7 +212,7 @@
 #project-like #project-like-buttons-small .btn:not(:first-child),
 #project-like-small #project-like-buttons .btn:not(:first-child),
 #project-like-small #project-like-buttons-small .btn:not(:first-child) {
-  margin-left: -1.2rem;
+  margin-inline-start: -1.2rem;
 }
 #project-like #project-like-buttons:hover .btn-primary,
 #project-like #project-like-buttons-small:hover .btn-primary,
@@ -480,17 +480,18 @@ table td:nth-child(1) {
 }
 #project-comments .reply-button--fab {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
+  bottom: calc(2rem + env(safe-area-inset-bottom));
+  inset-inline-end: 2rem;
   z-index: 100;
+  /* Undo Bootstrap's .row > * sizing, which stretches the button across the page */
+  width: auto;
+  padding: 0;
   --md-fab-container-color: var(--primary-bg, var(--primary));
   --md-fab-icon-color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   transition: all 0.2s ease;
 }
 #project-comments .reply-button--fab:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
   --md-fab-container-color: hsl(
     var(--color-primary-h),
     var(--color-primary-s),
@@ -798,12 +799,17 @@ input[type='number'] {
   position: fixed;
   width: 60px;
   height: 60px;
-  bottom: 40px;
+  bottom: calc(40px + env(safe-area-inset-bottom));
   right: 40px;
   text-align: center;
   font-size: 40px;
   padding-top: 8px;
   box-shadow: 2px 2px 3px #999;
+}
+/* The icon font is always left-to-right, so a logical inset would stay on the right, under the sidebar */
+[dir='rtl'] .add-translation-button {
+  right: auto;
+  left: 40px;
 }
 
 .upload-project-image {

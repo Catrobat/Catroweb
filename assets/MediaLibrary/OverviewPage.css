@@ -1,7 +1,7 @@
 .floating-action-button {
   position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  inset-inline-end: 1.5rem;
   z-index: 100;
   display: flex;
   align-items: center;
@@ -51,6 +51,21 @@
 }
 .asset-card.selected {
   box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* Keyboard/screen reader control for selecting the asset. Pointer clicks go to the card itself. */
+.asset-select {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.asset-select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .asset-check {
@@ -111,6 +126,8 @@
 }
 
 .media-assets-chevrons {
+  /* The chevrons stay on the side their arrow points to, also in right-to-left languages */
+  direction: ltr;
   position: absolute;
   inset: 0;
   display: flex;

@@ -44,6 +44,7 @@ doesNotExist: 'ไม่มีทรัพยากรที่ร้องข�
 pleaseTryAgain: 'กรุณาลองอีกครั้ง!'
 tryAgainButton: "ลองอีกครั้ง"
 more: 'เพิ่มเติม'
+moreOptions: 'ตัวเลือกเพิ่มเติม'
 show-more: 'ดูเพิ่มเติม'
 more-information: 'ข้อมูลมากกว่านี้'
 less-information: 'ข้อมูลน้อยลง'
@@ -171,6 +172,8 @@ project:
     tooltip: "โปรเจกต์จะถูกลบโดยอัตโนมัติหากไม่มีความเคลื่อนไหวเป็นระยะเวลาหนึ่ง ให้มีคนดาวน์โหลดมากขึ้นหรือเข้าสู่ระบบเป็นประจำเพื่อยืดเวลาเก็บไว้"
     tooltip_protected: "โปรเจกต์นี้ได้รับการปกป้องและจะไม่ถูกลบโดยอัตโนมัติ"
   downloads: '%downloads% ดาวน์โหลด'
+  recent_downloads: '30 วันที่ผ่านมา: %downloads%'
+  recent_downloads_scope: 'เฉพาะผู้ใช้ที่เข้าสู่ระบบ'
   views: '%views% ดู'
   likes:
     likersTitle: "ผู้ที่ตอบสนองต่อโครงการนั้น"
@@ -1022,6 +1025,7 @@ media_library:
   assets_count: "รายการ"
   view_all: "ดูทั้งหมด"
   back_to_app: "กลับไปที่แอป"
+  play_sound: 'เล่น %name%'
 snackbar:
   project_not_found: 'ไม่มีโครงการที่ร้องขอ'
   project_not_for_kids: 'โครงการนี้ถูกระบุว่าไม่ปลอดภัยสำหรับเด็ก!'
@@ -1167,3 +1171,32 @@ docs:
     no_prose: "ยังไม่มีใครอธิบายบล็อกนี้ คุณเขียนคำอธิบายแรกได้"
     setting: "หากต้องการเห็นบล็อกนี้ในแอป ให้เปิด “%setting%” ในการตั้งค่า"
     empty: "ข้อมูลอ้างอิงบล็อกยังไม่พร้อมใช้งานในขณะนี้"
+
+registration.rateLimited: 'ลองสมัครสมาชิกหลายครั้งเกินไป รอสักครู่แล้วลองอีกครั้ง'
+resetPassword.rateLimited: 'ลองรีเซ็ตรหัสผ่านหลายครั้งเกินไป รอสักครู่แล้วลองอีกครั้ง'
+parent.portal.emailRequired: 'กรุณากรอกอีเมลของเธอ'
+parent.portal.sending: 'กำลังส่ง...'
+parent.portal.rateLimited: 'ขอลิงก์จัดการได้เพียงวันละหนึ่งครั้ง กรุณาลองใหม่พรุ่งนี้'
+errors.name.missing: 'โปรเจกต์ต้องมีชื่อ'
+errors.name.toolong: 'ชื่อโปรเจกต์ยาวเกินไป'
+errors.description.toolong: 'คำอธิบายโปรเจกต์ยาวเกินไป'
+errors.notesAndCredits.toolong: 'หมายเหตุและเครดิตยาวเกินไป'
+errors.platform.unsupported: 'ไม่รองรับแพลตฟอร์มนี้'
+errors.xml.header_missing: 'โค้ดโปรเจกต์ไม่มีส่วนหัว'
+errors.file.malware: 'โปรเจกต์ถูกปฏิเสธเพราะอาจมีมัลแวร์'
+errors.file.too_many_files: 'โปรเจกต์มีไฟล์มากเกินไป'
+errors.file.too_large_unpacked: 'โปรเจกต์ใหญ่เกินไปเมื่อแตกไฟล์'
+api.projectsPost.invalid_file_extension: 'ประเภทไฟล์ไม่ถูกต้อง กรุณาอัปโหลดไฟล์ .catrobat'
+api.projectsPost.file_too_large: 'ไฟล์ใหญ่เกินไป ขนาดสูงสุดคือ 100 MB'
+api.registerUser.pictureNsfw: 'รูปโปรไฟล์ของเธอดูเหมือนเนื้อหาสำหรับผู้ใหญ่ กรุณาเลือกรูปอื่น'
+studio.details.members_list.demote_confirm_title: 'ลดระดับแอดมินคนนี้เป็นสมาชิกไหม'
+studio.details.members_list.demote_confirm: 'ลดระดับ'
+studio.overview.admins_cannot_leave: 'แอดมินออกจากสตูดิโอไม่ได้'
+captcha.failed: 'การตรวจสอบ CAPTCHA ไม่ผ่าน ลองอีกครั้งนะ!'
+a11y.back: 'กลับไปหน้าก่อนหน้า'
+a11y.open_sidebar: 'เปิดเมนูนำทางด้านข้าง'
+a11y.search: 'ค้นหา'
+a11y.save: 'บันทึก'
+a11y.slide_of: 'สไลด์ %current% จาก %total%'
+a11y.pause_slideshow: 'หยุดสไลด์โชว์ชั่วคราว'
+a11y.play_slideshow: 'เล่นสไลด์โชว์'

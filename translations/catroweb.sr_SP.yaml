@@ -44,6 +44,7 @@ doesNotExist: Тражени ресурс не постоји.
 pleaseTryAgain: Покушај поново!
 tryAgainButton: Покушај поново
 more: 'још'
+moreOptions: 'Више опција'
 show-more: 'Прикажи више'
 more-information: 'Више информација'
 less-information: Мање информација
@@ -170,6 +171,8 @@ project:
     tooltip: Пројекти се аутоматски уклањају после периода неактивности. Скупљај више преузимања или се редовно пријављуј да би продужио чување.
     tooltip_protected: Овај пројекат је заштићен и неће бити аутоматски обрисан.
   downloads: '%downloads% преузимања'
+  recent_downloads: 'Последњих 30 дана: %downloads%'
+  recent_downloads_scope: 'Само пријављени корисници'
   views: '%views% прегледа'
   likes:
     likersTitle: Људи који су реаговали на овај пројекат
@@ -1022,6 +1025,7 @@ media_library:
   assets_count: ставки
   view_all: Прикажи све
   back_to_app: Назад у апликацију
+  play_sound: 'Пусти %name%'
 snackbar:
   project_not_found: Тражени пројекат није доступан
   project_not_for_kids: Пројекат је означен као небезбедан за децу!
@@ -1167,3 +1171,32 @@ docs:
     no_prose: "Нико још није објаснио овај блок. Можеш да напишеш прво објашњење."
     setting: "Да би видео овај блок у апликацији, укључи „%setting%“ у подешавањима."
     empty: "Преглед блокова тренутно није доступан."
+
+registration.rateLimited: 'Превише покушаја регистрације. Сачекај мало и покушај поново.'
+resetPassword.rateLimited: 'Превише покушаја ресетовања лозинке. Сачекај мало и покушај поново.'
+parent.portal.emailRequired: 'Унеси своју имејл адресу'
+parent.portal.sending: 'Слање...'
+parent.portal.rateLimited: 'Можеш затражити само један линк за управљање дневно. Покушај поново сутра.'
+errors.name.missing: 'Пројекат треба да има име.'
+errors.name.toolong: 'Назив пројекта је предугачак.'
+errors.description.toolong: 'Опис пројекта је предугачак.'
+errors.notesAndCredits.toolong: 'Белешке и захвалнице су предугачки.'
+errors.platform.unsupported: 'Ова платформа није подржана.'
+errors.xml.header_missing: 'Кôд пројекта нема заглавље.'
+errors.file.malware: 'Пројекат је одбијен јер можда садржи злонамерни софтвер.'
+errors.file.too_many_files: 'Пројекат садржи превише фајлова.'
+errors.file.too_large_unpacked: 'Пројекат је превелик када се распакује.'
+api.projectsPost.invalid_file_extension: 'Неисправан тип фајла. Отпреми .catrobat фајл.'
+api.projectsPost.file_too_large: 'Фајл је превелик. Максимална величина је 100 MB.'
+api.registerUser.pictureNsfw: 'Твоја профилна слика изгледа као садржај за одрасле. Изабери другу.'
+studio.details.members_list.demote_confirm_title: 'Спустити овог администратора на члана?'
+studio.details.members_list.demote_confirm: 'Спусти'
+studio.overview.admins_cannot_leave: 'Администратори не могу да напусте студио'
+captcha.failed: 'CAPTCHA провера није прошла. Покушај поново!'
+a11y.back: 'Назад на претходну страницу'
+a11y.open_sidebar: 'Отвори бочни мени за навигацију'
+a11y.search: 'Претрага'
+a11y.save: 'Сачувај'
+a11y.slide_of: 'Слајд %current% од %total%'
+a11y.pause_slideshow: 'Паузирај презентацију'
+a11y.play_slideshow: 'Покрени презентацију'
