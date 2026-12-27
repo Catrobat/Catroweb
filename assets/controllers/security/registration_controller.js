@@ -73,8 +73,16 @@ export default class extends AjaxController {
       parent_email: document.getElementById('parent-email').value || undefined,
     }
 
-    const response = await this.fetchPost(this.apiPathValue, data)
-    this.resetRegistrationButton()
+    let response
+    try {
+      response = await this.fetchPost(this.apiPathValue, data)
+    } catch (error) {
+      console.error('Registration request failed:', error)
+      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
+      return
+    } finally {
+      this.resetRegistrationButton()
+    }
 
     if (response.status === 429) {
       showSnackbar('#share-snackbar', this.rateLimitedMessageValue, SnackbarDuration.error)
