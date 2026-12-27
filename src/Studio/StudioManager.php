@@ -743,15 +743,15 @@ class StudioManager
    */
   public function updateJoinRequests(StudioJoinRequest $joinRequest, string $switchValue, User $user, User $admin, Studio $studio): StudioJoinRequest
   {
-    if ('pending' === $joinRequest->getStatus() && '1' === $switchValue) {
-      $joinRequest->setStatus('approved');
+    if (StudioJoinRequest::STATUS_PENDING === $joinRequest->getStatus() && '1' === $switchValue) {
+      $joinRequest->setStatus(StudioJoinRequest::STATUS_APPROVED);
       $this->addUserToStudio($admin, $studio, $user);
       $this->notification_manager->addNotification(new StudioJoinRequestNotification($user, $studio, $admin, 'accepted'));
-    } elseif ('pending' === $joinRequest->getStatus() && '0' === $switchValue) {
-      $joinRequest->setStatus('declined');
+    } elseif (StudioJoinRequest::STATUS_PENDING === $joinRequest->getStatus() && '0' === $switchValue) {
+      $joinRequest->setStatus(StudioJoinRequest::STATUS_DECLINED);
       $this->notification_manager->addNotification(new StudioJoinRequestNotification($user, $studio, $admin, 'declined'));
-    } elseif ('declined' === $joinRequest->getStatus() && '0' === $switchValue) {
-      $joinRequest->setStatus('approved');
+    } elseif (StudioJoinRequest::STATUS_DECLINED === $joinRequest->getStatus() && '0' === $switchValue) {
+      $joinRequest->setStatus(StudioJoinRequest::STATUS_APPROVED);
       $this->addUserToStudio($admin, $studio, $user);
       $this->notification_manager->addNotification(new StudioJoinRequestNotification($user, $studio, $admin, 'accepted'));
     }
