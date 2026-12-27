@@ -8,7 +8,6 @@ use App\DB\Entity\RefreshToken;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
 use App\Moderation\SuspendedEmails;
-use App\Project\ProjectManager;
 use App\User\UserManager;
 use App\Utils\CanonicalFieldsUpdater;
 use Doctrine\ORM\EntityManagerInterface;
@@ -19,8 +18,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -145,8 +142,6 @@ final class UserManagerTest extends TestCase
       $this->createStub(UserPasswordHasherInterface::class),
       $entity_manager ?? $this->createStub(EntityManagerInterface::class),
       $user_finder ?? $this->createStub(TransformedFinder::class),
-      $this->createStub(ProjectManager::class),
-      new UrlHelper(new RequestStack()),
       $this->createStub(UserRepository::class),
       $this->createStub(SuspendedEmails::class),
     );
