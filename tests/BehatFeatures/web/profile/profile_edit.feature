@@ -316,6 +316,21 @@ Feature:
     Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)" should not exist
     And the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should be visible
 
+  Scenario: Marking a project not for kids and safe again updates the badge on its card
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should not exist
+    When I click ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click ".projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-not-for-kids']"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should be visible
+    When I click ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click ".projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-not-for-kids']"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should not exist
+
   Scenario: Programs with too high language version can also be set to visible
     Then I should see "project 2"
     And the element ".projects-list-item-wrapper[data-project-id='2'] .projects-list-item--lock-badge" should be visible

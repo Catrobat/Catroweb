@@ -614,6 +614,16 @@ export class ProjectList {
                 ? ds.transMarkSafeForKids || 'Mark safe for kids'
                 : ds.transMarkNotForKids || 'Mark not for kids'
             }
+            // Update not-for-kids badge on thumbnail
+            if (newValue) {
+              const badge = document.createElement('i')
+              badge.className =
+                'material-icons projects-list-item--lock-badge projects-list-item--nfk-badge'
+              badge.textContent = 'no_accounts'
+              wrapper.querySelector('.projects-list-item--image-wrap')?.appendChild(badge)
+            } else {
+              wrapper.querySelector('.projects-list-item--nfk-badge')?.remove()
+            }
           })
         }
       })
