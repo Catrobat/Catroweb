@@ -805,6 +805,11 @@ input[type='number'] {
   padding-top: 8px;
   box-shadow: 2px 2px 3px #999;
 }
+/* The icon font is always left-to-right, so a logical inset would stay on the right, under the sidebar */
+[dir='rtl'] .add-translation-button {
+  right: auto;
+  left: 40px;
+}
 
 .upload-project-image {
   padding: 0;

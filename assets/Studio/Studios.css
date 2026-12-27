@@ -164,7 +164,7 @@
 .studios-fab {
   position: fixed;
   bottom: calc(2.5rem + env(safe-area-inset-bottom));
-  right: 1.5rem;
+  inset-inline-end: 1.5rem;
   z-index: 100;
   display: flex;
   align-items: center;
