@@ -389,7 +389,7 @@ class BrowserContext extends MinkContext implements Context
       'return document.activeElement?.matches(%s) ?? false;',
       json_encode($selector, JSON_THROW_ON_ERROR)
     ));
-    Assert::assertSame(true, $has_focus, sprintf('Element "%s" should have focus.', $selector));
+    Assert::assertTrue($has_focus, sprintf('Element "%s" should have focus.', $selector));
   }
 
   #[\Behat\Step\Given('/^one of the elements "([^"]*)" or "([^"]*)" should be visible$/')]
