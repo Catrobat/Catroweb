@@ -9,7 +9,6 @@ use App\DB\Entity\Project\ProjectDownloads;
 use App\DB\Entity\Project\Special\SpecialProject;
 use App\DB\Entity\Project\Tag;
 use App\DB\Entity\User\User;
-use App\DB\EntityRepository\Project\ExtensionRepository;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\EntityRepository\Project\Special\ExampleRepository;
 use App\DB\EntityRepository\Project\Special\FeaturedRepository;
@@ -56,7 +55,6 @@ class ProjectManager
     protected EventDispatcherInterface $event_dispatcher,
     private readonly LoggerInterface $logger,
     protected RequestHelper $request_helper,
-    protected ExtensionRepository $extension_repository,
     protected CatrobatFileSanitizer $file_sanitizer,
     protected NotificationManager $notification_service,
     protected Security $security,

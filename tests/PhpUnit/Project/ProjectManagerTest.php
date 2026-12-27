@@ -8,7 +8,6 @@ use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\Special\ExampleProject;
 use App\DB\Entity\User\User;
-use App\DB\EntityRepository\Project\ExtensionRepository;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\EntityRepository\Project\Special\ExampleRepository;
 use App\DB\EntityRepository\Project\Special\FeaturedRepository;
@@ -86,7 +85,6 @@ class ProjectManagerTest extends TestCase
     $this->createStub(ExampleRepository::class);
     $this->createStub(LoggerInterface::class);
     $this->createStub(RequestHelper::class);
-    $this->createStub(ExtensionRepository::class);
     $this->createStub(CatrobatFileSanitizer::class);
     $this->createStub(NotificationManager::class);
     $this->createStub(Security::class);
@@ -150,7 +148,6 @@ class ProjectManagerTest extends TestCase
     $example_repository ??= $this->createStub(ExampleRepository::class);
     $logger = $this->createStub(LoggerInterface::class);
     $app_request = $this->createStub(RequestHelper::class);
-    $extension_repository = $this->createStub(ExtensionRepository::class);
     $catrobat_file_sanitizer = $this->createStub(CatrobatFileSanitizer::class);
     $notification_service ??= $this->createStub(NotificationManager::class);
     $security ??= $this->createStub(Security::class);
@@ -179,7 +176,6 @@ class ProjectManagerTest extends TestCase
       $event_dispatcher ?? $this->event_dispatcher,
       $logger,
       $app_request,
-      $extension_repository,
       $catrobat_file_sanitizer,
       $notification_service,
       $security,
