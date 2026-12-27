@@ -75,7 +75,6 @@ export class FeaturedBanner {
     const carouselDiv = document.createElement('div')
     carouselDiv.id = carouselId
     carouselDiv.className = 'carousel slide center mb-2 featured-banner'
-    carouselDiv.setAttribute('data-bs-ride', 'carousel')
 
     // Indicators
     const indicators = document.createElement('div')
@@ -156,12 +155,16 @@ export class FeaturedBanner {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.carouselInstance = new Carousel(carouselDiv, {
       interval: 5000,
-      ride: prefersReducedMotion ? false : 'carousel',
+      // Let the Play/Pause control own autoplay, including after manual navigation.
+      ride: false,
       // Keep manual pause/play deterministic: Bootstrap's default `pause: 'hover'`
       // can restart cycling on mouseleave/touchend via `_maybeEnableCycle()`.
       pause: false,
     })
     this.isPaused = prefersReducedMotion
+    if (!prefersReducedMotion) {
+      this.carouselInstance.cycle()
+    }
     this.pauseButton = null
 
     if (slides.length > 1) {
