@@ -133,3 +133,13 @@ Feature: Media library overview
     And I wait for the page to be loaded
     Then I should see "Dog Image"
     And I should not see "Meow"
+
+  Scenario: A failed request for more categories shows an error instead of an empty library
+    Given I am on "/app/media-library"
+    And I wait for the page to be loaded
+    And fetch requests to "/api/media/library" answer with status 429
+    When I scroll to the bottom of the page
+    And I wait 1000 milliseconds
+    Then the element "#load-error" should be visible
+    And the element "#load-error-retry" should be visible
+    And the element "#no-categories" should not be visible
