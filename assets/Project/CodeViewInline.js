@@ -508,7 +508,9 @@ function handleToggle(e, reload) {
 
   const more = e.target.closest('.cv-decl-more')
   if (more) {
-    more.closest('.cv-decl-group').classList.add('cv-decl-group--all')
+    const group = more.closest('.cv-decl-group')
+    group.classList.add('cv-decl-group--all')
+    group.querySelector('.cv-decl-chip--extra')?.focus()
     more.remove()
     return
   }
