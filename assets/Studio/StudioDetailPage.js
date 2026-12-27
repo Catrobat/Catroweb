@@ -18,6 +18,7 @@ import ProjectListController from '../controllers/studio/project-list_controller
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
+import { handleStudio403 } from './AccountStateRefusal'
 import { compressImageIfNeeded, exceedsMaxSize, isAllowedCoverType } from './ImageCompressor'
 
 import '../Project/ProjectList.css'
@@ -256,6 +257,8 @@ async function submitStudioSettings() {
         SnackbarDuration.short,
       )
       window.location.reload()
+    } else if (response.status === 403) {
+      await handleStudio403(response, modal.dataset.transSaveError || 'Failed to save settings.')
     } else if (response.status === 422) {
       let errorMessage = modal.dataset.transSaveError || 'Failed to save settings.'
       try {
@@ -706,6 +709,12 @@ function makeAjaxRequest(url, method) {
     credentials: 'same-origin',
   })
     .then((response) => {
+      if (response.status === 403) {
+        return handleStudio403(
+          response,
+          document.getElementById('studio-header')?.dataset.transError,
+        )
+      }
       if (!response.ok) {
         showSnackbar(
           '#share-snackbar',
@@ -791,6 +800,10 @@ async function createInvite() {
     inviteError()
     return
   }
+  if (response.status === 403) {
+    await handleStudio403(response, invitesSection.dataset.transError)
+    return
+  }
   if (response.status !== 201) {
     inviteError()
     return
@@ -848,6 +861,10 @@ function renderInvite(invite) {
     } catch (error) {
       console.error('Revoking studio invite failed:', error)
       inviteError()
+      return
+    }
+    if (response.status === 403) {
+      await handleStudio403(response, invitesSection.dataset.transError)
       return
     }
     if (response.status !== 204) {

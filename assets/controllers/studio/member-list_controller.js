@@ -5,6 +5,7 @@ import '@material/web/menu/menu.js'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -146,6 +147,10 @@ export default class extends Controller {
         method: 'POST',
         credentials: 'same-origin',
       })
+      if (response.status === 403) {
+        await handleStudio403(response, this.element.dataset.transUnbanFailed)
+        return
+      }
       if (response.status !== 204) throw new Error('Could not remove studio ban')
       button.closest('.studio-banned-member').remove()
       this.bannedSectionTarget.hidden =
@@ -337,6 +342,11 @@ export default class extends Controller {
         method: 'POST',
         credentials: 'same-origin',
       })
+
+      if (response.status === 403) {
+        await handleStudio403(response, errorMessage)
+        return
+      }
 
       if (response.status !== 204) {
         showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
