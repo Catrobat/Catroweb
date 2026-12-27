@@ -492,3 +492,125 @@ Feature: Reactions to projects "likes"
     And the element "#project-reactions-spinner-small" should not be visible
     And the element "#project-reactions-spinner-small.d-none" should exist
     And the element "#project-reactions-spinner-small[style]" should not exist
+
+  Scenario: Reactions dialog paginates beyond 100 users and loads reaction tabs on demand
+    Given there are 100 additional users
+    And there are project reactions:
+      | project | user    | type      |
+      | 1       | User100 | thumbs_up |
+      | 1       | User101 | thumbs_up |
+      | 1       | User102 | thumbs_up |
+      | 1       | User103 | thumbs_up |
+      | 1       | User104 | thumbs_up |
+      | 1       | User105 | thumbs_up |
+      | 1       | User106 | thumbs_up |
+      | 1       | User107 | thumbs_up |
+      | 1       | User108 | thumbs_up |
+      | 1       | User109 | thumbs_up |
+      | 1       | User110 | thumbs_up |
+      | 1       | User111 | thumbs_up |
+      | 1       | User112 | thumbs_up |
+      | 1       | User113 | thumbs_up |
+      | 1       | User114 | thumbs_up |
+      | 1       | User115 | thumbs_up |
+      | 1       | User116 | thumbs_up |
+      | 1       | User117 | thumbs_up |
+      | 1       | User118 | thumbs_up |
+      | 1       | User119 | thumbs_up |
+      | 1       | User120 | thumbs_up |
+      | 1       | User121 | thumbs_up |
+      | 1       | User122 | thumbs_up |
+      | 1       | User123 | thumbs_up |
+      | 1       | User124 | thumbs_up |
+      | 1       | User125 | thumbs_up |
+      | 1       | User126 | thumbs_up |
+      | 1       | User127 | thumbs_up |
+      | 1       | User128 | thumbs_up |
+      | 1       | User129 | thumbs_up |
+      | 1       | User130 | thumbs_up |
+      | 1       | User131 | thumbs_up |
+      | 1       | User132 | thumbs_up |
+      | 1       | User133 | thumbs_up |
+      | 1       | User134 | thumbs_up |
+      | 1       | User135 | thumbs_up |
+      | 1       | User136 | thumbs_up |
+      | 1       | User137 | thumbs_up |
+      | 1       | User138 | thumbs_up |
+      | 1       | User139 | thumbs_up |
+      | 1       | User140 | thumbs_up |
+      | 1       | User141 | thumbs_up |
+      | 1       | User142 | thumbs_up |
+      | 1       | User143 | thumbs_up |
+      | 1       | User144 | thumbs_up |
+      | 1       | User145 | thumbs_up |
+      | 1       | User146 | thumbs_up |
+      | 1       | User147 | thumbs_up |
+      | 1       | User148 | thumbs_up |
+      | 1       | User149 | thumbs_up |
+      | 1       | User150 | thumbs_up |
+      | 1       | User151 | thumbs_up |
+      | 1       | User152 | thumbs_up |
+      | 1       | User153 | thumbs_up |
+      | 1       | User154 | thumbs_up |
+      | 1       | User155 | thumbs_up |
+      | 1       | User156 | thumbs_up |
+      | 1       | User157 | thumbs_up |
+      | 1       | User158 | thumbs_up |
+      | 1       | User159 | thumbs_up |
+      | 1       | User160 | thumbs_up |
+      | 1       | User161 | thumbs_up |
+      | 1       | User162 | thumbs_up |
+      | 1       | User163 | thumbs_up |
+      | 1       | User164 | thumbs_up |
+      | 1       | User165 | thumbs_up |
+      | 1       | User166 | thumbs_up |
+      | 1       | User167 | thumbs_up |
+      | 1       | User168 | thumbs_up |
+      | 1       | User169 | thumbs_up |
+      | 1       | User170 | thumbs_up |
+      | 1       | User171 | thumbs_up |
+      | 1       | User172 | thumbs_up |
+      | 1       | User173 | thumbs_up |
+      | 1       | User174 | thumbs_up |
+      | 1       | User175 | thumbs_up |
+      | 1       | User176 | thumbs_up |
+      | 1       | User177 | thumbs_up |
+      | 1       | User178 | thumbs_up |
+      | 1       | User179 | thumbs_up |
+      | 1       | User180 | thumbs_up |
+      | 1       | User181 | thumbs_up |
+      | 1       | User182 | thumbs_up |
+      | 1       | User183 | thumbs_up |
+      | 1       | User184 | thumbs_up |
+      | 1       | User185 | thumbs_up |
+      | 1       | User186 | thumbs_up |
+      | 1       | User187 | thumbs_up |
+      | 1       | User188 | thumbs_up |
+      | 1       | User189 | thumbs_up |
+      | 1       | User190 | thumbs_up |
+      | 1       | User191 | thumbs_up |
+      | 1       | User192 | thumbs_up |
+      | 1       | User193 | thumbs_up |
+      | 1       | User194 | thumbs_up |
+      | 1       | User195 | thumbs_up |
+      | 1       | User196 | thumbs_up |
+      | 1       | User197 | thumbs_up |
+      | 1       | User198 | thumbs_up |
+      | 1       | User199 | thumbs_up |
+      | 1       | OtherUser | wow     |
+    When I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I wait for the element "#project-like-counter-small" to contain "101"
+    When I click "#project-like-counter-small"
+    And I wait for the element "#project-like-modal" to be visible
+    And I wait for AJAX to finish
+    Then the element "#all-tab-content .js-reactions-load-more" should be visible
+    When I click "#all-tab-content .js-reactions-load-more"
+    And I wait for AJAX to finish
+    Then the element "#all-tab-content" should contain "OtherUser"
+    And the element "#all-tab span" should contain "101"
+    When I click "#wow-tab"
+    And I wait for AJAX to finish
+    Then the element "#wow-tab-content" should contain "OtherUser"
+    And the element "#wow-tab span" should contain "1"

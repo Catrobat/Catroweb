@@ -399,6 +399,86 @@ export const Project = (config) => {
   }
 
   let reactionsRequestPending = false
+  let reactionsModalSession = 0
+
+  function mapReactionEntries(entries) {
+    return (entries || []).map((entry) => ({
+      user: {
+        id: entry.user?.id || '',
+        name: entry.user?.username || '',
+      },
+      types: entry.types || [],
+    }))
+  }
+
+  function renderReactionRows(content, entries) {
+    const iconMapping = {
+      thumbs_up: 'thumb_up',
+      smile: 'sentiment_very_satisfied',
+      love: 'favorite',
+      wow: 'wow',
+    }
+    const iconMappingClasses = {
+      thumbs_up: 'thumbs-up',
+      smile: 'smile',
+      love: 'love',
+      wow: 'wow',
+    }
+
+    entries.forEach((like) => {
+      const likeDiv = document.createElement('div')
+      likeDiv.className = 'reaction'
+
+      const likeLink = document.createElement('a')
+      likeLink.href = profileUrl.replace('USERID', like.user.id)
+      likeLink.textContent = like.user.name
+      likeDiv.appendChild(likeLink)
+
+      const likeTypes = document.createElement('div')
+      likeTypes.className = 'types'
+      likeDiv.appendChild(likeTypes)
+
+      like.types.forEach((type) => {
+        if (type !== 'wow') {
+          const icon = document.createElement('i')
+          icon.className = `material-icons md-18 ${iconMappingClasses[type]}`
+          icon.textContent = iconMapping[type]
+          likeTypes.appendChild(icon)
+        } else {
+          const img = document.createElement('IMG')
+          img.src = wowBlack
+          img.className = 'wow wow-reaction-modal'
+          img.alt = 'Wow Reaction'
+          likeTypes.appendChild(img)
+        }
+      })
+
+      content.appendChild(likeDiv)
+    })
+  }
+
+  function fetchReactionsPage(apiType, cursor) {
+    const params = new URLSearchParams({ limit: '100' })
+    if (apiType) {
+      params.set('type', apiType)
+    }
+    if (cursor) {
+      params.set('cursor', cursor)
+    }
+    const separator = apiReactionsUsersUrl.includes('?') ? '&' : '?'
+    return fetch(`${apiReactionsUsersUrl}${separator}${params.toString()}`, {
+      method: 'GET',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        Accept: 'application/json',
+      },
+    }).then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`)
+      }
+      return response.json()
+    })
+  }
 
   function counterClickAction(_event, small) {
     // A double click would otherwise open the dialog twice, leaving a second backdrop that blocks the page.
@@ -406,28 +486,17 @@ export const Project = (config) => {
       return
     }
     reactionsRequestPending = true
+    const session = ++reactionsModalSession
     const spinner = small
       ? document.getElementById('project-reactions-spinner-small')
       : document.getElementById('project-reactions-spinner')
     spinner.classList.remove('d-none')
 
-    fetch(`${apiReactionsUsersUrl}?limit=100`, {
-      method: 'GET',
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest',
-        Accept: 'application/json',
-      },
-    })
-      .then((response) => response.json())
+    fetchReactionsPage(null, null)
       .then((responseData) => {
+        if (session !== reactionsModalSession) return
         // Transform new API response to old format for compatibility
-        const data = (responseData.data || []).map((entry) => ({
-          user: {
-            id: entry.user?.id || '',
-            name: entry.user?.username || '',
-          },
-          types: entry.types || [],
-        }))
+        const data = mapReactionEntries(responseData.data)
 
         if (!Array.isArray(data)) {
           showErrorAlert()
@@ -441,75 +510,155 @@ export const Project = (config) => {
         const firstTab = new Tab(firstTabEl)
         firstTab.show()
 
-        const thumbsUpData = data.filter((x) => x.types.includes('thumbs_up'))
-        const smileData = data.filter((x) => x.types.includes('smile'))
-        const loveData = data.filter((x) => x.types.includes('love'))
-        const wowData = data.filter((x) => x.types.includes('wow'))
+        const hasMoreAll = Boolean(responseData.has_more)
+        const loadMoreLabel = modal.dataset.transLoadMore || 'Load More'
+        const apiTypeByTab = {
+          all: null,
+          'thumbs-up': 'thumbs_up',
+          smile: 'smile',
+          love: 'love',
+          wow: 'wow',
+        }
 
-        const fnUpdateContent = (type, data) => {
+        const tabStates = {
+          all: {
+            cursor: responseData.next_cursor || null,
+            hasMore: hasMoreAll,
+            loaded: true,
+            loading: false,
+            loadedCount: data.length,
+          },
+          'thumbs-up': {
+            cursor: null,
+            hasMore: hasMoreAll,
+            loaded: !hasMoreAll,
+            loading: false,
+            loadedCount: 0,
+          },
+          smile: {
+            cursor: null,
+            hasMore: hasMoreAll,
+            loaded: !hasMoreAll,
+            loading: false,
+            loadedCount: 0,
+          },
+          love: {
+            cursor: null,
+            hasMore: hasMoreAll,
+            loaded: !hasMoreAll,
+            loading: false,
+            loadedCount: 0,
+          },
+          wow: {
+            cursor: null,
+            hasMore: hasMoreAll,
+            loaded: !hasMoreAll,
+            loading: false,
+            loadedCount: 0,
+          },
+        }
+
+        const syncLoadMoreButton = (tabKey, content) => {
+          content.querySelector('.js-reactions-load-more')?.remove()
+          const state = tabStates[tabKey]
+          if (!state.hasMore) return
+
+          const loadMoreBtn = document.createElement('button')
+          loadMoreBtn.type = 'button'
+          loadMoreBtn.className = 'btn btn-outline-primary btn-sm w-100 mt-2 js-reactions-load-more'
+          loadMoreBtn.textContent = loadMoreLabel
+          loadMoreBtn.addEventListener('click', () => loadTabPage(tabKey))
+          content.appendChild(loadMoreBtn)
+        }
+
+        const loadTabPage = (tabKey) => {
+          const state = tabStates[tabKey]
+          if (state.loading || (!state.hasMore && state.loaded)) return
+
+          const tab = modal.querySelector(`button#${tabKey}-tab`)
+          const content = modal.querySelector(`#${tabKey}-tab-content`)
+          const loadMoreBtn = content.querySelector('.js-reactions-load-more')
+          state.loading = true
+          if (loadMoreBtn) loadMoreBtn.disabled = true
+
+          fetchReactionsPage(apiTypeByTab[tabKey], state.cursor)
+            .then((pageData) => {
+              if (session !== reactionsModalSession) return
+              const entries = mapReactionEntries(pageData.data)
+              loadMoreBtn?.remove()
+              renderReactionRows(content, entries)
+              state.loaded = true
+              state.loadedCount += entries.length
+              state.hasMore = Boolean(pageData.has_more)
+              state.cursor = pageData.next_cursor || null
+
+              if (!state.hasMore) {
+                tab.querySelector('span').textContent = String(state.loadedCount)
+                if (state.loadedCount === 0 && tabKey !== 'all') {
+                  if (document.activeElement === tab || tab.classList?.contains('active')) {
+                    firstTab.show()
+                    firstTabEl.focus?.()
+                  }
+                  tab.parentElement.style.display = 'none'
+                  return
+                }
+              }
+
+              syncLoadMoreButton(tabKey, content)
+            })
+            .catch((error) => {
+              if (session !== reactionsModalSession) return
+              showErrorAlert()
+              console.error('Failed fetching reaction page', error)
+              if (loadMoreBtn) loadMoreBtn.disabled = false
+            })
+            .finally(() => {
+              state.loading = false
+            })
+        }
+
+        const fnUpdateContent = (type, entries) => {
           const tab = modal.querySelector(`button#${type}-tab`)
           const content = modal.querySelector(`#${type}-tab-content`)
           content.innerHTML = ''
 
-          tab.querySelector('span').textContent = data.length
+          tab.querySelector('span').textContent = hasMoreAll ? '' : entries.length
 
-          if (data.length === 0 && type !== 'all') {
+          if (!hasMoreAll && entries.length === 0 && type !== 'all') {
             tab.parentElement.style.display = 'none'
             return
-          } else {
-            tab.parentElement.style.display = 'block'
           }
+          tab.parentElement.style.display = 'block'
 
-          data.forEach((like) => {
-            const likeDiv = document.createElement('div')
-            likeDiv.className = 'reaction'
-
-            const likeLink = document.createElement('a')
-            likeLink.href = profileUrl.replace('USERID', like.user.id)
-            likeLink.textContent = like.user.name
-            likeDiv.appendChild(likeLink)
-
-            const likeTypes = document.createElement('div')
-            likeTypes.className = 'types'
-            likeDiv.appendChild(likeTypes)
-
-            const iconMapping = {
-              thumbs_up: 'thumb_up',
-              smile: 'sentiment_very_satisfied',
-              love: 'favorite',
-              wow: 'wow',
-            }
-            const iconMappingClasses = {
-              thumbs_up: 'thumbs-up',
-              smile: 'smile',
-              love: 'love',
-              wow: 'wow',
-            }
-
-            like.types.forEach((type) => {
-              if (type !== 'wow') {
-                const icon = document.createElement('i')
-                icon.className = `material-icons md-18 ${iconMappingClasses[type]}`
-                icon.textContent = iconMapping[type]
-                likeTypes.appendChild(icon)
-              } else {
-                const img = document.createElement('IMG')
-                img.src = wowBlack
-                img.className = 'wow wow-reaction-modal'
-                img.alt = 'Wow Reaction'
-                likeTypes.appendChild(img)
-              }
-            })
-
-            content.appendChild(likeDiv)
-          })
+          if (!hasMoreAll || type === 'all') {
+            renderReactionRows(content, entries)
+            syncLoadMoreButton(type, content)
+          }
         }
+
+        const thumbsUpData = data.filter((x) => x.types.includes('thumbs_up'))
+        const smileData = data.filter((x) => x.types.includes('smile'))
+        const loveData = data.filter((x) => x.types.includes('love'))
+        const wowData = data.filter((x) => x.types.includes('wow'))
 
         fnUpdateContent('all', data)
         fnUpdateContent('thumbs-up', thumbsUpData)
         fnUpdateContent('smile', smileData)
         fnUpdateContent('love', loveData)
         fnUpdateContent('wow', wowData)
+
+        modal
+          .querySelectorAll('#reaction-modal-tab button[data-bs-toggle="tab"]')
+          .forEach((btn) => {
+            const tabKey = btn.id.replace(/-tab$/, '')
+            btn.onclick = hasMoreAll
+              ? () => {
+                  if (session === reactionsModalSession && !tabStates[tabKey].loaded) {
+                    loadTabPage(tabKey)
+                  }
+                }
+              : null
+          })
 
         bootstrapModal.show()
       })
