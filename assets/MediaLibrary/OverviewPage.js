@@ -18,6 +18,7 @@ if (overviewContainer) {
   let categoriesNextCursor = null
   let isLoadingCategories = false
   let categoriesHasMore = true
+  let categoriesLoadFailed = false
   const searchQuery = new URLSearchParams(window.location.search).get('search')
   const fileType = getFileTypeFilter()
 
@@ -27,6 +28,7 @@ if (overviewContainer) {
   const categoriesContainer = document.getElementById('categories-container')
   const paginationContainer = document.getElementById('pagination-container')
   const noCategoriesAlert = document.getElementById('no-categories')
+  const loadErrorAlert = document.getElementById('load-error')
 
   const categoryStates = new Map()
 
@@ -36,6 +38,7 @@ if (overviewContainer) {
 
   setupDownloadActions()
   setupInfiniteScroll()
+  setupRetry()
 
   const skeletonCategories = document.getElementById('skeleton-categories')
 
@@ -59,12 +62,22 @@ if (overviewContainer) {
     loadingSpinner.style.display = 'none'
   }
 
+  // An error answer (e.g. 429 or 500) is no empty page, even when it carries a JSON body
+  function readJson(response) {
+    if (!response.ok) {
+      throw new Error(`Unexpected response status ${response.status}`)
+    }
+    return response.json()
+  }
+
   function loadCategories(cursor = null, append = false) {
     if (isLoadingCategories) {
       return
     }
     isLoadingCategories = true
     showLoading(append)
+    categoriesLoadFailed = false
+    loadErrorAlert.style.display = 'none'
 
     let url = `${apiUrl}?limit=${limit}&assets_per_category=${assetsPerCategory}`
     if (cursor) {
@@ -78,7 +91,7 @@ if (overviewContainer) {
     }
 
     fetch(url)
-      .then((response) => response.json())
+      .then(readJson)
       .then((data) => {
         hideLoading()
         removeSkeletons()
@@ -101,10 +114,8 @@ if (overviewContainer) {
         console.error('Error loading media library overview', error)
         hideLoading()
         removeSkeletons()
-        if (searchQuery) {
-          noCategoriesAlert.textContent = translations.no_results
-        }
-        noCategoriesAlert.style.display = 'block'
+        categoriesLoadFailed = true
+        loadErrorAlert.style.display = 'block'
       })
       .finally(() => {
         isLoadingCategories = false
@@ -283,7 +294,8 @@ if (overviewContainer) {
 
   function setupInfiniteScroll() {
     window.addEventListener('scroll', () => {
-      if (isLoadingCategories || !categoriesHasMore) {
+      // Showing the error and hiding the spinner move the page, which fires this event again
+      if (isLoadingCategories || !categoriesHasMore || categoriesLoadFailed) {
         return
       }
 
@@ -293,6 +305,12 @@ if (overviewContainer) {
       if (scrollPosition >= pageHeight - threshold) {
         loadCategories(categoriesNextCursor, true)
       }
+    })
+  }
+
+  function setupRetry() {
+    document.getElementById('load-error-retry').addEventListener('click', () => {
+      loadCategories(categoriesNextCursor, true)
     })
   }
 
@@ -455,7 +473,7 @@ if (overviewContainer) {
     }
 
     fetch(url.toString())
-      .then((response) => response.json())
+      .then(readJson)
       .then((data) => {
         const assets = data.data || []
         assets.forEach((asset) => {
