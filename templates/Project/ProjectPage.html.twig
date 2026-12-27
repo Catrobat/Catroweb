@@ -299,10 +299,21 @@
         <span class="skeleton skeleton--text js-skeleton ms-2" style="width: 60px;"></span>
         <span class="icon-text ms-2" id="details-filesize"></span>
       </div>
-      <div class="col-6 col-lg-4 mt-2 mb-2 no-overflow mt-lg-3">
-        <i class="material-icons ">get_app</i>
-        <span class="skeleton skeleton--text js-skeleton ms-2" style="width: 90px;"></span>
-        <span class="icon-text ms-2" id="details-downloads"></span>
+      <div class="col-6 col-lg-4 mt-2 mb-2 no-overflow mt-lg-3 d-flex align-items-start gap-2">
+        <i class="material-icons flex-shrink-0">get_app</i>
+        <div>
+          <span class="skeleton skeleton--text js-skeleton" style="width: 90px;"></span>
+          <span class="icon-text" id="details-downloads"></span>
+          {% if recent_downloads > 0 %}
+            <details class="small text-wrap text-body-secondary" id="details-recent-downloads">
+              <summary class="d-flex align-items-center gap-1">
+                {{ 'project.recent_downloads'|trans({'%downloads%': recent_downloads}, 'catroweb') }}
+                <i class="material-icons fs-6 flex-shrink-0" aria-hidden="true">info_outline</i>
+              </summary>
+              {{ 'project.recent_downloads_scope'|trans({}, 'catroweb') }}
+            </details>
+          {% endif %}
+        </div>
       </div>
     </div>
     <div class="row">
