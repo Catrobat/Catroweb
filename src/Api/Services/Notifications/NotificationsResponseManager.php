@@ -72,6 +72,24 @@ class NotificationsResponseManager extends AbstractResponseManager
     return $this->url_generator->generate('docs', ['theme' => 'app', 'path' => 'index' === $doc_path ? '' : $doc_path]).'#comments';
   }
 
+  /**
+   * The studio a moderation notification is about, with its page as long as that one opens.
+   *
+   * @return array{studio: string, studio_name: string|null, url?: string}
+   */
+  private function moderatedStudio(string $studio_id): array
+  {
+    $studio = [
+      'studio' => $studio_id,
+      'studio_name' => $this->content_visibility_manager->getContentName(ContentType::Studio, $studio_id),
+    ];
+    if ($this->content_visibility_manager->hasStudioPage($studio_id)) {
+      $studio['url'] = $this->url_generator->generate('studio_details', ['theme' => 'app', 'id' => $studio_id]);
+    }
+
+    return $studio;
+  }
+
   /** The text fields a moderation reason can name (catro-notifications.moderation-reason.text.*). */
   private const array MODERATION_REASON_FIELDS = ['name', 'description', 'credits', 'about', 'currently_working_on', 'username'];
 
@@ -306,9 +324,13 @@ class NotificationsResponseManager extends AbstractResponseManager
         if (null !== $doc_path) {
           $response['url'] = $this->docCommentsUrl($doc_path);
         }
+
+        $studio_id = $this->content_visibility_manager->getCommentStudioId($content_id);
+        if (null !== $studio_id) {
+          $response = array_merge($response, $this->moderatedStudio($studio_id));
+        }
       } elseif ('studio' === $content_type && null !== $content_id) {
-        $response['studio'] = $content_id;
-        $response['studio_name'] = $this->content_visibility_manager->getContentName(ContentType::Studio, $content_id);
+        $response = array_merge($response, $this->moderatedStudio($content_id));
       }
 
       return new NotificationResponse($response);
