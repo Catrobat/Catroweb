@@ -14,7 +14,6 @@ use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
-use App\DB\Entity\Project\ProjectDownloads;
 use App\DB\Entity\User\User;
 use App\Project\AddProjectRequest;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
@@ -819,7 +818,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     if (true !== $this->request_stack->getCurrentRequest()?->isMethod('HEAD')) {
       $this->facade->getEventDispatcher()->dispatch(
-        new ProjectDownloadEvent($user, $project, ProjectDownloads::TYPE_PROJECT)
+        new ProjectDownloadEvent($user, $project)
       );
     }
 
