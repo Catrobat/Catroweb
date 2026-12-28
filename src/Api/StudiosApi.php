@@ -557,9 +557,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadCommentsPage($result['studio'], $this->normalizeLimit($limit), $result['cursor_id']);
-
     $responseCode = Response::HTTP_OK;
+
+    // Comments are hidden from minors.
+    if (true === $this->facade->getAuthenticationManager()->getAuthenticatedUser()?->isMinor()) {
+      return $this->facade->getResponseManager()->createCommentListResponse([], false);
+    }
+
+    $page = $this->facade->getLoader()->loadCommentsPage($result['studio'], $this->normalizeLimit($limit), $result['cursor_id']);
 
     return $this->facade->getResponseManager()->createCommentListResponse(
       $page['comments'],

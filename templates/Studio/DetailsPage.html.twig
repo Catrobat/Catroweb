@@ -38,7 +38,9 @@
 
 <div id="tab-content" class="tab-content container">
   {{ include('Studio/Details/ProjectList.html.twig') }}
-  {{ include('Studio/Details/CommentList.html.twig') }}
+  {% if not app.user or not app.user.isMinor() %}
+    {{ include('Studio/Details/CommentList.html.twig') }}
+  {% endif %}
 </div>
 
 {% endblock %}

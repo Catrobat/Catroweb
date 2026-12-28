@@ -95,3 +95,13 @@ Feature: List studio comments
     Then the response status code should be "200"
     And the client response should contain "Nice studio"
     And the client response should contain "Renamed"
+
+  Scenario: Minors get no studio comments
+    Given there are users:
+      | id | name  | is_minor | consent_status | parent_email   |
+      | 4  | Minor | true     | granted        | parent@test.at |
+    And I use a valid JWT Bearer token for "Minor"
+    When I GET "/api/studios/1/comments"
+    Then the response status code should be "200"
+    And the JSON response field "data" should be "[]"
+    And the JSON response field "has_more" should be "false"

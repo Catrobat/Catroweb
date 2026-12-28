@@ -17,7 +17,6 @@ export default class extends Controller {
     userName: String,
     isLoggedIn: Boolean,
     commentsEnabled: Boolean,
-    isMinor: Boolean,
   }
 
   static targets = [
@@ -112,8 +111,7 @@ export default class extends Controller {
     const dateStr = rawDate ? new Date(rawDate).toLocaleString(getPageLocales()) : ''
 
     const isOwnComment = this.isLoggedInValue && comment.username === this.userNameValue
-    const showReport =
-      !isOwnComment && !comment.is_deleted && !comment.user_approved && !this.isMinorValue
+    const showReport = !isOwnComment && !comment.is_deleted && !comment.user_approved
 
     const reportBtn = showReport
       ? `<button type="button" id="comment-report-button-${escapeAttr(String(comment.id))}"

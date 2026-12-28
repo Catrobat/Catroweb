@@ -8,7 +8,6 @@
        userName: user_name|default(''),
        isLoggedIn: user_name is defined and user_name ? true : false,
        commentsEnabled: studio.isAllowComments,
-       isMinor: app.user ? app.user.isMinor() : false,
      }) }}
      data-trans-are-you-sure="{{ 'studio.details.are_you_sure'|trans({}, 'catroweb')|default('Are you sure?') }}"
      data-trans-no-way-of-return="{{ 'studio.details.no_way_of_return'|trans({}, 'catroweb')|default('This cannot be undone.') }}"
@@ -37,7 +36,7 @@
 >
   <div id="studio-comments" class="mt-3">
 
-    {% if user_role|default(null) is not null and studio.isAllowComments and (not app.user or not app.user.isMinor()) %}
+    {% if user_role|default(null) is not null and studio.isAllowComments %}
       {% import 'Components/ResponsiveImage.html.twig' as responsive_image %}
       <div id="user-comment-wrapper" class="col-12" data-studio--comment-target="form">
         <div class="comment-avatar">
