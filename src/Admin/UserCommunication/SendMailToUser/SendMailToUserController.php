@@ -12,12 +12,10 @@ use App\System\Mail\MailerAdapter;
 use App\User\UserManager;
 use Psr\Log\LoggerInterface;
 use Sonata\AdminBundle\Controller\CRUDController;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\UserInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
-use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
 /**
  * @phpstan-extends CRUDController<\stdClass>
@@ -28,8 +26,6 @@ class SendMailToUserController extends CRUDController
     protected MailerAdapter $mailer,
     protected UserManager $user_manager,
     protected LoggerInterface $logger,
-    protected VerifyEmailHelperInterface $verify_email_helper,
-    protected ParameterBagInterface $parameter_bag,
     protected VerifyEmail $verify_email,
     protected ResetPasswordEmail $reset_password_email,
     protected ParentalConsentService $parental_consent_service,

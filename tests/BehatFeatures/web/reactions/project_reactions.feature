@@ -359,6 +359,135 @@ Feature: Reactions to projects "likes"
     When I click "#thumbs-up-tab"
     And I wait for AJAX to finish
     Then I should see 100 "#thumbs-up-tab-content .reaction"
+    And the element "#project-reactions-show-more" should not be visible
+
+  Scenario: More than 100 users who reacted are loaded with Show more, and each reaction type loads on its own tab
+    Given there are 101 additional users
+    And there are project reactions:
+      | project | user     | type      |
+      | 1       | User1000 | thumbs_up |
+      | 1       | User1001 | thumbs_up |
+      | 1       | User1002 | thumbs_up |
+      | 1       | User1003 | thumbs_up |
+      | 1       | User1004 | thumbs_up |
+      | 1       | User1005 | thumbs_up |
+      | 1       | User1006 | thumbs_up |
+      | 1       | User1007 | thumbs_up |
+      | 1       | User1008 | thumbs_up |
+      | 1       | User1009 | thumbs_up |
+      | 1       | User1010 | thumbs_up |
+      | 1       | User1011 | thumbs_up |
+      | 1       | User1012 | thumbs_up |
+      | 1       | User1013 | thumbs_up |
+      | 1       | User1014 | thumbs_up |
+      | 1       | User1015 | thumbs_up |
+      | 1       | User1016 | thumbs_up |
+      | 1       | User1017 | thumbs_up |
+      | 1       | User1018 | thumbs_up |
+      | 1       | User1019 | thumbs_up |
+      | 1       | User1020 | thumbs_up |
+      | 1       | User1021 | thumbs_up |
+      | 1       | User1022 | thumbs_up |
+      | 1       | User1023 | thumbs_up |
+      | 1       | User1024 | thumbs_up |
+      | 1       | User1025 | thumbs_up |
+      | 1       | User1026 | thumbs_up |
+      | 1       | User1027 | thumbs_up |
+      | 1       | User1028 | thumbs_up |
+      | 1       | User1029 | thumbs_up |
+      | 1       | User1030 | thumbs_up |
+      | 1       | User1031 | thumbs_up |
+      | 1       | User1032 | thumbs_up |
+      | 1       | User1033 | thumbs_up |
+      | 1       | User1034 | thumbs_up |
+      | 1       | User1035 | thumbs_up |
+      | 1       | User1036 | thumbs_up |
+      | 1       | User1037 | thumbs_up |
+      | 1       | User1038 | thumbs_up |
+      | 1       | User1039 | thumbs_up |
+      | 1       | User1040 | thumbs_up |
+      | 1       | User1041 | thumbs_up |
+      | 1       | User1042 | thumbs_up |
+      | 1       | User1043 | thumbs_up |
+      | 1       | User1044 | thumbs_up |
+      | 1       | User1045 | thumbs_up |
+      | 1       | User1046 | thumbs_up |
+      | 1       | User1047 | thumbs_up |
+      | 1       | User1048 | thumbs_up |
+      | 1       | User1049 | thumbs_up |
+      | 1       | User1050 | thumbs_up |
+      | 1       | User1051 | thumbs_up |
+      | 1       | User1052 | thumbs_up |
+      | 1       | User1053 | thumbs_up |
+      | 1       | User1054 | thumbs_up |
+      | 1       | User1055 | thumbs_up |
+      | 1       | User1056 | thumbs_up |
+      | 1       | User1057 | thumbs_up |
+      | 1       | User1058 | thumbs_up |
+      | 1       | User1059 | thumbs_up |
+      | 1       | User1060 | thumbs_up |
+      | 1       | User1061 | thumbs_up |
+      | 1       | User1062 | thumbs_up |
+      | 1       | User1063 | thumbs_up |
+      | 1       | User1064 | thumbs_up |
+      | 1       | User1065 | thumbs_up |
+      | 1       | User1066 | thumbs_up |
+      | 1       | User1067 | thumbs_up |
+      | 1       | User1068 | thumbs_up |
+      | 1       | User1069 | thumbs_up |
+      | 1       | User1070 | thumbs_up |
+      | 1       | User1071 | thumbs_up |
+      | 1       | User1072 | thumbs_up |
+      | 1       | User1073 | thumbs_up |
+      | 1       | User1074 | thumbs_up |
+      | 1       | User1075 | thumbs_up |
+      | 1       | User1076 | thumbs_up |
+      | 1       | User1077 | thumbs_up |
+      | 1       | User1078 | thumbs_up |
+      | 1       | User1079 | thumbs_up |
+      | 1       | User1080 | thumbs_up |
+      | 1       | User1081 | thumbs_up |
+      | 1       | User1082 | thumbs_up |
+      | 1       | User1083 | thumbs_up |
+      | 1       | User1084 | thumbs_up |
+      | 1       | User1085 | thumbs_up |
+      | 1       | User1086 | thumbs_up |
+      | 1       | User1087 | thumbs_up |
+      | 1       | User1088 | thumbs_up |
+      | 1       | User1089 | thumbs_up |
+      | 1       | User1090 | thumbs_up |
+      | 1       | User1091 | thumbs_up |
+      | 1       | User1092 | thumbs_up |
+      | 1       | User1093 | thumbs_up |
+      | 1       | User1094 | thumbs_up |
+      | 1       | User1095 | thumbs_up |
+      | 1       | User1096 | thumbs_up |
+      | 1       | User1097 | thumbs_up |
+      | 1       | User1098 | thumbs_up |
+      | 1       | User1099 | thumbs_up |
+      | 1       | User1100 | wow       |
+    When I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I wait for the element "#project-like-counter-small" to contain "101"
+    When I click "#project-like-counter-small"
+    And I wait for AJAX to finish
+    And I wait for the element "#all-tab-content .reaction" to be visible
+    Then I should see 100 "#all-tab-content .reaction"
+    And the element "#thumbs-up-tab" should be visible
+    And I wait for the element "#wow-tab" to be visible
+    And the element "#project-reactions-show-more" should be visible
+    When I click "#project-reactions-show-more"
+    And I wait for AJAX to finish
+    And I wait for the element "#all-tab > span" to contain "101"
+    Then I should see 101 "#all-tab-content .reaction"
+    And the element "#project-reactions-show-more" should not be visible
+    When I click "#wow-tab"
+    And I wait for AJAX to finish
+    And I wait for the element "#wow-tab-content .reaction" to be visible
+    Then I should see 1 "#wow-tab-content .reaction"
+    And the "#wow-tab > span" element should contain "1"
+    And the element "#project-reactions-show-more" should not be visible
 
   Scenario: I should be able to give multiple reactions to a single project and the owner should be notified once
     Given I log in as "OtherUser"

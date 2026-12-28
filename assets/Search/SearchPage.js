@@ -353,6 +353,7 @@ function wireShowMore(section, type, query, baseUrl, theme, trans) {
       })
       .catch((error) => {
         console.error('Search load more error:', error)
+        showSnackbar('#share-snackbar', trans.error, SnackbarDuration.error)
       })
       .finally(() => {
         loading = false

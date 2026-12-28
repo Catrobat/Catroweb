@@ -7,7 +7,6 @@ namespace App\System\Commands\DBUpdater\CronJobs;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\Project\CatrobatFile\ExtractedFileRepository;
 use App\Project\Extension\ProjectExtensionManager;
-use App\Project\ProjectManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -17,8 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'catrobat:workflow:project:refresh_extensions', description: 'Removes all extensions from a project an re-adds them again')]
 class ProjectRefreshExtensionsWorkflowCommand extends Command
 {
-  public function __construct(protected ProjectManager $program_manager,
-    protected ProjectRepository $program_repository,
+  public function __construct(protected ProjectRepository $program_repository,
     protected ProjectExtensionManager $extension_manager,
     protected ExtractedFileRepository $extracted_file_repo,
     protected EntityManagerInterface $entity_manager)

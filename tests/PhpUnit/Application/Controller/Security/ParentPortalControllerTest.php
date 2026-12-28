@@ -9,7 +9,12 @@ use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
 use App\Security\Captcha\CaptchaVerifier;
 use App\Security\ParentalConsent\ParentalConsentService;
-use Doctrine\Common\Collections\ArrayCollection;
+use App\User\UserDataExporter;
+use OpenAPI\Server\Model\UserDataExportResponse;
+use OpenAPI\Server\Model\UserDataExportResponseCommentsInner;
+use OpenAPI\Server\Model\UserDataExportResponseProfile;
+use OpenAPI\Server\Model\UserDataExportResponseReportsInner;
+use OpenAPI\Server\Service\JmsSerializer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -198,6 +203,28 @@ final class ParentPortalControllerTest extends TestCase
     $this->assertStringContainsString('attachment', (string) $response->headers->get('Content-Disposition'));
   }
 
+  #[Group('unit')]
+  public function testTheExportIsTheSharedDataExportWithTheMinorFlagAndWithoutReports(): void
+  {
+    $child = $this->createChild('parent@example.org');
+    $request = $this->createRequest('/parent/export', 'POST');
+    $this->verifyParent($request, 'parent@example.org', time() + 3600);
+    $data_exporter = $this->createMock(UserDataExporter::class);
+    $data_exporter->expects($this->once())->method('export')->with($child)->willReturn(new UserDataExportResponse([
+      'profile' => new UserDataExportResponseProfile(['username' => 'Child']),
+      'comments' => [new UserDataExportResponseCommentsInner(['text' => 'My comment'])],
+      'reports' => [new UserDataExportResponseReportsInner(['note' => 'Confidential'])],
+      'studios' => [],
+    ]));
+
+    $response = $this->createController(null, null, $child, true, $data_exporter)->requestExport($request, 'child-1');
+
+    $this->assertSame(
+      ['profile' => ['username' => 'Child', 'is_minor' => true], 'comments' => [['text' => 'My comment']], 'studios' => []],
+      json_decode((string) $response->getContent(), true),
+    );
+  }
+
   /**
    * The controller calls validateEmailConfirmationFromRequest(), which the interface lacks and the final
    * VerifyEmailHelper has, so it can be neither stubbed nor mocked.
@@ -270,6 +297,8 @@ final class ParentPortalControllerTest extends TestCase
       new NullLogger(),
       $limiter_factory,
       $ip_limiter_factory,
+      $this->createStub(UserDataExporter::class),
+      new JmsSerializer(),
     );
 
     $post = static function (string $email, string $token): Request {
@@ -321,6 +350,8 @@ final class ParentPortalControllerTest extends TestCase
       new NullLogger(),
       $email_limiter_factory,
       $ip_limiter_factory,
+      $this->createStub(UserDataExporter::class),
+      new JmsSerializer(),
     );
 
     $post = static function (string $email, string $token, string $ip = '198.51.100.10'): Request {
@@ -360,7 +391,7 @@ final class ParentPortalControllerTest extends TestCase
     $child = $this->createStub(User::class);
     $child->method('getParentEmail')->willReturn($parent_email);
     $child->method('getUsername')->willReturn('Child');
-    $child->method('getProjects')->willReturn(new ArrayCollection());
+    $child->method('isMinor')->willReturn(true);
 
     return $child;
   }
@@ -370,8 +401,13 @@ final class ParentPortalControllerTest extends TestCase
     ?VerifyEmailHelperInterface $verify_email_helper = null,
     ?User $child = null,
     bool $csrf_valid = true,
+    ?UserDataExporter $data_exporter = null,
   ): ParentPortalController {
     $consent_service ??= $this->createStub(ParentalConsentService::class);
+    if (!$data_exporter instanceof UserDataExporter) {
+      $data_exporter = $this->createStub(UserDataExporter::class);
+      $data_exporter->method('export')->willReturn(new UserDataExportResponse(['profile' => new UserDataExportResponseProfile()]));
+    }
     $user_repository = $this->createStub(UserRepository::class);
     $user_repository->method('find')->willReturn($child);
 
@@ -383,6 +419,8 @@ final class ParentPortalControllerTest extends TestCase
       new NullLogger(),
       $this->createStub(RateLimiterFactoryInterface::class),
       $this->createStub(RateLimiterFactoryInterface::class),
+      $data_exporter,
+      new JmsSerializer(),
     );
 
     $csrf = $this->createStub(CsrfTokenManagerInterface::class);

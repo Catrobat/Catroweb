@@ -220,7 +220,8 @@ class OwnProfile {
     }
     emailField.addEventListener('input', syncPasswordField)
 
-    document.getElementById('profile_settings-save_action').addEventListener('click', () => {
+    const saveButton = document.getElementById('profile_settings-save_action')
+    saveButton.addEventListener('click', () => {
       // Also when the value changed without an input event (autofill, restored form state)
       syncPasswordField()
       const form = document.getElementById('profile-settings-form')
@@ -239,9 +240,19 @@ class OwnProfile {
         if (!emailChanged()) {
           delete data.current_password
         }
-        this.updateProfile(data, () => {
-          window.location.search = 'profileChangeSuccess'
-        })
+        withDisabledButton(
+          saveButton,
+          () =>
+            new Promise((resolve) => {
+              this.updateProfile(
+                data,
+                () => {
+                  window.location.search = 'profileChangeSuccess'
+                },
+                resolve,
+              )
+            }),
+        )
       }
     })
   }

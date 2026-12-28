@@ -16,7 +16,7 @@ use App\Api\Services\ValidationWrapper;
 use App\Api\UsersApi;
 use App\DB\Entity\User\User;
 use App\Security\Captcha\CaptchaVerifier;
-use Doctrine\ORM\EntityManagerInterface;
+use App\User\UserDataExporter;
 use OpenAPI\Server\Model\BasicUserDataResponse;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\ExtendedUserDataResponse;
@@ -87,7 +87,7 @@ final class UserApiTest extends TestCase
       $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily'),
       new RequestStack(),
       $captchaVerifier,
-      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(UserDataExporter::class),
       $this->createStub(StudioApiLoader::class),
       $this->createStub(StudioResponseManager::class),
       $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
@@ -247,7 +247,7 @@ final class UserApiTest extends TestCase
       $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily'),
       new RequestStack(),
       $captcha_verifier,
-      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(UserDataExporter::class),
       $this->createStub(StudioApiLoader::class),
       $this->createStub(StudioResponseManager::class),
       $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
@@ -517,7 +517,7 @@ final class UserApiTest extends TestCase
       new RateLimiterFactory(['id' => 'phpunit_email_change_daily', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], new InMemoryStorage()),
       new RequestStack(),
       $this->createStub(CaptchaVerifier::class),
-      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(UserDataExporter::class),
       $this->createStub(StudioApiLoader::class),
       $this->createStub(StudioResponseManager::class),
       $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
@@ -570,7 +570,7 @@ final class UserApiTest extends TestCase
       $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily'),
       new RequestStack(),
       $this->createStub(CaptchaVerifier::class),
-      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(UserDataExporter::class),
       $this->createStub(StudioApiLoader::class),
       $this->createStub(StudioResponseManager::class),
       $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
@@ -625,7 +625,7 @@ final class UserApiTest extends TestCase
       $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily'),
       new RequestStack(),
       $captchaVerifier,
-      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(UserDataExporter::class),
       $this->createStub(StudioApiLoader::class),
       $this->createStub(StudioResponseManager::class),
       $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
@@ -668,7 +668,7 @@ final class UserApiTest extends TestCase
       $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily_unauth'),
       new RequestStack(),
       $this->createStub(CaptchaVerifier::class),
-      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(UserDataExporter::class),
       $this->createStub(StudioApiLoader::class),
       $this->createStub(StudioResponseManager::class),
       $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
@@ -712,7 +712,7 @@ final class UserApiTest extends TestCase
       $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily_reset'),
       new RequestStack(),
       $captchaVerifier,
-      $this->createStub(EntityManagerInterface::class),
+      $this->createStub(UserDataExporter::class),
       $this->createStub(StudioApiLoader::class),
       $this->createStub(StudioResponseManager::class),
       $this->createStub(\App\Security\Authentication\PasswordSessionService::class),

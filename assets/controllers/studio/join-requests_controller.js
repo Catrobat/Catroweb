@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -219,6 +220,11 @@ export default class extends Controller {
           '#share-snackbar',
           this.element.dataset[msgKey] || defaultMsg,
           SnackbarDuration.short,
+        )
+      } else if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transError || 'Something went wrong. Please try again.',
         )
       } else {
         showSnackbar(
