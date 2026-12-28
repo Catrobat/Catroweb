@@ -348,7 +348,13 @@ export default class extends Controller {
   }
 
   async deleteComment(commentId) {
-    const url = this.deleteUrlValue.replace('__COMMENT_ID__', commentId)
+    this._deletingComments ??= new Set()
+    if (this._deletingComments.has(commentId)) {
+      return
+    }
+    this._deletingComments.add(commentId)
+
+    const url = this.deleteUrlValue.replace('__COMMENT_ID__', encodeURIComponent(commentId))
     try {
       const response = await fetch(url, {
         method: 'DELETE',
@@ -392,13 +398,15 @@ export default class extends Controller {
         this.element.dataset.transRemoveError || 'Failed to remove comment.',
         SnackbarDuration.error,
       )
+    } finally {
+      this._deletingComments.delete(commentId)
     }
   }
 
   updateCount(delta) {
     if (this.hasCountTarget) {
       const current = parseInt(this.countTarget.textContent, 10) || 0
-      const newCount = current + delta
+      const newCount = Math.max(0, current + delta)
       this.countTarget.textContent = String(newCount)
       if (newCount <= 0 && this.hasNoCommentsTarget) {
         this.noCommentsTarget.style.display = 'block'
