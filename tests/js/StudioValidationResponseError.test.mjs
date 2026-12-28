@@ -4,7 +4,7 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 
 for (const failure of ['body-read', 'invalid-json', 'valid']) {
-  test(`studio creation reports a ${failure} validation response failure`, async () => {
+  test(`studio creation handles the ${failure} validation response`, async () => {
     const handlers = {}
     const messages = []
     const validationMessages = []
