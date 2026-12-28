@@ -17,11 +17,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Sonata\AdminBundle\Admin\AdminInterface;
 use Symfony\Component\DependencyInjection\Container;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
-use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 use Twig\Environment;
 
 /**
@@ -145,8 +143,6 @@ final class SendMailToUserControllerTest extends TestCase
       $mailer,
       $userManager,
       new NullLogger(),
-      $this->createStub(VerifyEmailHelperInterface::class),
-      $this->createStub(ParameterBagInterface::class),
       $this->createStub(VerifyEmail::class),
       $resetEmail ?? $this->createStub(ResetPasswordEmail::class),
       $consent ?? $this->createStub(ParentalConsentService::class),
