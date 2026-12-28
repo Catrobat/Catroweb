@@ -361,6 +361,18 @@ export const Project = (config) => {
     projectLikeCounter.addEventListener('click', (event) => counterClickAction(event, false))
     projectLikeCounterSmall.addEventListener('click', (event) => counterClickAction(event, true))
 
+    document.querySelectorAll('#reaction-modal-tab button').forEach((tabButton) => {
+      tabButton.addEventListener('shown.bs.tab', () =>
+        showReactionTab(tabButton.id.replace(/-tab$/, '')),
+      )
+    })
+    document
+      .getElementById('project-reactions-show-more')
+      .addEventListener('click', () => loadReactionUsers(activeReactionTab, reactionsGeneration))
+    document.getElementById('project-like-modal').addEventListener('hide.bs.modal', () => {
+      reactionsGeneration++
+    })
+
     projectLikeDetail.querySelectorAll('.btn').forEach((button) => {
       button.addEventListener('click', detailsAction)
     })
@@ -399,6 +411,21 @@ export const Project = (config) => {
   }
 
   let reactionsRequestPending = false
+  // Each opening of the dialog starts a new generation, and closing it ends the current one, so a request that
+  // finishes later changes nothing.
+  let reactionsGeneration = 0
+  let reactionTabs = {}
+  let activeReactionTab = 'all'
+  // The reaction types of the users shown in this opening, and the summary fetched for it: a tab whose list is
+  // not fully loaded yet is offered when either reports its type.
+  let reactionTypesSeen = new Set()
+  let reactionsDialogSummary = null
+  const reactionTypesByTab = {
+    'thumbs-up': 'thumbs_up',
+    smile: 'smile',
+    love: 'love',
+    wow: 'wow',
+  }
 
   function counterClickAction(_event, small) {
     // A double click would otherwise open the dialog twice, leaving a second backdrop that blocks the page.
@@ -411,111 +438,34 @@ export const Project = (config) => {
       : document.getElementById('project-reactions-spinner')
     spinner.classList.remove('d-none')
 
-    fetch(`${apiReactionsUsersUrl}?limit=100`, {
-      method: 'GET',
-      headers: {
-        'X-Requested-With': 'XMLHttpRequest',
-        Accept: 'application/json',
-      },
-    })
-      .then((response) => response.json())
-      .then((responseData) => {
-        // Transform new API response to old format for compatibility
-        const data = (responseData.data || []).map((entry) => ({
-          user: {
-            id: entry.user?.id || '',
-            name: entry.user?.username || '',
-          },
-          types: entry.types || [],
-        }))
+    const generation = ++reactionsGeneration
+    resetReactionTabs()
 
-        if (!Array.isArray(data)) {
-          showErrorAlert()
-          console.error('Invalid data returned by apiReactionsUsersUrl', responseData)
+    loadReactionUsers('all', generation)
+      .then((users) => {
+        if (!users) {
           return
         }
+        if (reactionTabs.all.hasMore) {
+          // Reaction types whose users are all on later pages are only known from the summary
+          loadReactionsDialogSummary(generation)
+        } else {
+          // Everyone fits on the first page: fill the other tabs from it instead of asking again
+          for (const [tab, type] of Object.entries(reactionTypesByTab)) {
+            appendReactionUsers(
+              tab,
+              users.filter((entry) => entry.types.includes(type)),
+            )
+            reactionTabs[tab].hasMore = false
+            reactionTabs[tab].settled = true
+          }
+        }
+        updateReactionTabs()
 
         const modal = document.getElementById('project-like-modal')
-        const bootstrapModal = Modal.getOrCreateInstance(modal)
-        const firstTabEl = document.querySelector('#reaction-modal-tab li:first-child button')
-        const firstTab = new Tab(firstTabEl)
-        firstTab.show()
-
-        const thumbsUpData = data.filter((x) => x.types.includes('thumbs_up'))
-        const smileData = data.filter((x) => x.types.includes('smile'))
-        const loveData = data.filter((x) => x.types.includes('love'))
-        const wowData = data.filter((x) => x.types.includes('wow'))
-
-        const fnUpdateContent = (type, data) => {
-          const tab = modal.querySelector(`button#${type}-tab`)
-          const content = modal.querySelector(`#${type}-tab-content`)
-          content.innerHTML = ''
-
-          tab.querySelector('span').textContent = data.length
-
-          if (data.length === 0 && type !== 'all') {
-            tab.parentElement.style.display = 'none'
-            return
-          } else {
-            tab.parentElement.style.display = 'block'
-          }
-
-          data.forEach((like) => {
-            const likeDiv = document.createElement('div')
-            likeDiv.className = 'reaction'
-
-            const likeLink = document.createElement('a')
-            likeLink.href = profileUrl.replace('USERID', like.user.id)
-            likeLink.textContent = like.user.name
-            likeDiv.appendChild(likeLink)
-
-            const likeTypes = document.createElement('div')
-            likeTypes.className = 'types'
-            likeDiv.appendChild(likeTypes)
-
-            const iconMapping = {
-              thumbs_up: 'thumb_up',
-              smile: 'sentiment_very_satisfied',
-              love: 'favorite',
-              wow: 'wow',
-            }
-            const iconMappingClasses = {
-              thumbs_up: 'thumbs-up',
-              smile: 'smile',
-              love: 'love',
-              wow: 'wow',
-            }
-
-            like.types.forEach((type) => {
-              if (type !== 'wow') {
-                const icon = document.createElement('i')
-                icon.className = `material-icons md-18 ${iconMappingClasses[type]}`
-                icon.textContent = iconMapping[type]
-                likeTypes.appendChild(icon)
-              } else {
-                const img = document.createElement('IMG')
-                img.src = wowBlack
-                img.className = 'wow wow-reaction-modal'
-                img.alt = 'Wow Reaction'
-                likeTypes.appendChild(img)
-              }
-            })
-
-            content.appendChild(likeDiv)
-          })
-        }
-
-        fnUpdateContent('all', data)
-        fnUpdateContent('thumbs-up', thumbsUpData)
-        fnUpdateContent('smile', smileData)
-        fnUpdateContent('love', loveData)
-        fnUpdateContent('wow', wowData)
-
-        bootstrapModal.show()
-      })
-      .catch((error) => {
-        showErrorAlert()
-        console.error('Failed fetching like list', error)
+        Tab.getOrCreateInstance(document.getElementById('all-tab')).show()
+        updateReactionsShowMore()
+        Modal.getOrCreateInstance(modal).show()
       })
       .finally(() => {
         // d-none (not an inline style), so the next click can show the spinner again.
@@ -523,6 +473,207 @@ export const Project = (config) => {
         document.getElementById('project-reactions-spinner-small').classList.add('d-none')
         reactionsRequestPending = false
       })
+  }
+
+  function resetReactionTabs() {
+    activeReactionTab = 'all'
+    reactionTabs = {}
+    reactionTypesSeen = new Set()
+    reactionsDialogSummary = null
+    for (const tab of ['all', ...Object.keys(reactionTypesByTab)]) {
+      reactionTabs[tab] = { cursor: null, hasMore: true, loading: false, settled: false, users: 0 }
+      document.getElementById(`${tab}-tab-content`).innerHTML = ''
+    }
+    updateReactionTabs()
+  }
+
+  /**
+   * Shows each tab's number only once its list is fully loaded, as the number of users listed: the summary counts
+   * reactions of accounts the list leaves out too. A type tab is shown while it lists users, or while its list is
+   * incomplete and the loaded users or the summary report its type.
+   */
+  function updateReactionTabs() {
+    for (const [tab, state] of Object.entries(reactionTabs)) {
+      const tabButton = document.getElementById(`${tab}-tab`)
+      tabButton.querySelector('span').textContent = state.hasMore ? '' : state.users
+      const type = reactionTypesByTab[tab]
+      if (!type) {
+        continue
+      }
+      const reported = reactionTypesSeen.has(type) || (reactionsDialogSummary?.[type] ?? 0) > 0
+      tabButton.parentElement.style.display =
+        state.users > 0 || (state.hasMore && reported) ? 'block' : 'none'
+    }
+
+    const activeTabButton = document.getElementById(`${activeReactionTab}-tab`)
+    if (activeTabButton.parentElement.style.display === 'none') {
+      // Focus on the hidden tab, its list or Show more would be lost: it moves to the All tab, as Bootstrap's
+      // keyboard navigation focuses the tab it shows.
+      const focused = document.activeElement
+      const hadFocus =
+        activeTabButton.contains(focused) ||
+        document.getElementById(`${activeReactionTab}-tab-content`).contains(focused) ||
+        document.getElementById('project-reactions-show-more') === focused
+      const allTabButton = document.getElementById('all-tab')
+      Tab.getOrCreateInstance(allTabButton).show()
+      if (hadFocus) {
+        allTabButton.focus()
+      }
+    }
+  }
+
+  function loadReactionsDialogSummary(generation) {
+    fetch(apiReactionsUrl, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`)
+        }
+        return response.json()
+      })
+      .then((summary) => {
+        if (generation === reactionsGeneration) {
+          reactionsDialogSummary = summary
+          updateReactionTabs()
+        }
+      })
+      // The dialog works without it: the tabs of the types already loaded stay available
+      .catch((error) => console.error('Failed fetching reaction summary', error))
+  }
+
+  function showReactionTab(tab) {
+    activeReactionTab = tab
+    if (!reactionTabs[tab].settled) {
+      loadReactionUsers(tab, reactionsGeneration)
+    }
+    updateReactionsShowMore()
+  }
+
+  /**
+   * Loads the next page of a tab. Resolves to the page's users, or null if it failed or belongs to an
+   * earlier opening of the dialog.
+   */
+  function loadReactionUsers(tab, generation) {
+    const state = reactionTabs[tab]
+    if (state.loading || !state.hasMore) {
+      return Promise.resolve(null)
+    }
+    state.loading = true
+    updateReactionsShowMore()
+
+    const params = new URLSearchParams({ limit: '100' })
+    if (reactionTypesByTab[tab]) {
+      params.set('type', reactionTypesByTab[tab])
+    }
+    if (state.cursor) {
+      params.set('cursor', state.cursor)
+    }
+
+    return fetch(`${apiReactionsUsersUrl}?${params}`, {
+      method: 'GET',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        Accept: 'application/json',
+      },
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`)
+        }
+        return response.json()
+      })
+      .then((page) => {
+        if (generation !== reactionsGeneration) {
+          return null
+        }
+        if (!Array.isArray(page.data)) {
+          throw new Error('Invalid data returned by apiReactionsUsersUrl')
+        }
+        const users = page.data.map((entry) => ({ ...entry, types: entry.types || [] }))
+        appendReactionUsers(tab, users)
+        state.cursor = page.has_more ? page.next_cursor : null
+        state.hasMore = Boolean(state.cursor)
+        updateReactionTabs()
+        return users
+      })
+      .catch((error) => {
+        if (generation === reactionsGeneration) {
+          showErrorAlert()
+          console.error('Failed fetching like list', error)
+        }
+        return null
+      })
+      .finally(() => {
+        // A closed dialog keeps its state until the next opening replaces it
+        if (generation === reactionsGeneration) {
+          state.loading = false
+          state.settled = true
+          updateReactionsShowMore()
+        }
+      })
+  }
+
+  function updateReactionsShowMore() {
+    const state = reactionTabs[activeReactionTab]
+    const showMore = document.getElementById('project-reactions-show-more')
+    showMore.hidden = !state.settled || !state.hasMore
+    showMore.disabled = state.loading
+  }
+
+  function appendReactionUsers(tab, users) {
+    const content = document.getElementById(`${tab}-tab-content`)
+    reactionTabs[tab].users += users.length
+    for (const entry of users) {
+      for (const type of entry.types) {
+        reactionTypesSeen.add(type)
+      }
+    }
+
+    const iconMapping = {
+      thumbs_up: 'thumb_up',
+      smile: 'sentiment_very_satisfied',
+      love: 'favorite',
+      wow: 'wow',
+    }
+    const iconMappingClasses = {
+      thumbs_up: 'thumbs-up',
+      smile: 'smile',
+      love: 'love',
+      wow: 'wow',
+    }
+
+    users.forEach((entry) => {
+      const likeDiv = document.createElement('div')
+      likeDiv.className = 'reaction'
+
+      const likeLink = document.createElement('a')
+      likeLink.href = profileUrl.replace('USERID', entry.user?.id || '')
+      likeLink.textContent = entry.user?.username || ''
+      likeDiv.appendChild(likeLink)
+
+      const likeTypes = document.createElement('div')
+      likeTypes.className = 'types'
+      likeDiv.appendChild(likeTypes)
+
+      entry.types.forEach((type) => {
+        if (type !== 'wow') {
+          const icon = document.createElement('i')
+          icon.className = `material-icons md-18 ${iconMappingClasses[type]}`
+          icon.textContent = iconMapping[type]
+          likeTypes.appendChild(icon)
+        } else {
+          const img = document.createElement('IMG')
+          img.src = wowBlack
+          img.className = 'wow wow-reaction-modal'
+          img.alt = 'Wow Reaction'
+          likeTypes.appendChild(img)
+        }
+      })
+
+      content.appendChild(likeDiv)
+    })
   }
 
   function detailsAction(event) {
