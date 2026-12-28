@@ -7,6 +7,16 @@ import ProjectApi from '../Api/ProjectApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { redirect } from '../Components/RedirectButton'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import {
+  API_TYPE_BY_TAB,
+  applyReactionPageResult,
+  buildReactionsPageUrl,
+  createReactionTabStates,
+  getTabBadgeText,
+  mapReactionEntries,
+  REACTION_TYPES_BY_TAB,
+  shouldHideReactionTab,
+} from './ReactionsDialog'
 
 export const Project = (config) => {
   const {
@@ -400,16 +410,7 @@ export const Project = (config) => {
 
   let reactionsRequestPending = false
   let reactionsModalSession = 0
-
-  function mapReactionEntries(entries) {
-    return (entries || []).map((entry) => ({
-      user: {
-        id: entry.user?.id || '',
-        name: entry.user?.username || '',
-      },
-      types: entry.types || [],
-    }))
-  }
+  let reactionsModalCloseBound = false
 
   function renderReactionRows(content, entries) {
     const iconMapping = {
@@ -458,15 +459,7 @@ export const Project = (config) => {
   }
 
   function fetchReactionsPage(apiType, cursor) {
-    const params = new URLSearchParams({ limit: '100' })
-    if (apiType) {
-      params.set('type', apiType)
-    }
-    if (cursor) {
-      params.set('cursor', cursor)
-    }
-    const separator = apiReactionsUsersUrl.includes('?') ? '&' : '?'
-    return fetch(`${apiReactionsUsersUrl}${separator}${params.toString()}`, {
+    return fetch(buildReactionsPageUrl(apiReactionsUsersUrl, apiType, cursor, 100), {
       method: 'GET',
       headers: {
         'X-Requested-With': 'XMLHttpRequest',
@@ -505,57 +498,41 @@ export const Project = (config) => {
         }
 
         const modal = document.getElementById('project-like-modal')
+        if (!reactionsModalCloseBound) {
+          reactionsModalCloseBound = true
+          modal.addEventListener('hide.bs.modal', () => {
+            reactionsModalSession++
+          })
+        }
+
         const bootstrapModal = Modal.getOrCreateInstance(modal)
-        const firstTabEl = document.querySelector('#reaction-modal-tab li:first-child button')
-        const firstTab = new Tab(firstTabEl)
-        firstTab.show()
+        const allTabEl = document.getElementById('all-tab')
+        Tab.getOrCreateInstance(allTabEl).show()
 
         const hasMoreAll = Boolean(responseData.has_more)
         const loadMoreLabel = modal.dataset.transLoadMore || 'Load More'
-        const apiTypeByTab = {
-          all: null,
-          'thumbs-up': 'thumbs_up',
-          smile: 'smile',
-          love: 'love',
-          wow: 'wow',
-        }
+        const tabStates = createReactionTabStates(responseData, data)
 
-        const tabStates = {
-          all: {
-            cursor: responseData.next_cursor || null,
-            hasMore: hasMoreAll,
-            loaded: true,
-            loading: false,
-            loadedCount: data.length,
-          },
-          'thumbs-up': {
-            cursor: null,
-            hasMore: hasMoreAll,
-            loaded: !hasMoreAll,
-            loading: false,
-            loadedCount: 0,
-          },
-          smile: {
-            cursor: null,
-            hasMore: hasMoreAll,
-            loaded: !hasMoreAll,
-            loading: false,
-            loadedCount: 0,
-          },
-          love: {
-            cursor: null,
-            hasMore: hasMoreAll,
-            loaded: !hasMoreAll,
-            loading: false,
-            loadedCount: 0,
-          },
-          wow: {
-            cursor: null,
-            hasMore: hasMoreAll,
-            loaded: !hasMoreAll,
-            loading: false,
-            loadedCount: 0,
-          },
+        const syncTabPresentation = (tabKey) => {
+          const state = tabStates[tabKey]
+          const tab = modal.querySelector(`button#${tabKey}-tab`)
+          tab.querySelector('span').textContent = getTabBadgeText(state)
+
+          if (shouldHideReactionTab(tabKey, state)) {
+            const wasActive = tab.classList.contains('active')
+            const hadFocus = document.activeElement === tab
+            tab.parentElement.style.display = 'none'
+            if (wasActive || hadFocus) {
+              Tab.getOrCreateInstance(allTabEl).show()
+              if (hadFocus) {
+                allTabEl.focus()
+              }
+            }
+            return false
+          }
+
+          tab.parentElement.style.display = 'block'
+          return true
         }
 
         const syncLoadMoreButton = (tabKey, content) => {
@@ -575,36 +552,20 @@ export const Project = (config) => {
           const state = tabStates[tabKey]
           if (state.loading || (!state.hasMore && state.loaded)) return
 
-          const tab = modal.querySelector(`button#${tabKey}-tab`)
           const content = modal.querySelector(`#${tabKey}-tab-content`)
           const loadMoreBtn = content.querySelector('.js-reactions-load-more')
           state.loading = true
           if (loadMoreBtn) loadMoreBtn.disabled = true
 
-          fetchReactionsPage(apiTypeByTab[tabKey], state.cursor)
+          fetchReactionsPage(API_TYPE_BY_TAB[tabKey], state.cursor)
             .then((pageData) => {
               if (session !== reactionsModalSession) return
-              const entries = mapReactionEntries(pageData.data)
+              const entries = applyReactionPageResult(state, pageData)
               loadMoreBtn?.remove()
               renderReactionRows(content, entries)
-              state.loaded = true
-              state.loadedCount += entries.length
-              state.hasMore = Boolean(pageData.has_more)
-              state.cursor = pageData.next_cursor || null
-
-              if (!state.hasMore) {
-                tab.querySelector('span').textContent = String(state.loadedCount)
-                if (state.loadedCount === 0 && tabKey !== 'all') {
-                  if (document.activeElement === tab || tab.classList?.contains('active')) {
-                    firstTab.show()
-                    firstTabEl.focus?.()
-                  }
-                  tab.parentElement.style.display = 'none'
-                  return
-                }
+              if (syncTabPresentation(tabKey)) {
+                syncLoadMoreButton(tabKey, content)
               }
-
-              syncLoadMoreButton(tabKey, content)
             })
             .catch((error) => {
               if (session !== reactionsModalSession) return
@@ -617,52 +578,43 @@ export const Project = (config) => {
             })
         }
 
-        const fnUpdateContent = (type, entries) => {
-          const tab = modal.querySelector(`button#${type}-tab`)
-          const content = modal.querySelector(`#${type}-tab-content`)
+        const fnUpdateContent = (tabKey, entries) => {
+          const content = modal.querySelector(`#${tabKey}-tab-content`)
           content.innerHTML = ''
-
-          tab.querySelector('span').textContent = hasMoreAll ? '' : entries.length
-
-          if (!hasMoreAll && entries.length === 0 && type !== 'all') {
-            tab.parentElement.style.display = 'none'
+          if (!syncTabPresentation(tabKey)) {
             return
           }
-          tab.parentElement.style.display = 'block'
-
-          if (!hasMoreAll || type === 'all') {
+          if (!hasMoreAll || tabKey === 'all') {
             renderReactionRows(content, entries)
-            syncLoadMoreButton(type, content)
+            syncLoadMoreButton(tabKey, content)
           }
         }
 
-        const thumbsUpData = data.filter((x) => x.types.includes('thumbs_up'))
-        const smileData = data.filter((x) => x.types.includes('smile'))
-        const loveData = data.filter((x) => x.types.includes('love'))
-        const wowData = data.filter((x) => x.types.includes('wow'))
-
         fnUpdateContent('all', data)
-        fnUpdateContent('thumbs-up', thumbsUpData)
-        fnUpdateContent('smile', smileData)
-        fnUpdateContent('love', loveData)
-        fnUpdateContent('wow', wowData)
+        for (const [tabKey, apiType] of Object.entries(REACTION_TYPES_BY_TAB)) {
+          fnUpdateContent(
+            tabKey,
+            data.filter((x) => x.types.includes(apiType)),
+          )
+        }
 
         modal
           .querySelectorAll('#reaction-modal-tab button[data-bs-toggle="tab"]')
           .forEach((btn) => {
             const tabKey = btn.id.replace(/-tab$/, '')
-            btn.onclick = hasMoreAll
-              ? () => {
-                  if (session === reactionsModalSession && !tabStates[tabKey].loaded) {
-                    loadTabPage(tabKey)
-                  }
-                }
-              : null
+            const ensureLoaded = () => {
+              if (session === reactionsModalSession && !tabStates[tabKey].loaded) {
+                loadTabPage(tabKey)
+              }
+            }
+            btn.onclick = hasMoreAll ? ensureLoaded : null
+            btn.addEventListener('shown.bs.tab', ensureLoaded, { once: true })
           })
 
         bootstrapModal.show()
       })
       .catch((error) => {
+        if (session !== reactionsModalSession) return
         showErrorAlert()
         console.error('Failed fetching like list', error)
       })
