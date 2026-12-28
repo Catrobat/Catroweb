@@ -119,6 +119,34 @@ Feature: Get media assets from the API
     And the client response should not contain "Meow Sound"
     And the client response should contain "Embroidery Only" before "Neutral Asset"
 
+  Scenario: A category that does not exist matches no assets
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/media/assets?category_id=550e8400-e29b-41d4-a716-446655449999&limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data" should be '[]'
+    And the JSON response field "has_more" should be "false"
+    And the JSON response should not have field "next_cursor"
+    When I request "GET" "/api/media/assets?category_id=0&limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data" should be '[]'
+    And the JSON response field "has_more" should be "false"
+    And the JSON response should not have field "next_cursor"
+
+  Scenario: An empty category filter lists the assets of every category
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/media/assets?category_id="
+    Then the response status code should be "200"
+    And the client response should contain "Dog Image"
+    And the client response should contain "Meow Sound"
+
+  Scenario: Ranking with a category that does not exist matches no assets
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "GET" "/api/media/assets?flavors=embroidery&category_id=550e8400-e29b-41d4-a716-446655449999&limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data" should be '[]'
+    And the JSON response field "has_more" should be "false"
+    And the JSON response should not have field "next_cursor"
+
   Scenario: No active flavors - falls back to default ordering
     And I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/media/assets?flavors="
