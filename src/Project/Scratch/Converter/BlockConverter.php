@@ -42,6 +42,12 @@ final class BlockConverter
   /** @var array<string, array{id: string, names: list<string>, ids: list<string>, labels: list<array{0: string, 1: string}>, warp: bool}> */
   private array $procedures = [];
 
+  /** @var array<string, string> custom blocks that play a sound picked by a value: Scratch opcode => their proccode */
+  private array $sound_blocks = [];
+
+  /** @var list<\DOMElement> scripts of the custom blocks the converter adds to the sprite */
+  private array $added_scripts = [];
+
   /** @var list<string>|null argument names while converting a procedure body */
   private ?array $arguments = null;
 
@@ -75,6 +81,8 @@ final class BlockConverter
     $this->blocks = array_filter($target['blocks'] ?? [], is_array(...));
     $this->sprite_key = $sprite_key;
     $this->procedures = $this->collectProcedures();
+    $this->sound_blocks = [];
+    $this->added_scripts = [];
 
     $scripts = [];
     foreach ($this->blocks as $block) {
@@ -88,7 +96,7 @@ final class BlockConverter
       }
     }
 
-    return $scripts;
+    return [...$scripts, ...$this->added_scripts];
   }
 
   /** @return list<\DOMElement> userDefinedBrickList entries for the procedures of the last converted target */
@@ -191,9 +199,15 @@ final class BlockConverter
     $this->warp = false;
     $this->loops = 0;
 
+    return $this->definition($procedure['id'], $bricks, $procedure['warp']);
+  }
+
+  /** @param list<\DOMElement> $bricks */
+  private function definition(string $id, array $bricks, bool $warp = false): \DOMElement
+  {
     return $this->script('UserDefinedScript', $bricks, [
-      $this->text('screenRefresh', $procedure['warp'] ? 'false' : 'true'),
-      $this->text('userDefinedBrickID', $procedure['id']),
+      $this->text('screenRefresh', $warp ? 'false' : 'true'),
+      $this->text('userDefinedBrickID', $id),
       $this->list('userDefinedBrickInputs', []),
     ]);
   }
@@ -357,12 +371,7 @@ final class BlockConverter
         // sound
       case 'sound_play':
       case 'sound_playuntildone':
-        $sound = $this->soundOf($b);
-        if (null === $sound) {
-          return [$this->note('play sound with a computed name is not supported')];
-        }
-
-        return [$this->brick('sound_play' === $opcode ? 'PlaySoundBrick' : 'PlaySoundAndWaitBrick', [], [], [$sound])];
+        return [$this->playSound($b, $opcode)];
       case 'sound_stopallsounds': return [$this->brick('StopAllSoundsBrick')];
       case 'sound_setvolumeto': return [$this->brick('SetVolumeToBrick', ['VOLUME' => $this->number($b, 'VOLUME')])];
       case 'sound_changevolumeby': return [$this->brick('ChangeVolumeByNBrick', ['VOLUME_CHANGE' => $this->number($b, 'VOLUME')])];
@@ -538,7 +547,7 @@ final class BlockConverter
       --$this->loops;
     }
 
-    if ($this->warp || [] !== array_filter($body, self::waits(...)) || ($counted && 0 === $this->loops && !self::changesStage($body))) {
+    if ($this->warp || [] !== array_filter($body, $this->waits(...)) || ($counted && 0 === $this->loops && !self::changesStage($body))) {
       return $body;
     }
 
@@ -565,9 +574,13 @@ final class BlockConverter
   }
 
   /** A brick that, run in every pass, takes time; Scratch's "wait 0" only yields, like the end of the pass. */
-  private static function waits(\DOMElement $brick): bool
+  private function waits(\DOMElement $brick): bool
   {
     $type = $brick->getAttribute('type');
+    if ('UserDefinedBrick' === $type && isset($this->sound_blocks['sound_playuntildone'])) {
+      return $this->procedures[$this->sound_blocks['sound_playuntildone']]['id'] === self::childText($brick, 'userDefinedBrickID');
+    }
+
     if ('WaitBrick' === $type) {
       $time = $brick->getElementsByTagName('formula')->item(0);
 
@@ -657,6 +670,99 @@ final class BlockConverter
     };
   }
 
+  private function playSound(array $b, string $opcode): \DOMElement
+  {
+    $name = $this->menu($b, 'SOUND_MENU');
+    if (null === $name && $this->model->soundCount($this->sprite_key) > 0) {
+      return $this->call($this->soundBlock($opcode), ['sound' => $this->textInput($b, 'SOUND_MENU')]);
+    }
+
+    $sound = $this->model->sound($this->sprite_key, (string) $name);
+
+    return null === $sound
+      ? $this->note('play missing sound "'.$name.'"')
+      : $this->brick('sound_play' === $opcode ? 'PlaySoundBrick' : 'PlaySoundAndWaitBrick', [], [], [$sound]);
+  }
+
+  /**
+   * Pocket Code's sound bricks name one sound each. For a sound picked by a value, such as "play sound (pick random 1
+   * to 5)", the sprite gets two custom blocks: "play sound" finds the sound's number like Scratch, "play sound number"
+   * plays it. Being inputs, both values are worked out once: a random number asked again in every "if" would play no
+   * sound or several.
+   *
+   * @return string proccode of "play sound"
+   */
+  private function soundBlock(string $opcode): string
+  {
+    if (isset($this->sound_blocks[$opcode])) {
+      return $this->sound_blocks[$opcode];
+    }
+
+    $count = $this->model->soundCount($this->sprite_key);
+    $until_done = 'sound_playuntildone' === $opcode ? ' until done' : '';
+    $by_number = $this->addProcedure('play sound number %s'.$until_done, 'number', [
+      // A name that doesn't exist has the number NaN, for Catroid more than any other: no sound, like in Scratch.
+      $this->brick('IfThenLogicBeginBrick', ['IF_CONDITION' => Formula::op('SMALLER_OR_EQUAL', Formula::input('number'), Formula::number($count))], [
+        $this->list('ifBranchBricks', $this->soundTree(1, $count, '' !== $until_done)),
+      ]),
+    ]);
+
+    $sound = Formula::input('sound');
+    $names = $this->model->helper($this->model->isStage($this->sprite_key) ? 'stage sound names' : 'sound names');
+    // Scratch cuts the number off. MINUS makes NaN of text, where FLOOR and ROUND alone would make 0 of it.
+    $number = self::wrappedIndex(Formula::fn('FLOOR', Formula::op('MINUS', $sound, Formula::number(1))), $count);
+
+    return $this->sound_blocks[$opcode] = $this->addProcedure('play sound %s'.$until_done, 'sound', [
+      $this->call($by_number, ['number' => self::byNameOrNumber($sound, $names, $count, $number)]),
+    ]);
+  }
+
+  /**
+   * Plays the sound with the number in the input. Every "if" halves the sounds: Pocket Code passes nested ones in one
+   * step, but takes a step for each in a row.
+   * "Until done" waits by itself: for PlaySoundAndWaitBrick, Catroid opens the file to read how long it takes, and it
+   * would do so for all of the sounds at every call.
+   *
+   * @return list<\DOMElement>
+   */
+  private function soundTree(int $first, int $last, bool $until_done): array
+  {
+    if ($first === $last) {
+      $play = $this->brick('PlaySoundBrick', [], [], [$this->model->soundElement($this->sprite_key, $first - 1)]);
+      $seconds = Formula::number($this->model->soundSeconds($this->sprite_key, $first - 1));
+
+      return $until_done ? [$play, $this->brick('WaitBrick', ['TIME_TO_WAIT_IN_SECONDS' => $seconds])] : [$play];
+    }
+
+    $middle = intdiv($first + $last, 2);
+
+    return [$this->brick('IfLogicBeginBrick', ['IF_CONDITION' => Formula::op('SMALLER_OR_EQUAL', Formula::input('number'), Formula::number($middle))], [
+      $this->list('elseBranchBricks', $this->soundTree($middle + 1, $last, $until_done)),
+      $this->list('ifBranchBricks', $this->soundTree($first, $middle, $until_done)),
+    ])];
+  }
+
+  /**
+   * Adds a custom block with one input to the sprite.
+   *
+   * @param list<\DOMElement> $bricks
+   *
+   * @return string its proccode: the given one, unless the project has a block of that name
+   */
+  private function addProcedure(string $name, string $input, array $bricks): string
+  {
+    $proccode = $name;
+    for ($n = 2; isset($this->procedures[$proccode]); ++$n) {
+      $proccode = $name.' '.$n;
+    }
+
+    $id = self::uuid();
+    $this->procedures[$proccode] = ['id' => $id, 'names' => [$input], 'ids' => [], 'labels' => self::labels($proccode, [$input]), 'warp' => false];
+    $this->added_scripts[] = $this->definition($id, $bricks);
+
+    return $proccode;
+  }
+
   private function procedureCall(array $b): \DOMElement
   {
     $proccode = (string) ($b['mutation']['proccode'] ?? '');
@@ -665,21 +771,29 @@ final class BlockConverter
       return $this->note('call of the unknown custom block "'.$proccode.'"');
     }
 
-    $list = $this->doc->createElement('formulaList');
+    $inputs = [];
     foreach ($procedure['ids'] as $i => $argument_id) {
-      if (!isset($procedure['names'][$i])) {
-        continue;
+      if (isset($procedure['names'][$i])) {
+        $inputs[$procedure['names'][$i]] = isset($b['inputs'][$argument_id]) ? $this->formulaOfInput($b, $argument_id, 'text') : Formula::string('');
       }
+    }
 
-      $formula = isset($b['inputs'][$argument_id]) ? $this->formulaOfInput($b, $argument_id, 'text') : Formula::string('');
-      $list->appendChild($formula->toElement($this->doc, 'formula', ['input' => $procedure['names'][$i]]));
+    return $this->call($proccode, $inputs);
+  }
+
+  /** @param array<string, Formula> $inputs values by the name of the input */
+  private function call(string $proccode, array $inputs): \DOMElement
+  {
+    $list = $this->doc->createElement('formulaList');
+    foreach ($inputs as $name => $formula) {
+      $list->appendChild($formula->toElement($this->doc, 'formula', ['input' => (string) $name]));
     }
 
     $brick = $this->brick('UserDefinedBrick');
     $brick->appendChild($list);
     $brick->appendChild($this->text('isCallingBrick', 'true'));
     $brick->appendChild($this->dataList($proccode));
-    $brick->appendChild($this->text('userDefinedBrickID', $procedure['id']));
+    $brick->appendChild($this->text('userDefinedBrickID', $this->procedures[$proccode]['id']));
 
     return $brick;
   }
@@ -731,26 +845,36 @@ final class BlockConverter
         $names[$i] = $unique;
       }
 
-      $labels = [];
-      $argument = 0;
-      foreach (preg_split('/(%[snb])/', $proccode, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
-        if (1 === preg_match('/^%[snb]$/', $part)) {
-          $labels[] = ['input', $names[$argument++] ?? 'input'];
-        } elseif ('' !== trim($part)) {
-          $labels[] = ['label', trim($part)];
-        }
-      }
-
       $procedures[$proccode] = [
         'id' => self::uuid(),
         'names' => array_values($names),
         'ids' => $ids,
-        'labels' => $labels,
+        'labels' => self::labels($proccode, $names),
         'warp' => true === ($mutation['warp'] ?? false) || 'true' === ($mutation['warp'] ?? null),
       ];
     }
 
     return $procedures;
+  }
+
+  /**
+   * @param array<int, string> $names of the inputs
+   *
+   * @return list<array{0: string, 1: string}>
+   */
+  private static function labels(string $proccode, array $names): array
+  {
+    $labels = [];
+    $argument = 0;
+    foreach (preg_split('/(%[snb])/', $proccode, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
+      if (1 === preg_match('/^%[snb]$/', $part)) {
+        $labels[] = ['input', $names[$argument++] ?? 'input'];
+      } elseif ('' !== trim($part)) {
+        $labels[] = ['label', trim($part)];
+      }
+    }
+
+    return $labels;
   }
 
   // ---- formulas ----
@@ -934,14 +1058,14 @@ final class BlockConverter
   }
 
   /**
-   * Scratch switches to the costume with that name, else treats the value as a number. The converter gives
-   * such sprites a list of their costume names to look the name up in.
+   * Scratch picks the costume or sound with that name, else treats the value as a number. The converter gives
+   * such sprites a list of their costume or sound names to look the name up in.
    */
-  private static function byNameOrNumber(Formula $value, string $names, int $count): Formula
+  private static function byNameOrNumber(Formula $value, string $names, int $count, ?Formula $number = null): Formula
   {
     $index = Formula::fn('INDEX_OF_ITEM', $value, Formula::userList($names));
 
-    return Formula::fn('IF_THEN_ELSE', Formula::op('GREATER_THAN', $index, Formula::number(0)), $index, self::wrapped($value, $count));
+    return Formula::fn('IF_THEN_ELSE', Formula::op('GREATER_THAN', $index, Formula::number(0)), $index, $number ?? self::wrapped($value, $count));
   }
 
   /**
@@ -950,7 +1074,11 @@ final class BlockConverter
    */
   private static function wrapped(Formula $value, int $count): Formula
   {
-    $zero_based = Formula::op('MINUS', Formula::fn('ROUND', $value), Formula::number(1));
+    return self::wrappedIndex(Formula::op('MINUS', Formula::fn('ROUND', $value), Formula::number(1)), $count);
+  }
+
+  private static function wrappedIndex(Formula $zero_based, int $count): Formula
+  {
     $n = Formula::number(max(1, $count));
 
     return Formula::op('PLUS', Formula::op('MINUS', $zero_based, Formula::op('MULT', $n, Formula::fn('FLOOR', Formula::op('DIVIDE', $zero_based, $n)))), Formula::number(1));
@@ -1122,13 +1250,6 @@ final class BlockConverter
     $block = \is_string($value) ? ($this->blocks[$value] ?? null) : null;
 
     return null !== $block && 'event_broadcast_menu' === ($block['opcode'] ?? null) ? $this->field($block, 'BROADCAST_OPTION') : null;
-  }
-
-  private function soundOf(array $b): ?\DOMElement
-  {
-    $name = $this->menu($b, 'SOUND_MENU');
-
-    return null === $name ? null : $this->model->sound($this->sprite_key, $name);
   }
 
   private function monitor(array $b): \DOMElement

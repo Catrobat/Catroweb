@@ -17,9 +17,10 @@ class ScratchToCatrobatConverter
   /**
    * Raise when a change should reach projects converted before it: older copies are converted again on their next
    * import, or all at once with catro:scratch:reconvert. 2: loops yield a frame per pass, like Scratch. 4: "create
-   * clone of <sprite>" is a native CloneBrick. 5: collision checks use converted sprite names.
+   * clone of <sprite>" is a native CloneBrick. 5: collision checks use converted sprite names. 6: sounds picked by a
+   * value are played.
    */
-  public const int VERSION = 5;
+  public const int VERSION = 6;
 
   private const string SCENE = 'Scene';
   private const int MAX_BLOCKS = 100_000;
@@ -139,6 +140,9 @@ class ScratchToCatrobatConverter
         $stage['lists'][$model->helper('backdrop names')] = [$model->helper('backdrop names'), array_column($stage['costumes'] ?? [], 'name')];
       }
     }
+    if (self::picksSounds($stage)) {
+      $stage['lists'][$model->helper('stage sound names')] = [$model->helper('stage sound names'), array_column($stage['sounds'] ?? [], 'name')];
+    }
 
     $keyed = [ProjectModel::STAGE => $stage];
     $model->addTarget(ProjectModel::STAGE, $stage, 'Background');
@@ -152,6 +156,10 @@ class ScratchToCatrobatConverter
 
       if (self::switchesByComputedName($sprite, 'looks_switchcostumeto', 'COSTUME')) {
         $sprite['lists'][$model->helper('costume names')] = [$model->helper('costume names'), array_column($sprite['costumes'] ?? [], 'name')];
+      }
+
+      if (self::picksSounds($sprite)) {
+        $sprite['lists'][$model->helper('sound names')] = [$model->helper('sound names'), array_column($sprite['sounds'] ?? [], 'name')];
       }
 
       $name = (string) $sprite['name'];
@@ -220,7 +228,7 @@ class ScratchToCatrobatConverter
    * @param array<string, string> $files    archive path => bytes, filled here
    * @param float                 $deadline microtime(true) after which the conversion gives up
    *
-   * @return array{0: list<array{name: string, file: string}>, 1: list<array{name: string, file: string}>}
+   * @return array{0: list<array{name: string, file: string}>, 1: list<array{name: string, file: string, seconds: float}>}
    */
   private function media(array $target, array $assets, array &$files, float $deadline): array
   {
@@ -243,7 +251,8 @@ class ScratchToCatrobatConverter
       [$bytes, $extension] = $this->assets->playableSound($assets[(string) $sound['md5ext']] ?? throw new ScratchConversionException('Missing sound.'), $sound, $deadline);
       $file = self::uniqueFile($files, self::SCENE.'/sounds/', (string) $sound['name'], (string) $sound['assetId'], $extension);
       $files[self::SCENE.'/sounds/'.$file] = $bytes;
-      $sounds[] = ['name' => (string) $sound['name'], 'file' => $file];
+      $rate = (float) ($sound['rate'] ?? 0);
+      $sounds[] = ['name' => (string) $sound['name'], 'file' => $file, 'seconds' => $rate > 0 ? round((float) ($sound['sampleCount'] ?? 0) / $rate, 2) : 0.0];
     }
 
     return [$looks, $sounds];
@@ -666,7 +675,7 @@ class ScratchToCatrobatConverter
   }
 
   /**
-   * Whether a target switches costume/backdrop to a computed value (a reporter dropped into the menu).
+   * Whether a target switches costume/backdrop to, or plays, a computed value (a reporter dropped into the menu).
    *
    * @param array<string, mixed> $target
    */
@@ -685,6 +694,12 @@ class ScratchToCatrobatConverter
     }
 
     return false;
+  }
+
+  /** @param array<string, mixed> $target */
+  private static function picksSounds(array $target): bool
+  {
+    return self::switchesByComputedName($target, 'sound_play', 'SOUND_MENU') || self::switchesByComputedName($target, 'sound_playuntildone', 'SOUND_MENU');
   }
 
   /** @param array<string, string> $files */

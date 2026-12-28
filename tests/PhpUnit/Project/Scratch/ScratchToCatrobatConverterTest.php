@@ -525,6 +525,68 @@ final class ScratchToCatrobatConverterTest extends TestCase
     }
   }
 
+  /** Scratch looks for a sound of that name first, then takes the value as a number, cut off and wrapped around. */
+  public function testASoundPickedByAValueIsTheOneScratchPlays(): void
+  {
+    $seconds = ['pop' => '0.5', 'Meow' => '1', 'drum' => '1.5', '2nd' => '2'];
+    $picks = [
+      'Meow' => 'Meow', '1' => 'pop', '4' => '2nd', '5' => 'pop', '0' => '2nd', '-1' => 'drum', '2.7' => 'Meow', '1000' => '2nd',
+      'meow' => null, 'purr' => null, '' => null,
+    ];
+    foreach (['sound_play', 'sound_playuntildone'] as $opcode) {
+      $xpath = new \DOMXPath(self::convertPlayingX($opcode, array_keys($seconds)));
+      $call = ($xpath->query('//script[@type="BroadcastScript"]/brickList/brick[@type="UserDefinedBrick"]') ?: null)?->item(0);
+      $this->assertInstanceOf(\DOMElement::class, $call);
+      foreach ($picks as $value => $name) {
+        $expected = null === $name ? [] : ('sound_play' === $opcode ? [$name] : [$name, $seconds[$name].' s']);
+        $this->assertSame($expected, self::soundsPlayed($xpath, $call, (string) $value, array_keys($seconds)), $opcode.' '.$value);
+      }
+    }
+  }
+
+  public function testALoopNeedsNoPauseWhenItWaitsForAPickedSound(): void
+  {
+    foreach (['sound_play' => 1.0, 'sound_playuntildone' => 0.0] as $opcode => $pauses) {
+      $xpath = new \DOMXPath(self::convertPlayingX($opcode, ['a', 'b'], [
+        'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'loop', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+        'loop' => ['opcode' => 'control_forever', 'next' => null, 'inputs' => ['SUBSTACK' => [2, 'play']], 'fields' => []],
+      ]));
+      $this->assertSame($pauses, $xpath->evaluate('count(//script[@type="BroadcastScript"]//loopBricks/brick[last()][@type="WaitBrick"])'), $opcode);
+    }
+  }
+
+  public function testASoundPickedByAValueIsWorkedOutOnce(): void
+  {
+    $random = ['opcode' => 'operator_random', 'inputs' => ['FROM' => [1, [4, '1']], 'TO' => [1, [4, '3']]], 'fields' => []];
+    $xpath = new \DOMXPath(self::convertPlayingX('sound_play', ['a', 'b', 'c'], ['x' => $random]));
+    $this->assertSame(1.0, $xpath->evaluate('count(//*[type="FUNCTION" and value="RAND"])'));
+  }
+
+  public function testCustomBlocksForSoundsStayClearOfTheProjectsOwn(): void
+  {
+    $xpath = new \DOMXPath(self::convertPlayingX('sound_play', ['a', 'b'], [
+      'def' => ['opcode' => 'procedures_definition', 'next' => null, 'topLevel' => true, 'inputs' => ['custom_block' => [1, 'proto']], 'fields' => []],
+      'proto' => ['opcode' => 'procedures_prototype', 'shadow' => true, 'inputs' => [], 'fields' => [], 'mutation' => [
+        'proccode' => 'play sound %s', 'argumentids' => '["id1"]', 'argumentnames' => '["which"]', 'warp' => 'false',
+      ]],
+    ]));
+    $call = '//script[@type="BroadcastScript"]//brick[@type="UserDefinedBrick"]';
+    $this->assertSame('2', self::text($xpath, $call.'//userDefinedBrickLabel[last()]/label'));
+    $id = self::text($xpath, $call.'/userDefinedBrickID');
+    $this->assertSame(1.0, $xpath->evaluate('count(//userDefinedBrickList/brick[userDefinedBrickID="'.$id.'"])'));
+    $this->assertSame(1.0, $xpath->evaluate('count(//script[@type="UserDefinedScript"][userDefinedBrickID="'.$id.'"])'));
+  }
+
+  public function testSoundsThatDoNotExistBecomeNotes(): void
+  {
+    $menu = ['opcode' => 'sound_sounds_menu', 'shadow' => true, 'inputs' => [], 'fields' => ['SOUND_MENU' => ['gone', null]]];
+    foreach (['play missing sound "gone"' => [['pop'], ['x' => $menu]], 'play missing sound ""' => [[], []]] as $note => [$names, $blocks]) {
+      $xpath = new \DOMXPath(self::convertPlayingX('sound_play', $names, $blocks));
+      $this->assertSame('[Scratch] '.$note, self::text($xpath, '//brick[@type="NoteBrick"]/formulaList/formula/value'));
+      $this->assertSame(0.0, $xpath->evaluate('count(//brick[@type="UserDefinedBrick"])'));
+    }
+  }
+
   public function testSavedListItemsAreStoredWithOneBrickPerList(): void
   {
     $xml = self::convertBlocks([], ['lists' => [
@@ -739,28 +801,125 @@ final class ScratchToCatrobatConverterTest extends TestCase
     return $references->length;
   }
 
-  /** Evaluates a formula like Catroid's FormulaElement does, for the few element types the costume wrap uses. */
+  /**
+   * The names of the sounds a brick plays and the seconds it waits, as Catroid runs custom blocks and "if"s.
+   *
+   * @param float|string $x     value of the variable, or of the custom block's input
+   * @param list<string> $names of the sprite's sounds, also the list to look a name up in
+   *
+   * @return list<string>
+   */
+  private static function soundsPlayed(\DOMXPath $xpath, \DOMElement $brick, float|string $x, array $names): array
+  {
+    $sound = self::child($brick, 'sound');
+    if (null !== $sound) {
+      $reference = $sound->getAttribute('reference');
+      $name = $xpath->evaluate('string('.('' === $reference ? '.' : $reference).'/@name)', $sound);
+      self::assertIsString($name);
+
+      return [$name];
+    }
+
+    $formula = ($xpath->query('formulaList/formula', $brick) ?: null)?->item(0);
+    self::assertInstanceOf(\DOMElement::class, $formula);
+    $value = self::valueOf($formula, $x, $names);
+    if ('WaitBrick' === $brick->getAttribute('type')) {
+      return [(string) $value.' s'];
+    }
+
+    $custom = 'UserDefinedBrick' === $brick->getAttribute('type');
+    $inside = match (true) {
+      $custom => '//script[@type="UserDefinedScript"][userDefinedBrickID="'.self::child($brick, 'userDefinedBrickID')?->textContent.'"]/brickList/brick',
+      0.0 !== $value => 'ifBranchBricks/brick',
+      default => 'elseBranchBricks/brick',
+    };
+    $played = [];
+    foreach ($xpath->query($inside, $brick) ?: [] as $inner) {
+      self::assertInstanceOf(\DOMElement::class, $inner);
+      $played = [...$played, ...self::soundsPlayed($xpath, $inner, $custom ? $value : $x, $names)];
+    }
+
+    return $played;
+  }
+
   private static function evaluate(\DOMElement $element, float $x): float
   {
+    $value = self::valueOf($element, $x, []);
+    self::assertIsFloat($value);
+
+    return $value;
+  }
+
+  /**
+   * Evaluates a formula like Catroid's FormulaElement does, for the few element types the tests use.
+   *
+   * @param float|string $x    value of the variable, or of the custom block's input
+   * @param list<string> $list the items of the user list
+   */
+  private static function valueOf(\DOMElement $element, float|string $x, array $list): float|string
+  {
     $child = static fn (string $name): ?\DOMElement => self::child($element, $name);
+    $type = (string) $child('type')?->textContent;
     $value = (string) $child('value')?->textContent;
     $left_child = $child('leftChild');
     $right_child = $child('rightChild');
-    $left = null === $left_child ? null : self::evaluate($left_child, $x);
-    $right = null === $right_child ? 0.0 : self::evaluate($right_child, $x);
+    $left = null === $left_child ? null : self::valueOf($left_child, $x, $list);
+    $right = null === $right_child ? 0.0 : self::valueOf($right_child, $x, $list);
+    if ('INDEX_OF_ITEM' === $value) {
+      $index = array_search($left, $list, true);
 
-    return match ((string) $child('type')?->textContent.' '.$value) {
+      return false === $index ? 0.0 : (float) ($index + 1);
+    }
+
+    if ('IF_THEN_ELSE' === $value) {
+      $else = self::child($element, 'additionalChildren')?->firstElementChild;
+      self::assertInstanceOf(\DOMElement::class, $else);
+
+      return 0.0 === $left ? self::valueOf($else, $x, $list) : $right;
+    }
+
+    if (\in_array($type, ['OPERATOR', 'FUNCTION'], true)) { // text is no number in an operator, and 0 in a function
+      $left = null === $left || is_numeric($left) ? $left : ('OPERATOR' === $type ? NAN : 0.0);
+      $right = is_numeric($right) ? $right : NAN;
+    }
+
+    return match ($type.' '.$value) {
       'NUMBER '.$value => (float) $value,
-      'USER_VARIABLE x', 'SENSOR TIMER' => $x,
+      'USER_VARIABLE x', 'SENSOR TIMER', 'USER_DEFINED_BRICK_INPUT '.$value => $x,
+      'USER_LIST '.$value => $value,
       'BRACKET ' => $right,
-      'OPERATOR PLUS' => $left + $right,
-      'OPERATOR MINUS' => null === $left ? -$right : $left - $right,
-      'OPERATOR MULT' => $left * $right,
-      'OPERATOR DIVIDE' => $left / $right,
+      'OPERATOR PLUS' => (float) $left + (float) $right,
+      'OPERATOR MINUS' => null === $left ? -(float) $right : (float) $left - (float) $right,
+      'OPERATOR MULT' => (float) $left * (float) $right,
+      'OPERATOR DIVIDE' => (float) $left / (float) $right,
+      'OPERATOR GREATER_THAN' => (float) ((float) $left > (float) $right),
+      'OPERATOR SMALLER_OR_EQUAL' => (float) ((float) $left <= (float) $right),
       'FUNCTION ROUND' => (float) max(PHP_INT_MIN, min(PHP_INT_MAX, floor((float) $left + 0.5))), // Java's Math.round to long
       'FUNCTION FLOOR' => floor((float) $left),
       default => throw new \LogicException('Unexpected formula element '.$value),
     };
+  }
+
+  /**
+   * A sprite that plays the sound its variable x picks. The first one takes half a second, each other half a second more.
+   *
+   * @param list<string>                        $names  of its sounds
+   * @param array<string, array<string, mixed>> $blocks more blocks; one called x picks the sound instead
+   */
+  private static function convertPlayingX(string $opcode, array $names, array $blocks = []): \DOMDocument
+  {
+    return self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'play', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'play' => ['opcode' => $opcode, 'next' => null, 'inputs' => ['SOUND_MENU' => [3, 'x', 'menu']], 'fields' => []],
+      'menu' => ['opcode' => 'sound_sounds_menu', 'shadow' => true, 'inputs' => [], 'fields' => ['SOUND_MENU' => ['pop', null]]],
+      'x' => ['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]],
+      ...$blocks,
+    ], [
+      'variables' => ['v1' => ['x', 0]],
+      'sounds' => array_map(static fn (string $name, int $i): array => [
+        'name' => $name, 'md5ext' => 'a.mp3', 'assetId' => 'a', 'dataFormat' => 'mp3', 'rate' => 48000, 'sampleCount' => 24000 * ($i + 1),
+      ], $names, array_keys($names)),
+    ], ['a.mp3' => 'ID3']);
   }
 
   /**
