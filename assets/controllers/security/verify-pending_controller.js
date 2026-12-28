@@ -58,7 +58,7 @@ export default class extends Controller {
         },
         body: JSON.stringify(data),
       })
-      await this.handleResponse(response)
+      await this.handleResponse(response, email)
     } catch {
       this.showFeedback(this.errorTextValue, 'danger')
     } finally {
@@ -66,12 +66,12 @@ export default class extends Controller {
     }
   }
 
-  async handleResponse(response) {
+  async handleResponse(response, submittedEmail) {
     if (response.status === 204) {
       if (this.hasPasswordTarget) {
         this.passwordTarget.value = ''
       }
-      this.currentEmail = this.emailTarget.value.trim()
+      this.currentEmail = submittedEmail
       this.showFeedback(this.changedTextValue, 'success')
     } else if (response.status === 422) {
       const body = await response.json().catch(() => null)
