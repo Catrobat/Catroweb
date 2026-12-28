@@ -454,21 +454,25 @@ export class ProjectList {
         })
         if (result.isConfirmed) {
           const baseUrl = ds.baseUrl || ''
-          const delResp = await fetch(`${baseUrl}/api/projects/${projectId}`, {
-            method: 'DELETE',
-            credentials: 'same-origin',
-          })
-          if (delResp.ok) {
-            wrapper.remove()
-            this.observeEnd()
-          } else {
-            const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
-            showSnackbar(
-              '#share-snackbar',
-              ds.transDeleteError || 'Failed to delete project.',
-              SnackbarDuration.error,
-            )
+          try {
+            const delResp = await fetch(`${baseUrl}/api/projects/${projectId}`, {
+              method: 'DELETE',
+              credentials: 'same-origin',
+            })
+            if (delResp.ok) {
+              wrapper.remove()
+              this.observeEnd()
+              return
+            }
+          } catch (error) {
+            console.error('Failed to delete project:', error)
           }
+          const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
+          showSnackbar(
+            '#share-snackbar',
+            ds.transDeleteError || 'Failed to delete project.',
+            SnackbarDuration.error,
+          )
         }
       })
     })
