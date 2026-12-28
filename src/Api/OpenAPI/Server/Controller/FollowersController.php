@@ -99,6 +99,7 @@ class FollowersController extends Controller
       $message = match ($responseCode) {
         200 => 'OK',
         401 => 'Invalid JWT token | JWT token not found | JWT token expired',
+        403 => 'Insufficient privileges, action not allowed.',
         404 => 'Not found',
         422 => 'Unprocessable Entity',
         429 => 'Too Many Requests',
