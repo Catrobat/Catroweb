@@ -53,7 +53,12 @@ test('the featured video has a native play button and focuses the named player',
   assert.equal(event, 'click')
   activate()
   assert.equal(iframe.title, slide.title)
-  assert.equal(iframe.src, `${slide.videoUrl}?autoplay=1&controls=1`)
+  assert.equal(
+    iframe.src,
+    'https://www.youtube-nocookie.com/embed/example?autoplay=1&controls=1',
+    'the only YouTube host the CSP allows',
+  )
+  assert.equal(iframe.referrerPolicy, 'strict-origin-when-cross-origin')
   assert.deepEqual(button.replaceWith.mock.calls[0].arguments, [iframe])
   assert.equal(iframe.focus.mock.callCount(), 1)
   assert.equal(banner.carouselInstance.pause.mock.callCount(), 1)

@@ -149,6 +149,13 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
       return;
     }
 
+    // Minors take no part in following, in either direction; unfollowing stays possible.
+    if ($user->isMinor() || $user_to_follow->isMinor()) {
+      $responseCode = Response::HTTP_FORBIDDEN;
+
+      return;
+    }
+
     if ($user->getFollowing()->contains($user_to_follow)) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 

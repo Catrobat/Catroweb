@@ -234,6 +234,7 @@ sensor/gamepadStick/testSimulatedStickPositionReachesSensors.catrobat	pass
 sensor/gamepadStick/testStickPositionIsLimitedTo100.catrobat	pass	
 sensor/gamepadStick/testStickSensorsAreZeroAtStageStart.catrobat	pass	
 sensor/gamepadStick/testWhenConditionWithStickSensor.catrobat	pass	
+sensor/testCameraDistanceWithoutPreview.catrobat	pass	
 sensor/testStageWidthStageHeightSensorPortrait1080x2050.catrobat	pass	
 sensor/testStageWidthStageHeightSensorsMaximized350x3000.catrobat	pass	
 sensor/testStageWidthStageHeightSensorsSquare1080x1080.catrobat	pass	

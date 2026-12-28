@@ -42,6 +42,30 @@ Feature: List studios
     Then the response status code should be "200"
     And the client response should contain "Studio3"
 
+  Scenario: Paging does not repeat a studio when one is created between two pages
+    When I GET "/api/studios?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"Studio3"'
+    And I save the next_cursor from the response
+    Given there are studios:
+      | id | name    | created_on          |
+      | 4  | Studio4 | 2026-01-01 12:00:00 |
+    When I request page 2 with the saved cursor at "/api/studios?limit=1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"Studio2"'
+
+  Scenario: Paging follows the creation date, then the id
+    Given there are studios:
+      | id | name   | created_on          |
+      | 0  | Newest | 2026-01-01 12:00:00 |
+    When I GET "/api/studios?limit=1"
+    Then the JSON response field "data.0.name" should be '"Newest"'
+    And I save the next_cursor from the response
+    When I request page 2 with the saved cursor at "/api/studios?limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"Studio3"'
+    And the JSON response field "data.1.name" should be '"Studio2"'
+
   Scenario: Invalid cursor returns 400
     When I GET "/api/studios?cursor=invalid!!"
     Then the response status code should be "400"

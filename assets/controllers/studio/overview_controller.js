@@ -3,7 +3,7 @@ import AcceptLanguage from '../../Api/AcceptLanguage'
 import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
-import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { replaceSnackbar, SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleAccountState403 } from '../../Security/AccountStateErrorHandler'
 
 /* stimulusFetch: 'lazy' */
@@ -154,6 +154,7 @@ export default class extends Controller {
       }
       if (!response.ok) {
         console.error('Failed to fetch my studios:', response.status)
+        this._showLoadError()
         return
       }
 
@@ -172,6 +173,7 @@ export default class extends Controller {
     } catch (error) {
       if (generation === this.myGeneration) {
         console.error('Error fetching my studios:', error)
+        this._showLoadError()
       }
     } finally {
       if (generation === this.myGeneration) {
@@ -217,6 +219,7 @@ export default class extends Controller {
       }
       if (!response.ok) {
         console.error('Failed to fetch studios:', response.status)
+        this._showLoadError()
         return
       }
 
@@ -240,6 +243,7 @@ export default class extends Controller {
     } catch (error) {
       if (generation === this.exploreGeneration) {
         console.error('Error fetching studios:', error)
+        this._showLoadError()
       }
     } finally {
       if (generation === this.exploreGeneration) {
@@ -247,6 +251,11 @@ export default class extends Controller {
         this._removeSkeletons(container)
       }
     }
+  }
+
+  // Replaces instead of queueing: both lists load at once and usually fail together.
+  _showLoadError() {
+    replaceSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
   }
 
   _removeSkeletons(container) {

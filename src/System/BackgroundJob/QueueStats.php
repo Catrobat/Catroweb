@@ -32,9 +32,10 @@ class QueueStats
   {
     $stats = array_fill_keys([...self::QUEUES, 'failed'], ['waiting' => 0, 'running' => 0, 'oldest_waiting_seconds' => null]);
     try {
+      // Messenger writes these times in UTC; NOW() is in the database's time zone.
       $rows = $this->connection->fetchAllAssociative(
         'SELECT queue_name, delivered_at IS NULL AS waiting, COUNT(*) AS n, MIN(available_at) AS oldest
-         FROM messenger_messages WHERE available_at <= NOW() OR delivered_at IS NOT NULL GROUP BY queue_name, delivered_at IS NULL'
+         FROM messenger_messages WHERE available_at <= UTC_TIMESTAMP() OR delivered_at IS NOT NULL GROUP BY queue_name, delivered_at IS NULL'
       );
     } catch (\Throwable) {
       return $stats; // no queue table: tests run every job synchronously

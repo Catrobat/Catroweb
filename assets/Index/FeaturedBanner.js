@@ -246,7 +246,14 @@ export class FeaturedBanner {
 
     container.addEventListener('click', () => {
       const iframe = document.createElement('iframe')
-      iframe.src = `${slide.videoUrl}?autoplay=1&controls=1`
+      // The CSP frame-src allows only the no-cookie host, and YouTube refuses to play without a
+      // referrer (error 153), which the site's own Referrer-Policy header withholds.
+      const embedUrl = slide.videoUrl.replace(
+        /^https:\/\/(www\.)?youtube\.com\//,
+        'https://www.youtube-nocookie.com/',
+      )
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin'
+      iframe.src = `${embedUrl}?autoplay=1&controls=1`
       iframe.title = slide.title || playLabel
       iframe.className = 'carousel-item__image d-block w-100'
       iframe.style.aspectRatio = '1024 / 600'

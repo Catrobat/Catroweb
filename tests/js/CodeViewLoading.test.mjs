@@ -100,6 +100,31 @@ function success() {
   return Response.json({ scenes: [] })
 }
 
+test('Code View links each object tab to its own named panel', async (t) => {
+  const sprite = { name: 'Cat', looks: [{ name: 'Costume' }], sounds: [{ name: 'Meow' }] }
+  const group = { ...sprite, is_group: true, children: [sprite] }
+  const view = createView(t, async () =>
+    Response.json({ scenes: [{ objects: [group, sprite] }, { objects: [sprite] }] }),
+  )
+
+  await view.toggle()
+
+  const { innerHTML } = view.panel
+  const tabs = [
+    ...innerHTML.matchAll(
+      /role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="(true|false)" tabindex="(0|-1)"/g,
+    ),
+  ]
+  assert.equal(tabs.length, 12)
+  assert.equal(new Set(tabs.map(([, tabId]) => tabId)).size, 12)
+  assert.equal(new Set(tabs.map(([, , panelId]) => panelId)).size, 12)
+  assert.equal(tabs.filter(([, , , selected]) => selected === 'true').length, 4)
+  for (const [, tabId, panelId, selected, tabIndex] of tabs) {
+    assert.equal(tabIndex, selected === 'true' ? '0' : '-1')
+    assert.ok(innerHTML.includes(`role="tabpanel" id="${panelId}" aria-labelledby="${tabId}"`))
+  }
+})
+
 test('reopening the code view during loading reuses the pending request', async (t) => {
   const { promise, resolve } = Promise.withResolvers()
   const view = createView(t, () => promise)

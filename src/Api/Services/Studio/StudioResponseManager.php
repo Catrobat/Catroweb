@@ -130,14 +130,15 @@ class StudioResponseManager extends AbstractResponseManager
   /**
    * @param Studio[] $studios
    */
-  public function createStudioListResponse(array $studios, bool $has_more, ?User $user = null, ?int $current_offset = null): StudioListResponse
+  public function createStudioListResponse(array $studios, bool $has_more, ?User $user = null): StudioListResponse
   {
     $data = $this->createStudioResponses($studios, $user);
 
     $next_cursor = null;
     if ($has_more && [] !== $studios) {
-      $offset = ($current_offset ?? 0) + count($studios);
-      $next_cursor = base64_encode((string) $offset);
+      $last = end($studios);
+      $created_on = $last->getCreatedOn() ?? throw new \LogicException('Studio must have a creation date.');
+      $next_cursor = $this->encodeDateKeysetCursor($created_on, (string) $last->getId());
     }
 
     return (new StudioListResponse())
@@ -227,6 +228,8 @@ class StudioResponseManager extends AbstractResponseManager
       ->setAuthor($project->getUser()?->getUsername())
       ->setAuthorId($project->getUser()?->getId())
       ->setNotForKids($project->getNotForKids())
+      ->setViews($project->getViews())
+      ->setDownloads($project->getDownloads())
     ;
   }
 
@@ -243,7 +246,8 @@ class StudioResponseManager extends AbstractResponseManager
     $next_cursor = null;
     if ($has_more && [] !== $comments) {
       $last = end($comments);
-      $next_cursor = base64_encode((string) $last->getId());
+      $upload_date = $last->getUploadDate() ?? throw new \LogicException('Studio comment must have an upload date.');
+      $next_cursor = $this->encodeDateKeysetCursor($upload_date, (string) $last->getId());
     }
 
     return (new StudioCommentListResponse())

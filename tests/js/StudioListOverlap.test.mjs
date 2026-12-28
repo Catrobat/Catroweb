@@ -12,7 +12,7 @@ const modules = new Map([
   ['../../Layout/ImageVariants', 'export function buildPictureHTML() { return "" }'],
   [
     '../../Layout/Snackbar',
-    'export const SnackbarDuration = { error: 5000 }; export function showSnackbar(_id, text) { globalThis.onMessage?.(text) }',
+    'export const SnackbarDuration = { error: 5000 }; export function showSnackbar(_id, text) { globalThis.onMessage?.(text) } export function replaceSnackbar(_id, text) { globalThis.onMessage?.(text) }',
   ],
   [
     '../../Security/AccountStateErrorHandler',
@@ -343,3 +343,42 @@ test('overview tells an admin that they cannot leave the studio', async (t) => {
 
   assert.deepEqual(messages, ['Admins cannot leave'])
 })
+
+for (const [list, load] of [
+  ['My Studios', (controller) => controller._fetchMyStudios()],
+  ['Explore Studios', (controller) => controller._fetchExploreStudios()],
+]) {
+  for (const [reason, answer] of [
+    ['fails on the server', async () => ({ ok: false, status: 500 })],
+    [
+      'does not reach the server',
+      async () => {
+        throw new TypeError('Failed to fetch')
+      },
+    ],
+  ]) {
+    test(`overview shows a message when loading ${list} ${reason}`, async (t) => {
+      const messages = []
+      globalThis.onMessage = (text) => messages.push(text)
+      t.after(() => delete globalThis.onMessage)
+      t.mock.method(console, 'error', () => {})
+      globalThis.fetch = answer
+
+      const controller = new OverviewController()
+      controller.apiBaseUrlValue = '/api'
+      controller.isLoggedInValue = true
+      controller.userIdValue = 'user-1'
+      controller.translations = { error: 'Error' }
+      controller.myStudiosTarget = makeElement()
+      controller.exploreStudiosTarget = makeElement()
+      controller.myGeneration = 0
+      controller.exploreGeneration = 0
+      controller.hasMoreMy = true
+      controller.hasMoreExplore = true
+
+      await load(controller)
+
+      assert.deepEqual(messages, ['Error'])
+    })
+  }
+}

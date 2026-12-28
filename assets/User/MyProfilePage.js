@@ -15,6 +15,7 @@ import { withDisabledButton } from '../Components/PendingButton'
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { ProjectList } from '../Project/ProjectList'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import { achievementBadgeHtml } from './AchievementBadge'
 import { usernameToSave } from './ProfileUsername'
 import VerifyAccountHandler from './VerifyAccountHandler'
@@ -66,6 +67,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 })
 
+// Says why the API refused a change. The account texts are on the studios section of the page.
+function showRefusal(response) {
+  const texts = document.querySelector('.js-profile-studios')?.dataset
+  return handleAccountState403(
+    response,
+    { unverified: texts?.transAccountNotVerified, suspended: texts?.transAccountSuspended },
+    myProfileConfiguration.messages.unspecifiedErrorText,
+  )
+}
+
 class OwnProfile {
   constructor(baseUrl) {
     this.baseUrl = baseUrl
@@ -81,15 +92,13 @@ class OwnProfile {
     this.initDeleteAccount()
   }
 
-  async updateProfilePicture(pictureDataUrl) {
-    const response = await window.fetch(`${this.baseUrl}/api/users/me`, {
+  updateProfilePicture(pictureDataUrl) {
+    return window.fetch(`${this.baseUrl}/api/users/me`, {
       method: 'PATCH',
       credentials: 'same-origin',
       headers: { 'Content-type': 'application/json' },
       body: JSON.stringify({ picture: pictureDataUrl }),
     })
-
-    return response.status === 204
   }
 
   updateProfile(data, successCallback, finalCallback) {
@@ -99,7 +108,7 @@ class OwnProfile {
       'Save Profile',
       myProfileConfiguration.messages.unspecifiedErrorText,
       successCallback,
-      undefined,
+      { 403: showRefusal },
       finalCallback,
     ).run()
   }
@@ -174,8 +183,12 @@ class OwnProfile {
 
       try {
         const image = await readFileAsDataUrl(processed.file)
-        const wasSuccessful = await this.updateProfilePicture(image)
-        if (!wasSuccessful) {
+        const response = await this.updateProfilePicture(image)
+        if (response.status === 403) {
+          await showRefusal(response)
+          return
+        }
+        if (response.status !== 204) {
           showSnackbar(
             '#share-snackbar',
             myProfileConfiguration.messages.profilePictureInvalid,
@@ -372,6 +385,7 @@ class OwnProfile {
             () => {
               window.location.href = routingDataset.index
             },
+            { 403: showRefusal },
           ).run()
         }
       })

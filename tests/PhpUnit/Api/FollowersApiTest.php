@@ -17,6 +17,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use OpenAPI\Server\Model\FollowersListResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
@@ -307,6 +308,37 @@ final class FollowersApiTest extends TestCase
     $this->createApiWithProfileAccess(false)->usersIdFollowPost('user-2', $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
+  }
+
+  #[Group('unit')]
+  #[TestWith([true, false])]
+  #[TestWith([false, true])]
+  public function testFollowPostByOrOfAMinorReturns403(bool $user_is_minor, bool $target_is_minor): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $target_user = $this->createStub(User::class);
+    $target_user->method('isMinor')->willReturn($target_is_minor);
+
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $user->method('isMinor')->willReturn($user_is_minor);
+    $user->method('getFollowing')->willReturn(new ArrayCollection());
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($auth_manager);
+
+    $this->user_manager->method('find')->willReturn($target_user);
+
+    $processor = $this->createMock(FollowersApiProcessor::class);
+    $processor->expects($this->never())->method('followUser');
+    $this->facade->method('getProcessor')->willReturn($processor);
+
+    $this->object->usersIdFollowPost('user-2', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_FORBIDDEN, $response_code);
   }
 
   /**

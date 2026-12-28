@@ -53,14 +53,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   public function studiosGet(string $accept_language, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $limit = $this->normalizeLimit($limit);
-    $offset = $this->decodeOffsetCursor($cursor);
-    if (null === $offset && null !== $cursor) {
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadStudiosPage($limit, $offset);
+    $page = $this->facade->getLoader()->loadStudiosPage($limit, $cursor_data);
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
 
     $responseCode = Response::HTTP_OK;
@@ -69,7 +69,6 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       $page['studios'],
       $page['has_more'],
       $user,
-      $offset,
     );
   }
 
@@ -557,6 +556,13 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return null;
+    }
+
     $responseCode = Response::HTTP_OK;
 
     // Comments are hidden from minors.
@@ -564,7 +570,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return $this->facade->getResponseManager()->createCommentListResponse([], false);
     }
 
-    $page = $this->facade->getLoader()->loadCommentsPage($result['studio'], $this->normalizeLimit($limit), $result['cursor_id']);
+    $page = $this->facade->getLoader()->loadCommentsPage($result['studio'], $this->normalizeLimit($limit), $cursor_data);
 
     return $this->facade->getResponseManager()->createCommentListResponse(
       $page['comments'],
@@ -1146,19 +1152,5 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     return $decoded;
-  }
-
-  private function decodeOffsetCursor(?string $cursor): ?int
-  {
-    if (null === $cursor || '' === $cursor) {
-      return null;
-    }
-
-    $decoded = base64_decode($cursor, true);
-    if (false === $decoded || !ctype_digit($decoded)) {
-      return null;
-    }
-
-    return (int) $decoded;
   }
 }

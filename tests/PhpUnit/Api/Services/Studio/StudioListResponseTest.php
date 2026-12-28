@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api\Services\Studio;
 
 use App\Api\Services\Studio\StudioResponseManager;
+use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioJoinRequest;
+use App\DB\Entity\Studio\StudioProject;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\User;
 use App\Project\ProjectManager;
@@ -34,7 +36,9 @@ final class StudioListResponseTest extends TestCase
   {
     $viewer = $signed_in ? new User() : null;
     $first = new Studio()->setId('first')->setName('First')->setDescription('First studio');
-    $empty = new Studio()->setId('empty')->setName('Empty')->setDescription('Empty studio');
+    $empty = new Studio()->setId('empty')->setName('Empty')->setDescription('Empty studio')
+      ->setCreatedOn(new \DateTime('2026-01-02 03:04:05', new \DateTimeZone('UTC')))
+    ;
     $memberships = [];
     if (null !== $status && null !== $role) {
       $memberships['first'] = new StudioUser()->setStudio($first)->setStatus($status)->setRole($role);
@@ -53,7 +57,7 @@ final class StudioListResponseTest extends TestCase
     }
     $manager->expects($this->exactly(2))->method('getCoverVariants')->willReturn(null);
 
-    $response = $this->responseManager($manager)->createStudioListResponse([$first, $empty], true, $viewer, 10);
+    $response = $this->responseManager($manager)->createStudioListResponse([$first, $empty], true, $viewer);
     $data = $response->getData();
     $this->assertNotNull($data);
     $this->assertCount(2, $data);
@@ -65,7 +69,7 @@ final class StudioListResponseTest extends TestCase
     $this->assertSame(0, $data[1]->getProjectsCount());
     $this->assertSame(0, $data[1]->getActivitiesCount());
     $this->assertSame(0, $data[1]->getCommentsCount());
-    $this->assertSame(base64_encode('12'), $response->getNextCursor());
+    $this->assertSame(base64_encode('2026-01-02T03:04:05.000000+00:00|empty'), $response->getNextCursor());
     if ($signed_in) {
       $this->assertSame(StudioUser::STATUS_ACTIVE === $status, $data[0]->isIsMember());
       $this->assertSame(StudioUser::STATUS_BANNED === $status, $data[0]->isIsBanned());
@@ -104,6 +108,23 @@ final class StudioListResponseTest extends TestCase
     $this->assertSame(2, $response->getProjectsCount());
     $this->assertSame(2, $response->getActivitiesCount());
     $this->assertSame(2, $response->getCommentsCount());
+  }
+
+  public function testProjectResponseIncludesViewsAndDownloads(): void
+  {
+    $project = $this->createStub(Project::class);
+    $project->method('getName')->willReturn('Project');
+    $project->method('getViews')->willReturn(20);
+    $project->method('getDownloads')->willReturn(7);
+    $studio_project = $this->createStub(StudioProject::class);
+    $studio_project->method('getProject')->willReturn($project);
+    $studio_project->method('getUser')->willReturn(new User());
+    $studio_project->method('getCreatedOn')->willReturn(new \DateTime());
+
+    $response = $this->responseManager($this->createStub(StudioManager::class))->createProjectResponse($studio_project);
+
+    $this->assertSame(20, $response->getViews());
+    $this->assertSame(7, $response->getDownloads());
   }
 
   private function responseManager(StudioManager $manager): StudioResponseManager

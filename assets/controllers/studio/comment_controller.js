@@ -69,7 +69,7 @@ export default class extends Controller {
     try {
       const response = await fetch(url, { credentials: 'same-origin' })
       if (!response.ok) {
-        return
+        throw new Error(`HTTP ${response.status}`)
       }
 
       const data = await response.json()
@@ -94,6 +94,11 @@ export default class extends Controller {
       }
     } catch (e) {
       console.error('Failed to load comments:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transLoadError || 'Something went wrong. Please try again.',
+        SnackbarDuration.error,
+      )
     } finally {
       this.loading = false
       if (loadMoreButton) {

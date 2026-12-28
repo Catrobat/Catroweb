@@ -61,9 +61,13 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Newest first; continues after $cursor, the last studio of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{studios: Studio[], has_more: bool}
    */
-  public function loadStudiosPage(int $limit, ?int $cursor_id): array
+  public function loadStudiosPage(int $limit, ?array $cursor): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('s')
@@ -75,9 +79,11 @@ class StudioApiLoader extends AbstractApiLoader
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      // Studios use UUID primary keys, so cursor is offset-based: base64(row_offset)
-      $qb->setFirstResult($cursor_id);
+    if (null !== $cursor) {
+      $qb->andWhere('s.created_on < :cursor_date OR (s.created_on = :cursor_date AND s.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var Studio[] $studios */
@@ -414,9 +420,13 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Newest first; continues after $cursor, the last comment of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{comments: UserComment[], has_more: bool}
    */
-  public function loadCommentsPage(Studio $studio, int $limit, ?string $cursor_id): array
+  public function loadCommentsPage(Studio $studio, int $limit, ?array $cursor): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('c')
@@ -435,8 +445,12 @@ class StudioApiLoader extends AbstractApiLoader
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      $this->continueAfter($qb, 'c', UserComment::class, 'uploadDate', $cursor_id, 'DESC');
+    if (null !== $cursor) {
+      // The cursor carries the date, so it still works when that comment has been deleted since.
+      $qb->andWhere('c.uploadDate < :cursor_date OR (c.uploadDate = :cursor_date AND c.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var UserComment[] $comments */
