@@ -763,24 +763,34 @@ export const Project = (config) => {
         // Both POST (201/200) and DELETE (204) need to fetch summary for updated counts
         // POST returns ReactionResponse with just {type}, DELETE returns 204 No Content
         if (response.ok) {
+          // Both pickers (small and large layout) show the same reactions, so keep both in step
+          const isActive = likeAction === likeActionAdd
+          for (const detail of [projectLikeDetail, projectLikeDetailSmall]) {
+            const typeBtn = detail.querySelector(`.btn[data-like-type="${likeType}"]`)
+            typeBtn.classList.toggle('active', isActive)
+            typeBtn.setAttribute('aria-pressed', String(isActive))
+          }
+
           return fetch(apiReactionsUrl, {
             method: 'GET',
             headers: { Accept: 'application/json' },
-          }).then((r) => r.json())
+          })
+            .then((r) => {
+              if (!r.ok) {
+                throw new Error(`HTTP ${r.status}`)
+              }
+              return r.json()
+            })
+            .catch((error) => {
+              console.error('Failed to refresh reactions summary', error)
+              return null
+            })
         }
         // Handle other errors
         throw new Error(`Request failed with status ${response.status}`)
       })
       .then((data) => {
         if (!data) return
-
-        // Both pickers (small and large layout) show the same reactions, so keep both in step
-        const isActive = likeAction === likeActionAdd
-        for (const detail of [projectLikeDetail, projectLikeDetailSmall]) {
-          const typeBtn = detail.querySelector(`.btn[data-like-type="${likeType}"]`)
-          typeBtn.classList.toggle('active', isActive)
-          typeBtn.setAttribute('aria-pressed', String(isActive))
-        }
 
         const iconSize = smallScreen ? 'md-24' : 'md-28'
         updateReactionButtons(data, likeButtons, likeCounter, iconSize)
@@ -835,7 +845,12 @@ export const Project = (config) => {
       method: 'GET',
       headers: { Accept: 'application/json' },
     })
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) {
+          throw new Error(`HTTP ${r.status}`)
+        }
+        return r.json()
+      })
       .then((data) => {
         updateReactionButtons(data, projectLikeButton, projectLikeCounter, 'md-28')
         updateReactionButtons(data, projectLikeButtonsSmall, projectLikeCounterSmall, 'md-24')

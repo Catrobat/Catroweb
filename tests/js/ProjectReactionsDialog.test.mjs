@@ -747,3 +747,23 @@ test('without its summary the dialog still reaches every user through All, and r
   assert.equal(dialog.server.summaries, summariesBefore + 2)
   assert.deepEqual([dialog.tab('wow').count, dialog.tab('wow').visible], ['', true])
 })
+
+test('clicking a reaction updates picker buttons and keeps old counts if summary refresh fails', async (t) => {
+  t.mock.method(console, 'error', () => {})
+  const dialog = await setup(t, [{ user: userId(0), type: 'wow' }])
+  await settle()
+
+  const counterBefore = dialog.element('project-like-counter').textContent
+  const pickerBtn = dialog.element('project-like-detail').querySelector('.btn[data-like-type="4"]')
+  const smallPickerBtn = dialog
+    .element('project-like-detail-small')
+    .querySelector('.btn[data-like-type="4"]')
+
+  dialog.server.failSummary = 1
+  pickerBtn.click()
+  await settle()
+
+  assert.equal(pickerBtn.classList.contains('active'), true)
+  assert.equal(smallPickerBtn.classList.contains('active'), true)
+  assert.equal(dialog.element('project-like-counter').textContent, counterBefore)
+})
