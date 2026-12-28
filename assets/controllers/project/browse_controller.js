@@ -484,15 +484,31 @@ export default class extends Controller {
         })
         if (result.isConfirmed) {
           try {
-            const delResp = await fetch(`${this.apiBaseUrlValue}/projects/${projectId}`, {
-              method: 'DELETE',
-              credentials: 'same-origin',
-            })
+            const delResp = await fetch(
+              `${this.apiBaseUrlValue}/projects/${encodeURIComponent(projectId)}`,
+              {
+                method: 'DELETE',
+                credentials: 'same-origin',
+              },
+            )
             if (delResp.ok) {
               const wrapper = container.querySelector(
                 `.projects-list-item-wrapper[data-project-id="${CSS.escape(projectId)}"]`,
               )
               if (wrapper) wrapper.remove()
+              this._myProjectIds?.delete(projectId)
+              delete this._projectsMap?.[projectId]
+              if (
+                this.hasMyProjectsTarget &&
+                container === this.myProjectsTarget &&
+                container.children.length === 0 &&
+                !this.hasMoreMyProjects
+              ) {
+                container.innerHTML =
+                  '<p class="text-muted text-center py-4">' +
+                  escapeHtml(this.translations.noProjects) +
+                  '</p>'
+              }
               return
             }
           } catch (error) {
