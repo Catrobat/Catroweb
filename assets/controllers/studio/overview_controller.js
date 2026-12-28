@@ -398,12 +398,16 @@ export default class extends Controller {
       escapeHtml(this.translations.share) +
       '</button>'
 
+    const disabledAttr = this.pendingMembershipActions?.has(studioId) ? ' disabled' : ''
+
     if (this.isLoggedInValue && isMyStudios && isMember && userRole !== 'admin') {
       menuItems +=
         '<div class="projects-list-item--dropdown-divider"></div>' +
         '<button class="projects-list-item--dropdown-item text-danger" data-action="leave" data-studio-id="' +
         escapeAttr(studioId) +
-        '">' +
+        '"' +
+        disabledAttr +
+        '>' +
         '<i class="material-icons">logout</i>' +
         escapeHtml(this.translations.leave) +
         '</button>'
@@ -414,7 +418,9 @@ export default class extends Controller {
         '<div class="projects-list-item--dropdown-divider"></div>' +
         '<button class="projects-list-item--dropdown-item text-danger" data-action="cancel-request" data-studio-id="' +
         escapeAttr(studioId) +
-        '">' +
+        '"' +
+        disabledAttr +
+        '>' +
         '<i class="material-icons">close</i>' +
         escapeHtml(this.translations.cancelRequest) +
         '</button>'
@@ -431,7 +437,9 @@ export default class extends Controller {
         '<div class="projects-list-item--dropdown-divider"></div>' +
         '<button class="projects-list-item--dropdown-item fw-medium" style="color: var(--primary);" data-action="join" data-studio-id="' +
         escapeAttr(studioId) +
-        '">' +
+        '"' +
+        disabledAttr +
+        '>' +
         '<i class="material-icons" style="color: var(--primary);">group_add</i>' +
         escapeHtml(this.translations.join) +
         '</button>'
@@ -540,7 +548,22 @@ export default class extends Controller {
     }
   }
 
+  _setMembershipControlsDisabled(studioId, disabled) {
+    this.element
+      ?.querySelectorAll?.(
+        `[data-studio-id="${CSS.escape(studioId)}"][data-action="join"],` +
+          `[data-studio-id="${CSS.escape(studioId)}"][data-action="leave"],` +
+          `[data-studio-id="${CSS.escape(studioId)}"][data-action="cancel-request"]`,
+      )
+      ?.forEach((btn) => {
+        btn.disabled = disabled
+      })
+  }
+
   async _confirmAndLeaveStudio(studioId) {
+    if (this.pendingMembershipActions?.has(studioId)) {
+      return
+    }
     const { default: Swal } = await import('sweetalert2')
     const result = await Swal.fire({
       title: this.translations.leaveConfirmTitle,
@@ -557,6 +580,9 @@ export default class extends Controller {
   }
 
   async _confirmAndCancelRequest(studioId) {
+    if (this.pendingMembershipActions?.has(studioId)) {
+      return
+    }
     const { default: Swal } = await import('sweetalert2')
     const result = await Swal.fire({
       title: this.translations.cancelRequestConfirmTitle,
@@ -577,6 +603,13 @@ export default class extends Controller {
       window.location.href = this.loginPathValue
       return
     }
+
+    this.pendingMembershipActions ??= new Set()
+    if (this.pendingMembershipActions.has(studioId)) {
+      return
+    }
+    this.pendingMembershipActions.add(studioId)
+    this._setMembershipControlsDisabled(studioId, true)
 
     try {
       const response = await fetch(
@@ -618,6 +651,9 @@ export default class extends Controller {
     } catch (error) {
       console.error('Join error:', error)
       showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
+    } finally {
+      this.pendingMembershipActions.delete(studioId)
+      this._setMembershipControlsDisabled(studioId, false)
     }
   }
 
@@ -630,6 +666,13 @@ export default class extends Controller {
       window.location.href = this.loginPathValue
       return
     }
+
+    this.pendingMembershipActions ??= new Set()
+    if (this.pendingMembershipActions.has(studioId)) {
+      return
+    }
+    this.pendingMembershipActions.add(studioId)
+    this._setMembershipControlsDisabled(studioId, true)
 
     try {
       const response = await fetch(
@@ -655,6 +698,9 @@ export default class extends Controller {
     } catch (error) {
       console.error(isLeave ? 'Leave error:' : 'Cancel request error:', error)
       showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
+    } finally {
+      this.pendingMembershipActions.delete(studioId)
+      this._setMembershipControlsDisabled(studioId, false)
     }
   }
 
