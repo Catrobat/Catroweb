@@ -24,9 +24,7 @@ use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
 use Sonata\DoctrineORMAdminBundle\Filter\DateTimeRangeFilter;
 use Sonata\Form\Type\DateTimeRangePickerType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 /**
  * @phpstan-extends AbstractAdmin<Project>
@@ -53,8 +51,6 @@ class ApproveProjectsAdmin extends AbstractAdmin
     private readonly ScreenshotRepository $screenshot_repository,
     private readonly ProjectManager $project_manager,
     private readonly ExtractedFileRepository $extracted_file_repository,
-    protected TokenStorageInterface $security_token_storage,
-    protected ParameterBagInterface $parameter_bag,
   ) {
   }
 
