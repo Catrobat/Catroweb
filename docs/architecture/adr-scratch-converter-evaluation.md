@@ -27,8 +27,11 @@ Scratch is served from Share without converting again.
 - **Stage:** 480×360 with `MAXIMIZE`, so Scratch coordinates are 1:1. Costumes are padded so Scratch's rotation
   center, measured from the SVG viewBox origin, becomes the image center. SVGs are rendered with `rsvg-convert`,
   and IMA-ADPCM wavs are transcoded with `sox`; wavs over 256 KB become MP3 when sox has MP3 support (`libsox-fmt-mp3`). Costumes are palette-quantized with `pngquant` when installed.
+- **Fonts:** texts in SVG costumes are drawn with Scratch's own fonts, which are in
+  `src/Project/Scratch/Converter/fonts`. Scratch saves a picture just as wide as its text, so a wider substitute
+  font (DejaVu Sans) cut off the last letters. The server's fonts are only used for letters that Scratch's lack.
 - **Scratch 2 text:** SVG costumes imported from Scratch 2 use its text-positioning rules (obsolete x/y ignored,
-  top-aligned lines). Ordinary Scratch 3 SVGs keep their original coordinates.
+  top-aligned lines) and font names. Ordinary Scratch 3 SVGs keep their original coordinates.
 - **Costume identity:** named costume switches become indexed switches. Catroid copies a clone's named look
   references by checksum; distinct Scratch costumes can have identical rendered images, so an index preserves
   the costume name and animation order (including Whack-a-Mole's up/down frames).
