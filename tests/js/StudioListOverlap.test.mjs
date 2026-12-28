@@ -382,3 +382,66 @@ for (const [list, load] of [
     })
   }
 }
+
+test('overview ignores duplicate join and leave requests while one is in flight', async () => {
+  const joinRequest = deferred()
+  const leaveRequest = deferred()
+  let joinCalls = 0
+  let leaveCalls = 0
+
+  globalThis.fetch = (url) => {
+    if (String(url).endsWith('/join')) {
+      joinCalls++
+      return joinRequest.promise
+    }
+    if (String(url).endsWith('/leave')) {
+      leaveCalls++
+      return leaveRequest.promise
+    }
+    return Promise.resolve({ ok: true, json: async () => ({ data: [], has_more: false }) })
+  }
+
+  const membershipButton = { disabled: false }
+  const controller = new OverviewController()
+  controller.apiBaseUrlValue = '/api'
+  controller.isLoggedInValue = true
+  controller.userIdValue = 'user-1'
+  controller.translations = { error: 'Error', noJoined: 'None' }
+  controller.element = {
+    querySelector: () => null,
+    querySelectorAll: () => [membershipButton],
+    dataset: {},
+  }
+  controller.myStudiosTarget = makeElement()
+  controller.exploreStudiosTarget = makeElement()
+  controller.myGeneration = 0
+  controller.exploreGeneration = 0
+
+  const first = controller._joinStudio('studio-1')
+  const duplicateJoin = controller._joinStudio('studio-1')
+  const duplicateLeave = controller._removeMembership('studio-1', true)
+
+  assert.equal(joinCalls, 1)
+  assert.equal(leaveCalls, 0)
+  assert.equal(membershipButton.disabled, true)
+
+  joinRequest.resolve({ ok: false, status: 409 })
+  await Promise.all([first, duplicateJoin, duplicateLeave])
+  assert.equal(membershipButton.disabled, false)
+
+  const firstLeave = controller._removeMembership('studio-1', true)
+  const secondLeave = controller._removeMembership('studio-1', true)
+  const joinDuringLeave = controller._joinStudio('studio-1')
+
+  assert.equal(leaveCalls, 1)
+  assert.equal(joinCalls, 1)
+  assert.equal(membershipButton.disabled, true)
+
+  leaveRequest.resolve({ ok: true })
+  await Promise.all([firstLeave, secondLeave, joinDuringLeave])
+  assert.equal(membershipButton.disabled, false)
+
+  const postLeaveJoin = controller._joinStudio('studio-1')
+  assert.equal(joinCalls, 2)
+  await postLeaveJoin
+})
