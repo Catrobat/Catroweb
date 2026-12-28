@@ -205,10 +205,15 @@ public final class WebCompat {
 		return UUID.fromString(hex.toString()); // TeaVM has no UUID(long, long)
 	}
 
-	/** Catroid hashes images to cache their physics outlines and texts for speech; a real MD5, lower-case hex. */
+	/**
+	 * Catroid hashes images to cache their physics outlines, texts for speech, and looks and sounds to find a clone's
+	 * own; a real MD5, lower-case hex. Sounds are not in the file storage (see Sounds), so their path stands in: with
+	 * the same checksum for all of them, a clone played its sprite's first sound for every other one.
+	 */
 	public static String md5Checksum(java.io.File file) {
-		com.badlogic.gdx.files.FileHandle handle = absolute(com.badlogic.gdx.Gdx.files, file.getAbsolutePath());
-		return handle.exists() ? md5Checksum(handle.readBytes()) : null;
+		String path = file.getAbsolutePath();
+		com.badlogic.gdx.files.FileHandle handle = absolute(com.badlogic.gdx.Gdx.files, path);
+		return handle.exists() ? md5Checksum(handle.readBytes()) : md5Checksum(path);
 	}
 
 	public static String md5Checksum(String string) {

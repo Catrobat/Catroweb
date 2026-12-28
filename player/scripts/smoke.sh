@@ -44,9 +44,9 @@ kill $SERVER
 
 # Catroid test projects with looks, played on the stage: each reports its result like on Android (7777 = success).
 # testColorAtXY reads the stage's pixels, so it fails if looks are not drawn; sound-play-and-wait asserts that
-# "play sound and wait" waits for the sound's length; speak-and-wait, that "speak and wait" ends; plot-and-open-url,
-# that a plotted line is on the stage and that saving the plot and opening a link are offered; touching-color-maximize,
-# that "touching color" and "color at x y" see the stage in a project that is not stretched.
+# "play sound and wait" waits for the sound's length, also in a clone; speak-and-wait, that "speak and wait" ends;
+# plot-and-open-url, that a plotted line is on the stage and that saving the plot and opening a link are offered;
+# touching-color-maximize, that "touching color" and "color at x y" see the stage in a project that is not stretched.
 STAGE=build/web/stage-tests
 rm -rf $STAGE
 # testSetTransparency itself runs only in conformance.sh, which retries: its "test loop delay" assertion fails when a
@@ -72,8 +72,8 @@ for test in $(ls $STAGE/project-files); do
   RESULT=$(grep -o 'data-test-result="[^"]*"' <<< "$PAGE" || true)
   echo "$test: ${RESULT:-no result}"
   [[ "$RESULT" == 'data-test-result="7777 '* ]]
-  if [ "$test" = sound-play-and-wait ]; then  # the wait alone only proves the duration; this, that it played
-    grep -q 'data-sounds-started="[1-9]' <<< "$PAGE"
+  if [ "$test" = sound-play-and-wait ]; then  # the waits alone only prove the durations; this, that both played
+    grep -q 'data-sounds-started="2"' <<< "$PAGE"
   fi
   if [ "$test" = plot-and-open-url ]; then  # without a click, both wait in a prompt over the stage
     grep -q 'download="plot.svg"' <<< "$PAGE"
