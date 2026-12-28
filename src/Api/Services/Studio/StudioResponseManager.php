@@ -228,6 +228,8 @@ class StudioResponseManager extends AbstractResponseManager
       ->setAuthor($project->getUser()?->getUsername())
       ->setAuthorId($project->getUser()?->getId())
       ->setNotForKids($project->getNotForKids())
+      ->setViews($project->getViews())
+      ->setDownloads($project->getDownloads())
     ;
   }
 
