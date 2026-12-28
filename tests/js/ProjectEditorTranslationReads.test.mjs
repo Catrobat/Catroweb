@@ -4,13 +4,25 @@ import test from 'node:test'
 
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    const path = /^\.\.\/(Api|Security)\//.test(specifier) ? `${specifier}.js` : specifier
+    if (specifier === '../Layout/TopBar') {
+      return {
+        url: `data:text/javascript,${encodeURIComponent(
+          'export function showCustomTopBarTitle() {} export function showDefaultTopBarTitle() {}',
+        )}`,
+        format: 'module',
+        shortCircuit: true,
+      }
+    }
+    const path = /^\.\.\/(Api|Security|Components)\//.test(specifier)
+      ? `${specifier}.js`
+      : specifier
     return { ...next(path, context), format: 'module' }
   },
 })
 const { ProjectEditorTextFieldModel } = await import(
   '../../assets/Project/ProjectEditorTextFieldModel.js'
 )
+const { ProjectEditorNavigation } = await import('../../assets/Project/ProjectEditorNavigation.js')
 hooks.deregister()
 
 function makeField(t) {
@@ -77,4 +89,42 @@ test('the current failed read still enables the empty translation field', (t) =>
   assert.equal(field.lastSavedText, '')
   assert.equal(field.loading, false)
   assert.equal(field.enabled, true)
+})
+
+test('navigation still loads translations when the languages request fails', async (t) => {
+  t.mock.method(console, 'error', () => {})
+  const navList = { innerHTML: '', querySelectorAll: () => [] }
+  const elements = {
+    'js-api-routing': { dataset: { languages: '/languages', baseUrl: '' } },
+    'add-translation-button': { addEventListener() {} },
+    'navigation-language-list': navList,
+  }
+  const prevDoc = globalThis.document
+  const prevFetch = globalThis.fetch
+  globalThis.document = {
+    body: { style: {} },
+    readyState: 'complete',
+    getElementById: (id) => elements[id] ?? null,
+    addEventListener() {},
+  }
+  globalThis.fetch = async (url) => {
+    if (String(url) === '/languages') {
+      return { ok: false, status: 500, json: async () => ({ error: 'boom' }) }
+    }
+    return { ok: true, json: async () => ['fr'] }
+  }
+  t.after(() => {
+    globalThis.document = prevDoc
+    globalThis.fetch = prevFetch
+  })
+
+  const nav = new ProjectEditorNavigation(
+    { dataset: { transEditTranslation: 'Edit %language%' } },
+    '1',
+    { show() {}, hide() {} },
+  )
+  await new Promise((resolve) => setTimeout(resolve, 10))
+
+  assert.deepEqual(nav.languages, {})
+  assert.match(navList.innerHTML, /data-value="fr"/)
 })
