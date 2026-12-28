@@ -3957,6 +3957,7 @@ paths:
       tags:
         - 'Followers'
       summary: 'Follow a user'
+      description: 'Minors can neither follow nor be followed (403).'
       parameters:
         - $ref: '#/components/parameters/Uuid'
       responses:
@@ -3964,6 +3965,8 @@ paths:
           $ref: '#/components/responses/OK'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
