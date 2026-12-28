@@ -262,7 +262,10 @@ class StudioManager
     $activity = $this->createActivity($user, $studio, StudioActivity::TYPE_COMMENT);
     $comment = $this->createStudioComment($user, $studio, $activity, $comment_text, $parent_id);
 
-    $this->notifyStudioMembers($studio, $user, fn (User $member) => new StudioCommentNotification($member, $studio, $user));
+    // Comments are hidden from minors, so they must not hear about one they can't open.
+    $this->notifyStudioMembers($studio, $user, fn (User $member) => $member->isMinor()
+      ? null
+      : new StudioCommentNotification($member, $studio, $user));
 
     return $comment;
   }

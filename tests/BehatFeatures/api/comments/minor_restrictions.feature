@@ -80,3 +80,34 @@ Feature: Minor users cannot read or post comments
     When I request "GET" "/api/notifications?type=comment"
     Then the response status code should be "200"
     And the JSON response field "data" should be "[]"
+
+  Scenario: Minor studio member is not notified about a comment
+    Given there are users:
+      | id | name        |
+      | 3  | AdultMember |
+    And there are studios:
+      | id | name    |
+      | 1  | Studio1 |
+    And there are studio users:
+      | id | user        | studio_name | role   |
+      | 1  | AdultUser   | Studio1     | admin  |
+      | 2  | MinorUser   | Studio1     | member |
+      | 3  | AdultMember | Studio1     | member |
+    And I use a valid JWT Bearer token for "AdultUser"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "message": "Nice studio"
+      }
+    """
+    And I request "POST" "/api/studios/1/comments"
+    Then the response status code should be "201"
+    Given I use a valid JWT Bearer token for "AdultMember"
+    When I request "GET" "/api/notifications?type=studio"
+    Then the response status code should be "200"
+    And the client response should contain "Studio1"
+    Given I use a valid JWT Bearer token for "MinorUser"
+    When I request "GET" "/api/notifications?type=studio"
+    Then the response status code should be "200"
+    And the JSON response field "data" should be "[]"
