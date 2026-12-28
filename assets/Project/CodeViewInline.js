@@ -255,7 +255,30 @@ function getSpriteThumbUrl(obj) {
   return ''
 }
 
-function renderSpriteCard(obj, expanded, container, scopeHeadings) {
+function renderSpriteTabs(tabs, spriteId) {
+  const buttons = tabs.map(({ name, label }, index) => {
+    const id = `${spriteId}-${name}`
+    const selected = index === 0
+    return (
+      `<button type="button" class="cv-tab${selected ? ' cv-tab--active' : ''}" data-tab="${name}"` +
+      ` role="tab" id="${id}-tab" aria-controls="${id}-panel" aria-selected="${selected}" tabindex="${selected ? 0 : -1}">` +
+      `${label}</button>`
+    )
+  })
+  const panels = tabs.map(({ name, content }, index) => {
+    const id = `${spriteId}-${name}`
+    return (
+      `<div class="cv-tab-panel${index === 0 ? ' cv-tab-panel--active' : ''}" data-tab-panel="${name}"` +
+      ` role="tabpanel" id="${id}-panel" aria-labelledby="${id}-tab" tabindex="0">${content}</div>`
+    )
+  })
+  return (
+    `<div class="cv-tabs" role="tablist" aria-labelledby="${spriteId}-name">${buttons.join('')}</div>` +
+    panels.join('')
+  )
+}
+
+function renderSpriteCard(obj, expanded, container, scopeHeadings, spriteId) {
   const name = escapeHtml(obj.name || '')
   const scriptCount = arrayLen(obj.scripts)
   const looksCount = arrayLen(obj.looks)
@@ -288,7 +311,7 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings) {
     expandedAttr +
     '">' +
     thumbHtml +
-    '<span class="cv-sprite__name">' +
+    `<span class="cv-sprite__name" id="${spriteId}-name">` +
     name +
     '</span>' +
     '<span class="cv-sprite__badge">' +
@@ -301,35 +324,22 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings) {
     '">'
 
   if (hasTabs) {
-    html +=
-      '<div class="cv-tabs">' +
-      '<button type="button" class="cv-tab cv-tab--active" data-tab="scripts">' +
-      scriptsLabel +
-      '</button>'
+    const tabs = [{ name: 'scripts', label: scriptsLabel, content: scriptsContent }]
     if (looksCount > 0) {
-      html += `<button type="button" class="cv-tab" data-tab="looks">${looksLabel}</button>`
+      tabs.push({
+        name: 'looks',
+        label: looksLabel,
+        content: renderAssetTab(obj.looks, renderLookItem),
+      })
     }
     if (soundsCount > 0) {
-      html += `<button type="button" class="cv-tab" data-tab="sounds">${soundsLabel}</button>`
+      tabs.push({
+        name: 'sounds',
+        label: soundsLabel,
+        content: renderAssetTab(obj.sounds, renderSoundItem),
+      })
     }
-    html += '</div>'
-
-    html +=
-      '<div class="cv-tab-panel cv-tab-panel--active" data-tab-panel="scripts">' +
-      scriptsContent +
-      '</div>'
-    if (looksCount > 0) {
-      html +=
-        '<div class="cv-tab-panel" data-tab-panel="looks">' +
-        renderAssetTab(obj.looks, renderLookItem) +
-        '</div>'
-    }
-    if (soundsCount > 0) {
-      html +=
-        '<div class="cv-tab-panel" data-tab-panel="sounds">' +
-        renderAssetTab(obj.sounds, renderSoundItem) +
-        '</div>'
-    }
+    html += renderSpriteTabs(tabs, spriteId)
   } else {
     html += scriptsContent
   }
@@ -340,7 +350,7 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings) {
   if (obj.is_group && Array.isArray(obj.children) && obj.children.length > 0) {
     html += '<div class="cv-group">'
     for (let i = 0; i < obj.children.length; i++) {
-      html += renderSpriteCard(obj.children[i], false, container, scopeHeadings)
+      html += renderSpriteCard(obj.children[i], false, container, scopeHeadings, `${spriteId}-${i}`)
     }
     html += '</div>'
   }
@@ -349,7 +359,8 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings) {
   return html
 }
 
-function renderScene(scene, showHeader, expanded, container, scopeHeadings) {
+function renderScene(scene, showHeader, container, scopeHeadings, sceneIndex) {
+  const expanded = sceneIndex === 0
   let html = '<div class="cv-scene">'
 
   if (showHeader) {
@@ -370,7 +381,13 @@ function renderScene(scene, showHeader, expanded, container, scopeHeadings) {
 
   const objects = scene.objects || []
   for (let i = 0; i < objects.length; i++) {
-    html += renderSpriteCard(objects[i], i === 0, container, scopeHeadings)
+    html += renderSpriteCard(
+      objects[i],
+      i === 0,
+      container,
+      scopeHeadings,
+      `cv-sprite-${sceneIndex}-${i}`,
+    )
   }
 
   html += '</div></div>'
@@ -411,7 +428,7 @@ function renderCodeView(data, container) {
   html += renderProjectDeclarations(data.declarations, scopeHeadings, container)
 
   for (let i = 0; i < scenes.length; i++) {
-    html += renderScene(scenes[i], showSceneHeaders, i === 0, container, scopeHeadings)
+    html += renderScene(scenes[i], showSceneHeaders, container, scopeHeadings, i)
   }
   return html
 }
@@ -495,6 +512,48 @@ function filterDeclarations(input) {
   })
 }
 
+function activateSpriteTab(tab) {
+  const tabList = tab.parentElement
+  tabList.querySelectorAll('.cv-tab').forEach((candidate) => {
+    const selected = candidate === tab
+    candidate.classList.toggle('cv-tab--active', selected)
+    candidate.setAttribute('aria-selected', String(selected))
+    candidate.tabIndex = selected ? 0 : -1
+  })
+  const panelId = tab.getAttribute('aria-controls')
+  tabList.parentElement.querySelectorAll(':scope > .cv-tab-panel').forEach((panel) => {
+    panel.classList.toggle('cv-tab-panel--active', panel.id === panelId)
+  })
+}
+
+function handleSpriteTabKeys(event, tab) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+  const tabList = tab.parentElement
+  const tabs = Array.from(tabList.querySelectorAll('.cv-tab'))
+  let nextTab
+  switch (event.key) {
+    case 'Home':
+      nextTab = tabs[0]
+      break
+    case 'End':
+      nextTab = tabs.at(-1)
+      break
+    case 'ArrowLeft':
+    case 'ArrowRight': {
+      const rtl = getComputedStyle(tabList).direction === 'rtl'
+      const step = (event.key === 'ArrowRight') !== rtl ? 1 : -1
+      nextTab = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length]
+      break
+    }
+    default:
+      return
+  }
+  event.preventDefault()
+  activateSpriteTab(nextTab)
+  nextTab.focus()
+}
+
 function handleToggle(e, reload) {
   // Expand/Collapse All
   const expandBtn = e.target.closest('[data-cv-expand]')
@@ -535,22 +594,9 @@ function handleToggle(e, reload) {
     return
   }
 
-  // Tab switching
   const tab = e.target.closest('.cv-tab')
   if (tab) {
-    const tabName = tab.dataset.tab
-    const sprite = tab.closest('.cv-sprite__body')
-    if (!sprite || !tabName) return
-
-    sprite.querySelectorAll('.cv-tab').forEach((t) => {
-      t.classList.remove('cv-tab--active')
-    })
-    sprite.querySelectorAll('.cv-tab-panel').forEach((p) => {
-      p.classList.remove('cv-tab-panel--active')
-    })
-    tab.classList.add('cv-tab--active')
-    const targetPanel = sprite.querySelector(`[data-tab-panel="${tabName}"]`)
-    if (targetPanel) targetPanel.classList.add('cv-tab-panel--active')
+    activateSpriteTab(tab)
     return
   }
 
@@ -601,6 +647,11 @@ function bindToggleEvents(panel, reload) {
     if (e.target.matches('.cv-decl-filter')) filterDeclarations(e.target)
   })
   panel.addEventListener('keydown', (e) => {
+    const tab = e.target.closest('.cv-tab')
+    if (tab) {
+      handleSpriteTabKeys(e, tab)
+      return
+    }
     if (e.key === 'Enter' || e.key === ' ') {
       const header = e.target.closest('.cv-sprite__header, .cv-scene__header, .cv-decl-chip')
       if (header) {
