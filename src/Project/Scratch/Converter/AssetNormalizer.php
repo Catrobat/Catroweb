@@ -162,7 +162,7 @@ class AssetNormalizer
         return null;
       }
 
-      $size = (int) $unpacked_size[1];
+      $size = $unpacked_size[1];
       if ($size < 0 || $size > $length - $offset - 8) {
         return null;
       }
@@ -174,7 +174,7 @@ class AssetNormalizer
 
         $format = unpack('v', substr($bytes, $offset + 8, 2));
 
-        return false === $format ? null : (int) $format[1];
+        return false === $format ? null : $format[1];
       }
 
       $offset += 8 + $size + ($size & 1);

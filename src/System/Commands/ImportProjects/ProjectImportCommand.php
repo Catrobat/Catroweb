@@ -100,12 +100,13 @@ class ProjectImportCommand extends Command
         $project = $this->remix_manipulation_program_manager->addProject($add_program_request);
         if (null === $project) {
           $output->writeln('FAILED to add program '.$file->getFilename().', skipping.');
-          $user = $this->user_manager->findUserByUsername($username);
-          if (!$user instanceof User) {
+          $reloaded_user = $this->user_manager->findUserByUsername($username);
+          if (!$reloaded_user instanceof User) {
             $output->writeln('User '.$username.' was not found!');
 
             return 1;
           }
+          $user = $reloaded_user;
           continue;
         }
         $project->setViews(random_int(0, 10));
