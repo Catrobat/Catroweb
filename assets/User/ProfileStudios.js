@@ -181,7 +181,40 @@ document.addEventListener('DOMContentLoaded', () => {
     )
   }
 
-  function bindActions(cardsContainer) {
+  async function removeStudioMembership(cardsContainer, emptyContainer, studioId, errorContext) {
+    try {
+      const resp = await fetch(`${baseUrl}/api/studios/${encodeURIComponent(studioId)}/leave`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      })
+      if (resp.ok) {
+        const wrapper = cardsContainer.querySelector(`[data-studio-id="${CSS.escape(studioId)}"]`)
+        if (wrapper) wrapper.remove()
+        const studiosCount = document.getElementById('studios-count')
+        if (studiosCount) {
+          const current = parseInt(studiosCount.textContent, 10) || 0
+          studiosCount.textContent = Math.max(0, current - 1)
+        }
+        const loadMore = document.getElementById('studios-load-more')
+        if (
+          emptyContainer &&
+          cardsContainer.children.length === 0 &&
+          (!loadMore || loadMore.hidden)
+        ) {
+          emptyContainer.classList.remove('d-none')
+          emptyContainer.classList.add('d-block')
+        }
+      } else {
+        await showRequestError(resp)
+      }
+    } catch (err) {
+      console.error(`${errorContext}:`, err)
+      const { showSnackbar } = await import('../Layout/Snackbar')
+      showSnackbar('#share-snackbar', trans.somethingWentWrong, 3000)
+    }
+  }
+
+  function bindActions(cardsContainer, emptyContainer) {
     document.addEventListener('click', () => {
       cardsContainer.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
         d.style.display = 'none'
@@ -237,27 +270,12 @@ document.addEventListener('DOMContentLoaded', () => {
           buttonsStyling: false,
         })
         if (result.isConfirmed) {
-          try {
-            const resp = await fetch(`${baseUrl}/api/studios/${studioId}/leave`, {
-              method: 'DELETE',
-              credentials: 'same-origin',
-            })
-            if (resp.ok) {
-              const wrapper = cardsContainer.querySelector(`[data-studio-id="${studioId}"]`)
-              if (wrapper) wrapper.remove()
-              const studiosCount = document.getElementById('studios-count')
-              if (studiosCount) {
-                const current = parseInt(studiosCount.textContent, 10) || 0
-                studiosCount.textContent = Math.max(0, current - 1)
-              }
-            } else {
-              await showRequestError(resp)
-            }
-          } catch (err) {
-            console.error('Failed to leave studio:', err)
-            const { showSnackbar } = await import('../Layout/Snackbar')
-            showSnackbar('#share-snackbar', trans.somethingWentWrong, 3000)
-          }
+          await removeStudioMembership(
+            cardsContainer,
+            emptyContainer,
+            studioId,
+            'Failed to leave studio',
+          )
         }
       }
 
@@ -277,27 +295,12 @@ document.addEventListener('DOMContentLoaded', () => {
           buttonsStyling: false,
         })
         if (result.isConfirmed) {
-          try {
-            const resp = await fetch(`${baseUrl}/api/studios/${studioId}/leave`, {
-              method: 'DELETE',
-              credentials: 'same-origin',
-            })
-            if (resp.ok) {
-              const wrapper = cardsContainer.querySelector(`[data-studio-id="${studioId}"]`)
-              if (wrapper) wrapper.remove()
-              const studiosCount = document.getElementById('studios-count')
-              if (studiosCount) {
-                const current = parseInt(studiosCount.textContent, 10) || 0
-                studiosCount.textContent = Math.max(0, current - 1)
-              }
-            } else {
-              await showRequestError(resp)
-            }
-          } catch (err) {
-            console.error('Failed to cancel request:', err)
-            const { showSnackbar } = await import('../Layout/Snackbar')
-            showSnackbar('#share-snackbar', trans.somethingWentWrong, 3000)
-          }
+          await removeStudioMembership(
+            cardsContainer,
+            emptyContainer,
+            studioId,
+            'Failed to cancel request',
+          )
         }
       }
     })
@@ -361,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
       loadMore.hidden = !nextCursor
     }
 
-    bindActions(studioCards)
+    bindActions(studioCards, noStudios)
 
     loadMore.addEventListener('click', () => {
       if (loadMore.disabled || !nextCursor) return
