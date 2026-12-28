@@ -3,6 +3,7 @@ import '../Components/Switch'
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { showValidationMessage } from '../Components/TextField'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import { compressImageIfNeeded, exceedsMaxSize, isAllowedCoverType } from './ImageCompressor'
 
 import './CreateStudio.css'
@@ -75,6 +76,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (response.status === 201) {
       window.location.href = response.headers.get('Location')
+      return
+    }
+
+    if (response.status === 403) {
+      await handleAccountState403(
+        response,
+        {
+          unverified: createForm.dataset.transAccountNotVerified,
+          suspended: createForm.dataset.transAccountSuspended,
+        },
+        createForm.dataset.transError,
+      )
       return
     }
 
