@@ -124,13 +124,20 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
     const routing = document.getElementById('js-api-routing')
     const languagesUrl = routing ? routing.dataset.languages : '/languages'
     fetch(languagesUrl)
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+        return response.json()
+      })
       .then((data) => {
         self.languages = data
-        self.getTranslations()
       })
       .catch((error) => {
         console.error('Error fetching languages:', error)
+      })
+      .finally(() => {
+        self.getTranslations()
       })
   }
 

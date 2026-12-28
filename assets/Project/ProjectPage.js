@@ -77,7 +77,12 @@ function initEarlyComponents() {
   const languagesUrl = routing ? routing.dataset.languages : '/languages'
   const languagesPromise = isMyProject
     ? fetch(languagesUrl)
-        .then((r) => r.json())
+        .then((r) => {
+          if (!r.ok) {
+            throw new Error(`HTTP ${r.status}`)
+          }
+          return r.json()
+        })
         .catch(() => ({}))
     : null
 
