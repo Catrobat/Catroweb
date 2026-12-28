@@ -147,6 +147,54 @@ Feature: Get media assets from the API
     And the JSON response field "has_more" should be "false"
     And the JSON response should not have field "next_cursor"
 
+  Scenario: Paging by name returns every asset once, whatever its name contains
+    Given there are media categories:
+      | id                                   | name  |
+      | 550e8400-e29b-41d4-a716-446655440003 | Birds |
+    And there are media assets:
+      | id                                   | name       | extension | file_type | category                             |
+      | 750e8400-e29b-41d4-a716-446655440001 | \|Bird     | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+      | 750e8400-e29b-41d4-a716-446655440002 | Bird       | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+      | 750e8400-e29b-41d4-a716-446655440003 | Bird Z     | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+      | 750e8400-e29b-41d4-a716-446655440004 | Bird%7CRed | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+      | 750e8400-e29b-41d4-a716-446655440005 | Bird\|A\|B | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+      | 750e8400-e29b-41d4-a716-446655440006 | Bird\|Blue | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+      | 750e8400-e29b-41d4-a716-446655440007 | Bird\|Blue | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+      | 750e8400-e29b-41d4-a716-446655440008 | :Bird      | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+      | 750e8400-e29b-41d4-a716-446655440009 |            | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 |
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request every page of "/api/media/assets?category_id=550e8400-e29b-41d4-a716-446655440003&sort_by=name&sort_order=ASC&limit=1"
+    Then the pages should list these items in order:
+      | id                                   | name       |
+      | 750e8400-e29b-41d4-a716-446655440009 |            |
+      | 750e8400-e29b-41d4-a716-446655440008 | :Bird      |
+      | 750e8400-e29b-41d4-a716-446655440001 | \|Bird     |
+      | 750e8400-e29b-41d4-a716-446655440002 | Bird       |
+      | 750e8400-e29b-41d4-a716-446655440003 | Bird Z     |
+      | 750e8400-e29b-41d4-a716-446655440004 | Bird%7CRed |
+      | 750e8400-e29b-41d4-a716-446655440005 | Bird\|A\|B |
+      | 750e8400-e29b-41d4-a716-446655440006 | Bird\|Blue |
+      | 750e8400-e29b-41d4-a716-446655440007 | Bird\|Blue |
+    When I request every page of "/api/media/assets?category_id=550e8400-e29b-41d4-a716-446655440003&sort_by=name&sort_order=DESC&limit=1"
+    Then the pages should list these items in order:
+      | id                                   | name       |
+      | 750e8400-e29b-41d4-a716-446655440007 | Bird\|Blue |
+      | 750e8400-e29b-41d4-a716-446655440006 | Bird\|Blue |
+      | 750e8400-e29b-41d4-a716-446655440005 | Bird\|A\|B |
+      | 750e8400-e29b-41d4-a716-446655440004 | Bird%7CRed |
+      | 750e8400-e29b-41d4-a716-446655440003 | Bird Z     |
+      | 750e8400-e29b-41d4-a716-446655440002 | Bird       |
+      | 750e8400-e29b-41d4-a716-446655440001 | \|Bird     |
+      | 750e8400-e29b-41d4-a716-446655440008 | :Bird      |
+      | 750e8400-e29b-41d4-a716-446655440009 |            |
+    # Cursors issued before this fix, with the raw name: ":Bird|750e8400-e29b-41d4-a716-446655440008" and "Bird|A|B|750e8400-e29b-41d4-a716-446655440005"
+    When I request "GET" "/api/media/assets?category_id=550e8400-e29b-41d4-a716-446655440003&sort_by=name&sort_order=ASC&limit=1&cursor=OkJpcmR8NzUwZTg0MDAtZTI5Yi00MWQ0LWE3MTYtNDQ2NjU1NDQwMDA4"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.id" should be '"750e8400-e29b-41d4-a716-446655440001"'
+    When I request "GET" "/api/media/assets?category_id=550e8400-e29b-41d4-a716-446655440003&sort_by=name&sort_order=ASC&limit=1&cursor=QmlyZHxBfEJ8NzUwZTg0MDAtZTI5Yi00MWQ0LWE3MTYtNDQ2NjU1NDQwMDA1"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.id" should be '"750e8400-e29b-41d4-a716-446655440006"'
+
   Scenario: No active flavors - falls back to default ordering
     And I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/media/assets?flavors="
