@@ -243,7 +243,8 @@ class StudioResponseManager extends AbstractResponseManager
     $next_cursor = null;
     if ($has_more && [] !== $comments) {
       $last = end($comments);
-      $next_cursor = base64_encode((string) $last->getId());
+      $upload_date = $last->getUploadDate() ?? throw new \LogicException('Studio comment must have an upload date.');
+      $next_cursor = $this->encodeDateKeysetCursor($upload_date, (string) $last->getId());
     }
 
     return (new StudioCommentListResponse())

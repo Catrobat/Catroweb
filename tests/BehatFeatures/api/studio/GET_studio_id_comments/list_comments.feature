@@ -95,3 +95,27 @@ Feature: List studio comments
     Then the response status code should be "200"
     And the client response should contain "Nice studio"
     And the client response should contain "Renamed"
+
+  Scenario: Paging continues after the last comment of a page was deleted
+    Given there are studios:
+      | id | name    | is_public |
+      | 3  | Studio3 | true      |
+    And there are studio users:
+      | id | user  | studio_name | role  |
+      | 4  | Admin | Studio3     | admin |
+    And there are studio comments:
+      | id                                   | user  | studio_name | comment        | upload_date         |
+      | 6a1e2b3c-0000-4000-8000-000000000001 | Admin | Studio3     | Newest comment | 2026-01-03 12:00:00 |
+      | 6a1e2b3c-0000-4000-8000-000000000002 | Admin | Studio3     | Middle comment | 2026-01-02 12:00:00 |
+      | 6a1e2b3c-0000-4000-8000-000000000003 | Admin | Studio3     | Oldest comment | 2026-01-01 12:00:00 |
+    And I use a valid JWT Bearer token for "Admin"
+    When I GET "/api/studios/3/comments?limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data.1.message" should be '"Middle comment"'
+    And I save the next_cursor from the response
+    When I request "DELETE" "/api/studios/3/comments/6a1e2b3c-0000-4000-8000-000000000002"
+    Then the response status code should be "204"
+    When I request page 2 with the saved cursor at "/api/studios/3/comments?limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.message" should be '"Oldest comment"'
+    And the client response should not contain "Newest comment"
