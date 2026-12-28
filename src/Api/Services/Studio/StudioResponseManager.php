@@ -130,14 +130,15 @@ class StudioResponseManager extends AbstractResponseManager
   /**
    * @param Studio[] $studios
    */
-  public function createStudioListResponse(array $studios, bool $has_more, ?User $user = null, ?int $current_offset = null): StudioListResponse
+  public function createStudioListResponse(array $studios, bool $has_more, ?User $user = null): StudioListResponse
   {
     $data = $this->createStudioResponses($studios, $user);
 
     $next_cursor = null;
     if ($has_more && [] !== $studios) {
-      $offset = ($current_offset ?? 0) + count($studios);
-      $next_cursor = base64_encode((string) $offset);
+      $last = end($studios);
+      $created_on = $last->getCreatedOn() ?? throw new \LogicException('Studio must have a creation date.');
+      $next_cursor = $this->encodeDateKeysetCursor($created_on, (string) $last->getId());
     }
 
     return (new StudioListResponse())

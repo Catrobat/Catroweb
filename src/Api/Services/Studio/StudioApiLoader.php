@@ -61,9 +61,13 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Newest first; continues after $cursor, the last studio of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{studios: Studio[], has_more: bool}
    */
-  public function loadStudiosPage(int $limit, ?int $cursor_id): array
+  public function loadStudiosPage(int $limit, ?array $cursor): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('s')
@@ -75,9 +79,11 @@ class StudioApiLoader extends AbstractApiLoader
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      // Studios use UUID primary keys, so cursor is offset-based: base64(row_offset)
-      $qb->setFirstResult($cursor_id);
+    if (null !== $cursor) {
+      $qb->andWhere('s.created_on < :cursor_date OR (s.created_on = :cursor_date AND s.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var Studio[] $studios */
