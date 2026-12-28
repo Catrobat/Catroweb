@@ -360,6 +360,11 @@ export default class extends Controller {
       const url = `${studioBase}/user-projects`
       const response = await fetch(url, { credentials: 'same-origin' })
       if (!response.ok) {
+        showSnackbar(
+          '#share-snackbar',
+          this.element.dataset.transAddError || 'Failed to add projects.',
+          SnackbarDuration.error,
+        )
         return
       }
 
@@ -439,6 +444,11 @@ export default class extends Controller {
       }
     } catch (e) {
       console.error('Failed to open add project modal:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transAddError || 'Failed to add projects.',
+        SnackbarDuration.error,
+      )
     }
   }
 
