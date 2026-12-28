@@ -137,7 +137,8 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     }
 
     $project_owner = $project->getUser();
-    if ($project_owner instanceof User && $project_owner->getId() !== $user->getId()) {
+    // Minors don't get comments to read, so there is nothing to tell them about.
+    if ($project_owner instanceof User && !$project_owner->isMinor() && $project_owner->getId() !== $user->getId()) {
       $notification = new CommentNotification($project_owner, $comment);
       $comment->setNotification($notification);
       $this->notification_manager->addNotification($notification);
@@ -312,7 +313,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       return null;
     }
 
-    if (!$this->isCommentTargetVisible($comment)) {
+    if (!$this->isCommentTargetVisible($comment) || $this->isViewerMinor()) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -394,6 +395,10 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
   {
     $response = new CommentListResponse();
     $data = [];
+    if ($this->isViewerMinor()) {
+      $comments = [];
+      $has_more = false;
+    }
 
     foreach ($comments as $comment_data) {
       $data[] = $this->createCommentResponse($comment_data, $project_id);
@@ -410,6 +415,12 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $response->setNextCursor($next_cursor);
 
     return $response;
+  }
+
+  /** Comments are hidden from minors. */
+  private function isViewerMinor(): bool
+  {
+    return true === $this->authentication_manager->getAuthenticatedUser()?->isMinor();
   }
 
   private function createCommentResponse(array $comment_data, ?string $project_id): CommentResponse

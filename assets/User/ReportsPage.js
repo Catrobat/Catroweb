@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     scrollTicking = true
     requestAnimationFrame(() => {
       const bottom = document.documentElement.scrollHeight - window.innerHeight
-      if (bottom > 0 && window.scrollY / bottom >= 0.7) {
+      if (bottom > 0 && window.scrollY / bottom >= 0.7 && !userReports.loadFailed) {
         userReports.fetchMore()
       }
       scrollTicking = false
@@ -82,6 +82,7 @@ class UserReports {
     this.cursor = null
     this.hasMore = true
     this.fetching = false
+    this.loadFailed = false
     this.showMore = document.getElementById('reports-show-more')
     this.showMore.addEventListener('click', () => this.fetchMore())
 
@@ -118,8 +119,10 @@ class UserReports {
             }
           }
         }
+        this.loadFailed = false
       })
       .catch((error) => {
+        this.loadFailed = true
         this._removeSkeletons()
         this._handleError(error)
       })
