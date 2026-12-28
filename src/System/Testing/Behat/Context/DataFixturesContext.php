@@ -1412,7 +1412,7 @@ class DataFixturesContext implements Context
         $comment->setStudio($studio);
         $comment->setText($config['comment']);
         $comment->setUser($user);
-        $comment->setUploadDate(new \DateTime());
+        $comment->setUploadDate(new \DateTime($config['upload_date'] ?? 'now'));
         $comment->setUsername($user->getUsername() ?? $config['user']);
         $this->getManager()->persist($comment);
       } else {

@@ -556,7 +556,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadCommentsPage($result['studio'], $this->normalizeLimit($limit), $result['cursor_id']);
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return null;
+    }
+
+    $page = $this->facade->getLoader()->loadCommentsPage($result['studio'], $this->normalizeLimit($limit), $cursor_data);
 
     $responseCode = Response::HTTP_OK;
 
