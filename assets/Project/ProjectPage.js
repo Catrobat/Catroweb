@@ -7,6 +7,7 @@ import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { prepareImageFileForUpload, readFileAsDataUrl } from '../Components/ImageUploadHelper'
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import { TranslateComments } from '../Translate/TranslateComments'
 import { TranslateProject } from '../Translate/TranslateProject'
 import { Project } from './Project'
@@ -648,6 +649,18 @@ function initProjectScreenshotUpload() {
             body: JSON.stringify({ screenshot: image }),
           },
         )
+
+        if (response.status === 403) {
+          await handleAccountState403(
+            response,
+            {
+              unverified: projectElement.dataset.transAccountNotVerified,
+              suspended: projectElement.dataset.transAccountSuspended,
+            },
+            globalConfiguration.messages.unspecifiedErrorText,
+          )
+          return
+        }
 
         if (response.status !== 204) {
           showSnackbar(
