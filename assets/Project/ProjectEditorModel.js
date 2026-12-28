@@ -327,7 +327,12 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   this.getLanguages = () => {
     const languagesPromise = preloadedLanguages
       ? preloadedLanguages
-      : fetch(this.routing ? this.routing.dataset.languages : '/languages').then((r) => r.json())
+      : fetch(this.routing ? this.routing.dataset.languages : '/languages').then((r) => {
+          if (!r.ok) {
+            throw new Error(`HTTP ${r.status}`)
+          }
+          return r.json()
+        })
     const definedLanguagesPromise = this.customTranslationApi.getCustomTranslationLanguages(
       this.programId,
     )
