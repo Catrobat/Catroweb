@@ -162,6 +162,12 @@ class ProjectController extends AbstractController
       return $this->redirectToIndexOnError();
     }
 
+    // Comments are hidden from minors.
+    $viewer = $this->getUser();
+    if ($viewer instanceof User && $viewer->isMinor()) {
+      return $this->redirectToRoute('project', ['id' => $project->getId()]);
+    }
+
     $is_hidden = (bool) ($arr_comment['is_reported'] ?? false);
     if ($is_hidden && !$this->isGranted('ROLE_ADMIN')) {
       $current_user = $this->getUser();

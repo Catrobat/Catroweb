@@ -85,3 +85,14 @@ Feature: A studio has a comment section
     And I click "[data-action='click->studio--comment#postComment']"
     And I wait 500 milliseconds
     Then the element "[data-studio--comment-target='noComments']" should be visible
+
+  Scenario: Minors see no comments tab
+    Given there are users:
+      | id | name  | is_minor | consent_status | parent_email   |
+      | 4  | Minor | true     | granted        | parent@test.at |
+    And I log in as "Minor"
+    And I am on "/app/studio/1"
+    And I wait for the page to be loaded
+    Then the element "#projects-tab" should be visible
+    And the element "#comments-tab" should not exist
+    And the element "#comments-pane" should not exist
