@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api\Services\Studio;
 
 use App\Api\Services\Studio\StudioResponseManager;
+use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioJoinRequest;
+use App\DB\Entity\Studio\StudioProject;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\User;
 use App\Project\ProjectManager;
@@ -106,6 +108,23 @@ final class StudioListResponseTest extends TestCase
     $this->assertSame(2, $response->getProjectsCount());
     $this->assertSame(2, $response->getActivitiesCount());
     $this->assertSame(2, $response->getCommentsCount());
+  }
+
+  public function testProjectResponseIncludesViewsAndDownloads(): void
+  {
+    $project = $this->createStub(Project::class);
+    $project->method('getName')->willReturn('Project');
+    $project->method('getViews')->willReturn(20);
+    $project->method('getDownloads')->willReturn(7);
+    $studio_project = $this->createStub(StudioProject::class);
+    $studio_project->method('getProject')->willReturn($project);
+    $studio_project->method('getUser')->willReturn(new User());
+    $studio_project->method('getCreatedOn')->willReturn(new \DateTime());
+
+    $response = $this->responseManager($this->createStub(StudioManager::class))->createProjectResponse($studio_project);
+
+    $this->assertSame(20, $response->getViews());
+    $this->assertSame(7, $response->getDownloads());
   }
 
   private function responseManager(StudioManager $manager): StudioResponseManager
