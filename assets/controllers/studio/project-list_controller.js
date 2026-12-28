@@ -3,6 +3,7 @@ import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -461,6 +462,13 @@ export default class extends Controller {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ project_ids: projectIds }),
       })
+      if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transAddError || 'Failed to add projects.',
+        )
+        return
+      }
       if (!response.ok) {
         showSnackbar(
           '#share-snackbar',
@@ -505,6 +513,11 @@ export default class extends Controller {
           card.remove()
         }
         this.updateCount(-1)
+      } else if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transRemoveError || 'Failed to remove project.',
+        )
       } else {
         showSnackbar(
           '#share-snackbar',

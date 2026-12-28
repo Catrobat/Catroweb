@@ -4,6 +4,7 @@ import { getPageLocales } from '../../Components/PageLocale'
 import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -243,6 +244,11 @@ export default class extends Controller {
           this.noCommentsTarget.style.display = 'none'
         }
         this.updateCount(1)
+      } else if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transPostError || 'Failed to post comment.',
+        )
       } else if (response.status === 429) {
         showSnackbar(
           '#share-snackbar',
@@ -364,6 +370,11 @@ export default class extends Controller {
           commentEl.classList.add('deleted-comment-wrapper')
         }
         this.updateCount(-1)
+      } else if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transRemoveError || 'Failed to remove comment.',
+        )
       } else {
         showSnackbar(
           '#share-snackbar',
