@@ -4,7 +4,7 @@
 # tools, and the frontend built by Vite. Node, Yarn and node_modules stay in the build stages: yarn runs on the host.
 
 # PHP dependencies. Only the manifests, so a source change does not re-run composer install.
-FROM composer:2.11.3 AS composer-build
+FROM composer:2.11.4 AS composer-build
 WORKDIR /app
 ENV COMPOSER_CACHE_DIR=/tmp/composer-cache
 COPY composer.json composer.lock ./
