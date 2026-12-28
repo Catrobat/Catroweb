@@ -576,9 +576,22 @@ function handleToggle(e, reload) {
     return
   }
 
-  // Retry button
-  if (e.target.closest('.cv-retry-btn')) {
-    return reload()
+  const retryButton = e.target.closest('.cv-retry-btn')
+  if (retryButton) {
+    if (document.activeElement !== retryButton) return reload()
+
+    // Loading replaces the retry button. Keep focus on the control outside the panel.
+    const toggleButton = document.getElementById('code-view-toggle')
+    toggleButton.focus()
+    return reload().then((loaded) => {
+      if (
+        !loaded &&
+        document.activeElement === toggleButton &&
+        !panel.classList.contains('d-none')
+      ) {
+        panel.querySelector('.cv-retry-btn')?.focus()
+      }
+    })
   }
 }
 

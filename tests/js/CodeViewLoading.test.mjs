@@ -70,6 +70,12 @@ function createView(t, fetch) {
       setAttribute() {},
     },
   }
+  const retryButton = {
+    closest: (selector) => (selector === '.cv-retry-btn' ? retryButton : null),
+  }
+  elements['code-view-toggle'].focus = function () {
+    document.activeElement = this
+  }
   globalThis.document = { getElementById: (id) => elements[id] }
   globalThis.window = { fetch: t.mock.fn(fetch) }
   t.after(() => {
@@ -85,11 +91,8 @@ function createView(t, fetch) {
     toggleButton: elements['code-view-toggle'],
     fetch: globalThis.window.fetch,
     toggle: () => buttonEvents.get('click')(),
-    retry: () =>
-      click({
-        closest: (selector) =>
-          selector === '.cv-retry-btn' ? { dataset: { url: codeUrl } } : null,
-      }),
+    retryButton,
+    retry: () => click(retryButton),
   }
 }
 
@@ -114,22 +117,53 @@ test('reopening the code view during loading reuses the pending request', async 
   assert.equal(view.fetch.mock.callCount(), 1)
 })
 
-test('a successful retry is retained when the code view is reopened', async (t) => {
+test('a successful keyboard retry keeps focus on the toggle and retains the loaded view', async (t) => {
   const responses = [new Response(null, { status: 503 }), success()]
   const view = createView(t, async () => responses.shift())
 
   await view.toggle()
   assert.match(view.panel.innerHTML, /Try again/)
-  await view.retry()
-  // Let the delegated click's asynchronous rendering settle.
-  await new Promise(setImmediate)
+  document.activeElement = view.retryButton
+  const pending = view.retry()
+  assert.equal(document.activeElement, view.toggleButton)
+  await pending
   assert.match(view.panel.innerHTML, /This project has no code/)
+  assert.equal(document.activeElement, view.toggleButton)
 
   await view.toggle()
   await view.toggle()
   assert.equal(view.fetch.mock.callCount(), 2)
   assert.match(view.panel.innerHTML, /This project has no code/)
 })
+
+for (const movedFocus of [false, true]) {
+  const behavior = movedFocus
+    ? 'leaves focus where the user moved it'
+    : 'focuses the replacement button'
+  test(`a failed retry ${behavior}`, async (t) => {
+    const { promise, resolve } = Promise.withResolvers()
+    const failure = () => new Response(null, { status: 503 })
+    const responses = [failure(), promise]
+    const view = createView(t, async () => responses.shift())
+    const replacement = {
+      focus() {
+        document.activeElement = this
+      },
+    }
+    view.panel.querySelector = (selector) => (selector === '.cv-retry-btn' ? replacement : null)
+
+    await view.toggle()
+    document.activeElement = view.retryButton
+    const pending = view.retry()
+    const nextControl = {}
+    if (movedFocus) document.activeElement = nextControl
+    resolve(failure())
+    await pending
+
+    assert.match(view.panel.innerHTML, /Try again/)
+    assert.equal(document.activeElement, movedFocus ? nextControl : replacement)
+  })
+}
 
 test('a failed translation-triggered reload can be retried by reopening', async (t) => {
   const responses = [success(), new Response(null, { status: 503 }), success()]
@@ -175,9 +209,6 @@ for (const declarationHidden of [false, true]) {
     }
     const clearButton = {
       closest: (selector) => (selector === '.cv-uses__clear' ? clearButton : null),
-    }
-    view.toggleButton.focus = function () {
-      document.activeElement = this
     }
     view.panel.querySelector = (selector) => (selector === '.cv-uses' ? status : null)
     view.panel.querySelectorAll = (selector) =>
