@@ -25,7 +25,6 @@ use Sonata\Form\Type\DateTimeRangePickerType;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 /**
  * @phpstan-extends AbstractAdmin<Project>
@@ -60,7 +59,6 @@ class ProjectsAdmin extends AbstractAdmin
 
   public function __construct(
     private readonly ScreenshotRepository $screenshot_repository,
-    protected TokenStorageInterface $security_token_storage,
     private readonly ParameterBagInterface $parameter_bag,
     private readonly StorageLifecycleService $storage_lifecycle,
   ) {
