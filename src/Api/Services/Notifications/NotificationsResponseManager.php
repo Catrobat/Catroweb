@@ -55,7 +55,7 @@ class NotificationsResponseManager extends AbstractResponseManager
   ];
 
   public function __construct(
-    TranslatorInterface $translator,
+    private readonly TranslatorInterface $request_translator,
     SerializerInterface $serializer,
     \Psr\Cache\CacheItemPoolInterface $cache,
     private readonly NotificationRepository $notification_repository,
@@ -64,7 +64,24 @@ class NotificationsResponseManager extends AbstractResponseManager
     private readonly UrlGeneratorInterface $url_generator,
     private readonly DocsLibrary $docs_library,
   ) {
-    parent::__construct($translator, $serializer, $cache);
+    parent::__construct($request_translator, $serializer, $cache);
+  }
+
+  /**
+   * Without a locale the messages follow the request (the `hl` cookie or Accept-Language, see LocaleEventListener),
+   * not the trait's `en` fallback. sanitizeLocale() is skipped on purpose: it turns eu_ES, pa_IN and yo_NG into en.
+   */
+  #[\Override]
+  public function trans(string $id, array $parameter = [], ?string $locale = null): string
+  {
+    return $this->request_translator->trans($id, $parameter, 'catroweb', $locale);
+  }
+
+  /** For the Content-Language header. */
+  #[\Override]
+  public function getLocale(): string
+  {
+    return $this->request_translator->getLocale();
   }
 
   private function docCommentsUrl(string $doc_path): string

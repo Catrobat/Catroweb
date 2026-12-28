@@ -85,7 +85,7 @@ Before committing (all must pass): `bin/php-cs-fixer fix <file>` → `bin/phpsta
 - PHPUnit 13: `createStub()` for return values, `createMock()` only with `expects()`. Never stub `Request` or `RateLimiterFactory`; see [CLAUDE_PHPUNIT_MOCKING.md](CLAUDE_PHPUNIT_MOCKING.md).
 - Doctrine DQL uses property names (`c.isReported`), not column names. `INSTANCE OF` takes no parameters: `'n INSTANCE OF '.Foo::class`.
 - Avoid raw SQL in repositories: Behat creates tables via the Doctrine schema tool, names can differ.
-- `TranslatorAwareTrait`: `$translator` is private; use `$this->trans('key')` (no domain arg).
+- `TranslatorAwareTrait`: `$translator` is private; use `$this->trans('key')` (no domain arg). **Without a locale it translates to English**, not the request's language: pass `Accept-Language`, or override `trans()` as `NotificationsResponseManager` does.
 - Never set `Location` on a 2xx non-201 response: FastCGI rewrites `200 + Location` into `302` (the dev cli-server doesn't, so only prod breaks). Use `Content-Location`.
 - `kernel.terminate` fires in-process in tests; its exceptions propagate.
 - DI: autowiring silently skips variadic constructor parameters (inject a tagged iterator), and a `config/packages/*` definition of an `App\` class is overwritten by the `App\` resource load in `services.php` (use `#[Autowire]` on the class).
