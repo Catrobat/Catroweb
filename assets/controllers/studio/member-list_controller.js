@@ -279,9 +279,9 @@ export default class extends Controller {
    */
   async promoteMemberToAdmin(event) {
     await this._confirmAndPostMemberAction(event.currentTarget, {
-      defaultTitle: 'Promote this member to admin?',
-      defaultConfirm: 'Promote',
-      defaultCancel: 'Cancel',
+      defaultTitle: this.element.dataset.transPromoteMember || 'Promote this member to admin?',
+      defaultConfirm: this.element.dataset.transPromoteMember || 'Promote',
+      defaultCancel: this.element.dataset.transCancel || 'Cancel',
     })
   }
 
@@ -293,9 +293,9 @@ export default class extends Controller {
    */
   async banUserFromStudio(event) {
     await this._confirmAndPostMemberAction(event.currentTarget, {
-      defaultTitle: 'Remove this member from the studio?',
-      defaultConfirm: 'Remove',
-      defaultCancel: 'Cancel',
+      defaultTitle: this.element.dataset.transBanMember || 'Remove this member from the studio?',
+      defaultConfirm: this.element.dataset.transBanMember || 'Remove',
+      defaultCancel: this.element.dataset.transCancel || 'Cancel',
     })
   }
 

@@ -19,7 +19,10 @@ const modules = new Map([
     '../../Layout/Snackbar',
     'export const SnackbarDuration = { error: 5000 }; export function showSnackbar(...args) { globalThis.__snackbars.push(args); }',
   ],
-  ['sweetalert2', 'export default { fire: async () => globalThis.__swalResult };'],
+  [
+    'sweetalert2',
+    'export default { fire: async (options) => { globalThis.__swalOptions = options; return globalThis.__swalResult } };',
+  ],
 ])
 
 globalThis.__snackbars = snackbars
@@ -66,6 +69,7 @@ test('promoteMemberToAdmin shows error snackbar and re-enables button on network
   }
 
   const controller = new MemberListController()
+  controller.element = { dataset: {} }
   await controller.promoteMemberToAdmin({ currentTarget: button })
 
   assert.equal(reloaded, false)
@@ -98,6 +102,7 @@ test('banUserFromStudio reloads on 204 and skips fetch when cancelled', async ()
   }
 
   const controller = new MemberListController()
+  controller.element = { dataset: {} }
   globalThis.__swalResult = { isConfirmed: false }
   await controller.banUserFromStudio({ currentTarget: button })
   assert.equal(fetchCalled, false)
@@ -132,5 +137,35 @@ test('loadMoreMembers shows error snackbar on non-ok response and network error'
   assert.deepEqual(snackbars, [
     ['#share-snackbar', 'Load failed', 5000],
     ['#share-snackbar', 'Load failed', 5000],
+  ])
+})
+
+test('promote and ban dialogs use the translated texts of the page', async () => {
+  globalThis.__swalResult = { isConfirmed: false }
+  const controller = new MemberListController()
+  controller.element = {
+    dataset: {
+      transPromoteMember: 'Mitglied zum Admin befördern',
+      transBanMember: 'Mitglied aus dem Studio verbannen',
+      transCancel: 'Abbrechen',
+    },
+  }
+  const dialogTexts = () => {
+    const { title, confirmButtonText, cancelButtonText } = globalThis.__swalOptions
+    return [title, confirmButtonText, cancelButtonText]
+  }
+
+  await controller.promoteMemberToAdmin({ currentTarget: { dataset: {} } })
+  assert.deepEqual(dialogTexts(), [
+    'Mitglied zum Admin befördern',
+    'Mitglied zum Admin befördern',
+    'Abbrechen',
+  ])
+
+  await controller.banUserFromStudio({ currentTarget: { dataset: {} } })
+  assert.deepEqual(dialogTexts(), [
+    'Mitglied aus dem Studio verbannen',
+    'Mitglied aus dem Studio verbannen',
+    'Abbrechen',
   ])
 })

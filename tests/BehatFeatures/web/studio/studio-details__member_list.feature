@@ -89,3 +89,22 @@ Feature: Every studio provides a list of all members
     When I click ".member__list-entry:nth-child(1) .member__list-entry__admin-button"
     And I wait for the page to be loaded
     Then the element ".member__list-entry__admin-button__demote" should be visible
+
+  Scenario Outline: The confirmation to promote or ban a member is translated
+    Given I set the cookie "hl" to "de_DE"
+    And I log in as "StudioAdmin"
+    And I am on "/app/studio/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click ".studio-detail__header__details__button--member"
+    And I wait for AJAX to finish
+    And I click ".member__list-entry:nth-child(2) .member__list-entry__admin-button"
+    And I click "<action>"
+    Then I wait for the element ".swal2-title" to contain "<text>"
+    And the element ".swal2-confirm" should contain "<text>"
+    And the element ".swal2-cancel" should contain "Abbrechen"
+
+    Examples:
+      | action                                     | text                              |
+      | .member__list-entry__admin-button__promote | Mitglied zum Admin befördern      |
+      | .member__list-entry__admin-button__ban     | Mitglied aus dem Studio verbannen |
