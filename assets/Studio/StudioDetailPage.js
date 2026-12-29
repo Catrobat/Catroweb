@@ -851,28 +851,30 @@ function renderInvite(invite) {
   revoke.type = 'button'
   revoke.className = 'btn btn-sm btn-outline-danger studio-invite__revoke'
   revoke.textContent = ds.transRevoke
-  revoke.addEventListener('click', async () => {
-    let response
-    try {
-      response = await fetch(`${invitesUrl()}/${invite.id}`, {
-        method: 'DELETE',
-        credentials: 'same-origin',
-      })
-    } catch (error) {
-      console.error('Revoking studio invite failed:', error)
-      inviteError()
-      return
-    }
-    if (response.status === 403) {
-      await handleStudio403(response, invitesSection.dataset.transError)
-      return
-    }
-    if (response.status !== 204) {
-      inviteError()
-      return
-    }
-    await loadInvites()
-  })
+  revoke.addEventListener('click', () =>
+    withDisabledButton(revoke, async () => {
+      let response
+      try {
+        response = await fetch(`${invitesUrl()}/${encodeURIComponent(invite.id)}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        })
+      } catch (error) {
+        console.error('Revoking studio invite failed:', error)
+        inviteError()
+        return
+      }
+      if (response.status === 403) {
+        await handleStudio403(response, invitesSection.dataset.transError)
+        return
+      }
+      if (response.status !== 204) {
+        inviteError()
+        return
+      }
+      await loadInvites()
+    }),
+  )
 
   const actions = document.createElement('div')
   actions.className = 'mt-2'
