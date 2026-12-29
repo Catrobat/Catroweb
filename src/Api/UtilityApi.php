@@ -13,6 +13,7 @@ use OpenAPI\Server\Api\UtilityApiInterface;
 use OpenAPI\Server\Model\FeaturedBannersListResponse;
 use OpenAPI\Server\Model\HealthResponse;
 use OpenAPI\Server\Model\SurveyResponse;
+use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Intl\Locales;
 
@@ -102,12 +103,15 @@ class UtilityApi extends AbstractApiController implements UtilityApiInterface
   #[\Override]
   public function languagesGet(string $accept_language, int &$responseCode, array &$responseHeaders): array
   {
-    $locale = \Locale::lookup(
+    // Browsers send a weighted list of languages, Locale::lookup() takes a single one.
+    $preferred = AcceptHeader::fromString($accept_language)->first()?->getValue() ?? 'en';
+    // lookup() answers in lower case, which misses the names for a script or region (sr_Latn, zh_TW).
+    $locale = \Locale::canonicalize(\Locale::lookup(
       array_keys(Locales::getNames()),
-      str_replace('-', '_', $accept_language),
+      str_replace('-', '_', $preferred),
       true,
       'en',
-    );
+    ) ?? 'en');
 
     $locales = [];
     foreach (Locales::getNames($locale) as $key => $value) {

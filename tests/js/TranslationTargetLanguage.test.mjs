@@ -36,3 +36,20 @@ for (const [visitorLocale, appLanguage, expected] of [
     assert.equal(new Translation('%sourceLanguage% %targetLanguage%').targetLanguage, expected)
   })
 }
+
+test('language names are requested in the language of the UI, not of the browser', (t) => {
+  globalThis.document = {
+    getElementById: (id) =>
+      id === 'app-language' ? { dataset: { appLanguage: 'de_DE', visitorLocale: 'de' } } : null,
+  }
+  t.after(() => {
+    delete globalThis.document
+  })
+  const requests = t.mock.method(globalThis, 'fetch', async () => Response.json({}))
+
+  new Translation('%sourceLanguage% %targetLanguage%')
+
+  const [url, options] = requests.mock.calls[0].arguments
+  assert.equal(url, '/languages')
+  assert.equal(options.headers['Accept-Language'], 'de_DE')
+})

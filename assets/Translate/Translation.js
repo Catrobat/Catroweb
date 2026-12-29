@@ -1,3 +1,4 @@
+import AcceptLanguage from '../Api/AcceptLanguage.js'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 
 // Machine translation works per language, not per regional variant; these are the exceptions.
@@ -7,10 +8,10 @@ const EXACT_LANGUAGES = ['zh-CN', 'zh-TW', 'pt-BR']
 // The project and the comment translators of a page share one request.
 let supportedLanguagesRequest = null
 
-function fetchLanguageData(url) {
+function fetchLanguageData(url, headers = {}) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 10_000)
-  return fetch(url, { signal: controller.signal })
+  return fetch(url, { headers, signal: controller.signal })
     .then((response) => {
       if (!response.ok) throw new Error(`Languages failed: ${response.status}`)
       return response.json()
@@ -70,7 +71,9 @@ export class Translation {
   setDisplayLanguageMap() {
     const routing = document.getElementById('js-api-routing')
     const languagesUrl = routing ? routing.dataset.languages : '/languages'
-    this.displayLanguagesLoaded = fetchLanguageData(languagesUrl)
+    this.displayLanguagesLoaded = fetchLanguageData(languagesUrl, {
+      'Accept-Language': new AcceptLanguage().get(),
+    })
       .then((data) => {
         this.displayLanguageMap = data
       })

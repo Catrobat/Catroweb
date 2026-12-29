@@ -1,3 +1,4 @@
+import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { escapeAttr } from '../Components/HtmlEscape'
 import { showCustomTopBarTitle, showDefaultTopBarTitle } from '../Layout/TopBar'
@@ -123,7 +124,7 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
   function getLanguages() {
     const routing = document.getElementById('js-api-routing')
     const languagesUrl = routing ? routing.dataset.languages : '/languages'
-    fetch(languagesUrl)
+    fetch(languagesUrl, { headers: { 'Accept-Language': new AcceptLanguage().get() } })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`)
