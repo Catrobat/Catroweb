@@ -487,7 +487,15 @@ final class MediaLibraryApiTest extends TestCase
     $this->assertStringStartsWith('attachment;', (string) $response->headers->get('Content-Disposition'));
   }
 
-  private function download(string $extension, string $bytes): BinaryFileResponse
+  #[Group('unit')]
+  public function testSlashesInTheNameAreReplacedInTheDownloadFilename(): void
+  {
+    $response = $this->download('png', "\x89PNG\r\n\x1a\n", 'Yes/No\Maybe');
+
+    $this->assertSame("attachment; filename=uuid.png; filename*=utf-8''Yes_No_Maybe.png", $response->headers->get('Content-Disposition'));
+  }
+
+  private function download(string $extension, string $bytes, string $name = 'Dog'): BinaryFileResponse
   {
     $path = tempnam(sys_get_temp_dir(), 'media_');
     $this->assertIsString($path);
@@ -501,7 +509,7 @@ final class MediaLibraryApiTest extends TestCase
       $asset = $this->createStub(MediaAsset::class);
       $asset->method('getActive')->willReturn(true);
       $asset->method('getId')->willReturn('uuid');
-      $asset->method('getName')->willReturn('Dog');
+      $asset->method('getName')->willReturn($name);
       $asset->method('getExtension')->willReturn($extension);
       $loader->method('getAssetById')->willReturn($asset);
       $this->facade->method('getLoader')->willReturn($loader);
