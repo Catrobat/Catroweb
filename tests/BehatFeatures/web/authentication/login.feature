@@ -28,6 +28,16 @@ Feature:
     And I wait for the page to be loaded
     Then I should be logged out
 
+  Scenario: Pressing Enter in the password field should log in
+    Given I am on "/app/login"
+    And I wait for the page to be loaded
+    And I fill in "_username" with "Catrobat"
+    And I fill in "_password" with "123456"
+    When I press enter in the element "#password"
+    And I wait for the page to be loaded
+    Then I should be on "/app/"
+    And I should be logged in
+
   Scenario: Try to login with wrong username should fail
     Given I am on "/app/login"
     And I wait for the page to be loaded

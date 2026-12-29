@@ -21,7 +21,7 @@
 
       <p class="mb-4">{{ 'parent.portal.description'|trans({}, 'catroweb') }}</p>
 
-      <div id="parent-portal-form"
+      <div id="parent-portal-form" role="form"
            {{ stimulus_controller('security--parent-portal', {
              sendLinkPath: path('parent_send_link'),
              captchaEndpoint: captcha_enabled ? (captcha_public_url ~ '/' ~ captcha_site_key ~ '/') : '',
@@ -48,7 +48,7 @@
         {% endif %}
 
         <div class="mt-3">
-          <button type="button" id="parent-portal-submit"
+          <button type="submit" id="parent-portal-submit"
                   data-action="click->security--parent-portal#requestManagementLink"
                   class="btn btn-primary">{{ 'parent.portal.submitButton'|trans({}, 'catroweb') }}</button>
           <a href="{{ path('parent_info') }}" class="btn btn-secondary">{{ 'parent.portal.infoLink'|trans({}, 'catroweb') }}</a>
