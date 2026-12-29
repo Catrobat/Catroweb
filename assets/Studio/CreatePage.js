@@ -101,10 +101,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (response.status === 422) {
-      response.text().then((text) => {
-        handleValidationError(text)
-      })
-      return
+      try {
+        handleValidationError(await response.text())
+        return
+      } catch {
+        // A disconnected response body or invalid JSON needs the same feedback as a failed request.
+      }
     }
 
     showSnackbar(
