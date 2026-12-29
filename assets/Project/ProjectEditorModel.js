@@ -65,6 +65,11 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   let editorOpen = false
   let reloadAfterClose = false
   let pendingWrites = 0
+  let pendingSave = null
+
+  const updateSaveButton = () => {
+    this.onButtonEnabled?.(!pendingSave && !this.areChangesSaved())
+  }
 
   const reloadClosedEditor = () => {
     if (reloadAfterClose && !editorOpen && pendingWrites === 0) {
@@ -83,6 +88,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
   const invalidateSession = () => {
     editorSession++
+    pendingSave = null
     this.prefillRequest++
   }
 
@@ -129,7 +135,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
           const text = translations[textField.programSection]
           if (textField.enabled && text) textField.fillText(text)
         }
-        this.onButtonEnabled(!this.areChangesSaved())
+        updateSaveButton()
       })
       .catch(() => {
         if (isCurrent()) this.onMachineTranslationFailed?.()
@@ -143,13 +149,15 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
       for (const textField of this.textFieldModels) {
         if (textField.enabled) textField.lastSavedText = ''
       }
+      // A save still running in the previous language must not keep Save disabled in this one.
+      updateSaveButton()
     }
     this.selectedLanguage = language
   }
 
   this.onInput = () => {
     this.prefillRequest++
-    this.onButtonEnabled(!this.areChangesSaved())
+    updateSaveButton()
   }
 
   this.show = (language) => {
@@ -172,16 +180,24 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     }
   }
 
-  this.closeEditorResult = (result) => {
+  this.closeEditorResult = async (result) => {
     if (result.isConfirmed) {
-      this.save()
+      // Unlike the disabled Save button, the Back dialog can confirm a newer draft mid-save.
+      if (pendingSave) {
+        const session = editorSession
+        await pendingSave
+        if (session !== editorSession || this.areChangesSaved()) return
+      }
+      return this.save()
     } else if (result.isDenied) {
       close()
     }
   }
 
   // A translation spans several requests. Report every failed field, including network failures.
-  const writeTranslation = async (writeField) => {
+  // keepNewerDraft: a save leaves the editor open for text typed while it ran. A delete keeps the
+  // draft on purpose (a later Save can restore it), so it still closes.
+  const writeTranslation = async (writeField, keepNewerDraft = false) => {
     const session = editorSession
     const isCurrent = () => session === editorSession
     const results = await Promise.allSettled(
@@ -217,8 +233,8 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
         field.clearError()
       }
     }
-    if (failed) {
-      this.onButtonEnabled?.(!this.areChangesSaved())
+    if (failed || (keepNewerDraft && !this.areChangesSaved())) {
+      updateSaveButton()
     } else {
       close()
     }
@@ -246,7 +262,21 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     }
   }
 
+  const trackSave = (write) => {
+    const session = editorSession
+    pendingSave = trackWrite(
+      write.finally(() => {
+        if (session !== editorSession) return
+        pendingSave = null
+        updateSaveButton()
+      }),
+    )
+    updateSaveButton()
+    return pendingSave
+  }
+
   this.save = () => {
+    if (pendingSave) return
     if (this.selectedLanguage === '' || this.selectedLanguage === 'default') {
       // Update default project name, credits & description
       const requestData = this.textFieldModels
@@ -280,10 +310,21 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
               error: document.getElementById('edit-text-ui').dataset.transError,
             })
           } else if (response.ok) {
-            if (session === editorSession) {
+            if (session !== editorSession) {
+              reloadAfterClose = true
+              return
+            }
+            for (const textField of this.textFieldModels) {
+              textField.clearError()
+              const saved = requestData[textField.programSection]
+              if (saved !== undefined) textField.lastSavedText = saved
+            }
+            if (this.areChangesSaved()) {
               reloadAfterClose = false
               this.onReload()
             } else {
+              // Text typed while the request ran stays editable. The page shows the
+              // saved text once the editor closes.
               reloadAfterClose = true
             }
           } else if (session === editorSession && response.status === 422) {
@@ -310,11 +351,12 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
             SnackbarDuration.error,
           )
         })
-      return trackWrite(write)
+      return trackSave(write)
     } else {
-      return trackWrite(
-        writeTranslation((field, isCurrent) =>
-          field.handleTranslations(this.selectedLanguage, isCurrent),
+      return trackSave(
+        writeTranslation(
+          (field, isCurrent) => field.handleTranslations(this.selectedLanguage, isCurrent),
+          true,
         ),
       )
     }
