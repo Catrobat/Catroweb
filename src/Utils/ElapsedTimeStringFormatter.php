@@ -48,6 +48,18 @@ class ElapsedTimeStringFormatter
     return $this->getFormattedInYears((int) round($elapsed / 31_557_600));
   }
 
+  /**
+   * The time elapsed since the date, or the date itself if the current time is unavailable.
+   */
+  public function formatSince(\DateTimeInterface $date): string
+  {
+    try {
+      return $this->format($date->getTimestamp());
+    } catch (\Exception) {
+      return $date->format(\DateTimeInterface::RFC2822);
+    }
+  }
+
   protected function getFormattedInMinutes(int $minutes): string
   {
     return $this->translator->trans('time.minutes.ago', ['%count%' => $minutes], 'catroweb');

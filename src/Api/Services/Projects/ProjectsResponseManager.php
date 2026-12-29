@@ -236,11 +236,7 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('uploaded_string', $attributes_list, true)) {
-      try {
-        $data['uploaded_string'] = $this->time_formatter->format($extraced_project->getUploadedAt()->getTimestamp());
-      } catch (\Exception) {
-        $data['uploaded_string'] = $extraced_project->getUploadedAt()->format(\DateTimeInterface::RFC2822);
-      }
+      $data['uploaded_string'] = $this->time_formatter->formatSince($extraced_project->getUploadedAt());
     }
 
     if (in_array('screenshot', $attributes_list, true)) {

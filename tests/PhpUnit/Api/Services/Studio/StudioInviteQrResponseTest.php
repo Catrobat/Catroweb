@@ -10,6 +10,7 @@ use App\DB\Entity\Studio\StudioInvite;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
 use App\User\UserAvatarService;
+use App\Utils\ElapsedTimeStringFormatter;
 use OpenAPI\Server\Service\SerializerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -42,6 +43,7 @@ final class StudioInviteQrResponseTest extends TestCase
       $this->createStub(StudioManager::class),
       $this->createStub(ProjectManager::class),
       $this->createStub(UserAvatarService::class),
+      $this->createStub(ElapsedTimeStringFormatter::class),
     );
   }
 

@@ -45,6 +45,25 @@ Feature: List studio projects
     And the client response should contain "added_by"
     And the client response should contain "added_at"
 
+  Scenario: A project shows when it was uploaded, not when it was added to the studio
+    Given the current time is "03.07.2012 12:00"
+    And there are projects:
+      | id | name       | owned by | upload time      |
+      | 3  | OldProject | Admin    | 01.07.2012 12:00 |
+    And there are studios:
+      | id | name    | description  | is_public |
+      | 3  | Studio3 | Other studio | true      |
+    And there are studio users:
+      | id | user  | studio_name | role  |
+      | 3  | Admin | Studio3     | admin |
+    And there are studio projects:
+      | user  | studio_name | project_name |
+      | Admin | Studio3     | OldProject   |
+    When I GET "/api/studios/3/projects"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"OldProject"'
+    And the JSON response field "data.0.uploaded_string" should be '"2 days ago"'
+
   Scenario: Invalid cursor returns 400
     When I GET "/api/studios/1/projects?cursor=invalid!!"
     Then the response status code should be "400"

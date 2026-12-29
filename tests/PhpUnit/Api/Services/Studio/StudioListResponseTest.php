@@ -14,6 +14,7 @@ use App\DB\Entity\User\User;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
 use App\User\UserAvatarService;
+use App\Utils\ElapsedTimeStringFormatter;
 use OpenAPI\Server\Service\SerializerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -138,6 +139,7 @@ final class StudioListResponseTest extends TestCase
       $manager,
       $this->createStub(ProjectManager::class),
       $this->createStub(UserAvatarService::class),
+      $this->createStub(ElapsedTimeStringFormatter::class),
     );
   }
 }
