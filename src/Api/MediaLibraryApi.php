@@ -469,7 +469,8 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
 
     $this->facade->getProcessor()->incrementDownloads($asset);
 
-    $filename = $asset->getName().'.'.$asset->getExtension();
+    // Content-Disposition rejects slashes and backslashes, and names like "Yes/No" contain them.
+    $filename = str_replace(['/', '\\'], '_', $asset->getName()).'.'.$asset->getExtension();
     $fallback = $asset->getId().'.'.$asset->getExtension();
     $response = new BinaryFileResponse($file);
     $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $filename, $fallback);
