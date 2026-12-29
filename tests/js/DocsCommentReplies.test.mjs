@@ -99,6 +99,7 @@ function setup(t, respond, replyCount = 2) {
   const comment = { dataset: { commentId: 'thread' }, querySelector: () => container }
   context.document = {
     createElement,
+    getElementById: () => ({ after() {} }),
     querySelector(selector) {
       assert.equal(selector, '#comment-thread .docs-comments__replies')
       return container
@@ -111,7 +112,7 @@ function setup(t, respond, replyCount = 2) {
     listUrlValue: '/api/docs/pages/tutorials/jump/comments',
     isLoggedInValue: true,
     element: { dataset: translations, querySelector: () => ({ after() {} }) },
-    inputTarget: { value: '' },
+    inputTarget: { value: '', focus() {} },
     emptyTarget: {},
     cancelTarget: {},
     formTarget: {},
@@ -157,24 +158,30 @@ test('posting a reply clears the form when the draft and thread stay unchanged',
   assert.equal(controller.cancelTarget.hidden, true)
 })
 
-for (const [caseName, draft, parentId] of [
-  ['an edited draft', 'first reply with an addition', 'thread'],
-  ['the newly selected reply thread', 'first reply', 'another-thread'],
-  ['the draft after cancelling a reply', 'first reply', null],
+for (const [caseName, draft, parentId, expectedDraft] of [
+  [
+    'preserves an edited draft',
+    'first reply with an addition',
+    'thread',
+    'first reply with an addition',
+  ],
+  ['clears the posted draft after switching threads', 'first reply', 'another-thread', ''],
+  ['clears the posted draft after cancelling reply mode', 'first reply', null, ''],
+  ['preserves an edited draft in a new thread', 'new reply', 'another-thread', 'new reply'],
 ]) {
-  test(`posting a reply preserves ${caseName}`, async (t) => {
+  test(`posting a reply ${caseName}`, async (t) => {
     const { controller, post, shown } = setup(t)
     const request = Promise.withResolvers()
     const pending = post(reply('first reply', '2026-12-02T10:00:00Z'), request.promise)
 
     controller.inputTarget.value = draft
-    controller.parentId = parentId
-    controller.cancelTarget.hidden = parentId === null
+    if (parentId === null) controller.cancelReply()
+    else controller.startReply(parentId)
     request.resolve()
     await pending
 
     assert.deepEqual(shown(), ['first reply'])
-    assert.equal(controller.inputTarget.value, draft)
+    assert.equal(controller.inputTarget.value, expectedDraft)
     assert.equal(controller.parentId, parentId)
     assert.equal(controller.cancelTarget.hidden, parentId === null)
     assert.equal(controller.emptyTarget.hidden, true)
