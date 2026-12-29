@@ -128,12 +128,8 @@
   text-decoration: none;
 }
 
-[data-bs-theme='light'] .project-list__project:hover .project-list__project__name {
-  color: #006071;
-}
-
-[data-bs-theme='dark'] .project-list__project:hover .project-list__project__name {
-  color: #66d9e8;
+.project-list__project:hover .project-list__project__name {
+  color: var(--primary);
 }
 
 .project-list__project:hover .project-list__project__image {
