@@ -849,6 +849,17 @@ class CatrowebBrowserContext extends BrowserContext
     $this->getSession()->getPage()->find('css', $arg1)->click();
   }
 
+  /**
+   * A real key press from the browser, so it shows what a user gets.
+   */
+  #[\Behat\Step\When('I press enter in the element :selector')]
+  public function iPressEnterInTheElement(string $selector): void
+  {
+    $element = $this->getSession()->getPage()->find('css', $selector);
+    Assert::assertNotNull($element, sprintf("Element '%s' was not found", $selector));
+    $element->keyDown(13);
+  }
+
   #[\Behat\Step\Then('/^I should see media file with id "([^"]*)"$/')]
   public function iShouldSeeMediaFileWithId(string $id): void
   {

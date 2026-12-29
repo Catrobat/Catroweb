@@ -19,6 +19,14 @@ Feature:
     Then I wait for the page to be loaded
     And I should see "If an account matching your email exists"
 
+  Scenario: Pressing Enter in the email field should request the password reset
+    Given I am on "/app/reset-password"
+    And I wait for the page to be loaded
+    When I fill in "email" with "abcd@gmail.com"
+    And I press enter in the element "#email"
+    Then I wait for the page to be loaded
+    And I should see "If an account matching your email exists"
+
   Scenario: Reset link should show the new password form and change the password
     Given user "Catrobat" has refresh sessions "reset-session-one,reset-session-two"
     When I open the password reset link for "Catrobat"
