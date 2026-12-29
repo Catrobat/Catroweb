@@ -62,6 +62,11 @@ public final class WebCompat {
 		return null;
 	}
 
+	/** Color.argb of the mockable SDK returns 0, so every pen color would be transparent. */
+	public static int argb(int alpha, int red, int green, int blue) {
+		return alpha << 24 | red << 16 | green << 8 | blue;
+	}
+
 	/**
 	 * A formula's colour ('#ff0000') in a brick: the app draws a square of it with android.graphics, which the web has
 	 * not; the code export keeps the text (FormulaSpannableStringBuilder.addColoredSquareToColorString, without it).
