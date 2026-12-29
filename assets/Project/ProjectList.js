@@ -455,12 +455,20 @@ export class ProjectList {
         if (result.isConfirmed) {
           const baseUrl = ds.baseUrl || ''
           try {
-            const delResp = await fetch(`${baseUrl}/api/projects/${projectId}`, {
-              method: 'DELETE',
-              credentials: 'same-origin',
-            })
+            const delResp = await fetch(
+              `${baseUrl}/api/projects/${encodeURIComponent(projectId)}`,
+              {
+                method: 'DELETE',
+                credentials: 'same-origin',
+              },
+            )
             if (delResp.ok) {
               wrapper.remove()
+              this.projectsLoaded = Math.max(0, this.projectsLoaded - 1)
+              if (this.projectsContainer.children.length === 0 && !this.hasMoreFromApi) {
+                this.empty = true
+                this.displayEmptyMessage()
+              }
               this.observeEnd()
               return
             }
