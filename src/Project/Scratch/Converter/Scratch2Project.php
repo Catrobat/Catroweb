@@ -295,7 +295,10 @@ final class Scratch2Project
     $sounds = [];
     foreach ((array) ($object['sounds'] ?? []) as $sound) {
       [$md5, $extension] = self::asset((string) ($sound['md5'] ?? ''), 'wav');
-      $sounds[] = ['name' => (string) ($sound['soundName'] ?? ''), 'assetId' => $md5, 'md5ext' => $md5.'.'.$extension, 'dataFormat' => $extension];
+      $sounds[] = [
+        'name' => (string) ($sound['soundName'] ?? ''), 'assetId' => $md5, 'md5ext' => $md5.'.'.$extension, 'dataFormat' => $extension,
+        'rate' => $sound['rate'] ?? 0, 'sampleCount' => $sound['sampleCount'] ?? 0,
+      ];
     }
 
     $direction = fmod((float) ($object['direction'] ?? 90) + 179, 360);
