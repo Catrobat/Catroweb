@@ -98,6 +98,7 @@ function setup(t, respond, replyCount = 2) {
   }
   const comment = { dataset: { commentId: 'thread' }, querySelector: () => container }
   context.document = {
+    createElement,
     querySelector(selector) {
       assert.equal(selector, '#comment-thread .docs-comments__replies')
       return container
@@ -124,6 +125,7 @@ function setup(t, respond, replyCount = 2) {
   }))
 
   return {
+    controller,
     showReplies: () => controller.showReplies(comment, toggle),
     // Sends `answer.id` as a reply; the server answers `answer` once `answered` resolves.
     post(answer, answered = Promise.resolve()) {
@@ -143,6 +145,40 @@ function setup(t, respond, replyCount = 2) {
     count: () => toggle.dataset.replyCount,
     shown: () => children.filter((el) => el !== toggle).map((el) => el.dataset.commentId),
   }
+}
+
+test('posting a reply clears the form when the draft and thread stay unchanged', async (t) => {
+  const { controller, post, shown } = setup(t)
+  await post(reply('first reply', '2026-12-02T10:00:00Z'))
+
+  assert.deepEqual(shown(), ['first reply'])
+  assert.equal(controller.inputTarget.value, '')
+  assert.equal(controller.parentId, null)
+  assert.equal(controller.cancelTarget.hidden, true)
+})
+
+for (const [caseName, draft, parentId] of [
+  ['an edited draft', 'first reply with an addition', 'thread'],
+  ['the newly selected reply thread', 'first reply', 'another-thread'],
+  ['the draft after cancelling a reply', 'first reply', null],
+]) {
+  test(`posting a reply preserves ${caseName}`, async (t) => {
+    const { controller, post, shown } = setup(t)
+    const request = Promise.withResolvers()
+    const pending = post(reply('first reply', '2026-12-02T10:00:00Z'), request.promise)
+
+    controller.inputTarget.value = draft
+    controller.parentId = parentId
+    controller.cancelTarget.hidden = parentId === null
+    request.resolve()
+    await pending
+
+    assert.deepEqual(shown(), ['first reply'])
+    assert.equal(controller.inputTarget.value, draft)
+    assert.equal(controller.parentId, parentId)
+    assert.equal(controller.cancelTarget.hidden, parentId === null)
+    assert.equal(controller.emptyTarget.hidden, true)
+  })
 }
 
 test('the replies button displays its translated label and reply count', () => {
