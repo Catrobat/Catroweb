@@ -7,7 +7,7 @@ import { withDisabledButton } from '../../assets/Components/PendingButton.js'
 const source = readFileSync(
   new URL('../../assets/controllers/docs/comments_controller.js', import.meta.url),
   'utf8',
-).replace(/^import .*\n/gm, '')
+).replace(/^import .*\r?\n/gm, '')
 const context = {
   Controller: class {},
   withDisabledButton,
@@ -551,4 +551,31 @@ test('counting a posted reply changes only the count in the replies label', asyn
     replies.children.map((el) => el.dataset.commentAction ?? el.dataset.commentId),
     ['replies', 'mine'],
   )
+})
+
+test('concurrent deleteComment calls for the same id send only one DELETE request', async () => {
+  const controller = new CommentsController()
+  controller.commentsUrlValue = '/api/docs/comments'
+  controller.element = { dataset: { transDeleted: 'Deleted', transError: 'Error' } }
+
+  const pendingDelete = Promise.withResolvers()
+  let deleteCalls = 0
+  context.fetch = () => {
+    deleteCalls++
+    return pendingDelete.promise
+  }
+
+  const textEl = createElement('div', { className: 'comment-text' })
+  const commentEl = createElement('div')
+  commentEl.querySelector = () => textEl
+  commentEl.querySelectorAll = () => []
+
+  const first = controller.deleteComment('c-1', commentEl)
+  const second = controller.deleteComment('c-1', commentEl)
+
+  assert.equal(deleteCalls, 1)
+
+  pendingDelete.resolve({ ok: true })
+  await Promise.all([first, second])
+  assert.equal(textEl.textContent, 'Deleted')
 })
