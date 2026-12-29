@@ -206,9 +206,10 @@ if (reportStudioBtn) {
 }
 
 // Admin settings form submission via API
-document.getElementById('studio-settings__submit-button')?.addEventListener('click', () => {
-  submitStudioSettings()
-})
+const saveSettingsButton = document.getElementById('studio-settings__submit-button')
+saveSettingsButton?.addEventListener('click', () =>
+  withDisabledButton(saveSettingsButton, submitStudioSettings),
+)
 
 async function submitStudioSettings() {
   const modal = document.getElementById('studio-admin-settings-modal')
