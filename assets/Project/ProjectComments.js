@@ -682,21 +682,28 @@ export function ProjectComments(config) {
     })
   }
 
+  const deletingComments = new Set()
+
   function deleteComment(commentId) {
     if (!commentsBaseUrl) {
       showErrorPopUp(defaultErrorMessage)
       return
     }
+    if (deletingComments.has(commentId)) {
+      return
+    }
+    deletingComments.add(commentId)
 
-    fetch(`${commentsBaseUrl}/${commentId}`, {
+    fetch(`${commentsBaseUrl}/${encodeURIComponent(commentId)}`, {
       method: 'DELETE',
       credentials: 'same-origin',
     })
       .then((response) => {
         if (response.ok) {
-          const commentElement = document.querySelector(`#comment-${commentId}`)
+          const escapedId = CSS.escape(commentId)
+          const commentElement = document.querySelector(`#comment-${escapedId}`)
           if (commentElement) {
-            const textWrapper = commentElement.querySelector(`#comment-text-wrapper-${commentId}`)
+            const textWrapper = commentElement.querySelector(`#comment-text-wrapper-${escapedId}`)
             if (textWrapper) {
               textWrapper.replaceChildren()
               const p = document.createElement('p')
@@ -737,6 +744,9 @@ export function ProjectComments(config) {
       })
       .catch(() => {
         showErrorPopUp(defaultErrorMessage)
+      })
+      .finally(() => {
+        deletingComments.delete(commentId)
       })
   }
 
