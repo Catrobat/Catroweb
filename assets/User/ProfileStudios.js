@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const userId = container.dataset.userId
   const baseUrl = container.dataset.baseUrl || ''
   const studioDetailsPath = container.dataset.studioDetailsPath || ''
-  const transNoStudios = container.dataset.transNoStudios || 'No studios yet'
   const isLoggedIn = container.dataset.isLoggedIn === 'true'
 
   const trans = {
@@ -398,10 +397,10 @@ document.addEventListener('DOMContentLoaded', () => {
       .catch((error) => {
         console.error('Failed to load user studios:', error)
         const studiosCount = document.getElementById('studios-count')
-        if (studiosCount) studiosCount.textContent = '0'
+        if (studiosCount) studiosCount.textContent = '-'
 
         if (noStudios) {
-          noStudios.textContent = transNoStudios
+          noStudios.textContent = trans.somethingWentWrong
           noStudios.classList.remove('d-none')
           noStudios.classList.add('d-block')
         }
