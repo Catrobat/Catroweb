@@ -35,6 +35,7 @@ globalThis.window = { fetch: async () => answer() }
 
 const { handleAccountState403 } = await import('../../assets/Security/AccountStateErrorHandler.js')
 const { ApiDeleteFetch, ApiPatchFetch } = await import('../../assets/Api/ApiHelper.js')
+const { withDisabledButton } = await import('../../assets/Components/PendingButton.js')
 
 const read = (path) =>
   readFileSync(new URL(`../../assets/${path}`, import.meta.url), 'utf8').replace(
@@ -59,6 +60,7 @@ const pageContext = (document) => ({
   fetch: globalThis.window.fetch,
   globalConfiguration: { environment: 'prod', messages: { unspecifiedErrorText: 'Error' } },
   handleAccountState403,
+  withDisabledButton,
   showSnackbar: (_id, text) => snackbars.push(text),
   SnackbarDuration: {},
   prepareImageFileForUpload: async (file) => ({ ok: true, file }),
