@@ -349,6 +349,8 @@ final class StudioApiTest extends TestCase
     $response_code = 200;
     $response_headers = [];
 
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
     $studio = $this->createStub(Studio::class);
     $studio->method('isIsPublic')->willReturn(true);
     $this->loader->method('loadVisibleStudio')->willReturn($studio);

@@ -470,6 +470,7 @@ menu:
 
 login:
   login: Login
+  commentsHint: Log in to read and write comments
   button:
     loginNow: Login now
     createAccount: Create account

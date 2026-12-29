@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Walang magagamit na wika
 login:
   login: Mag-Login
+  commentsHint: Mag-login para makabasa at makasulat ng mga komento
   button:
     loginNow: 'Mag-login na'
     createAccount: 'Gumawa ng account'

@@ -63,6 +63,18 @@ Feature: Comment moderation visibility on detail page
     And I wait for the page to be loaded
     Then the element "#comment-report-button-00000000-0000-0000-0000-000000000020" should not exist
 
+  Scenario: Guests are sent from the comment detail route to the login and back to the comment
+    Given I am on "/app/project/comment/00000000-0000-0000-0000-000000000020"
+    And I wait for the page to be loaded
+    Then I should be on "/app/login"
+    And I should not see "approved user root"
+    When I fill in "_username" with "OtherUser"
+    And I fill in "_password" with "123456"
+    And I press "Login"
+    And I wait for the page to be loaded
+    Then the url should match "/app/project/comment/00000000-0000-0000-0000-000000000020$"
+    And I should see "approved user root"
+
   Scenario: Minors are sent from the comment detail route to the project
     Given there are users:
       | id | name  | is_minor | consent_status | parent_email   |

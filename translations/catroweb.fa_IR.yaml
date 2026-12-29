@@ -439,6 +439,7 @@ menu:
   noLanguageOptionsAvailable: هیچ زبانی در دسترس نیست
 login:
   login: ورود به سیستم
+  commentsHint: برای خواندن و نوشتن نظرها وارد شو
   button:
     loginNow: 'همین حالا وارد شو'
     createAccount: ایجاد حساب کاربری

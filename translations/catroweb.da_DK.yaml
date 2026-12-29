@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Ingen sprog tilgængelige
 login:
   login: Log på
+  commentsHint: Log på for at læse og skrive kommentarer
   button:
     loginNow: Log på nu
     createAccount: Opret konto

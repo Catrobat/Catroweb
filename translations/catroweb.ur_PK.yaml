@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: کوئی زبان دستیاب نہیں
 login:
   login: لاگ اِن
+  commentsHint: تبصرے پڑھنے اور لکھنے کے لیے لاگ اِن کرو
   button:
     loginNow: ابھی لاگ اِن کرو
     createAccount: اکاؤنٹ بناؤ

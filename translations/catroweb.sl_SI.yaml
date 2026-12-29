@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Ni razpoložljivih jezikov
 login:
   login: Prijava
+  commentsHint: Prijavi se za branje in pisanje komentarjev
   button:
     loginNow: Prijavi se zdaj
     createAccount: 'Ustvari račun'

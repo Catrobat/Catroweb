@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: Нема достапни јазици
 login:
   login: Најава
+  commentsHint: Најави се за да читаш и пишуваш коментари
   button:
     loginNow: 'Најави се сега'
     createAccount: 'Создај сметка'

@@ -22,6 +22,7 @@ Feature: List studio comments
       | Member | Studio1     | Nice studio  |
 
   Scenario: List comments in a studio
+    Given I use a valid JWT Bearer token for "Non-member"
     When I GET "/api/studios/1/comments"
     Then the response status code should be "200"
     And the client response should contain "Hello world"
@@ -34,6 +35,7 @@ Feature: List studio comments
       | 6a1e2b3c-0000-4000-8000-000000000001 | Member | Studio1     | Hidden spam    | true        | false      |                                      |
       | 6a1e2b3c-0000-4000-8000-000000000002 | Member | Studio1     | Deleted remark | false       | true       |                                      |
       | 6a1e2b3c-0000-4000-8000-000000000003 | Admin  | Studio1     | Reply to spam  | false       | false      | 6a1e2b3c-0000-4000-8000-000000000001 |
+    And I use a valid JWT Bearer token for "Non-member"
     When I GET "/api/studios/1/comments"
     Then the response status code should be "200"
     And the client response should contain "Hello world"
@@ -50,11 +52,13 @@ Feature: List studio comments
     Then the response status code should be "404"
 
   Scenario: List comments with limit
+    Given I use a valid JWT Bearer token for "Non-member"
     When I GET "/api/studios/1/comments?limit=1"
     Then the response status code should be "200"
     And the client response should contain "has_more"
 
   Scenario: Response contains comment details
+    Given I use a valid JWT Bearer token for "Non-member"
     When I GET "/api/studios/1/comments"
     Then the response status code should be "200"
     And the client response should contain "username"
@@ -119,6 +123,12 @@ Feature: List studio comments
     Then the response status code should be "200"
     And the JSON response field "data.0.message" should be '"Oldest comment"'
     And the client response should not contain "Newest comment"
+
+  Scenario: Guests get no comments of a public studio
+    When I GET "/api/studios/1/comments"
+    Then the response status code should be "200"
+    And the JSON response field "data" should be "[]"
+    And the JSON response field "has_more" should be "false"
 
   Scenario: Minors get no studio comments
     Given there are users:

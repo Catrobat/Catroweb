@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: 사용 가능한 언어가 없습니다
 login:
   login: 로그인
+  commentsHint: 댓글을 읽고 쓰려면 로그인하세요
   button:
     loginNow: "지금 로그인"
     createAccount: 계정 만들기

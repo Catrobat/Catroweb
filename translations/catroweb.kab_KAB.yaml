@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: No languages available
 login:
   login: "Qqen"
+  commentsHint: Qqen akken ad teɣreḍ yerna ad taruḍ iwenniten
   button:
     loginNow: "Qqen tura"
     createAccount: "Rnu amiḍan"

@@ -426,6 +426,7 @@ menu:
   noLanguageOptionsAvailable: कोई भाषा उपलब्ध नहीं है
 login:
   login: प्रवेश करे
+  commentsHint: टिप्पणियाँ पढ़ने और लिखने के लिए लॉग इन करो
   button:
     loginNow: "अभी लॉग इन करो"
     createAccount: खाता बनाएँ

@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Kalbų nėra
 login:
   login: 'Prisijungti'
+  commentsHint: Prisijunk, kad galėtum skaityti ir rašyti komentarus
   button:
     loginNow: 'Prisijungti dabar'
     createAccount: 'Sukurti paskyrą'

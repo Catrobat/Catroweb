@@ -437,6 +437,7 @@ menu:
   noLanguageOptionsAvailable: ไม่มีภาษาที่ใช้ได้
 login:
   login: เข้าสู่ระบบ
+  commentsHint: เข้าสู่ระบบเพื่ออ่านและเขียนความคิดเห็น
   button:
     loginNow: ล็อกอินตอนนี้
     createAccount: สร้างบัญชี

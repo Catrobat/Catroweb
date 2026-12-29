@@ -138,8 +138,15 @@ class ProjectController extends AbstractController
    * @throws NonUniqueResultException
    */
   #[Route(path: 'project/comment/{id}', name: 'project_comment', methods: ['GET'])]
-  public function projectCommentDetail(string $id): Response
+  public function projectCommentDetail(Request $request, string $id): Response
   {
+    // Comments are only for logged-in users; the login leads back here.
+    if (!$this->getUser()) {
+      $request->getSession()->set('catroweb_login_redirect', $request->getUri());
+
+      return $this->redirectToRoute('login');
+    }
+
     // A comment on a docs page or in a studio (linked from the moderation queue) is shown there.
     $comment = $this->comment_repository->find($id);
     $doc_path = $comment?->getDocPath();

@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Tiada bahasa tersedia
 login:
   login: "Log masuk"
+  commentsHint: Log masuk untuk membaca dan menulis komen
   button:
     loginNow: "Log masuk sekarang"
     createAccount: "Cipta akaun"

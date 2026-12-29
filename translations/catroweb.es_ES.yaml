@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: No hay idiomas disponibles
 login:
   login: 'Iniciar sesión'
+  commentsHint: Inicia sesión para leer y escribir comentarios
   button:
     loginNow: Iniciar sesión
     createAccount: Crear una cuenta

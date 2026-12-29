@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: Nicio limbă disponibilă
 login:
   login: Intrare
+  commentsHint: Conectează-te ca să citești și să scrii comentarii
   button:
     loginNow: "Conectează-te acum"
     createAccount: "Creează cont"

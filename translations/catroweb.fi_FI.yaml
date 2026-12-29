@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Kieliä ei ole saatavilla
 login:
   login: Kirjaudu sisään
+  commentsHint: Kirjaudu sisään lukeaksesi ja kirjoittaaksesi kommentteja
   button:
     loginNow: Kirjaudu nyt
     createAccount: Luo tili

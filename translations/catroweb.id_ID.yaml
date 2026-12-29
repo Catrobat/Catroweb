@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: Tidak ada bahasa yang tersedia
 login:
   login: Gabung
+  commentsHint: Masuk untuk membaca dan menulis komentar
   button:
     loginNow: 'Masuk sekarang'
     createAccount: Membuat akun

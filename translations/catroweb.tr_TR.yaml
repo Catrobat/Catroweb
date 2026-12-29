@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Kullanılabilir dil yok
 login:
   login: Oturum aç
+  commentsHint: Yorumları okumak ve yazmak için giriş yap
   button:
     loginNow: Şimdi giriş yap
     createAccount: Hesap açmak

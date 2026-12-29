@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Нема доступних језика
 login:
   login: Пријава
+  commentsHint: Пријави се да читаш и пишеш коментаре
   button:
     loginNow: Пријави се сада
     createAccount: Направи налог

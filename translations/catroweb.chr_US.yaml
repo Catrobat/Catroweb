@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: No languages available
 login:
   login: 'ᏫᏴᎭ'
+  commentsHint: Log in to read and write comments
   button:
     loginNow: 'ᎪᎯ ᏫᏴᎭ'
     createAccount: 'ᏕᏣᏙᎥ ᏫᏂᏯ'

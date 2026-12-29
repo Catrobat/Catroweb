@@ -1,9 +1,14 @@
 {#
   Comments and tips on a docs page, shared by all its languages: {{ include('Docs/Comments.html.twig', {doc_path: page.path}) }}.
   The page's entry must register the `docs--comments` Stimulus controller (assets/Docs/DocsPage.js).
-  Hidden from minors, like the comments on projects.
+  Like the comments on projects: guests only get a login hint, minors see nothing.
 #}
-{% if not app.user or not app.user.isMinor() %}
+{% if not app.user %}
+  <section id="comments" class="docs-comments">
+    <h2 class="docs-comments__title">{{ 'docs.comments'|trans({}, 'catroweb') }}</h2>
+    {{ include('Components/CommentsLoginHint.html.twig') }}
+  </section>
+{% elseif not app.user.isMinor() %}
   <section id="comments" class="docs-comments"
            {{ stimulus_controller('docs--comments', {
              docPath: doc_path,
