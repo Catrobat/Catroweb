@@ -41,6 +41,15 @@ export default class extends Controller {
     this._projectsMap = {}
     this._myProjectIds = new Set()
 
+    this._onDocumentClick = () => this._closeDropdowns()
+    this._onDocumentKeydown = (e) => {
+      if (e.key === 'Escape') {
+        this._closeDropdowns()
+      }
+    }
+    document.addEventListener('click', this._onDocumentClick)
+    document.addEventListener('keydown', this._onDocumentKeydown)
+
     this._readTranslations()
 
     if (this.isLoggedInValue && !this.tagValue && !this.extensionValue) {
@@ -48,6 +57,20 @@ export default class extends Controller {
     }
 
     this._fetchExploreProjects()
+  }
+
+  disconnect() {
+    document.removeEventListener('click', this._onDocumentClick)
+    document.removeEventListener('keydown', this._onDocumentKeydown)
+  }
+
+  _closeDropdowns() {
+    this.element.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
+      d.style.display = 'none'
+    })
+    this.element.querySelectorAll('.projects-list-item--menu-btn').forEach((b) => {
+      b.setAttribute('aria-expanded', 'false')
+    })
   }
 
   async loadMoreMyProjects() {
@@ -430,11 +453,9 @@ export default class extends Controller {
         e.stopPropagation()
         const dropdown = btn.nextElementSibling
         const isOpen = dropdown.style.display !== 'none'
-        // Close all others first
-        container.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
-          d.style.display = 'none'
-        })
+        this._closeDropdowns()
         dropdown.style.display = isOpen ? 'none' : 'block'
+        btn.setAttribute('aria-expanded', String(!isOpen))
       })
     })
 
@@ -445,8 +466,8 @@ export default class extends Controller {
       btn.addEventListener('click', (e) => {
         e.preventDefault()
         e.stopPropagation()
-        const url = `${window.location.origin}/app/project/${btn.dataset.projectId}`
-        btn.closest('.projects-list-item--dropdown').style.display = 'none'
+        const url = `${window.location.origin}/app/project/${encodeURIComponent(btn.dataset.projectId)}`
+        this._closeDropdowns()
         shareOrCopy(url, () => {
           import('../../Layout/Snackbar').then(({ showSnackbar }) => {
             showSnackbar(
