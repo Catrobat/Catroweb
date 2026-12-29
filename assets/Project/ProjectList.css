@@ -127,6 +127,11 @@
 .project-list__project:hover {
   text-decoration: none;
 }
+
+.project-list__project:hover .project-list__project__name {
+  color: var(--primary);
+}
+
 .project-list__project:hover .project-list__project__image {
   box-shadow: 3px 3px 20px 0 rgba(50, 50, 50, 0.35);
 }
