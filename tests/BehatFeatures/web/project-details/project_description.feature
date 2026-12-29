@@ -54,6 +54,17 @@ Feature: Projects should have descriptions that can be changed by the project ow
     And the element "#description br" should exist
     And I should see "last line"
 
+  Scenario: A link in the description is not cut off or changed
+    Given the project "project 1" has the description:
+      """
+      see https://en.wikipedia.org/wiki/Scratch_(language):Über, then stop
+      """
+    When I go to "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element "#description a[href='https://en.wikipedia.org/wiki/Scratch_(language):%C3%9Cber']" should exist
+    And I should see "see https://en.wikipedia.org/wiki/Scratch_(language):Über, then stop"
+
   Scenario: Changing description is possible if it's my project
     Given I log in as "OtherUser"
     And I go to "/app/project/2"

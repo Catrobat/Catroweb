@@ -7,6 +7,7 @@ import ProjectApi from '../Api/ProjectApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { redirect } from '../Components/RedirectButton'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import { findLinks } from './DescriptionLinks.js'
 
 export const Project = (config) => {
   const {
@@ -29,19 +30,15 @@ export const Project = (config) => {
   // -------------------------- FileHelper
 
   function createLinks() {
-    const urlPattern = /(https?|ftp):\/\/[\w?=&./+\-;#~%]+/g
     document.querySelectorAll('#description').forEach((element) => {
       const text = element.textContent
       const fragment = document.createDocumentFragment()
       let lastIndex = 0
-      let match
 
-      // biome-ignore lint/suspicious/noAssignInExpressions: idiomatic regex exec loop
-      while ((match = urlPattern.exec(text)) !== null) {
-        if (match.index > lastIndex) {
-          appendLines(fragment, text.slice(lastIndex, match.index))
+      for (const { start, url } of findLinks(text)) {
+        if (start > lastIndex) {
+          appendLines(fragment, text.slice(lastIndex, start))
         }
-        const url = match[0]
         const a = document.createElement('a')
         try {
           const parsed = new URL(url)
@@ -55,8 +52,7 @@ export const Project = (config) => {
         a.rel = 'noopener noreferrer'
         a.textContent = url
         fragment.appendChild(a)
-        fragment.appendChild(document.createTextNode(' '))
-        lastIndex = urlPattern.lastIndex
+        lastIndex = start + url.length
       }
 
       // No link: keep the server-rendered text (and its <br>s) instead of replacing it,
