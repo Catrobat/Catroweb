@@ -285,9 +285,9 @@ export default class extends Controller {
         this.listTarget.prepend(this.render(comment))
       }
       this.emptyTarget.hidden = true
-      if (this.inputTarget.value === draft && this.parentId === payload.parent_id) {
+      if (this.inputTarget.value === draft) {
         this.inputTarget.value = ''
-        if (this.parentId) this.cancelReply()
+        if (this.parentId && this.parentId === payload.parent_id) this.cancelReply()
       }
     } else if (response.status === 401) {
       window.location.href = this.loginUrlValue
