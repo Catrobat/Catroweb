@@ -796,6 +796,17 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->resizeWindow($width, $height);
   }
 
+  /**
+   * A real key press from the browser, so the page's own key handlers decide what it does.
+   */
+  #[\Behat\Step\When('I press escape in the element :selector')]
+  public function iPressEscapeInTheElement(string $selector): void
+  {
+    $element = $this->getSession()->getPage()->find('css', $selector);
+    Assert::assertNotNull($element, sprintf('Element "%s" not found.', $selector));
+    $element->keyDown(27);
+  }
+
   #[\Behat\Step\Then('I take a visual snapshot :name')]
   public function iTakeAVisualSnapshot(string $name): void
   {

@@ -353,6 +353,8 @@ export const Project = (config) => {
     // hidden by that, so the focus goes back to the reaction button instead of being lost.
     document.body.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && detailOpened) {
+        // Handled here: the sidebar stays open
+        event.preventDefault()
         closeDetail()
         openedFrom?.querySelector('button')?.focus()
       }

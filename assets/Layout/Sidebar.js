@@ -136,7 +136,9 @@ const fnOpenSidebarDesktop = () => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    // Escape belongs to an open modal dialog (e.g. language menu), not to the sidebar behind it
+    // Escape belongs to what is open above the sidebar: a menu or picker that handled the key, or a dialog or
+    // modal. A closing Bootstrap modal has lost its `show` class by now, so ask where the key came from.
+    if (e.defaultPrevented || e.target.closest?.('.modal')) return
     if (document.querySelector('dialog[open]')) return
     if (window.innerWidth < 768 && sidebar.classList.contains('active')) {
       fnCloseSidebar()
