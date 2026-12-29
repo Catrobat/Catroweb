@@ -368,23 +368,36 @@ export default class extends Controller {
       cancelButtonText: data.transCancel,
     })
     if (!result.isConfirmed) return
+    await this.deleteComment(id, comment)
+  }
 
-    const response = await fetch(`${this.commentsUrlValue}/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-      credentials: 'same-origin',
-    }).catch(() => null)
-    if (!response?.ok) {
-      this.snack(data.transError)
-      return
+  async deleteComment(id, comment) {
+    this.deleting ??= new Set()
+    if (this.deleting.has(id)) return
+    this.deleting.add(id)
+
+    try {
+      const response = await fetch(`${this.commentsUrlValue}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      }).catch(() => null)
+      if (!response?.ok) {
+        this.snack(this.element.dataset.transError)
+        return
+      }
+      const text = comment.querySelector('.comment-text')
+      text.classList.add('deleted-comment')
+      text.textContent = this.element.dataset.transDeleted
+      comment
+        .querySelectorAll(
+          ':scope > .comment-payload-wrapper > .comment-header [data-comment-action]',
+        )
+        .forEach((button) => {
+          if (button.dataset.commentAction !== 'reply') button.remove()
+        })
+    } finally {
+      this.deleting.delete(id)
     }
-    const text = comment.querySelector('.comment-text')
-    text.classList.add('deleted-comment')
-    text.textContent = data.transDeleted
-    comment
-      .querySelectorAll(':scope > .comment-payload-wrapper > .comment-header [data-comment-action]')
-      .forEach((button) => {
-        if (button.dataset.commentAction !== 'reply') button.remove()
-      })
   }
 
   snack(message) {
