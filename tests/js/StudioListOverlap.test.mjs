@@ -23,6 +23,9 @@ const modules = new Map([
 
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === '../../Components/PendingButton') {
+      return next(`${specifier}.js`, context)
+    }
     if (modules.has(specifier)) {
       return {
         url: `data:text/javascript,${encodeURIComponent(modules.get(specifier))}`,
@@ -412,6 +415,103 @@ for (const [list, load] of [
       assert.deepEqual(messages, ['Error'])
     })
   }
+}
+
+for (const [list, loggedIn, target, retryTarget, load, retry, more, endpoint] of [
+  [
+    'My Studios',
+    true,
+    'myStudios',
+    'myStudiosRetry',
+    '_fetchMyStudios',
+    'retryMyStudios',
+    'loadMoreMy',
+    '/api/users/user-1/studios',
+  ],
+  [
+    'Explore Studios',
+    true,
+    'exploreStudios',
+    'exploreStudiosRetry',
+    '_fetchExploreStudios',
+    'retryExploreStudios',
+    'loadMore',
+    '/api/studios',
+  ],
+  [
+    'guest Explore Studios',
+    false,
+    'studiosList',
+    'exploreStudiosRetry',
+    '_fetchExploreStudios',
+    'retryExploreStudios',
+    'loadMore',
+    '/api/studios',
+  ],
+]) {
+  test(`overview retries the first page of ${list} after request and render failures`, async (t) => {
+    t.mock.method(console, 'error', () => {})
+    const requests = []
+    globalThis.fetch = async (url) => {
+      requests.push(new URL(url, 'https://example.test'))
+      if (requests.length === 1 || requests.length === 4) {
+        return new Response(null, { status: 503 })
+      }
+      const data =
+        requests.length === 2
+          ? [{ id: 'partial' }, { id: 'invalid', description: 42 }]
+          : [{ id: 'first' }]
+      return Response.json({ data, has_more: true, next_cursor: 'page-2' })
+    }
+
+    const controller = new OverviewController()
+    const container = makeElement()
+    const control = { hidden: true }
+    const button = { disabled: false }
+    Object.assign(controller, {
+      apiBaseUrlValue: '/api',
+      studioDetailsPathValue: '/app/studio/__ID__',
+      isLoggedInValue: loggedIn,
+      userIdValue: 'user-1',
+      element: { dataset: {} },
+      hasMoreMy: true,
+      hasMoreExplore: true,
+      [`${target}Target`]: container,
+      [`${retryTarget}Target`]: control,
+      hasMyStudiosRetryTarget: target === 'myStudios',
+      hasExploreStudiosRetryTarget: target !== 'myStudios',
+      _bindCardEvents() {},
+    })
+    controller._readTranslations()
+
+    await controller[load]()
+    assert.equal(control.hidden, false)
+
+    const event = { currentTarget: button }
+    const retrying = controller[retry](event)
+    assert.equal(button.disabled, true)
+    await controller[retry](event)
+    await retrying
+    assert.equal(control.hidden, false)
+    assert.equal(button.disabled, false)
+    assert.equal(container.children.length, 0)
+
+    await controller[retry](event)
+    assert.equal(control.hidden, true)
+    assert.equal(container.children.length, 1)
+
+    await controller[more]()
+    assert.equal(control.hidden, true)
+    assert.equal(container.children.length, 1)
+    assert.deepEqual(
+      requests.map((url) => url.pathname),
+      Array(4).fill(endpoint),
+    )
+    assert.deepEqual(
+      requests.map((url) => url.searchParams.get('cursor')),
+      [null, null, null, 'page-2'],
+    )
+  })
 }
 
 test('overview ignores duplicate join and leave requests while one is in flight', async () => {

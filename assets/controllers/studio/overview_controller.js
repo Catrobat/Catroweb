@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus'
 import AcceptLanguage from '../../Api/AcceptLanguage'
 import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { replaceSnackbar, SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleAccountState403 } from '../../Security/AccountStateErrorHandler'
@@ -25,6 +26,8 @@ export default class extends Controller {
     'exploreStudiosHeader',
     'loadMore',
     'loadMoreMy',
+    'myStudiosRetry',
+    'exploreStudiosRetry',
   ]
 
   connect() {
@@ -67,6 +70,14 @@ export default class extends Controller {
     if (!this.myLoading && this.hasMoreMy) {
       await this._fetchMyStudios()
     }
+  }
+
+  retryMyStudios(event) {
+    return withDisabledButton(event.currentTarget, () => this._fetchMyStudios())
+  }
+
+  retryExploreStudios(event) {
+    return withDisabledButton(event.currentTarget, () => this._fetchExploreStudios())
   }
 
   _readTranslations() {
@@ -128,6 +139,7 @@ export default class extends Controller {
     }
 
     const generation = this.myGeneration
+    const firstPage = !this.myCursor
     this.myLoading = true
 
     const params = new URLSearchParams({ limit: '20' })
@@ -152,11 +164,7 @@ export default class extends Controller {
       if (generation !== this.myGeneration) {
         return
       }
-      if (!response.ok) {
-        console.error('Failed to fetch my studios:', response.status)
-        this._showLoadError()
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const json = await response.json()
       if (generation !== this.myGeneration) {
@@ -170,9 +178,17 @@ export default class extends Controller {
       this._removeSkeletons(this.myStudiosTarget)
       this._appendToSection(this.myStudiosTarget, studios, this.translations.noJoined, true)
       this._updateLoadMoreMyButton()
+      if (firstPage && this.hasMyStudiosRetryTarget) this.myStudiosRetryTarget.hidden = true
     } catch (error) {
       if (generation === this.myGeneration) {
         console.error('Error fetching my studios:', error)
+        if (firstPage) {
+          this.myCursor = null
+          this.hasMoreMy = true
+          this.myStudiosTarget.innerHTML = ''
+          if (this.hasLoadMoreMyTarget) this.loadMoreMyTarget.style.display = 'none'
+          if (this.hasMyStudiosRetryTarget) this.myStudiosRetryTarget.hidden = false
+        }
         this._showLoadError()
       }
     } finally {
@@ -198,6 +214,7 @@ export default class extends Controller {
     }
 
     const generation = this.exploreGeneration
+    const firstPage = !this.exploreCursor
     this.exploreLoading = true
 
     const params = new URLSearchParams({ limit: '20' })
@@ -217,11 +234,7 @@ export default class extends Controller {
       if (generation !== this.exploreGeneration) {
         return
       }
-      if (!response.ok) {
-        console.error('Failed to fetch studios:', response.status)
-        this._showLoadError()
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const json = await response.json()
       if (generation !== this.exploreGeneration) {
@@ -240,9 +253,18 @@ export default class extends Controller {
       this._removeSkeletons(container)
       this._appendToSection(container, studios, this.translations.noStudios, false)
       this._updateLoadMoreButton()
+      if (firstPage && this.hasExploreStudiosRetryTarget)
+        this.exploreStudiosRetryTarget.hidden = true
     } catch (error) {
       if (generation === this.exploreGeneration) {
         console.error('Error fetching studios:', error)
+        if (firstPage) {
+          this.exploreCursor = null
+          this.hasMoreExplore = true
+          container.innerHTML = ''
+          if (this.hasLoadMoreTarget) this.loadMoreTarget.style.display = 'none'
+          if (this.hasExploreStudiosRetryTarget) this.exploreStudiosRetryTarget.hidden = false
+        }
         this._showLoadError()
       }
     } finally {
