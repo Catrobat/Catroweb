@@ -4,6 +4,7 @@ import { normalizeApiResponse } from '../../Api/ResponseHelper'
 import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
+import { replaceSnackbar, SnackbarDuration } from '../../Layout/Snackbar'
 import '../../Components/RetentionTooltip'
 
 /* stimulusFetch: 'lazy' */
@@ -78,6 +79,7 @@ export default class extends Controller {
       noProjects: this.element.dataset.transNoProjects || "You haven't created any projects yet",
       loadMore: this.element.dataset.transLoadMore || 'Load More',
       noExplore: this.element.dataset.transNoExplore || 'No projects found',
+      loadError: this.element.dataset.transLoadError || 'Could not load projects.',
       downloads: this.element.dataset.transDownloads || '%downloads% downloads',
       views: this.element.dataset.transViews || '%views% views',
     }
@@ -111,11 +113,7 @@ export default class extends Controller {
         },
       })
 
-      if (!response.ok) {
-        console.error('Failed to fetch my projects:', response.status, await response.text())
-        this._removeMyProjectsSkeletons()
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const responseData = await response.json()
       const envelope = normalizeApiResponse(responseData)
@@ -129,6 +127,7 @@ export default class extends Controller {
     } catch (error) {
       console.error('Error fetching my projects:', error)
       this._removeMyProjectsSkeletons()
+      replaceSnackbar('#share-snackbar', this.translations.loadError, SnackbarDuration.error)
     } finally {
       this.myProjectsLoading = false
     }
@@ -170,12 +169,7 @@ export default class extends Controller {
         },
       })
 
-      if (!response.ok) {
-        console.error('Failed to fetch explore projects:', response.status)
-        this._removeExploreSkeletons()
-        this.exploreLoading = false
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const responseData = await response.json()
       const envelope = normalizeApiResponse(responseData)
@@ -200,6 +194,7 @@ export default class extends Controller {
     } catch (error) {
       console.error('Error fetching explore projects:', error)
       this._removeExploreSkeletons()
+      replaceSnackbar('#share-snackbar', this.translations.loadError, SnackbarDuration.error)
     } finally {
       this.exploreLoading = false
     }
