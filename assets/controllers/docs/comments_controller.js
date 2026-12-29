@@ -237,7 +237,8 @@ export default class extends Controller {
   }
 
   async sendComment() {
-    const message = this.inputTarget.value.trim()
+    const draft = this.inputTarget.value
+    const message = draft.trim()
     if (message === '') return
     const payload = { message, parent_id: this.parentId }
 
@@ -283,9 +284,11 @@ export default class extends Controller {
       } else {
         this.listTarget.prepend(this.render(comment))
       }
-      this.inputTarget.value = ''
       this.emptyTarget.hidden = true
-      if (this.parentId) this.cancelReply()
+      if (this.inputTarget.value === draft && this.parentId === payload.parent_id) {
+        this.inputTarget.value = ''
+        if (this.parentId) this.cancelReply()
+      }
     } else if (response.status === 401) {
       window.location.href = this.loginUrlValue
     } else if (response.status === 403) {
