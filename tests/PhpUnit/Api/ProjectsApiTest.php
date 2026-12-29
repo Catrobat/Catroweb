@@ -267,7 +267,7 @@ final class ProjectsApiTest extends KernelTestCase
   private function projectsIdPatch_setLoader(MockObject|Project|null $project): void
   {
     $loader = $this->createStub(ProjectsApiLoader::class);
-    $loader->method('findProjectByID')->willReturn($project);
+    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
     $this->facade->method('getLoader')->willReturn($loader);
   }
 
