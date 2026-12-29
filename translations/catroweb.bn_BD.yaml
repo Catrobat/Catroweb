@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: কোনো ভাষা উপলব্ধ নেই
 login:
   login: লগইন
+  commentsHint: মন্তব্য পড়তে ও লিখতে লগ ইন করো
   button:
     loginNow: এখনই লগ ইন করো
     createAccount: অ্যাকাউন্ট তৈরি করো

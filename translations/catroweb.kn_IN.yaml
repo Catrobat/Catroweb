@@ -437,6 +437,7 @@ menu:
   noLanguageOptionsAvailable: ಯಾವುದೇ ಭಾಷೆಗಳು ಲಭ್ಯವಿಲ್ಲ
 login:
   login: ಲಾಗಿನ್
+  commentsHint: ಕಾಮೆಂಟ್‌ಗಳನ್ನು ಓದಲು ಮತ್ತು ಬರೆಯಲು ಲಾಗಿನ್ ಆಗು
   button:
     loginNow: ಈಗ ಲಾಗಿನ್ ಆಗು
     createAccount: ಖಾತೆ ರಚಿಸು

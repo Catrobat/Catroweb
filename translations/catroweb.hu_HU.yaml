@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Nincs elérhető nyelv
 login:
   login: Bejelentkezés
+  commentsHint: Jelentkezz be a hozzászólások olvasásához és írásához
   button:
     loginNow: 'Bejelentkezés'
     createAccount: 'Fiók létrehozása'

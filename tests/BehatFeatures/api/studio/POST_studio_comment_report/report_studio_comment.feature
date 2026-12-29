@@ -87,6 +87,7 @@ Feature: Report a studio comment
     Then the response status code should be "404"
 
   Scenario: Studio comment response includes user_approved field
+    Given I use a valid JWT Bearer token for "Reporter"
     When I GET "/api/studios/1/comments"
     Then the response status code should be "200"
     And the client response should contain "user_approved"

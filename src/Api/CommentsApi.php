@@ -313,7 +313,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       return null;
     }
 
-    if (!$this->isCommentTargetVisible($comment) || $this->isViewerMinor()) {
+    if (!$this->isCommentTargetVisible($comment) || $this->areCommentsHiddenFromViewer()) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -395,7 +395,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
   {
     $response = new CommentListResponse();
     $data = [];
-    if ($this->isViewerMinor()) {
+    if ($this->areCommentsHiddenFromViewer()) {
       $comments = [];
       $has_more = false;
     }
@@ -417,10 +417,12 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     return $response;
   }
 
-  /** Comments are hidden from minors. */
-  private function isViewerMinor(): bool
+  /** Comments are only for logged-in users, and hidden from minors. */
+  private function areCommentsHiddenFromViewer(): bool
   {
-    return true === $this->authentication_manager->getAuthenticatedUser()?->isMinor();
+    $viewer = $this->authentication_manager->getAuthenticatedUser();
+
+    return !$viewer instanceof User || $viewer->isMinor();
   }
 
   private function createCommentResponse(array $comment_data, ?string $project_id): CommentResponse

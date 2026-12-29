@@ -438,6 +438,7 @@ menu:
   noLanguageOptionsAvailable: భాషలు ఏవీ అందుబాటులో లేవు
 login:
   login: లాగిన్
+  commentsHint: వ్యాఖ్యలు చదవడానికి మరియు రాయడానికి లాగిన్ అవ్వు
   button:
     loginNow: ఇప్పుడే లాగిన్ అవ్వు
     createAccount: ఖాతా సృష్టించు

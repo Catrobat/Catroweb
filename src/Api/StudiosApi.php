@@ -565,8 +565,9 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
 
     $responseCode = Response::HTTP_OK;
 
-    // Comments are hidden from minors.
-    if (true === $this->facade->getAuthenticationManager()->getAuthenticatedUser()?->isMinor()) {
+    // Comments are only for logged-in users, and hidden from minors.
+    $viewer = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$viewer instanceof User || $viewer->isMinor()) {
       return $this->facade->getResponseManager()->createCommentListResponse([], false);
     }
 

@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: Kò sí èdè kankan
 login:
   login: "Wọlé"
+  commentsHint: Wọlé láti ka àwọn àsọyé àti láti kọ wọ́n
   button:
     loginNow: "Wọlé báyìí"
     createAccount: "Ṣẹ̀dá àkáǹtì"

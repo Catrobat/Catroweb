@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: ڪي ٻوليون دستياب ناهن
 login:
   login: لاگ ان
+  commentsHint: رايا پڙهڻ ۽ لکڻ لاءِ لاگ اِن ٿيءُ
   button:
     loginNow: 'هاڻي لاگ اِن ٿيءُ'
     createAccount: 'کاتو ٺاهه'

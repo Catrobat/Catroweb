@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: Hakuna lugha zinazopatikana
 login:
   login: Ingia
+  commentsHint: Ingia ili usome na uandike maoni
   button:
     loginNow: "Ingia sasa"
     createAccount: Unda akaunti

@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: Mavjud tillar yo'q
 login:
   login: "Kirish"
+  commentsHint: Izohlarni o‘qish va yozish uchun tizimga kir
   button:
     loginNow: "Hozir kirish"
     createAccount: "Hisob yaratish"

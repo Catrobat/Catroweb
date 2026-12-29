@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Δεν υπάρχουν διαθέσιμες γλώσσες
 login:
   login: Σύνδεση
+  commentsHint: Συνδέσου για να διαβάζεις και να γράφεις σχόλια
   button:
     loginNow: 'Σύνδεση τώρα'
     createAccount: 'Δημιουργία λογαριασμού'

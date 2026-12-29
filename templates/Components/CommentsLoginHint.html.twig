@@ -1,0 +1,7 @@
+{# Shown to guests in place of the comments, which are only for logged-in users. The login leads back to the page. #}
+<p class="text-center my-4">
+  <a href="{{ path('login') }}" class="comments-login-hint btn btn-outline-primary rounded-pill d-inline-flex align-items-center gap-2">
+    <i class="material-icons" aria-hidden="true">login</i>
+    <span>{{ 'login.commentsHint'|trans({}, 'catroweb') }}</span>
+  </a>
+</p>

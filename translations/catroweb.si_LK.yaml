@@ -437,6 +437,7 @@ menu:
   noLanguageOptionsAvailable: භාෂා කිසිවක් නොමැත
 login:
   login: පුරනය වෙන්න
+  commentsHint: අදහස් කියවීමට සහ ලිවීමට පුරනය වෙන්න
   button:
     loginNow: දැන් පුරනය වෙන්න
     createAccount: ගිණුමක් හදන්න

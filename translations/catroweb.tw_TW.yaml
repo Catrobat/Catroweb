@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: No languages available
 login:
   login: 'Wura mu'
+  commentsHint: Wura mu na kenkan adwenkyerɛ na kyerɛw bi
   button:
     loginNow: 'Wura mu seesei'
     createAccount: 'Bue akawnt'

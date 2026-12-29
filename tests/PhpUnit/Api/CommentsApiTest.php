@@ -21,6 +21,7 @@ use App\Translation\UnsupportedLanguageException;
 use App\User\Notification\NotificationManager;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenAPI\Server\Model\CommentCreateRequest;
+use OpenAPI\Server\Model\CommentListResponse;
 use OpenAPI\Server\Model\CommentTranslationResponse;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\ErrorResponseErrorDetailsInner;
@@ -66,7 +67,7 @@ final class CommentsApiTest extends TestCase
     ?TranslatorInterface $translator = null,
   ): CommentsApi {
     return new CommentsApi(
-      $authentication_manager ?? $this->createStub(AuthenticationManager::class),
+      $authentication_manager ?? $this->createLoggedInAuthenticationManager(),
       $project_manager ?? $this->createStub(ProjectManager::class),
       $comment_repository ?? $this->createStub(UserCommentRepository::class),
       $entity_manager ?? $this->createStub(EntityManagerInterface::class),
@@ -84,6 +85,15 @@ final class CommentsApiTest extends TestCase
       $studio_manager ?? $this->createStub(StudioManager::class),
       $translator ?? $this->createStub(TranslatorInterface::class),
     );
+  }
+
+  /** Comments are only for logged-in users, so one is signed in unless a test says otherwise. */
+  private function createLoggedInAuthenticationManager(): AuthenticationManager
+  {
+    $stub = $this->createStub(AuthenticationManager::class);
+    $stub->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
+    return $stub;
   }
 
   private function createNoLimitRateLimiterFactory(string $id): RateLimiterFactory
@@ -627,7 +637,75 @@ final class CommentsApiTest extends TestCase
     $this->assertNull($result);
   }
 
+  #[Group('unit')]
+  public function testCommentListsAreEmptyForGuests(): void
+  {
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('project-1');
+
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getProject')->willReturn($project);
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($comment);
+    $page = ['comments' => [['id' => 'comment-1', 'text' => 'secret']], 'has_more' => true];
+    $comment_repository->method('getProjectCommentsPageData')->willReturn($page);
+    $comment_repository->method('getCommentRepliesPageData')->willReturn($page);
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+
+    $api = $this->buildApi(
+      authentication_manager: $this->createStub(AuthenticationManager::class),
+      project_manager: $project_manager,
+      comment_repository: $comment_repository,
+    );
+
+    $response_code = 0;
+    $response_headers = [];
+
+    $results = [
+      $api->projectsIdCommentsGet('1', 'en', 20, null, $response_code, $response_headers),
+      $api->commentsIdRepliesGet('1', 'en', 20, null, $response_code, $response_headers),
+    ];
+
+    foreach ($results as $result) {
+      $this->assertInstanceOf(CommentListResponse::class, $result);
+      $this->assertSame([], $result->getData());
+      $this->assertFalse($result->isHasMore());
+      $this->assertNull($result->getNextCursor());
+    }
+  }
+
   // ==================== commentsIdTranslationGet ====================
+
+  #[Group('unit')]
+  public function testCommentsIdTranslationGetReturnsNotFoundForGuests(): void
+  {
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getDocPath')->willReturn('bricks/test');
+    $comment->method('getText')->willReturn('secret');
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($comment);
+
+    $translation_delegate = $this->createMock(TranslationDelegate::class);
+    $translation_delegate->expects($this->never())->method('translate');
+
+    $api = $this->buildApi(
+      authentication_manager: $this->createStub(AuthenticationManager::class),
+      comment_repository: $comment_repository,
+      translation_delegate: $translation_delegate,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $api->commentsIdTranslationGet('1', 'fr', 'en', null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
+    $this->assertNull($result);
+  }
 
   #[Group('unit')]
   public function testCommentsIdTranslationGetReturnsNotModifiedOnMatchingEtag(): void

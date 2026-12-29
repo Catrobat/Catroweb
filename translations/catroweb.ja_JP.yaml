@@ -423,6 +423,7 @@ menu:
   noLanguageOptionsAvailable: 利用できる言語がありません
 login:
   login: ログイン
+  commentsHint: ログインするとコメントを読んだり書いたりできます
   button:
     loginNow: "今すぐログイン"
     createAccount: アカウントを作成

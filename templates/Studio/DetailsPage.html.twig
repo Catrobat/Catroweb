@@ -38,7 +38,15 @@
 
 <div id="tab-content" class="tab-content container">
   {{ include('Studio/Details/ProjectList.html.twig') }}
-  {% if not app.user or not app.user.isMinor() %}
+  {% if not app.user %}
+    <div id="comments-pane" class="tab-pane fade-in" role="tabpanel" aria-labelledby="comments-tab">
+      {% if studio.isAllowComments %}
+        {{ include('Components/CommentsLoginHint.html.twig') }}
+      {% else %}
+        <p class="mt-4 text-center">{{ 'studio.details.comments.disabled_comments'|trans({}, 'catroweb') }}</p>
+      {% endif %}
+    </div>
+  {% elseif not app.user.isMinor() %}
     {{ include('Studio/Details/CommentList.html.twig') }}
   {% endif %}
 </div>

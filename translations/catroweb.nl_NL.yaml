@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Geen talen beschikbaar
 login:
   login: Inloggen
+  commentsHint: Log in om reacties te lezen en te schrijven
   button:
     loginNow: 'Nu inloggen'
     createAccount: Account aanmaken

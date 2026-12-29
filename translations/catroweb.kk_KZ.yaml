@@ -437,6 +437,7 @@ menu:
   noLanguageOptionsAvailable: Қолжетімді тілдер жоқ
 login:
   login: Кіру
+  commentsHint: Пікірлерді оқу және жазу үшін жүйеге кір
   button:
     loginNow: Қазір кіру
     createAccount: Аккаунт ашу

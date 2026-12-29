@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: மொழிகள் எதுவும் இல்லை
 login:
   login: உள்நுழை
+  commentsHint: கருத்துகளைப் படிக்கவும் எழுதவும் உள்நுழை
   button:
     loginNow: 'இப்போது உள்நுழை'
     createAccount: கணக்கை உருவாக்கவும்

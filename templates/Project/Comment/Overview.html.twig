@@ -1,4 +1,11 @@
-{% if not app.user or not app.user.isMinor() %}
+{% if not app.user %}
+<div id="project-comments" class="row mb-3">
+  <div class="col-12">
+    <h3 class="mb-3">{{ 'project.comments'|trans({}, 'catroweb') }}</h3>
+    {{ include('Components/CommentsLoginHint.html.twig') }}
+  </div>
+</div>
+{% elseif not app.user.isMinor() %}
 {% import 'Components/ResponsiveImage.html.twig' as responsive_image %}
 <div id="project-comments" class="row mb-3">
 

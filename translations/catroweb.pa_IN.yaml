@@ -417,6 +417,7 @@ menu:
   noLanguageOptionsAvailable: ਕੋਈ ਭਾਸ਼ਾ ਉਪਲਬਧ ਨਹੀਂ
 login:
   login: ਲਾਗਿਨ
+  commentsHint: ਟਿੱਪਣੀਆਂ ਪੜ੍ਹਨ ਅਤੇ ਲਿਖਣ ਲਈ ਲੌਗ ਇਨ ਕਰ
   button:
     loginNow: 'ਹੁਣੇ ਲੌਗ ਇਨ ਕਰ'
     createAccount: ਖਾਤਾ ਬਣਾਉ

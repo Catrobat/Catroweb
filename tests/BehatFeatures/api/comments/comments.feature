@@ -21,7 +21,8 @@ Feature: Comments API
   # ---------------------------------------------------------------------------
 
   Scenario: Get project comments with cursor pagination returns newest first
-    Given I request "GET" "/api/projects/1/comments?limit=2"
+    Given I use a valid JWT Bearer token for "User2"
+    And I request "GET" "/api/projects/1/comments?limit=2"
     Then the response status code should be "200"
     And the response should be in json format
     And the client response should contain "has_more"
@@ -36,6 +37,7 @@ Feature: Comments API
     And there are comments:
       | id                                   | project_id | user_id | text           | upload_date         |
       | 00000000-0000-0000-0000-000000000030 | 1          | 3       | painted        | 2013-01-06 12:00:00 |
+    And I use a valid JWT Bearer token for "User2"
     When I request "GET" "/api/projects/1/comments?limit=1"
     Then the response status code should be "200"
     And the JSON response field "data.0.message" should be '"painted"'
@@ -63,6 +65,7 @@ Feature: Comments API
     Given the comments are auto-hidden:
       | id                                   |
       | 00000000-0000-0000-0000-000000000021 |
+    And I use a valid JWT Bearer token for "User2"
     When I request "GET" "/api/projects/1/comments"
     Then the response status code should be "200"
     And the JSON response field "data.2.message" should be '"first comment"'
@@ -85,12 +88,19 @@ Feature: Comments API
     Given I request "GET" "/api/projects/1/comments?cursor=!!!invalid!!!"
     Then the response status code should be "400"
 
+  Scenario: A guest gets no project comments
+    When I request "GET" "/api/projects/1/comments?limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data" should be "[]"
+    And the JSON response field "has_more" should be "false"
+
   # ---------------------------------------------------------------------------
   # GET /api/comments/{id}/replies
   # ---------------------------------------------------------------------------
 
   Scenario: Get comment replies with cursor pagination returns newest first
-    Given I request "GET" "/api/comments/00000000-0000-0000-0000-000000000010/replies?limit=1"
+    Given I use a valid JWT Bearer token for "User2"
+    And I request "GET" "/api/comments/00000000-0000-0000-0000-000000000010/replies?limit=1"
     Then the response status code should be "200"
     And the response should be in json format
     And the client response should contain "reply comment 2"
@@ -125,9 +135,19 @@ Feature: Comments API
     When I request "GET" "/api/comments/00000000-0000-0000-0000-000000000010/replies?limit=1"
     Then the response status code should be "200"
 
+  Scenario: A guest gets no replies
+    When I request "GET" "/api/comments/00000000-0000-0000-0000-000000000010/replies"
+    Then the response status code should be "200"
+    And the JSON response field "data" should be "[]"
+    And the JSON response field "has_more" should be "false"
+
   # ---------------------------------------------------------------------------
   # GET /api/comments/{id}/translation
   # ---------------------------------------------------------------------------
+
+  Scenario: A guest cannot translate a comment
+    When I request "GET" "/api/comments/00000000-0000-0000-0000-000000000010/translation?target_language=de"
+    Then the response status code should be "404"
 
   Scenario: Public caller cannot translate a hidden comment
     Given the comments are auto-hidden:

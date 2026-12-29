@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: Enweghị asụsụ dị
 login:
   login: 'Banye'
+  commentsHint: Banye ka ị gụọ ma dee nkọwa
   button:
     loginNow: 'Banye ugbu a'
     createAccount: 'Mepụta akaụntụ'

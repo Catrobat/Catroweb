@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: Babu harsunan da ake da su
 login:
   login: "Shiga"
+  commentsHint: Shiga don karantawa da rubuta sharhi
   button:
     loginNow: "Shiga yanzu"
     createAccount: "Ƙirƙiri asusu"

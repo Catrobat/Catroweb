@@ -6,6 +6,7 @@ Feature: Project comments should be translatable via a button
       | id | name     |
       | 1  | Catrobat |
       | 2  | Alex     |
+      | 3  | Viewer   |
     And there are projects:
       | id | name     | owned by |
       | 1  | project1 | Catrobat |
@@ -14,6 +15,7 @@ Feature: Project comments should be translatable via a button
       | 00000000-0000-0000-0000-000000000001 | 1          | 1       | c1   |
       | 00000000-0000-0000-0000-000000000002 | 1          | 2       | c2   |
       | 00000000-0000-0000-0000-000000000003 | 1          | 2       | untranslatable |
+    And I log in as "Viewer"
 
   Scenario: A failed comment translation shows an error and keeps the page
     Given I am on "/app/project/1"
@@ -102,7 +104,7 @@ Feature: Project comments should be translatable via a button
     Then the element "#comment-translation-button-00000000-0000-0000-0000-000000000001" should be visible
     And the element "#comment-translation-button-00000000-0000-0000-0000-000000000002" should not exist
 
-  Scenario: Translation button should be visible for comments when not logged in
+  Scenario: Translation button should be visible for every comment of other users
     Given I am on "/app/project/1"
     And I wait for the page to be loaded
     Then the element "#comment-translation-button-00000000-0000-0000-0000-000000000001" should be visible

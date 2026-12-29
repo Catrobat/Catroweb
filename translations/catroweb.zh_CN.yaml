@@ -419,6 +419,7 @@ menu:
   noLanguageOptionsAvailable: 没有可用的语言
 login:
   login: 登录
+  commentsHint: 登录后即可阅读和发表评论
   button:
     loginNow: 立即登录
     createAccount: 创造帐户

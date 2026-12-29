@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: ഭാഷകളൊന്നും ലഭ്യമല്ല
 login:
   login: ലോഗിൻ
+  commentsHint: അഭിപ്രായങ്ങൾ വായിക്കാനും എഴുതാനും ലോഗിൻ ചെയ്യൂ
   button:
     loginNow: ഇപ്പോൾ ലോഗിൻ ചെയ്യുക
     createAccount: അക്കൗണ്ട് സൃഷ്ടിക്കുക

@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Ez dago hizkuntzarik eskuragarri
 login:
   login: 'Hasi saioa'
+  commentsHint: Hasi saioa iruzkinak irakurtzeko eta idazteko
   button:
     loginNow: 'Hasi saioa orain'
     createAccount: 'Sortu kontua'

@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: ხელმისაწვდომი ენები არ არის
 login:
   login: "შესვლა"
+  commentsHint: შედი, რომ წაიკითხო და დაწერო კომენტარები
   button:
     loginNow: "შედი ახლავე"
     createAccount: "ანგარიშის შექმნა"

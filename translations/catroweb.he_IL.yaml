@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: אין שפות זמינות
 login:
   login: התחברות
+  commentsHint: התחברו כדי לקרוא ולכתוב תגובות
   button:
     loginNow: "התחבר עכשיו"
     createAccount: "צור חשבון"

@@ -438,6 +438,7 @@ menu:
   noLanguageOptionsAvailable: هیڅ ژبه شتون نلري
 login:
   login: د ننه کیدل
+  commentsHint: د تبصرو لوستلو او لیکلو لپاره ننوځه
   button:
     loginNow: اوس ننوتل
     createAccount: ګڼون جوړول

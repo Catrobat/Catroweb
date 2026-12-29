@@ -437,6 +437,7 @@ menu:
   noLanguageOptionsAvailable: Không có ngôn ngữ nào
 login:
   login: Đăng nhập
+  commentsHint: Đăng nhập để đọc và viết bình luận
   button:
     loginNow: 'Đăng nhập ngay'
     createAccount: 'Tạo tài khoản'

@@ -437,6 +437,7 @@ menu:
   noLanguageOptionsAvailable: Немає доступних мов
 login:
   login: Увійти в обліковий запис
+  commentsHint: Увійди, щоб читати й писати коментарі
   button:
     loginNow: Увійти зараз
     createAccount: Створити обліковий запис

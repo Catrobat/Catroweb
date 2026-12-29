@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: لا توجد لغات متاحة
 login:
   login: تسجيل الدخول
+  commentsHint: سجّل الدخول لقراءة التعليقات وكتابتها
   button:
     loginNow: تسجيل الدخول الآن
     createAccount: إنشاء حساب

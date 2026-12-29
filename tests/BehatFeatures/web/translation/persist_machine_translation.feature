@@ -50,7 +50,11 @@ Feature: Cache project machine translations
       | 1          | en              | en              | translated project1 |                    |                |
 
   Scenario: Comment translations are not cached
-    Given I am on "/app/project/1"
+    Given there are users:
+      | id | name   |
+      | 2  | Viewer |
+    And I log in as "Viewer"
+    And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     And I wait for the element "#comment-translation-button-00000000-0000-0000-0000-000000000001" to be visible

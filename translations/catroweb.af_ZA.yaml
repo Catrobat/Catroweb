@@ -437,6 +437,7 @@ menu:
   noLanguageOptionsAvailable: Geen tale beskikbaar
 login:
   login: Teken aan
+  commentsHint: Teken aan om kommentaar te lees en te skryf
   button:
     loginNow: Teken nou aan
     createAccount: Skep rekening

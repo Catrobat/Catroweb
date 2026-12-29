@@ -416,6 +416,7 @@ menu:
   noLanguageOptionsAvailable: 沒有可用的語言
 login:
   login: 登入
+  commentsHint: 登入後即可閱讀和撰寫留言
   button:
     loginNow: "立即登入"
     createAccount: 建立帳號

@@ -437,6 +437,7 @@ menu:
   noLanguageOptionsAvailable: Няма налични езици
 login:
   login: Вход
+  commentsHint: Влез, за да четеш и пишеш коментари
   button:
     loginNow: Влез сега
     createAccount: Създай акаунт

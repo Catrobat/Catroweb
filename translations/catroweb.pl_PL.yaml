@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Brak dostępnych języków
 login:
   login: Logowanie
+  commentsHint: Zaloguj się, aby czytać i pisać komentarze
   button:
     loginNow: Zaloguj się teraz
     createAccount: Utwórz konto

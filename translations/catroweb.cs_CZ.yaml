@@ -436,6 +436,7 @@ menu:
   noLanguageOptionsAvailable: Žádné jazyky nejsou k dispozici
 login:
   login: Přihlásit se
+  commentsHint: Přihlas se a můžeš číst i psát komentáře
   button:
     loginNow: Přihlásit se
     createAccount: Vytvořit účet
