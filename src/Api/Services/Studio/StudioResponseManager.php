@@ -17,6 +17,7 @@ use App\DB\Entity\User\User;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
 use App\User\UserAvatarService;
+use App\Utils\ElapsedTimeStringFormatter;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Writer\SvgWriter;
 use OpenAPI\Server\Model\StudioActivityListResponse;
@@ -53,6 +54,7 @@ class StudioResponseManager extends AbstractResponseManager
     private readonly StudioManager $studio_manager,
     private readonly ProjectManager $project_manager,
     private readonly UserAvatarService $user_avatar_service,
+    private readonly ElapsedTimeStringFormatter $time_formatter,
   ) {
     parent::__construct($translator, $serializer, $cache);
   }
@@ -230,6 +232,7 @@ class StudioResponseManager extends AbstractResponseManager
       ->setNotForKids($project->getNotForKids())
       ->setViews($project->getViews())
       ->setDownloads($project->getDownloads())
+      ->setUploadedString($this->time_formatter->formatSince($project->getUploadedAt()))
     ;
   }
 
