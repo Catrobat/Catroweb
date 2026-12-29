@@ -421,6 +421,18 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->getPage()->find('css', $arg1)->click();
   }
 
+  #[\Behat\Step\When('/^I move the mouse over "([^"]*)"$/')]
+  public function iMoveTheMouseOver(string $selector): void
+  {
+    $element = $this->assertSession()->elementExists('css', $selector);
+    // The driver reads the coordinates right after scrolling, so a smooth scroll would make the mouse miss
+    $this->getSession()->executeScript(sprintf(
+      'document.querySelector(%s).scrollIntoView({block: "center", behavior: "instant"})',
+      json_encode($selector, JSON_THROW_ON_ERROR)
+    ));
+    $element->mouseOver();
+  }
+
   /**
    * Two JS click events in one script run (no dblclick event, no visibility or hit test, like "I activate the button").
    */
