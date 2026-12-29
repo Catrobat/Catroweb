@@ -8,6 +8,7 @@
 {% block body %}
 
   <div class="js-achievements"
+       data-trans-something-went-wrong="{{ 'somethingWentWrong'|trans({}, 'catroweb')|e('html_attr') }}"
        data-base-url="{{ app.request.getBaseURL() }}"
        data-popup-background-svg="{{ asset('/images/achievements/new-achievement-popup.svg') }}"
        data-trans-popup-title="{{ 'achievements.popup.new.title'|trans({}, 'catroweb') }}"

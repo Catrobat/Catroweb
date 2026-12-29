@@ -2,6 +2,7 @@ import 'external-svg-loader'
 import { ApiFetch } from '../Api/ApiHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { clearSidebarBadge } from '../Layout/BadgeCache'
+import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { achievementBadgeHtml } from './AchievementBadge'
 
 import '../Components/TabBar'
@@ -28,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     xOutOfY: container.dataset.transXOutOfY,
     unlockedEmpty: container.dataset.transUnlockedEmpty,
     lockedEmpty: container.dataset.transLockedEmpty,
+    somethingWentWrong: container.dataset.transSomethingWentWrong,
   }
 
   fetchAchievements()
@@ -50,6 +52,7 @@ function fetchAchievements() {
     .catch((error) => {
       removeSkeletons()
       console.error('Failed to load achievements:', error)
+      showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
     })
 }
 
