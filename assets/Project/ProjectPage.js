@@ -2,6 +2,7 @@
 /* global projectConfiguration */
 
 import '../Components/FullscreenListModal'
+import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { prepareImageFileForUpload, readFileAsDataUrl } from '../Components/ImageUploadHelper'
@@ -76,7 +77,7 @@ function initEarlyComponents() {
   const routing = document.getElementById('js-api-routing')
   const languagesUrl = routing ? routing.dataset.languages : '/languages'
   const languagesPromise = isMyProject
-    ? fetch(languagesUrl)
+    ? fetch(languagesUrl, { headers: { 'Accept-Language': new AcceptLanguage().get() } })
         .then((r) => {
           if (!r.ok) {
             throw new Error(`HTTP ${r.status}`)

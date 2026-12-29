@@ -35,6 +35,9 @@ for (const isMyProject of [true, false]) {
       /^function initEarlyComponents\(\) \{.*?^\}/ms,
     )
     runInNewContext(`${init}\ninitEarlyComponents()`, {
+      AcceptLanguage: class {
+        get() {}
+      },
       document: { getElementById: () => null },
       fetch: () => new Promise(() => {}),
       isMyProject,
