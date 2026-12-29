@@ -205,6 +205,37 @@ test('project-list reloadProjects ignores a stale response whose json() settles 
   assert.equal(controller.hasMore, true)
 })
 
+test('project-list removeProject shows empty state when removing the last project', async (t) => {
+  globalThis.fetch = async () => ({ ok: true })
+  const countEl = { textContent: '(0)' }
+  const prevGetElementById = globalThis.document.getElementById
+  globalThis.document.getElementById = (id) => (id === 'projects-count' ? countEl : null)
+  t.after(() => {
+    globalThis.document.getElementById = prevGetElementById
+  })
+
+  const controller = new ProjectListController()
+  controller.removeProjectUrlValue = '/api/studios/1/projects/__PROJECT_ID__'
+  controller.containerTarget = makeElement()
+  controller.noProjectsTarget = makeElement()
+  controller.noProjectsTarget.style.display = 'none'
+  controller.hasNoProjectsTarget = true
+  controller.hasMore = false
+
+  const card = makeElement()
+  card.remove = () => {
+    controller.containerTarget.children.length = 0
+  }
+  controller.containerTarget.children.push(card)
+  controller.containerTarget.querySelector = () => card
+
+  await controller.removeProject('project-1')
+
+  assert.equal(controller.containerTarget.children.length, 0)
+  assert.equal(controller.noProjectsTarget.style.display, 'block')
+  assert.equal(countEl.textContent, '(0)')
+})
+
 test('overview quick consecutive joins do not skip the second My Studios reload', async () => {
   const myStudiosFirst = deferred()
   const myStudiosSecond = deferred()

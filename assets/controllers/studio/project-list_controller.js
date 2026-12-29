@@ -499,7 +499,7 @@ export default class extends Controller {
   async removeProject(projectId) {
     if (this._isRemoving) return
     this._isRemoving = true
-    const url = this.removeProjectUrlValue.replace('__PROJECT_ID__', projectId)
+    const url = this.removeProjectUrlValue.replace('__PROJECT_ID__', encodeURIComponent(projectId))
     try {
       const response = await fetch(url, {
         method: 'DELETE',
@@ -513,6 +513,13 @@ export default class extends Controller {
           card.remove()
         }
         this.updateCount(-1)
+        if (
+          this.hasNoProjectsTarget &&
+          this.containerTarget.children.length === 0 &&
+          !this.hasMore
+        ) {
+          this.noProjectsTarget.style.display = 'block'
+        }
       } else if (response.status === 403) {
         await handleStudio403(
           response,
@@ -542,7 +549,7 @@ export default class extends Controller {
     const count = document.getElementById('projects-count')
     if (count) {
       const current = parseInt(count.textContent.replace(/[()]/g, ''), 10) || 0
-      count.textContent = `(${current + delta})`
+      count.textContent = `(${Math.max(0, current + delta)})`
     }
   }
 }
