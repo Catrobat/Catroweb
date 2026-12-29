@@ -3,6 +3,7 @@ import AcceptLanguage from '../../Api/AcceptLanguage'
 import { normalizeApiResponse } from '../../Api/ResponseHelper'
 import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { replaceSnackbar, SnackbarDuration } from '../../Layout/Snackbar'
 import '../../Components/RetentionTooltip'
@@ -25,8 +26,10 @@ export default class extends Controller {
     'myProjectsHeader',
     'myProjectsEmpty',
     'myProjectsLoadMore',
+    'myProjectsRetry',
     'exploreProjects',
     'exploreProjectsHeader',
+    'exploreProjectsRetry',
     'loadMore',
   ]
 
@@ -70,6 +73,14 @@ export default class extends Controller {
     if (!this.exploreLoading && this.hasMoreExplore) {
       await this._fetchExploreProjects()
     }
+  }
+
+  retryMyProjects(event) {
+    return withDisabledButton(event.currentTarget, () => this._fetchMyProjects())
+  }
+
+  retryExploreProjects(event) {
+    return withDisabledButton(event.currentTarget, () => this._fetchExploreProjects())
   }
 
   _readTranslations() {
@@ -124,9 +135,11 @@ export default class extends Controller {
 
       this._renderMyProjects(projects, append)
       this._updateMyProjectsLoadMoreButton()
+      if (!append) this.myProjectsRetryTarget.hidden = true
     } catch (error) {
       console.error('Error fetching my projects:', error)
       this._removeMyProjectsSkeletons()
+      if (!append) this.myProjectsRetryTarget.hidden = false
       replaceSnackbar('#share-snackbar', this.translations.loadError, SnackbarDuration.error)
     } finally {
       this.myProjectsLoading = false
@@ -140,6 +153,7 @@ export default class extends Controller {
 
     this.exploreLoading = true
 
+    const isFirstPage = !this.exploreCursor
     const hasFilter = Boolean(this.tagValue || this.extensionValue)
     const params = new URLSearchParams({
       category: hasFilter ? 'recent' : 'random',
@@ -181,8 +195,6 @@ export default class extends Controller {
         this.hasMoreExplore = projects.length >= 20
       }
 
-      const isFirstPage = !this.exploreCursor
-
       if (envelope.next_cursor) {
         this.exploreCursor = envelope.next_cursor
       } else {
@@ -191,9 +203,11 @@ export default class extends Controller {
 
       this._renderExploreProjects(projects, isFirstPage)
       this._updateLoadMoreButton()
+      if (isFirstPage) this.exploreProjectsRetryTarget.hidden = true
     } catch (error) {
       console.error('Error fetching explore projects:', error)
       this._removeExploreSkeletons()
+      if (isFirstPage) this.exploreProjectsRetryTarget.hidden = false
       replaceSnackbar('#share-snackbar', this.translations.loadError, SnackbarDuration.error)
     } finally {
       this.exploreLoading = false
