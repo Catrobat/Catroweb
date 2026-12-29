@@ -54,6 +54,11 @@
             {{ include('Studio/_SkeletonCard.html.twig') }}
           {% endfor %}
         </div>
+        <div class="text-center my-3" data-studio--overview-target="myStudiosRetry" hidden>
+          <button type="button" class="btn btn-outline-primary" data-action="click->studio--overview#retryMyStudios">
+            {{ 'tryAgainButton'|trans({}, 'catroweb') }}
+          </button>
+        </div>
         <div class="text-center my-3" data-studio--overview-target="loadMoreMy" style="display: none;">
           <button class="btn btn-outline-primary" data-action="click->studio--overview#loadMoreMy">
             {{ 'studio.overview.load_more'|trans({}, 'catroweb')|default('Load More') }}
@@ -80,6 +85,11 @@
       </section>
     {% endif %}
 
+    <div class="text-center my-3" data-studio--overview-target="exploreStudiosRetry" hidden>
+      <button type="button" class="btn btn-outline-primary" data-action="click->studio--overview#retryExploreStudios">
+        {{ 'tryAgainButton'|trans({}, 'catroweb') }}
+      </button>
+    </div>
     <div id="studios-load-more" class="text-center my-3" data-studio--overview-target="loadMore" style="display: none;">
       <button class="btn btn-outline-primary" data-action="click->studio--overview#loadMore">
         {{ 'studio.overview.load_more'|trans({}, 'catroweb')|default('Load More') }}
