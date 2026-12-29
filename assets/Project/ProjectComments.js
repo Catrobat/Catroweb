@@ -80,18 +80,21 @@ export function ProjectComments(config) {
       return
     }
 
-    // If it's an action, don't trigger the click on the whole comment
+    // If it's an action or a link, don't trigger the click on the whole comment
     if (
+      event.target.closest('a') ||
       event.target.closest('.comment-report-button') ||
       event.target.closest('.comment-delete-button') ||
       event.target.closest('.comment-translation-actions') ||
       event.target.closest('.remove-comment-translation-button') ||
       event.target.closest('.translation-credit-wrapper') ||
-      event.target.tagName === 'A' ||
       event.target.tagName === 'I'
     ) {
       return
     }
+
+    // Dragging to select text ends in a click: stay, so the text can be copied
+    if (window.getSelection()?.toString()) return
 
     const path = singleComment.dataset.pathProjectComment
     if (path == null) return
