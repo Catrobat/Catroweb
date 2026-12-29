@@ -233,3 +233,45 @@ Feature: Follow feature on profiles
     When I click "#tab-followers"
     And I wait for the element ".follower-item__avatar img" to be visible
     Then the element ".follower-item__avatar img" should have a attribute "loading" with value "lazy"
+
+  Scenario: Following someone in another user's Followers tab leaves the profile header button unchanged
+    Given there are followers:
+      | name      | following |
+      | Catrobat3 | Catrobat2 |
+    And I log in as "Catrobat"
+    And I should be logged in
+    And I am on "/app/user/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And the element ".profile-follow" should be visible
+    And the element ".profile-follows" should not be visible
+    When I click "#tab-followers"
+    And I wait for the element ".follower-item-3 .follow-btn" to be visible
+    And I click ".follower-item-3 .follow-btn"
+    And I wait for AJAX to finish
+    Then I wait for the element ".follower-item-3 .unfollow-btn" to be visible
+    And the element ".profile-follow" should be visible
+    And the element ".profile-follows" should not be visible
+
+  Scenario: Unfollowing someone in another user's Followers tab leaves the profile header button unchanged
+    Given there are followers:
+      | name      | following |
+      | Catrobat  | Catrobat2 |
+      | Catrobat  | Catrobat3 |
+      | Catrobat3 | Catrobat2 |
+    And I log in as "Catrobat"
+    And I should be logged in
+    And I am on "/app/user/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And the element ".profile-follows" should be visible
+    And the element ".profile-follow" should not be visible
+    When I click "#tab-followers"
+    And I wait for the element ".follower-item-3 .unfollow-btn" to be visible
+    And I click ".follower-item-3 .unfollow-btn"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then I wait for the element ".follower-item-3 .follow-btn" to be visible
+    And the element ".profile-follows" should be visible
+    And the element ".profile-follow" should not be visible
