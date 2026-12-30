@@ -27,16 +27,17 @@ class SuspendedUserChecker implements UserCheckerInterface
   #[\Override]
   public function checkPreAuth(UserInterface $user): void
   {
-    if (!$user instanceof User) {
-      return;
-    }
-
     // Switched off in the admin UI: no sign-in at all, also not on the web.
-    if (!$user->isEnabled()) {
+    if ($user instanceof User && !$user->isEnabled()) {
       throw new DisabledException();
     }
+  }
 
-    if (!$user->getProfileHidden()) {
+  /** Runs once the password, refresh token or provider sign-in has been accepted. */
+  #[\Override]
+  public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
+  {
+    if (!$user instanceof User || !$user->getProfileHidden()) {
       return;
     }
 
@@ -50,11 +51,6 @@ class SuspendedUserChecker implements UserCheckerInterface
     }
 
     throw new CustomUserMessageAccountStatusException(self::MESSAGE_KEY);
-  }
-
-  #[\Override]
-  public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
-  {
   }
 
   /** Ends the open session of a disabled account. */
