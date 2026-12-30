@@ -1,6 +1,10 @@
 export class OAuthHandler {
   constructor() {
     const oAuthGreeting = document.querySelector('.js-oauth-greeting')
+    if (!oAuthGreeting) {
+      this.show = undefined
+      return
+    }
     this.show = oAuthGreeting.dataset.isFirstOauthLogin
     this.infoText = oAuthGreeting.dataset.transInfo
     this.infoTitle = oAuthGreeting.dataset.transTitle
@@ -8,9 +12,15 @@ export class OAuthHandler {
   }
 
   async showOAuthFirstLoginInformationIfNecessary() {
-    if (this.show === '1' && localStorage.getItem('oauthSignIn') !== '1') {
+    let alreadyShown = false
+    try {
+      alreadyShown = localStorage.getItem('oauthSignIn') === '1'
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
+    if (this.show === '1' && !alreadyShown) {
       const { default: Swal } = await import('sweetalert2')
-      Swal.fire({
+      await Swal.fire({
         title: this.infoTitle,
         html: this.infoText,
         showCancelButton: false,
@@ -21,9 +31,12 @@ export class OAuthHandler {
           confirmButton: 'btn btn-primary',
         },
         buttonsStyling: false,
-      }).then(() => {
-        localStorage.setItem('oauthSignIn', '1')
       })
+      try {
+        localStorage.setItem('oauthSignIn', '1')
+      } catch {
+        // Ignore storage write errors.
+      }
     }
   }
 }
