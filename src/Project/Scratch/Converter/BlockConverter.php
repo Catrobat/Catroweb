@@ -439,8 +439,7 @@ final class BlockConverter
         $sum = Formula::op('PLUS', $current, $this->number($b, 'VALUE'));
 
         return [$this->brick('SetVariableBrick', ['VARIABLE' => $sum], [], [$this->variable($b)])];
-      case 'data_showvariable':
-        return [$this->brick('ShowTextBrick', ['X_POSITION' => Formula::number(-220), 'Y_POSITION' => Formula::number(160)], [], [$this->monitor($b)])];
+      case 'data_showvariable': return [$this->showVariable($this->sprite_key, ...self::pair($b['fields']['VARIABLE'] ?? null))];
       case 'data_hidevariable': return [$this->brick('HideTextBrick', [], [], [$this->monitor($b)])];
       case 'data_addtolist': return [$this->brick('AddItemToUserListBrick', ['LIST_ADD_ITEM' => $this->textInput($b, 'ITEM')], [], [$this->userList($b)])];
       case 'data_deleteoflist':
@@ -1250,6 +1249,19 @@ final class BlockConverter
     $block = \is_string($value) ? ($this->blocks[$value] ?? null) : null;
 
     return null !== $block && 'event_broadcast_menu' === ($block['opcode'] ?? null) ? $this->field($block, 'BROADCAST_OPTION') : null;
+  }
+
+  /** Shows a variable where and how its Scratch monitor does; Scratch puts one without a place into the top left corner. */
+  public function showVariable(?string $sprite_key, string $name, ?string $id): \DOMElement
+  {
+    $monitor = $this->model->monitor($sprite_key, $name, $id);
+
+    return $this->brick('ShowTextColorSizeAlignmentBrick', [
+      'X_POSITION' => Formula::number(max(-235, min(235, (float) ($monitor['x'] ?? 5) - 235))),
+      'Y_POSITION' => Formula::number(max(-170, min(170, 170 - (float) ($monitor['y'] ?? 5)))),
+      'SIZE' => Formula::number('large' === ($monitor['mode'] ?? '') ? 50 : 30),
+      'COLOR' => Formula::string('#000000'),
+    ], [], [$this->model->monitorElement($sprite_key, $name, $id), $this->text('alignmentSelection', '0')]);
   }
 
   private function monitor(array $b): \DOMElement

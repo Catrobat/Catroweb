@@ -239,22 +239,29 @@ final class ProjectModel
   // ---- variables and lists ----
 
   /**
-   * A variable used by a brick. Sprite-local if the sprite owns it (by id, then by name), otherwise global.
+   * The Scratch monitor of a variable: where and how the stage shows it.
+   *
+   * @return array<string, mixed>|null null if the project never showed the variable
    */
-  public function monitorElement(?string $sprite_key, string $name, ?string $id = null): \DOMElement
+  public function monitor(?string $sprite_key, string $name, ?string $id = null): ?array
   {
     $owner = $this->owner($sprite_key, 'variables', $name, $id);
-    $key = 'program' === $owner ? self::STAGE : $owner;
-    foreach ($this->targets[$key]['scratchMonitors'] ?? [] as $monitor) {
-      $variable = $this->targets[$key]['variables'][$monitor['id'] ?? ''] ?? null;
-      if (isset($monitor['display']) && null !== $variable && $variable[0] === $name) {
-        return $this->variableElement($sprite_key, $monitor['display']);
-      }
-    }
+    $target = $this->targets['program' === $owner ? self::STAGE : $owner] ?? [];
 
-    return $this->variableElement($sprite_key, $name, $id);
+    return array_find($target['scratchMonitors'] ?? [], static fn (array $monitor): bool => $name === ($target['variables'][$monitor['id'] ?? ''][0] ?? null));
   }
 
+  /** The variable that the monitor displays: one with the name and the value, or the variable itself. */
+  public function monitorElement(?string $sprite_key, string $name, ?string $id = null): \DOMElement
+  {
+    $display = $this->monitor($sprite_key, $name, $id)['display'] ?? null;
+
+    return null === $display ? $this->variableElement($sprite_key, $name, $id) : $this->variableElement($sprite_key, $display);
+  }
+
+  /**
+   * A variable used by a brick. Sprite-local if the sprite owns it (by id, then by name), otherwise global.
+   */
   public function variableElement(?string $sprite_key, string $name, ?string $id = null): \DOMElement
   {
     if (null === $sprite_key && $this->helper('answer') === $name) {

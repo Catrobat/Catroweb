@@ -18,9 +18,9 @@ class ScratchToCatrobatConverter
    * Raise when a change should reach projects converted before it: older copies are converted again on their next
    * import, or all at once with catro:scratch:reconvert. 2: loops yield a frame per pass, like Scratch. 4: "create
    * clone of <sprite>" is a native CloneBrick. 5: collision checks use converted sprite names. 6: sounds picked by a
-   * value are played. 7: texts in costumes have Scratch's fonts.
+   * value are played. 7: texts in costumes have Scratch's fonts. 8: "show variable" shows it at its place.
    */
-  public const int VERSION = 7;
+  public const int VERSION = 8;
 
   private const string SCENE = 'Scene';
   private const int MAX_BLOCKS = 100_000;
@@ -110,8 +110,9 @@ class ScratchToCatrobatConverter
       $stage['variables'][$model->helper('started')] = [$model->helper('started'), 0];
     }
 
+    $shown = self::shownVariables($targets);
     foreach ($project['monitors'] ?? [] as $monitor) {
-      if (!($monitor['visible'] ?? false) || 'data_variable' !== ($monitor['opcode'] ?? null)) {
+      if ('data_variable' !== ($monitor['opcode'] ?? null) || (!($monitor['visible'] ?? false) && !isset($shown[$monitor['id'] ?? '']))) {
         continue;
       }
       if ('large' !== ($monitor['mode'] ?? 'default')) {
@@ -326,7 +327,7 @@ class ScratchToCatrobatConverter
             ], [], [$model->variableElement($key, $model->helper('finger on me'))]),
           ])]),
         ])]);
-        $scripts = [...$scripts, ...$this->helperLoop($c, $model, $remember)];
+        $scripts = [...$scripts, ...$this->helperLoop($c, $model, $key, $remember)];
       }
     }
 
@@ -342,32 +343,39 @@ class ScratchToCatrobatConverter
       $scripts[] = $c->script('StartScript', [$c->brick('ForeverBrick', [], [$c->list('loopBricks', $copies)])]);
     }
 
+    $labels = [];
     foreach ($target['scratchMonitors'] ?? [] as $monitor) {
       $name = (string) ($target['variables'][$monitor['id'] ?? ''][0] ?? '');
-      if (!isset($monitor['display']) || '' === $name) {
-        continue;
+      if (isset($monitor['display']) && '' !== $name) {
+        $labels[(string) $monitor['display']] = $name;
       }
+    }
 
-      $scripts[] = $c->script('StartScript', [$c->brick('ForeverBrick', [], [$c->list('loopBricks', [
-        $c->brick('SetVariableBrick', ['VARIABLE' => Formula::fn('JOIN', Formula::string($name.': '), Formula::variable($name))], [], [$model->variableElement($key, $monitor['display'])]),
-      ])])]);
+    if ([] !== $labels) {
+      $refresh = static fn (string $display, string $name): \DOMElement => $c->brick('SetVariableBrick', [
+        'VARIABLE' => Formula::fn('JOIN', Formula::string($name.': '), Formula::variable($name)),
+      ], [], [$model->variableElement($key, $display)]);
+      $scripts = [...$scripts, ...$this->helperLoop($c, $model, $key, static fn (): \DOMElement => $c->brick('ForeverBrick', [], [
+        $c->list('loopBricks', array_map($refresh, array_keys($labels), array_values($labels))),
+      ]))];
     }
 
     return $scripts;
   }
 
   /**
-   * A generated loop that runs in the sprite and each of its clones, and restarts after "stop other scripts in sprite".
+   * A generated loop that runs in the stage, or in the sprite and each of its clones, and restarts after "stop other
+   * scripts in sprite".
    *
    * @param \Closure(): \DOMElement $loop
    *
    * @return list<\DOMElement>
    */
-  private function helperLoop(BlockConverter $c, ProjectModel $model, \Closure $loop): array
+  private function helperLoop(BlockConverter $c, ProjectModel $model, string $key, \Closure $loop): array
   {
     return [
       $c->script('StartScript', [$loop()]),
-      $c->script('WhenClonedScript', [$loop()]),
+      ...($model->isStage($key) ? [] : [$c->script('WhenClonedScript', [$loop()])]),
       $c->script('BroadcastScript', [$loop()], [$c->text('receivedMessage', $model->helper('restart helpers'))]),
     ];
   }
@@ -432,16 +440,9 @@ class ScratchToCatrobatConverter
     foreach ($target['variables'] ?? [] as $id => $variable) {
       $bricks[] = $c->brick('SetVariableBrick', ['VARIABLE' => self::saved($variable[1] ?? 0)], [], [$model->variableElement($key, (string) $variable[0], (string) $id)]);
       foreach ($target['scratchMonitors'] ?? [] as $monitor) {
-        if ((string) $id !== (string) ($monitor['id'] ?? '')) {
-          continue;
+        if (($monitor['visible'] ?? false) && (string) $id === (string) ($monitor['id'] ?? '')) {
+          $bricks[] = $c->showVariable($key, (string) $variable[0], (string) $id);
         }
-
-        $bricks[] = $c->brick('ShowTextColorSizeAlignmentBrick', [
-          'X_POSITION' => Formula::number(max(-235, min(235, (float) ($monitor['x'] ?? 0) - 235))),
-          'Y_POSITION' => Formula::number(max(-170, min(170, 170 - (float) ($monitor['y'] ?? 0)))),
-          'SIZE' => Formula::number('large' === ($monitor['mode'] ?? '') ? 50 : 30),
-          'COLOR' => Formula::string('#000000'),
-        ], [], [$model->monitorElement($key, (string) $variable[0], (string) $id), $c->text('alignmentSelection', '0')]);
       }
     }
 
@@ -660,6 +661,27 @@ class ScratchToCatrobatConverter
     }
 
     return false;
+  }
+
+  /**
+   * Variables that a "show variable" block puts on the stage.
+   *
+   * @param list<array<string, mixed>> $targets
+   *
+   * @return array<string, true> by their Scratch ids
+   */
+  private static function shownVariables(array $targets): array
+  {
+    $ids = [];
+    foreach ($targets as $target) {
+      foreach ($target['blocks'] ?? [] as $block) {
+        if (\is_array($block) && 'data_showvariable' === ($block['opcode'] ?? null)) {
+          $ids[(string) BlockConverter::pair($block['fields']['VARIABLE'] ?? null)[1]] = true;
+        }
+      }
+    }
+
+    return $ids;
   }
 
   /** @param array<string, mixed> $target */

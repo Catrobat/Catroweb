@@ -221,6 +221,46 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame(1.0, $xpath->evaluate('count('.$show.'/preceding-sibling::brick[@type="SetVariableBrick"])'));
   }
 
+  public function testShowVariablePutsItAtItsPlaceOnTheStage(): void
+  {
+    $brick = static fn (string $opcode, string $name, string $id, ?string $next): array => ['opcode' => $opcode, 'next' => $next, 'inputs' => [], 'fields' => ['VARIABLE' => [$name, $id]]];
+    $monitor = static fn (string $id, string $mode, int $x, int $y, bool $visible): array => ['id' => $id, 'opcode' => 'data_variable', 'spriteName' => 'Sprite', 'mode' => $mode, 'x' => $x, 'y' => $y, 'visible' => $visible];
+    $xpath = new \DOMXPath(self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'time', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'time' => $brick('data_showvariable', 'time', 'v1', 'lives'),
+      'lives' => $brick('data_showvariable', 'lives', 'v2', 'best'),
+      'best' => $brick('data_showvariable', 'best', 'v3', 'new'),
+      'new' => $brick('data_showvariable', 'new', 'v4', 'hide'),
+      'hide' => $brick('data_hidevariable', 'time', 'v1', null),
+    ], ['variables' => ['v1' => ['time', 60], 'v2' => ['lives', 3], 'v3' => ['best', 9], 'v4' => ['new', 0]]], [], [
+      $monitor('v1', 'default', 180, 30, false), $monitor('v2', 'large', 400, 6, false), $monitor('v3', 'slider', 5, 330, true),
+    ]));
+
+    $label = static fn (string $name): string => '__scratch monitor Sprite '.$name;
+    $best = [$label('v3'), -230.0, -160.0, 30.0];
+    $this->assertSame([$best], self::shownVariables($xpath, '__scratch init sprites')); // the others are hidden at the start
+    $this->assertSame([
+      [$label('v1'), -55.0, 140.0, 30.0],
+      ['lives', 165.0, 164.0, 50.0], // large ones have no name
+      $best,
+      ['new', -230.0, 165.0, 30.0], // never on the stage before: the top left corner
+    ], self::shownVariables($xpath, '__scratch green flag'));
+    $this->assertSame($label('v1'), self::variableName($xpath, ($xpath->query('//brick[@type="HideTextBrick"]') ?: null)?->item(0)));
+  }
+
+  public function testNamesOfShownVariablesStayUpToDateAfterAStop(): void
+  {
+    $xpath = new \DOMXPath(self::convertBlocks([], ['variables' => ['v1' => ['score', 7], 'v2' => ['best', 9]]], [], array_map(
+      static fn (string $id): array => ['id' => $id, 'opcode' => 'data_variable', 'spriteName' => 'Sprite', 'visible' => true, 'x' => 5, 'y' => 5],
+      ['v1', 'v2'],
+    )));
+
+    // "Stop other scripts in sprite" ends the loop that puts them together, this broadcast starts it again.
+    foreach (['//script[@type="StartScript"]', '//script[@type="BroadcastScript"][receivedMessage="__scratch restart helpers"]'] as $script) {
+      $this->assertSame(2.0, $xpath->evaluate('count(//object[@name="Sprite"]'.$script.'//loopBricks/brick[@type="SetVariableBrick"])'), $script);
+    }
+  }
+
   public function testAScratch2TextLayerIsDrawnOverItsCostume(): void
   {
     $png = static function (string $color): string {
@@ -799,6 +839,36 @@ final class ScratchToCatrobatConverterTest extends TestCase
     }
 
     return $references->length;
+  }
+
+  /** @return list<array{string, float, float, float}> name, x, y and size of the variables that the scripts for this message show */
+  private static function shownVariables(\DOMXPath $xpath, string $message): array
+  {
+    $shown = [];
+    foreach ($xpath->query('//script[@type="BroadcastScript"][receivedMessage="'.$message.'"]//brick[@type="ShowTextColorSizeAlignmentBrick"]') ?: [] as $brick) {
+      self::assertInstanceOf(\DOMElement::class, $brick);
+      $number = static function (string $category) use ($xpath, $brick): float {
+        $formula = ($xpath->query('formulaList/formula[@category="'.$category.'"]', $brick) ?: null)?->item(0);
+        self::assertInstanceOf(\DOMElement::class, $formula);
+
+        return self::evaluate($formula, 0.0);
+      };
+      $shown[] = [self::variableName($xpath, $brick), $number('X_POSITION'), $number('Y_POSITION'), $number('SIZE')];
+    }
+
+    return $shown;
+  }
+
+  private static function variableName(\DOMXPath $xpath, \DOMNode|\DOMNameSpaceNode|null $brick): string
+  {
+    self::assertInstanceOf(\DOMElement::class, $brick);
+    $variable = self::child($brick, 'userVariable');
+    self::assertInstanceOf(\DOMElement::class, $variable);
+    $reference = $variable->getAttribute('reference');
+    $name = $xpath->evaluate('string('.('' === $reference ? '.' : $reference).'/userVariable/default/name)', $variable);
+    self::assertIsString($name);
+
+    return $name;
   }
 
   /**
