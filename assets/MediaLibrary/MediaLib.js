@@ -369,7 +369,10 @@ export function MediaLib(
         event.stopPropagation()
         if (audio.paused) {
           setPlaying(true)
-          audio.play()
+          audio.play().catch((error) => {
+            console.error('Audio playback failed:', error)
+            setPlaying(false)
+          })
         } else {
           setPlaying(false)
           audio.pause()
