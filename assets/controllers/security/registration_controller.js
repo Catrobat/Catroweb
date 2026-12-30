@@ -79,9 +79,16 @@ export default class extends AjaxController {
     } catch (error) {
       console.error('Registration request failed:', error)
       showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
+      // The server may have used up the CAPTCHA token before the connection dropped
+      this.captchaWidget?.reset()
       return
     } finally {
       this.resetRegistrationButton()
+    }
+
+    // A CAPTCHA token works only once. Invalid input (422) is rejected before the server uses it.
+    if (![201, 422].includes(response.status)) {
+      this.captchaWidget?.reset()
     }
 
     if (response.status === 429) {
