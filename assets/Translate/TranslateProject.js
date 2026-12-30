@@ -1,3 +1,4 @@
+import { setMultilineText } from '../Components/MultilineText.js'
 import { ByLineElementContainer, Translation } from './Translation'
 
 export class TranslateProject extends Translation {
@@ -79,11 +80,14 @@ export class TranslateProject extends Translation {
     nameTranslation.textContent = data.translated_title
 
     if (this.hasDescription) {
-      document.getElementById('description-translation').textContent = data.translated_description
+      setMultilineText(
+        document.getElementById('description-translation'),
+        data.translated_description,
+      )
     }
 
     if (this.hasCredit) {
-      document.getElementById('credits-translation').textContent = data.translated_credit
+      setMultilineText(document.getElementById('credits-translation'), data.translated_credit)
     }
 
     const byLineElements = new ByLineElementContainer(

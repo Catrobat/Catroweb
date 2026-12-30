@@ -1,3 +1,5 @@
+import { setMultilineText } from '../Components/MultilineText.js'
+
 export function ProjectCredits(programId, usersLanguage, myProgram, customTranslationApi) {
   const credits = document.getElementById('credits')
 
@@ -5,7 +7,7 @@ export function ProjectCredits(programId, usersLanguage, myProgram, customTransl
     customTranslationApi.getCustomTranslationForLocale(programId, usersLanguage, setCredits)
 
     function setCredits(value) {
-      credits.textContent = value
+      setMultilineText(credits, value)
     }
   }
 }
