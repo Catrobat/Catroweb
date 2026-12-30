@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const baseUrl = container.dataset.baseUrl || ''
   const studioDetailsPath = container.dataset.studioDetailsPath || ''
   const isLoggedIn = container.dataset.isLoggedIn === 'true'
+  // "My profile" doesn't set the attribute: it only ever lists the viewer's own studios.
+  const isOwnProfile = container.dataset.isOwnProfile !== 'false'
 
   const trans = {
     open: container.dataset.transOpen || 'Open',
@@ -188,6 +190,15 @@ document.addEventListener('DOMContentLoaded', () => {
       })
       if (resp.ok) {
         const wrapper = cardsContainer.querySelector(`[data-studio-id="${CSS.escape(studioId)}"]`)
+        if (!isOwnProfile) {
+          // The profile owner is still a member: only the viewer's own membership ended.
+          const leaveButton = wrapper.querySelector('[data-action="leave"]')
+          leaveButton.previousElementSibling.remove() // the divider above it
+          leaveButton.remove()
+          const members = wrapper.querySelector('.studios-list-item--icons-text')
+          members.textContent = Math.max(0, parseInt(members.textContent, 10) - 1)
+          return
+        }
         if (wrapper) wrapper.remove()
         const studiosCount = document.getElementById('studios-count')
         if (studiosCount) {
