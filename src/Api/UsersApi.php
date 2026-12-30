@@ -215,25 +215,26 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     }
 
     $limit = min(max($limit, 1), self::MAX_LIMIT);
-    $cursor_id = $this->decodeIdCursor($cursor);
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
 
-    if (null === $cursor_id && null !== $cursor && '' !== $cursor) {
+    if (null === $cursor_data && null !== $cursor && '' !== $cursor) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
     }
 
     $is_own_profile = $viewer instanceof User && $viewer->getId() === $user->getId();
-    $page = $this->studio_api_loader->loadUserStudiosPage($user, $limit, $cursor_id, $is_own_profile);
+    $page = $this->studio_api_loader->loadUserStudiosPage($user, $limit, $cursor_data, $is_own_profile);
 
     $studio_responses = $this->studio_response_manager->createStudioResponses($page['studios'], $viewer);
 
     $next_cursor = null;
     if ($page['has_more'] && [] !== $page['studios']) {
       $last_studio = end($page['studios']);
-      $su_id = $this->studio_api_loader->getStudioUserIdForCursor($user, $last_studio);
-      if (null !== $su_id) {
-        $next_cursor = base64_encode($su_id);
+      // The list is ordered by when the user joined, so the cursor carries the membership's date and id.
+      $membership = $this->studio_api_loader->loadStudioUser($user, $last_studio);
+      if (null !== $membership) {
+        $next_cursor = $this->encodeDateKeysetCursor($membership->getCreatedOn(), (string) $membership->getId());
       }
     }
 
@@ -490,19 +491,5 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
 
     return $response;
-  }
-
-  private function decodeIdCursor(?string $cursor): ?string
-  {
-    if (null === $cursor || '' === $cursor) {
-      return null;
-    }
-
-    $decoded = base64_decode($cursor, true);
-    if (false === $decoded || '' === $decoded) {
-      return null;
-    }
-
-    return $decoded;
   }
 }
