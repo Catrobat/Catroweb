@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const theme = container.dataset.theme || 'pocketcode'
   const loginUrl = container.dataset.loginUrl
   const userRole = container.dataset.userRole || 'guest'
+  const viewerId = container.dataset.viewerId
 
   const trans = {
     somethingWentWrong: container.dataset.somethingWentWrongError,
@@ -54,7 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let buttonHtml = ''
-    if (userRole !== 'guest') {
+    // Nobody can follow themselves, so the viewer's own card gets no button
+    if (userRole !== 'guest' && user.id !== viewerId) {
       if (user.is_following) {
         buttonHtml = `
           <button class="btn btn-outline-primary btn-block unfollow-btn mt-0"
