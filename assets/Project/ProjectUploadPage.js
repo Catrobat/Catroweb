@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (uploading) return
     if (!file.name.toLowerCase().endsWith('.catrobat')) {
       selectedFile = null
+      fileInput.value = ''
       fileInfo.style.display = 'none'
       submitBtn.disabled = true
       submitBtn.style.display = 'none'
@@ -289,19 +290,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (anotherBtn) {
       anotherBtn.textContent = trans.uploadAnother
-      anotherBtn.addEventListener('click', () => {
-        successContainer.style.display = 'none'
-        fileInfo.style.display = 'none'
-        submitBtn.disabled = true
-        submitBtn.textContent = trans.upload
-        submitBtn.style.display = 'block'
-        dropZone.style.display = 'flex'
-        selectedFile = null
-        fileInput.value = ''
-        // Re-arm the status message and keep keyboard focus from being lost with the hidden button.
-        if (successText) successText.textContent = ''
-        fileInput.focus()
-      })
+      anotherBtn.addEventListener(
+        'click',
+        () => {
+          successContainer.style.display = 'none'
+          fileInfo.style.display = 'none'
+          submitBtn.disabled = true
+          submitBtn.textContent = trans.upload
+          submitBtn.style.display = 'block'
+          dropZone.style.display = 'flex'
+          selectedFile = null
+          fileInput.value = ''
+          // Re-arm the status message and keep keyboard focus from being lost with the hidden button.
+          if (successText) successText.textContent = ''
+          fileInput.focus()
+        },
+        { once: true },
+      )
     }
 
     successContainer.style.display = 'block'
