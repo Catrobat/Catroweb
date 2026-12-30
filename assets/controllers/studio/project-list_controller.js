@@ -5,6 +5,9 @@ import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 
+// The API takes at most this many projects in one request (StudioBatchAddProjectsRequest).
+const BATCH_ADD_LIMIT = 50
+
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
   static values = {
@@ -456,35 +459,37 @@ export default class extends Controller {
   async batchAddProjects(projectIds) {
     const url = this.batchAddProjectsUrlValue
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ project_ids: projectIds }),
-      })
-      if (response.status === 403) {
-        await handleStudio403(
-          response,
-          this.element.dataset.transAddError || 'Failed to add projects.',
-        )
-        return
-      }
-      if (!response.ok) {
-        showSnackbar(
-          '#share-snackbar',
-          this.element.dataset.transAddError || 'Failed to add projects.',
-          SnackbarDuration.error,
-        )
-        return
-      }
-      const data = await response.json()
-      this.updateCount(data.added.length)
-      if (Array.isArray(data.failed) && data.failed.length > 0) {
-        showSnackbar(
-          '#share-snackbar',
-          this.element.dataset.transAddError || 'Failed to add projects.',
-          SnackbarDuration.error,
-        )
+      for (let start = 0; start < projectIds.length; start += BATCH_ADD_LIMIT) {
+        const response = await fetch(url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ project_ids: projectIds.slice(start, start + BATCH_ADD_LIMIT) }),
+        })
+        if (response.status === 403) {
+          await handleStudio403(
+            response,
+            this.element.dataset.transAddError || 'Failed to add projects.',
+          )
+          return
+        }
+        if (!response.ok) {
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transAddError || 'Failed to add projects.',
+            SnackbarDuration.error,
+          )
+          return
+        }
+        const data = await response.json()
+        this.updateCount(data.added.length)
+        if (Array.isArray(data.failed) && data.failed.length > 0) {
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transAddError || 'Failed to add projects.',
+            SnackbarDuration.error,
+          )
+        }
       }
     } catch (e) {
       console.error('Failed to batch add projects:', e)
