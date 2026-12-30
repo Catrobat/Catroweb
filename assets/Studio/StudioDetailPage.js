@@ -674,7 +674,7 @@ function renderActionButton(header, studio, baseUrl, studioId, isLoggedIn, isAdm
       event.preventDefault()
       const url = el.getAttribute('data-url')
       const method = el.getAttribute('data-method') || 'POST'
-      makeAjaxRequest(url, method)
+      withDisabledButton(el, () => makeAjaxRequest(url, method))
     })
   })
 }
@@ -705,7 +705,7 @@ function createModalHtml(modalId, title, listId, extraHtml = '') {
 }
 
 function makeAjaxRequest(url, method) {
-  fetch(url, {
+  return fetch(url, {
     method: method,
     credentials: 'same-origin',
   })
@@ -726,10 +726,18 @@ function makeAjaxRequest(url, method) {
         console.error('Studio request failed:', response.status)
       } else {
         window.location.reload()
+        // Never settles, so the button stays disabled until the new page has loaded
+        return new Promise(() => {})
       }
     })
     .catch((error) => {
       console.error('There was an error with the fetch operation:', error)
+      showSnackbar(
+        '#share-snackbar',
+        document.getElementById('studio-header')?.dataset.transError ||
+          'Oops, something did not work. Please try again!',
+        SnackbarDuration.error,
+      )
     })
 }
 
