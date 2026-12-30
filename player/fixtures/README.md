@@ -36,6 +36,9 @@ fail on what they add.
   until it touches the floor's colour (or has fallen past it), then asserts that it touches it and that "color at x
   y" in the floor equals `#7f6927` within 2 % (GPUs may round it by one). Made by
   `scripts/make_touching_color_fixture.py`; `smoke.sh` plays it on the stage.
+- `round-not-a-number.catrobat`: Catroid's `catrobatTests/formula/testRoundFunction.catrobat` with one more assertion
+  before its finish brick: "round(0 / 0)", which is NaN in there, equals 0. Made by `scripts/make_round_fixture.py`;
+  `smoke.sh` plays it on the stage.
 - `share/`: 23 of share's most downloaded projects, made with Catrobat language 0.9 to 0.999 and named
   `<language version>-<start of the project id>`, each with only its `code.xml` and the header fields naming the
   author or device emptied. They cover how `ProjectLoader` reads old projects: without scenes, with the XML upgrade
