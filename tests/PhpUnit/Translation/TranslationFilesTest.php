@@ -47,6 +47,26 @@ class TranslationFilesTest extends TestCase
   }
 
   /**
+   * MyProfilePage.js splits project.deleteAccountConfirmation on newlines and maps indices 0..4
+   * to the title, two warning paragraphs, confirm button, and cancel button.
+   */
+  #[DataProvider('locales')]
+  public function testDeleteAccountConfirmationHasFiveEntries(string $locale): void
+  {
+    $english = self::messages('en')['project.deleteAccountConfirmation'] ?? '';
+    $translated = self::messages($locale)['project.deleteAccountConfirmation'] ?? '';
+
+    $englishLines = explode("\n", str_ends_with($english, "\n") ? substr($english, 0, -1) : $english);
+    $translatedLines = explode("\n", str_ends_with($translated, "\n") ? substr($translated, 0, -1) : $translated);
+
+    $this->assertCount(5, $englishLines, 'project.deleteAccountConfirmation in catroweb.en.yaml must have 5 lines');
+    $this->assertCount(5, $translatedLines, "project.deleteAccountConfirmation in catroweb.{$locale}.yaml must have 5 lines");
+    foreach ($translatedLines as $index => $line) {
+      $this->assertNotSame('', trim($line), "Line {$index} of project.deleteAccountConfirmation in catroweb.{$locale}.yaml must not be empty");
+    }
+  }
+
+  /**
    * @return array<string, array{string}>
    */
   public static function locales(): array
