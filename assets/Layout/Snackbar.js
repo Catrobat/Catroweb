@@ -12,12 +12,12 @@ export function showSnackbar(id, text = '', duration = SnackbarDuration.short) {
 
   if (!snackbar || !snackbarLabel) return
 
-  // When multiple snackbar updates are necessary, they should appear one at a time
+  // When multiple snackbar updates are necessary, they should appear one at a time.
+  // A faded out one still counts until hideSnackbar() removes it: its pending timer would hide the next message.
   const allSnacks = document.querySelectorAll('.mdc-snackbar')
-  const visibleSnacks = Array.from(allSnacks).filter((snack) => {
-    const style = window.getComputedStyle(snack)
-    return style.display !== 'none' && style.opacity !== '0'
-  }).length
+  const visibleSnacks = Array.from(allSnacks).filter(
+    (snack) => window.getComputedStyle(snack).display !== 'none',
+  ).length
 
   if (visibleSnacks > 0) {
     window.setTimeout(() => {
