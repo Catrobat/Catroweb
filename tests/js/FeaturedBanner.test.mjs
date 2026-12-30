@@ -64,6 +64,38 @@ test('the featured video has a native play button and focuses the named player',
   assert.equal(banner.carouselInstance.pause.mock.callCount(), 1)
 })
 
+test('the featured video keeps the query of its address and still autoplays', (t) => {
+  const iframe = { focus() {}, style: {} }
+  const button = {
+    setAttribute() {},
+    appendChild() {},
+    addEventListener: t.mock.fn(),
+    replaceWith() {},
+  }
+  globalThis.document = {
+    getElementById: () => ({ dataset: { transPlayVideo: 'Play video' } }),
+    createElement(tag) {
+      if (tag === 'button') return button
+      if (tag === 'iframe') return iframe
+      return { setAttribute() {} }
+    },
+  }
+  t.after(() => delete globalThis.document)
+
+  const banner = new FeaturedBanner('featured-slider')
+  t.mock.method(banner, 'createSlideImage', () => ({}))
+  banner.createVideoSlide(
+    { videoUrl: 'https://www.youtube.com/embed/example?si=abc123&start=30' },
+    0,
+  )
+  button.addEventListener.mock.calls[0].arguments[1]()
+
+  assert.equal(
+    iframe.src,
+    'https://www.youtube-nocookie.com/embed/example?si=abc123&start=30&autoplay=1&controls=1',
+  )
+})
+
 for (const prefersReducedMotion of [false, true]) {
   const mode = prefersReducedMotion ? ' with reduced motion' : ''
   test(`opening a featured video lets the slideshow resume with one press${mode}`, (t) => {

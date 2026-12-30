@@ -253,7 +253,11 @@ export class FeaturedBanner {
         'https://www.youtube-nocookie.com/',
       )
       iframe.referrerPolicy = 'strict-origin-when-cross-origin'
-      iframe.src = `${embedUrl}?autoplay=1&controls=1`
+      // YouTube's "Embed" address brings its own query (?si=…, ?start=…): add to it, don't append a second "?".
+      const playerUrl = new URL(embedUrl, document.baseURI)
+      playerUrl.searchParams.set('autoplay', '1')
+      playerUrl.searchParams.set('controls', '1')
+      iframe.src = playerUrl.href
       iframe.title = slide.title || playLabel
       iframe.className = 'carousel-item__image d-block w-100'
       iframe.style.aspectRatio = '1024 / 600'
