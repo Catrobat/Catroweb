@@ -1,7 +1,26 @@
 import { normalizeApiResponse } from '../Api/ResponseHelper'
 import { createPictureElement } from '../Layout/ImageVariants'
+import { replaceSnackbar, SnackbarDuration } from '../Layout/Snackbar'
 import { showTopBarDefault, showTopBarDownload } from '../Layout/TopBar'
 import { getFileTypeFilter } from './FileTypeFilter'
+
+export function toggleAudioPreview(audio, setPlaying, onError) {
+  if (audio.paused) {
+    setPlaying(true)
+    const playPromise = audio.play()
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((error) => {
+        if (error?.name === 'AbortError') return
+        setPlaying(false)
+        audio.load?.()
+        onError?.(error)
+      })
+    }
+  } else {
+    setPlaying(false)
+    audio.pause()
+  }
+}
 
 export function MediaLib(
   categoryId,
@@ -367,16 +386,17 @@ export function MediaLib(
       previewBtn.addEventListener('click', (event) => {
         // The file around the button is selected by a click.
         event.stopPropagation()
-        if (audio.paused) {
-          setPlaying(true)
-          audio.play()
-        } else {
-          setPlaying(false)
-          audio.pause()
-        }
+        toggleAudioPreview(audio, setPlaying, () => {
+          replaceSnackbar(
+            '#share-snackbar',
+            translations.loadError || 'Oops, something did not work. Please try again!',
+            SnackbarDuration.error,
+          )
+        })
       })
 
       audio.onended = () => setPlaying(false)
+      audio.onerror = () => setPlaying(false)
 
       imageContainer.appendChild(previewBtn)
     } else if (file.file_type === 'video') {

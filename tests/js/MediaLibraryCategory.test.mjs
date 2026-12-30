@@ -6,6 +6,10 @@ const stubs = new Map([
   ['../Api/ResponseHelper', 'export const normalizeApiResponse = (data) => data'],
   ['../Layout/ImageVariants', 'export function createPictureElement() {}'],
   [
+    '../Layout/Snackbar',
+    'export const SnackbarDuration = {}; export function replaceSnackbar() {}',
+  ],
+  [
     '../Layout/TopBar',
     'export function showTopBarDefault() {} export function showTopBarDownload() {}',
   ],
