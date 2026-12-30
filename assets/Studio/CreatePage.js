@@ -40,12 +40,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })
 
+  function isSwitchSelected(value) {
+    // Switch.html.twig renders "1"/"" initially; Switch.js writes "true"/"false" on change.
+    return value === 'true' || value === '1'
+  }
+
   async function submitForm(config, input) {
     const formData = new FormData()
     formData.append('name', input.name)
     formData.append('description', input.description)
-    formData.append('is_public', input.is_public === '1')
-    formData.append('enable_comments', input.enable_comments === '1')
+    formData.append('is_public', isSwitchSelected(input.is_public))
+    formData.append('enable_comments', isSwitchSelected(input.enable_comments))
     if (input.image_file) {
       formData.append('image_file', input.image_file)
     }
