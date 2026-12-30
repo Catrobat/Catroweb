@@ -162,20 +162,44 @@ function hideTopBars() {
 const PREVIOUS_NON_SEARCH_URL_KEY = 'previousNonSearchUrl'
 let searchBarPushedState = false
 
+export function getStoredNonSearchUrl() {
+  try {
+    return sessionStorage.getItem(PREVIOUS_NON_SEARCH_URL_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function setStoredNonSearchUrl(url) {
+  try {
+    sessionStorage.setItem(PREVIOUS_NON_SEARCH_URL_KEY, url)
+  } catch {
+    // Ignore storage access errors in private browsing or restricted contexts.
+  }
+}
+
+export function clearStoredNonSearchUrl() {
+  try {
+    sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
+  } catch {
+    // Ignore storage access errors in private browsing or restricted contexts.
+  }
+}
+
 // The address belongs to the search started on that page. Once another page is loaded it is outdated.
 if (!isOnSearchPage()) {
-  sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
+  clearStoredNonSearchUrl()
 }
 
 function closeSearchBar() {
   searchBarPushedState = false
-  sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
+  clearStoredNonSearchUrl()
   showTopBarDefault()
   searchButton?.focus()
 }
 
 function handleSearchBackButton() {
-  const previousUrl = sessionStorage.getItem(PREVIOUS_NON_SEARCH_URL_KEY)
+  const previousUrl = getStoredNonSearchUrl()
 
   if (!isOnSearchPage()) {
     // Only the search bar was shown, no navigation happened
@@ -189,7 +213,7 @@ function handleSearchBackButton() {
   }
 
   if (previousUrl) {
-    sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
+    clearStoredNonSearchUrl()
     window.location.href = previousUrl
   } else if (window.history.length > 1) {
     window.history.back()
@@ -215,7 +239,7 @@ export function showTopBarSearch() {
   document.querySelector('#top-app-bar__search').style.display = 'flex'
   searchInput.focus()
   if (!isOnSearchPage()) {
-    sessionStorage.setItem(PREVIOUS_NON_SEARCH_URL_KEY, window.location.href)
+    setStoredNonSearchUrl(window.location.href)
     if (!searchBarPushedState) {
       searchBarPushedState = true
       window.history.pushState({ type: 'search-bar-open' }, '', window.location.href)
