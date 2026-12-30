@@ -6,16 +6,23 @@ function broadcastNotification() {
 
   const apiUrl = container.dataset.apiUrl
 
+  const resultBox = document.querySelector('.resultBox')
+  const msgInput = document.querySelector('#msg')
+  if (!resultBox || !msgInput) return
+
+  function setResult(text, isSuccess) {
+    resultBox.classList.remove(isSuccess ? 'error' : 'success')
+    resultBox.classList.add(isSuccess ? 'success' : 'error')
+    resultBox.textContent = text
+  }
+
   document.querySelectorAll('.btn').forEach((button) => {
     button.addEventListener('click', () => {
-      const resultBox = document.querySelector('.resultBox')
-      resultBox.innerHTML = ''
+      resultBox.textContent = ''
 
-      const message = document.querySelector('#msg').value.trim()
+      const message = msgInput.value.trim()
       if (!message) {
-        resultBox.classList.remove('success')
-        resultBox.classList.add('error')
-        resultBox.textContent = 'Message must not be empty.'
+        setResult('Message must not be empty.', false)
         return
       }
 
@@ -30,20 +37,14 @@ function broadcastNotification() {
         .then((response) => response.json().then((data) => ({ ok: response.ok, data })))
         .then(({ ok, data }) => {
           if (ok) {
-            resultBox.classList.remove('error')
-            resultBox.classList.add('success')
-            resultBox.textContent = `Notifications sent to ${data.count} users.`
+            setResult(`Notifications sent to ${data?.count ?? 0} users.`, true)
           } else {
-            resultBox.classList.remove('success')
-            resultBox.classList.add('error')
-            resultBox.textContent = data.error || 'An error occurred.'
+            setResult(data?.error || 'An error occurred.', false)
           }
         })
         .catch((error) => {
           console.error('Error:', error)
-          resultBox.classList.remove('success')
-          resultBox.classList.add('error')
-          resultBox.textContent = 'Error sending notification.'
+          setResult('Error sending notification.', false)
         })
         .finally(() => {
           button.disabled = false
