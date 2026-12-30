@@ -321,8 +321,9 @@ export default class extends Controller {
     const restoreFocus = () => {
       if (dialogClosed && dismissed && !button.disabled && button.isConnected) {
         const trigger =
-          button.closest?.('.member__list-entry__admin-buttons')?.querySelector?.('md-icon-button') ??
           button
+            .closest?.('.member__list-entry__admin-buttons')
+            ?.querySelector?.('md-icon-button') ?? button
         trigger.focus()
       }
     }
