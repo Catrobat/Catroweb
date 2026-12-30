@@ -292,6 +292,32 @@ class TextSanitizerTest extends TestCase
     $this->assertSame('What a **** show', $this->sanitizer->sanitizeWithLocale('What a $h1t show'));
   }
 
+  #[DataProvider('plainNumberProvider')]
+  public function testKeepsPlainNumbers(string $text): void
+  {
+    $this->assertSame($text, $this->sanitizer->sanitizeWithLocale($text));
+  }
+
+  /**
+   * @return array<string, array{string}>
+   */
+  public static function plainNumberProvider(): array
+  {
+    return [
+      'a number alone' => ['455'],
+      'score' => ['My highscore is 455'],
+      'level' => ['I reached level 717'],
+      'code' => ['The code is 8008'],
+      'room' => ['Room 7175'],
+      'points with a plus sign' => ['You get +17 coins'],
+    ];
+  }
+
+  public function testDetectsLeetspeakMadeMostlyOfDigits(): void
+  {
+    $this->assertSame('*** *** **** 455', $this->sanitizer->sanitizeWithLocale('a55 @55 b00b 455'));
+  }
+
   // --- Homoglyph detection ---
 
   public function testDetectsCyrillicHomoglyphs(): void
