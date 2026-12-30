@@ -22,7 +22,6 @@ export default class extends Controller {
   static targets = [
     'container',
     'loadMore',
-    'count',
     'noComments',
     'disabledComments',
     'form',
@@ -33,6 +32,7 @@ export default class extends Controller {
   cursor = null
   hasMore = false
   loading = false
+  countVersion = 0
 
   connect() {
     if (!this.commentsEnabledValue) {
@@ -153,6 +153,9 @@ export default class extends Controller {
     el.id = `comment-${comment.id}`
     el.className = 'single-comment'
     el.dataset.commentId = comment.id
+    if (comment.parent_id) {
+      el.dataset.parentId = comment.parent_id
+    }
     el.innerHTML = `
       <div class="comment-avatar">
         <a href="/app/user/${escapeAttr(String(comment.user_id || ''))}">
@@ -378,7 +381,10 @@ export default class extends Controller {
           }
           commentEl.classList.add('deleted-comment-wrapper')
         }
-        this.updateCount(-1)
+        // The server's comment count leaves replies out.
+        if (!commentEl?.dataset.parentId) {
+          this.updateCount(-1)
+        }
       } else if (response.status === 403) {
         await handleStudio403(
           response,
@@ -403,14 +409,33 @@ export default class extends Controller {
     }
   }
 
-  updateCount(delta) {
-    if (this.hasCountTarget) {
-      const current = parseInt(this.countTarget.textContent, 10) || 0
-      const newCount = Math.max(0, current + delta)
-      this.countTarget.textContent = String(newCount)
-      if (newCount <= 0 && this.hasNoCommentsTarget) {
-        this.noCommentsTarget.style.display = 'block'
+  async updateCount(delta) {
+    // The tab belongs to the header, outside this controller's comments-pane scope.
+    const count = document.getElementById('comments-count')
+    if (!count) {
+      return
+    }
+    const version = ++this.countVersion
+    const current = parseInt(count.textContent, 10)
+    if (!Number.isNaN(current)) {
+      count.textContent = String(Math.max(0, current + delta))
+      return
+    }
+
+    // The header has not loaded, so there is no number to count from.
+    try {
+      const response = await fetch(this.commentsUrlValue.replace(/\/comments$/, ''), {
+        credentials: 'same-origin',
+      })
+      if (response.ok) {
+        const studio = await response.json()
+        // A slow response must not overwrite a newer count.
+        if (version === this.countVersion) {
+          count.textContent = String(studio.comments_count ?? '')
+        }
       }
+    } catch (e) {
+      console.error('Failed to load the comment count:', e)
     }
   }
 }

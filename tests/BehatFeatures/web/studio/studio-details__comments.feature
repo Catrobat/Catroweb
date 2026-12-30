@@ -46,12 +46,14 @@ Feature: A studio has a comment section
     Given I log in as "StudioUser"
     And I am on "/app/studio/1"
     And I wait for the page to be loaded
+    And I wait for the element "#comments-count" to contain "0"
     When I click "#comments-tab"
     And I wait for AJAX to finish
     And I fill in the element "[data-studio--comment-target='messageInput']" with "Hello studio!"
     And I click "[data-action='click->studio--comment#postComment']"
     And I wait for AJAX to finish
     Then I wait for the element "[data-studio--comment-target='container']" to contain "Hello studio!"
+    And I wait for the element "#comments-count" to contain "1"
 
   Scenario: A new comment appears above the older ones
     Given there are studio comments:
@@ -71,17 +73,21 @@ Feature: A studio has a comment section
     Given I log in as "StudioAdmin"
     And I am on "/app/studio/1"
     And I wait for the page to be loaded
+    And I wait for the element "#comments-count" to contain "0"
     When I click "#comments-tab"
     And I wait for AJAX to finish
     And I fill in the element "[data-studio--comment-target='messageInput']" with "Delete me"
     And I click "[data-action='click->studio--comment#postComment']"
     And I wait for AJAX to finish
     And I wait for the element "[data-studio--comment-target='container']" to contain "Delete me"
+    And I wait for the element "#comments-count" to contain "1"
     When I click ".comment-delete-button"
     And I wait 500 milliseconds
     And I click ".swal2-confirm"
     And I wait for AJAX to finish
     Then the element "[data-studio--comment-target='container']" should not contain "Delete me"
+    And I wait for the element "#comments-count" to contain "0"
+    And the element "[data-studio--comment-target='noComments']" should not be visible
 
   Scenario: Comments disabled shows message
     Given I am on "/app/studio/2"
