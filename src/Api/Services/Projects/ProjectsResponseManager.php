@@ -214,7 +214,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $project_tags = $extraced_project->getTags();
       /** @var Tag $tag */
       foreach ($project_tags as $tag) {
-        $tags[$tag->getInternalTitle()] = $this->trans($tag->getTitleLtmCode());
+        $tags[$tag->getInternalTitle()] = $this->transForRequest($tag->getTitleLtmCode());
       }
 
       $data['tags'] = $tags;
@@ -225,7 +225,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $project_extensions = $extraced_project->getExtensions();
       /** @var Extension $extension */
       foreach ($project_extensions as $extension) {
-        $extensions[$extension->getInternalTitle()] = $this->trans($extension->getTitleLtmCode());
+        $extensions[$extension->getInternalTitle()] = $this->transForRequest($extension->getTitleLtmCode());
       }
 
       $data['extensions'] = $extensions;
@@ -279,6 +279,15 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     return new ProjectResponse($data);
+  }
+
+  /**
+   * In the request's language (`hl` cookie or Accept-Language), like uploaded_string. The trait's trans() without a
+   * locale is English, and GET /projects/{id} has no Accept-Language parameter to pass on.
+   */
+  private function transForRequest(string $id): string
+  {
+    return $this->translator->trans($id, [], 'catroweb');
   }
 
   public function createProjectsListResponse(array $projects, int $limit, ?string $attributes = null, int $offset = 0, ?bool $has_more = null): ProjectsListResponse

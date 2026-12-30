@@ -73,3 +73,25 @@ Feature: Get project
       | Catrobat | 200    |
       | Admin    | 200    |
       | User1    | 404    |
+
+  Scenario Outline: Tags and extensions are named in the visitor's language
+    Given there are tags:
+      | internal_title | title_ltm_code      |
+      | game           | tags.tag.game.title |
+    And there are extensions:
+      | internal_title | title_ltm_code                   |
+      | drone          | extensions.extension.drone.title |
+    And there are projects:
+      | id | name      | owned by | tags | extensions |
+      | 10 | project10 | Catrobat | game | drone      |
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "HTTP_ACCEPT_LANGUAGE" with value "<language>"
+    When I request "GET" "/api/projects/10"
+    Then the response status code should be "200"
+    And the JSON response field "tags.game" should be '"<tag>"'
+    And the JSON response field "extensions.drone" should be '"<extension>"'
+
+    Examples:
+      | language | tag   | extension |
+      | de-DE    | Spiel | Drohne    |
+      | en       | Game  | Drone     |
