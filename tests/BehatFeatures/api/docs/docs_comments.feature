@@ -113,6 +113,29 @@ Feature: Comments and tips on docs pages, /api/docs/pages/{path}/comments
     When I request "POST" "/api/docs/pages/tutorials/jump/comments"
     Then the response status code should be "400"
 
+  Scenario: Cannot reply to a deleted docs comment
+    Given I use a valid JWT Bearer token for "Catrobat"
+    When I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000010"
+    Then the response status code should be "204"
+    Given I use a valid JWT Bearer token for "User2"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"message": "Reply to deleted", "parent_id": "00000000-0000-0000-0000-000000000010"}
+      """
+    When I request "POST" "/api/docs/pages/tutorials/jump/comments"
+    Then the response status code should be "404"
+
+  Scenario: Cannot reply to an existing reply on a docs page
+    Given I use a valid JWT Bearer token for "User2"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"message": "Nested reply", "parent_id": "00000000-0000-0000-0000-000000000012"}
+      """
+    When I request "POST" "/api/docs/pages/tutorials/jump/comments"
+    Then the response status code should be "400"
+
   Scenario: A guest cannot comment
     Given I have a request header "CONTENT_TYPE" with value "application/json"
     And I have the following JSON request body:

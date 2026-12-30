@@ -32,13 +32,15 @@
       </div>
 
      <div class="comment-actions d-flex align-items-center gap-2">
-        <div class="comment-reply-action">
-          <button type="button" class="comment-reply-button catro-icon-button"
-                  aria-label="{{ 'project.reply'|trans({}, 'catroweb') }}"
-                  data-bs-toggle="tooltip" title="{{ 'project.reply'|trans({}, 'catroweb') }}">
-            <i class="material-icons" aria-hidden="true">reply</i>
-          </button>
-        </div>
+        {% if not comment.is_deleted and (are_replies|default(false) or not comment.parent_id|default(null)) %}
+          <div class="comment-reply-action">
+            <button type="button" class="comment-reply-button catro-icon-button"
+                    aria-label="{{ 'project.reply'|trans({}, 'catroweb') }}"
+                    data-bs-toggle="tooltip" title="{{ 'project.reply'|trans({}, 'catroweb') }}">
+              <i class="material-icons" aria-hidden="true">reply</i>
+            </button>
+          </div>
+        {% endif %}
 
         {% if comment.number_of_replies is defined and comment.number_of_replies is not null %}
           <div class="comment-replies-count">

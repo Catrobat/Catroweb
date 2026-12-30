@@ -189,6 +189,7 @@ Feature: As a visitor I want to write, see and report comments.
     And one of the "#comment-00000000-0000-0000-0000-000000000014 .comment-text" elements should contain "**Deleted**"
     And one of the "#comment-00000000-0000-0000-0000-000000000014 .comment-replies-count span" elements should contain "1"
 
+    And the element "#comment-00000000-0000-0000-0000-000000000014 .comment-reply-button" should not exist
     And the element ".comment-translation-button" should not exist
     And the element ".comment-report-button" should not exist
     And the element ".comment-delete-button" should not exist
@@ -362,3 +363,23 @@ Feature: As a visitor I want to write, see and report comments.
     And the element "#top-app-bar__btn-share-page" should exist
     When I click ".add-reply-button"
     Then the element "#user-comment-wrapper" should be visible
+
+  Scenario: A reply's own detail page hides both reply buttons
+    Given I log in as "Catrobat"
+    And I go to "/app/project/comment/00000000-0000-0000-0000-000000000013"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "c13"
+    And the element "#parent-comment-container .comment-reply-button" should not exist
+    And the element ".add-reply-button" should not exist
+
+  Scenario: A deleted comment's detail page hides reply buttons
+    Given I log in as "Catrobat"
+    And I go to "/app/project/comment/00000000-0000-0000-0000-000000000014"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element "#parent-comment-container .deleted-comment" should exist
+    And the element "#comments-wrapper" should contain "c15"
+    And the element "#parent-comment-container .comment-reply-button" should not exist
+    And the element ".add-reply-button" should not exist
+    And the element "#comments-wrapper .comment-reply-button" should not exist

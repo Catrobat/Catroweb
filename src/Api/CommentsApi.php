@@ -521,22 +521,26 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     }
 
     $parent_id = $request->getParentId();
+    if ('' === $parent_id) {
+      $parent_id = null;
+    }
+
     if (null !== $parent_id) {
       $parent_comment = $this->comment_repository->findOneBy(['id' => $parent_id]);
-      if (!$parent_comment instanceof UserComment) {
+      if (!$parent_comment instanceof UserComment || $parent_comment->getIsDeleted()) {
         $responseCode = Response::HTTP_NOT_FOUND;
-
-        return null;
-      }
-
-      if (!$same_target($parent_comment)) {
-        $responseCode = Response::HTTP_BAD_REQUEST;
 
         return null;
       }
 
       if ($parent_comment->getAutoHidden() && !$this->canAccessHiddenComment($parent_comment)) {
         $responseCode = Response::HTTP_NOT_FOUND;
+
+        return null;
+      }
+
+      if (!$same_target($parent_comment) || null !== $parent_comment->getParentId()) {
+        $responseCode = Response::HTTP_BAD_REQUEST;
 
         return null;
       }

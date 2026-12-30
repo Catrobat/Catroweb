@@ -24,7 +24,7 @@
       isAdmin: isAdmin,
     }) }}
 
-    {% if not app.user or not app.user.isMinor() %}
+    {% if (not app.user or not app.user.isMinor()) and not comment.is_deleted and not comment.parent_id %}
       {% import 'Components/ResponsiveImage.html.twig' as responsive_image %}
       <hr style="color: transparent">
       <div id="user-comment-wrapper" class="col-12" style="display: none; margin-bottom: 2rem;">
@@ -54,15 +54,14 @@
 
       <hr style="color: transparent">
 
-      {% if not comment.is_deleted %}
-        <md-fab class="add-reply-button reply-button--fab" aria-label="Reply" style="display: inline-block;">
-          <span slot="icon" class="material-icons">reply</span>
-        </md-fab>
-      {% endif %}
+      <md-fab class="add-reply-button reply-button--fab" aria-label="Reply" style="display: inline-block;">
+        <span slot="icon" class="material-icons">reply</span>
+      </md-fab>
     {% endif %}
   </div>
   <div class="js-project-parentComment"
-       data-parent-comment-id="{{ comment.id }}">
+       data-parent-comment-id="{{ comment.id }}"
+       data-can-reply="{{ (not comment.is_deleted and not comment.parent_id) ? 'true' : 'false' }}">
   </div>
 
   {{ include('Project/Comment/JsData.html.twig', {
