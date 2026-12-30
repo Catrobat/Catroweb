@@ -95,6 +95,27 @@ Feature: Profile page shows user studios with role badges and actions
     And I wait for AJAX to finish
     Then I should see "PublicStudio"
 
+  Scenario: Leaving a studio from another user's profile keeps it listed there
+    Given there are studio users:
+      | user  | studio_id | role   |
+      | User2 | 1         | member |
+    And I log in as "User2"
+    And I am on "/app/user/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#studios-count"
+    And I wait for AJAX to finish
+    And I click ".studios-list-item-wrapper[data-studio-id='1'] .projects-list-item--menu-btn"
+    And I wait 500 milliseconds
+    And I click "[data-action='leave'][data-studio-id='1']"
+    And I wait 500 milliseconds
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element "[data-action='leave'][data-studio-id='1']" should not exist
+    And the element ".studios-list-item-wrapper[data-studio-id='1']" should be visible
+    And the "#studios-count" element should contain "1"
+    And the ".studios-list-item-wrapper[data-studio-id='1'] .studios-list-item--icons-text" element should contain "1"
+
   Scenario: Load more studios than fit on the first page
     Given there are studios:
       | id  | name     |
