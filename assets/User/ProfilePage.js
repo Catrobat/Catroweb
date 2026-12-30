@@ -189,6 +189,7 @@ function initReportUser() {
 
 function initUserProjects() {
   const userProjects = document.querySelector('#projects-section')
+  if (!userProjects) return
   const projectLists = userProjects.querySelectorAll('.project-list')
 
   projectLists.forEach((projectList) => {
