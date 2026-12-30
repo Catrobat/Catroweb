@@ -32,6 +32,7 @@ function makeBrowser() {
             listeners[type] = listener
           },
           click: () => listeners.click(),
+          dispatch: (type, event = {}) => listeners[type]?.(event),
           focus() {},
           getAttribute: () => '/app/',
         })
@@ -58,6 +59,7 @@ function makeBrowser() {
     return {
       location,
       history,
+      searchInput: querySelector('#top-app-bar__search-input'),
       openSearch: () => querySelector('#top-app-bar__btn-search').click(),
       searchBack: () => querySelector('#top-app-bar__btn-search-back').click(),
     }
@@ -86,5 +88,19 @@ test('the search back arrow forgets the start of an earlier search', () => {
   page.searchBack()
 
   assert.equal(page.location.href, `${ORIGIN}/app/search/tag`)
+  assert.equal(page.history.wentBack, 1)
+})
+
+test('Escape clears non-empty search input and closes the search bar when empty', () => {
+  const load = makeBrowser()
+  const page = load('/app/project/1')
+  page.openSearch()
+
+  page.searchInput.value = 'cats'
+  page.searchInput.dispatch('keydown', { key: 'Escape', preventDefault() {} })
+  assert.equal(page.searchInput.value, '')
+  assert.equal(page.history.wentBack, 0)
+
+  page.searchInput.dispatch('keydown', { key: 'Escape', preventDefault() {} })
   assert.equal(page.history.wentBack, 1)
 })

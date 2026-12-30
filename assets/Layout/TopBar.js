@@ -80,6 +80,15 @@ searchInput?.addEventListener('input', () => {
 searchInput?.addEventListener('change', () => {
   controlTopBarSearchClearButton()
 })
+searchInput?.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return
+  event.preventDefault()
+  if (searchInput.value) {
+    clearTopBarSearch()
+  } else {
+    handleSearchBackButton()
+  }
+})
 searchForm?.addEventListener('submit', (event) => {
   submitSearchForm(event)
 })
