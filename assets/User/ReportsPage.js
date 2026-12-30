@@ -214,7 +214,7 @@ class UserReports {
     const status =
       error?.status || (error?.message && parseInt(error.message.match(/\d+/)?.[0], 10))
     if (status === 401) {
-      window.location.href = '/login'
+      window.location.href = `${document.getElementById('js-api-routing').dataset.index}login`
       return
     }
     showSnackbar('#share-snackbar', this.errorMessage)

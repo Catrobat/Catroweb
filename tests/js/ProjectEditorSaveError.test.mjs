@@ -66,3 +66,24 @@ test('ProjectEditorModel.save shows error snackbar on 500 response and network f
     ['#share-snackbar', 'Save failed', 5000],
   ])
 })
+
+test('ProjectEditorModel.save opens the themed login page when the session has ended', async (t) => {
+  const getElementById = document.getElementById
+  document.getElementById = () => ({ dataset: { baseUrl: '', index: '/luna/' } })
+  globalThis.window = { location: {} }
+  t.after(() => {
+    document.getElementById = getElementById
+    delete globalThis.window
+  })
+
+  const model = new ProjectEditorModel(
+    'proj-1',
+    [{ collectChanges: () => ({ name: 'New Name' }) }],
+    {},
+  )
+  model.selectedLanguage = ''
+  globalThis.fetch = async () => ({ ok: false, status: 401 })
+  await model.save()
+
+  assert.equal(window.location.href, '/luna/login')
+})
