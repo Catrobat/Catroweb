@@ -30,6 +30,9 @@ globalThis.__swalResult = swalResult
 
 registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === '../../Components/PendingButton') {
+      return next(`${specifier}.js`, context)
+    }
     if (modules.has(specifier)) {
       return {
         url: `data:text/javascript,${encodeURIComponent(modules.get(specifier))}`,
@@ -168,4 +171,37 @@ test('promote and ban dialogs use the translated texts of the page', async () =>
     'Mitglied aus dem Studio verbannen',
     'Abbrechen',
   ])
+})
+
+test('double-clicking a member action opens one dialog and cancelling restores focus', async () => {
+  globalThis.__swalResult = { isConfirmed: false, isDismissed: true }
+  const controller = new MemberListController()
+  controller.element = { dataset: {} }
+  let menuButtonFocused = false
+  const menuButton = {
+    focus() {
+      menuButtonFocused = true
+    },
+  }
+  const button = {
+    disabled: false,
+    isConnected: true,
+    dataset: {},
+    closest: (selector) =>
+      selector === '.member__list-entry__admin-buttons'
+        ? {
+            querySelector: (child) => (child === 'md-icon-button' ? menuButton : null),
+          }
+        : null,
+  }
+
+  const first = controller.promoteMemberToAdmin({ currentTarget: button })
+  assert.equal(button.disabled, true)
+  const second = controller.promoteMemberToAdmin({ currentTarget: button })
+
+  await Promise.all([first, second])
+  globalThis.__swalOptions.didClose()
+
+  assert.equal(button.disabled, false)
+  assert.equal(menuButtonFocused, true)
 })
