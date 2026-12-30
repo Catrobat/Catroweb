@@ -64,8 +64,19 @@ Feature: Media library overview
     Given I am on "/app/media-library"
     And I wait for the page to be loaded
     And I scroll horizontal on "categories-container" "media-assets-row" using a value of "2000"
-    And I wait 500 milliseconds
-    Then I should see "Animals Asset 10"
+    Then I wait for the element "#categories-container" to contain "Animals Asset 10"
+
+  Scenario: A row with hidden files shows its arrow without scrolling first
+    Given there are media assets:
+      | id                                   | name    | extension | file_type | category                             | flavors    | downloads | author |
+      | 650e8400-e29b-41d4-a716-446655440021 | Comet   | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 | pocketcode | 1         |        |
+      | 650e8400-e29b-41d4-a716-446655440022 | Moon    | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 | pocketcode | 1         |        |
+      | 650e8400-e29b-41d4-a716-446655440023 | Planet  | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 | pocketcode | 1         |        |
+      | 650e8400-e29b-41d4-a716-446655440024 | Rocket  | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 | pocketcode | 1         |        |
+    And I use a 800 x 900 viewport
+    And I am on "/app/media-library"
+    And I wait for the page to be loaded
+    Then the element ".media-assets-chevron--right" should be visible
 
   Scenario: A right-to-left overview scrolls with its arrow and loads more assets towards the left
     Given I use a 1280 x 900 viewport
@@ -79,8 +90,7 @@ Feature: Media library overview
     And I wait 1000 milliseconds
     Then the element ".media-assets-chevron--right" should be visible
     When I scroll horizontal on "categories-container" "media-assets-row" using a value of "-2000"
-    And I wait 500 milliseconds
-    Then I should see "Animals Asset 10"
+    Then I wait for the element "#categories-container" to contain "Animals Asset 10"
     When I switch the language to "English"
 
   Scenario: Searching the overview filters categories
@@ -126,12 +136,12 @@ Feature: Media library overview
     Given I am on "/app/media-library?file_type=SOUND"
     And I wait for the page to be loaded
     Then I should see "Meow"
-    And I should not see "Dog Image"
+    And I should not see "Animals Asset 12"
 
   Scenario: Opened for images, the overview offers only image assets
     Given I am on "/app/media-library?file_type=IMAGE"
     And I wait for the page to be loaded
-    Then I should see "Dog Image"
+    Then I should see "Animals Asset 12"
     And I should not see "Meow"
 
   Scenario: A failed request for more categories shows an error instead of an empty library

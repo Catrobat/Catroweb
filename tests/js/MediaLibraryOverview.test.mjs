@@ -6,7 +6,7 @@ const modules = new Map([
   ['./OverviewPage.css', ''],
   [
     '../Components/HorizontalScroll',
-    'export function getHorizontalScrollPosition() { return { max: 0, left: 0, right: 0, end: 0 } } export function scrollTowardsEnd() {}',
+    'export function getHorizontalScrollPosition(element) { const max = element.scrollWidth - element.clientWidth; return { max, left: 0, right: max, end: 0 } } export function scrollTowardsEnd() {}',
   ],
   ['../Layout/ImageVariants', 'export function createPictureElement() { return {} }'],
   [
@@ -36,11 +36,23 @@ class FakeElement {
     this.style = {}
     this.dataset = {}
     this.classList = { add() {}, toggle() {} }
-    this.scrollWidth = 1000
-    this.clientWidth = 500
+  }
+
+  // As in a browser, only an element in the visible page has a width
+  get isRendered() {
+    return this.style.display !== 'none' && Boolean(this.inPage || this.parent?.isRendered)
+  }
+
+  get scrollWidth() {
+    return this.isRendered ? 1000 : 0
+  }
+
+  get clientWidth() {
+    return this.isRendered ? 500 : 0
   }
 
   appendChild(child) {
+    child.parent = this
     this.children.push(child)
     return child
   }
@@ -91,6 +103,7 @@ async function openOverview(t, responses) {
     'load-error': new FakeElement(),
     'load-error-retry': new FakeElement(),
   }
+  elements['categories-container'].inPage = true
   const window = new FakeElement()
   Object.assign(window, {
     location: { search: '', origin: 'http://localhost' },
@@ -201,4 +214,22 @@ test('a failed row request keeps the row pagination', async (t) => {
 
   assert.equal(requests.length, 3)
   assert.equal(requests[2], requests[1])
+})
+
+test('a row is measured in the page, so its arrow shows without another request', async (t) => {
+  const asset = { id: 'a', name: 'a', created_at: '2026-01-01T00:00:00Z' }
+  const page = (id) =>
+    json(200, categoryPage(id, { data: [{ id, assets_count: 2, preview_assets: [asset] }] }))
+  const { requests, elements, scrollPage } = await openOverview(t, [page('one'), page('two')])
+  const arrows = () =>
+    elements['categories-container'].children.map(
+      (section) => section.find((element) => element.textContent === 'chevron_right').style.display,
+    )
+
+  assert.deepEqual(arrows(), ['inline-flex'])
+  assert.equal(requests.length, 1)
+
+  await scrollPage()
+  assert.deepEqual(arrows(), ['inline-flex', 'inline-flex'])
+  assert.equal(requests.length, 2)
 })
