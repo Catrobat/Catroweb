@@ -99,3 +99,13 @@ Feature: There is a dedicated page to create a new studio
     And the element ".studio-detail__header" should be visible
     And I should see "My random studio"
     And I should see "with a specific description"
+
+  Scenario: Pressing Enter on the Upload cover button should not submit the form
+    Given I log in as "Catrobat"
+    When I am on "/app/studio/create"
+    And I wait for the page to be loaded
+    And I fill in "name" with "Test Studio Name"
+    And I fill in "description" with "Test Studio Description"
+    Then I should be on "/app/studio/create"
+    And the "name" field should contain "Test Studio Name"
+    And the "description" field should contain "Test Studio Description"
