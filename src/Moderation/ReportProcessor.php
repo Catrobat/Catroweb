@@ -44,6 +44,9 @@ class ReportProcessor
   public const string NOTIFICATION_ADMIN_HIDE_WARNING = 'admin_hide_warning';
   /** ModerationNotification::moderation_action telling the owner an admin accepted a report and hid the content. */
   public const string NOTIFICATION_ADMIN_HIDDEN = 'admin_hidden';
+  /** ModerationNotification::moderation_action telling a reporter the decision, translated when shown. */
+  public const string NOTIFICATION_REPORT_ACCEPTED = 'report_accepted';
+  public const string NOTIFICATION_REPORT_REJECTED = 'report_rejected';
 
   public function __construct(
     private readonly ContentReportRepository $report_repository,
@@ -309,7 +312,7 @@ class ReportProcessor
   private function notifyReporters(ContentReport $primary_report, array $resolved_reports, ReportState $state, ContentType $content_type): void
   {
     $notified_users = [];
-    $action = ReportState::Accepted === $state ? 'report_accepted' : 'report_rejected';
+    $action = ReportState::Accepted === $state ? self::NOTIFICATION_REPORT_ACCEPTED : self::NOTIFICATION_REPORT_REJECTED;
     $message = ReportState::Accepted === $state
       ? 'Your report regarding a '.$content_type->value.' has been reviewed and accepted.'
       : 'Your report regarding a '.$content_type->value.' has been reviewed and rejected.';

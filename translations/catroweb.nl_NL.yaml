@@ -717,6 +717,17 @@ catro-notifications:
     message: 'Een moderator heeft een melding over je inhoud bekeken en hem verborgen omdat hij onze communityregels overtreedt.'
   moderation-avatar-removed:
     message: 'Je profielfoto is verwijderd omdat die op inhoud voor volwassenen leek. Je kunt een andere uploaden.'
+  report-result:
+    accepted:
+      project: 'Je melding over een project is bekeken en geaccepteerd.'
+      comment: 'Je melding over een reactie is bekeken en geaccepteerd.'
+      user: 'Je melding over een gebruiker is bekeken en geaccepteerd.'
+      studio: 'Je melding over een studio is bekeken en geaccepteerd.'
+    rejected:
+      project: 'Je melding over een project is bekeken en afgewezen.'
+      comment: 'Je melding over een reactie is bekeken en afgewezen.'
+      user: 'Je melding over een gebruiker is bekeken en afgewezen.'
+      studio: 'Je melding over een studio is bekeken en afgewezen.'
   moderation-reason:
     image: '{1}Een afbeelding (%names%) leek inhoud voor volwassenen.|]1,Inf]Enkele afbeeldingen (%names%) leken inhoud voor volwassenen.'
     screenshot: 'De schermafbeelding leek inhoud voor volwassenen.'

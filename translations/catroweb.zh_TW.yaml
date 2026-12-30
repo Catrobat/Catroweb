@@ -697,6 +697,17 @@ catro-notifications:
     message: '一位管理員審查了關於你內容的檢舉，因為它違反了我們的社群規範，已將它隱藏。'
   moderation-avatar-removed:
     message: '你的頭像看起來是成人內容，因此已被移除。你可以上傳其他圖片。'
+  report-result:
+    accepted:
+      project: '你對某個專案的檢舉已經過審查並受理。'
+      comment: '你對某則留言的檢舉已經過審查並受理。'
+      user: '你對某位使用者的檢舉已經過審查並受理。'
+      studio: '你對某個工作室的檢舉已經過審查並受理。'
+    rejected:
+      project: '你對某個專案的檢舉已經過審查，但遭到駁回。'
+      comment: '你對某則留言的檢舉已經過審查，但遭到駁回。'
+      user: '你對某位使用者的檢舉已經過審查，但遭到駁回。'
+      studio: '你對某個工作室的檢舉已經過審查，但遭到駁回。'
   moderation-reason:
     image: '{1}一張圖片（%names%）看起來是成人內容。|]1,Inf]一些圖片（%names%）看起來是成人內容。'
     screenshot: '截圖看起來是成人內容。'

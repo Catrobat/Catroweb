@@ -717,6 +717,17 @@ catro-notifications:
     message: 'Moderátor zkontroloval nahlášení tvého obsahu a skryl ho, protože porušuje pravidla naší komunity.'
   moderation-avatar-removed:
     message: 'Tvůj profilový obrázek byl odstraněn, protože vypadal jako obsah pro dospělé. Můžeš nahrát jiný.'
+  report-result:
+    accepted:
+      project: 'Tvé nahlášení projektu bylo zkontrolováno a přijato.'
+      comment: 'Tvé nahlášení komentáře bylo zkontrolováno a přijato.'
+      user: 'Tvé nahlášení uživatele bylo zkontrolováno a přijato.'
+      studio: 'Tvé nahlášení studia bylo zkontrolováno a přijato.'
+    rejected:
+      project: 'Tvé nahlášení projektu bylo zkontrolováno a zamítnuto.'
+      comment: 'Tvé nahlášení komentáře bylo zkontrolováno a zamítnuto.'
+      user: 'Tvé nahlášení uživatele bylo zkontrolováno a zamítnuto.'
+      studio: 'Tvé nahlášení studia bylo zkontrolováno a zamítnuto.'
   moderation-reason:
     image: '{1}Obrázek (%names%) vypadal jako obsah pro dospělé.|]1,Inf]Některé obrázky (%names%) vypadaly jako obsah pro dospělé.'
     screenshot: 'Snímek obrazovky vypadal jako obsah pro dospělé.'

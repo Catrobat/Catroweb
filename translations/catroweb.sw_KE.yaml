@@ -695,6 +695,17 @@ catro-notifications:
     message: 'Msimamizi amekagua ripoti kuhusu maudhui yako na kuyaficha kwa sababu yanavunja sheria za jumuiya yetu.'
   moderation-avatar-removed:
     message: 'Picha yako ya wasifu iliondolewa kwa sababu ilionekana kuwa maudhui ya watu wazima. Unaweza kupakia nyingine.'
+  report-result:
+    accepted:
+      project: 'Ripoti yako kuhusu mradi imekaguliwa na kukubaliwa.'
+      comment: 'Ripoti yako kuhusu maoni imekaguliwa na kukubaliwa.'
+      user: 'Ripoti yako kuhusu mtumiaji imekaguliwa na kukubaliwa.'
+      studio: 'Ripoti yako kuhusu studio imekaguliwa na kukubaliwa.'
+    rejected:
+      project: 'Ripoti yako kuhusu mradi imekaguliwa na kukataliwa.'
+      comment: 'Ripoti yako kuhusu maoni imekaguliwa na kukataliwa.'
+      user: 'Ripoti yako kuhusu mtumiaji imekaguliwa na kukataliwa.'
+      studio: 'Ripoti yako kuhusu studio imekaguliwa na kukataliwa.'
   moderation-reason:
     image: '{1}Picha (%names%) ilionekana kuwa maudhui ya watu wazima.|]1,Inf]Baadhi ya picha (%names%) zilionekana kuwa maudhui ya watu wazima.'
     screenshot: 'Picha ya skrini ilionekana kuwa maudhui ya watu wazima.'

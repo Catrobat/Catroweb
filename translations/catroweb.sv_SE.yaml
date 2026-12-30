@@ -717,6 +717,17 @@ catro-notifications:
     message: 'En moderator har granskat en rapport om ditt innehåll och dolt det eftersom det bryter mot communityns regler.'
   moderation-avatar-removed:
     message: 'Din profilbild togs bort eftersom den såg ut som innehåll för vuxna. Du kan ladda upp en annan.'
+  report-result:
+    accepted:
+      project: 'Din rapport om ett projekt har granskats och godkänts.'
+      comment: 'Din rapport om en kommentar har granskats och godkänts.'
+      user: 'Din rapport om en användare har granskats och godkänts.'
+      studio: 'Din rapport om en studio har granskats och godkänts.'
+    rejected:
+      project: 'Din rapport om ett projekt har granskats och avslagits.'
+      comment: 'Din rapport om en kommentar har granskats och avslagits.'
+      user: 'Din rapport om en användare har granskats och avslagits.'
+      studio: 'Din rapport om en studio har granskats och avslagits.'
   moderation-reason:
     image: '{1}En bild (%names%) såg ut som innehåll för vuxna.|]1,Inf]Några bilder (%names%) såg ut som innehåll för vuxna.'
     screenshot: 'Skärmbilden såg ut som innehåll för vuxna.'

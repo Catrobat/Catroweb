@@ -716,6 +716,17 @@ catro-notifications:
     message: 'Bir moderatör içeriğinle ilgili bir bildirimi inceledi ve topluluk kurallarımızı çiğnediği için gizledi.'
   moderation-avatar-removed:
     message: 'Profil resmin yetişkin içeriği gibi göründüğü için kaldırıldı. Başka bir resim yükleyebilirsin.'
+  report-result:
+    accepted:
+      project: 'Bir projeyle ilgili bildirimin incelendi ve kabul edildi.'
+      comment: 'Bir yorumla ilgili bildirimin incelendi ve kabul edildi.'
+      user: 'Bir kullanıcıyla ilgili bildirimin incelendi ve kabul edildi.'
+      studio: 'Bir stüdyoyla ilgili bildirimin incelendi ve kabul edildi.'
+    rejected:
+      project: 'Bir projeyle ilgili bildirimin incelendi ve reddedildi.'
+      comment: 'Bir yorumla ilgili bildirimin incelendi ve reddedildi.'
+      user: 'Bir kullanıcıyla ilgili bildirimin incelendi ve reddedildi.'
+      studio: 'Bir stüdyoyla ilgili bildirimin incelendi ve reddedildi.'
   moderation-reason:
     image: '{1}Bir görsel (%names%) yetişkin içeriği gibi görünüyordu.|]1,Inf]Bazı görseller (%names%) yetişkin içeriği gibi görünüyordu.'
     screenshot: 'Ekran görüntüsü yetişkin içeriği gibi görünüyordu.'

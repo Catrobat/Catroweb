@@ -717,6 +717,17 @@ catro-notifications:
     message: 'Seorang moderator telah menyemak laporan tentang kandungan kamu dan menyembunyikannya kerana ia melanggar peraturan komuniti kami.'
   moderation-avatar-removed:
     message: 'Gambar profil anda telah dialih keluar kerana kelihatan seperti kandungan dewasa. Anda boleh memuat naik gambar lain.'
+  report-result:
+    accepted:
+      project: 'Laporan kamu tentang sebuah projek telah disemak dan diterima.'
+      comment: 'Laporan kamu tentang sebuah komen telah disemak dan diterima.'
+      user: 'Laporan kamu tentang seorang pengguna telah disemak dan diterima.'
+      studio: 'Laporan kamu tentang sebuah studio telah disemak dan diterima.'
+    rejected:
+      project: 'Laporan kamu tentang sebuah projek telah disemak dan ditolak.'
+      comment: 'Laporan kamu tentang sebuah komen telah disemak dan ditolak.'
+      user: 'Laporan kamu tentang seorang pengguna telah disemak dan ditolak.'
+      studio: 'Laporan kamu tentang sebuah studio telah disemak dan ditolak.'
   moderation-reason:
     image: '{1}Satu imej (%names%) kelihatan seperti kandungan dewasa.|]1,Inf]Beberapa imej (%names%) kelihatan seperti kandungan dewasa.'
     screenshot: 'Tangkapan skrin kelihatan seperti kandungan dewasa.'

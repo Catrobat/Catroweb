@@ -717,6 +717,17 @@ catro-notifications:
     message: 'En moderator har sett på en rapport om innholdet ditt og skjult det fordi det bryter fellesskapsreglene våre.'
   moderation-avatar-removed:
     message: 'Profilbildet ditt ble fjernet fordi det så ut som voksent innhold. Du kan laste opp et annet.'
+  report-result:
+    accepted:
+      project: 'Rapporten din om et prosjekt er gjennomgått og godkjent.'
+      comment: 'Rapporten din om en kommentar er gjennomgått og godkjent.'
+      user: 'Rapporten din om en bruker er gjennomgått og godkjent.'
+      studio: 'Rapporten din om et studio er gjennomgått og godkjent.'
+    rejected:
+      project: 'Rapporten din om et prosjekt er gjennomgått og avvist.'
+      comment: 'Rapporten din om en kommentar er gjennomgått og avvist.'
+      user: 'Rapporten din om en bruker er gjennomgått og avvist.'
+      studio: 'Rapporten din om et studio er gjennomgått og avvist.'
   moderation-reason:
     image: '{1}Et bilde (%names%) så ut som voksent innhold.|]1,Inf]Noen bilder (%names%) så ut som voksent innhold.'
     screenshot: 'Skjermbildet så ut som voksent innhold.'

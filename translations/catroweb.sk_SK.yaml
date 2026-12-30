@@ -718,6 +718,17 @@ catro-notifications:
     message: 'Moderátor posúdil nahlásenie tvojho obsahu a skryl ho, pretože porušuje pravidlá komunity.'
   moderation-avatar-removed:
     message: 'Tvoj profilový obrázok bol odstránený, pretože vyzeral ako obsah pre dospelých. Môžeš nahrať iný.'
+  report-result:
+    accepted:
+      project: 'Tvoje nahlásenie projektu bolo posúdené a prijaté.'
+      comment: 'Tvoje nahlásenie komentára bolo posúdené a prijaté.'
+      user: 'Tvoje nahlásenie používateľa bolo posúdené a prijaté.'
+      studio: 'Tvoje nahlásenie štúdia bolo posúdené a prijaté.'
+    rejected:
+      project: 'Tvoje nahlásenie projektu bolo posúdené a zamietnuté.'
+      comment: 'Tvoje nahlásenie komentára bolo posúdené a zamietnuté.'
+      user: 'Tvoje nahlásenie používateľa bolo posúdené a zamietnuté.'
+      studio: 'Tvoje nahlásenie štúdia bolo posúdené a zamietnuté.'
   moderation-reason:
     image: '{1}Obrázok (%names%) vyzeral ako obsah pre dospelých.|]1,Inf]Niektoré obrázky (%names%) vyzerali ako obsah pre dospelých.'
     screenshot: 'Snímka obrazovky vyzerala ako obsah pre dospelých.'

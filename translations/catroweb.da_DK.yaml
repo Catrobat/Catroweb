@@ -717,6 +717,17 @@ catro-notifications:
     message: 'En moderator har gennemgået en anmeldelse af dit indhold og skjult det, fordi det bryder vores fællesskabsregler.'
   moderation-avatar-removed:
     message: 'Dit profilbillede blev fjernet, fordi det lignede indhold for voksne. Du kan uploade et andet.'
+  report-result:
+    accepted:
+      project: 'Din anmeldelse af et projekt er blevet gennemgået og godkendt.'
+      comment: 'Din anmeldelse af en kommentar er blevet gennemgået og godkendt.'
+      user: 'Din anmeldelse af en bruger er blevet gennemgået og godkendt.'
+      studio: 'Din anmeldelse af et studie er blevet gennemgået og godkendt.'
+    rejected:
+      project: 'Din anmeldelse af et projekt er blevet gennemgået og afvist.'
+      comment: 'Din anmeldelse af en kommentar er blevet gennemgået og afvist.'
+      user: 'Din anmeldelse af en bruger er blevet gennemgået og afvist.'
+      studio: 'Din anmeldelse af et studie er blevet gennemgået og afvist.'
   moderation-reason:
     image: '{1}Et billede (%names%) lignede indhold for voksne.|]1,Inf]Nogle billeder (%names%) lignede indhold for voksne.'
     screenshot: 'Skærmbilledet lignede indhold for voksne.'

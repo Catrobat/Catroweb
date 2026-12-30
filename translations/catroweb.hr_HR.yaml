@@ -717,6 +717,17 @@ catro-notifications:
     message: 'Moderator je pregledao prijavu tvog sadržaja i sakrio ga jer krši pravila naše zajednice.'
   moderation-avatar-removed:
     message: 'Tvoja profilna slika uklonjena je jer je izgledala kao sadržaj za odrasle. Možeš prenijeti drugu.'
+  report-result:
+    accepted:
+      project: 'Tvoja prijava projekta pregledana je i prihvaćena.'
+      comment: 'Tvoja prijava komentara pregledana je i prihvaćena.'
+      user: 'Tvoja prijava korisnika pregledana je i prihvaćena.'
+      studio: 'Tvoja prijava studija pregledana je i prihvaćena.'
+    rejected:
+      project: 'Tvoja prijava projekta pregledana je i odbijena.'
+      comment: 'Tvoja prijava komentara pregledana je i odbijena.'
+      user: 'Tvoja prijava korisnika pregledana je i odbijena.'
+      studio: 'Tvoja prijava studija pregledana je i odbijena.'
   moderation-reason:
     image: '{1}Slika (%names%) izgledala je kao sadržaj za odrasle.|]1,Inf]Neke slike (%names%) izgledale su kao sadržaj za odrasle.'
     screenshot: 'Snimka zaslona izgledala je kao sadržaj za odrasle.'

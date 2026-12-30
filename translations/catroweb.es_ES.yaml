@@ -717,6 +717,17 @@ catro-notifications:
     message: 'Un moderador ha revisado una denuncia sobre tu contenido y lo ha ocultado porque incumple nuestras normas de la comunidad.'
   moderation-avatar-removed:
     message: 'Tu imagen de perfil se ha eliminado porque parecía contenido para adultos. Puedes subir otra.'
+  report-result:
+    accepted:
+      project: 'Tu denuncia sobre un proyecto se ha revisado y aceptado.'
+      comment: 'Tu denuncia sobre un comentario se ha revisado y aceptado.'
+      user: 'Tu denuncia sobre un usuario se ha revisado y aceptado.'
+      studio: 'Tu denuncia sobre un estudio se ha revisado y aceptado.'
+    rejected:
+      project: 'Tu denuncia sobre un proyecto se ha revisado y rechazado.'
+      comment: 'Tu denuncia sobre un comentario se ha revisado y rechazado.'
+      user: 'Tu denuncia sobre un usuario se ha revisado y rechazado.'
+      studio: 'Tu denuncia sobre un estudio se ha revisado y rechazado.'
   moderation-reason:
     image: '{1}Una imagen (%names%) parecía contenido para adultos.|]1,Inf]Algunas imágenes (%names%) parecían contenido para adultos.'
     screenshot: 'La captura de pantalla parecía contenido para adultos.'

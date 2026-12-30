@@ -695,6 +695,17 @@ catro-notifications:
     message: 'ᎠᎦᏘᏯ ᏣᏤᎵ ᎪᎱᏍᏗ ᎦᏃᎲᏎᎸ ᎤᎦᏔᏅ ᎠᎴ ᎤᏍᎦᎳᏅ ᎦᏚᎲ ᏗᎧᎿᏩᏛᏍᏗ ᎤᏲᏍᏔᏅ ᏅᏗᎦᎵᏍᏙᏗᏍᎬ.'
   moderation-avatar-removed:
     message: 'Your profile picture was removed because it looked like adult content. You can upload a different one.'
+  report-result:
+    accepted:
+      project: 'Your report regarding a project has been reviewed and accepted.'
+      comment: 'Your report regarding a comment has been reviewed and accepted.'
+      user: 'Your report regarding a user has been reviewed and accepted.'
+      studio: 'Your report regarding a studio has been reviewed and accepted.'
+    rejected:
+      project: 'Your report regarding a project has been reviewed and rejected.'
+      comment: 'Your report regarding a comment has been reviewed and rejected.'
+      user: 'Your report regarding a user has been reviewed and rejected.'
+      studio: 'Your report regarding a studio has been reviewed and rejected.'
   moderation-reason:
     image: '{1}ᏌᏉ ᏗᏟᎶᏍᏔᏅ (%names%) ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.|]1,Inf]ᎢᎦᏛ ᏗᏟᎶᏍᏔᏅ (%names%) ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.'
     screenshot: 'ᏚᎸᏫᏍᏓᏁᎸ ᏗᏟᎶᏍᏔᏅ ᎠᏂᎦᏴᎵ ᏴᏫ ᎤᎾᏤᎵ ᎪᎱᏍᏗ ᎾᏍᎩᏯ ᎨᏎ.'
