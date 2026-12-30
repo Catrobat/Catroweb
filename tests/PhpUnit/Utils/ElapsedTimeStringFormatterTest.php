@@ -130,9 +130,14 @@ class ElapsedTimeStringFormatterTest extends TestCase
   public function testFormatSinceFormatsTheTimeElapsedSinceTheDate(): void
   {
     TimeUtils::freezeTime(new \DateTime('2015-10-26 13:33:37'));
-    $this->object->expects(self::once())->method('getFormattedInDays')->with(2)->willReturn('2 days ago');
 
-    self::assertSame('2 days ago', $this->object->formatSince(new \DateTimeImmutable('2015-10-24 13:33:37')));
+    try {
+      $this->object->expects(self::once())->method('getFormattedInDays')->with(2)->willReturn('2 days ago');
+
+      self::assertSame('2 days ago', $this->object->formatSince(new \DateTimeImmutable('2015-10-24 13:33:37')));
+    } finally {
+      TimeUtils::$freeze_time = null;
+    }
   }
 
   /** @phpstan-return non-empty-string */
