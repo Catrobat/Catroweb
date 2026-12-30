@@ -12,7 +12,7 @@ The screenshot and thumbnail of a hidden project are not public either, see [Ima
 
 Community reports never hide an account, nor content of an admin or moderator: when their score passes the threshold the reports stay queued and admins are notified once (`review_requested`, `AutoModerationService::requestReview`).
 
-Profanity is a separate concern: `TextSanitizer` censors words from `config/moderation/wordlists/`. Age signals are not censored; the text is saved as written so the reviewer sees it.
+Profanity is a separate concern: `TextSanitizer` censors words from `config/moderation/wordlists/`, also when spelled in leetspeak (`a$$`), but never reads a plain number (`455`, `+17`) as one. Age signals are not censored; the text is saved as written so the reviewer sees it.
 
 ## Automatic flags
 

@@ -318,7 +318,8 @@ class TextSanitizer
     $result = $text;
     foreach ($replacements as [$char_offset, $match_char_len]) {
       $original_segment = mb_substr($result, $char_offset, $match_char_len);
-      if (!preg_match('/^\*+$/', $original_segment)) {
+      // Already censored, or a plain number: a score of 455 or "+17 coins" is not leetspeak.
+      if (!preg_match('/^(\*+|\+?\d+)$/', $original_segment)) {
         $replacement = str_repeat('*', mb_strlen($original_segment));
         $result = mb_substr($result, 0, $char_offset)
           .$replacement
