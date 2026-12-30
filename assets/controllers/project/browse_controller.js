@@ -541,6 +541,13 @@ export default class extends Controller {
               }
               return
             }
+            if (delResp.status === 403) {
+              const { handleAccountState403 } = await import(
+                '../../Security/AccountStateErrorHandler'
+              )
+              await handleAccountState403(delResp, {}, this.element.dataset.transDeleteError)
+              return
+            }
           } catch (error) {
             console.error('Failed to delete project:', error)
           }

@@ -7,6 +7,10 @@ import ProjectApi from '../Api/ProjectApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { redirect } from '../Components/RedirectButton'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import {
+  accountState403Message,
+  handleAccountState403,
+} from '../Security/AccountStateErrorHandler.js'
 import { findLinks } from './DescriptionLinks.js'
 
 export const Project = (config) => {
@@ -948,6 +952,10 @@ export async function submitCustomSlug(baseUrl, projectId, value, errorMessage, 
       body: JSON.stringify({ slug }),
     })
     if (response.ok) return slug
+    if (response.status === 403) {
+      Swal.showValidationMessage(await accountState403Message(response, {}, errorMessage))
+      return false
+    }
     const data = await response.json().catch(() => ({}))
     const detail = data?.error?.details?.find((d) => d.field === 'slug')
     Swal.showValidationMessage(detail?.message || errorMessage)
@@ -1085,6 +1093,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = `${baseUrl}/`
           },
           {
+            403: (response) => handleAccountState403(response, {}, deleteItem.dataset.transError),
             404: deleteItem.dataset.transNotFound,
           },
         ).run()
