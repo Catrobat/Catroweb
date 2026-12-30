@@ -224,7 +224,8 @@ export default class extends Controller {
       return
     }
 
-    const message = this.messageInputTarget.value.trim()
+    const submittedText = this.messageInputTarget.value
+    const message = submittedText.trim()
     if (message === '') {
       return
     }
@@ -241,8 +242,7 @@ export default class extends Controller {
         const comment = await response.json()
         // The list is newest first
         this.renderComment(comment, { prepend: true })
-        this.messageInputTarget.value = ''
-        this.cancelComment()
+        if (this.messageInputTarget.value === submittedText) this.cancelComment()
         if (this.hasNoCommentsTarget) {
           this.noCommentsTarget.style.display = 'none'
         }
