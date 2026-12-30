@@ -28,7 +28,10 @@ filters:
   - name: low-popularity
     check_type: CheckTypePopularity
     summary: Component popularity is low by Github stars count
+    # `@isaacs/nonrecursive-glob-match` is a new helper that the author of `minimatch` split out of it, so its own
+    # repository has few stars. Only this filter skips it: vulnerabilities and malware are still checked.
     value: |
+      pkg.name != "@isaacs/nonrecursive-glob-match" &&
       projects.exists(p, (p.type == "GITHUB") && (p.stars < 10))
   - name: risky-oss-licenses
     check_type: CheckTypeLicense
