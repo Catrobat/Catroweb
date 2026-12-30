@@ -37,6 +37,8 @@ import org.catrobat.web.loader.Sounds;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.browser.Window;
 
+import java.util.TimeZone;
+
 public class WebLauncher {
 	public static void main(String[] args) {
 		// XStream sniffs the JVM from these; TeaVM leaves them unset.
@@ -45,6 +47,7 @@ public class WebLauncher {
 			System.setProperty(key, "TeaVM");
 		}
 		System.setProperty("java.specification.version", "21");
+		TimeZone.setDefault(TimeZone.getTimeZone(timeZone())); // TeaVM's default is GMT; the date and time sensors use it
 		ActionRegistry.registerAll();
 		SensorHandler.getInstance(WebContext.INSTANCE); // StageResourceHolder's job on Android; sensor formulas read it
 		ProjectManager projectManager;
@@ -153,6 +156,7 @@ public class WebLauncher {
 				boolean restart = restartRequested;
 				if (restart) {
 					restartRequested = false;
+					TimeZone.setDefault(TimeZone.getTimeZone(timeZone())); // it may have changed since the player started
 					for (Scene scene : project.getSceneList()) {
 						for (Sprite sprite : scene.getSpriteList()) {
 							sprite.getIdToEventThreadMap().clear();
@@ -202,6 +206,10 @@ public class WebLauncher {
 			}
 		}
 	}
+
+	/** The browser's offset from GMT, such as GMT+0530. */
+	@JSBody(script = "return new Date().toString().match(/GMT[+-][0-9]{4}/)[0];")
+	private static native String timeZone();
 
 	/** gdx-teavm's page has no viewport meta, so phones laid it out 980 px wide and zoomed out. */
 	@JSBody(script = "var meta = document.createElement('meta'); meta.name = 'viewport'; "
