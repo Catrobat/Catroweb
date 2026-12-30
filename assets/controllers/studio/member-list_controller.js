@@ -3,6 +3,7 @@ import '@material/web/iconbutton/icon-button.js'
 import '@material/web/menu/menu-item.js'
 import '@material/web/menu/menu.js'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
@@ -314,51 +315,69 @@ export default class extends Controller {
   }
 
   async _confirmAndPostMemberAction(button, { defaultTitle, defaultConfirm, defaultCancel }) {
-    if (button.disabled) return
     const { url, errorMessage, confirmButton, cancelButton, confirmText } = button.dataset
-
-    const { default: Swal } = await import('sweetalert2')
-    const result = await Swal.fire({
-      title: confirmText || defaultTitle,
-      icon: 'warning',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-      confirmButtonText: confirmButton || defaultConfirm,
-      cancelButtonText: cancelButton || defaultCancel,
-    })
-
-    if (!result.isConfirmed) {
-      return
+    let dialogClosed = false
+    let dismissed = false
+    const restoreFocus = () => {
+      if (dialogClosed && dismissed && !button.disabled && button.isConnected) {
+        const trigger =
+          button
+            .closest?.('.member__list-entry__admin-buttons')
+            ?.querySelector?.('md-icon-button') ?? button
+        trigger.focus()
+      }
     }
 
-    button.disabled = true
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        credentials: 'same-origin',
+    await withDisabledButton(button, async () => {
+      const { default: Swal } = await import('sweetalert2')
+      const result = await Swal.fire({
+        title: confirmText || defaultTitle,
+        icon: 'warning',
+        showCancelButton: true,
+        allowOutsideClick: false,
+        returnFocus: false,
+        didClose: () => {
+          dialogClosed = true
+          restoreFocus()
+        },
+        customClass: {
+          confirmButton: 'btn btn-primary',
+          cancelButton: 'btn btn-outline-primary',
+        },
+        buttonsStyling: false,
+        confirmButtonText: confirmButton || defaultConfirm,
+        cancelButtonText: cancelButton || defaultCancel,
       })
 
-      if (response.status === 403) {
-        await handleStudio403(response, errorMessage)
+      dismissed = Boolean(result.isDismissed)
+      if (!result.isConfirmed) {
         return
       }
 
-      if (response.status !== 204) {
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          credentials: 'same-origin',
+        })
+
+        if (response.status === 403) {
+          await handleStudio403(response, errorMessage)
+          return
+        }
+
+        if (response.status !== 204) {
+          showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
+          return
+        }
+
+        window.location.reload()
+      } catch (error) {
+        console.error('Studio member action failed:', error)
         showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
-        return
       }
+    })
 
-      window.location.reload()
-    } catch (error) {
-      console.error('Studio member action failed:', error)
-      showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
-    } finally {
-      button.disabled = false
-    }
+    // The close callback and the button guard can finish in either order.
+    restoreFocus()
   }
 }
