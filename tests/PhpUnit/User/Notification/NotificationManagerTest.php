@@ -8,6 +8,7 @@ use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\Notifications\CatroNotification;
 use App\DB\Entity\User\Notifications\CommentNotification;
 use App\DB\Entity\User\Notifications\DocCommentNotification;
+use App\DB\Entity\User\Notifications\StudioCommentNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\Notification\NotificationRepository;
 use App\System\Testing\DataFixtures\UserDataFixtures;
@@ -40,19 +41,24 @@ final class NotificationManagerTest extends KernelTestCase
 
     $kept_comment_notification = new CommentNotification($owner, $kept);
     $kept_doc_notification = new DocCommentNotification($maintainer, $kept);
+    $member = $users->insertUser(['name' => 'member'.uniqid()]);
+    $kept_studio_notification = new StudioCommentNotification($member, null, $owner, $kept);
     $manager = new NotificationManager($em, $this->createStub(MessageBusInterface::class));
     $manager->addNotifications([
       new CommentNotification($owner, $deleted),
       new DocCommentNotification($owner, $deleted),
       new DocCommentNotification($maintainer, $deleted),
+      new StudioCommentNotification($member, null, $owner, $deleted),
       $kept_comment_notification,
       $kept_doc_notification,
+      $kept_studio_notification,
     ]);
 
     $manager->removeCommentNotifications($deleted);
 
     $this->assertSame([$kept_comment_notification->getId()], $this->notificationIds($repository, $owner));
     $this->assertSame([$kept_doc_notification->getId()], $this->notificationIds($repository, $maintainer));
+    $this->assertSame([$kept_studio_notification->getId()], $this->notificationIds($repository, $member));
   }
 
   private function createComment(EntityManagerInterface $em, User $user): UserComment

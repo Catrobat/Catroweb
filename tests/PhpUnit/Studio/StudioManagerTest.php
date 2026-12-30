@@ -12,6 +12,7 @@ use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\Studio\StudioProject;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Entity\User\Notifications\StudioCommentNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\EntityRepository\Studios\StudioActivityRepository;
@@ -21,6 +22,7 @@ use App\DB\EntityRepository\Studios\StudioProjectRepository;
 use App\DB\EntityRepository\Studios\StudioRepository;
 use App\DB\EntityRepository\Studios\StudioUserRepository;
 use App\DB\EntityRepository\User\Comment\UserCommentRepository;
+use App\DB\EntityRepository\User\Notification\NotificationRepository;
 use App\Studio\StudioManager;
 use App\System\Testing\DataFixtures\ProjectDataFixtures;
 use App\System\Testing\DataFixtures\UserDataFixtures;
@@ -403,6 +405,38 @@ class StudioManagerTest extends KernelTestCase
     $this->object->deleteCommentFromStudio($this->user, $studioComment->getId());
 
     $this->assertEquals(0, $this->object->countStudioComments($this->studio));
+  }
+
+  #[Group('integration')]
+  public function testDeletingACommentRemovesItsNotificationsAndThoseOfItsReplies(): void
+  {
+    $this->assertInstanceOf(User::class, $this->user);
+    $this->assertInstanceOf(Studio::class, $this->studio);
+    $this->assertInstanceOf(UserDataFixtures::class, $this->user_fixture);
+    $manager = $this->service(StudioManager::class);
+    $notifications = $this->service(NotificationRepository::class);
+    $author = $this->user_fixture->insertUser(['name' => 'author_'.uniqid()]);
+    $member = $this->user_fixture->insertUser(['name' => 'member_'.uniqid()]);
+    $manager->addUserToStudio($this->user, $this->studio, $author);
+    $manager->addUserToStudio($this->user, $this->studio, $member);
+
+    $deleted = $manager->addCommentToStudio($author, $this->studio, 'deleted later');
+    $this->assertInstanceOf(UserComment::class, $deleted);
+    $manager->addCommentToStudio($author, $this->studio, 'a reply', (string) $deleted->getId());
+    $kept = $manager->addCommentToStudio($author, $this->studio, 'stays');
+    $this->assertInstanceOf(UserComment::class, $kept);
+    $this->assertSame(3, $notifications->getUnseenCounts($member)['studio']);
+
+    // Deleting is another request, which has not loaded the notifications.
+    foreach ($notifications->findBy(['user' => [$member, $this->user]]) as $notification) {
+      $this->entity_manager->detach($notification);
+    }
+    $manager->deleteCommentFromStudio($author, (string) $deleted->getId());
+
+    $left = $notifications->findBy(['user' => $member]);
+    $this->assertCount(1, $left);
+    $this->assertInstanceOf(StudioCommentNotification::class, $left[0]);
+    $this->assertSame($kept, $left[0]->getComment());
   }
 
   #[Group('integration')]
