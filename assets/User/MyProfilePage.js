@@ -359,38 +359,61 @@ class OwnProfile {
 
   initDeleteAccount() {
     const routingDataset = document.getElementById('js-api-routing').dataset
-    document.getElementById('btn-delete-account').addEventListener('click', async () => {
-      const msgParts =
-        myProfileConfiguration.userSettings.deleteAccount.confirmationText.split('\n')
-      const { default: Swal } = await import('sweetalert2')
-      Swal.fire({
-        title: msgParts[0],
-        html: `${msgParts[1]}<br><br>${msgParts[2]}`,
-        icon: 'warning',
-        showCancelButton: true,
-        allowOutsideClick: false,
-        customClass: {
-          confirmButton: 'btn btn-danger',
-          cancelButton: 'btn btn-outline-primary',
-        },
-        buttonsStyling: false,
-        confirmButtonText: msgParts[3],
-        cancelButtonText: msgParts[4],
-      }).then((result) => {
+    const deleteBtn = document.getElementById('btn-delete-account')
+    deleteBtn?.addEventListener('click', async () => {
+      let dialogClosed = false
+      let dismissed = false
+      const restoreFocus = () => {
+        if (dialogClosed && dismissed && !deleteBtn.disabled && deleteBtn.isConnected) {
+          deleteBtn.focus()
+        }
+      }
+
+      await withDisabledButton(deleteBtn, async () => {
+        const msgParts =
+          myProfileConfiguration.userSettings.deleteAccount.confirmationText.split('\n')
+        const { default: Swal } = await import('sweetalert2')
+        const firePromise = Swal.fire({
+          title: msgParts[0],
+          html: `${msgParts[1]}<br><br>${msgParts[2]}`,
+          icon: 'warning',
+          showCancelButton: true,
+          allowOutsideClick: false,
+          returnFocus: false,
+          didClose: () => {
+            dialogClosed = true
+            restoreFocus()
+          },
+          customClass: {
+            confirmButton: 'btn btn-danger',
+            cancelButton: 'btn btn-outline-primary',
+          },
+          buttonsStyling: false,
+          confirmButtonText: msgParts[3],
+          cancelButtonText: msgParts[4],
+        })
+        document.querySelector('.swal2-container.swal2-backdrop-show').style.backgroundColor =
+          'rgba(220, 53, 69, 0.75)' // changes the color of the overlay
+        const result = await firePromise
+        dismissed = result.isDismissed
         if (result.value) {
-          new ApiDeleteFetch(
-            `${this.baseUrl}/api/users/me`,
-            'Delete User',
-            myProfileConfiguration.messages.unspecifiedErrorText,
-            () => {
-              window.location.href = routingDataset.index
-            },
-            { 403: showRefusal },
-          ).run()
+          await new Promise((resolve) => {
+            new ApiDeleteFetch(
+              `${this.baseUrl}/api/users/me`,
+              'Delete User',
+              myProfileConfiguration.messages.unspecifiedErrorText,
+              () => {
+                window.location.href = routingDataset.index
+              },
+              { 403: showRefusal },
+              resolve,
+            ).run()
+          })
         }
       })
-      document.querySelector('.swal2-container.swal2-backdrop-show').style.backgroundColor =
-        'rgba(220, 53, 69, 0.75)' // changes the color of the overlay
+
+      // The close callback and the button guard can finish in either order.
+      restoreFocus()
     })
   }
 }
