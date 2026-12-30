@@ -19,9 +19,9 @@ class ScratchToCatrobatConverter
    * import, or all at once with catro:scratch:reconvert. 2: loops yield a frame per pass, like Scratch. 4: "create
    * clone of <sprite>" is a native CloneBrick. 5: collision checks use converted sprite names. 6: sounds picked by a
    * value are played. 7: texts in costumes have Scratch's fonts. 8: drums and instruments picked by a value are the one
-   * Scratch picks.
+   * Scratch picks. 9: pen color, saturation and brightness can be changed.
    */
-  public const int VERSION = 8;
+  public const int VERSION = 9;
 
   private const string SCENE = 'Scene';
   private const int MAX_BLOCKS = 100_000;
@@ -161,6 +161,12 @@ class ScratchToCatrobatConverter
 
       if (self::picksSounds($sprite)) {
         $sprite['lists'][$model->helper('sound names')] = [$model->helper('sound names'), array_column($sprite['sounds'] ?? [], 'name')];
+      }
+
+      if (BlockConverter::changesPenColor($sprite['blocks'] ?? [])) {
+        foreach (['color' => 66.66, 'saturation' => 100, 'brightness' => 100] as $part => $value) { // Scratch's blue
+          $sprite['variables'][$model->helper('pen '.$part)] = [$model->helper('pen '.$part), $value];
+        }
       }
 
       $name = (string) $sprite['name'];
