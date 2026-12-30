@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function appendCards(cardsContainer, studios, displayedIds) {
     studios.forEach((studio) => {
-      // After leaving the last studio of a page, the next page can repeat cards already shown.
+      // Never show a studio twice, whatever a later page returns.
       if (displayedIds.has(studio.id)) return
       displayedIds.add(studio.id)
       cardsContainer.insertAdjacentHTML('beforeend', renderStudioCard(studio))

@@ -195,9 +195,13 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Last joined first; continues after $cursor, the membership of the last studio of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{studios: Studio[], total: int, has_more: bool}
    */
-  public function loadUserStudiosPage(User $user, int $limit, ?string $cursor_id, bool $include_private = false): array
+  public function loadUserStudiosPage(User $user, int $limit, ?array $cursor, bool $include_private = false): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('s')
@@ -220,8 +224,12 @@ class StudioApiLoader extends AbstractApiLoader
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      $this->continueAfter($qb, 'su', StudioUser::class, 'created_on', $cursor_id, 'DESC');
+    if (null !== $cursor) {
+      // The cursor carries the date, so it still works when the user has left that studio since.
+      $qb->andWhere('su.created_on < :cursor_date OR (su.created_on = :cursor_date AND su.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var Studio[] $studios */
@@ -255,28 +263,6 @@ class StudioApiLoader extends AbstractApiLoader
       'total' => $total,
       'has_more' => $has_more,
     ];
-  }
-
-  /**
-   * Returns the StudioUser ID for the last studio in the list (used for cursor pagination).
-   */
-  public function getStudioUserIdForCursor(User $user, Studio $studio): ?string
-  {
-    $qb = $this->entity_manager->createQueryBuilder();
-    $qb->select('su.id')
-      ->from(StudioUser::class, 'su')
-      ->where('su.user = :user')
-      ->andWhere('su.studio = :studio')
-      ->andWhere('su.status = :status')
-      ->setParameter('user', $user)
-      ->setParameter('studio', $studio)
-      ->setParameter('status', StudioUser::STATUS_ACTIVE)
-      ->setMaxResults(1)
-    ;
-
-    $result = $qb->getQuery()->getOneOrNullResult();
-
-    return $result ? (string) $result['id'] : null;
   }
 
   public function loadUserById(string $id): ?User
