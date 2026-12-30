@@ -80,7 +80,7 @@
     "symfony/yaml": "8.2.*",
     "symfonycasts/reset-password-bundle": "1.26.*",
     "symfonycasts/verify-email-bundle": "1.19.*",
-    "twig/extra-bundle": "3.31.*",
+    "twig/extra-bundle": "3.32.*",
     "twig/twig": "3.32.*",
     "web-auth/webauthn-lib": "^5"
   },
