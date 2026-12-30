@@ -56,6 +56,8 @@ document.getElementById('std-header-form')?.addEventListener('change', async (ev
     try {
       await uploadCoverImage(url, fileInput.files[0])
     } finally {
+      // Cleared, or choosing the same file again (a retry) would fire no change event.
+      fileInput.value = ''
       fileInput.disabled = false
     }
   }

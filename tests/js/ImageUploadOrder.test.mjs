@@ -176,6 +176,19 @@ test('a studio cover is uploaded before the next one can be chosen', async () =>
   assert.equal(input.disabled, false)
 })
 
+test('the same studio cover can be chosen again after a failed upload', async () => {
+  const { input, page, upload } = openStudioPage()
+  input.value = 'cover.png'
+
+  upload()
+  await setImmediate()
+  assert.equal(input.value, 'cover.png', 'the selection stays during the upload')
+
+  page.uploads[0].reject(new Error('Offline'))
+  await setImmediate()
+  assert.equal(input.value, '', 'a file input fires no change event for the file it still holds')
+})
+
 test('a studio cover the server refuses shows its message, not the raw response', async () => {
   const { messages, page, upload } = openStudioPage()
 
