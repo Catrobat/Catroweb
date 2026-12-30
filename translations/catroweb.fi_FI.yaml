@@ -160,6 +160,7 @@ project:
   random: Satunnaiset projektit
   browse:
     explore: 'Tutki projekteja'
+    sort: 'Lajittele tutustumisprojektit'
     no_projects: "Et ole vielä luonut yhtään projektia"
     no_explore: 'Projekteja ei löytynyt'
     load_more: 'Lataa lisää'

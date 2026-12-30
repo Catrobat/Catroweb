@@ -160,6 +160,7 @@ project:
   random: 'Ausazko proiektuak'
   browse:
     explore: 'Esploratu proiektuak'
+    sort: 'Ordenatu esploratzeko proiektuak'
     no_projects: 'Oraindik ez duzu proiekturik sortu'
     no_explore: 'Ez da proiekturik aurkitu'
     load_more: 'Kargatu gehiago'

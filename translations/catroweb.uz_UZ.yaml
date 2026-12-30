@@ -143,6 +143,7 @@ project:
   random: "Tasodifiy loyihalar"
   browse:
     explore: "Loyihalarni kashf qilish"
+    sort: 'Kashf etish loyihalarini saralash'
     no_projects: "Hali hech qanday loyiha yaratmagansan"
     no_explore: "Loyihalar topilmadi"
     load_more: "Yana yuklash"

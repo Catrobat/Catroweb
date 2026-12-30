@@ -96,7 +96,58 @@
     {% endif %}
 
     <section class="projects-section">
-      <h2 class="projects-section__title" data-project--browse-target="exploreProjectsHeader">{{ 'project.browse.explore'|trans({}, 'catroweb') }}</h2>
+      <div class="projects-section__header">
+        <h2 class="projects-section__title" data-project--browse-target="exploreProjectsHeader">{{ 'project.browse.explore'|trans({}, 'catroweb') }}</h2>
+        <div class="projects-sort" data-project--browse-target="sortContainer">
+          <button
+            type="button"
+            class="projects-sort__button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-labelledby="projects-sort-prefix projects-sort-label"
+            data-project--browse-target="sortButton"
+            data-action="click->project--browse#toggleSortMenu"
+          >
+            <span id="projects-sort-prefix" class="visually-hidden">{{ 'project.browse.sort'|trans({}, 'catroweb') }}:</span>
+            <span class="material-icons projects-sort__icon" aria-hidden="true">sort</span>
+            <span id="projects-sort-label" class="projects-sort__label" data-project--browse-target="sortLabel">
+              {{ (has_filter ? 'category.recent' : 'category.random')|trans({}, 'catroweb') }}
+            </span>
+            <span class="material-icons projects-sort__chevron" aria-hidden="true">expand_more</span>
+          </button>
+          <div
+            class="projects-sort__menu"
+            role="menu"
+            aria-label="{{ 'project.browse.sort'|trans({}, 'catroweb')|e('html_attr') }}"
+            data-project--browse-target="sortMenu"
+            data-action="keydown->project--browse#onSortMenuKeydown"
+            hidden
+          >
+            {% if not has_filter %}
+              <button type="button" role="menuitemradio" class="projects-sort__option" data-sort="random" data-action="click->project--browse#selectExploreSort">
+                <span class="material-icons projects-sort__option-icon" aria-hidden="true">shuffle</span>
+                <span class="projects-sort__option-text">{{ 'category.random'|trans({}, 'catroweb') }}</span>
+                <span class="material-icons projects-sort__check" aria-hidden="true">check</span>
+              </button>
+            {% endif %}
+            <button type="button" role="menuitemradio" class="projects-sort__option" data-sort="recent" data-action="click->project--browse#selectExploreSort">
+              <span class="material-icons projects-sort__option-icon" aria-hidden="true">schedule</span>
+              <span class="projects-sort__option-text">{{ 'category.recent'|trans({}, 'catroweb') }}</span>
+              <span class="material-icons projects-sort__check" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="menuitemradio" class="projects-sort__option" data-sort="most_downloaded" data-action="click->project--browse#selectExploreSort">
+              <span class="material-icons projects-sort__option-icon" aria-hidden="true">file_download</span>
+              <span class="projects-sort__option-text">{{ 'category.most_downloaded'|trans({}, 'catroweb') }}</span>
+              <span class="material-icons projects-sort__check" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="menuitemradio" class="projects-sort__option" data-sort="most_viewed" data-action="click->project--browse#selectExploreSort">
+              <span class="material-icons projects-sort__option-icon" aria-hidden="true">visibility</span>
+              <span class="projects-sort__option-text">{{ 'category.most_viewed'|trans({}, 'catroweb') }}</span>
+              <span class="material-icons projects-sort__check" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+      </div>
       {% if has_filter %}
         <div class="projects-filter-chips">
           {% if filter_tag|default('') is not empty %}

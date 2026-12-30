@@ -169,6 +169,7 @@ project:
   random: Random projects
   browse:
     explore: 'Explore Projects'
+    sort: 'Sort explore projects'
     no_projects: "You haven't created any projects yet"
     no_explore: 'No projects found'
     load_more: 'Load More'

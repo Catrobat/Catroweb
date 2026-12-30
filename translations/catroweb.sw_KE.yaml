@@ -143,6 +143,7 @@ project:
   random: "Miradi ya nasibu"
   browse:
     explore: "Gundua Miradi"
+    sort: 'Panga miradi ya kuchunguza'
     no_projects: "Bado hujaunda mradi wowote"
     no_explore: "Hakuna miradi iliyopatikana"
     load_more: "Pakia Zaidi"

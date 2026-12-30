@@ -160,6 +160,7 @@ project:
   random: "פרויקטים אקראיים"
   browse:
     explore: "גלה פרויקטים"
+    sort: 'מיין פרויקטים לגילוי'
     no_projects: "עדיין לא יצרת פרויקטים"
     no_explore: "לא נמצאו פרויקטים"
     load_more: "טען עוד"

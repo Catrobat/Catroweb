@@ -160,6 +160,7 @@ project:
   random: 'Dự án ngẫu nhiên'
   browse:
     explore: 'Khám phá dự án'
+    sort: 'Sắp xếp dự án khám phá'
     no_projects: 'Bạn chưa tạo dự án nào'
     no_explore: 'Không tìm thấy dự án nào'
     load_more: 'Tải thêm'

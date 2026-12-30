@@ -160,6 +160,7 @@ project:
   random: Naključni projekti
   browse:
     explore: 'Razišči projekte'
+    sort: 'Razvrsti projekte za raziskovanje'
     no_projects: 'Ustvaril/a še nisi nobenega projekta'
     no_explore: 'Ni najdenih projektov'
     load_more: 'Naloži več'

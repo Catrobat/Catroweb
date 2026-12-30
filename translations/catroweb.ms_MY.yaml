@@ -160,6 +160,7 @@ project:
   random: "Projek rawak"
   browse:
     explore: "Terokai Projek"
+    sort: 'Isih projek teroka'
     no_projects: "Kamu belum mencipta sebarang projek lagi"
     no_explore: "Tiada projek ditemui"
     load_more: "Muat Lagi"

@@ -160,6 +160,7 @@ project:
   random: 'Véletlenszerű projektek'
   browse:
     explore: 'Projektek felfedezése'
+    sort: 'Felfedezhető projektek rendezése'
     no_projects: 'Még nem készítettél egyetlen projektet sem'
     no_explore: 'Nem található projekt'
     load_more: 'Továbbiak betöltése'

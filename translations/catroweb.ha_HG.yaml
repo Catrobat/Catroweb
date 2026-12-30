@@ -143,6 +143,7 @@ project:
   random: "Ayyukan bazuwar"
   browse:
     explore: "Bincika Ayyuka"
+    sort: 'Rarraba ayyukan bincike'
     no_projects: "Har yanzu ba ka ƙirƙiri wani aiki ba"
     no_explore: "Ba a sami ayyuka ba"
     load_more: "Loda Ƙari"

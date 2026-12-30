@@ -150,6 +150,7 @@ project:
   random: "ランダムなプロジェクト"
   browse:
     explore: "プロジェクトを探す"
+    sort: '探索プロジェクトを並べ替え'
     no_projects: "まだプロジェクトを作成していません"
     no_explore: "プロジェクトが見つかりません"
     load_more: "もっと読み込む"

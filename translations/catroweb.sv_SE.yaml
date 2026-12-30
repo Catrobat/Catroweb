@@ -160,6 +160,7 @@ project:
   random: 'Slumpade projekt'
   browse:
     explore: 'Utforska projekt'
+    sort: 'Sortera utforskningsprojekt'
     no_projects: 'Du har inte skapat några projekt än'
     no_explore: 'Inga projekt hittades'
     load_more: 'Ladda fler'

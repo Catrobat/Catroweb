@@ -160,6 +160,7 @@ project:
   random: 'Təsadüfi layihələr'
   browse:
     explore: 'Layihələri kəşf et'
+    sort: 'Kəşf layihələrini sırala'
     no_projects: 'Hələ heç bir layihə yaratmamısan'
     no_explore: 'Layihə tapılmadı'
     load_more: 'Daha çox yüklə'
