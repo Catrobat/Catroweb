@@ -265,7 +265,7 @@ class StudioManager
     // Comments are hidden from minors, so they must not hear about one they can't open.
     $this->notifyStudioMembers($studio, $user, fn (User $member) => $member->isMinor()
       ? null
-      : new StudioCommentNotification($member, $studio, $user));
+      : new StudioCommentNotification($member, $studio, $user, $comment));
 
     return $comment;
   }
