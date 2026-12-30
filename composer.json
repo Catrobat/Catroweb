@@ -69,7 +69,7 @@
     "symfony/security-core": "8.2.*",
     "symfony/security-csrf": "8.2.*",
     "symfony/security-http": "8.2.*",
-    "symfony/stimulus-bundle": "3.8.*",
+    "symfony/stimulus-bundle": "3.9.*",
     "symfony/translation": "8.2.*",
     "symfony/twig-bridge": "8.2.*",
     "symfony/twig-bundle": "8.2.*",
