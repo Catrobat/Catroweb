@@ -98,8 +98,9 @@ if (overviewContainer) {
 
         const categories = data.data || []
         if (categories.length > 0) {
-          renderCategories(categories, append)
+          // Visible first: rows are measured while rendering, and a hidden one is 0 wide
           categoriesContainer.style.display = 'block'
+          renderCategories(categories, append)
           categoriesNextCursor = data.next_cursor || null
           categoriesHasMore = data.has_more ?? categories.length === limit
         } else {
@@ -132,6 +133,8 @@ if (overviewContainer) {
     categories.forEach((category) => {
       const categorySection = document.createElement('div')
       categorySection.classList.add('category-section', 'mb-5')
+      // In the page from the start, for the same reason
+      categoriesContainer.appendChild(categorySection)
 
       // Category header
       const header = document.createElement('div')
@@ -287,8 +290,6 @@ if (overviewContainer) {
         viewAllLink.textContent = `${translations.view_all} ${category.name}`
       }
       categorySection.appendChild(viewAllLink)
-
-      categoriesContainer.appendChild(categorySection)
     })
   }
 
