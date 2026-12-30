@@ -24,6 +24,16 @@ function resetLanguageMenu() {
   updateLanguageSelection()
 }
 
+function confirmLanguageSelection() {
+  const radioButtons = document.querySelectorAll('.language-option-radio')
+  radioButtons.forEach((radio) => {
+    if (radio.checked) {
+      changeLanguage(radio.value)
+    }
+  })
+  hideLanguageMenu()
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const radioButtons = document.querySelectorAll('.language-option-radio')
 
@@ -31,19 +41,19 @@ document.addEventListener('DOMContentLoaded', () => {
     radio.addEventListener('change', () => {
       updateLanguageSelection()
     })
+    radio.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        radio.checked = true
+        updateLanguageSelection()
+        confirmLanguageSelection()
+      }
+    })
   })
 
   const okButton = document.querySelector('#language_button_ok')
 
-  okButton.addEventListener('click', () => {
-    const radioButtons = document.querySelectorAll('.language-option-radio')
-    radioButtons.forEach((radio) => {
-      if (radio.checked) {
-        changeLanguage(radio.value)
-      }
-    })
-    hideLanguageMenu()
-  })
+  okButton.addEventListener('click', confirmLanguageSelection)
 })
 
 function updateLanguageSelection() {
