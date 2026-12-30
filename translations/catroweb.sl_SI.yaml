@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'E-pošta starša je obvezna za uporabnike, mlajše od 14 let'
     parentEmailInvalid: 'E-pošta starša ni veljavna'
     parentEmailSameAsUser: 'E-pošta starša se mora razlikovati od tvojega e-poštnega naslova'
+    aboutTooLong: 'Besedilo »O meni« je predolgo'
     currentlyWorkingOnTooLong: 'Besedilo »Trenutno delam na« je predolgo'
   updateUser:
     currentPasswordMissing: 'Manjka trenutno geslo'

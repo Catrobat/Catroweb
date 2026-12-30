@@ -160,6 +160,27 @@ Feature: Update user
       }
     """
 
+  Scenario: Update user with a too long about me
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have a JSON request body with a "about" of 70000 characters
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "422"
+    And I should get the json object:
+    """
+      {
+        "error": {
+          "code": 422,
+          "type": "validation_error",
+          "message": "Validation failed",
+          "details": [
+            {"field": "about", "message": "\"About me\" is too long"}
+          ]
+        }
+      }
+    """
+
   Scenario: Update user with a too long currently working on
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "HTTP_ACCEPT" with value "application/json"

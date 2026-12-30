@@ -42,6 +42,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
 
   public const int MAX_CURRENTLY_WORKING_ON_LENGTH = 255;
 
+  public const int MAX_ABOUT_LENGTH = 3000;
+
   #[ORM\Id]
   #[ORM\Column(name: 'id', type: Types::GUID)]
   #[ORM\GeneratedValue(strategy: 'CUSTOM')]

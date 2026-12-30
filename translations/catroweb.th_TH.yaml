@@ -572,6 +572,7 @@ api:
     parentEmailMissing: "ผู้ใช้อายุต่ำกว่า 14 ปีต้องใส่อีเมลผู้ปกครอง"
     parentEmailInvalid: "อีเมลผู้ปกครองไม่ถูกต้อง"
     parentEmailSameAsUser: "อีเมลผู้ปกครองต้องไม่ซ้ำกับอีเมลของคุณเอง"
+    aboutTooLong: 'ข้อความ "เกี่ยวกับฉัน" ยาวเกินไป'
     currentlyWorkingOnTooLong: 'ข้อความ "กำลังดำเนินการ" ยาวเกินไป'
   updateUser:
     currentPasswordMissing: "ใส่รหัสผ่านปัจจุบัน"

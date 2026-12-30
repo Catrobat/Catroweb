@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'Το email γονέα είναι υποχρεωτικό για χρήστες κάτω των 14 ετών'
     parentEmailInvalid: 'Το email γονέα δεν είναι έγκυρο'
     parentEmailSameAsUser: 'Το email γονέα πρέπει να διαφέρει από τη δική σου διεύθυνση email'
+    aboutTooLong: 'Το κείμενο «Σχετικά με μένα» είναι πολύ μεγάλο'
     currentlyWorkingOnTooLong: 'Το κείμενο «Αυτή τη στιγμή δουλεύω πάνω σε» είναι πολύ μεγάλο'
   updateUser:
     currentPasswordMissing: 'Λείπει ο τρέχων κωδικός πρόσβασης'

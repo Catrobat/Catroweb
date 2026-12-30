@@ -572,6 +572,7 @@ api:
     parentEmailMissing: Имејл родитеља је обавезан за кориснике млађе од 14 година
     parentEmailInvalid: Имејл родитеља је неважећи
     parentEmailSameAsUser: Имејл родитеља мора бити другачији од твоје имејл адресе
+    aboutTooLong: 'Текст „О мени” је предугачак'
     currentlyWorkingOnTooLong: 'Текст „Тренутно радим на” је предугачак'
   updateUser:
     currentPasswordMissing: Недостаје тренутна лозинка

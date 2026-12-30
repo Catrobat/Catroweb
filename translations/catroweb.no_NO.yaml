@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'E-post til forelder er påkrevd for brukere under 14 år'
     parentEmailInvalid: 'E-posten til forelderen er ugyldig'
     parentEmailSameAsUser: 'E-posten til forelderen må være en annen enn din egen e-postadresse'
+    aboutTooLong: 'Teksten «Om meg» er for lang'
     currentlyWorkingOnTooLong: 'Teksten «Jobber med nå» er for lang'
   updateUser:
     currentPasswordMissing: 'Nåværende passord mangler'

@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'E-mailadres van een ouder is verplicht voor gebruikers jonger dan 14'
     parentEmailInvalid: 'E-mailadres van ouder is ongeldig'
     parentEmailSameAsUser: 'Het e-mailadres van je ouder moet anders zijn dan je eigen e-mailadres'
+    aboutTooLong: 'De tekst "Over mij" is te lang'
     currentlyWorkingOnTooLong: 'De tekst "Momenteel bezig met" is te lang'
   updateUser:
     currentPasswordMissing: 'Huidig wachtwoord ontbreekt'

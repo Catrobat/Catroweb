@@ -10,6 +10,7 @@ use App\Moderation\LinkDetector;
 use App\Security\ContentSafety\ContentSafetyResult;
 use App\Security\ContentSafety\ContentSafetyScanner;
 use App\User\UserManager;
+use OpenAPI\Server\Model\RegisterRequest;
 use OpenAPI\Server\Model\UpdateUserRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -191,6 +192,55 @@ class UserRequestValidatorUpdateTest extends TestCase
     $errors = $this->validateUpdate(['currently_working_on' => str_repeat('🐧', 128)], null);
 
     $this->assertSame(['currently_working_on' => 'api.registerUser.currentlyWorkingOnTooLong'], $errors);
+  }
+
+  public function testAnAboutAtTheLimitIsAllowed(): void
+  {
+    $errors = $this->validateUpdate(['about' => str_repeat('a', User::MAX_ABOUT_LENGTH)], null);
+
+    $this->assertSame([], $errors);
+  }
+
+  public function testAnAboutOverTheLimitIsTooLong(): void
+  {
+    $errors = $this->validateUpdate(['about' => str_repeat('a', User::MAX_ABOUT_LENGTH + 1)], null);
+
+    $this->assertSame(['about' => 'api.registerUser.aboutTooLong'], $errors);
+  }
+
+  public function testAnAboutOverTheLimitIsTooLongOnRegistration(): void
+  {
+    $request = new RegisterRequest([
+      'email' => 'new@example.com',
+      'username' => 'Newcomer',
+      'password' => '123456',
+      'date_of_birth' => '2000-01-01',
+      'about' => str_repeat('a', User::MAX_ABOUT_LENGTH + 1),
+    ]);
+
+    $errors = $this->createValidator(null, false)->validateRegistration($request, 'en')->getErrors();
+
+    $this->assertSame(['about' => 'api.registerUser.aboutTooLong'], $errors);
+  }
+
+  public function testALongerAboutSavedBeforeTheLimitCanBeSentAgainUnchanged(): void
+  {
+    $stored = str_repeat("a\r\n", User::MAX_ABOUT_LENGTH);
+    $this->user->setAbout($stored);
+
+    // The profile form sends it along with every change, with the line breaks the text area uses.
+    $errors = $this->validateUpdate(['about' => str_replace("\r\n", "\n", $stored)], null);
+
+    $this->assertSame([], $errors);
+  }
+
+  public function testALongerAboutSavedBeforeTheLimitMustFitWhenItIsChanged(): void
+  {
+    $this->user->setAbout(str_repeat('a', User::MAX_ABOUT_LENGTH + 2));
+
+    $errors = $this->validateUpdate(['about' => str_repeat('a', User::MAX_ABOUT_LENGTH + 1)], null);
+
+    $this->assertSame(['about' => 'api.registerUser.aboutTooLong'], $errors);
   }
 
   public function testAnEmailAsLongAsTheColumnIsAllowed(): void

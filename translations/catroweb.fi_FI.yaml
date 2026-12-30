@@ -572,6 +572,7 @@ api:
     parentEmailMissing: "Vanhemman sähköposti vaaditaan alle 14-vuotiailta"
     parentEmailInvalid: "Vanhemman sähköposti on virheellinen"
     parentEmailSameAsUser: "Vanhemman sähköpostin on oltava eri kuin oma sähköpostiosoitteesi"
+    aboutTooLong: '"Tietoa minusta" -teksti on liian pitkä'
     currentlyWorkingOnTooLong: '"Työn alla nyt" -teksti on liian pitkä'
   updateUser:
     currentPasswordMissing: "Nykyinen salasana puuttuu"

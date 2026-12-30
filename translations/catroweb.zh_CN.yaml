@@ -555,6 +555,7 @@ api:
     parentEmailMissing: "14 岁以下用户必须填写家长电子邮箱"
     parentEmailInvalid: "家长电子邮箱无效"
     parentEmailSameAsUser: "家长电子邮箱必须与你自己的电子邮箱地址不同"
+    aboutTooLong: '“个人简介”内容太长'
     currentlyWorkingOnTooLong: '“目前工作”内容太长'
   updateUser:
     currentPasswordMissing: "当前密码为空"

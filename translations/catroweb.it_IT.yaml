@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'L''email del genitore è obbligatoria per gli utenti sotto i 14 anni'
     parentEmailInvalid: 'L''email del genitore non è valida'
     parentEmailSameAsUser: 'L''email del genitore deve essere diversa dal tuo indirizzo email'
+    aboutTooLong: 'Il testo «Informazioni su di me» è troppo lungo'
     currentlyWorkingOnTooLong: 'Il testo «Attualmente in lavorazione» è troppo lungo'
   updateUser:
     currentPasswordMissing: "Password mancante"

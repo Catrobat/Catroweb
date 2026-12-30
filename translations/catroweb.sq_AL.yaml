@@ -572,6 +572,7 @@ api:
     parentEmailMissing: "Emaili i prindit është i detyrueshëm për përdoruesit nën 14 vjeç"
     parentEmailInvalid: "Emaili i prindit është i pavlefshëm"
     parentEmailSameAsUser: "Emaili i prindit duhet të jetë i ndryshëm nga adresa jote e emailit"
+    aboutTooLong: 'Teksti "Rreth meje" është shumë i gjatë'
     currentlyWorkingOnTooLong: 'Teksti "Aktualisht po punoj për" është shumë i gjatë'
   updateUser:
     currentPasswordMissing: "Fjalëkalimi aktual mungon"

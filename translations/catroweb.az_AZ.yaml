@@ -572,6 +572,7 @@ api:
     parentEmailMissing: '14 yaşdan kiçik istifadəçilər üçün valideyn e-poçtu tələb olunur'
     parentEmailInvalid: 'Valideyn e-poçtu etibarsızdır'
     parentEmailSameAsUser: 'Valideyn e-poçtu sənin öz e-poçt ünvanından fərqli olmalıdır'
+    aboutTooLong: '"Haqqımda" mətni çox uzundur'
     currentlyWorkingOnTooLong: '"Hazırda üzərində işlədiyim" mətni çox uzundur'
   updateUser:
     currentPasswordMissing: 'Cari şifrə yoxdur'

@@ -572,6 +572,7 @@ api:
     parentEmailMissing: "14 വയസ്സിൽ താഴെയുള്ള ഉപയോക്താക്കൾക്ക് രക്ഷിതാവിന്റെ ഇമെയിൽ ആവശ്യമാണ്"
     parentEmailInvalid: "രക്ഷിതാവിന്റെ ഇമെയിൽ അസാധുവാണ്"
     parentEmailSameAsUser: "രക്ഷിതാവിന്റെ ഇമെയിൽ നിന്റെ സ്വന്തം ഇമെയിൽ വിലാസത്തിൽ നിന്ന് വ്യത്യസ്തമായിരിക്കണം"
+    aboutTooLong: '"എന്നെക്കുറിച്ച്" വളരെ നീളമുള്ളതാണ്'
     currentlyWorkingOnTooLong: '"ഇപ്പോൾ ചെയ്യുന്നത്" വളരെ നീളമുള്ളതാണ്'
   updateUser:
     currentPasswordMissing: "നിലവിലെ പാസ്‌വേഡ് നൽകിയിട്ടില്ല"

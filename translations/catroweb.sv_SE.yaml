@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'Förälderns e-postadress krävs för användare under 14 år'
     parentEmailInvalid: 'Förälderns e-postadress är ogiltig'
     parentEmailSameAsUser: 'Förälderns e-postadress måste skilja sig från din egen e-postadress'
+    aboutTooLong: 'Texten "Om mig" är för lång'
     currentlyWorkingOnTooLong: 'Texten "Jobbar just nu med" är för lång'
   updateUser:
     currentPasswordMissing: 'Nuvarande lösenord saknas'

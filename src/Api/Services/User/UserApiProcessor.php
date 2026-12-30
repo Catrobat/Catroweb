@@ -52,8 +52,9 @@ class UserApiProcessor extends AbstractApiProcessor
       $this->user_avatar_service->storeFromDataUri($user, $picture);
     }
 
+    // Sanitized by sanitizeAbout() before validation.
     if (null !== $request->getAbout() && '' !== $request->getAbout() && '0' !== $request->getAbout()) {
-      $user->setAbout($this->textSanitizer->sanitize($request->getAbout()));
+      $user->setAbout($request->getAbout());
     }
 
     // Sanitized by sanitizeCurrentlyWorkingOn() before validation.
@@ -127,8 +128,9 @@ class UserApiProcessor extends AbstractApiProcessor
       }
     }
 
+    // Sanitized by sanitizeAbout() before validation.
     if (!is_null($request->getAbout())) {
-      $user->setAbout($this->textSanitizer->sanitize($request->getAbout()));
+      $user->setAbout($request->getAbout());
     }
 
     // Sanitized by sanitizeCurrentlyWorkingOn() before validation.
@@ -163,15 +165,25 @@ class UserApiProcessor extends AbstractApiProcessor
     }
   }
 
+  public function sanitizeAbout(?string $text): ?string
+  {
+    return $this->sanitizeProfileText($text, User::MAX_ABOUT_LENGTH);
+  }
+
+  public function sanitizeCurrentlyWorkingOn(?string $text): ?string
+  {
+    return $this->sanitizeProfileText($text, User::MAX_CURRENTLY_WORKING_ON_LENGTH);
+  }
+
   /**
    * Runs before validation: redaction can make the text longer, so its limit is checked on what gets stored.
    *
    * A text over twice the limit is returned as it is and fails validation: sanitizing costs more than linear time, so
    * it must not run on arbitrarily large input.
    */
-  public function sanitizeCurrentlyWorkingOn(?string $text): ?string
+  private function sanitizeProfileText(?string $text, int $max_length): ?string
   {
-    if (null === $text || TextSanitizer::isTooLongToSanitize($text, User::MAX_CURRENTLY_WORKING_ON_LENGTH)) {
+    if (null === $text || TextSanitizer::isTooLongToSanitize($text, $max_length)) {
       return $text;
     }
 
