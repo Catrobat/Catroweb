@@ -185,7 +185,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return Promise.all([loadFollowers?.(), loadFollowing?.()])
   }
 
-  function updateProfileHeaderButtons(isFollowing) {
+  function updateProfileHeaderButtons(targetUserId, isFollowing) {
+    if (targetUserId !== userId) return
     const followBtn = document.querySelector('.profile-follow')
     const followsBtn = document.querySelector('.profile-follows')
     if (followBtn) followBtn.style.display = isFollowing ? 'none' : 'block'
@@ -206,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
       .then((response) => {
         if (response.ok) {
-          updateProfileHeaderButtons(true)
+          updateProfileHeaderButtons(targetUserId, true)
           // The button stays disabled until the lists show the new state
           return loadFollowData()
         } else if (response.status === 401) {
@@ -298,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
     })
       .then((response) => {
         if (response.ok || response.status === 204) {
-          updateProfileHeaderButtons(false)
+          updateProfileHeaderButtons(targetUserId, false)
           return loadFollowData()
         } else if (response.status === 401) {
           window.location.href = loginUrl
