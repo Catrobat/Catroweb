@@ -101,9 +101,7 @@ export default class extends AjaxController {
     }
 
     if (response.status === 422) {
-      response.text().then((text) => {
-        this.handleValidationError(text)
-      })
+      this.handleValidationError(await response.text().catch(() => ''))
       return
     }
 
@@ -136,12 +134,17 @@ export default class extends AjaxController {
   }
 
   handleValidationError(responseText) {
-    const responseObj = JSON.parse(responseText)
-    const byField = extractFieldErrors(responseObj)
-    showValidationMessage(byField.username, 'username')
-    showValidationMessage(byField.email, 'email')
-    showValidationMessage(byField.password, 'password')
-    showValidationMessage(byField.date_of_birth, 'date-of-birth')
-    showValidationMessage(byField.parent_email, 'parent-email')
+    try {
+      const responseObj = JSON.parse(responseText)
+      const byField = extractFieldErrors(responseObj)
+      showValidationMessage(byField.username, 'username')
+      showValidationMessage(byField.email, 'email')
+      showValidationMessage(byField.password, 'password')
+      showValidationMessage(byField.date_of_birth, 'date-of-birth')
+      showValidationMessage(byField.parent_email, 'parent-email')
+    } catch (error) {
+      console.error('Invalid registration validation response:', error)
+      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
+    }
   }
 }
