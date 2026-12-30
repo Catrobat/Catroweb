@@ -368,7 +368,13 @@ public final class WebCompat {
 	/** Math.round as on the JVM, half up: TeaVM rounds half away from zero, so round(-0.5) gave -1 instead of 0. */
 	public static long round(double x) {
 		double floor = Math.floor(x);
-		return (long) (x - floor >= 0.5 ? floor + 1 : floor); // the cast saturates and takes NaN to 0, as Math.round
+		double rounded = x - floor >= 0.5 ? floor + 1 : floor;
+		// On the JVM, the cast takes NaN to 0 and saturates. Before TeaVM 0.17, it is BigInt(x), which throws for NaN and
+		// infinity.
+		if (Double.isNaN(rounded)) {
+			return 0;
+		}
+		return rounded >= Long.MAX_VALUE ? Long.MAX_VALUE : rounded <= Long.MIN_VALUE ? Long.MIN_VALUE : (long) rounded;
 	}
 
 	public static int round(float x) {

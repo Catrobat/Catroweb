@@ -46,7 +46,8 @@ kill $SERVER
 # testColorAtXY reads the stage's pixels, so it fails if looks are not drawn; sound-play-and-wait asserts that
 # "play sound and wait" waits for the sound's length, also in a clone; speak-and-wait, that "speak and wait" ends;
 # plot-and-open-url, that a plotted line is on the stage and that saving the plot and opening a link are offered;
-# touching-color-maximize, that "touching color" and "color at x y" see the stage in a project that is not stretched.
+# touching-color-maximize, that "touching color" and "color at x y" see the stage in a project that is not stretched;
+# round-not-a-number, that rounding 0 / 0 gives 0 and doesn't end the project.
 STAGE=build/web/stage-tests
 rm -rf $STAGE
 # testSetTransparency itself runs only in conformance.sh, which retries: its "test loop delay" assertion fails when a
@@ -63,6 +64,8 @@ mkdir -p $STAGE/project-files/plot-and-open-url/assets
 unzip -q fixtures/plot-and-open-url.catrobat -d $STAGE/project-files/plot-and-open-url/assets
 mkdir -p $STAGE/project-files/touching-color-maximize/assets
 unzip -q fixtures/touching-color-maximize.catrobat -d $STAGE/project-files/touching-color-maximize/assets
+mkdir -p $STAGE/project-files/round-not-a-number/assets
+unzip -q fixtures/round-not-a-number.catrobat -d $STAGE/project-files/round-not-a-number/assets
 for test in $(ls $STAGE/project-files); do
   serve 90 $STAGE  # released as soon as the test reports its result
   PAGE=$("$CHROME" --headless=new --disable-gpu-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader \
