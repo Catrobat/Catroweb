@@ -472,16 +472,42 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('OPEN_CUICA', $xpath->evaluate('string(//brick[@type="PlayDrumForBeatsBrick"]/drumSelection)'));
   }
 
-  public function testAComputedInstrumentPicksFromTheMenu(): void
+  /** Scratch rounds the number and wraps it around; text that is no number counts as 0. */
+  public function testADrumOrInstrumentPickedByAValueIsTheOneScratchPlays(): void
   {
-    $xml = self::convertBlocks([
-      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'inst', 'topLevel' => true, 'inputs' => [], 'fields' => []],
-      'inst' => ['opcode' => 'music_setInstrument', 'next' => null, 'inputs' => ['INSTRUMENT' => [3, [12, 'which', 'v1'], 'im']], 'fields' => []],
-      'im' => ['opcode' => 'music_menu_INSTRUMENT', 'shadow' => true, 'inputs' => [], 'fields' => ['INSTRUMENT' => ['1', null]]],
-    ], ['variables' => ['v1' => ['which', 3]]]);
-    $xpath = new \DOMXPath($xml);
-    $this->assertSame(21.0, $xpath->evaluate('count(//brick[@type="IfThenLogicBeginBrick"]/ifBranchBricks/brick[@type="SetInstrumentBrick"])'));
-    $this->assertSame('ORGAN', $xpath->evaluate('string(//brick[@type="IfThenLogicBeginBrick"][formulaList/formula/rightChild/value="3"]//instrumentSelection)'));
+    $choices = [
+      'music_playDrumForBeats' => ['1' => 'SNARE_DRUM', '2.5' => 'SIDE_STICK', '18' => 'OPEN_CUICA', '19' => 'SNARE_DRUM', '0' => 'OPEN_CUICA', '-1' => 'VIBRASLAP', 'abc' => 'OPEN_CUICA'],
+      'music_setInstrument' => ['1' => 'PIANO', '3' => 'ORGAN', '21' => 'SYNTH_PAD', '22' => 'PIANO', '0' => 'SYNTH_PAD'],
+    ];
+    foreach ($choices as $opcode => $picks) {
+      $xpath = new \DOMXPath(self::convertPickingX($opcode));
+      $call = ($xpath->query('//script[@type="BroadcastScript"]/brickList/brick[@type="UserDefinedBrick"]') ?: null)?->item(0);
+      $this->assertInstanceOf(\DOMElement::class, $call);
+      foreach ($picks as $value => $name) {
+        $this->assertSame([$name], self::soundsPlayed($xpath, $call, (string) $value, []), $opcode.' '.$value);
+      }
+    }
+  }
+
+  public function testADrumOrInstrumentPickedByAValueIsWorkedOutOnce(): void
+  {
+    $random = ['opcode' => 'operator_random', 'inputs' => ['FROM' => [1, [4, '1']], 'TO' => [1, [4, '3']]], 'fields' => []];
+    foreach (['music_playDrumForBeats', 'music_setInstrument'] as $opcode) {
+      $xpath = new \DOMXPath(self::convertPickingX($opcode, ['x' => $random]));
+      $this->assertSame(1.0, $xpath->evaluate('count(//*[type="FUNCTION" and value="RAND"])'), $opcode);
+    }
+  }
+
+  public function testALoopNeedsNoPauseWhenItWaitsForAPickedDrum(): void
+  {
+    // An instrument change takes no time, so its loop still waits for the next frame.
+    foreach (['music_playDrumForBeats' => 0.0, 'music_setInstrument' => 1.0] as $opcode => $pauses) {
+      $xpath = new \DOMXPath(self::convertPickingX($opcode, [
+        'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'loop', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+        'loop' => ['opcode' => 'control_forever', 'next' => null, 'inputs' => ['SUBSTACK' => [2, 'pick']], 'fields' => []],
+      ]));
+      $this->assertSame($pauses, $xpath->evaluate('count(//script[@type="BroadcastScript"]//loopBricks/brick[last()][@type="WaitBrick"])'), $opcode);
+    }
   }
 
   public function testHelperNamesStayClearOfTheProjectsOwnNames(): void
@@ -802,7 +828,8 @@ final class ScratchToCatrobatConverterTest extends TestCase
   }
 
   /**
-   * The names of the sounds a brick plays and the seconds it waits, as Catroid runs custom blocks and "if"s.
+   * The names of the sounds, drums or instruments a brick picks and the seconds it waits, as Catroid runs custom
+   * blocks and "if"s.
    *
    * @param float|string $x     value of the variable, or of the custom block's input
    * @param list<string> $names of the sprite's sounds, also the list to look a name up in
@@ -818,6 +845,11 @@ final class ScratchToCatrobatConverterTest extends TestCase
       self::assertIsString($name);
 
       return [$name];
+    }
+
+    $selection = self::child($brick, 'drumSelection') ?? self::child($brick, 'instrumentSelection');
+    if (null !== $selection) {
+      return [$selection->textContent];
     }
 
     $formula = ($xpath->query('formulaList/formula', $brick) ?: null)?->item(0);
@@ -920,6 +952,24 @@ final class ScratchToCatrobatConverterTest extends TestCase
         'name' => $name, 'md5ext' => 'a.mp3', 'assetId' => 'a', 'dataFormat' => 'mp3', 'rate' => 48000, 'sampleCount' => 24000 * ($i + 1),
       ], $names, array_keys($names)),
     ], ['a.mp3' => 'ID3']);
+  }
+
+  /**
+   * A sprite that plays the drum, or sets the instrument, that its variable x picks.
+   *
+   * @param array<string, array<string, mixed>> $blocks more blocks; one called x picks instead
+   */
+  private static function convertPickingX(string $opcode, array $blocks = []): \DOMDocument
+  {
+    [$input, $inputs] = 'music_playDrumForBeats' === $opcode ? ['DRUM', ['BEATS' => [1, [4, '0.25']]]] : ['INSTRUMENT', []];
+
+    return self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'pick', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'pick' => ['opcode' => $opcode, 'next' => null, 'inputs' => [$input => [3, 'x', 'menu'], ...$inputs], 'fields' => []],
+      'menu' => ['opcode' => 'music_menu_'.$input, 'shadow' => true, 'inputs' => [], 'fields' => [$input => ['1', null]]],
+      'x' => ['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]],
+      ...$blocks,
+    ], ['variables' => ['v1' => ['x', 0]]]);
   }
 
   /**
