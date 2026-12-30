@@ -15,11 +15,11 @@ def tone(seconds, hertz):  # 8 kHz mono 16-bit
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000)
         w.writeframes(b"".join(struct.pack("<h", int(8000 * math.sin(2 * math.pi * hertz * i / 8000))) for i in range(int(8000 * seconds))))
     return buf.getvalue()
-SOUNDS = {"tone": tone(1, 440), "blip": tone(0.2, 880)}
+SOUNDS = {"tone": tone(2, 440), "blip": tone(0.2, 880)}
 # The sound list of the object whose first script gets the new bricks.
 sounds = x.rindex("<soundList/>", 0, x.index("<brickList>"))
 x = x[:sounds] + "<soundList>" + "".join(f'\n            <sound fileName="{name}.wav" name="{name}">\n              <midiFile>false</midiFile>\n            </sound>' for name in SOUNDS) + "\n          </soundList>" + x[sounds + len("<soundList/>"):]
-def play_and_wait(sound, compared, ids):  # and assert how the time it took compares with 0.9 s
+def play_and_wait(sound, compared, ids):  # and assert how the time it took compares with 1.8 s
     return f"""<brick type="ResetTimerBrick">
                   <brickId>00000000-0000-4000-8000-00000000000{ids[0]}</brickId>
                   <commentedOut>false</commentedOut>
@@ -48,7 +48,7 @@ def play_and_wait(sound, compared, ids):  # and assert how the time it took comp
                       <rightChild>
                         <additionalChildren/>
                         <type>NUMBER</type>
-                        <value>0.9</value>
+                        <value>1.8</value>
                       </rightChild>
                       <type>OPERATOR</type>
                       <value>{compared}</value>
@@ -68,7 +68,7 @@ bricks = play_and_wait("sound", "GREATER_THAN", "123") + """<brick type="CloneBr
                     <formula category="TIME_TO_WAIT_IN_SECONDS">
                       <additionalChildren/>
                       <type>NUMBER</type>
-                      <value>2</value>
+                      <value>3</value>
                     </formula>
                   </formulaList>
                 </brick>
