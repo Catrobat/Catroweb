@@ -275,3 +275,22 @@ Feature: Follow feature on profiles
     Then I wait for the element ".follower-item-3 .follow-btn" to be visible
     And the element ".profile-follows" should be visible
     And the element ".profile-follow" should not be visible
+
+  Scenario: Your own card in another user's follower lists has no follow button
+    Given there are followers:
+      | name      | following |
+      | Catrobat  | Catrobat2 |
+      | Catrobat3 | Catrobat2 |
+      | Catrobat2 | Catrobat  |
+    And I log in as "Catrobat"
+    And I should be logged in
+    And I am on "/app/user/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#tab-followers"
+    And I wait for the element ".follower-item-3 .follow-btn" to be visible
+    Then the element ".follower-item-1" should be visible
+    And the element ".follower-item-1 button" should not exist
+    When I click "#tab-following"
+    And I wait for the element ".following-item-1" to be visible
+    Then the element ".following-item-1 button" should not exist
