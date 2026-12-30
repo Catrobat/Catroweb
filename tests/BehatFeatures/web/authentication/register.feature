@@ -116,4 +116,4 @@ Feature:
     Given I am on "/app/register"
     And I wait for the page to be loaded
     Then I should see an "#register-btn__text" element
-    And the element "#register-btn__text" should not have attribute "id" with value "register-btn__text ms-2"
+    And the element "#register-btn__text" should have a attribute "class" with value "ms-2"
