@@ -212,25 +212,22 @@ export default class extends Controller {
       const envelope = normalizeApiResponse(responseData)
       const projects = envelope.data || []
 
-      if (envelope.has_more !== undefined) {
-        this.hasMoreExplore = envelope.has_more
-      } else {
-        this.hasMoreExplore = projects.length >= 20
-      }
-
-      if (envelope.next_cursor) {
-        this.exploreCursor = envelope.next_cursor
-      } else {
-        this.exploreCursor = String(parseInt(this.exploreCursor || '0', 10) + projects.length)
-      }
+      const hasMore = envelope.has_more !== undefined ? envelope.has_more : projects.length >= 20
+      const nextCursor =
+        envelope.next_cursor || String(parseInt(this.exploreCursor || '0', 10) + projects.length)
 
       this._renderExploreProjects(projects, isFirstPage)
+      this.hasMoreExplore = hasMore
+      this.exploreCursor = nextCursor
       this._updateLoadMoreButton()
       if (isFirstPage) this.exploreProjectsRetryTarget.hidden = true
     } catch (error) {
       console.error('Error fetching explore projects:', error)
       this._removeExploreSkeletons()
-      if (isFirstPage) this.exploreProjectsRetryTarget.hidden = false
+      if (isFirstPage) {
+        if (this.hasExploreProjectsTarget) this.exploreProjectsTarget.replaceChildren()
+        this.exploreProjectsRetryTarget.hidden = false
+      }
       replaceSnackbar('#share-snackbar', this.translations.loadError, SnackbarDuration.error)
     } finally {
       this.exploreLoading = false
@@ -285,12 +282,12 @@ export default class extends Controller {
       return
     }
 
+    const cards = projects.map((project) => this._buildProjectCard(project, false)).join('')
+    container.insertAdjacentHTML('beforeend', cards)
+    this._bindCardEvents(container)
     for (const project of projects) {
       this._projectsMap[project.id] = project
-      container.insertAdjacentHTML('beforeend', this._buildProjectCard(project, false))
     }
-
-    this._bindCardEvents(container)
   }
 
   _buildProjectCard(project, isOwned) {

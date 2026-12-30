@@ -98,6 +98,67 @@ for (const [label, fetchPage, retry, retryTarget, removeSkeletons, render, updat
   })
 }
 
+for (const hasMore of [true, false]) {
+  test(`Explore retries page one after a render failure with has_more=${hasMore}`, async (t) => {
+    const requests = []
+    const cards = []
+    const owned = { id: 'owned' }
+    const controller = createController(async (url) => {
+      requests.push(new URL(url, 'https://example.test'))
+      if (requests.length === 1) {
+        return Response.json({
+          data: [{ id: 'partial' }, { id: 'owned' }, null],
+          has_more: hasMore,
+          next_cursor: hasMore ? 'skip-first-page' : null,
+        })
+      }
+      return Response.json({
+        data: [{ id: 'first-project' }],
+        has_more: true,
+        next_cursor: 'second-page',
+      })
+    }, t.mock.fn())
+    Object.assign(controller, {
+      tagValue: 'games',
+      hasMoreExplore: true,
+      exploreCursor: null,
+      hasExploreProjectsTarget: true,
+      exploreProjectsRetryTarget: { hidden: true },
+      exploreProjectsTarget: {
+        querySelectorAll: () => [],
+        insertAdjacentHTML: (_position, html) => cards.push(html),
+        replaceChildren: () => {
+          cards.length = 0
+        },
+      },
+      _projectsMap: { owned },
+      _buildProjectCard: ({ id }) => `<article>${id}</article>`,
+      _bindCardEvents() {},
+    })
+
+    await controller._fetchExploreProjects()
+    assert.equal(controller.exploreProjectsRetryTarget.hidden, false)
+    assert.equal(controller.exploreCursor, null)
+    assert.equal(controller.hasMoreExplore, true)
+    assert.deepEqual(cards, [])
+    assert.deepEqual(controller._projectsMap, { owned })
+    assert.equal(controller._projectsMap.owned, owned)
+
+    await controller.retryExploreProjects({ currentTarget: { disabled: false } })
+    assert.deepEqual(
+      requests.map((request) => request.searchParams.get('cursor')),
+      [null, null],
+    )
+    assert.deepEqual(
+      requests.map((request) => request.searchParams.get('tag')),
+      ['games', 'games'],
+    )
+    assert.deepEqual(cards, ['<article>first-project</article>'])
+    assert.equal(controller.exploreCursor, 'second-page')
+    assert.equal(controller.exploreProjectsRetryTarget.hidden, true)
+  })
+}
+
 for (const [label, request, cursor, hasMore, busy, removeSkeletons, render, updateButton] of [
   [
     'My Projects',
