@@ -249,11 +249,21 @@ class UserNotifications {
     const url = this.getRedirectUrl(this.getInstanceType(fetched), redirectTarget)
     if (url === null) return ''
 
-    const target = new URL(url, document.baseURI).href
+    const resolveUrl = (href) => {
+      try {
+        return new URL(href, document.baseURI).href
+      } catch {
+        return null
+      }
+    }
+
+    const target = resolveUrl(url)
+    if (target === null) return ''
+
     const template = document.createElement('template')
     template.innerHTML = contentHtml
     const linksToTarget = Array.from(template.content.querySelectorAll('a[href]')).some(
-      (a) => new URL(a.getAttribute('href'), document.baseURI).href === target,
+      (a) => resolveUrl(a.getAttribute('href')) === target,
     )
     if (linksToTarget) return ''
 
