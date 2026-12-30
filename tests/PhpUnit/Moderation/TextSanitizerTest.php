@@ -329,6 +329,28 @@ class TextSanitizerTest extends TestCase
     $this->assertSame('What the ****', $this->sanitizer->sanitizeWithLocale('What the fuck', 'af_ZA'));
   }
 
+  // --- Turkish dotted capital I ---
+
+  #[DataProvider('dottedCapitalIProvider')]
+  public function testDottedCapitalIDoesNotShiftOrHideProfanity(string $input, string $expected): void
+  {
+    $this->assertSame($expected, $this->sanitizer->sanitizeWithLocale($input, 'tr_TR'));
+  }
+
+  /**
+   * @return array<string, array{string, string}>
+   */
+  public static function dottedCapitalIProvider(): array
+  {
+    return [
+      'in a word before' => ['İyi günler, $hit happens', 'İyi günler, **** happens'],
+      'repeated before' => ['İİİİ $hit happens', 'İİİİ **** happens'],
+      'inside the word' => ['SHİT happens', '**** happens'],
+      'clean text' => ['İstanbul İzmir', 'İstanbul İzmir'],
+      'clean text with digits' => ['İzmir 2025', 'İzmir 2025'],
+    ];
+  }
+
   // --- Combined scenarios ---
 
   public function testCombinedEmailAndProfanity(): void

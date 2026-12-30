@@ -346,7 +346,8 @@ class TextSanitizer
 
   private function normalizeText(string $text): string
   {
-    $text = mb_strtolower($text);
+    // Matches are mapped back by character position, and İ is the one letter that lowercases to two characters.
+    $text = mb_strtolower(str_replace('İ', 'i', $text));
     $text = strtr($text, self::HOMOGLYPH_MAP);
 
     return strtr($text, self::LEETSPEAK_MAP);
