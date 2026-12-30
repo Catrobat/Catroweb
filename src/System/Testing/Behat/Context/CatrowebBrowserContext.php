@@ -379,6 +379,28 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertEquals($to_id, $result[0]['to']);
   }
 
+  /**
+   * Arrows, Page Up/Down and - = [ ] are the keys the remix graph pans and zooms with. A blocked key no longer types,
+   * moves the cursor or scrolls.
+   */
+  #[\Behat\Step\Then('/^the remix graph keys pressed in "([^"]*)" should (be|not be) blocked$/')]
+  public function theRemixGraphKeysPressedInShouldBeBlocked(string $css_selector, string $expectation): void
+  {
+    $key_codes = [33, 34, 37, 38, 39, 40, 187, 189, 219, 221];
+    $blocked = $this->getSession()->evaluateScript(sprintf(
+      'return %s.filter((keyCode) => {
+         const target = document.querySelector(%s);
+         const passed = target.dispatchEvent(new KeyboardEvent("keydown", {keyCode, bubbles: true, cancelable: true}));
+         target.dispatchEvent(new KeyboardEvent("keyup", {keyCode, bubbles: true}));
+         return !passed;
+       });',
+      json_encode($key_codes, JSON_THROW_ON_ERROR),
+      json_encode($css_selector, JSON_THROW_ON_ERROR)
+    ));
+
+    Assert::assertSame('be' === $expectation ? $key_codes : [], $blocked);
+  }
+
   #[\Behat\Step\Then('the page should not scroll horizontally')]
   public function thePageShouldNotScrollHorizontally(): void
   {
