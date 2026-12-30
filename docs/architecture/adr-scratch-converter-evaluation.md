@@ -40,6 +40,9 @@ Scratch is served from Share without converting again.
   wraps around), "play sound number" plays it with nested "if"s. As a block's input, the value is worked out only once.
   "Until done" waits for the length in the project file: with Pocket Code's own brick, every call would open the files
   of all the sprite's sounds.
+- **Drums and instruments picked by a value:** Pocket Code's music bricks name one drum or instrument each. A computed
+  number goes into a custom block that wraps it around like Scratch and picks with nested "if"s, so it is worked out
+  only once.
 - **Variable monitors:** visible saved variable monitors are restored at their saved positions, including
   Scratch 2 watchers. Default monitors show the variable name and live value; large monitors show the value.
   Show/hide-variable blocks refer to the same displayed monitor. List monitors remain unsupported.
