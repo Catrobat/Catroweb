@@ -59,9 +59,11 @@ function createReportsPage(t, pages) {
     getElementById: (id) =>
       id === 'reports-show-more'
         ? showMore
-        : id.startsWith('reports-')
-          ? pane
-          : { addEventListener() {} },
+        : id === 'js-api-routing'
+          ? { dataset: { index: '/luna/' } }
+          : id.startsWith('reports-')
+            ? pane
+            : { addEventListener() {} },
   }
   globalThis.window = {
     scrollY: 800,
@@ -143,4 +145,12 @@ test('Show more can recover from a failed initial reports request', async (t) =>
   await settle()
   assert.deepEqual(requests, [null, null])
   assert.equal(showMore.hidden, true)
+})
+
+test('an ended session opens the themed login page', async (t) => {
+  createReportsPage(t, [new Error('ERROR 401: {"code":401}')])
+  window.location = {}
+
+  await settle()
+  assert.equal(window.location.href, '/luna/login')
 })

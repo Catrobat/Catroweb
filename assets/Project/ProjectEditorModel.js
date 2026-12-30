@@ -19,7 +19,8 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
   this.routing = document.getElementById('js-api-routing')
   this.baseUrl = this.routing.dataset.baseUrl
-  this.theme = this.routing.dataset.index
+  // The index path already holds the base URL and the theme.
+  this.loginUrl = `${this.routing.dataset.index}login`
 
   this.customTranslationApi = new CustomTranslationApi('', this.baseUrl)
 
@@ -268,7 +269,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
       })
         .then((response) => {
           if (response.status === 401) {
-            window.location.href = `${this.baseUrl}/${this.theme}/login`
+            window.location.href = this.loginUrl
           } else if (response.status === 403) {
             const page = document.querySelector('.js-project')?.dataset ?? {}
             return handleAccountState403(response, {

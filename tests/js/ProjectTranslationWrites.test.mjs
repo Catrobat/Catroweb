@@ -246,8 +246,7 @@ test('a write error being decoded cannot overwrite a reopened editor', async (t)
 
 test('a default save without a login still redirects after reopening the editor', async (t) => {
   const { editor, field } = makeEditor(t)
-  editor.baseUrl = '/base'
-  editor.theme = 'app'
+  editor.loginUrl = '/base/app/login'
   globalThis.window = { location: { href: '' } }
   t.after(() => {
     delete globalThis.window
