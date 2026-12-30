@@ -111,3 +111,9 @@ Feature:
     When I click ".password-toggle"
     Then the element "#password" should have type "password"
     And the element "#password" should not have type "text"
+
+  Scenario: Register button text should have correct HTML markup with separate id and class
+    Given I am on "/app/register"
+    And I wait for the page to be loaded
+    Then I should see an "#register-btn__text" element
+    And the element "#register-btn__text" should not have attribute "id" with value "register-btn__text ms-2"
