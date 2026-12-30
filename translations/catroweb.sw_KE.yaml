@@ -426,6 +426,7 @@ login:
     or: "au"
   passOrUser: Jina la mtumiji au nenosiri havikuwa sahihi.
   accountSuspended: "Akaunti yako imesimamishwa. Kama unaamini hii ni hitilafu, tafadhali wasiliana na msaada."
+  tooManyAttempts: 'Majaribio mengi mno. Tafadhali subiri dakika chache kisha ujaribu tena.'
   recoverPassSend: Barua pepe imetumwa kwenye anauani ya barua pepe yako. Tafadhali angalia akaunti yako.
   alreadyReset: "Nenosiri la mtumiaji huyu tayari limeombwa ndani ya saa 24 zilizopita."
   username: Jina la mtumiaji

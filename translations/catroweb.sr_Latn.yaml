@@ -446,6 +446,7 @@ login:
     or: "ili"
   passOrUser: Lozinka ili korisničko ime je netačno.
   accountSuspended: 'Tvoj nalog je suspendovan. Ako misliš da je to greška, kontaktiraj podršku.'
+  tooManyAttempts: 'Previše pokušaja. Sačekaj nekoliko minuta i pokušaj ponovo.'
   recoverPassSend: E-mail je poslan na tvoju e-mail adresu. Molimo proveri svoje prijemno sanduče.
   alreadyReset: Lozinka za ovog korisnika već je zatražena u poslednja 24 sata.
   username: Korisničko ime

@@ -447,6 +447,7 @@ login:
     or: "alebo"
   passOrUser: Tvoje heslo alebo používateľské meno bolo nesprávne.
   accountSuspended: 'Tvoj účet bol pozastavený. Ak si myslíš, že ide o chybu, kontaktuj podporu.'
+  tooManyAttempts: 'Príliš veľa pokusov. Počkaj niekoľko minút a skús to znova.'
   recoverPassSend: Na tvoju e-mailovú adresu sme poslali e-mail. Skontroluj si schránku.
   alreadyReset: O heslo pre tohto používateľa už bolo požiadané za posledných 24 hodín.
   username: Používateľské meno

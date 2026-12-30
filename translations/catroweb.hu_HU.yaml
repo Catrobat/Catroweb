@@ -446,6 +446,7 @@ login:
     or: "vagy"
   passOrUser: 'A jelszó vagy a felhasználónév helytelen.'
   accountSuspended: 'A fiókodat felfüggesztettük. Ha úgy gondolod, hogy ez tévedés, fordulj az ügyfélszolgálathoz.'
+  tooManyAttempts: 'Túl sok próbálkozás. Várj néhány percet, és próbáld újra.'
   recoverPassSend: 'Küldtünk egy e-mailt az e-mail-címedre. Nézd meg a postafiókodat.'
   alreadyReset: 'Ennek a felhasználónak a jelszavát az elmúlt 24 órában már kérték.'
   username: Felhasználónév

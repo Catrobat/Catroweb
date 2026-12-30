@@ -12,6 +12,14 @@ export function withHandoffCode(target, code) {
   return `${target.split('#')[0]}#app_handoff_code=${encodeURIComponent(code)}`
 }
 
+/** Only a 401 is about the sign-in itself; its error_code says when the password was not the reason. */
+function loginErrorType(status, body) {
+  if (status !== 401) return 'error'
+  if (body?.error_code === 'account_suspended') return 'suspended'
+  if (body?.error_code === 'too_many_login_attempts') return 'throttled'
+  return 'invalid'
+}
+
 export class LoginTokenHandler {
   constructor() {
     const routingDataset = document.getElementById('js-api-routing').dataset
@@ -71,20 +79,16 @@ export class LoginTokenHandler {
         if (!response.ok) {
           return response
             .json()
+            .catch(() => null)
             .then((body) => {
-              this.showLoginError(
-                body?.error_code === 'account_suspended' ? 'suspended' : 'invalid',
-              )
-            })
-            .catch(() => {
-              this.showLoginError('invalid')
+              this.showLoginError(loginErrorType(response.status, body))
             })
         }
 
         return this.redirectAfterLogin()
       })
       .catch(() => {
-        this.showLoginError('invalid')
+        this.showLoginError('error')
       })
   }
 
@@ -114,20 +118,22 @@ export class LoginTokenHandler {
   }
 
   showLoginError(type) {
-    const alertInvalid = document.getElementById('login-alert')
-    const alertSuspended = document.getElementById('login-alert-suspended')
     const alertAuthError = document.getElementById('login-auth-error')
-
     if (alertAuthError) {
       alertAuthError.style.display = 'none'
     }
 
-    if (alertInvalid) {
-      alertInvalid.style.display = type === 'suspended' ? 'none' : 'block'
+    const alerts = {
+      invalid: 'login-alert',
+      suspended: 'login-alert-suspended',
+      throttled: 'login-alert-throttled',
+      error: 'login-alert-error',
     }
-
-    if (alertSuspended) {
-      alertSuspended.style.display = type === 'suspended' ? 'block' : 'none'
+    for (const [alertType, id] of Object.entries(alerts)) {
+      const alert = document.getElementById(id)
+      if (alert) {
+        alert.style.display = alertType === type ? 'block' : 'none'
+      }
     }
   }
 }

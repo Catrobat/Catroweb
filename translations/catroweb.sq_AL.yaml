@@ -446,6 +446,7 @@ login:
     or: "ose"
   passOrUser: Përdoruesi ose fjalëkalimi yt ishin të pasaktë.
   accountSuspended: 'Llogaria jote është pezulluar. Nëse mendon se është gabim, të lutem kontakto mbështetjen.'
+  tooManyAttempts: 'Shumë përpjekje. Prit disa minuta dhe provo përsëri.'
   recoverPassSend: Të është dërguar një email. Të lutem kontrollo postën tënde.
   alreadyReset: Fjalëkalimi për këtë përdorues është kërkuar brenda 24 orëve të fundit. 
   username: Përdoruesi

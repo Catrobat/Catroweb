@@ -423,6 +423,7 @@ login:
     forgetPassword: 'Wo werɛ afi ahintasɛm?'
   passOrUser: 'Wo ahintasɛm anaa wo din no nteɛ.'
   accountSuspended: 'Wɔasiw wo akawnt kwan. Sɛ wugye di sɛ ɛyɛ mfomsoɔ a, mesrɛ wo, frɛ support.'
+  tooManyAttempts: 'Woabɔ mmɔden mpɛn pii dodo. Mesrɛ wo, twɛn simma kakra na san bɔ mmɔden.'
   recoverPassSend: 'Yɛde e-mail akɔ wo e-mail address so. Mesrɛ wo, hwɛ wo inbox.'
   alreadyReset: 'Wɔabisa odwumanifoɔ yi ahintasɛm dada nnɔnhwerew 24 a atwam no mu.'
   username: 'Wo din'

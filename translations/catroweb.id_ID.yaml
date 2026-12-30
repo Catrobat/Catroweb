@@ -426,6 +426,7 @@ login:
     or: "atau"
   passOrUser: Sandi atau nama pengguna adalah salah.
   accountSuspended: 'Akunmu telah ditangguhkan. Jika menurutmu ini kesalahan, silakan hubungi dukungan.'
+  tooManyAttempts: 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.'
   recoverPassSend: Email dikirim ke alamat email kamu. Silakan cek inbox kamu.
   alreadyReset: Kata sandi untuk pengguna ini telah diminta dalam 24 jam terakhir.
   username: Nama pengguna

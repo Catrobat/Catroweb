@@ -446,6 +446,7 @@ login:
     or: "eller"
   passOrUser: Ditt lösenord eller användarnamn var felaktigt.
   accountSuspended: 'Ditt konto har stängts av. Om du tror att det är ett misstag, kontakta supporten.'
+  tooManyAttempts: 'För många försök. Vänta några minuter och försök igen.'
   recoverPassSend: Ett e-postmeddelande skickades till din e-postadress. Vänligen kontrollera din inkorg.
   alreadyReset: 'Lösenordet för den här användaren har redan begärts under de senaste 24 timmarna.'
   username: Användarnamn

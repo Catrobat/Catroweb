@@ -429,6 +429,7 @@ login:
     or: "或"
   passOrUser: 您的密码或用户名不正确。
   accountSuspended: "您的帐户已被暂停。如果您认为这是错误，请联系支持团队。"
+  tooManyAttempts: '尝试次数太多。请等几分钟后再试。'
   recoverPassSend: 一封电子邮件已发送到您的电子邮件地址。请检查您的收件箱。
   alreadyReset: 该用户的密码已经在过去24小时内被申请。
   username: 用户名

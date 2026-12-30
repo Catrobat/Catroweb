@@ -426,6 +426,7 @@ login:
     or: "或"
   passOrUser: 你的密碼或使用者名稱錯誤。
   accountSuspended: "你的帳號已被停權。如果你認為這是錯誤，請聯絡客服。"
+  tooManyAttempts: '嘗試次數太多。請等幾分鐘後再試一次。'
   recoverPassSend: 一封電子郵件已發送到你的電子郵件地址。請檢查你的收件匣。
   alreadyReset: 此使用者的密碼已在過去 24 小時內請求過。
   username: '&#x5EFA;&#x7ACB;&#x65B0;&#x5E33;&#x865F;'

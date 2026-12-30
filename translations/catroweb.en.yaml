@@ -481,6 +481,7 @@ login:
 
   passOrUser: Your password or username was incorrect.
   accountSuspended: 'Your account has been suspended. If you believe this is an error, please contact support.'
+  tooManyAttempts: 'Too many attempts. Please wait a few minutes and try again.'
   recoverPassSend: An email was sent to your email address. Please check your inbox.
   alreadyReset: The password for this user has already been requested within the last 24 hours.
   username: Username

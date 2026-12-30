@@ -426,6 +426,7 @@ login:
     or: "tàbí"
   passOrUser: "Ọ̀rọ̀ aṣínà tàbí orúkọ olùmúlò rẹ kò tọ́."
   accountSuspended: "A ti dá àkáǹtì rẹ dúró. Tí o bá gbàgbọ́ pé àṣìṣe ni èyí, jọ̀wọ́ kàn sí ìrànlọ́wọ́."
+  tooManyAttempts: 'Ìgbìyànjú ti pọ̀ jù. Jọ̀wọ́ dúró fún ìṣẹ́jú díẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.'
   recoverPassSend: "A ti fi ímeèlì kan ránṣẹ́ sí àdírẹ́sì ímeèlì rẹ. Jọ̀wọ́ ṣàyẹ̀wò àpótí ímeèlì rẹ."
   alreadyReset: "A ti béèrè ọ̀rọ̀ aṣínà fún olùmúlò yìí láàrin wákàtí 24 sẹ́yìn."
   username: "Orúkọ olùmúlò"

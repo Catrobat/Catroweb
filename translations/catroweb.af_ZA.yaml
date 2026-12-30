@@ -447,6 +447,7 @@ login:
     or: "of"
   passOrUser: Jou wagwoord of gebruikersnaam was verkeerd.
   accountSuspended: 'Jou rekening is opgeskort. As jy glo dat dit ''n fout is, kontak asseblief ondersteuning.'
+  tooManyAttempts: 'Te veel pogings. Wag asseblief ''n paar minute en probeer weer.'
   recoverPassSend: "'n E-pos is na jou e-posadres gestuur. Kyk asseblief in jou inkassie."
   alreadyReset: Die wagwoord vir hierdie gebruiker is reeds in die afgelope 24 uur aangevra.
   username: Gebruikersnaam

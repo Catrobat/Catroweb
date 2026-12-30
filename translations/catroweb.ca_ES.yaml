@@ -446,6 +446,7 @@ login:
     or: "o"
   passOrUser: La contrasenya o el nom d'usuari no són correctes.
   accountSuspended: 'El teu compte ha estat suspès. Si creus que és un error, contacta amb el suport.'
+  tooManyAttempts: 'Massa intents. Espera uns minuts i torna-ho a provar.'
   recoverPassSend: T'hem enviat un correu a la teva adreça electrònica. Revisa la safata d'entrada.
   alreadyReset: Ja s'ha demanat la contrasenya d'aquest usuari durant les últimes 24 hores.
   username: Usuari

@@ -447,6 +447,7 @@ login:
     or: "hoặc"
   passOrUser: Mật khẩu hoặc tên người dùng của bạn không chính xác.
   accountSuspended: 'Tài khoản của bạn đã bị tạm khóa. Nếu bạn nghĩ đây là nhầm lẫn, hãy liên hệ bộ phận hỗ trợ.'
+  tooManyAttempts: 'Quá nhiều lần thử. Hãy đợi vài phút rồi thử lại.'
   recoverPassSend: Một email được gửi tới địa chỉ email của bạn. Xin vui lòng kiểm tra hộp thư đến.
   alreadyReset: 'Mật khẩu của người dùng này đã được yêu cầu đặt lại trong 24 giờ qua.'
   username: Tên đăng nhập

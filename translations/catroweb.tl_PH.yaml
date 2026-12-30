@@ -446,6 +446,7 @@ login:
     or: "o"
   passOrUser: 'Mali ang iyong password o username.'
   accountSuspended: 'Sinuspinde ang iyong account. Kung sa tingin mo ay pagkakamali ito, makipag-ugnayan sa support.'
+  tooManyAttempts: 'Masyadong maraming pagsubok. Maghintay ng ilang minuto at subukan ulit.'
   recoverPassSend: 'May ipinadalang email sa iyong email address. Tingnan ang iyong inbox.'
   alreadyReset: 'Nahiling na ang password para sa user na ito sa loob ng huling 24 oras.'
   username: Pangalan ng gumagamit

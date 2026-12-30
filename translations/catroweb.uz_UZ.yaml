@@ -426,6 +426,7 @@ login:
     or: "yoki"
   passOrUser: "Paroling yoki foydalanuvchi noming notoʻgʻri."
   accountSuspended: "Hisobing toʻxtatildi. Agar bu xato deb hisoblasang, yordam xizmatiga murojaat qil."
+  tooManyAttempts: 'Juda koʻp urinish. Iltimos, bir necha daqiqa kutib, qayta urinib koʻr.'
   recoverPassSend: "E-pochta manzilingga xat yuborildi. Iltimos, pochta qutingni tekshir."
   alreadyReset: "Bu foydalanuvchi uchun parol oxirgi 24 soat ichida allaqachon soʻralgan."
   username: "Foydalanuvchi nomi"

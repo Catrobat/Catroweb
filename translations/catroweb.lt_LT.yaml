@@ -446,6 +446,7 @@ login:
     or: "arba"
   passOrUser: 'Neteisingas slaptažodis arba naudotojo vardas.'
   accountSuspended: 'Tavo paskyra sustabdyta. Jei manai, kad tai klaida, susisiek su pagalbos tarnyba.'
+  tooManyAttempts: 'Per daug bandymų. Palauk kelias minutes ir bandyk dar kartą.'
   recoverPassSend: 'Tavo el. pašto adresu išsiųstas laiškas. Patikrink pašto dėžutę.'
   alreadyReset: 'Šio naudotojo slaptažodžio atkūrimo jau buvo prašyta per pastarąsias 24 valandas.'
   username: 'Naudotojo vardas'

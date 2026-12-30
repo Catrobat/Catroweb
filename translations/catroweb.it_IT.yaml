@@ -446,6 +446,7 @@ login:
     or: "oppure"
   passOrUser: Password o nome utente errati.
   accountSuspended: 'Il tuo account è stato sospeso. Se pensi che si tratti di un errore, contatta l''assistenza.'
+  tooManyAttempts: 'Troppi tentativi. Aspetta qualche minuto e riprova.'
   recoverPassSend: Una mail è stata inviata al tuo indirizzo email. Controlla la tua casella di posta.
   alreadyReset: La password per questo utente è già stata richiesta nelle ultime 24 ore.
   username: Nome utente

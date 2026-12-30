@@ -446,6 +446,7 @@ login:
     or: "edo"
   passOrUser: 'Zure pasahitza edo erabiltzaile-izena okerra zen.'
   accountSuspended: 'Zure kontua eten egin da. Akats bat dela uste baduzu, jarri harremanetan laguntza-zerbitzuarekin.'
+  tooManyAttempts: 'Saiakera gehiegi. Itxaron minutu batzuk eta saiatu berriro.'
   recoverPassSend: Email bat bidali dugu zure helbidera. Begiratu sarrera ontzia.
   alreadyReset: 'Erabiltzaile honen pasahitza dagoeneko eskatu da azken 24 orduetan.'
   username: 'Erabiltzaile-izena'

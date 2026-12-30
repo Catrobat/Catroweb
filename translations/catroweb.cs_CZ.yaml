@@ -446,6 +446,7 @@ login:
     or: "nebo"
   passOrUser: Tvé heslo nebo uživatelské jméno bylo nesprávné.
   accountSuspended: 'Tvůj účet byl pozastaven. Pokud si myslíš, že jde o chybu, kontaktuj prosím podporu.'
+  tooManyAttempts: 'Příliš mnoho pokusů. Počkej pár minut a zkus to znovu.'
   recoverPassSend: Na tvou e-mailovou adresu byl odeslán e-mail. Zkontroluj prosím svou schránku.
   alreadyReset: Heslo pro tohoto uživatele už bylo během posledních 24 hodin vyžádáno.
   username: Uživatelské jméno

@@ -426,6 +426,7 @@ login:
     or: "sau"
   passOrUser: "Parola sau numele de utilizator au fost incorecte."
   accountSuspended: "Contul tău a fost suspendat. Dacă crezi că este o greșeală, contactează asistența."
+  tooManyAttempts: 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.'
   recoverPassSend: "Ți-am trimis un e-mail. Verifică-ți căsuța de e-mail."
   alreadyReset: "Parola pentru acest utilizator a fost deja solicitată în ultimele 24 de ore."
   username: nume de utilizator

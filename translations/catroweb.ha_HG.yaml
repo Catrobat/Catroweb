@@ -426,6 +426,7 @@ login:
     or: "ko"
   passOrUser: "Kalmar sirrinka ko sunan mai amfani ba daidai ba ne."
   accountSuspended: "An dakatar da asusunka. Idan kana ganin kuskure ne, don Allah tuntuɓi tallafi."
+  tooManyAttempts: 'Ƙoƙari da yawa. Don Allah jira ''yan mintuna ka sake gwadawa.'
   recoverPassSend: "An aika imel zuwa adireshin imel ɗinka. Don Allah duba akwatin saƙonka."
   alreadyReset: "An riga an nemi kalmar sirri don wannan mai amfani a cikin awanni 24 da suka gabata."
   username: "Sunan mai amfani"
