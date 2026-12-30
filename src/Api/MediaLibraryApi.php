@@ -335,7 +335,7 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       );
       $response = $this->facade->getResponseManager()->createAssetsResponse($assets, $limit, $offset);
     } else {
-      $cursor_data = $this->decodeKeysetCursor($cursor);
+      $cursor_data = 'name' === $sort_by ? $this->decodeNameKeysetCursor($cursor) : $this->decodeKeysetCursor($cursor);
       if (null === $cursor_data && null !== $cursor && '' !== $cursor) {
         $responseCode = Response::HTTP_BAD_REQUEST;
 
@@ -604,5 +604,25 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     }
 
     return $flavors;
+  }
+
+  /**
+   * A name may contain the "|" separator or be empty, so the id is what follows the last "|".
+   *
+   * @return array{value: string, id: string}|null
+   */
+  private function decodeNameKeysetCursor(?string $cursor): ?array
+  {
+    $decoded = base64_decode($cursor ?? '', true);
+    if (false === $decoded) {
+      return null;
+    }
+
+    $separator = strrpos($decoded, '|');
+    if (false === $separator || $separator === strlen($decoded) - 1) {
+      return null;
+    }
+
+    return ['value' => substr($decoded, 0, $separator), 'id' => substr($decoded, $separator + 1)];
   }
 }

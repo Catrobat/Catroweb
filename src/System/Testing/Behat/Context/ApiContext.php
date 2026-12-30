@@ -75,6 +75,9 @@ class ApiContext implements Context
 
   private ?string $saved_cursor = null;
 
+  /** @var list<array{id: string, name: string}> the items on every page, in order */
+  private array $paged_items = [];
+
   private ?string $stored_project_id = null;
 
   // to df ->function
@@ -920,6 +923,48 @@ class ApiContext implements Context
     Assert::assertArrayHasKey('next_cursor', $data, 'Response does not contain next_cursor');
     Assert::assertNotNull($data['next_cursor'], 'next_cursor is null — no more pages');
     $this->saved_cursor = $data['next_cursor'];
+  }
+
+  /**
+   * Follows next_cursor from the first page to the last and collects the id and name of the items, in order.
+   *
+   * @throws \JsonException
+   */
+  #[\Behat\Step\When('I request every page of :url')]
+  public function iRequestEveryPageOf(string $url): void
+  {
+    $this->paged_items = [];
+    $separator = str_contains($url, '?') ? '&' : '?';
+    $cursor = null;
+    for ($page = 1; $page <= 50; ++$page) {
+      $this->iRequestWith('GET', null === $cursor ? $url : $url.$separator.'cursor='.urlencode($cursor));
+      $response = $this->getKernelBrowser()->getResponse();
+      $content = $response->getContent() ?: '';
+      Assert::assertSame(200, $response->getStatusCode(), sprintf('Page %d: %s', $page, $content));
+      $data = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+      foreach ($data['data'] as $item) {
+        $this->paged_items[] = ['id' => $item['id'], 'name' => $item['name']];
+      }
+
+      if (!$data['has_more']) {
+        return;
+      }
+
+      $cursor = $data['next_cursor'];
+    }
+
+    Assert::fail(sprintf('Still more pages after 50: %s', json_encode($this->paged_items, JSON_THROW_ON_ERROR)));
+  }
+
+  /**
+   * @throws \JsonException
+   */
+  #[\Behat\Step\Then('the pages should list these items in order:')]
+  public function thePagesShouldListTheseItemsInOrder(TableNode $table): void
+  {
+    $expected = array_map(static fn (array $row): array => ['id' => $row['id'], 'name' => $row['name']], $table->getHash());
+    $actual = json_encode($this->paged_items, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    Assert::assertSame($expected, $this->paged_items, 'Items on all pages: '.$actual);
   }
 
   /**
