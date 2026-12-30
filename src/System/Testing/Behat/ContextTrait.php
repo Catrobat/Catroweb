@@ -470,6 +470,10 @@ trait ContextTrait
       $banner->setProject($project);
     }
 
+    if (isset($config['studio_id']) && '' !== $config['studio_id']) {
+      $banner->setStudio($this->getStudioManager()?->findStudioById($config['studio_id']));
+    }
+
     $this->getManager()->persist($banner);
     if ($andFlush) {
       $this->getManager()->flush();
