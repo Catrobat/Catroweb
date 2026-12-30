@@ -446,6 +446,7 @@ login:
     or: "o"
   passOrUser: Su contraseña o nombre de usuario era incorrecto.
   accountSuspended: 'Tu cuenta ha sido suspendida. Si crees que es un error, ponte en contacto con el soporte.'
+  tooManyAttempts: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.'
   recoverPassSend: Un correo electrónico ha sido enviado a tu dirección de correo electrónico. Por favor revise su bandeja de entrada.
   alreadyReset: La contraseña para este usuario ya ha sido solicitada en las últimas 24 horas.
   username: Usuario

@@ -446,6 +446,7 @@ login:
     or: "atau"
   passOrUser: "Kata laluan atau nama pengguna kamu salah."
   accountSuspended: "Akaun kamu telah digantung. Jika kamu percaya ini satu kesilapan, sila hubungi pihak sokongan."
+  tooManyAttempts: 'Terlalu banyak cubaan. Sila tunggu beberapa minit dan cuba lagi.'
   recoverPassSend: "Satu e-mel telah dihantar ke alamat e-mel kamu. Sila semak peti masuk kamu."
   alreadyReset: "Kata laluan untuk pengguna ini telah diminta dalam tempoh 24 jam yang lalu."
   username: Nama Pengguna

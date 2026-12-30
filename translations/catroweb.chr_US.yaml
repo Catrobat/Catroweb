@@ -423,6 +423,7 @@ login:
     forgetPassword: 'ᎤᏕᎵᏛ ᎧᏁᎢᏍᏗ ᏣᏓᏅᏛᎮᎸᏍᎪ?'
   passOrUser: 'ᎤᏕᎵᏛ ᎧᏁᎢᏍᏗ ᎠᎴᏱᎩ ᏕᏣᏙᎥ ᎥᏝ ᎣᏏᏳ ᏱᎩ.'
   accountSuspended: 'ᏕᏣᏙᎥ ᎠᎦᏘᏴᏒ. ᎢᏳᏃ ᎤᏲ ᏣᏓᏅᏖᏍᎨᏍᏗ, ᏗᏍᏕᎵᏍᎩ ᎯᏬᏁᏓ.'
+  tooManyAttempts: 'ᎤᏣᏘ ᏂᎪᎯᎸ ᏣᏯᏛᏁᎸ. ᎢᏳᎾᎩᏛ ᎢᏯᏔᏬᏍᏔᏅ ᎯᎦᏘᏓ ᎠᎴ ᏔᎵᏁ ᎯᏯᏛᏁᎢ.'
   recoverPassSend: 'Email ᏣᏅᏍᏔᏅ. ᏣᏤᎵ email ᎯᎦᏔ.'
   alreadyReset: 'ᎯᎠ ᏴᏫ ᎤᏤᎵ ᎤᏕᎵᏛ ᎧᏁᎢᏍᏗ ᎦᏳᎳ ᎦᏔᏲᏒ 24 ᏧᏒᎯᏛ ᎢᏳᏟᎶᏛ ᎤᏁᏙᎸ.'
   username: 'ᏕᏣᏙᎥ'

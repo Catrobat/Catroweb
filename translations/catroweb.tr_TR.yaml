@@ -446,6 +446,7 @@ login:
     or: "veya"
   passOrUser: Kullanıcı adı veya şifre yanlış.
   accountSuspended: 'Hesabın askıya alındı. Bunun bir hata olduğunu düşünüyorsan lütfen destek ekibiyle iletişime geç.'
+  tooManyAttempts: 'Çok fazla deneme. Lütfen birkaç dakika bekle ve tekrar dene.'
   recoverPassSend: Adresinize bir e-posta gönderildi. Lütfen gelen kutunuzu kontrol edin.
   alreadyReset: Bu kullanıcının şifresi son 24 saat içinde istendi.
   username: Kullanıcı adı

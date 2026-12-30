@@ -446,6 +446,7 @@ login:
     or: "tai"
   passOrUser: Salasanasi tai käyttäjänimesi oli väärä.
   accountSuspended: 'Tilisi on jäädytetty. Jos uskot tämän olevan virhe, ota yhteyttä tukeen.'
+  tooManyAttempts: 'Liian monta yritystä. Odota muutama minuutti ja yritä uudelleen.'
   recoverPassSend: Sähköpostiosoitteeseesi lähetettiin viesti. Tarkista saapuneet viestisi.
   alreadyReset: Tämän käyttäjän salasanaa on jo pyydetty viimeisen 24 tunnin aikana.
   username: Käyttäjänimi

@@ -446,6 +446,7 @@ login:
     or: "ali"
   passOrUser: Uporabniško ime ali geslo je napačno.
   accountSuspended: 'Tvoj račun je bil začasno onemogočen. Če meniš, da gre za napako, se obrni na podporo.'
+  tooManyAttempts: 'Preveč poskusov. Počakaj nekaj minut in poskusi znova.'
   recoverPassSend: 'Na tvoj e-poštni naslov smo poslali sporočilo. Preveri svoj poštni predal.'
   alreadyReset: 'Geslo za tega uporabnika je bilo v zadnjih 24 urah že zahtevano.'
   username: Uporabniško ime

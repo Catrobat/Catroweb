@@ -446,6 +446,7 @@ login:
     or: "ou"
   passOrUser: 'O teu contrasinal ou nome de usuario non era correcto.'
   accountSuspended: 'A túa conta foi suspendida. Se cres que é un erro, contacta co soporte.'
+  tooManyAttempts: 'Demasiados intentos. Agarda uns minutos e téntao de novo.'
   recoverPassSend: 'Enviamos un correo ao teu enderezo de correo electrónico. Revisa a túa caixa de entrada.'
   alreadyReset: 'O contrasinal deste usuario xa se solicitou nas últimas 24 horas.'
   username: Usuario

@@ -426,6 +426,7 @@ login:
     or: "neɣ"
   passOrUser: "Awal-ik uffir neɣ isem-ik n useqdac d arameɣtu."
   accountSuspended: "Amiḍan-ik yettwaḥbes. Ma tɣileḍ d tuccḍa, ttxil-k nermes tallalt."
+  tooManyAttempts: 'Aṭas n yineɛruḍen. Ttxil-k rǧu kra n tesdatin syen ɛreḍ tikkelt-nniḍen.'
   recoverPassSend: "Yettwazen yimayl ɣer tansa-ik imayl. Ttxil-k senqed tanaka-ik."
   alreadyReset: "Awal uffir n useqdac-a yettwasuter yakan deg 24 n yisragen ineggura."
   username: "Isem n useqdac"

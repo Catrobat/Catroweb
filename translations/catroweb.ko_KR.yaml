@@ -426,6 +426,7 @@ login:
     or: "또는"
   passOrUser: 사용자 이름 또는 암호가 잘못되었습니다.
   accountSuspended: "계정이 정지되었어요. 오류라고 생각되면 고객 지원에 문의해 주세요."
+  tooManyAttempts: '시도 횟수가 너무 많아요. 몇 분 기다린 후 다시 시도해 주세요.'
   recoverPassSend: 이메일이 귀하의 이메일 주소로 보냈습니다. 받은 편지함을 확인하시기 바랍니다.
   alreadyReset: 이 사용자 암호는 지난 24시간안에 이미 요청했습니다.
   username: 아이디

@@ -446,6 +446,7 @@ login:
     or: "lub"
   passOrUser: Twoje hasło lub nazwa użytkownika były nieprawidłowe.
   accountSuspended: 'Twoje konto zostało zawieszone. Jeśli uważasz, że to pomyłka, skontaktuj się z pomocą techniczną.'
+  tooManyAttempts: 'Za dużo prób. Poczekaj kilka minut i spróbuj ponownie.'
   recoverPassSend: E-mail został wysłany na Twój adres. Sprawdź swoją skrzynkę odbiorczą.
   alreadyReset: Hasło tego użytkownika zostało już wysłane w ciągu ostatnich 24 godzin.
   username: Nazwa użytkownika

@@ -446,6 +446,7 @@ login:
     or: "və ya"
   passOrUser: 'Şifrən və ya istifadəçi adın yanlışdır.'
   accountSuspended: 'Hesabın dayandırılıb. Bunun səhv olduğunu düşünürsənsə, dəstək xidməti ilə əlaqə saxla.'
+  tooManyAttempts: 'Çox sayda cəhd. Bir neçə dəqiqə gözlə və yenidən cəhd et.'
   recoverPassSend: 'Sənə e-poçt göndərildi. Gələnlər qutunu yoxla.'
   alreadyReset: 'Bu istifadəçi üçün şifrə son 24 saat ərzində artıq istənilib.'
   username: İstifadəçi adı

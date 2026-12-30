@@ -426,6 +426,7 @@ login:
     or: "ma ọ bụ"
   passOrUser: 'Okwuntụghe ma ọ bụ aha njirimara gị ezighi ezi.'
   accountSuspended: 'E kwụsịtụla akaụntụ gị. Ọ bụrụ na i chere na nke a bụ njehie, biko kpọtụrụ ndị nkwado.'
+  tooManyAttempts: 'Ọtụtụ mgbalị karịrị akarị. Biko chere nkeji ole na ole ma nwaa ọzọ.'
   recoverPassSend: 'E zigara ozi-e na adreesị ozi-e gị. Biko lelee igbe ozi gị.'
   alreadyReset: "A rịọọlarị okwuntụghe maka onye ọrụ a n'ime awa 24 gara aga."
   username: 'Aha njirimara'

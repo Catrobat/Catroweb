@@ -446,6 +446,7 @@ login:
     or: "of"
   passOrUser: 'Je wachtwoord of gebruikersnaam is onjuist.'
   accountSuspended: 'Je account is geschorst. Als je denkt dat dit een fout is, neem dan contact op met de ondersteuning.'
+  tooManyAttempts: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.'
   recoverPassSend: 'Er is een e-mail naar je e-mailadres gestuurd. Kijk in je inbox.'
   alreadyReset: 'Het wachtwoord voor deze gebruiker is in de afgelopen 24 uur al aangevraagd.'
   username: Gebruikersnaam

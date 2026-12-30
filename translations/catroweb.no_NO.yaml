@@ -446,6 +446,7 @@ login:
     or: "eller"
   passOrUser: Ditt passord eller brukernavn er feil.
   accountSuspended: 'Kontoen din er suspendert. Hvis du mener dette er en feil, ta kontakt med brukerstøtten.'
+  tooManyAttempts: 'For mange forsøk. Vent noen minutter og prøv igjen.'
   recoverPassSend: En e-post ble sendt til e-postadressen din. Vennligst sjekk innboksen din.
   alreadyReset: Passordet for denne brukeren har allerede blitt bedt om de siste 24 timene.
   username: Brukernavn

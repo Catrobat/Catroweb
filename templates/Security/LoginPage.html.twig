@@ -30,6 +30,12 @@
         <div id="login-alert-suspended" class="alert alert-warning col-sm-12" role="alert">
           {{ 'login.accountSuspended'|trans({}, 'catroweb') }}
         </div>
+        <div id="login-alert-throttled" class="alert alert-warning col-sm-12" role="alert">
+          {{ 'login.tooManyAttempts'|trans({}, 'catroweb') }}
+        </div>
+        <div id="login-alert-error" class="alert alert-danger col-sm-12" role="alert">
+          {{ 'somethingWentWrong'|trans({}, 'catroweb') }}
+        </div>
         {% if error is defined and error %}
           <div id="login-auth-error" class="alert alert-danger col-sm-12">
             {% if error.messageKey == constant('App\\Security\\SuspendedUserChecker::MESSAGE_KEY') %}
