@@ -36,6 +36,22 @@ Feature: Studio admins hand out invite codes, pupils join private studios with t
     And I should see 2 ".studio-invite__qr"
     And the element "#studio-invite-list" should contain "/studio/join/"
 
+  Scenario: An admin creates an invite code with an expiry date
+    Given I log in as "StudioAdmin"
+    And I am on "/app/studio/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#top-app-bar__btn-options"
+    And I wait 500 milliseconds
+    And I click "#top-app-bar__btn-edit-studio"
+    And I wait for the element "#studio-admin-settings-modal" to be visible
+    And I wait for AJAX to finish
+    And I fill in the element "#studio-invite-expires" with "2099-12-31"
+    And I click "#studio-invite-create"
+    And I wait for AJAX to finish
+    Then I should see 2 ".studio-invite"
+    And the element "#studio-invite-list" should contain "2099"
+
   Scenario: An admin copies an invite link without access to the Clipboard API
     Given I log in as "StudioAdmin"
     And I am on "/app/studio/1"
