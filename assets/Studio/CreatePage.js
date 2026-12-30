@@ -136,11 +136,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const fileInput = document.getElementById('studio-file-input')
+  const uploadCoverButton = document.getElementById('studio-upload-cover-button')
   const fileName = document.getElementById('studio-file-name')
   const previewImage = document.getElementById('studio-preview-image')
   const deleteButton = document.getElementById('studio-delete-button')
   const emptyFileMsg = fileName.textContent
   let currentFileName = emptyFileMsg
+
+  if (uploadCoverButton) {
+    uploadCoverButton.addEventListener('click', (event) => {
+      if (event.target !== fileInput) {
+        fileInput.click()
+      }
+    })
+  }
 
   fileInput.addEventListener('change', async (event) => {
     const version = ++selectionVersion
