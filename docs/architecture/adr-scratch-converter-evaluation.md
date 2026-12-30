@@ -42,7 +42,8 @@ Scratch is served from Share without converting again.
   of all the sprite's sounds.
 - **Variable monitors:** visible saved variable monitors are restored at their saved positions, including
   Scratch 2 watchers. Default monitors show the variable name and live value; large monitors show the value.
-  Show/hide-variable blocks refer to the same displayed monitor. List monitors remain unsupported.
+  Show/hide-variable blocks refer to the same displayed monitor, so "show variable" puts a hidden one at its saved
+  position too. List monitors remain unsupported.
 - **Touch keys:** a small keyboard icon toggles the generated key buttons. They start hidden so menus and
   sprites remain visible; hiding them clears held-key state. The stage size and game coordinates stay unchanged.
 - **Start-up state:** Pocket Code stores none. The background sets variables and lists, then `BroadcastWait
