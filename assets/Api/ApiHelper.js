@@ -29,26 +29,35 @@ export class ApiFetch {
     const response = await this.generateAuthenticatedFetch()
 
     let data
-    switch (this.expect) {
-      case 'json':
-        data = await response.json()
-        break
-      case 'text':
-        data = await response.text()
-        break
-      case 'blob':
-        data = await response.blob()
-        break
-      case 'arrayBuffer':
-        data = await response.arrayBuffer()
-        break
+    try {
+      switch (this.expect) {
+        case 'json':
+          data = await response.json()
+          break
+        case 'text':
+          data = await response.text()
+          break
+        case 'blob':
+          data = await response.blob()
+          break
+        case 'arrayBuffer':
+          data = await response.arrayBuffer()
+          break
+      }
+    } catch (cause) {
+      if (response.ok) throw cause
+      const error = new Error(`ERROR ${response.status}: Failed to read response body`, { cause })
+      error.status = response.status
+      throw error
     }
 
     if (response.ok) {
       return Promise.resolve(data)
     } else {
       const errorMessage = `ERROR ${response.status}: ${JSON.stringify(data)}`
-      return Promise.reject(new Error(errorMessage))
+      const error = new Error(errorMessage)
+      error.status = response.status
+      return Promise.reject(error)
     }
   }
 }
