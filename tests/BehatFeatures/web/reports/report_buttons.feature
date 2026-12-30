@@ -66,6 +66,52 @@ Feature: Report button visibility and dialog
     Then the element "#top-app-bar__btn-report-user" should not exist
 
   # ---------------------------------------------------------------------------
+  # Studio report button
+  # ---------------------------------------------------------------------------
+
+  Scenario: Pending studio report handoff resumes once after login
+    Given there are studios:
+      | id | name    | description | allow_comments | is_public |
+      | 1  | studio1 | description | true           | true      |
+    And I am on "/app/studio/1"
+    And I wait for the page to be loaded
+    When I click "#top-app-bar__btn-report-studio"
+    And I wait for the page to be loaded
+    Then I should be on "/app/login"
+    And I fill in "_username" with "User2"
+    And I fill in "_password" with "123456"
+    And I press "Login"
+    And I wait for the page to be loaded
+    Then I wait for the element ".swal2-popup .report-dialog" to be visible
+    And I click ".swal2-cancel"
+    And I wait 500 milliseconds
+    When I reload the page
+    And I wait for the page to be loaded
+    Then I wait for the element "#header-visibility" to contain "public"
+    And I wait 500 milliseconds
+    And the element ".swal2-popup" should not exist
+
+  Scenario: Pending studio report handoff is dropped for the studio admin
+    Given there are studios:
+      | id | name    | description | allow_comments | is_public |
+      | 1  | studio1 | description | true           | true      |
+    And there are studio users:
+      | id                                   | user     | studio_id | role  |
+      | 00000000-0000-0000-0000-000000000001 | Catrobat | 1         | admin |
+    And I am on "/app/studio/1"
+    And I wait for the page to be loaded
+    When I click "#top-app-bar__btn-report-studio"
+    And I wait for the page to be loaded
+    Then I should be on "/app/login"
+    And I fill in "_username" with "Catrobat"
+    And I fill in "_password" with "123456"
+    And I press "Login"
+    And I wait for the page to be loaded
+    Then I wait for the element "#header-visibility" to contain "public"
+    And I wait 500 milliseconds
+    And the element ".swal2-popup" should not exist
+
+  # ---------------------------------------------------------------------------
   # Comment report button
   # ---------------------------------------------------------------------------
 

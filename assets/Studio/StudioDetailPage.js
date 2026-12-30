@@ -177,32 +177,57 @@ async function uploadCoverImage(url, file) {
 
 // Report studio button
 const reportStudioBtn = document.getElementById('top-app-bar__btn-report-studio')
-if (reportStudioBtn) {
-  import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
-    reportStudioBtn.addEventListener('click', () => {
-      showReportDialog({
-        contentType: reportStudioBtn.dataset.contentType,
-        contentId: reportStudioBtn.dataset.contentId,
-        apiUrl: reportStudioBtn.dataset.reportUrl,
-        loginUrl: reportStudioBtn.dataset.loginUrl,
-        isLoggedIn: reportStudioBtn.dataset.loggedIn === 'true',
-        translations: {
-          title: reportStudioBtn.dataset.transReportTitle,
-          submit: reportStudioBtn.dataset.transReportSubmit,
-          cancel: reportStudioBtn.dataset.transReportCancel,
-          success: reportStudioBtn.dataset.transReportSuccess,
-          error: reportStudioBtn.dataset.transReportError,
-          duplicate: reportStudioBtn.dataset.transReportDuplicate,
-          trustTooLow: reportStudioBtn.dataset.transReportTrustTooLow,
-          rateLimited: reportStudioBtn.dataset.transReportRateLimited,
-          notePlaceholder: reportStudioBtn.dataset.transReportPlaceholder,
-          unverified: reportStudioBtn.dataset.transReportUnverified,
-          suspended: reportStudioBtn.dataset.transReportSuspended,
-          ...reportDialogTexts(reportStudioBtn.dataset),
-        },
-      })
-    })
+reportStudioBtn?.addEventListener('click', openStudioReport)
+
+async function openStudioReport() {
+  const { showReportDialog, reportDialogTexts } = await import('../Moderation/ReportDialog')
+  showReportDialog({
+    contentType: reportStudioBtn.dataset.contentType,
+    contentId: reportStudioBtn.dataset.contentId,
+    apiUrl: reportStudioBtn.dataset.reportUrl,
+    loginUrl: reportStudioBtn.dataset.loginUrl,
+    isLoggedIn: reportStudioBtn.dataset.loggedIn === 'true',
+    translations: {
+      title: reportStudioBtn.dataset.transReportTitle,
+      submit: reportStudioBtn.dataset.transReportSubmit,
+      cancel: reportStudioBtn.dataset.transReportCancel,
+      success: reportStudioBtn.dataset.transReportSuccess,
+      error: reportStudioBtn.dataset.transReportError,
+      duplicate: reportStudioBtn.dataset.transReportDuplicate,
+      trustTooLow: reportStudioBtn.dataset.transReportTrustTooLow,
+      rateLimited: reportStudioBtn.dataset.transReportRateLimited,
+      notePlaceholder: reportStudioBtn.dataset.transReportPlaceholder,
+      unverified: reportStudioBtn.dataset.transReportUnverified,
+      suspended: reportStudioBtn.dataset.transReportSuspended,
+      ...reportDialogTexts(reportStudioBtn.dataset),
+    },
   })
+}
+
+// Re-open one pending report handoff once after login on the matching studio. It waits for the
+// user's role: admins can't report their own studio.
+function resumeStudioReport(isAdmin) {
+  if (reportStudioBtn?.dataset.loggedIn !== 'true') return
+
+  const pending = sessionStorage.getItem('pendingAction')
+  if (!pending) return
+
+  try {
+    const pendingAction = JSON.parse(pending)
+    if (
+      pendingAction?.actionType !== 'report' ||
+      pendingAction.contentType !== reportStudioBtn.dataset.contentType ||
+      pendingAction.contentId !== reportStudioBtn.dataset.contentId
+    ) {
+      return
+    }
+
+    sessionStorage.removeItem('pendingAction')
+    if (!isAdmin) openStudioReport()
+  } catch (error) {
+    console.error('Failed to parse pending report handoff', error)
+    sessionStorage.removeItem('pendingAction')
+  }
 }
 
 // Admin settings form submission via API
@@ -306,6 +331,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const studio = await response.json()
     renderHeader(header, studio)
     initDescriptionToggle()
+    resumeStudioReport(studio.user_role === 'admin')
 
     // Pass user role to the project-list Stimulus controller
     const projectPane = document.getElementById('projects-pane')
