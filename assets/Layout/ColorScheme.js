@@ -9,9 +9,23 @@ import { copyToClipboard } from '../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { SnackbarDuration, showSnackbar } from './Snackbar'
 
-const getStoredTheme = () => localStorage.getItem('theme')
-const setStoredTheme = (theme) => localStorage.setItem('theme', theme)
-const getSelectedTheme = () => {
+export const getStoredTheme = () => {
+  try {
+    return localStorage.getItem('theme')
+  } catch {
+    return null
+  }
+}
+
+export const setStoredTheme = (theme) => {
+  try {
+    localStorage.setItem('theme', theme)
+  } catch {
+    // Ignore storage access errors in private browsing or restricted contexts.
+  }
+}
+
+export const getSelectedTheme = () => {
   const storedTheme = getStoredTheme()
 
   return storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'auto'
