@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9ee6df2427654b1e55b1f8d552f20b9c",
+    "content-hash": "532e54b55dd5366a82162e3e1d4b807d",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -11504,16 +11504,16 @@
         },
         {
             "name": "symfony/stimulus-bundle",
-            "version": "v3.8.0",
+            "version": "v3.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/stimulus-bundle.git",
-                "reference": "73b7f7dd24fc7d0f103ec1f03e48452f70792772"
+                "reference": "dde5cb42fedf8e0496ef7e29c73dc831f50b651e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/stimulus-bundle/zipball/73b7f7dd24fc7d0f103ec1f03e48452f70792772",
-                "reference": "73b7f7dd24fc7d0f103ec1f03e48452f70792772",
+                "url": "https://api.github.com/repos/symfony/stimulus-bundle/zipball/dde5cb42fedf8e0496ef7e29c73dc831f50b651e",
+                "reference": "dde5cb42fedf8e0496ef7e29c73dc831f50b651e",
                 "shasum": ""
             },
             "require": {
@@ -11556,7 +11556,7 @@
                 "symfony-ux"
             ],
             "support": {
-                "source": "https://github.com/symfony/stimulus-bundle/tree/v3.8.0"
+                "source": "https://github.com/symfony/stimulus-bundle/tree/v3.9.0"
             },
             "funding": [
                 {
@@ -11576,7 +11576,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-22T06:49:09+00:00"
+            "time": "2026-12-11T10:40:37+00:00"
         },
         {
             "name": "symfony/stopwatch",
@@ -19867,16 +19867,16 @@
         },
         {
             "name": "symfony/web-profiler-bundle",
-            "version": "v8.2.1",
+            "version": "v8.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/web-profiler-bundle.git",
-                "reference": "02b5c30555b5db71b1640064de40f39e6c498607"
+                "reference": "a1262cba6b5b9e3e3bb2662d8b318258cd0a181b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/web-profiler-bundle/zipball/02b5c30555b5db71b1640064de40f39e6c498607",
-                "reference": "02b5c30555b5db71b1640064de40f39e6c498607",
+                "url": "https://api.github.com/repos/symfony/web-profiler-bundle/zipball/a1262cba6b5b9e3e3bb2662d8b318258cd0a181b",
+                "reference": "a1262cba6b5b9e3e3bb2662d8b318258cd0a181b",
                 "shasum": ""
             },
             "require": {
@@ -19931,7 +19931,7 @@
                 "dev"
             ],
             "support": {
-                "source": "https://github.com/symfony/web-profiler-bundle/tree/v8.2.1"
+                "source": "https://github.com/symfony/web-profiler-bundle/tree/v8.2.2"
             },
             "funding": [
                 {
@@ -19951,7 +19951,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-07T18:36:22+00:00"
+            "time": "2026-12-16T07:52:44+00:00"
         },
         {
             "name": "vimeo/psalm",
