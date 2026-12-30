@@ -16,6 +16,7 @@ export function MediaLib(
 
   function getCategoryFiles(_categoryId, mediaSearchPath, flavor) {
     let downloadList = []
+    let hasFailed = false
     let displayedAssets = 0
 
     const downloadBtn = document.getElementById('top-app-bar__btn-download-selection')
@@ -66,6 +67,8 @@ export function MediaLib(
     let isLoading = false
     let hasMore = true
 
+    const loadErrorEl = document.getElementById('load-error')
+
     function removeSkeletonMediaItems() {
       if (skeletonMediaItems) {
         skeletonMediaItems.remove()
@@ -103,6 +106,10 @@ export function MediaLib(
       }
 
       isLoading = true
+      hasFailed = false
+      if (loadErrorEl) {
+        loadErrorEl.style.display = 'none'
+      }
       let loadedSuccessfully = false
       fetch(buildUrl(nextCursor))
         .then((response) => {
@@ -267,6 +274,10 @@ export function MediaLib(
         .catch((error) => {
           console.error(`Error loading media library category ${categoryName}`, error)
           removeSkeletonMediaItems()
+          hasFailed = true
+          if (loadErrorEl) {
+            loadErrorEl.style.display = 'block'
+          }
         })
         .finally(() => {
           isLoading = false
@@ -286,13 +297,15 @@ export function MediaLib(
     }
 
     window.addEventListener('scroll', () => {
-      if (isLoading || !hasMore) {
+      if (isLoading || !hasMore || hasFailed) {
         return
       }
       if (isNearPageEnd()) {
         loadMoreAssets()
       }
     })
+
+    document.getElementById('load-error-retry')?.addEventListener('click', loadMoreAssets)
 
     loadMoreAssets()
   }
