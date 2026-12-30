@@ -209,10 +209,10 @@ async function openStudioReport() {
 function resumeStudioReport(isAdmin) {
   if (reportStudioBtn?.dataset.loggedIn !== 'true') return
 
-  const pending = sessionStorage.getItem('pendingAction')
-  if (!pending) return
-
   try {
+    const pending = sessionStorage.getItem('pendingAction')
+    if (!pending) return
+
     const pendingAction = JSON.parse(pending)
     if (
       pendingAction?.actionType !== 'report' ||
@@ -226,7 +226,11 @@ function resumeStudioReport(isAdmin) {
     if (!isAdmin) openStudioReport()
   } catch (error) {
     console.error('Failed to parse pending report handoff', error)
-    sessionStorage.removeItem('pendingAction')
+    try {
+      sessionStorage.removeItem('pendingAction')
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
   }
 }
 
