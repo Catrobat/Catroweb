@@ -364,6 +364,7 @@ export function ProjectComments(config) {
         const fragment = document.createDocumentFragment()
         comments.forEach((comment) => {
           if (!comment) return
+          if (comment.id != null && document.getElementById(`comment-${comment.id}`)) return
           fragment.appendChild(buildCommentElement(comment, isRepliesPage))
         })
         commentsWrapper.appendChild(fragment)

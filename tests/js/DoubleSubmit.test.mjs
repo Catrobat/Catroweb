@@ -483,3 +483,110 @@ test('a pending studio invite submission ignores repeated form submits and allow
   requests[1].resolve(new Response(null, { status: 500 }))
   await retry
 })
+
+test('a comment posted while the first page is loading is not rendered twice', async () => {
+  const button = makeButton()
+  const message = { value: 'Hi', addEventListener() {} }
+  const comments = { dataset: { pathCommentsListUrl: '/comments', currentUserId: '1' } }
+  const wrapperChildren = []
+  const commentsWrapper = {
+    prepend(el) {
+      wrapperChildren.unshift(el)
+    },
+    appendChild(node) {
+      wrapperChildren.push(...(node.children ?? [node]))
+    },
+  }
+  const makeNode = (tag) => {
+    const el = makeSpinnerElement(tag)
+    el.dataset = {}
+    el.classList = { add() {}, remove() {}, contains: () => false }
+    el.style = {}
+    el.children = []
+    el.setAttribute = () => {}
+    el.addEventListener = () => {}
+    el.querySelector = () => null
+    el.querySelectorAll = () => []
+    el.replaceChildren = () => {}
+    el.appendChild = (child) => {
+      el.children.push(child)
+      return child
+    }
+    el.cloneNode = () => makeNode(tag)
+    return el
+  }
+  const { fetch, requests } = makeFetch()
+  const context = {
+    withDisabledButton,
+    fetch,
+    console,
+    createPictureElement: () => makeNode('picture'),
+    getPageLocales: () => ['en'],
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    URLSearchParams,
+    window: { location: {}, addEventListener() {} },
+    document: {
+      addEventListener() {},
+      createDocumentFragment: () => ({
+        children: [],
+        appendChild(el) {
+          this.children.push(el)
+        },
+      }),
+      createElement: makeNode,
+      createElementNS: makeNode,
+      getElementById: (id) => wrapperChildren.find((el) => el.id === id) ?? null,
+      getElementsByClassName: () => [],
+      querySelectorAll: () => [],
+      querySelector: (selector) =>
+        ({
+          '#comment-post-button': button,
+          '#comment-message': message,
+          '#comment-cancel-button': makeButton(),
+          '#comments-wrapper': commentsWrapper,
+          '.js-project-comments': comments,
+        })[selector] ?? null,
+    },
+  }
+  runInNewContext(`${read('Project/ProjectComments.js')}\nProjectComments({})`, context)
+
+  button.click()
+  const postRequest = requests.find(({ method }) => method === 'POST')
+  const listRequest = requests.find(({ method }) => method === 'GET')
+
+  postRequest.resolve(
+    Response.json({
+      id: 'c-1',
+      message: 'Hi',
+      created_at: '2026-12-30T00:00:00Z',
+      user: { id: '1', username: 'ada' },
+    }),
+  )
+  await setImmediate()
+
+  listRequest.resolve(
+    Response.json({
+      data: [
+        {
+          id: 'c-1',
+          message: 'Hi',
+          created_at: '2026-12-30T00:00:00Z',
+          user: { id: '1', username: 'ada' },
+        },
+        {
+          id: 'c-2',
+          message: 'Older',
+          created_at: '2026-12-29T00:00:00Z',
+          user: { id: '2', username: 'grace' },
+        },
+      ],
+      has_more: false,
+    }),
+  )
+  await setImmediate()
+
+  assert.deepEqual(
+    wrapperChildren.map((el) => el.id),
+    ['comment-c-1', 'comment-c-2'],
+  )
+})
