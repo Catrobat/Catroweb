@@ -80,6 +80,15 @@ searchInput?.addEventListener('input', () => {
 searchInput?.addEventListener('change', () => {
   controlTopBarSearchClearButton()
 })
+searchInput?.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || event.isComposing) return
+  event.preventDefault()
+  if (searchInput.value) {
+    clearTopBarSearch()
+  } else {
+    handleSearchBackButton()
+  }
+})
 searchForm?.addEventListener('submit', (event) => {
   submitSearchForm(event)
 })
@@ -162,6 +171,7 @@ function closeSearchBar() {
   searchBarPushedState = false
   sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
   showTopBarDefault()
+  searchButton?.focus()
 }
 
 function handleSearchBackButton() {
@@ -184,7 +194,7 @@ function handleSearchBackButton() {
   } else if (window.history.length > 1) {
     window.history.back()
   } else {
-    showTopBarDefault()
+    closeSearchBar()
   }
 }
 
