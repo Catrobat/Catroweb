@@ -572,6 +572,7 @@ api:
     parentEmailMissing: E-mail roditelja je obavezan za korisnike mlađe od 14 godina
     parentEmailInvalid: E-mail roditelja nije ispravan
     parentEmailSameAsUser: E-mail roditelja mora se razlikovati od tvoje e-mail adrese
+    aboutTooLong: 'Tekst „O meni“ je predug'
     currentlyWorkingOnTooLong: 'Tekst „Trenutno radim na“ je predug'
   updateUser:
     currentPasswordMissing: Nedostaje trenutna lozinka

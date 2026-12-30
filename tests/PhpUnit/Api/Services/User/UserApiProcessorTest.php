@@ -95,6 +95,22 @@ class UserApiProcessorTest extends TestCase
     $this->updateUser($mailer, ['email' => 'new@example.com'], false);
   }
 
+  public function testAnAboutIsSanitized(): void
+  {
+    $sanitized = $this->createProcessor()->sanitizeAbout('Mail me at x@y.io');
+
+    $this->assertStringNotContainsString('x@y.io', (string) $sanitized);
+  }
+
+  public function testAnAboutOverTwiceTheLimitIsNotSanitized(): void
+  {
+    $text_sanitizer = $this->createMock(TextSanitizer::class);
+    $text_sanitizer->expects($this->never())->method('sanitize');
+    $text = str_repeat('a', 2 * User::MAX_ABOUT_LENGTH + 1);
+
+    $this->assertSame($text, $this->createProcessor($text_sanitizer)->sanitizeAbout($text));
+  }
+
   public function testACurrentlyWorkingOnIsSanitized(): void
   {
     $sanitized = $this->createProcessor()->sanitizeCurrentlyWorkingOn('Mail me at x@y.io');

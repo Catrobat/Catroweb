@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'O e-mail do responsável é obrigatório para usuários menores de 14 anos'
     parentEmailInvalid: 'O e-mail do responsável é inválido'
     parentEmailSameAsUser: 'O e-mail do responsável precisa ser diferente do seu próprio endereço de e-mail'
+    aboutTooLong: 'O texto "Sobre mim" é muito longo'
     currentlyWorkingOnTooLong: 'O texto "Atualmente trabalhando em" é muito longo'
   updateUser:
     currentPasswordMissing: "A senha atual é obrigatória"

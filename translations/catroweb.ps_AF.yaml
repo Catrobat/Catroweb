@@ -574,6 +574,7 @@ api:
     parentEmailMissing: 'د 14 کلونو څخه کم عمر کاروونکو لپاره د والد ایمیل اړین دی'
     parentEmailInvalid: 'د والد ایمیل ناسم دی'
     parentEmailSameAsUser: 'د والد ایمیل باید ستا له خپل ایمیل پتې سره توپیر ولري'
+    aboutTooLong: 'د "زما په اړه" متن ډیر اوږد دی'
     currentlyWorkingOnTooLong: 'د "اوس مهال پر دې کار کوم" متن ډیر اوږد دی'
   updateUser:
     currentPasswordMissing: 'اوسنی پټنوم نشته'

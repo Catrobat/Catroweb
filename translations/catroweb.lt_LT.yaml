@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'Jaunesniems nei 14 metų naudotojams tėvų el. paštas privalomas'
     parentEmailInvalid: 'Netinkamas tėvų el. paštas'
     parentEmailSameAsUser: 'Tėvų el. paštas turi skirtis nuo tavo paties el. pašto adreso'
+    aboutTooLong: 'Tekstas „Apie mane“ per ilgas'
     currentlyWorkingOnTooLong: 'Tekstas „Šiuo metu kuriu“ per ilgas'
   updateUser:
     currentPasswordMissing: 'Trūksta dabartinio slaptažodžio'

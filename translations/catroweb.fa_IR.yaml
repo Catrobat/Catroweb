@@ -575,6 +575,7 @@ api:
     parentEmailMissing: 'ایمیل والد برای کاربران زیر ۱۴ سال الزامی است'
     parentEmailInvalid: 'ایمیل والد نامعتبر است'
     parentEmailSameAsUser: 'ایمیل والد باید با آدرس ایمیل خودت فرق داشته باشد'
+    aboutTooLong: 'متن «درباره من» بیش از حد طولانی است'
     currentlyWorkingOnTooLong: 'متن «در حال کار روی» بیش از حد طولانی است'
   updateUser:
     currentPasswordMissing: 'رمز عبور فعلی وارد نشده است'

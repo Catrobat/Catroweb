@@ -550,6 +550,7 @@ api:
     parentEmailMissing: "Barua pepe ya mzazi inahitajika kwa watumiaji walio chini ya miaka 14"
     parentEmailInvalid: "Barua pepe ya mzazi si sahihi"
     parentEmailSameAsUser: "Barua pepe ya mzazi lazima iwe tofauti na barua pepe yako"
+    aboutTooLong: 'Maandishi ya "Kuhusu mimi" ni marefu mno'
     currentlyWorkingOnTooLong: 'Maandishi ya "Ninachofanyia kazi sasa" ni marefu mno'
   updateUser:
     currentPasswordMissing: "Nenosiri la sasa halipo"

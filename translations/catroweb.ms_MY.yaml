@@ -572,6 +572,7 @@ api:
     parentEmailMissing: "E-mel ibu bapa diperlukan untuk pengguna di bawah 14 tahun"
     parentEmailInvalid: "E-mel ibu bapa tidak sah"
     parentEmailSameAsUser: "E-mel ibu bapa mesti berbeza daripada alamat e-mel kamu sendiri"
+    aboutTooLong: 'Teks "Tentang saya" terlalu panjang'
     currentlyWorkingOnTooLong: 'Teks "Sedang diusahakan" terlalu panjang'
   updateUser:
     currentPasswordMissing: "Kata laluan semasa tiada"

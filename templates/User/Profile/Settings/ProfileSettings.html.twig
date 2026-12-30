@@ -84,6 +84,7 @@
         label: '' ~ 'profile.aboutMe'|trans({}, 'catroweb'),
         value: app.user.about,
         name: 'about',
+        max_length: constant('App\\DB\\Entity\\User\\User::MAX_ABOUT_LENGTH'),
         leading_icon: 'description',
         rows: '4',
         mb: 'mb-4',

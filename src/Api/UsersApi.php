@@ -88,6 +88,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
+    $register_request->setAbout($this->facade->getProcessor()->sanitizeAbout($register_request->getAbout()));
     $register_request->setCurrentlyWorkingOn($this->facade->getProcessor()->sanitizeCurrentlyWorkingOn($register_request->getCurrentlyWorkingOn()));
     $validation_wrapper = $this->facade->getRequestValidator()->validateRegistration($register_request, $accept_language);
 
@@ -272,6 +273,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
+    $update_user_request->setAbout($this->facade->getProcessor()->sanitizeAbout($update_user_request->getAbout()));
     $update_user_request->setCurrentlyWorkingOn($this->facade->getProcessor()->sanitizeCurrentlyWorkingOn($update_user_request->getCurrentlyWorkingOn()));
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdateRequest($user, $update_user_request, $accept_language);
 

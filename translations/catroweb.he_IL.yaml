@@ -572,6 +572,7 @@ api:
     parentEmailMissing: "נדרש דוא\"ל של הורה למשתמשים מתחת לגיל 14"
     parentEmailInvalid: "הדוא\"ל של ההורה לא חוקי"
     parentEmailSameAsUser: "הדוא\"ל של ההורה חייב להיות שונה מכתובת הדוא\"ל שלך"
+    aboutTooLong: 'הטקסט "עליי" ארוך מדי'
     currentlyWorkingOnTooLong: 'הטקסט "עובד כרגע על" ארוך מדי'
   updateUser:
     currentPasswordMissing: "חסרה הסיסמה הנוכחית"

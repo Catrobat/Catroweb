@@ -550,6 +550,7 @@ api:
     parentEmailMissing: '14 ᎢᏴ ᎢᏯᏂᏛᎾ ᏴᏫ ᎤᏂᏙᏓ email ᎤᏚᎵ'
     parentEmailInvalid: 'ᎤᏂᏙᏓ email ᎥᏝ ᎣᏏᏳ'
     parentEmailSameAsUser: 'ᏣᏙᏓ email ᏣᏤᎵ email ᎤᏓᎴᏗ ᎨᏎᏍᏗ'
+    aboutTooLong: 'ᎠᏴ ᎧᏃᎮᏛ ᎤᏣᏘ ᎦᏅᎯᏛ'
     currentlyWorkingOnTooLong: 'ᎪᎯ ᏓᎩᎸᏫᏍᏓᏁᎭ ᎤᏣᏘ ᎦᏅᎯᏛ'
   updateUser:
     currentPasswordMissing: 'ᎪᎯ ᎤᏕᎵᏛ ᎧᏁᎢᏍᏗ ᎥᏝ ᏰᎭ'

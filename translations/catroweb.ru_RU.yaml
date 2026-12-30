@@ -572,6 +572,7 @@ api:
     parentEmailMissing: 'Для пользователей младше 14 лет нужен адрес эл. почты родителя'
     parentEmailInvalid: 'Неверный адрес эл. почты родителя'
     parentEmailSameAsUser: 'Адрес родителя должен отличаться от вашего собственного адреса эл. почты'
+    aboutTooLong: 'Текст «Обо мне» слишком длинный'
     currentlyWorkingOnTooLong: 'Текст «В настоящее время работаю над» слишком длинный'
   updateUser:
     currentPasswordMissing: "Текущий пароль отсутствует"

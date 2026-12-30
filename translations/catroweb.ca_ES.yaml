@@ -572,6 +572,7 @@ api:
     parentEmailMissing: "Cal el correu d'un pare, mare o tutor per als usuaris de menys de 14 anys"
     parentEmailInvalid: "El correu del pare, mare o tutor no és vàlid"
     parentEmailSameAsUser: "El correu del pare, mare o tutor ha de ser diferent de la teva adreça de correu"
+    aboutTooLong: 'El text «Sobre mi» és massa llarg'
     currentlyWorkingOnTooLong: 'El text «Ara treballo en» és massa llarg'
   updateUser:
     currentPasswordMissing: "Falta la contrasenya actual"

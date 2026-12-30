@@ -80,6 +80,7 @@ class UserRequestValidator extends AbstractRequestValidator
     $this->validatePassword($request->getPassword(), $locale, self::MODE_REGISTER);
     $age = $this->validateDateOfBirth($request->getDateOfBirth(), $locale);
     $this->validateParentEmail($age, $request->getParentEmail(), $request->getEmail(), $locale);
+    $this->validateAbout($request->getAbout(), $locale);
     $this->validateCurrentlyWorkingOn($request->getCurrentlyWorkingOn(), $locale);
 
     if (!is_null($request->getPicture())) {
@@ -116,6 +117,7 @@ class UserRequestValidator extends AbstractRequestValidator
       $this->validatePassword($request->getPassword(), $locale, self::MODE_UPDATE);
     }
 
+    $this->validateAbout($request->getAbout(), $locale, $user->getAbout());
     $this->validateCurrentlyWorkingOn($request->getCurrentlyWorkingOn(), $locale);
 
     if (!is_null($request->getPicture())) {
@@ -233,6 +235,26 @@ class UserRequestValidator extends AbstractRequestValidator
   private static function canonicalUsernameLength(string $username): int
   {
     return mb_strlen((string) new CanonicalFieldsUpdater()->canonicalizeUsername($username), 'UTF-8');
+  }
+
+  /**
+   * Expects the text from UserApiProcessor::sanitizeAbout(), so the limit holds for what gets stored.
+   *
+   * An unchanged text is not checked: the profile form always sends it, so a longer one saved before there was a limit
+   * would block every other change.
+   */
+  private function validateAbout(?string $about, string $locale, ?string $current_about = null): void
+  {
+    if (null === $about || self::textLength($about) <= User::MAX_ABOUT_LENGTH) {
+      return;
+    }
+
+    // A browser sends the line breaks of a text area as LF, whatever was stored.
+    if (str_replace("\r\n", "\n", $about) === str_replace("\r\n", "\n", (string) $current_about)) {
+      return;
+    }
+
+    $this->getValidationWrapper()->addError($this->__('api.registerUser.aboutTooLong', [], $locale), 'about');
   }
 
   /**

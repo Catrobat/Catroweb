@@ -572,6 +572,7 @@ api:
     parentEmailMissing: '14 سالن کان گهٽ يوزرن لاءِ والدين جي اي ميل ضروري آهي'
     parentEmailInvalid: 'والدين جي اي ميل غلط آهي'
     parentEmailSameAsUser: 'والدين جي اي ميل تنهنجي پنهنجي اي ميل ايڊريس کان مختلف هجڻ گهرجي'
+    aboutTooLong: '"منهنجي باري ۾" جو متن تمام ڊگهو آهي'
     currentlyWorkingOnTooLong: '"هن وقت ڪم ڪري رهيو آهيان" جو متن تمام ڊگهو آهي'
   updateUser:
     currentPasswordMissing: 'موجوده پاسورڊ موجود ناهي'

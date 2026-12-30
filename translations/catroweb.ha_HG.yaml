@@ -550,6 +550,7 @@ api:
     parentEmailMissing: "Ana buƙatar imel na iyaye ga masu amfani ƙasa da shekara 14"
     parentEmailInvalid: "Imel na iyaye bai inganta ba"
     parentEmailSameAsUser: "Imel na iyaye dole ya bambanta da naka adireshin imel"
+    aboutTooLong: '"Game da ni" ya yi tsayi da yawa'
     currentlyWorkingOnTooLong: '"Abin da nake aiki a kai yanzu" ya yi tsayi da yawa'
   updateUser:
     currentPasswordMissing: "Babu kalmar sirri ta yanzu"
