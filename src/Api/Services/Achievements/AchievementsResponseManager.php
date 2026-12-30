@@ -10,9 +10,36 @@ use App\DB\Entity\User\Achievements\UserAchievement;
 use OpenAPI\Server\Model\AchievementResponse;
 use OpenAPI\Server\Model\AchievementsCountResponse;
 use OpenAPI\Server\Model\AchievementsListResponse;
+use OpenAPI\Server\Service\SerializerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class AchievementsResponseManager extends AbstractResponseManager
 {
+  public function __construct(
+    private readonly TranslatorInterface $request_translator,
+    SerializerInterface $serializer,
+    \Psr\Cache\CacheItemPoolInterface $cache,
+  ) {
+    parent::__construct($request_translator, $serializer, $cache);
+  }
+
+  /**
+   * Without a locale the texts follow the request (the `hl` cookie or Accept-Language, see LocaleEventListener), not
+   * the trait's `en` fallback. sanitizeLocale() is skipped on purpose: it turns eu_ES, pa_IN and yo_NG into en.
+   */
+  #[\Override]
+  public function trans(string $id, array $parameter = [], ?string $locale = null): string
+  {
+    return $this->request_translator->trans($id, $parameter, 'catroweb', $locale);
+  }
+
+  /** For the Content-Language header. */
+  #[\Override]
+  public function getLocale(): string
+  {
+    return $this->request_translator->getLocale();
+  }
+
   /**
    * @param Achievement[] $unlocked
    * @param Achievement[] $locked
@@ -23,10 +50,9 @@ class AchievementsResponseManager extends AbstractResponseManager
     ?UserAchievement $most_recent_user_achievement,
     int $total_count,
     int $unlocked_count,
-    ?string $locale = null,
   ): AchievementsListResponse {
-    $unlocked_responses = array_map(fn (Achievement $a): AchievementResponse => $this->createAchievementResponse($a, $locale), $unlocked);
-    $locked_responses = array_map(fn (Achievement $a): AchievementResponse => $this->createAchievementResponse($a, $locale), $locked);
+    $unlocked_responses = array_map($this->createAchievementResponse(...), $unlocked);
+    $locked_responses = array_map($this->createAchievementResponse(...), $locked);
 
     $most_recent_response = null;
     $most_recent_unlocked_at = null;
@@ -41,7 +67,7 @@ class AchievementsResponseManager extends AbstractResponseManager
           break;
         }
       }
-      $most_recent_response ??= $this->createAchievementResponse($most_recent_achievement, $locale);
+      $most_recent_response ??= $this->createAchievementResponse($most_recent_achievement);
       $most_recent_unlocked_at = $most_recent_user_achievement->getUnlockedAt()?->format('Y-m-d');
       $show_animation = !$most_recent_user_achievement->getSeenAt() instanceof \DateTimeInterface;
     }
@@ -62,9 +88,9 @@ class AchievementsResponseManager extends AbstractResponseManager
    *
    * @return AchievementResponse[]
    */
-  public function createAchievementResponseList(array $achievements, ?string $locale = null): array
+  public function createAchievementResponseList(array $achievements): array
   {
-    return array_values(array_map(fn (Achievement $a): AchievementResponse => $this->createAchievementResponse($a, $locale), $achievements));
+    return array_values(array_map($this->createAchievementResponse(...), $achievements));
   }
 
   public function createAchievementsCountResponse(int $count): AchievementsCountResponse
@@ -74,13 +100,13 @@ class AchievementsResponseManager extends AbstractResponseManager
     ]);
   }
 
-  private function createAchievementResponse(Achievement $achievement, ?string $locale = null): AchievementResponse
+  private function createAchievementResponse(Achievement $achievement): AchievementResponse
   {
     return new AchievementResponse([
       'id' => $achievement->getId(),
       'internal_title' => $achievement->getInternalTitle(),
-      'title' => $this->trans($achievement->getTitleLtmCode(), [], $locale),
-      'description' => $this->trans($achievement->getDescriptionLtmCode(), [], $locale),
+      'title' => $this->trans($achievement->getTitleLtmCode()),
+      'description' => $this->trans($achievement->getDescriptionLtmCode()),
       'badge_svg_path' => '/'.$achievement->getBadgeSvgPath(),
       'badge_locked_svg_path' => '/'.$achievement->getBadgeLockedSvgPath(),
       'banner_svg_path' => '/'.$achievement->getBannerSvgPath(),
