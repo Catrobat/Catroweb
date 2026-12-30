@@ -13,12 +13,17 @@ export async function accountState403Message(response, translations, fallbackMsg
     case 'Email verification required.':
       return (
         translations.unverified ||
+        globalConfiguration.messages.accountNotVerifiedText ||
         'Please make sure you are logged in and your account\u2019s email is verified.'
       )
     case 'Parental consent is required for users under 14.':
       return globalConfiguration.messages.parentalConsentText
     case 'Your account has been suspended.':
-      return translations.suspended || 'Your account has been suspended due to community reports.'
+      return (
+        translations.suspended ||
+        globalConfiguration.messages.accountSuspendedText ||
+        'Your account has been suspended due to community reports.'
+      )
     default:
       return fallbackMsg || translations.error || 'Oops, something did not work. Please try again!'
   }

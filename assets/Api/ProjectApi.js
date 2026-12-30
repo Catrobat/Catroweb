@@ -2,6 +2,7 @@
 /* global projectConfiguration */
 
 import MessageDialogs from '../Components/MessageDialogs'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler.js'
 import { ApiPatchFetch } from './ApiHelper'
 
 export default class ProjectApi {
@@ -25,7 +26,7 @@ export default class ProjectApi {
       null,
       successCallback,
       {
-        403: msg403,
+        403: (response) => handleAccountState403(response, {}, msg403),
         404: msg404,
         500: (response) => {
           response
