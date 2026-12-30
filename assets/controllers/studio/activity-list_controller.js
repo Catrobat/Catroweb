@@ -95,6 +95,8 @@ export default class extends Controller {
             text = transAddProject.replace('%user%', () => userLink)
           } else if (activity.type === 'comment') {
             text = transAddComment.replace('%user%', () => userLink)
+          } else {
+            return
           }
 
           li.innerHTML =

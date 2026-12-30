@@ -121,3 +121,22 @@ test('reopening the activity dialog discards an older response still in flight',
   assert.equal(button.hidden, true)
   assert.equal(button.disabled, false)
 })
+
+test('entries with an unrecognized activity type are skipped', async (t) => {
+  const { controller, entries } = setup(t, async () => ({
+    ok: true,
+    json: async () => ({
+      data: [
+        { type: 'unknown_type', user_id: '1', username: 'Alice' },
+        { type: 'user', user_id: '2', username: 'Bob' },
+      ],
+      has_more: false,
+      next_cursor: null,
+    }),
+  }))
+
+  await controller.loadActivities()
+
+  assert.equal(entries.length, 1)
+  assert.match(entries[0].innerHTML, /Bob/)
+})
