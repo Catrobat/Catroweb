@@ -2,6 +2,7 @@ import { extractFieldErrors } from '../../Api/ResponseHelper'
 import { AjaxController } from '../../Components/AjaxController'
 import { showValidationMessage } from '../../Components/TextField'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { ageFromDateOfBirth } from '../../Security/Age.js'
 import { initCaptchaWidget } from '../../Security/CaptchaWidget'
 import { LoginTokenHandler } from '../../Security/LoginTokenHandler'
 
@@ -41,9 +42,7 @@ export default class extends AjaxController {
           parentSection.style.display = 'none'
           return
         }
-        const msPerYear = 365.25 * 24 * 60 * 60 * 1000
-        const age = Math.floor((Date.now() - new Date(dob)) / msPerYear)
-        parentSection.style.display = age < 14 ? '' : 'none'
+        parentSection.style.display = ageFromDateOfBirth(dob) < 14 ? '' : 'none'
       })
     }
   }
