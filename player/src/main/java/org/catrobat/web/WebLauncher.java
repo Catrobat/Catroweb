@@ -18,6 +18,7 @@ import org.catrobat.catroid.content.bricks.Brick;
 import org.catrobat.catroid.content.bricks.ForeverBrick;
 import org.catrobat.catroid.content.bricks.MoveNStepsBrick;
 import org.catrobat.catroid.content.bricks.PenDownBrick;
+import org.catrobat.catroid.content.bricks.SetPenColorBrick;
 import org.catrobat.catroid.content.bricks.TurnRightBrick;
 import org.catrobat.catroid.formulaeditor.SensorHandler;
 import org.catrobat.catroid.formulaeditor.SensorLoudness;
@@ -232,6 +233,7 @@ public class WebLauncher {
 
 		Sprite pen = new Sprite("Pen");
 		StartScript script = new StartScript();
+		script.addBrick(new SetPenColorBrick(0, 0, 255)); // blue, smoke.sh looks for it
 		script.addBrick(new PenDownBrick());
 		ForeverBrick forever = new ForeverBrick();
 		forever.addBrick(new MoveNStepsBrick(6));
