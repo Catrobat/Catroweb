@@ -86,6 +86,9 @@ async function compressImage(file) {
     canvas.height = height
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Canvas context unavailable')
+    // JPEG has no alpha channel: transparent areas would be encoded as black.
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, width, height)
     ctx.drawImage(bitmap, 0, 0, width, height)
   } finally {
     bitmap.close?.()

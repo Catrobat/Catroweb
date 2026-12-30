@@ -53,6 +53,7 @@ test('compression rejects when drawing the image throws', async (t) => {
   const error = new Error('Unable to draw image')
   const result = withCanvas(t, {
     getContext: () => ({
+      fillRect() {},
       drawImage() {
         throw error
       },
@@ -64,7 +65,7 @@ test('compression rejects when drawing the image throws', async (t) => {
 test('compression rejects when encoding the canvas throws', async (t) => {
   const error = new Error('Unable to encode image')
   const result = withCanvas(t, {
-    getContext: () => ({ drawImage() {} }),
+    getContext: () => ({ fillRect() {}, drawImage() {} }),
     toBlob() {
       throw error
     },
@@ -80,7 +81,7 @@ test('compression rejects when the image cannot be loaded', async (t) => {
 
 test('compression rejects when the canvas produces no image', async (t) => {
   const result = withCanvas(t, {
-    getContext: () => ({ drawImage() {} }),
+    getContext: () => ({ fillRect() {}, drawImage() {} }),
     toBlob(callback) {
       callback(null)
     },
@@ -91,7 +92,7 @@ test('compression rejects when the canvas produces no image', async (t) => {
 test('compression still resizes and encodes a valid image', async (t) => {
   const drawImage = t.mock.fn()
   const canvas = {
-    getContext: () => ({ drawImage }),
+    getContext: () => ({ fillRect() {}, drawImage }),
     toBlob(callback, type) {
       callback(new Blob(['compressed'], { type }))
     },
@@ -105,11 +106,32 @@ test('compression still resizes and encodes a valid image', async (t) => {
   assert.deepEqual(drawImage.mock.calls[0].arguments.slice(1), [0, 0, 1200, 600])
 })
 
+// JPEG has no alpha channel: without a background the transparent areas are encoded as black.
+test('compression draws the image on a white background', async (t) => {
+  const calls = []
+  const context = {
+    fillRect(...args) {
+      calls.push(['fillRect', this.fillStyle, ...args])
+    },
+    drawImage() {
+      calls.push(['drawImage'])
+    },
+  }
+  const canvas = {
+    getContext: () => context,
+    toBlob(callback, type) {
+      callback(new Blob(['compressed'], { type }))
+    },
+  }
+  await withCanvas(t, canvas)
+  assert.deepEqual(calls, [['fillRect', '#fff', 0, 0, 1200, 600], ['drawImage']])
+})
+
 test('large recompressed photos reduce JPEG quality until they fit the upload limit', async (t) => {
   const bitmapClose = t.mock.fn()
   const qualities = []
   const canvas = {
-    getContext: () => ({ drawImage() {} }),
+    getContext: () => ({ fillRect() {}, drawImage() {} }),
     toBlob(callback, type, quality) {
       assert.equal(bitmapClose.mock.callCount(), 1)
       qualities.push(quality)
@@ -126,7 +148,7 @@ test('stops at the minimum JPEG quality when the image still exceeds the limit',
   const bitmapClose = t.mock.fn()
   const qualities = []
   const canvas = {
-    getContext: () => ({ drawImage() {} }),
+    getContext: () => ({ fillRect() {}, drawImage() {} }),
     toBlob(callback, type, quality) {
       assert.equal(bitmapClose.mock.callCount(), 1)
       qualities.push(quality)
@@ -145,7 +167,7 @@ for (const [width, height, expectedWidth, expectedHeight] of [
   test(`compression retains at least one pixel when resizing ${width}x${height} images`, async (t) => {
     const drawImage = t.mock.fn()
     const canvas = {
-      getContext: () => ({ drawImage }),
+      getContext: () => ({ fillRect() {}, drawImage }),
       toBlob(callback, type) {
         callback(this.width && this.height ? new Blob(['compressed'], { type }) : null)
       },
