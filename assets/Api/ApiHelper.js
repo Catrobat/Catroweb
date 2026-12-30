@@ -106,7 +106,7 @@ export class ApiPatchFetch {
             break
           default:
             console.error(`${this.componentName} ERROR ${response.status}`, response)
-            if (Object.hasOwn(this.otherErrorMessages, response.status)) {
+            if (Object.hasOwn(this.otherErrorMessages ?? {}, response.status)) {
               const errorHandler = this.otherErrorMessages[response.status]
               if (typeof errorHandler === 'function') {
                 errorHandler(response)
@@ -168,7 +168,7 @@ export class ApiDeleteFetch {
             break
           default:
             console.error(`${this.componentName} ERROR ${response.status}`, response)
-            if (Object.hasOwn(this.otherErrorMessages, response.status)) {
+            if (Object.hasOwn(this.otherErrorMessages ?? {}, response.status)) {
               const errorHandler = this.otherErrorMessages[response.status]
               if (typeof errorHandler === 'function') {
                 errorHandler(response)
