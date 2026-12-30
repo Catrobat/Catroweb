@@ -20,6 +20,7 @@ function makeBrowser() {
   // Each call is a page load in the same tab: a fresh module, the same session storage.
   return function load(path) {
     const elements = new Map()
+    let focusedSelector
     const querySelector = (selector) => {
       if (['.mdc-top-app-bar', '#top-app-bar__options-menu'].includes(selector)) return null
       if (!elements.has(selector)) {
@@ -33,7 +34,9 @@ function makeBrowser() {
           },
           click: () => listeners.click(),
           dispatch: (type, event = {}) => listeners[type]?.(event),
-          focus() {},
+          focus() {
+            focusedSelector = selector
+          },
           getAttribute: () => '/app/',
         })
       }
@@ -49,16 +52,25 @@ function makeBrowser() {
       },
       pushState() {},
     }
+    const windowListeners = new Map()
     runInNewContext(source, {
       document: { querySelector, querySelectorAll: () => [] },
       sessionStorage,
       URL,
       URLSearchParams,
-      window: { location, history, addEventListener() {} },
+      window: {
+        location,
+        history,
+        addEventListener: (type, listener) => windowListeners.set(type, listener),
+      },
     })
     return {
       location,
       history,
+      get focusedSelector() {
+        return focusedSelector
+      },
+      popState: (state) => windowListeners.get('popstate')({ state }),
       searchInput: querySelector('#top-app-bar__search-input'),
       openSearch: () => querySelector('#top-app-bar__btn-search').click(),
       searchBack: () => querySelector('#top-app-bar__btn-search-back').click(),
@@ -91,7 +103,7 @@ test('the search back arrow forgets the start of an earlier search', () => {
   assert.equal(page.history.wentBack, 1)
 })
 
-test('Escape clears non-empty search input and closes the search bar when empty', () => {
+test('Escape clears the search input, then closes the search bar and restores focus', () => {
   const load = makeBrowser()
   const page = load('/app/project/1')
   page.openSearch()
@@ -100,7 +112,29 @@ test('Escape clears non-empty search input and closes the search bar when empty'
   page.searchInput.dispatch('keydown', { key: 'Escape', preventDefault() {} })
   assert.equal(page.searchInput.value, '')
   assert.equal(page.history.wentBack, 0)
+  assert.equal(page.focusedSelector, '#top-app-bar__search-input')
 
   page.searchInput.dispatch('keydown', { key: 'Escape', preventDefault() {} })
   assert.equal(page.history.wentBack, 1)
+  page.popState(null)
+  assert.equal(page.focusedSelector, '#top-app-bar__btn-search')
+})
+
+test('Escape leaves search alone during input method composition', () => {
+  const page = makeBrowser()('/app/project/1')
+  page.openSearch()
+  const escapeWhileComposing = {
+    key: 'Escape',
+    isComposing: true,
+    preventDefault: () => assert.fail('Escape must reach the input method'),
+  }
+
+  page.searchInput.value = 'cats'
+  page.searchInput.dispatch('keydown', escapeWhileComposing)
+  assert.equal(page.searchInput.value, 'cats')
+
+  page.searchInput.value = ''
+  page.searchInput.dispatch('keydown', escapeWhileComposing)
+  assert.equal(page.history.wentBack, 0)
+  assert.equal(page.focusedSelector, '#top-app-bar__search-input')
 })

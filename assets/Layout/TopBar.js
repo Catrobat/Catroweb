@@ -81,7 +81,7 @@ searchInput?.addEventListener('change', () => {
   controlTopBarSearchClearButton()
 })
 searchInput?.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return
+  if (event.key !== 'Escape' || event.isComposing) return
   event.preventDefault()
   if (searchInput.value) {
     clearTopBarSearch()
@@ -171,6 +171,7 @@ function closeSearchBar() {
   searchBarPushedState = false
   sessionStorage.removeItem(PREVIOUS_NON_SEARCH_URL_KEY)
   showTopBarDefault()
+  searchButton?.focus()
 }
 
 function handleSearchBackButton() {
@@ -193,7 +194,7 @@ function handleSearchBackButton() {
   } else if (window.history.length > 1) {
     window.history.back()
   } else {
-    showTopBarDefault()
+    closeSearchBar()
   }
 }
 
