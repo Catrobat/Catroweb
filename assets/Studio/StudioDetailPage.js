@@ -793,7 +793,10 @@ async function createInvite() {
   const maxUses = document.getElementById('studio-invite-max-uses').value
   const body = {}
   // The chosen day still counts: the code works until its end, in the admin's time zone.
-  if (expires) body.expires_at = new Date(`${expires}T23:59:59`).toISOString()
+  // The API rejects the milliseconds toISOString() always writes.
+  if (expires) {
+    body.expires_at = new Date(`${expires}T23:59:59`).toISOString().replace(/\.\d{3}Z$/, 'Z')
+  }
   if (maxUses) body.max_uses = Number.parseInt(maxUses, 10)
 
   let response
