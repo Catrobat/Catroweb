@@ -7,10 +7,17 @@ import { ProjectName } from '../../assets/Project/ProjectName.js'
 
 function createPage(t, locale, languages, fetchTranslation) {
   const original = ['Original name', 'Original description', 'Original credits']
+  // The description and credits are set through innerText (it keeps line breaks)
+  const multiline = (textContent) => ({
+    textContent,
+    set innerText(value) {
+      this.textContent = value
+    },
+  })
   const elements = {
     name: { textContent: original[0] },
-    description: { textContent: original[1] },
-    credits: { textContent: original[2] },
+    description: multiline(original[1]),
+    credits: multiline(original[2]),
     'description-credits-container': { offsetHeight: 100 },
     descriptionShowMoreToggle: { addEventListener() {} },
     descriptionShowMoreText: {},
