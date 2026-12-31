@@ -185,8 +185,8 @@ function renderPage(container, query, theme, baseUrl, trans, docs) {
   Promise.all([search('all'), docsSearch])
     .then(([data, docsData]) => {
       renderProjects(projectsSection, data.projects || [], data.projects_total || 0, theme)
-      renderUsers(usersSection, data.users || [], baseUrl, trans)
-      renderStudios(studiosSection, data.studios || [], baseUrl, trans)
+      renderUsers(usersSection, data.users || [], baseUrl, theme, trans)
+      renderStudios(studiosSection, data.studios || [], baseUrl, theme, trans)
       const docsFound = renderDocs(docsSection, docsData, baseUrl, theme, trans)
       const hits = new Map([
         [projectsSection, (data.projects || []).length > 0],
@@ -306,7 +306,7 @@ function wireShowMore(section, type, query, baseUrl, theme, trans) {
           })
         } else if (type === 'users') {
           items.forEach((user) => {
-            const url = `${baseUrl}/app/user/${escapeAttr(String(user.id))}`
+            const url = `${baseUrl}/${theme}/user/${escapeAttr(String(user.id))}`
             container.appendChild(
               createCard(
                 url,
@@ -321,7 +321,7 @@ function wireShowMore(section, type, query, baseUrl, theme, trans) {
           })
         } else if (type === 'studios') {
           items.forEach((studio) => {
-            const url = `${baseUrl}/app/studio/${escapeAttr(String(studio.id))}`
+            const url = `${baseUrl}/${theme}/studio/${escapeAttr(String(studio.id))}`
             container.appendChild(
               createCard(
                 url,
@@ -463,7 +463,7 @@ function renderProjects(section, projects, total, theme) {
   })
 }
 
-function renderUsers(section, users, baseUrl, trans) {
+function renderUsers(section, users, baseUrl, theme, trans) {
   const items = section.querySelector('.search-section__items')
   items.innerHTML = ''
 
@@ -476,7 +476,7 @@ function renderUsers(section, users, baseUrl, trans) {
   }
 
   users.forEach((user) => {
-    const url = `${baseUrl}/app/user/${escapeAttr(String(user.id))}`
+    const url = `${baseUrl}/${theme}/user/${escapeAttr(String(user.id))}`
     const card = createCard(
       url,
       user.avatar,
@@ -490,7 +490,7 @@ function renderUsers(section, users, baseUrl, trans) {
   })
 }
 
-function renderStudios(section, studios, baseUrl, trans) {
+function renderStudios(section, studios, baseUrl, theme, trans) {
   const items = section.querySelector('.search-section__items')
   items.innerHTML = ''
 
@@ -503,7 +503,7 @@ function renderStudios(section, studios, baseUrl, trans) {
   }
 
   studios.forEach((studio) => {
-    const url = `${baseUrl}/app/studio/${escapeAttr(String(studio.id))}`
+    const url = `${baseUrl}/${theme}/studio/${escapeAttr(String(studio.id))}`
     const card = createCard(
       url,
       studio.cover,
