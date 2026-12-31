@@ -1103,6 +1103,7 @@ moderation:
     button: "Ssuter aɛiwed"
     title: "Ssuter aɛiwed n tegzemt-a"
     placeholder: "Segzi acuɣer agbur-a ur ilaq ara ad yettwaffer..."
+    reason_required: 'Efk-d sebba n usuter-ik n uɛiwed.'
     submit: "Azen asuter n uɛiwed"
     cancel: "Sefsex"
     success: "Asuter-ik n uɛiwed yettwazen i usenqed."

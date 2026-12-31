@@ -1103,6 +1103,7 @@ moderation:
     button: "Pe ẹjọ́"
     title: "Pe ẹjọ́ ìpinnu yìí"
     placeholder: "Ṣàlàyé ìdí tí kò fi yẹ kí a fi àkóónú yìí pamọ́..."
+    reason_required: 'Jọ̀wọ́ ṣàlàyé ìdí ẹ̀bẹ̀ rẹ.'
     submit: "Fi Ẹ̀bẹ̀ Ránṣẹ́"
     cancel: "Fagilé"
     success: "A ti fi ẹ̀bẹ̀ rẹ ránṣẹ́ fún àyẹ̀wò."

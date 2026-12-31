@@ -1125,6 +1125,7 @@ moderation:
     button: "Einspruch"
     title: "Einspruch gegen diese Entscheidung einlegen"
     placeholder: "Erkläre, warum dieser Inhalt nicht ausgeblendet werden sollte..."
+    reason_required: 'Bitte gib einen Grund für deinen Einspruch an.'
     submit: "Einspruch absenden"
     cancel: "Abbrechen"
     success: "Dein Einspruch wurde zur Prüfung eingereicht."

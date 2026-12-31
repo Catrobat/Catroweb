@@ -54,6 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
           translations: {
             title: appealBtn.dataset.transAppealTitle,
             placeholder: appealBtn.dataset.transAppealPlaceholder,
+            reasonRequired: appealBtn.dataset.transAppealReasonRequired,
             submit: appealBtn.dataset.transAppealSubmit,
             cancel: appealBtn.dataset.transAppealCancel,
             success: appealBtn.dataset.transAppealSuccess,

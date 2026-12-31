@@ -1125,6 +1125,7 @@ moderation:
     button: 'Errekurritu'
     title: 'Errekurritu erabaki hau'
     placeholder: 'Azaldu zergatik ez litzatekeen eduki hau ezkutatu behar...'
+    reason_required: 'Adierazi errekurtsoaren arrazoia.'
     submit: 'Bidali errekurtsoa'
     cancel: 'Utzi'
     success: 'Zure errekurtsoa berrikusteko bidali da.'

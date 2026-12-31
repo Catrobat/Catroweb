@@ -1126,6 +1126,7 @@ moderation:
     button: 'Kháng nghị'
     title: 'Kháng nghị quyết định này'
     placeholder: 'Hãy giải thích vì sao nội dung này không nên bị ẩn...'
+    reason_required: 'Hãy nhập lý do kháng nghị.'
     submit: 'Gửi kháng nghị'
     cancel: "Hủy bỏ"
     success: 'Kháng nghị của bạn đã được gửi để xem xét.'

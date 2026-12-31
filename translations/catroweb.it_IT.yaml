@@ -1125,6 +1125,7 @@ moderation:
     button: 'Fai ricorso'
     title: 'Fai ricorso contro questa decisione'
     placeholder: 'Spiega perché questo contenuto non dovrebbe essere nascosto...'
+    reason_required: 'Indica il motivo del tuo ricorso.'
     submit: 'Invia ricorso'
     cancel: "Annulla"
     success: 'Il tuo ricorso è stato inviato per la revisione.'

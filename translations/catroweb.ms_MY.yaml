@@ -1125,6 +1125,7 @@ moderation:
     button: "Rayuan"
     title: "Rayu keputusan ini"
     placeholder: "Terangkan kenapa kandungan ini tidak sepatutnya disembunyikan..."
+    reason_required: 'Sila berikan sebab rayuan anda.'
     submit: "Hantar Rayuan"
     cancel: "Batal"
     success: "Rayuan kamu telah dihantar untuk disemak."

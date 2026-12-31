@@ -1125,6 +1125,7 @@ moderation:
     button: "Valita"
     title: "Valita tästä päätöksestä"
     placeholder: "Kerro, miksi tätä sisältöä ei pitäisi piilottaa..."
+    reason_required: 'Kerro valituksesi syy.'
     submit: "Lähetä valitus"
     cancel: "Peruuta"
     success: "Valituksesi on lähetetty tarkistettavaksi."

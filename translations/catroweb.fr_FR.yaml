@@ -1125,6 +1125,7 @@ moderation:
     button: "Contester"
     title: "Contester cette décision"
     placeholder: "Expliquez pourquoi ce contenu ne devrait pas être masqué..."
+    reason_required: 'Veuillez indiquer le motif de votre contestation.'
     submit: "Envoyer la contestation"
     cancel: "Annuler"
     success: "Votre contestation a été envoyée pour examen."

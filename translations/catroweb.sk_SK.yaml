@@ -1126,6 +1126,7 @@ moderation:
     button: "Odvolať sa"
     title: "Odvolať sa proti tomuto rozhodnutiu"
     placeholder: "Vysvetli, prečo by tento obsah nemal byť skrytý..."
+    reason_required: 'Uveď dôvod svojho odvolania.'
     submit: "Odoslať odvolanie"
     cancel: "Zrušiť"
     success: "Tvoje odvolanie bolo odoslané na posúdenie."

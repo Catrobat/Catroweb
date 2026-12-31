@@ -1125,6 +1125,7 @@ moderation:
     button: 'Pritožba'
     title: 'Pritoži se na to odločitev'
     placeholder: 'Pojasni, zakaj ta vsebina ne bi smela biti skrita ...'
+    reason_required: 'Navedi razlog za pritožbo.'
     submit: 'Pošlji pritožbo'
     cancel: "Prekliči"
     success: 'Tvoja pritožba je bila poslana v pregled.'

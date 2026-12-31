@@ -1253,6 +1253,7 @@ moderation:
     button: "Appeal"
     title: "Appeal this decision"
     placeholder: "Explain why this content should not be hidden..."
+    reason_required: 'Please provide a reason for your appeal.'
     submit: "Submit Appeal"
     cancel: "Cancel"
     success: "Your appeal has been submitted for review."

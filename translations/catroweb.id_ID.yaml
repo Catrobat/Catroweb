@@ -1105,6 +1105,7 @@ moderation:
     button: 'Ajukan banding'
     title: 'Ajukan banding atas keputusan ini'
     placeholder: 'Jelaskan kenapa konten ini tidak seharusnya disembunyikan...'
+    reason_required: 'Tuliskan alasan bandingmu.'
     submit: 'Kirim Banding'
     cancel: "Batalkan"
     success: 'Bandingmu telah dikirim untuk ditinjau.'

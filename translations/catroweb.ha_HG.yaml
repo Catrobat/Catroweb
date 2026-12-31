@@ -1103,6 +1103,7 @@ moderation:
     button: "Ɗaukaka ƙara"
     title: "Ɗaukaka ƙara kan wannan hukunci"
     placeholder: "Bayyana dalilin da yasa bai kamata a ɓoye wannan abun ba..."
+    reason_required: 'Ka bayar da dalilin ƙararka.'
     submit: "Aika Ƙara"
     cancel: "Soke"
     success: "An aika ƙararka don dubawa."

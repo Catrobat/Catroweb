@@ -1125,6 +1125,7 @@ moderation:
     button: "Klag"
     title: "Klag over denne afgørelse"
     placeholder: "Forklar, hvorfor dette indhold ikke skal skjules..."
+    reason_required: 'Angiv en begrundelse for din klage.'
     submit: "Send klage"
     cancel: "Annuller"
     success: "Din klage er sendt til gennemgang."

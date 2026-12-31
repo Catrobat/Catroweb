@@ -1125,6 +1125,7 @@ moderation:
     button: 'Överklaga'
     title: 'Överklaga beslutet'
     placeholder: 'Förklara varför innehållet inte ska döljas...'
+    reason_required: 'Ange ett skäl för överklagandet.'
     submit: 'Skicka överklagande'
     cancel: "Avbryt"
     success: 'Ditt överklagande har skickats för granskning.'

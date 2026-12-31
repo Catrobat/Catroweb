@@ -1125,6 +1125,7 @@ moderation:
     button: 'Apskųsti'
     title: 'Apskųsti šį sprendimą'
     placeholder: 'Paaiškink, kodėl šis turinys neturėtų būti paslėptas...'
+    reason_required: 'Nurodyk skundo priežastį.'
     submit: 'Pateikti skundą'
     cancel: "Atšaukti"
     success: 'Tavo skundas pateiktas peržiūrai.'

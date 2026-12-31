@@ -1125,6 +1125,7 @@ moderation:
     button: 'Etiraz et'
     title: 'Bu qərara etiraz et'
     placeholder: 'Bu məzmunun niyə gizlədilməməli olduğunu izah et...'
+    reason_required: 'Etirazının səbəbini yaz.'
     submit: 'Etirazı göndər'
     cancel: "İmtina et"
     success: 'Etirazın baxılmaq üçün göndərildi.'

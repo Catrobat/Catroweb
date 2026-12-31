@@ -1125,6 +1125,7 @@ moderation:
     button: 'Mag-apela'
     title: 'Iapela ang desisyong ito'
     placeholder: 'Ipaliwanag kung bakit hindi dapat itago ang nilalamang ito...'
+    reason_required: 'Ilagay ang dahilan ng iyong apela.'
     submit: 'Isumite ang apela'
     cancel: "I-cancel"
     success: 'Naisumite na ang iyong apela para suriin.'

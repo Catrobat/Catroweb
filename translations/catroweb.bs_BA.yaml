@@ -1125,6 +1125,7 @@ moderation:
     button: Žalba
     title: Žali se na ovu odluku
     placeholder: Objasni zašto ovaj sadržaj ne bi trebao biti sakriven...
+    reason_required: 'Navedi razlog za žalbu.'
     submit: Pošalji žalbu
     cancel: "Odustani"
     success: Tvoja žalba je poslana na pregled.

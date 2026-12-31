@@ -1125,6 +1125,7 @@ moderation:
     button: "Apelo"
     title: "Apelo këtë vendim"
     placeholder: "Shpjego pse kjo përmbajtje nuk duhet të fshihet..."
+    reason_required: 'Shkruaj arsyen e apelimit.'
     submit: "Dërgo apelimin"
     cancel: "Anulo"
     success: "Apelimi yt u dërgua për shqyrtim."

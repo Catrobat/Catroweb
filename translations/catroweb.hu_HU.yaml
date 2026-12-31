@@ -1125,6 +1125,7 @@ moderation:
     button: 'Fellebbezés'
     title: 'Fellebbezés a döntés ellen'
     placeholder: 'Magyarázd el, miért nem kellene elrejteni ezt a tartalmat...'
+    reason_required: 'Add meg a fellebbezés indokát.'
     submit: 'Fellebbezés beküldése'
     cancel: "Mégse"
     success: 'A fellebbezésedet beküldtük felülvizsgálatra.'
