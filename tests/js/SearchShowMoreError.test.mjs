@@ -158,3 +158,39 @@ for (const [name, failure] of [
     assert.equal(messages.length, 1)
   })
 }
+
+for (const [type, path] of [
+  ['users', 'user'],
+  ['studios', 'studio'],
+]) {
+  test(`${path} cards keep the current theme, also after "Show more"`, async (t) => {
+    const container = new FakeElement()
+    container.dataset = { query: 'cat', theme: 'luna', baseUrl: '/index.php' }
+    globalThis.document = {
+      getElementById: () => container,
+      querySelector: () => null,
+      createElement: () => new FakeElement(),
+    }
+    t.after(() => delete globalThis.document)
+
+    const results = (from, count) => Array.from({ length: count }, (_, i) => ({ id: from + i }))
+    t.mock.method(globalThis, 'fetch', async (url) => {
+      if (url.includes('cursor=')) return json(200, { [type]: results(30, 1) })
+      return json(200, url.includes('type=all') ? { [type]: results(0, 30) } : {})
+    })
+
+    renderSearchPage()
+    await settle()
+
+    const section = container.querySelector(`#search-${type}`)
+    section.querySelector('.search-section__title__show-more').listeners.click({
+      preventDefault() {},
+    })
+    await settle()
+
+    assert.deepEqual(
+      section.querySelector('.search-section__items').children.map((card) => card.href),
+      Array.from({ length: 31 }, (_, id) => `/index.php/luna/${path}/${id}`),
+    )
+  })
+}
