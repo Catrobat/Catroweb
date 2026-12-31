@@ -28,6 +28,7 @@ use OpenAPI\Server\Model\StudioJoinWithCodeRequest;
 use OpenAPI\Server\Model\StudioListResponse;
 use OpenAPI\Server\Model\StudioMemberListResponse;
 use OpenAPI\Server\Model\StudioProjectListResponse;
+use OpenAPI\Server\Model\StudioResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -211,6 +212,33 @@ final class StudioApiTest extends TestCase
     $this->api->studiosIdJoinPost('some-id', 'en', $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_UNAUTHORIZED, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testStudiosPostTrimsNameBeforeAndAfterSanitize(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+
+    $this->processor->method('sanitizeText')->willReturnCallback(
+      static fn (?string $text): ?string => 'Panda Gang' === $text ? ' Panda Gang ' : $text,
+    );
+    $validator = $this->createStub(StudioRequestValidator::class);
+    $validator->method('validateCreate')->willReturn(new ValidationWrapper());
+    $this->facade->method('getRequestValidator')->willReturn($validator);
+    $this->processor->method('create')->willReturnCallback(static function (User $creator, string $name): Studio {
+      self::assertSame('Panda Gang', $name);
+
+      return new Studio();
+    });
+    $this->response_manager->method('createStudioResponse')->willReturn(new StudioResponse());
+
+    $response_code = 200;
+    $response_headers = [];
+    $this->api->studiosPost('en', '  Panda Gang  ', 'Description', true, true, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_CREATED, $response_code);
   }
 
   #[Group('unit')]
