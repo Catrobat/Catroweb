@@ -9,10 +9,9 @@ export class TranslateComments extends Translation {
 
   _initListeners() {
     this.translateCommentUrls = {}
-    const commentsWrapper = document.querySelector('#comments-wrapper')
-
-    if (commentsWrapper) {
-      commentsWrapper.addEventListener('click', (event) => {
+    // The page of a single comment shows that comment outside the list of replies.
+    for (const selector of ['#comments-wrapper', '#parent-comment-container']) {
+      document.querySelector(selector)?.addEventListener('click', (event) => {
         const button = event.target.closest('.comment-translation-button')
         if (button) {
           event.stopPropagation()
