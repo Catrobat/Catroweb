@@ -338,6 +338,105 @@ class TextSanitizerTest extends TestCase
     $this->assertSame('********** this', $this->sanitizer->sanitizeWithLocale('f  u  c  k this'));
   }
 
+  // --- Unicode word boundaries (synthetic neutral fixture) ---
+
+  #[DataProvider('unicodeWordBoundaryProvider')]
+  public function testUnicodeWordBoundaries(string $input, string $expected): void
+  {
+    $words = [
+      'sample',
+      'café',
+      'über',
+      'привет',
+      'привіт',
+      'κόσμος',
+      'مرحبا',
+      'नमस्ते',
+      "\u{0915}\u{0916}\u{0917}",
+      "\u{0995}\u{0996}\u{09BE}",
+      "\u{0A97}\u{0A98}\u{0ABE}",
+      "\u{0C95}\u{0C96}\u{0CBE}",
+      "\u{0E01}\u{0E32}\u{0E49}",
+      'テスト',
+      '测试',
+      '테스트',
+      'onlystar*',
+      '@prefix',
+    ];
+
+    $dir = sys_get_temp_dir().'/catroweb_text_sanitizer_'.bin2hex(random_bytes(8));
+    if (!mkdir($dir, 0o700) && !is_dir($dir)) {
+      $this->fail('Could not create temporary wordlist directory.');
+    }
+
+    $wordListFile = $dir.'/en.txt';
+    try {
+      if (false === file_put_contents($wordListFile, implode("\n", $words))) {
+        $this->fail('Could not write synthetic wordlist file.');
+      }
+
+      $sanitizer = new TextSanitizer($this->createStub(RequestStack::class), $dir);
+      $this->assertSame($expected, $sanitizer->sanitizeWithLocale($input, 'en'));
+    } finally {
+      if (is_file($wordListFile)) {
+        unlink($wordListFile);
+      }
+      if (is_dir($dir)) {
+        rmdir($dir);
+      }
+    }
+  }
+
+  /**
+   * @return array<string, array{string, string}>
+   */
+  public static function unicodeWordBoundaryProvider(): array
+  {
+    return [
+      'ascii standalone' => ['sample', '******'],
+      'ordinary punctuation exclamation' => ['Sample!', '******!'],
+      'ordinary punctuation parentheses' => ['(sample)', '(******)'],
+      'ordinary punctuation comma' => ['sample,', '******,'],
+      'hyphenated token' => ['sample-game', '******-game'],
+      'ascii suffix stays intact' => ['samples', 'samples'],
+      'ascii prefix stays intact' => ['resample', 'resample'],
+      'underscore connector stays intact' => ['sample_1', 'sample_1'],
+      'unicode connector stays intact' => ["sample\u{203F}1", "sample\u{203F}1"],
+      'trailing non-ascii letter stays intact' => ["sample\u{00E9}", "sample\u{00E9}"],
+      'leading non-ascii letter stays intact' => ["\u{00E9}sample", "\u{00E9}sample"],
+      'trailing non-spacing mark stays intact' => ["sample\u{0301}", "sample\u{0301}"],
+      'trailing devanagari spacing mark stays intact' => ["sample\u{093E}", "sample\u{093E}"],
+      'trailing bengali spacing mark stays intact' => ["sample\u{09BE}", "sample\u{09BE}"],
+      'trailing enclosing mark stays intact' => ["sample\u{20DD}", "sample\u{20DD}"],
+      'accented latin standalone' => ['café', '****'],
+      'accented latin uppercase' => ['CAFÉ', '****'],
+      'accented latin inside word stays intact' => ['caféine', 'caféine'],
+      'german umlaut standalone' => ['über', '****'],
+      'russian cyrillic standalone' => ['привет', '******'],
+      'russian cyrillic inflected stays intact' => ['привета', 'привета'],
+      'ukrainian cyrillic standalone' => ['привіт', '******'],
+      'greek standalone' => ['κόσμος', '******'],
+      'arabic standalone' => ['مرحبا', '*****'],
+      'devanagari standalone' => ['नमस्ते', '******'],
+      'devanagari followed by spacing mark stays intact' => ["नमस्ते\u{093E}", "नमस्ते\u{093E}"],
+      'bengali spacing-mark-ending standalone' => ["\u{0995}\u{0996}\u{09BE}", '***'],
+      'bengali spacing mark followed by non-spacing mark stays intact' => ["\u{0995}\u{0996}\u{09BE}\u{0981}", "\u{0995}\u{0996}\u{09BE}\u{0981}"],
+      'bengali spacing mark followed by letter stays intact' => ["\u{0995}\u{0996}\u{09BE}x", "\u{0995}\u{0996}\u{09BE}x"],
+      'gujarati spacing-mark-ending standalone' => ["\u{0A97}\u{0A98}\u{0ABE}", '***'],
+      'kannada spacing-mark-ending standalone' => ["\u{0C95}\u{0C96}\u{0CBE}", '***'],
+      'thai non-spacing-mark-ending standalone' => ["\u{0E01}\u{0E32}\u{0E49}", '***'],
+      'japanese standalone' => ['テスト', '***'],
+      'chinese standalone' => ['测试', '**'],
+      'korean standalone' => ['테스트', '***'],
+      'trailing-punctuation entry standalone' => ['onlystar*', '*********'],
+      'trailing-punctuation entry before letter stays intact' => ['onlystar*x', 'onlystar*x'],
+      'leading-punctuation entry standalone' => ['@prefix', '*******'],
+      'leading-punctuation entry after letter stays intact' => ['x@prefix', 'x@prefix'],
+      'spaced devanagari standalone' => ["\u{0915} \u{0916} \u{0917}", '*****'],
+      'spaced devanagari followed by spacing mark stays intact' => ["\u{0915} \u{0916} \u{0917}\u{093E}", "\u{0915} \u{0916} \u{0917}\u{093E}"],
+    ];
+  }
+
   // --- Multi-language ---
 
   public function testFiltersGermanProfanityWithDeLocale(): void

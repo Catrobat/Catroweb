@@ -58,6 +58,10 @@ class TextSanitizer
   private const int WORDS_PER_PATTERN = 1000;
   private const int SPACED_WORDS_PER_PATTERN = 200;
 
+  // PCRE2 UCP \w omits spacing combining marks (\p{Mc}) and enclosing marks (\p{Me}),
+  // and \b inverts around punctuation-bounded wordlist entries.
+  private const string WORD_CHAR_CLASS = '[\p{L}\p{N}\p{M}\p{Pc}]';
+
   /** @var array<string, non-empty-string[]> */
   private array $compiledPatterns = [];
 
@@ -434,7 +438,7 @@ class TextSanitizer
     $patterns = [];
     foreach (array_chunk($words, self::WORDS_PER_PATTERN) as $chunk) {
       $escaped = array_map(static fn (string $w): string => preg_quote($w, '/'), $chunk);
-      $patterns[] = '/\b('.implode('|', $escaped).')\b/iu';
+      $patterns[] = '/(?<!'.self::WORD_CHAR_CLASS.')('.implode('|', $escaped).')(?!'.self::WORD_CHAR_CLASS.')/iu';
     }
 
     $this->compiledPatterns[$key] = $patterns;
@@ -475,7 +479,7 @@ class TextSanitizer
           $chars
         ));
       }
-      $patterns[] = '/\b(?:'.implode('|', $alts).')\b/iu';
+      $patterns[] = '/(?<!'.self::WORD_CHAR_CLASS.')(?:'.implode('|', $alts).')(?!'.self::WORD_CHAR_CLASS.')/iu';
     }
 
     $this->spacedPatterns[$key] = $patterns;
