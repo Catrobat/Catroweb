@@ -1,6 +1,7 @@
 /* global globalConfiguration */
 
 import MessageDialogs from '../Components/MessageDialogs'
+import AcceptLanguage from './AcceptLanguage.js'
 
 export class ApiFetch {
   constructor(url, method = 'GET', data = undefined, expect = 'none') {
@@ -14,7 +15,8 @@ export class ApiFetch {
     const config = {
       method: this.method,
       credentials: 'same-origin',
-      headers: {},
+      // The API words its validation errors in this language, else in the browser's.
+      headers: { 'Accept-Language': new AcceptLanguage().get() },
     }
 
     if (this.data !== undefined) {

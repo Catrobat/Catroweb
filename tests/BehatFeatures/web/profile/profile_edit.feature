@@ -218,6 +218,21 @@ Feature:
     And I wait for the element ".swal2-shown" to be visible
     Then I should see "Password too long"
 
+  Scenario: errors of the profile settings are in the site language
+    Given I switch the language to "Deutsch"
+    And I wait for the page to be loaded
+    And I click "#top-app-bar__btn-settings"
+    And I wait for the element "#user-settings-modal" to be visible
+    And I click ".profile__user-settings .nav-link[data-bs-target='#security-settings-modal']"
+    And I wait for the element "#security-settings-modal" to be visible
+    When I fill in "current-password" with "wrong-password"
+    And I fill in "password" with "abcdef"
+    And I fill in "repeat-password" with "abcdef"
+    And I click "#security_settings-save_action"
+    And I wait for AJAX to finish
+    And I wait for the element ".swal2-shown" to be visible
+    Then I should see "Das aktuelle Passwort ist falsch"
+
   Scenario: check project deletion PopUp
     Then I should see "project 1"
     And I should see "project 2"
