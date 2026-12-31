@@ -421,6 +421,7 @@ booty && call
 booty buffer
 booty call
 booty-buffer
+bootybuffer
 bootybuffer*
 boozer
 bos*
@@ -516,6 +517,7 @@ bumdriller*
 bumfuck
 bumhole && engineer
 bumhole engineer
+bumpirate
 bumpirate*
 bumrider
 bumrider*
@@ -640,6 +642,7 @@ cherrypopper
 chi chi man
 chi*
 chi-chi man
+chichiman
 chichiman*
 chicken && queen
 chicken queen
@@ -1175,6 +1178,7 @@ dune && coons
 dune coon
 dune coons
 dune-coon
+dunecoon
 dunecoon*
 dupa
 dutch && rudder
@@ -2233,6 +2237,7 @@ limey
 limp wristed
 limp-wristed
 limpdick
+limpwristed
 limpwristed*
 limy
 lingerie
@@ -3673,6 +3678,7 @@ swamp && guineas
 swamp guinea
 swamp guineas
 swamp-guinea
+swampguinea
 swampguinea*
 swastika
 swinger
@@ -3929,6 +3935,7 @@ w0p
 wab
 wagon burner
 wagon-burner
+wagonburner
 wagonburner*
 wan*
 wang

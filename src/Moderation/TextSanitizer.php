@@ -413,7 +413,7 @@ class TextSanitizer
 
     return array_values(array_filter(
       array_map('trim', $lines),
-      static fn (string $line): bool => '' !== $line && !str_starts_with($line, '#')
+      static fn (string $line): bool => '' !== $line && !str_starts_with($line, '#') && !str_ends_with($line, '*')
     ));
   }
 

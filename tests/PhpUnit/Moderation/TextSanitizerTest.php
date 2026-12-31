@@ -361,6 +361,7 @@ class TextSanitizerTest extends TestCase
       '测试',
       '테스트',
       'onlystar*',
+      'suffix.',
       '@prefix',
     ];
 
@@ -428,12 +429,40 @@ class TextSanitizerTest extends TestCase
       'japanese standalone' => ['テスト', '***'],
       'chinese standalone' => ['测试', '**'],
       'korean standalone' => ['테스트', '***'],
-      'trailing-punctuation entry standalone' => ['onlystar*', '*********'],
-      'trailing-punctuation entry before letter stays intact' => ['onlystar*x', 'onlystar*x'],
+      'trailing-wildcard entry is skipped standalone' => ['onlystar*', 'onlystar*'],
+      'trailing-wildcard entry is skipped before letter' => ['onlystar*x', 'onlystar*x'],
+      'trailing-punctuation entry standalone' => ['suffix.', '*******'],
+      'trailing-punctuation entry before letter stays intact' => ['suffix.x', 'suffix.x'],
       'leading-punctuation entry standalone' => ['@prefix', '*******'],
       'leading-punctuation entry after letter stays intact' => ['x@prefix', 'x@prefix'],
       'spaced devanagari standalone' => ["\u{0915} \u{0916} \u{0917}", '*****'],
       'spaced devanagari followed by spacing mark stays intact' => ["\u{0915} \u{0916} \u{0917}\u{093E}", "\u{0915} \u{0916} \u{0917}\u{093E}"],
+    ];
+  }
+
+  // --- Trailing-wildcard wordlist entries (real en list) ---
+
+  #[DataProvider('realEnglishTrailingWildcardProvider')]
+  public function testSkipsTrailingWildcardEntriesWithEnglishWordList(string $input, string $expected): void
+  {
+    $this->assertSame($expected, $this->sanitizer->sanitizeWithLocale($input, 'en'));
+  }
+
+  /**
+   * @return array<string, array{string, string}>
+   */
+  public static function realEnglishTrailingWildcardProvider(): array
+  {
+    return [
+      'markdown italic play' => ['Press *play* to start', 'Press *play* to start'],
+      'markdown bold big' => ['**big** news', '**big** news'],
+      'trailing star love' => ['I love* it', 'I love* it'],
+      'trailing star for' => ['This is for* you', 'This is for* you'],
+      'spaced trailing star play' => ['Press p l a y * now', 'Press p l a y * now'],
+      'bare profanity still filtered' => ['What the fuck', 'What the ****'],
+      'parenthesized profanity preserves punctuation' => ['What the (fuck)', 'What the (****)'],
+      'bare slur added from trailing-star entry (dunecoon)' => ['dunecoon', '********'],
+      'bare slur added from trailing-star entry (chichiman)' => ['chichiman', '*********'],
     ];
   }
 
