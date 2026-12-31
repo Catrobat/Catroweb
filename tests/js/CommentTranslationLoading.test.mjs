@@ -17,7 +17,7 @@ const hooks = registerHooks({
 const { TranslateComments } = await import('../../assets/Translate/TranslateComments.js')
 hooks.deregister()
 
-async function makeTranslator(t) {
+async function makeTranslator(t, containerSelector = '#comments-wrapper') {
   const elements = new Map()
   function element(id) {
     if (!elements.has(id)) {
@@ -39,14 +39,21 @@ async function makeTranslator(t) {
   let click
   globalThis.document = {
     getElementById: element,
-    querySelector: (selector) =>
-      selector === '#comments-wrapper'
-        ? {
-            addEventListener: (_event, callback) => {
-              click = callback
-            },
-          }
-        : null,
+    querySelector: (selector) => {
+      if (selector === containerSelector) {
+        return {
+          addEventListener: (_event, callback) => {
+            click = callback
+          },
+        }
+      }
+      if (selector === '[data-machine-translation-languages-url]') {
+        return { dataset: { machineTranslationLanguagesUrl: '/languages' } }
+      }
+      const source = selector.match(/data-translate-comment-id="translate-comment-(.+)"/)
+      if (source) return { dataset: { pathTranslateComment: `/comments/${source[1]}/translation` } }
+      return selector.startsWith('#comment-text-translation-') ? element(selector.slice(1)) : null
+    },
   }
   t.after(() => {
     delete globalThis.document
@@ -77,7 +84,15 @@ async function makeTranslator(t) {
             : null,
       },
     })
-  return { translator, element, pending, refresh, hide, showError }
+  const press = (className, id) =>
+    click?.({
+      stopPropagation() {},
+      target: {
+        closest: (selector) =>
+          selector === `.${className}` ? element(`${className}-${id}`) : null,
+      },
+    })
+  return { translator, element, pending, refresh, hide, press, showError }
 }
 
 function translated(text, target = 'en') {
@@ -159,4 +174,21 @@ test('a current failed refresh still reports the error and keeps the displayed t
   assert.equal(view.element('comment-translation-loading-spinner-1').style.display, 'none')
   assert.equal(view.element('comment-translation-wrapper-1').style.display, 'block')
   assert.equal(view.element('comment-text-translation-1').textContent, 'Original translation')
+})
+
+// On the page of a single comment, that comment is not part of the list of replies.
+test('the comment of a comment page can be translated', async (t) => {
+  const view = await makeTranslator(t, '#parent-comment-container')
+  const translate = t.mock.method(view.translator, 'translateComment')
+  const loadLanguages = t.mock.method(view.translator, 'loadSupportedLanguages')
+  view.press('comment-translation-button', '1')
+  assert.equal(loadLanguages.mock.callCount(), 1)
+  await loadLanguages.mock.calls[0].result
+  await new Promise(setImmediate)
+  assert.equal(translate.mock.callCount(), 1)
+
+  view.pending[0].resolve(translated('Translated comment'))
+  await translate.mock.calls[0].result
+  assert.equal(view.element('comment-text-translation-1').textContent, 'Translated comment')
+  assert.equal(view.element('comment-translation-wrapper-1').style.display, 'block')
 })

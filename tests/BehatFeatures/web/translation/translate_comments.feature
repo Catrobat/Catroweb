@@ -43,6 +43,16 @@ Feature: Project comments should be translatable via a button
     And the element "#comment-text-wrapper-00000000-0000-0000-0000-000000000001" should be visible
     And the "#comment-text-00000000-0000-0000-0000-000000000001" element should contain "c1"
 
+  Scenario: The comment of a comment page can be translated
+    Given I am on "/app/project/comment/00000000-0000-0000-0000-000000000001"
+    And I wait for the page to be loaded
+    When I click "#comment-translation-button-00000000-0000-0000-0000-000000000001"
+    And I wait for AJAX to finish
+    Then I wait for the element "#comment-text-translation-00000000-0000-0000-0000-000000000001" to contain "translated c1"
+    When I click "#remove-comment-translation-button-00000000-0000-0000-0000-000000000001"
+    Then the element "#comment-translation-button-00000000-0000-0000-0000-000000000001" should be visible
+    And the element "#comment-text-wrapper-00000000-0000-0000-0000-000000000001" should be visible
+
   Scenario: Comment should only be translated by API once
     Given I am on "/app/project/1"
     And I wait for the page to be loaded
