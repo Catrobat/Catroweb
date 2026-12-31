@@ -157,6 +157,7 @@
             <div class="lrow">Title</div><div class="rrow">{{ notification.title }}</div>
             <div class="lrow">Message</div><div class="rrow">{{ notification.message }}</div>
             <div class="lrow">Seen</div><div class="rrow">{{ notification.seen }}</div>
+            <div class="lrow">Created at</div><div class="rrow">{{ notification.createdAt|date('Y-m-d H:i:s') }}</div>
             {% if notification.price is defined %}
               <div class="lrow">Price</div><div class="rrow">{{ notification.price }}</div>
             {% endif %}

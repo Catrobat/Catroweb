@@ -120,3 +120,14 @@ Feature: Admin featured programs
     And I should see "2012-11-11 11:11:11"
     And I should see "Hello comment"
     And I should see "User Project"
+
+  Scenario: Stored user data lists notifications newest first with their date
+    Given there are catro notifications:
+      | id                                   | user     | type    | title        | message | created_at          |
+      | 00000000-0000-0000-0000-0000000000a2 | Superman | default | Older notice | first   | 2024-01-02 10:00:00 |
+      | 00000000-0000-0000-0000-0000000000a1 | Superman | default | Newer notice | second  | 2024-03-04 10:00:00 |
+    And I log in as "Edmin" with the password "123456"
+    When I am on "/admin/user/data-report/2/retrieveUserData"
+    And I wait for the page to be loaded
+    Then I should see text matching "2024-03-04 10:00:00.*2024-01-02 10:00:00"
+    And I should see text matching "Newer notice.*Older notice"
