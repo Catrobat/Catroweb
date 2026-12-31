@@ -6390,16 +6390,16 @@
         },
         {
             "name": "symfony/asset",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/asset.git",
-                "reference": "14a8a3f6df1704b6f2449941f2e22ef628d55249"
+                "reference": "2ae757f4b25d9d5425404220b4b1e441a147b286"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/asset/zipball/14a8a3f6df1704b6f2449941f2e22ef628d55249",
-                "reference": "14a8a3f6df1704b6f2449941f2e22ef628d55249",
+                "url": "https://api.github.com/repos/symfony/asset/zipball/2ae757f4b25d9d5425404220b4b1e441a147b286",
+                "reference": "2ae757f4b25d9d5425404220b4b1e441a147b286",
                 "shasum": ""
             },
             "require": {
@@ -6442,7 +6442,7 @@
             "description": "Manages URL generation and versioning of web assets such as CSS stylesheets, JavaScript files and image files",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/asset/tree/v8.2.2"
+                "source": "https://github.com/symfony/asset/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -6462,7 +6462,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-14T11:32:11+00:00"
+            "time": "2026-12-24T16:53:03+00:00"
         },
         {
             "name": "symfony/brevo-mailer",
@@ -10604,16 +10604,16 @@
         },
         {
             "name": "symfony/rate-limiter",
-            "version": "v8.2.1",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/rate-limiter.git",
-                "reference": "d25e57f3eb2af1d6930ad653bca1842970b9f67c"
+                "reference": "ed21df5ed8ef247cacf5bcc6227800452278bc0e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/rate-limiter/zipball/d25e57f3eb2af1d6930ad653bca1842970b9f67c",
-                "reference": "d25e57f3eb2af1d6930ad653bca1842970b9f67c",
+                "url": "https://api.github.com/repos/symfony/rate-limiter/zipball/ed21df5ed8ef247cacf5bcc6227800452278bc0e",
+                "reference": "ed21df5ed8ef247cacf5bcc6227800452278bc0e",
                 "shasum": ""
             },
             "require": {
@@ -10661,7 +10661,7 @@
                 "rate-limiter"
             ],
             "support": {
-                "source": "https://github.com/symfony/rate-limiter/tree/v8.2.1"
+                "source": "https://github.com/symfony/rate-limiter/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -10681,7 +10681,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T11:05:09+00:00"
+            "time": "2026-12-27T23:14:27+00:00"
         },
         {
             "name": "symfony/routing",
