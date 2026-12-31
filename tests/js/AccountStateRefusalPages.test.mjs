@@ -124,6 +124,23 @@ function profilePage(extra = {}) {
   return { avatar, context, profile }
 }
 
+function deleteDocsComment() {
+  const source = read('controllers/docs/comments_controller.js').replace(
+    'export default class',
+    'class DocsComments',
+  )
+  const controller = runInNewContext(`${source}\nnew DocsComments()`, {
+    ...pageContext(),
+    Controller: class {},
+  })
+  controller.commentsUrlValue = '/api/comments'
+  controller.element = {
+    dataset: { transUnverified: 'Verify', transSuspended: 'Suspended', transError: 'Error' },
+  }
+  // A refused delete leaves the comment alone, so it needs no element.
+  return controller.deleteComment('1', null)
+}
+
 // Every write of these pages that a suspended account can try.
 const actions = {
   'saving the profile': async () => {
@@ -185,6 +202,7 @@ const actions = {
     })
     save.onclick({ preventDefault() {} })
   },
+  'deleting a docs comment': deleteDocsComment,
 }
 
 const refusal = (message) =>
@@ -220,3 +238,13 @@ for (const [name, run] of Object.entries(actions)) {
     assert.deepEqual(dialogs, ['Error'])
   })
 }
+
+test('deleting a docs comment says that the email is not verified', async () => {
+  answer = () => refusal('Email verification required.')
+
+  await deleteDocsComment()
+  await dialog()
+
+  assert.deepEqual(dialogs, ['Verify'])
+  assert.deepEqual(snackbars, [])
+})
