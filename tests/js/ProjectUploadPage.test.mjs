@@ -136,3 +136,25 @@ test('invalid replacement clears the previously selected upload', (t) => {
   page.submit.fire('click')
   assert.equal(page.answers.length, 1)
 })
+
+test('the server is asked for its messages in the site language', async (t) => {
+  const page = createPage(t)
+  document.getElementById('app-language').dataset = { appLanguage: 'de_DE' }
+  const requests = []
+  globalThis.fetch = async (url, options) => {
+    requests.push({ method: options.method, language: options.headers['Accept-Language'] })
+    return url.endsWith('/uploads')
+      ? { ok: true, json: async () => ({ id: 'abc', total_chunks: 0 }) }
+      : { ok: false, status: 422, json: async () => ({}) }
+  }
+  page.choose('broken.catrobat')
+  page.submit.fire('click')
+  await new Promise((resolve) => setImmediate(resolve))
+
+  // Starting, completing and discarding the upload.
+  assert.deepEqual(requests, [
+    { method: 'POST', language: 'de_DE' },
+    { method: 'POST', language: 'de_DE' },
+    { method: 'DELETE', language: 'de_DE' },
+  ])
+})
