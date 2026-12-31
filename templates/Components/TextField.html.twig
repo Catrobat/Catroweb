@@ -14,7 +14,8 @@
   {% endif %}
 
   {% if text_field.trailing_icon|default() == 'visibility' %}
-    <md-icon-button slot="trailing-icon"
+    <md-icon-button type="button"
+                    slot="trailing-icon"
                     class="password-toggle"
                     data-password-field="{{ text_field.id }}"
                     aria-label="Toggle password visibility">
