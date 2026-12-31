@@ -589,13 +589,6 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    if (null === $this->checkUserRateLimit($user, $this->studioCommentBurstLimiter)
-      || null === $this->checkUserRateLimit($user, $this->studioCommentDailyLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return null;
-    }
-
     if ($user->isMinor()) {
       $responseCode = Response::HTTP_FORBIDDEN;
 
@@ -653,6 +646,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
 
         return null;
       }
+    }
+
+    // Consume the token only once the request is valid, so rejected attempts do not use up the comment limit.
+    if (null === $this->checkUserRateLimit($user, $this->studioCommentBurstLimiter)
+      || null === $this->checkUserRateLimit($user, $this->studioCommentDailyLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
     }
 
     $comment = $this->facade->getProcessor()->addComment($user, $studio, $message, $parent_id);
