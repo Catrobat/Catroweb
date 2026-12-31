@@ -6,6 +6,8 @@ const snackbars = []
 
 const modules = new Map([
   ['@hotwired/stimulus', 'export class Controller {}'],
+  ['../../Api/AcceptLanguage', 'export default class { get() { return "en" } }'],
+  ['../../Api/ResponseHelper', 'export function extractFieldErrors() { return {} }'],
   [
     '../../Components/HtmlEscape',
     'export const escapeHtml = (s) => String(s); export const escapeAttr = (s) => String(s);',

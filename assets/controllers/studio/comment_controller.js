@@ -1,4 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
+import AcceptLanguage from '../../Api/AcceptLanguage'
+import { extractFieldErrors } from '../../Api/ResponseHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { getPageLocales } from '../../Components/PageLocale'
 import { withDisabledButton } from '../../Components/PendingButton'
@@ -237,7 +239,10 @@ export default class extends Controller {
       const response = await fetch(this.postUrlValue, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept-Language': new AcceptLanguage().get(),
+        },
         body: JSON.stringify({ message: message }),
       })
 
@@ -260,6 +265,14 @@ export default class extends Controller {
           '#share-snackbar',
           this.element.dataset.transRateLimited ||
             "You're posting comments too quickly. Please wait a moment.",
+          SnackbarDuration.error,
+        )
+      } else if (response.status === 422) {
+        const body = await response.json().catch(() => null)
+        const serverMessage = extractFieldErrors(body)?.message
+        showSnackbar(
+          '#share-snackbar',
+          serverMessage || this.element.dataset.transPostError || 'Failed to post comment.',
           SnackbarDuration.error,
         )
       } else {
