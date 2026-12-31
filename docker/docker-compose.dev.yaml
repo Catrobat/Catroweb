@@ -171,8 +171,24 @@ services:
       - '127.0.0.1:3000:3000'
     environment:
       ADMIN_KEY: catroweb-dev-admin
+      VALKEY_URL: redis://valkey.catroweb:6379
+    depends_on:
+      valkey.catroweb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Cap keeps its site keys here and does not start without it
+  valkey.catroweb:
+    image: valkey/valkey:9.2.2-alpine
+    container_name: valkey.catroweb
+    command: ['valkey-server', '--appendonly', 'yes']
     volumes:
-      - cap-data:/usr/src/app/.data
+      - valkey-data:/data
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 30
     restart: unless-stopped
 
   # --- Malware scanning:
@@ -313,7 +329,7 @@ volumes:
     driver: local
   esdata1:
     driver: local
-  cap-data:
+  valkey-data:
     driver: local
   clamav-data:
     driver: local

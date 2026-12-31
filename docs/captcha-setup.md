@@ -23,6 +23,7 @@ docker compose -f docker/docker-compose.dev.yaml up -d
 ```
 
 - Cap dashboard: `http://localhost:3000` (admin key: `catroweb-dev-admin`)
+- Cap stores its site keys in `valkey.catroweb` (volume `valkey-data`) and does not start without it
 - **CAPTCHA is disabled by default** (`CAPTCHA_ENABLED=false` in `.env`) — registration works without any Cap setup
 
 To enable CAPTCHA locally for testing, start the Cap container, create a site key in the dashboard, then pass the credentials to `app.catroweb` via `docker/docker-compose.override.yaml` (avoid editing the tracked `.env` file) and apply them with `docker compose -f docker/docker-compose.dev.yaml -f docker/docker-compose.override.yaml up -d`:
