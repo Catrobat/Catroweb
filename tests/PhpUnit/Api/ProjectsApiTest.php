@@ -1198,6 +1198,7 @@ final class ProjectsApiTest extends KernelTestCase
     $this->object->projectsExtensionsGet('en', $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame('Accept-Language', $response_headers['Vary'] ?? null);
   }
 
   /** @throws \Exception */
@@ -1210,6 +1211,7 @@ final class ProjectsApiTest extends KernelTestCase
     $this->object->projectsTagsGet('', $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame('Accept-Language', $response_headers['Vary'] ?? null);
   }
 
   public function testCreateProjectCatrobatFileResponseSanitizesSlashesInName(): void

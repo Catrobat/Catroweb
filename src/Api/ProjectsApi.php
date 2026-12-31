@@ -740,6 +740,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
     $responseHeaders['Cache-Control'] = 'public, max-age=3600';
+    $responseHeaders['Vary'] = 'Accept-Language';
     $responseCode = Response::HTTP_OK;
 
     return $response;
@@ -760,6 +761,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
     $responseHeaders['Cache-Control'] = 'public, max-age=3600';
+    $responseHeaders['Vary'] = 'Accept-Language';
     $responseCode = Response::HTTP_OK;
 
     return $response;

@@ -533,10 +533,7 @@ paths:
               schema:
                 type: string
             Vary:
-              description: 'Request header used to select the language of display names'
-              schema:
-                type: string
-              example: Accept-Language
+              $ref: '#/components/headers/VaryAcceptLanguage'
         '304':
           description: 'Not Modified — cached response is still valid'
 
@@ -1308,6 +1305,8 @@ paths:
               $ref: '#/components/headers/X-Response-Hash'
             Content-Language:
               $ref: '#/components/headers/Content-Language'
+            Vary:
+              $ref: '#/components/headers/VaryAcceptLanguage'
           content:
             application/json:
               schema:
@@ -1330,6 +1329,8 @@ paths:
               $ref: '#/components/headers/X-Response-Hash'
             Content-Language:
               $ref: '#/components/headers/Content-Language'
+            Vary:
+              $ref: '#/components/headers/VaryAcceptLanguage'
           content:
             application/json:
               schema:
@@ -4751,6 +4752,12 @@ components:
         type: string
         example: 'de_DE'
       description: 'Locale of the response content. Default: `en`'
+
+    VaryAcceptLanguage:
+      description: 'Request header used to select the language of display names'
+      schema:
+        type: string
+      example: Accept-Language
 
     NoStore:
       description: 'Never cache: the body holds a challenge or session tokens'
