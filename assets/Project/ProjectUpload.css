@@ -138,7 +138,7 @@
   font-size: 0.9rem;
   color: light-dark(#333, #ddd);
 }
-.project-upload__file-info .material-icons:first-child {
+.project-upload__file-info > .material-icons {
   color: var(--primary, #00acc1);
   font-size: 1.25rem;
 }
@@ -155,10 +155,10 @@
   border: none;
   cursor: pointer;
   padding: 0;
-  color: light-dark(#999, #777);
+  color: var(--primary, #00acc1);
   display: flex;
 }
-.project-upload__file-remove:hover {
+.project-upload__file-remove:hover:not(:disabled) {
   color: light-dark(#333, #ddd);
 }
 .project-upload__file-remove .material-icons {
