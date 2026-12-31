@@ -467,6 +467,7 @@ for (const [list, loggedIn, target, retryTarget, load, retry, more, endpoint] of
     const controller = new OverviewController()
     const container = makeElement()
     const control = { hidden: true }
+    const pagination = { style: { display: 'none' } }
     const button = { disabled: false }
     Object.assign(controller, {
       apiBaseUrlValue: '/api',
@@ -478,6 +479,9 @@ for (const [list, loggedIn, target, retryTarget, load, retry, more, endpoint] of
       hasMoreExplore: true,
       [`${target}Target`]: container,
       [`${retryTarget}Target`]: control,
+      [`${more}Target`]: pagination,
+      hasLoadMoreMyTarget: target === 'myStudios',
+      hasLoadMoreTarget: target !== 'myStudios',
       hasMyStudiosRetryTarget: target === 'myStudios',
       hasExploreStudiosRetryTarget: target !== 'myStudios',
       _bindCardEvents() {},
@@ -486,6 +490,7 @@ for (const [list, loggedIn, target, retryTarget, load, retry, more, endpoint] of
 
     await controller[load]()
     assert.equal(control.hidden, false)
+    assert.equal(pagination.style.display, 'none')
 
     const event = { currentTarget: button }
     const retrying = controller[retry](event)
@@ -498,10 +503,12 @@ for (const [list, loggedIn, target, retryTarget, load, retry, more, endpoint] of
 
     await controller[retry](event)
     assert.equal(control.hidden, true)
+    assert.equal(pagination.style.display, '')
     assert.equal(container.children.length, 1)
 
     await controller[more]()
     assert.equal(control.hidden, true)
+    assert.equal(pagination.style.display, '')
     assert.equal(container.children.length, 1)
     assert.deepEqual(
       requests.map((url) => url.pathname),
@@ -513,6 +520,60 @@ for (const [list, loggedIn, target, retryTarget, load, retry, more, endpoint] of
     )
   })
 }
+
+test('a failed My Studios refresh after joining swaps Load more for Try again', async (t) => {
+  t.mock.method(console, 'error', () => {})
+  const requests = []
+  globalThis.fetch = async (url, { method }) => {
+    requests.push([method, url])
+    if (method === 'POST') return new Response(null, { status: 204 })
+    if (requests.length === 3) return new Response(null, { status: 503 })
+    return Response.json({ data: [{ id: 'studio-1' }], has_more: true, next_cursor: 'page-2' })
+  }
+
+  const controller = new OverviewController()
+  const retry = { hidden: true }
+  const pagination = { style: { display: 'none' } }
+  Object.assign(controller, {
+    apiBaseUrlValue: '/api',
+    studioDetailsPathValue: '/app/studio/__ID__',
+    isLoggedInValue: true,
+    userIdValue: 'user-1',
+    element: makeElement(),
+    myGeneration: 0,
+    exploreGeneration: 0,
+    hasMoreMy: true,
+    hasMoreExplore: true,
+    hasMyStudiosTarget: true,
+    myStudiosTarget: makeElement(),
+    exploreStudiosTarget: makeElement(),
+    hasMyStudiosRetryTarget: true,
+    myStudiosRetryTarget: retry,
+    hasLoadMoreMyTarget: true,
+    loadMoreMyTarget: pagination,
+    _bindCardEvents() {},
+  })
+  controller._readTranslations()
+
+  await controller._fetchMyStudios()
+  assert.equal(pagination.style.display, '')
+  assert.equal(retry.hidden, true)
+
+  await controller._joinStudio('studio-1')
+  assert.equal(pagination.style.display, 'none')
+  assert.equal(retry.hidden, false)
+
+  await controller.retryMyStudios({ currentTarget: { disabled: false } })
+  assert.equal(pagination.style.display, '')
+  assert.equal(retry.hidden, true)
+  assert.deepEqual(requests, [
+    ['GET', '/api/users/user-1/studios?limit=20'],
+    ['POST', '/api/studios/studio-1/join'],
+    ['GET', '/api/users/user-1/studios?limit=20'],
+    ['GET', '/api/studios?limit=20'],
+    ['GET', '/api/users/user-1/studios?limit=20'],
+  ])
+})
 
 test('overview ignores duplicate join and leave requests while one is in flight', async () => {
   const joinRequest = deferred()
