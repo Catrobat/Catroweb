@@ -6,7 +6,8 @@ function broadcastNotification() {
 
   const apiUrl = container.dataset.apiUrl
 
-  document.querySelectorAll('.btn').forEach((button) => {
+  // Only the send button: the admin layout has other .btn elements, e.g. the sidebar search
+  container.querySelectorAll('.btn').forEach((button) => {
     button.addEventListener('click', () => {
       const resultBox = document.querySelector('.resultBox')
       resultBox.innerHTML = ''
