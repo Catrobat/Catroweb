@@ -25,7 +25,7 @@ class AchievementsResponseManager extends AbstractResponseManager
 
   /**
    * Without a locale the texts follow the request (the `hl` cookie or Accept-Language, see LocaleEventListener), not
-   * the trait's `en` fallback. sanitizeLocale() is skipped on purpose: it turns eu_ES, pa_IN and yo_NG into en.
+   * the trait's `en` fallback.
    */
   #[\Override]
   public function trans(string $id, array $parameter = [], ?string $locale = null): string

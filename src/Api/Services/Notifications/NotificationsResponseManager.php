@@ -69,7 +69,7 @@ class NotificationsResponseManager extends AbstractResponseManager
 
   /**
    * Without a locale the messages follow the request (the `hl` cookie or Accept-Language, see LocaleEventListener),
-   * not the trait's `en` fallback. sanitizeLocale() is skipped on purpose: it turns eu_ES, pa_IN and yo_NG into en.
+   * not the trait's `en` fallback.
    */
   #[\Override]
   public function trans(string $id, array $parameter = [], ?string $locale = null): string
