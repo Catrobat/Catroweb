@@ -739,7 +739,8 @@ button.search-card {
   aspect-ratio: 1 / 1;
   padding: 0.25rem;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.85);
+  background: light-dark(rgba(255, 255, 255, 0.88), rgba(30, 30, 48, 0.88));
+  color: light-dark(#212529, #e2e8f0);
   font-size: 0.65rem;
   font-weight: 600;
   line-height: 1.2;
@@ -747,6 +748,7 @@ button.search-card {
 }
 .search-card__overlay md-circular-progress {
   --md-circular-progress-size: 28px;
+  --md-circular-progress-active-indicator-color: var(--primary);
 }
 .search-card:hover .search-card__image {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
