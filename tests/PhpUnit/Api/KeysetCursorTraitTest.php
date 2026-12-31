@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Api;
 
 use App\Api\Traits\KeysetCursorTrait;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
@@ -71,6 +72,55 @@ class KeysetCursorTraitTest extends TestCase
   public function testDecodeDateKeysetCursorInvalid(): void
   {
     $this->assertNull($this->decodeDateKeysetCursor(base64_encode('notadate|id')));
+  }
+
+  #[Group('unit')]
+  public function testDecodeDateKeysetCursorRejectsNullByte(): void
+  {
+    $this->assertNull($this->decodeDateKeysetCursor(base64_encode("2026-02-28T03:04:05.000000+00:00\0|42")));
+  }
+
+  #[Group('unit')]
+  #[DataProvider('impossibleDateKeysetCursors')]
+  public function testDecodeDateKeysetCursorRejectsImpossibleDates(string $cursor): void
+  {
+    $this->assertNull($this->decodeDateKeysetCursor($cursor));
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function impossibleDateKeysetCursors(): iterable
+  {
+    yield 'with microseconds' => [base64_encode('2026-02-30T03:04:05.000000+00:00|42')];
+    yield 'without microseconds' => [base64_encode('2026-02-30T03:04:05+00:00|42')];
+    yield 'non-leap year feb 29' => [base64_encode('2026-02-29T03:04:05.000000+00:00|42')];
+  }
+
+  #[Group('unit')]
+  #[DataProvider('validLeapYearDateKeysetCursors')]
+  public function testDecodeDateKeysetCursorAcceptsValidLeapYearDates(string $cursor, string $expected_utc): void
+  {
+    $result = $this->decodeDateKeysetCursor($cursor);
+
+    $this->assertNotNull($result);
+    $this->assertSame('42', $result['id']);
+    $this->assertSame($expected_utc, $result['date']->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.uP'));
+  }
+
+  /**
+   * @return iterable<string, array{string, string}>
+   */
+  public static function validLeapYearDateKeysetCursors(): iterable
+  {
+    yield 'with microseconds and utc offset' => [
+      base64_encode('2024-02-29T03:04:05.123456+00:00|42'),
+      '2024-02-29T03:04:05.123456+00:00',
+    ];
+    yield 'without microseconds and non-utc offset' => [
+      base64_encode('2024-02-29T03:04:05+02:00|42'),
+      '2024-02-29T01:04:05.000000+00:00',
+    ];
   }
 
   public function testDecodeDateKeysetCursorValid(): void

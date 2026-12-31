@@ -46,7 +46,7 @@ trait KeysetCursorTrait
   protected function decodeDateKeysetCursor(?string $cursor): ?array
   {
     $data = $this->decodeKeysetCursor($cursor);
-    if (null === $data) {
+    if (null === $data || str_contains($data['value'], "\0")) {
       return null;
     }
 
@@ -56,6 +56,11 @@ trait KeysetCursorTrait
     }
 
     if (false === $date) {
+      return null;
+    }
+
+    $errors = \DateTimeImmutable::getLastErrors();
+    if (false !== $errors && ($errors['warning_count'] > 0 || $errors['error_count'] > 0)) {
       return null;
     }
 

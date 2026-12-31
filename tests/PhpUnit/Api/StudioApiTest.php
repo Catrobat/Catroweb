@@ -413,6 +413,9 @@ final class StudioApiTest extends TestCase
     yield 'zero id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|0')];
     yield 'negative id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|-1')];
     yield 'overflow id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|999999999999999999999999')];
+    yield 'null byte in date' => [base64_encode("2026-02-28T03:04:05.000000+00:00\0|42")];
+    yield 'impossible date' => [base64_encode('2026-02-30T03:04:05.000000+00:00|42')];
+    yield 'impossible date without microseconds' => [base64_encode('2026-02-30T03:04:05+00:00|42')];
   }
 
   #[Group('unit')]
