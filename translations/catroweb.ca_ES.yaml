@@ -160,6 +160,7 @@ project:
   random: Projectes aleatoris
   browse:
     explore: 'Explora projectes'
+    sort: 'Ordena els projectes per explorar'
     no_projects: "Encara no has creat cap projecte"
     no_explore: 'No s''ha trobat cap projecte'
     load_more: 'Carrega''n més'

@@ -160,6 +160,7 @@ project:
   random: Rastgele projeler
   browse:
     explore: 'Projeleri keşfet'
+    sort: 'Keşfet projelerini sırala'
     no_projects: "Henüz hiç proje oluşturmadın"
     no_explore: 'Proje bulunamadı'
     load_more: 'Daha fazla yükle'

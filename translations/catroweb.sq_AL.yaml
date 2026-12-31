@@ -160,6 +160,7 @@ project:
   random: Projekte të rastësishme
   browse:
     explore: 'Eksploro projektet'
+    sort: 'Rendit projektet për të eksploruar'
     no_projects: "Nuk ke krijuar ende asnjë projekt"
     no_explore: 'Nuk u gjet asnjë projekt'
     load_more: 'Ngarko më shumë'

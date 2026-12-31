@@ -160,6 +160,7 @@ project:
   random: 'Willekeurige projecten'
   browse:
     explore: 'Projecten ontdekken'
+    sort: 'Ontdekprojecten sorteren'
     no_projects: 'Je hebt nog geen projecten gemaakt'
     no_explore: 'Geen projecten gevonden'
     load_more: 'Meer laden'

@@ -160,6 +160,7 @@ project:
   random: Projets au hasard
   browse:
     explore: 'Explorer les projets'
+    sort: 'Trier les projets à découvrir'
     no_projects: "Vous n'avez encore créé aucun projet"
     no_explore: 'Aucun projet trouvé'
     load_more: 'Charger plus'

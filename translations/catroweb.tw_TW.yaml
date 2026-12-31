@@ -143,6 +143,7 @@ project:
   random: 'Nnwuma biara'
   browse:
     explore: 'Hwehwɛ nnwuma'
+    sort: 'Hyehyɛ nhwehwɛmu nnwuma no'
     no_projects: 'Wonyɛɛ adwuma biara ɛ'
     no_explore: 'Yɛanhu adwuma biara'
     load_more: 'Fa pii bra'

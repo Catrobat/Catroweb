@@ -160,6 +160,7 @@ project:
   random: Lukrake projekte
   browse:
     explore: 'Verken projekte'
+    sort: 'Sorteer verken-projekte'
     no_projects: "Jy het nog geen projekte geskep nie"
     no_explore: 'Geen projekte gevind nie'
     load_more: 'Laai meer'

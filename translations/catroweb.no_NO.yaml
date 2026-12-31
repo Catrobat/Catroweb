@@ -160,6 +160,7 @@ project:
   random: 'Tilfeldige prosjekter'
   browse:
     explore: 'Utforsk prosjekter'
+    sort: 'Sorter utforskningsprosjekter'
     no_projects: 'Du har ikke laget noen prosjekter ennå'
     no_explore: 'Ingen prosjekter funnet'
     load_more: 'Last inn flere'

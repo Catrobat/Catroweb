@@ -143,6 +143,7 @@ project:
   random: "Àwọn iṣẹ́ àìròtẹ́lẹ̀"
   browse:
     explore: "Ṣàwárí Àwọn Iṣẹ́"
+    sort: 'Ṣàtò àwọn iṣẹ́ àṣàwárí'
     no_projects: "O kò tíì ṣẹ̀dá iṣẹ́ kankan"
     no_explore: "A kò rí iṣẹ́ kankan"
     load_more: "Gbé Púpọ̀ Sí I"

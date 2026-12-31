@@ -160,6 +160,7 @@ project:
   random: 'Mga random na proyekto'
   browse:
     explore: 'Tuklasin ang mga proyekto'
+    sort: 'Pagbukud-bukurin ang mga proyektong tutuklasin'
     no_projects: 'Wala ka pang nagagawang proyekto'
     no_explore: 'Walang nahanap na proyekto'
     load_more: 'Mag-load pa'

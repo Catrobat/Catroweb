@@ -143,6 +143,7 @@ project:
   random: "Proiecte aleatorii"
   browse:
     explore: "Explorează proiecte"
+    sort: 'Sortează proiectele de explorat'
     no_projects: "Încă nu ai creat niciun proiect"
     no_explore: "Nu s-au găsit proiecte"
     load_more: "Încarcă mai multe"

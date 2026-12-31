@@ -160,6 +160,7 @@ project:
   random: Náhodné projekty
   browse:
     explore: 'Prozkoumat projekty'
+    sort: 'Seřadit projekty k prozkoumání'
     no_projects: "Zatím jsi nevytvořil žádné projekty"
     no_explore: 'Nenašly se žádné projekty'
     load_more: 'Načíst další'

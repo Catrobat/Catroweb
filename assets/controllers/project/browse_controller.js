@@ -30,6 +30,10 @@ export default class extends Controller {
     'exploreProjects',
     'exploreProjectsHeader',
     'exploreProjectsRetry',
+    'sortContainer',
+    'sortButton',
+    'sortLabel',
+    'sortMenu',
     'loadMore',
   ]
 
@@ -40,13 +44,30 @@ export default class extends Controller {
     this.exploreCursor = null
     this.hasMoreExplore = true
     this.exploreLoading = false
+    this.exploreGeneration = 0
+    this._exploreAbortController = null
     this.myProjectsLoaded = false
     this._projectsMap = {}
     this._myProjectIds = new Set()
 
+    const hasFilter = Boolean(this.tagValue || this.extensionValue)
+    const allowedSorts = hasFilter
+      ? ['recent', 'most_downloaded', 'most_viewed']
+      : ['random', 'recent', 'most_downloaded', 'most_viewed']
+    const urlSort = new URLSearchParams(window.location.search).get('sort')
+    this.exploreCategory = allowedSorts.includes(urlSort)
+      ? urlSort
+      : hasFilter
+        ? 'recent'
+        : 'random'
+    this._syncSortUI()
+
     this._onDocumentClick = () => this._closeDropdowns()
     this._onDocumentKeydown = (e) => {
       if (e.key === 'Escape') {
+        if (this.hasSortMenuTarget && !this.sortMenuTarget.hidden) {
+          e.preventDefault()
+        }
         this._closeDropdowns()
       }
     }
@@ -63,6 +84,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this._exploreAbortController?.abort()
     document.removeEventListener('click', this._onDocumentClick)
     document.removeEventListener('keydown', this._onDocumentKeydown)
   }
@@ -74,6 +96,96 @@ export default class extends Controller {
     this.element.querySelectorAll('.projects-list-item--menu-btn').forEach((b) => {
       b.setAttribute('aria-expanded', 'false')
     })
+    if (this.hasSortMenuTarget) {
+      const menuFocused = this.sortMenuTarget.contains?.(document.activeElement)
+      this.sortMenuTarget.hidden = true
+      if (menuFocused && this.hasSortButtonTarget) {
+        this.sortButtonTarget.focus?.()
+      }
+    }
+    if (this.hasSortButtonTarget) {
+      this.sortButtonTarget.setAttribute('aria-expanded', 'false')
+    }
+  }
+
+  _syncSortUI() {
+    if (this.hasSortMenuTarget) {
+      const options = this.sortMenuTarget.querySelectorAll('[data-sort]')
+      options.forEach((option) => {
+        const isSelected = option.dataset.sort === this.exploreCategory
+        option.setAttribute('aria-checked', String(isSelected))
+        if (isSelected && this.hasSortLabelTarget) {
+          const textEl = option.querySelector('.projects-sort__option-text')
+          if (textEl) {
+            this.sortLabelTarget.textContent = textEl.textContent.trim()
+          }
+        }
+      })
+    }
+    this._syncFilterChipLinks()
+  }
+
+  _syncFilterChipLinks() {
+    if (!this.element?.querySelectorAll) return
+    const chips = this.element.querySelectorAll('.projects-filter-chip')
+    chips.forEach((chip) => {
+      const href = chip.getAttribute?.('href')
+      if (!href) return
+      const url = new URL(href, window.location.origin || 'http://localhost')
+      if (this.exploreCategory && this.exploreCategory !== 'random') {
+        url.searchParams.set('sort', this.exploreCategory)
+      } else {
+        url.searchParams.delete('sort')
+      }
+      chip.setAttribute('href', `${url.pathname}${url.search}${url.hash}`)
+    })
+  }
+
+  toggleSortMenu(event) {
+    event?.stopPropagation()
+    if (!this.hasSortMenuTarget || !this.hasSortButtonTarget) return
+    const willOpen = this.sortMenuTarget.hidden
+    this._closeDropdowns()
+    this.sortMenuTarget.hidden = !willOpen
+    this.sortButtonTarget.setAttribute('aria-expanded', String(willOpen))
+    if (willOpen) {
+      const selectedOption = this.sortMenuTarget.querySelector?.('[data-sort][aria-checked="true"]')
+      const firstOption = this.sortMenuTarget.querySelector?.('[role="menuitemradio"]')
+      ;(selectedOption || firstOption)?.focus?.()
+    }
+  }
+
+  onSortMenuKeydown(event) {
+    if (!this.hasSortMenuTarget || this.sortMenuTarget.hidden) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      this._closeDropdowns()
+      return
+    }
+    const items = Array.from(this.sortMenuTarget.querySelectorAll('[role="menuitemradio"]'))
+    if (items.length === 0) return
+
+    const activeItem = items.includes(document.activeElement)
+      ? document.activeElement
+      : event.target?.closest?.('[role="menuitemradio"]')
+    const currentIndex = items.indexOf(activeItem)
+
+    let nextIndex = -1
+    if (event.key === 'ArrowDown') {
+      nextIndex = currentIndex >= 0 ? (currentIndex + 1) % items.length : 0
+    } else if (event.key === 'ArrowUp') {
+      nextIndex =
+        currentIndex >= 0 ? (currentIndex - 1 + items.length) % items.length : items.length - 1
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = items.length - 1
+    } else {
+      return
+    }
+
+    event.preventDefault()
+    items[nextIndex]?.focus?.()
   }
 
   async loadMoreMyProjects() {
@@ -169,17 +281,60 @@ export default class extends Controller {
     }
   }
 
+  selectExploreSort(event) {
+    const nextSort = event?.currentTarget?.dataset?.sort
+    this._closeDropdowns()
+
+    const hasFilter = Boolean(this.tagValue || this.extensionValue)
+    const allowedSorts = hasFilter
+      ? ['recent', 'most_downloaded', 'most_viewed']
+      : ['random', 'recent', 'most_downloaded', 'most_viewed']
+    if (!allowedSorts.includes(nextSort) || nextSort === this.exploreCategory) {
+      return
+    }
+
+    this.exploreCategory = nextSort
+    this._syncSortUI()
+    this.exploreCursor = null
+    this.hasMoreExplore = true
+    this.exploreLoading = false
+    this.exploreGeneration = (this.exploreGeneration || 0) + 1
+    this._exploreAbortController?.abort()
+    this._exploreAbortController = null
+
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', nextSort)
+    window.history.replaceState({}, '', url.toString())
+
+    if (this.hasExploreProjectsTarget) {
+      this.exploreProjectsTarget.innerHTML = ''
+    }
+    if (this.hasExploreProjectsRetryTarget) {
+      this.exploreProjectsRetryTarget.hidden = true
+    }
+    if (this.hasLoadMoreTarget) {
+      this.loadMoreTarget.style.display = 'none'
+    }
+
+    this._fetchExploreProjects()
+  }
+
   async _fetchExploreProjects() {
     if (this.exploreLoading || !this.hasMoreExplore) {
       return
     }
 
     this.exploreLoading = true
+    const generation = this.exploreGeneration || 0
+    this._exploreAbortController?.abort()
+    const abortController = typeof AbortController === 'function' ? new AbortController() : null
+    this._exploreAbortController = abortController
 
     const isFirstPage = !this.exploreCursor
     const hasFilter = Boolean(this.tagValue || this.extensionValue)
+    const category = this.exploreCategory || (hasFilter ? 'recent' : 'random')
     const params = new URLSearchParams({
-      category: hasFilter ? 'recent' : 'random',
+      category,
       limit: '20',
       attributes:
         'id,name,author,screenshot,downloads,views,uploaded_string,retention_days,retention_expiry,private,not_for_kids',
@@ -200,6 +355,7 @@ export default class extends Controller {
       const response = await fetch(url, {
         method: 'GET',
         credentials: 'same-origin',
+        signal: abortController?.signal,
         headers: {
           Accept: 'application/json',
           'Accept-Language': new AcceptLanguage().get(),
@@ -209,6 +365,9 @@ export default class extends Controller {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const responseData = await response.json()
+      if (generation !== (this.exploreGeneration || 0)) {
+        return
+      }
       const envelope = normalizeApiResponse(responseData)
       const projects = envelope.data || []
 
@@ -222,6 +381,9 @@ export default class extends Controller {
       this._updateLoadMoreButton()
       if (isFirstPage) this.exploreProjectsRetryTarget.hidden = true
     } catch (error) {
+      if (error?.name === 'AbortError' || generation !== (this.exploreGeneration || 0)) {
+        return
+      }
       console.error('Error fetching explore projects:', error)
       this._removeExploreSkeletons()
       if (isFirstPage) {
@@ -230,7 +392,12 @@ export default class extends Controller {
       }
       replaceSnackbar('#share-snackbar', this.translations.loadError, SnackbarDuration.error)
     } finally {
-      this.exploreLoading = false
+      if (this._exploreAbortController === abortController) {
+        this._exploreAbortController = null
+      }
+      if (generation === (this.exploreGeneration || 0)) {
+        this.exploreLoading = false
+      }
     }
   }
 

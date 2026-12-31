@@ -143,6 +143,7 @@ project:
   random: 'Ọrụ na-enweghị usoro'
   browse:
     explore: 'Nyochaa ọrụ'
+    sort: 'Hazie ọrụ nyocha'
     no_projects: 'I mepụtabeghị ọrụ ọ bụla'
     no_explore: 'Ahụghị ọrụ ọ bụla'
     load_more: 'Bulite ndị ọzọ'

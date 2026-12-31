@@ -143,6 +143,7 @@ project:
   random: 'ᎪᎱᏍᏗ ᏚᎸᏫᏍᏓᏁᎸᎯ'
   browse:
     explore: 'ᏚᎸᏫᏍᏓᏁᎸᎯ ᏲᎦ'
+    sort: 'ᏚᎸᏫᏍᏓᏁᎸᎯ ᏲᎦ ᏗᎦᎪᏘ'
     no_projects: 'ᎠᏏ ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏱᏙᏣᏙᏢᏒ'
     no_explore: 'ᎥᏝ ᏚᎸᏫᏍᏓᏁᎸᎯ ᏳᏩᏛ'
     load_more: 'ᎤᏟ ᎾᎬᏁ'

@@ -143,6 +143,7 @@ project:
   random: 'Proyek acak'
   browse:
     explore: 'Jelajahi Proyek'
+    sort: 'Urutkan proyek jelajah'
     no_projects: 'Kamu belum membuat proyek apa pun'
     no_explore: 'Tidak ada proyek ditemukan'
     load_more: 'Muat Lebih Banyak'

@@ -143,6 +143,7 @@ project:
   random: "隨機專案"
   browse:
     explore: "探索專案"
+    sort: '排序探索專案'
     no_projects: "你還沒有建立任何專案"
     no_explore: "找不到專案"
     load_more: "載入更多"

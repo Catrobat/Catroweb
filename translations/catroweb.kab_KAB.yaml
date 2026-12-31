@@ -143,6 +143,7 @@ project:
   random: "Isenfaren igacuranen"
   browse:
     explore: "Snirem isenfaren"
+    sort: 'Smizzwer isenfaren n usnirem'
     no_projects: "Mazal ur d-tesnulfaḍ ara isenfaren"
     no_explore: "Ulac isenfaren yettwafen"
     load_more: "Sali-d ugar"

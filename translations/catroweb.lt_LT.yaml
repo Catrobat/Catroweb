@@ -160,6 +160,7 @@ project:
   random: 'Atsitiktiniai projektai'
   browse:
     explore: 'Naršyti projektus'
+    sort: 'Rūšiuoti naršomus projektus'
     no_projects: 'Dar nesukūrei jokių projektų'
     no_explore: 'Projektų nerasta'
     load_more: 'Įkelti daugiau'
