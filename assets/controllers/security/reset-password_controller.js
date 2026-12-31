@@ -38,6 +38,16 @@ export default class extends AjaxController {
    * @returns {Promise<void>}
    */
   async requestPasswordResetEmail() {
+    if (this.requestPending) return
+    this.requestPending = true
+    try {
+      await this.sendPasswordResetEmail()
+    } finally {
+      this.requestPending = false
+    }
+  }
+
+  async sendPasswordResetEmail() {
     const data = {
       email: document.getElementById('email').value,
       captcha_token: this.captchaWidget?.getToken() ?? '',

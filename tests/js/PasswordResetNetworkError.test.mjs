@@ -48,3 +48,26 @@ test('a failed reset request reports the network error and allows a later succes
   await controller.requestPasswordResetEmail()
   assert.equal(window.location.href, '/check-email')
 })
+
+test('a pending reset request blocks repeat submissions and releases after failure', async (t) => {
+  globalThis.document = { getElementById: () => ({ value: 'user@example.org' }) }
+  globalThis.resetSnackbar = () => {}
+  t.after(() => {
+    delete globalThis.document
+    delete globalThis.resetSnackbar
+  })
+  const controller = new Controller()
+  const pending = Promise.withResolvers()
+  let calls = 0
+  controller.fetchPost = () => {
+    calls++
+    return pending.promise
+  }
+  const first = controller.requestPasswordResetEmail()
+  const second = controller.requestPasswordResetEmail()
+  assert.equal(calls, 1)
+  pending.reject(new TypeError('Offline'))
+  await Promise.all([first, second])
+  await controller.requestPasswordResetEmail()
+  assert.equal(calls, 2)
+})
