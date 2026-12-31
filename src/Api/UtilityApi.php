@@ -124,6 +124,7 @@ class UtilityApi extends AbstractApiController implements UtilityApiInterface
     $etag = '"'.$locale.'"';
     $responseHeaders['ETag'] = $etag;
     $responseHeaders['Cache-Control'] = 'public';
+    $responseHeaders['Vary'] = 'Accept-Language';
     $responseCode = Response::HTTP_OK;
 
     return $locales;

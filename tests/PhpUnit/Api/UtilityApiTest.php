@@ -232,6 +232,7 @@ class UtilityApiTest extends TestCase
     $this->assertArrayHasKey('de', $result);
     $this->assertSame('German', $result['de']);
     $this->assertArrayHasKey('ETag', $response_headers);
+    $this->assertSame('Accept-Language', $response_headers['Vary'] ?? null);
     $this->assertArrayHasKey('Cache-Control', $response_headers);
     $this->assertSame('public', $response_headers['Cache-Control']);
   }

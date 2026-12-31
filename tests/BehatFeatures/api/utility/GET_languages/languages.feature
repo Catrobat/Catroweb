@@ -54,8 +54,9 @@ Feature: GET /api/languages returns available languages localized by Accept-Lang
       | Language Code | Display Name          |
       | fr-FR         | francuski (Francuska) |
 
-  Scenario: Response should include ETag header for caching
+  Scenario: Cached language names vary by Accept-Language
     Given I have a request header "HTTP_ACCEPT_LANGUAGE" with value "fr"
     And I request "GET" "/api/languages"
     Then the response status code should be "200"
     And the response Header should contain the key "ETAG"
+    And the response Header should contain the key "Vary" with the value 'Accept-Language'
