@@ -65,7 +65,9 @@ export class LoginTokenHandler {
   }
 
   login(data) {
-    fetch(this.authenticationPath, {
+    if (this.loginPending) return
+    this.loginPending = true
+    return fetch(this.authenticationPath, {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -89,6 +91,9 @@ export class LoginTokenHandler {
       })
       .catch(() => {
         this.showLoginError('error')
+      })
+      .finally(() => {
+        this.loginPending = false
       })
   }
 
