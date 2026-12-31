@@ -507,7 +507,7 @@ export class ProjectList {
         showReportDialog({
           contentType: 'project',
           contentId: projectId,
-          apiUrl: `/api/projects/${projectId}/report`,
+          apiUrl: `${ds.baseUrl || ''}/api/projects/${encodeURIComponent(projectId)}/report`,
           loginUrl: ds.loginUrl || '/app/login',
           isLoggedIn: this.isLoggedIn,
           translations: {
