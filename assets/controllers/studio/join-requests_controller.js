@@ -197,6 +197,12 @@ export default class extends Controller {
           item.remove()
         }
 
+        if (action === 'accept') {
+          document.querySelectorAll('.member_count').forEach((el) => {
+            el.textContent = String((parseInt(el.textContent, 10) || 0) + 1)
+          })
+        }
+
         // Update the badge count
         const badge = document.getElementById('join-requests-badge')
         if (badge) {
