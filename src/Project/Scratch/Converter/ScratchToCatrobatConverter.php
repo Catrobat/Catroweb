@@ -555,7 +555,7 @@ class ScratchToCatrobatConverter
       'isCastProject' => 'false', 'landscapeMode' => 'true', 'listeningLanguageTag' => '',
       'mediaLicense' => 'https://developer.catrobat.org/ccbysa_v4', 'notesAndCredits' => mb_strcut($credits, 0, self::MAX_CREDITS_BYTES),
       'platform' => 'Android', 'platformVersion' => '33', 'programLicense' => 'https://developer.catrobat.org/agpl_v3',
-      'programName' => '' !== trim((string) ($metadata['title'] ?? '')) ? (string) $metadata['title'] : 'Scratch project '.$scratch_id,
+      'programName' => '' !== mb_trim((string) ($metadata['title'] ?? '')) ? (string) $metadata['title'] : 'Scratch project '.$scratch_id,
       'remixOf' => $scratch_url, 'scenesEnabled' => 'true',
       'screenHeight' => '360', 'screenMode' => 'MAXIMIZE', 'screenWidth' => '480',
       'tags' => '', 'url' => $scratch_url, 'userHandle' => $author,

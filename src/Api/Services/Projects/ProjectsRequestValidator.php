@@ -18,8 +18,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ProjectsRequestValidator extends AbstractRequestValidator
 {
-  final public const int MIN_NAME_LENGTH = 1;
-
   final public const int MAX_NAME_LENGTH = 255;
 
   final public const int MAX_DESCRIPTION_LENGTH = 10_000;
@@ -118,10 +116,9 @@ class ProjectsRequestValidator extends AbstractRequestValidator
   {
     $KEY = 'name';
 
-    $length = self::textLength($name);
-    if ($length < self::MIN_NAME_LENGTH) {
+    if ('' === mb_trim($name)) {
       $this->getValidationWrapper()->addError($this->__('api.project.nameEmpty', [], $locale), $KEY);
-    } elseif ($length > self::MAX_NAME_LENGTH) {
+    } elseif (self::textLength($name) > self::MAX_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.project.nameTooLong', [], $locale), $KEY);
     }
   }

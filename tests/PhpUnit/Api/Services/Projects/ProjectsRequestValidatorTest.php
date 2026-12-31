@@ -96,10 +96,11 @@ final class ProjectsRequestValidatorTest extends TestCase
   }
 
   #[Group('unit')]
-  public function testValidateUpdateRequestWithEmptyName(): void
+  #[DataProvider('blankNameProvider')]
+  public function testValidateUpdateRequestWithEmptyName(string $name): void
   {
     $request = new UpdateProjectRequest([
-      'name' => '',
+      'name' => $name,
       'description' => 'Valid description',
       'credits' => '',
       'private' => false,
@@ -108,6 +109,18 @@ final class ProjectsRequestValidatorTest extends TestCase
     $result = $this->validator->validateUpdateRequest($request, 'en');
     $this->assertTrue($result->hasError());
     $this->assertSame('api.project.nameEmpty', $result->getError('name'));
+  }
+
+  /**
+   * @return array<string, array{string}>
+   */
+  public static function blankNameProvider(): array
+  {
+    return [
+      'empty' => [''],
+      'spaces' => ['   '],
+      'unicode whitespace' => ["\u{00A0}\u{3000}"],
+    ];
   }
 
   #[Group('unit')]
