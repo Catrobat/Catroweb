@@ -321,6 +321,9 @@ export function ProjectComments(config) {
           }
         }
 
+        // Text typed while the comment was posting is the next draft: keep it
+        if (document.querySelector('#comment-message').value !== msg) return
+
         document.querySelector('#comment-message').value = ''
         sessionStorage.removeItem(draftKey)
         document.querySelector('#comment-cancel-button').click()
