@@ -1,3 +1,4 @@
+import AcceptLanguage from '../Api/AcceptLanguage.js'
 import './ProjectUpload.css'
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -170,6 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
+        // The server words its rejection reasons in this language, not in the browser's.
+        'Accept-Language': new AcceptLanguage().get(),
         ...(body ? { 'Content-Type': 'application/json' } : {}),
         ...extraHeaders,
       },
