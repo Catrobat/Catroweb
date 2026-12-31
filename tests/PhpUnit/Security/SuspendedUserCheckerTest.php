@@ -46,7 +46,7 @@ final class SuspendedUserCheckerTest extends TestCase
     $this->expectException(CustomUserMessageAccountStatusException::class);
     $this->expectExceptionMessage(SuspendedUserChecker::MESSAGE_KEY);
 
-    $this->checker->checkPreAuth($user);
+    $this->checker->checkPostAuth($user);
   }
 
   #[Group('unit')]
@@ -62,7 +62,7 @@ final class SuspendedUserCheckerTest extends TestCase
     $user->method('isEnabled')->willReturn(true);
     $user->method('getProfileHidden')->willReturn(true);
 
-    $this->checker->checkPreAuth($user);
+    $this->checker->checkPostAuth($user);
   }
 
   #[Group('unit')]
@@ -86,7 +86,7 @@ final class SuspendedUserCheckerTest extends TestCase
       $this->expectException(CustomUserMessageAccountStatusException::class);
     }
 
-    $this->checker->checkPreAuth($user);
+    $this->checker->checkPostAuth($user);
   }
 
   #[Group('unit')]
@@ -123,6 +123,7 @@ final class SuspendedUserCheckerTest extends TestCase
     $user->method('getProfileHidden')->willReturn(false);
 
     $this->checker->checkPreAuth($user);
+    $this->checker->checkPostAuth($user);
   }
 
   #[Group('unit')]
@@ -133,10 +134,11 @@ final class SuspendedUserCheckerTest extends TestCase
     $user = $this->createStub(UserInterface::class);
 
     $this->checker->checkPreAuth($user);
+    $this->checker->checkPostAuth($user);
   }
 
   #[Group('unit')]
-  public function testCheckPostAuthDoesNothing(): void
+  public function testCheckPreAuthLeavesSuspendedUsersToCheckPostAuth(): void
   {
     $this->expectNotToPerformAssertions();
 
@@ -144,6 +146,6 @@ final class SuspendedUserCheckerTest extends TestCase
     $user->method('isEnabled')->willReturn(true);
     $user->method('getProfileHidden')->willReturn(true);
 
-    $this->checker->checkPostAuth($user);
+    $this->checker->checkPreAuth($user);
   }
 }
