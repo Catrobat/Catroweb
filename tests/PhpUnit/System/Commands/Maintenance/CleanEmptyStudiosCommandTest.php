@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\PhpUnit\System\Commands\Maintenance;
 
+use App\DB\Entity\FeaturedBanner;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\User\Notifications\StudioDeletionWarningNotification;
@@ -131,6 +132,39 @@ final class CleanEmptyStudiosCommandTest extends KernelTestCase
     $this->assertInstanceOf(Studio::class, $kept);
     $this->assertNull($kept->getDeletionWarnedAt());
     $this->assertNull($this->find($unchanged));
+  }
+
+  public function testFeaturedBannersProtectEmptyStudiosFromDeletionAndWarning(): void
+  {
+    $active = $this->studio('-200 days', '-31 days');
+    $inactive = $this->studio('-200 days', '-31 days');
+    $idle = $this->studio('-200 days');
+
+    foreach ([$active => true, $inactive => false, $idle => true] as $id => $banner_active) {
+      $studio = $this->find($id);
+      $this->assertInstanceOf(Studio::class, $studio);
+      $this->em->persist(new FeaturedBanner()->setType('studio')->setStudio($studio)->setActive($banner_active));
+    }
+    $this->em->flush();
+
+    $command = new CleanEmptyStudiosCommand($this->em, new NullLogger());
+    new CommandTester($command)->execute([]);
+    $this->em->clear();
+
+    $active_studio = $this->find($active);
+    $this->assertInstanceOf(Studio::class, $active_studio);
+    $this->assertNull($active_studio->getDeletionWarnedAt());
+    $this->assertNotNull($this->find($inactive));
+    $idle_studio = $this->find($idle);
+    $this->assertInstanceOf(Studio::class, $idle_studio);
+    $this->assertNull($idle_studio->getDeletionWarnedAt());
+    $this->assertSame([], $this->em->getRepository(StudioDeletionWarningNotification::class)->findBy(['user' => $this->admin->getId()]));
+
+    // Active banners would show up in other tests.
+    foreach ($this->em->getRepository(FeaturedBanner::class)->findBy(['studio' => [$active, $inactive, $idle]]) as $banner) {
+      $this->em->remove($banner);
+    }
+    $this->em->flush();
   }
 
   /** A studio whose creation and activities all lie $age back, optionally warned $warned ago. */

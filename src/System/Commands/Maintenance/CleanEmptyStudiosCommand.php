@@ -101,6 +101,7 @@ class CleanEmptyStudiosCommand extends Command
   {
     return "(NOT EXISTS (SELECT 1 FROM studio_program sp WHERE sp.studio = s.id)
       AND NOT EXISTS (SELECT 1 FROM featured_studio f WHERE f.studio_id = s.id)
+      AND NOT EXISTS (SELECT 1 FROM featured_banner b WHERE b.studio_id = s.id)
       AND s.created_on < {$since} AND COALESCE(s.updated_on, s.created_on) < {$since}
       AND NOT EXISTS (SELECT 1 FROM studio_activity a WHERE a.studio = s.id AND a.created_on >= {$since}))";
   }
