@@ -241,7 +241,8 @@ class AchievementManager
    */
   public function unlockAchievementCustomTranslation(User $user): void
   {
-    $projects = $this->project_manager->getPublicUserProjects($user->getId());
+    // All of them: the default limit would skip translations of older projects.
+    $projects = $this->project_manager->getPublicUserProjects($user->getId(), null);
 
     $definedLanguages = $this->project_custom_translation_repository->countDefinedLanguages($projects);
     if ($definedLanguages >= 2) {
