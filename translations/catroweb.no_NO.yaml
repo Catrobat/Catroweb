@@ -1111,6 +1111,7 @@ moderation:
     button: 'Klag'
     title: 'Klag på denne avgjørelsen'
     placeholder: 'Forklar hvorfor dette innholdet ikke bør skjules ...'
+    reason_required: 'Oppgi en grunn for klagen din.'
     submit: 'Send klage'
     cancel: "Avbryt"
     success: 'Klagen din er sendt til vurdering.'

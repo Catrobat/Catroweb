@@ -1111,6 +1111,7 @@ moderation:
     button: "طعن"
     title: "الطعن في هذا القرار"
     placeholder: "اشرح لماذا لا ينبغي إخفاء هذا المحتوى..."
+    reason_required: 'اكتب سبب الطعن.'
     submit: "إرسال الطعن"
     cancel: "إلغاء"
     success: "تم إرسال طعنك للمراجعة."

@@ -1094,6 +1094,7 @@ moderation:
     button: "申诉"
     title: "对此决定提出申诉"
     placeholder: "请说明为什么此内容不应被隐藏……"
+    reason_required: '请填写申诉理由。'
     submit: "提交申诉"
     cancel: "取消"
     success: "你的申诉已提交审核。"

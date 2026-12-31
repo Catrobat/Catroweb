@@ -1089,6 +1089,7 @@ moderation:
     button: "Eʼtiroz bildirish"
     title: "Bu qarorga eʼtiroz bildirish"
     placeholder: "Nega bu kontent yashirilmasligi kerakligini tushuntir..."
+    reason_required: 'Eʼtirozing sababini yoz.'
     submit: "Eʼtirozni yuborish"
     cancel: "Bekor qilish"
     success: "Eʼtirozing koʻrib chiqish uchun yuborildi."

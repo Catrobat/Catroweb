@@ -1110,6 +1110,7 @@ moderation:
     button: "İtiraz et"
     title: "Bu karara itiraz et"
     placeholder: "Bu içeriğin neden gizlenmemesi gerektiğini açıkla..."
+    reason_required: 'İtirazının nedenini yaz.'
     submit: "İtirazı gönder"
     cancel: "İptal et"
     success: "İtirazın incelenmek üzere gönderildi."

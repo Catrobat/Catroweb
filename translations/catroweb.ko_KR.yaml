@@ -1091,6 +1091,7 @@ moderation:
     button: "이의 제기"
     title: "이 결정에 이의 제기하기"
     placeholder: "이 콘텐츠를 숨기면 안 되는 이유를 설명해 주세요..."
+    reason_required: '이의를 제기하는 이유를 입력해 주세요.'
     submit: "이의 제기 제출"
     cancel: "취소"
     success: "이의 제기가 검토를 위해 접수되었어요."

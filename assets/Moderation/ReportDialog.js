@@ -1,3 +1,5 @@
+/* global globalConfiguration */
+
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import { REPORT_CATEGORIES, reportDialogTexts } from './ReportCategories'
@@ -143,7 +145,7 @@ function submitReport(Swal, apiUrl, { category, note }, translations, sessionKey
           icon: 'success',
           customClass: { confirmButton: 'btn btn-primary' },
           buttonsStyling: false,
-          confirmButtonText: translations.confirm || 'Confirm',
+          confirmButtonText: globalConfiguration.messages.okayButtonText,
         })
         return true
       } else if (response.status === 409) {

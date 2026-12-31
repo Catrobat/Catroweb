@@ -1111,6 +1111,7 @@ moderation:
     button: "Odwołaj się"
     title: "Odwołaj się od tej decyzji"
     placeholder: "Wyjaśnij, dlaczego ta treść nie powinna być ukryta..."
+    reason_required: 'Podaj powód odwołania.'
     submit: "Wyślij odwołanie"
     cancel: "Anuluj"
     success: "Twoje odwołanie zostało wysłane do rozpatrzenia."

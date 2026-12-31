@@ -1111,6 +1111,7 @@ moderation:
     button: "Recorre"
     title: "Recorre aquesta decisió"
     placeholder: "Explica per què aquest contingut no s'hauria d'amagar..."
+    reason_required: 'Indica el motiu del recurs.'
     submit: "Envia el recurs"
     cancel: "Cancel·la"
     success: "El teu recurs s'ha enviat per revisar-lo."

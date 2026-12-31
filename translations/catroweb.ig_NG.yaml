@@ -1089,6 +1089,7 @@ moderation:
     button: 'Rịọ ka e leghachi anya'
     title: 'Rịọ ka e leghachi anya na mkpebi a'
     placeholder: 'Kọwaa ihe kpatara na ekwesịghị izo ọdịnaya a...'
+    reason_required: 'Biko nye ihe kpatara arịrịọ gị.'
     submit: 'Zipu arịrịọ'
     cancel: 'Kagbuo'
     success: 'E zipụla arịrịọ gị maka nyocha.'

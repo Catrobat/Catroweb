@@ -1111,6 +1111,7 @@ moderation:
     button: 'Žalba'
     title: 'Uloži žalbu na ovu odluku'
     placeholder: 'Objasni zašto ovaj sadržaj ne bi trebalo da bude sakriven...'
+    reason_required: 'Navedi razlog za žalbu.'
     submit: 'Pošalji žalbu'
     cancel: "Otkaži"
     success: 'Tvoja žalba je poslata na pregled.'

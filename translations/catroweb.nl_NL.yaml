@@ -1111,6 +1111,7 @@ moderation:
     button: 'Bezwaar maken'
     title: 'Bezwaar maken tegen deze beslissing'
     placeholder: 'Leg uit waarom deze inhoud niet verborgen moet worden...'
+    reason_required: 'Geef een reden voor je bezwaar.'
     submit: 'Bezwaar versturen'
     cancel: "Annuleren"
     success: 'Je bezwaar is ter beoordeling verstuurd.'

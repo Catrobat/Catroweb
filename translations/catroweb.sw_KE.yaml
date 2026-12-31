@@ -1089,6 +1089,7 @@ moderation:
     button: "Kata rufaa"
     title: "Kata rufaa dhidi ya uamuzi huu"
     placeholder: "Eleza kwa nini maudhui haya hayapaswi kufichwa..."
+    reason_required: 'Tafadhali toa sababu ya rufaa yako.'
     submit: "Tuma Rufaa"
     cancel: "Sitisha"
     success: "Rufaa yako imetumwa ili ikaguliwe."

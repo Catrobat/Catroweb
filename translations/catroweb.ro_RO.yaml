@@ -1089,6 +1089,7 @@ moderation:
     button: "Contestă"
     title: "Contestă această decizie"
     placeholder: "Explică de ce acest conținut nu ar trebui ascuns..."
+    reason_required: 'Scrie motivul contestației.'
     submit: "Trimite contestația"
     cancel: "Anulare"
     success: "Contestația ta a fost trimisă spre verificare."

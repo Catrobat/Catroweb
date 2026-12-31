@@ -1111,6 +1111,7 @@ moderation:
     button: 'Apelar'
     title: 'Apelar esta decisión'
     placeholder: 'Explica por qué este contenido no debería ocultarse...'
+    reason_required: 'Indica el motivo de tu apelación.'
     submit: 'Enviar apelación'
     cancel: "Cancelar"
     success: 'Tu apelación se ha enviado para su revisión.'

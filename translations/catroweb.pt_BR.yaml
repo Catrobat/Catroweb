@@ -1111,6 +1111,7 @@ moderation:
     button: 'Recorrer'
     title: 'Recorrer desta decisão'
     placeholder: 'Explique por que este conteúdo não deveria ficar oculto...'
+    reason_required: 'Informe o motivo do seu recurso.'
     submit: 'Enviar recurso'
     cancel: "Cancelar"
     success: 'Seu recurso foi enviado para análise.'

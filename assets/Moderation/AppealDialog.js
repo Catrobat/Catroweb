@@ -30,7 +30,9 @@ export async function showAppealDialog({ apiUrl, translations }) {
     preConfirm: () => {
       const reason = document.getElementById('appeal-reason')?.value?.trim()
       if (!reason) {
-        Swal.showValidationMessage('Please provide a reason for your appeal')
+        Swal.showValidationMessage(
+          translations.reasonRequired || 'Please provide a reason for your appeal.',
+        )
         return false
       }
       return submitAppeal(Swal, apiUrl, reason, translations)

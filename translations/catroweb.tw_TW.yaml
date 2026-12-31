@@ -1089,6 +1089,7 @@ moderation:
     button: 'Twa gyinaeɛ'
     title: 'Twa saa gyinaeɛ yi'
     placeholder: 'Kyerɛ deɛ enti a ɛnsɛ sɛ wɔde adeɛ yi sie...'
+    reason_required: 'Kyerɛ nea enti a wopɛ sɛ wɔsan hwɛ gyinaeɛ no.'
     submit: 'Fa gyinaeɛtwa no kɔ'
     cancel: 'Gyae'
     success: 'Wɔde wo gyinaeɛtwa akɔ sɛ wɔnhwɛ mu.'

@@ -1112,6 +1112,7 @@ moderation:
     button: "Appelleer"
     title: "Appelleer teen hierdie besluit"
     placeholder: "Verduidelik hoekom hierdie inhoud nie versteek moet word nie..."
+    reason_required: "Gee asseblief 'n rede vir jou appèl."
     submit: "Dien appèl in"
     cancel: "Kanselleer"
     success: "Jou appèl is vir hersiening ingedien."

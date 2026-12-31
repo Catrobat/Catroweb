@@ -1111,6 +1111,7 @@ moderation:
     button: "ערער"
     title: "ערער על ההחלטה הזו"
     placeholder: "הסבר למה התוכן הזה לא צריך להיות מוסתר..."
+    reason_required: 'כתוב את סיבת הערעור.'
     submit: "שלח ערעור"
     cancel: "בטל"
     success: "הערעור שלך נשלח לבדיקה."
