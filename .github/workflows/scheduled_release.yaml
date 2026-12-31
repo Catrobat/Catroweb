@@ -41,8 +41,8 @@ jobs:
   release:
     name: Release main if it changed
     runs-on: ubuntu-latest
-    # The required checks take about an hour; the wait gives up after 150 minutes
-    timeout-minutes: 200
+    # The required checks take about an hour; the wait gives up after 330 minutes
+    timeout-minutes: 360
     permissions:
       contents: write # the tag and the release
       actions: write # dispatch the required checks and the deploy
@@ -122,7 +122,7 @@ jobs:
             exit 0
           fi
 
-          for _ in $(seq 150); do
+          for _ in $(seq 330); do
             pending=0
             for name in "${!workflows[@]}"; do
               read -r status conclusion <<< "$(check "$name") "
@@ -140,7 +140,7 @@ jobs:
             fi
             sleep 60
           done
-          echo "::error::The required checks on $SHA did not finish within 150 minutes"
+          echo "::error::The required checks on $SHA did not finish within 330 minutes"
           exit 1
 
       - name: Release and deploy
