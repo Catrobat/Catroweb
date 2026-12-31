@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Je melding over een reactie is bekeken en afgewezen.'
       user: 'Je melding over een gebruiker is bekeken en afgewezen.'
       studio: 'Je melding over een studio is bekeken en afgewezen.'
+  appeal-result:
+    approved:
+      project: 'Je bezwaar over je project "%name%" is toegekend.'
+      comment: 'Je bezwaar over je reactie "%name%" is toegekend.'
+      user: 'Je bezwaar over je profiel "%name%" is toegekend.'
+      studio: 'Je bezwaar over de studio "%name%" is toegekend.'
+    rejected:
+      project: 'Je bezwaar over je project "%name%" is afgewezen.'
+      comment: 'Je bezwaar over je reactie "%name%" is afgewezen.'
+      user: 'Je bezwaar over je profiel "%name%" is afgewezen.'
+      studio: 'Je bezwaar over de studio "%name%" is afgewezen.'
+    visible: 'Je inhoud is nu weer zichtbaar.'
+    suspended: 'Je inhoud wordt weer zichtbaar wanneer je account niet meer geschorst is.'
+    note: 'Reden: %note%'
   moderation-reason:
     image: '{1}Een afbeelding (%names%) leek inhoud voor volwassenen.|]1,Inf]Enkele afbeeldingen (%names%) leken inhoud voor volwassenen.'
     screenshot: 'De schermafbeelding leek inhoud voor volwassenen.'

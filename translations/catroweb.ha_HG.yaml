@@ -708,6 +708,20 @@ catro-notifications:
       comment: 'An duba rahotonka game da wani sharhi kuma an ƙi.'
       user: 'An duba rahotonka game da wani mai amfani kuma an ƙi.'
       studio: 'An duba rahotonka game da wani studio kuma an ƙi.'
+  appeal-result:
+    approved:
+      project: 'An amince da ɗaukaka ƙararka game da aikinka "%name%".'
+      comment: 'An amince da ɗaukaka ƙararka game da sharhinka "%name%".'
+      user: 'An amince da ɗaukaka ƙararka game da bayaninka "%name%".'
+      studio: 'An amince da ɗaukaka ƙararka game da studio "%name%".'
+    rejected:
+      project: 'An ƙi ɗaukaka ƙararka game da aikinka "%name%".'
+      comment: 'An ƙi ɗaukaka ƙararka game da sharhinka "%name%".'
+      user: 'An ƙi ɗaukaka ƙararka game da bayaninka "%name%".'
+      studio: 'An ƙi ɗaukaka ƙararka game da studio "%name%".'
+    visible: 'Yanzu ana iya ganin abin da ka wallafa kuma.'
+    suspended: 'Za a sake ganin abin da ka wallafa idan an daina dakatar da asusunka.'
+    note: 'Dalili: %note%'
   moderation-reason:
     image: '{1}Wani hoto (%names%) ya yi kama da abin manya.|]1,Inf]Wasu hotuna (%names%) sun yi kama da abin manya.'
     screenshot: 'Hoton allo ya yi kama da abin manya.'

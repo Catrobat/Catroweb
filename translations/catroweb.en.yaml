@@ -806,6 +806,20 @@ catro-notifications:
       comment: 'Your report regarding a comment has been reviewed and rejected.'
       user: 'Your report regarding a user has been reviewed and rejected.'
       studio: 'Your report regarding a studio has been reviewed and rejected.'
+  appeal-result:
+    approved:
+      project: 'Your appeal for your project "%name%" has been approved.'
+      comment: 'Your appeal for your comment "%name%" has been approved.'
+      user: 'Your appeal for your profile "%name%" has been approved.'
+      studio: 'Your appeal for the studio "%name%" has been approved.'
+    rejected:
+      project: 'Your appeal for your project "%name%" has been rejected.'
+      comment: 'Your appeal for your comment "%name%" has been rejected.'
+      user: 'Your appeal for your profile "%name%" has been rejected.'
+      studio: 'Your appeal for the studio "%name%" has been rejected.'
+    visible: 'Your content is now visible again.'
+    suspended: 'Your content will be visible again when your account is no longer suspended.'
+    note: 'Reason: %note%'
   moderation-reason:
     image: '{1}An image (%names%) looked like adult content.|]1,Inf]Some images (%names%) looked like adult content.'
     screenshot: 'The screenshot looked like adult content.'

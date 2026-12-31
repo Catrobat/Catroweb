@@ -16,8 +16,9 @@ class ModerationNotification extends CatroNotification
   /**
    * Why the owner's content was hidden or they were warned, translated when the notification is shown: the report
    * category, the names of flagged images (or that the screenshot was), the flagged text fields.
+   * An appeal result holds the content's name, the moderator's note and whether the content stays hidden instead.
    *
-   * @var array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>}|null
+   * @var array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>, name?: string|null, note?: string|null, still_hidden?: bool}|null
    */
   #[ORM\Column(name: 'moderation_reason', type: Types::JSON, nullable: true)]
   private ?array $moderation_reason = null;
@@ -66,7 +67,7 @@ class ModerationNotification extends CatroNotification
   }
 
   /**
-   * @return array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>}|null
+   * @return array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>, name?: string|null, note?: string|null, still_hidden?: bool}|null
    */
   public function getModerationReason(): ?array
   {
@@ -74,7 +75,7 @@ class ModerationNotification extends CatroNotification
   }
 
   /**
-   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>}|null $moderation_reason
+   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>, name?: string|null, note?: string|null, still_hidden?: bool}|null $moderation_reason
    */
   public function setModerationReason(?array $moderation_reason): self
   {

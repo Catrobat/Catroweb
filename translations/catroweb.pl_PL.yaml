@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Twoje zgłoszenie dotyczące komentarza zostało sprawdzone i odrzucone.'
       user: 'Twoje zgłoszenie dotyczące użytkownika zostało sprawdzone i odrzucone.'
       studio: 'Twoje zgłoszenie dotyczące studia zostało sprawdzone i odrzucone.'
+  appeal-result:
+    approved:
+      project: 'Twoje odwołanie dotyczące twojego projektu „%name%” zostało przyjęte.'
+      comment: 'Twoje odwołanie dotyczące twojego komentarza „%name%” zostało przyjęte.'
+      user: 'Twoje odwołanie dotyczące twojego profilu „%name%” zostało przyjęte.'
+      studio: 'Twoje odwołanie dotyczące studia „%name%” zostało przyjęte.'
+    rejected:
+      project: 'Twoje odwołanie dotyczące twojego projektu „%name%” zostało odrzucone.'
+      comment: 'Twoje odwołanie dotyczące twojego komentarza „%name%” zostało odrzucone.'
+      user: 'Twoje odwołanie dotyczące twojego profilu „%name%” zostało odrzucone.'
+      studio: 'Twoje odwołanie dotyczące studia „%name%” zostało odrzucone.'
+    visible: 'Twoje treści są znów widoczne.'
+    suspended: 'Twoje treści będą znów widoczne, gdy twoje konto nie będzie już zawieszone.'
+    note: 'Powód: %note%'
   moderation-reason:
     image: '{1}Obraz (%names%) wyglądał na treść dla dorosłych.|]1,Inf]Niektóre obrazy (%names%) wyglądały na treści dla dorosłych.'
     screenshot: 'Zrzut ekranu wyglądał na treść dla dorosłych.'

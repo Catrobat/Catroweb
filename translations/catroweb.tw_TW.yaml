@@ -708,6 +708,20 @@ catro-notifications:
       comment: 'Wɔahwɛ amanneɛbɔ a wode faa asɛm bi ho no mu, na wɔapow.'
       user: 'Wɔahwɛ amanneɛbɔ a wode faa odwumayɛfoɔ bi ho no mu, na wɔapow.'
       studio: 'Wɔahwɛ amanneɛbɔ a wode faa studio bi ho no mu, na wɔapow.'
+  appeal-result:
+    approved:
+      project: 'Wɔagye wo apiili a ɛfa wo adwuma "%name%" ho no atom.'
+      comment: 'Wɔagye wo apiili a ɛfa wo asɛm "%name%" ho no atom.'
+      user: 'Wɔagye wo apiili a ɛfa wo ho nsɛm "%name%" ho no atom.'
+      studio: 'Wɔagye wo apiili a ɛfa studio "%name%" ho no atom.'
+    rejected:
+      project: 'Wɔapo wo apiili a ɛfa wo adwuma "%name%" ho no.'
+      comment: 'Wɔapo wo apiili a ɛfa wo asɛm "%name%" ho no.'
+      user: 'Wɔapo wo apiili a ɛfa wo ho nsɛm "%name%" ho no.'
+      studio: 'Wɔapo wo apiili a ɛfa studio "%name%" ho no.'
+    visible: 'Seesei wɔsan hu wo nneɛma no bio.'
+    suspended: 'Sɛ wɔnsɛn wo akawnt no bio a, wɔbɛsan ahu wo nneɛma no.'
+    note: 'Nea enti: %note%'
   moderation-reason:
     image: '{1}Mfonini baako (%names%) te sɛ mpanimfoɔ nneɛma.|]1,Inf]Mfonini bi (%names%) te sɛ mpanimfoɔ nneɛma.'
     screenshot: 'Screenshot no te sɛ mpanimfoɔ nneɛma.'

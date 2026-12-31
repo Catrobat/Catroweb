@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Bir şərh haqqında şikayətin yoxlanıldı və rədd edildi.'
       user: 'Bir istifadəçi haqqında şikayətin yoxlanıldı və rədd edildi.'
       studio: 'Bir studiya haqqında şikayətin yoxlanıldı və rədd edildi.'
+  appeal-result:
+    approved:
+      project: '"%name%" layihən ilə bağlı etirazın təsdiq edildi.'
+      comment: '"%name%" şərhin ilə bağlı etirazın təsdiq edildi.'
+      user: '"%name%" profilin ilə bağlı etirazın təsdiq edildi.'
+      studio: '"%name%" studiyası ilə bağlı etirazın təsdiq edildi.'
+    rejected:
+      project: '"%name%" layihən ilə bağlı etirazın rədd edildi.'
+      comment: '"%name%" şərhin ilə bağlı etirazın rədd edildi.'
+      user: '"%name%" profilin ilə bağlı etirazın rədd edildi.'
+      studio: '"%name%" studiyası ilə bağlı etirazın rədd edildi.'
+    visible: 'Məzmunun yenidən görünür.'
+    suspended: 'Hesabın artıq dayandırılmış olmadıqda məzmunun yenidən görünəcək.'
+    note: 'Səbəb: %note%'
   moderation-reason:
     image: '{1}Bir şəkil (%names%) böyüklər üçün məzmuna bənzəyirdi.|]1,Inf]Bəzi şəkillər (%names%) böyüklər üçün məzmuna bənzəyirdi.'
     screenshot: 'Ekran görüntüsü böyüklər üçün məzmuna bənzəyirdi.'

@@ -708,6 +708,20 @@ catro-notifications:
       comment: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa ọ̀rọ̀ kan, a sì kọ̀ ọ́.'
       user: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa olùlò kan, a sì kọ̀ ọ́.'
       studio: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa ilé-iṣẹ́ kan, a sì kọ̀ ọ́.'
+  appeal-result:
+    approved:
+      project: 'A ti fọwọ́ sí ẹ̀bẹ̀ rẹ nípa iṣẹ́ àkànṣe rẹ "%name%".'
+      comment: 'A ti fọwọ́ sí ẹ̀bẹ̀ rẹ nípa ọ̀rọ̀ rẹ "%name%".'
+      user: 'A ti fọwọ́ sí ẹ̀bẹ̀ rẹ nípa àkọsílẹ̀ rẹ "%name%".'
+      studio: 'A ti fọwọ́ sí ẹ̀bẹ̀ rẹ nípa ilé-iṣẹ́ "%name%".'
+    rejected:
+      project: 'A ti kọ ẹ̀bẹ̀ rẹ nípa iṣẹ́ àkànṣe rẹ "%name%".'
+      comment: 'A ti kọ ẹ̀bẹ̀ rẹ nípa ọ̀rọ̀ rẹ "%name%".'
+      user: 'A ti kọ ẹ̀bẹ̀ rẹ nípa àkọsílẹ̀ rẹ "%name%".'
+      studio: 'A ti kọ ẹ̀bẹ̀ rẹ nípa ilé-iṣẹ́ "%name%".'
+    visible: 'Àkóónú rẹ ti hàn báyìí.'
+    suspended: 'Àkóónú rẹ yóò tún hàn nígbà tí a bá ti mú ìdádúró kúrò lórí àkántì rẹ.'
+    note: 'Ìdí: %note%'
   moderation-reason:
     image: '{1}Àwòrán kan (%names%) dàbí àkóónú àwọn àgbàlagbà.|]1,Inf]Àwọn àwòrán kan (%names%) dàbí àkóónú àwọn àgbàlagbà.'
     screenshot: 'Àwòrán ojú-ìbojú náà dàbí àkóónú àwọn àgbàlagbà.'

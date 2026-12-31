@@ -278,6 +278,35 @@ Feature: Moderation Appeals API
     When I request "POST" "/api/projects/1/appeal"
     Then the response status code should be "201"
 
+  Scenario: The appellant reads the appeal result in their own language
+    Given the project "project1" is auto-hidden
+    And the next Uuid Value will be "00000000-0000-0000-0000-000000000001"
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"reason": "Please restore this project"}
+      """
+    When I request "POST" "/api/projects/1/appeal"
+    Then the response status code should be "201"
+    Given I use a valid JWT Bearer token for "Admin"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"action": "reject", "note": "Too violent"}
+      """
+    When I request "PUT" "/api/moderation/appeals/00000000-0000-0000-0000-000000000001/resolve"
+    Then the response status code should be "200"
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "HTTP_ACCEPT_LANGUAGE" with value "de-DE,de;q=0.9,en;q=0.8"
+    When I request "GET" "/api/notifications?type=all"
+    Then the response status code should be "200"
+    And the client response should contain "Dein Einspruch zu deinem Projekt"
+    And the client response should contain "project1"
+    And the client response should contain "Too violent"
+    And the client response should not contain "Your appeal for"
+
   Scenario: Appeal with empty reason returns 400
     Given the project "project1" is auto-hidden
     And I use a valid JWT Bearer token for "Catrobat"

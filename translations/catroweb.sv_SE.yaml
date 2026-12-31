@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Din rapport om en kommentar har granskats och avslagits.'
       user: 'Din rapport om en användare har granskats och avslagits.'
       studio: 'Din rapport om en studio har granskats och avslagits.'
+  appeal-result:
+    approved:
+      project: 'Din överklagan om ditt projekt ”%name%” har godkänts.'
+      comment: 'Din överklagan om din kommentar ”%name%” har godkänts.'
+      user: 'Din överklagan om din profil ”%name%” har godkänts.'
+      studio: 'Din överklagan om studion ”%name%” har godkänts.'
+    rejected:
+      project: 'Din överklagan om ditt projekt ”%name%” har avslagits.'
+      comment: 'Din överklagan om din kommentar ”%name%” har avslagits.'
+      user: 'Din överklagan om din profil ”%name%” har avslagits.'
+      studio: 'Din överklagan om studion ”%name%” har avslagits.'
+    visible: 'Ditt innehåll syns nu igen.'
+    suspended: 'Ditt innehåll syns igen när ditt konto inte längre är avstängt.'
+    note: 'Motivering: %note%'
   moderation-reason:
     image: '{1}En bild (%names%) såg ut som innehåll för vuxna.|]1,Inf]Några bilder (%names%) såg ut som innehåll för vuxna.'
     screenshot: 'Skärmbilden såg ut som innehåll för vuxna.'

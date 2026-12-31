@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Iruzkin bati buruzko zure salaketa berrikusi eta baztertu da.'
       user: 'Erabiltzaile bati buruzko zure salaketa berrikusi eta baztertu da.'
       studio: 'Estudio bati buruzko zure salaketa berrikusi eta baztertu da.'
+  appeal-result:
+    approved:
+      project: 'Zure "%name%" proiektuari buruzko zure errekurtsoa onartu da.'
+      comment: 'Zure "%name%" iruzkinari buruzko zure errekurtsoa onartu da.'
+      user: 'Zure "%name%" profilari buruzko zure errekurtsoa onartu da.'
+      studio: '"%name%" estudioari buruzko zure errekurtsoa onartu da.'
+    rejected:
+      project: 'Zure "%name%" proiektuari buruzko zure errekurtsoa baztertu da.'
+      comment: 'Zure "%name%" iruzkinari buruzko zure errekurtsoa baztertu da.'
+      user: 'Zure "%name%" profilari buruzko zure errekurtsoa baztertu da.'
+      studio: '"%name%" estudioari buruzko zure errekurtsoa baztertu da.'
+    visible: 'Zure edukia berriro ikusgai dago.'
+    suspended: 'Zure edukia berriro ikusgai egongo da zure kontua etenda ez dagoenean.'
+    note: 'Arrazoia: %note%'
   moderation-reason:
     image: '{1}Irudi batek (%names%) helduentzako edukia zirudien.|]1,Inf]Irudi batzuek (%names%) helduentzako edukia zirudien.'
     screenshot: 'Pantaila-argazkiak helduentzako edukia zirudien.'

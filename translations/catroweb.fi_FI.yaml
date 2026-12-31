@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Kommenttia koskeva ilmoituksesi tarkistettiin ja hylättiin.'
       user: 'Käyttäjää koskeva ilmoituksesi tarkistettiin ja hylättiin.'
       studio: 'Studiota koskeva ilmoituksesi tarkistettiin ja hylättiin.'
+  appeal-result:
+    approved:
+      project: 'Valituksesi projektistasi ”%name%” hyväksyttiin.'
+      comment: 'Valituksesi kommentistasi ”%name%” hyväksyttiin.'
+      user: 'Valituksesi profiilistasi ”%name%” hyväksyttiin.'
+      studio: 'Valituksesi studiosta ”%name%” hyväksyttiin.'
+    rejected:
+      project: 'Valituksesi projektistasi ”%name%” hylättiin.'
+      comment: 'Valituksesi kommentistasi ”%name%” hylättiin.'
+      user: 'Valituksesi profiilistasi ”%name%” hylättiin.'
+      studio: 'Valituksesi studiosta ”%name%” hylättiin.'
+    visible: 'Sisältösi on taas näkyvissä.'
+    suspended: 'Sisältösi näkyy taas, kun tilisi ei ole enää jäädytetty.'
+    note: 'Perustelu: %note%'
   moderation-reason:
     image: '{1}Kuva (%names%) näytti aikuisille tarkoitetulta sisällöltä.|]1,Inf]Jotkin kuvat (%names%) näyttivät aikuisille tarkoitetulta sisällöltä.'
     screenshot: 'Kuvakaappaus näytti aikuisille tarkoitetulta sisällöltä.'

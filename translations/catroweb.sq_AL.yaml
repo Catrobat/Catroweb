@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Raportimi yt për një koment u shqyrtua dhe u refuzua.'
       user: 'Raportimi yt për një përdorues u shqyrtua dhe u refuzua.'
       studio: 'Raportimi yt për një studio u shqyrtua dhe u refuzua.'
+  appeal-result:
+    approved:
+      project: 'Apelimi yt për projektin tënd "%name%" u pranua.'
+      comment: 'Apelimi yt për komentin tënd "%name%" u pranua.'
+      user: 'Apelimi yt për profilin tënd "%name%" u pranua.'
+      studio: 'Apelimi yt për studion "%name%" u pranua.'
+    rejected:
+      project: 'Apelimi yt për projektin tënd "%name%" u refuzua.'
+      comment: 'Apelimi yt për komentin tënd "%name%" u refuzua.'
+      user: 'Apelimi yt për profilin tënd "%name%" u refuzua.'
+      studio: 'Apelimi yt për studion "%name%" u refuzua.'
+    visible: 'Përmbajtja jote është sërish e dukshme.'
+    suspended: 'Përmbajtja jote do të jetë sërish e dukshme kur llogaria jote të mos jetë më e pezulluar.'
+    note: 'Arsyeja: %note%'
   moderation-reason:
     image: '{1}Një imazh (%names%) dukej si përmbajtje për të rritur.|]1,Inf]Disa imazhe (%names%) dukeshin si përmbajtje për të rritur.'
     screenshot: 'Pamja e ekranit dukej si përmbajtje për të rritur.'

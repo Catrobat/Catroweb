@@ -111,9 +111,27 @@ class NotificationsResponseManager extends AbstractResponseManager
   private const array MODERATION_REASON_FIELDS = ['name', 'description', 'credits', 'about', 'currently_working_on', 'username'];
 
   /**
+   * @param array{name?: string|null, note?: string|null, still_hidden?: bool, ...} $appeal
+   */
+  private function appealResult(string $result, ContentType $content_type, array $appeal): string
+  {
+    // The name is missing when the content was deleted while the appeal was pending.
+    $message = $this->trans('catro-notifications.appeal-result.'.$result.'.'.$content_type->value, ['%name%' => $appeal['name'] ?? '…']);
+    if ('approved' === $result) {
+      $visibility = ($appeal['still_hidden'] ?? false) ? 'suspended' : 'visible';
+
+      return $message.' '.$this->trans('catro-notifications.appeal-result.'.$visibility);
+    }
+
+    $note = $appeal['note'] ?? '';
+
+    return '' === $note ? $message : $message.' '.$this->trans('catro-notifications.appeal-result.note', ['%note%' => $note]);
+  }
+
+  /**
    * Kid-friendly and without detector internals: which images or texts, or else the report category.
    *
-   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>}|null $reason
+   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>, ...}|null $reason
    */
   private function moderationReason(?array $reason): string
   {
@@ -309,6 +327,17 @@ class NotificationsResponseManager extends AbstractResponseManager
       $reported_type = ContentType::tryFrom((string) $notification->getContentType());
       if (null !== $report_result && $reported_type instanceof ContentType) {
         $message = $this->trans('catro-notifications.report-result.'.$report_result.'.'.$reported_type->value);
+      }
+
+      // Appeal results are stored in English too. Older ones lack the data to translate them and stay as they are.
+      $appeal_result = match ($action) {
+        ContentModerationAction::ACTION_APPEAL_APPROVED => 'approved',
+        ContentModerationAction::ACTION_APPEAL_REJECTED => 'rejected',
+        default => null,
+      };
+      $appeal = $notification->getModerationReason();
+      if (null !== $appeal_result && null !== $appeal && $reported_type instanceof ContentType) {
+        $message = $this->appealResult($appeal_result, $reported_type, $appeal);
       }
 
       $reason = $this->moderationReason($notification->getModerationReason());

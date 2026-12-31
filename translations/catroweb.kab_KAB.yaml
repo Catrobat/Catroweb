@@ -708,6 +708,20 @@ catro-notifications:
       comment: 'Aneqqis-ik ɣef uwennit yettwasenqed yerna yettwagi.'
       user: 'Aneqqis-ik ɣef useqdac yettwasenqed yerna yettwagi.'
       studio: 'Aneqqis-ik ɣef usudyu yettwasenqed yerna yettwagi.'
+  appeal-result:
+    approved:
+      project: 'Asuter-ik n uɛiwed ɣef usenfar-ik "%name%" yettwaqbel.'
+      comment: 'Asuter-ik n uɛiwed ɣef uwennit-ik "%name%" yettwaqbel.'
+      user: 'Asuter-ik n uɛiwed ɣef umaɣnu-ik "%name%" yettwaqbel.'
+      studio: 'Asuter-ik n uɛiwed ɣef usudyu "%name%" yettwaqbel.'
+    rejected:
+      project: 'Asuter-ik n uɛiwed ɣef usenfar-ik "%name%" yettwagi.'
+      comment: 'Asuter-ik n uɛiwed ɣef uwennit-ik "%name%" yettwagi.'
+      user: 'Asuter-ik n uɛiwed ɣef umaɣnu-ik "%name%" yettwagi.'
+      studio: 'Asuter-ik n uɛiwed ɣef usudyu "%name%" yettwagi.'
+    visible: 'Agbur-ik yuɣal yettban tura.'
+    suspended: 'Agbur-ik ad d-yuɣal ad d-iban mi ara yettwakkes uḥbas n umiḍan-ik.'
+    note: 'Taɣzint: %note%'
   moderation-reason:
     image: '{1}Tugna (%names%) tettban-d am ugbur n imeqqranen.|]1,Inf]Kra n tugniwin (%names%) ttbanent-d am ugbur n imeqqranen.'
     screenshot: 'Tuṭṭfa n wegdil tettban-d am ugbur n imeqqranen.'

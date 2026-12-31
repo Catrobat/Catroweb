@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Tavo pranešimas apie komentarą peržiūrėtas ir atmestas.'
       user: 'Tavo pranešimas apie naudotoją peržiūrėtas ir atmestas.'
       studio: 'Tavo pranešimas apie studiją peržiūrėtas ir atmestas.'
+  appeal-result:
+    approved:
+      project: 'Tavo apeliacija dėl tavo projekto „%name%“ patenkinta.'
+      comment: 'Tavo apeliacija dėl tavo komentaro „%name%“ patenkinta.'
+      user: 'Tavo apeliacija dėl tavo profilio „%name%“ patenkinta.'
+      studio: 'Tavo apeliacija dėl studijos „%name%“ patenkinta.'
+    rejected:
+      project: 'Tavo apeliacija dėl tavo projekto „%name%“ atmesta.'
+      comment: 'Tavo apeliacija dėl tavo komentaro „%name%“ atmesta.'
+      user: 'Tavo apeliacija dėl tavo profilio „%name%“ atmesta.'
+      studio: 'Tavo apeliacija dėl studijos „%name%“ atmesta.'
+    visible: 'Tavo turinys vėl matomas.'
+    suspended: 'Tavo turinys vėl bus matomas, kai tavo paskyra nebebus sustabdyta.'
+    note: 'Priežastis: %note%'
   moderation-reason:
     image: '{1}Paveikslėlis (%names%) atrodė kaip turinys suaugusiesiems.|]1,Inf]Kai kurie paveikslėliai (%names%) atrodė kaip turinys suaugusiesiems.'
     screenshot: 'Ekrano kopija atrodė kaip turinys suaugusiesiems.'

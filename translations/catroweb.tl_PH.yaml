@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang komento.'
       user: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang user.'
       studio: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang studio.'
+  appeal-result:
+    approved:
+      project: 'Inaprubahan ang iyong apela tungkol sa iyong proyektong "%name%".'
+      comment: 'Inaprubahan ang iyong apela tungkol sa iyong komentong "%name%".'
+      user: 'Inaprubahan ang iyong apela tungkol sa iyong profile na "%name%".'
+      studio: 'Inaprubahan ang iyong apela tungkol sa studio na "%name%".'
+    rejected:
+      project: 'Tinanggihan ang iyong apela tungkol sa iyong proyektong "%name%".'
+      comment: 'Tinanggihan ang iyong apela tungkol sa iyong komentong "%name%".'
+      user: 'Tinanggihan ang iyong apela tungkol sa iyong profile na "%name%".'
+      studio: 'Tinanggihan ang iyong apela tungkol sa studio na "%name%".'
+    visible: 'Nakikita na muli ang iyong nilalaman.'
+    suspended: 'Makikita muli ang iyong nilalaman kapag hindi na suspendido ang iyong account.'
+    note: 'Dahilan: %note%'
   moderation-reason:
     image: '{1}Mukhang pang-adultong nilalaman ang isang larawan (%names%).|]1,Inf]Mukhang pang-adultong nilalaman ang ilang larawan (%names%).'
     screenshot: 'Mukhang pang-adultong nilalaman ang screenshot.'

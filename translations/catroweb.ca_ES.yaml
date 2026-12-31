@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'La teva denúncia sobre un comentari s''ha revisat i s''ha rebutjat.'
       user: 'La teva denúncia sobre un usuari s''ha revisat i s''ha rebutjat.'
       studio: 'La teva denúncia sobre un estudi s''ha revisat i s''ha rebutjat.'
+  appeal-result:
+    approved:
+      project: 'S''ha aprovat el teu recurs sobre el teu projecte «%name%».'
+      comment: 'S''ha aprovat el teu recurs sobre el teu comentari «%name%».'
+      user: 'S''ha aprovat el teu recurs sobre el teu perfil «%name%».'
+      studio: 'S''ha aprovat el teu recurs sobre l''estudi «%name%».'
+    rejected:
+      project: 'S''ha rebutjat el teu recurs sobre el teu projecte «%name%».'
+      comment: 'S''ha rebutjat el teu recurs sobre el teu comentari «%name%».'
+      user: 'S''ha rebutjat el teu recurs sobre el teu perfil «%name%».'
+      studio: 'S''ha rebutjat el teu recurs sobre l''estudi «%name%».'
+    visible: 'El teu contingut torna a ser visible.'
+    suspended: 'El teu contingut tornarà a ser visible quan el teu compte ja no estigui suspès.'
+    note: 'Motiu: %note%'
   moderation-reason:
     image: '{1}Una imatge (%names%) semblava contingut per a adults.|]1,Inf]Algunes imatges (%names%) semblaven contingut per a adults.'
     screenshot: 'La captura de pantalla semblava contingut per a adults.'

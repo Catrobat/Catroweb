@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Rapporten din om en kommentar er gjennomgått og avvist.'
       user: 'Rapporten din om en bruker er gjennomgått og avvist.'
       studio: 'Rapporten din om et studio er gjennomgått og avvist.'
+  appeal-result:
+    approved:
+      project: 'Klagen din på prosjektet ditt «%name%» er godkjent.'
+      comment: 'Klagen din på kommentaren din «%name%» er godkjent.'
+      user: 'Klagen din på profilen din «%name%» er godkjent.'
+      studio: 'Klagen din på studioet «%name%» er godkjent.'
+    rejected:
+      project: 'Klagen din på prosjektet ditt «%name%» er avslått.'
+      comment: 'Klagen din på kommentaren din «%name%» er avslått.'
+      user: 'Klagen din på profilen din «%name%» er avslått.'
+      studio: 'Klagen din på studioet «%name%» er avslått.'
+    visible: 'Innholdet ditt er nå synlig igjen.'
+    suspended: 'Innholdet ditt blir synlig igjen når kontoen din ikke lenger er suspendert.'
+    note: 'Begrunnelse: %note%'
   moderation-reason:
     image: '{1}Et bilde (%names%) så ut som voksent innhold.|]1,Inf]Noen bilder (%names%) så ut som voksent innhold.'
     screenshot: 'Skjermbildet så ut som voksent innhold.'

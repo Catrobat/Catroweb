@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Din anmeldelse af en kommentar er blevet gennemgået og afvist.'
       user: 'Din anmeldelse af en bruger er blevet gennemgået og afvist.'
       studio: 'Din anmeldelse af et studie er blevet gennemgået og afvist.'
+  appeal-result:
+    approved:
+      project: 'Din klage over dit projekt "%name%" er blevet godkendt.'
+      comment: 'Din klage over din kommentar "%name%" er blevet godkendt.'
+      user: 'Din klage over din profil "%name%" er blevet godkendt.'
+      studio: 'Din klage over studiet "%name%" er blevet godkendt.'
+    rejected:
+      project: 'Din klage over dit projekt "%name%" er blevet afvist.'
+      comment: 'Din klage over din kommentar "%name%" er blevet afvist.'
+      user: 'Din klage over din profil "%name%" er blevet afvist.'
+      studio: 'Din klage over studiet "%name%" er blevet afvist.'
+    visible: 'Dit indhold er nu synligt igen.'
+    suspended: 'Dit indhold bliver synligt igen, når din konto ikke længere er suspenderet.'
+    note: 'Begrundelse: %note%'
   moderation-reason:
     image: '{1}Et billede (%names%) lignede indhold for voksne.|]1,Inf]Nogle billeder (%names%) lignede indhold for voksne.'
     screenshot: 'Skærmbilledet lignede indhold for voksne.'

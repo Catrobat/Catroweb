@@ -708,6 +708,20 @@ catro-notifications:
       comment: 'Izoh haqidagi shikoyating koʻrib chiqildi va rad etildi.'
       user: 'Foydalanuvchi haqidagi shikoyating koʻrib chiqildi va rad etildi.'
       studio: 'Studiya haqidagi shikoyating koʻrib chiqildi va rad etildi.'
+  appeal-result:
+    approved:
+      project: '“%name%” loyihang boʻyicha apellyatsiyang qabul qilindi.'
+      comment: '“%name%” izohing boʻyicha apellyatsiyang qabul qilindi.'
+      user: '“%name%” profiling boʻyicha apellyatsiyang qabul qilindi.'
+      studio: '“%name%” studiyasi boʻyicha apellyatsiyang qabul qilindi.'
+    rejected:
+      project: '“%name%” loyihang boʻyicha apellyatsiyang rad etildi.'
+      comment: '“%name%” izohing boʻyicha apellyatsiyang rad etildi.'
+      user: '“%name%” profiling boʻyicha apellyatsiyang rad etildi.'
+      studio: '“%name%” studiyasi boʻyicha apellyatsiyang rad etildi.'
+    visible: 'Kontenting yana koʻrinadi.'
+    suspended: 'Hisobing toʻxtatib qoʻyilishi bekor qilinganda kontenting yana koʻrinadi.'
+    note: 'Sabab: %note%'
   moderation-reason:
     image: '{1}Rasm (%names%) kattalar uchun kontentga oʻxshardi.|]1,Inf]Baʼzi rasmlar (%names%) kattalar uchun kontentga oʻxshardi.'
     screenshot: 'Skrinshot kattalar uchun kontentga oʻxshardi.'

@@ -710,6 +710,20 @@ catro-notifications:
       comment: 'Laporanmu tentang sebuah komentar telah diperiksa dan ditolak.'
       user: 'Laporanmu tentang seorang pengguna telah diperiksa dan ditolak.'
       studio: 'Laporanmu tentang sebuah studio telah diperiksa dan ditolak.'
+  appeal-result:
+    approved:
+      project: 'Bandingmu untuk proyekmu "%name%" telah disetujui.'
+      comment: 'Bandingmu untuk komentarmu "%name%" telah disetujui.'
+      user: 'Bandingmu untuk profilmu "%name%" telah disetujui.'
+      studio: 'Bandingmu untuk studio "%name%" telah disetujui.'
+    rejected:
+      project: 'Bandingmu untuk proyekmu "%name%" telah ditolak.'
+      comment: 'Bandingmu untuk komentarmu "%name%" telah ditolak.'
+      user: 'Bandingmu untuk profilmu "%name%" telah ditolak.'
+      studio: 'Bandingmu untuk studio "%name%" telah ditolak.'
+    visible: 'Kontenmu sekarang terlihat kembali.'
+    suspended: 'Kontenmu akan terlihat kembali setelah akunmu tidak lagi ditangguhkan.'
+    note: 'Alasan: %note%'
   moderation-reason:
     image: '{1}Sebuah gambar (%names%) tampak seperti konten dewasa.|]1,Inf]Beberapa gambar (%names%) tampak seperti konten dewasa.'
     screenshot: 'Tangkapan layar tampak seperti konten dewasa.'

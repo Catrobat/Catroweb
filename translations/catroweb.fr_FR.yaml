@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Votre signalement concernant un commentaire a été examiné et refusé.'
       user: 'Votre signalement concernant un utilisateur a été examiné et refusé.'
       studio: 'Votre signalement concernant un studio a été examiné et refusé.'
+  appeal-result:
+    approved:
+      project: 'Votre recours concernant votre projet « %name% » a été accepté.'
+      comment: 'Votre recours concernant votre commentaire « %name% » a été accepté.'
+      user: 'Votre recours concernant votre profil « %name% » a été accepté.'
+      studio: 'Votre recours concernant le studio « %name% » a été accepté.'
+    rejected:
+      project: 'Votre recours concernant votre projet « %name% » a été rejeté.'
+      comment: 'Votre recours concernant votre commentaire « %name% » a été rejeté.'
+      user: 'Votre recours concernant votre profil « %name% » a été rejeté.'
+      studio: 'Votre recours concernant le studio « %name% » a été rejeté.'
+    visible: 'Votre contenu est de nouveau visible.'
+    suspended: 'Votre contenu sera de nouveau visible lorsque votre compte ne sera plus suspendu.'
+    note: 'Motif : %note%'
   moderation-reason:
     image: '{1}Une image (%names%) semblait être du contenu pour adultes.|]1,Inf]Certaines images (%names%) semblaient être du contenu pour adultes.'
     screenshot: 'La capture d''écran semblait être du contenu pour adultes.'
