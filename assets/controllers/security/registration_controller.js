@@ -18,6 +18,7 @@ export default class extends AjaxController {
   }
 
   captchaWidget = null
+  cleanupBirthDateListeners = null
 
   connect() {
     if (this.captchaEndpointValue) {
@@ -29,8 +30,11 @@ export default class extends AjaxController {
     const dobInput = document.getElementById('date-of-birth')
     const parentSection = document.getElementById('parent-email-section')
     if (dobInput && parentSection) {
-      dobInput.addEventListener('change', () => {
+      const updateParentSection = () => {
         const dob = dobInput.value
+        parentSection.style.display = dob && ageFromDateOfBirth(dob) < 14 ? '' : 'none'
+      }
+      const handleChange = () => {
         dobInput.setAttribute('aria-invalid', 'false')
 
         const errorElement = document.getElementById('date-of-birth-error')
@@ -38,16 +42,21 @@ export default class extends AjaxController {
           errorElement.textContent = ''
           errorElement.hidden = true
         }
-        if (!dob) {
-          parentSection.style.display = 'none'
-          return
-        }
-        parentSection.style.display = ageFromDateOfBirth(dob) < 14 ? '' : 'none'
-      })
+        updateParentSection()
+      }
+      dobInput.addEventListener('change', handleChange)
+      window.addEventListener('pageshow', updateParentSection)
+      this.cleanupBirthDateListeners = () => {
+        dobInput.removeEventListener('change', handleChange)
+        window.removeEventListener('pageshow', updateParentSection)
+      }
+      updateParentSection()
     }
   }
 
   disconnect() {
+    this.cleanupBirthDateListeners?.()
+    this.cleanupBirthDateListeners = null
     this.captchaWidget?.destroy()
     this.captchaWidget = null
   }
