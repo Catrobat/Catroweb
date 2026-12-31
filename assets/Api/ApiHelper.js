@@ -79,7 +79,7 @@ export class ApiPatchFetch {
   run() {
     new ApiFetch(this.url, 'PATCH', this.data)
       .generateAuthenticatedFetch()
-      .then((response) => {
+      .then(async (response) => {
         switch (response.status) {
           case 204:
             if (typeof this.successCallback === 'function') {
@@ -92,7 +92,7 @@ export class ApiPatchFetch {
             MessageDialogs.showErrorMessage(globalConfiguration.messages.authenticationErrorText)
             break
           case 422:
-            response.json().then((body) => {
+            await response.json().then((body) => {
               console.error(`${this.componentName} ERROR 422`, body, response)
               const details = body?.error?.details
               if (Array.isArray(details)) {
