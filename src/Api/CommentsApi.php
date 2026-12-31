@@ -484,14 +484,6 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       return null;
     }
 
-    if (!$this->authorization_checker->isGranted('ROLE_ADMIN')
-      && (null === $this->checkUserRateLimit($user, $this->commentBurstLimiter)
-        || null === $this->checkUserRateLimit($user, $this->commentDailyLimiter))) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return null;
-    }
-
     return $user;
   }
 
@@ -544,6 +536,15 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
 
         return null;
       }
+    }
+
+    // Consume the token only once the request is valid, so rejected attempts do not use up the comment limit.
+    if (!$this->authorization_checker->isGranted('ROLE_ADMIN')
+      && (null === $this->checkUserRateLimit($user, $this->commentBurstLimiter)
+        || null === $this->checkUserRateLimit($user, $this->commentDailyLimiter))) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
     }
 
     $comment = new UserComment();
