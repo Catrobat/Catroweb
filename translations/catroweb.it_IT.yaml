@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'La tua segnalazione su un commento è stata esaminata e rifiutata.'
       user: 'La tua segnalazione su un utente è stata esaminata e rifiutata.'
       studio: 'La tua segnalazione su uno studio è stata esaminata e rifiutata.'
+  appeal-result:
+    approved:
+      project: 'Il tuo appello per il tuo progetto «%name%» è stato accolto.'
+      comment: 'Il tuo appello per il tuo commento «%name%» è stato accolto.'
+      user: 'Il tuo appello per il tuo profilo «%name%» è stato accolto.'
+      studio: 'Il tuo appello per lo studio «%name%» è stato accolto.'
+    rejected:
+      project: 'Il tuo appello per il tuo progetto «%name%» è stato respinto.'
+      comment: 'Il tuo appello per il tuo commento «%name%» è stato respinto.'
+      user: 'Il tuo appello per il tuo profilo «%name%» è stato respinto.'
+      studio: 'Il tuo appello per lo studio «%name%» è stato respinto.'
+    visible: 'I tuoi contenuti sono di nuovo visibili.'
+    suspended: 'I tuoi contenuti saranno di nuovo visibili quando il tuo account non sarà più sospeso.'
+    note: 'Motivo: %note%'
   moderation-reason:
     image: '{1}Un''immagine (%names%) sembrava un contenuto per adulti.|]1,Inf]Alcune immagini (%names%) sembravano contenuti per adulti.'
     screenshot: 'Lo screenshot sembrava un contenuto per adulti.'

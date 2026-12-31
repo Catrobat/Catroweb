@@ -67,6 +67,54 @@ class ModerationWarningNotificationResponseTest extends TestCase
     }
   }
 
+  /**
+   * @param array{name?: string|null, note?: string|null, still_hidden?: bool} $appeal
+   */
+  #[DataProvider('appealResults')]
+  public function testAppealResultsAreTranslatedNotShownAsStored(string $action, string $content_type, array $appeal, string $expected): void
+  {
+    self::assertSame($expected, $this->renderMessage($action, 'Stored English text', reason: $appeal, content_type: $content_type));
+  }
+
+  /**
+   * @return iterable<string, array{string, string, array{name?: string|null, note?: string|null, still_hidden?: bool}, string}>
+   */
+  public static function appealResults(): iterable
+  {
+    foreach (ContentType::cases() as $content_type) {
+      yield 'approved '.$content_type->value => [
+        'appeal_approved',
+        $content_type->value,
+        ['name' => 'Game', 'note' => null, 'still_hidden' => false],
+        'catro-notifications.appeal-result.approved.'.$content_type->value.' Game catro-notifications.appeal-result.visible',
+      ];
+    }
+
+    yield 'approved, owner still suspended' => [
+      'appeal_approved',
+      'project',
+      ['name' => 'Game', 'note' => 'Ignored', 'still_hidden' => true],
+      'catro-notifications.appeal-result.approved.project Game catro-notifications.appeal-result.suspended',
+    ];
+    yield 'rejected with a note' => [
+      'appeal_rejected',
+      'comment',
+      ['name' => 'Hello', 'note' => 'Still rude', 'still_hidden' => true],
+      'catro-notifications.appeal-result.rejected.comment Hello catro-notifications.appeal-result.note Still rude',
+    ];
+    yield 'rejected without a note, content gone' => [
+      'appeal_rejected',
+      'studio',
+      ['name' => null, 'note' => null, 'still_hidden' => false],
+      'catro-notifications.appeal-result.rejected.studio …',
+    ];
+  }
+
+  public function testAnAppealResultStoredWithoutItsDataKeepsItsText(): void
+  {
+    self::assertSame('Stored English text', $this->renderMessage('appeal_rejected', 'Stored English text'));
+  }
+
   public function testHideWarningOnHiddenContentAnnouncesTheDeletion(): void
   {
     self::assertSame(
@@ -133,7 +181,7 @@ class ModerationWarningNotificationResponseTest extends TestCase
   }
 
   /**
-   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>}|null $reason
+   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>, name?: string|null, note?: string|null, still_hidden?: bool}|null $reason
    */
   private function renderMessage(string $moderation_action, string $message, bool $hidden = false, ?array $reason = null, string $content_type = 'studio'): string
   {

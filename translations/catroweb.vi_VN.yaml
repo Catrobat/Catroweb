@@ -731,6 +731,20 @@ catro-notifications:
       comment: 'Báo cáo của bạn về một bình luận đã được xem xét và bị từ chối.'
       user: 'Báo cáo của bạn về một người dùng đã được xem xét và bị từ chối.'
       studio: 'Báo cáo của bạn về một studio đã được xem xét và bị từ chối.'
+  appeal-result:
+    approved:
+      project: 'Kháng nghị của bạn về dự án "%name%" của bạn đã được chấp thuận.'
+      comment: 'Kháng nghị của bạn về bình luận "%name%" của bạn đã được chấp thuận.'
+      user: 'Kháng nghị của bạn về hồ sơ "%name%" của bạn đã được chấp thuận.'
+      studio: 'Kháng nghị của bạn về studio "%name%" đã được chấp thuận.'
+    rejected:
+      project: 'Kháng nghị của bạn về dự án "%name%" của bạn đã bị từ chối.'
+      comment: 'Kháng nghị của bạn về bình luận "%name%" của bạn đã bị từ chối.'
+      user: 'Kháng nghị của bạn về hồ sơ "%name%" của bạn đã bị từ chối.'
+      studio: 'Kháng nghị của bạn về studio "%name%" đã bị từ chối.'
+    visible: 'Nội dung của bạn đã hiển thị trở lại.'
+    suspended: 'Nội dung của bạn sẽ hiển thị trở lại khi tài khoản của bạn không còn bị đình chỉ.'
+    note: 'Lý do: %note%'
   moderation-reason:
     image: '{1}Một hình ảnh (%names%) trông giống nội dung người lớn.|]1,Inf]Một số hình ảnh (%names%) trông giống nội dung người lớn.'
     screenshot: 'Ảnh chụp màn hình trông giống nội dung người lớn.'

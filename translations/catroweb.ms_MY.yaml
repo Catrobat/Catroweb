@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Laporan kamu tentang sebuah komen telah disemak dan ditolak.'
       user: 'Laporan kamu tentang seorang pengguna telah disemak dan ditolak.'
       studio: 'Laporan kamu tentang sebuah studio telah disemak dan ditolak.'
+  appeal-result:
+    approved:
+      project: 'Rayuan kamu untuk projek kamu "%name%" telah diluluskan.'
+      comment: 'Rayuan kamu untuk komen kamu "%name%" telah diluluskan.'
+      user: 'Rayuan kamu untuk profil kamu "%name%" telah diluluskan.'
+      studio: 'Rayuan kamu untuk studio "%name%" telah diluluskan.'
+    rejected:
+      project: 'Rayuan kamu untuk projek kamu "%name%" telah ditolak.'
+      comment: 'Rayuan kamu untuk komen kamu "%name%" telah ditolak.'
+      user: 'Rayuan kamu untuk profil kamu "%name%" telah ditolak.'
+      studio: 'Rayuan kamu untuk studio "%name%" telah ditolak.'
+    visible: 'Kandungan kamu kini kelihatan semula.'
+    suspended: 'Kandungan kamu akan kelihatan semula apabila akaun kamu tidak lagi digantung.'
+    note: 'Sebab: %note%'
   moderation-reason:
     image: '{1}Satu imej (%names%) kelihatan seperti kandungan dewasa.|]1,Inf]Beberapa imej (%names%) kelihatan seperti kandungan dewasa.'
     screenshot: 'Tangkapan skrin kelihatan seperti kandungan dewasa.'

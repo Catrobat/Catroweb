@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Egy hozzászólásról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
       user: 'Egy felhasználóról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
       studio: 'Egy stúdióról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
+  appeal-result:
+    approved:
+      project: 'A(z) „%name%” projekteddel kapcsolatos fellebbezésedet elfogadtuk.'
+      comment: 'A(z) „%name%” hozzászólásoddal kapcsolatos fellebbezésedet elfogadtuk.'
+      user: 'A(z) „%name%” profiloddal kapcsolatos fellebbezésedet elfogadtuk.'
+      studio: 'A(z) „%name%” stúdióval kapcsolatos fellebbezésedet elfogadtuk.'
+    rejected:
+      project: 'A(z) „%name%” projekteddel kapcsolatos fellebbezésedet elutasítottuk.'
+      comment: 'A(z) „%name%” hozzászólásoddal kapcsolatos fellebbezésedet elutasítottuk.'
+      user: 'A(z) „%name%” profiloddal kapcsolatos fellebbezésedet elutasítottuk.'
+      studio: 'A(z) „%name%” stúdióval kapcsolatos fellebbezésedet elutasítottuk.'
+    visible: 'A tartalmad újra látható.'
+    suspended: 'A tartalmad akkor lesz újra látható, amikor a fiókod már nem lesz felfüggesztve.'
+    note: 'Indoklás: %note%'
   moderation-reason:
     image: '{1}Egy kép (%names%) felnőtt tartalomnak tűnt.|]1,Inf]Néhány kép (%names%) felnőtt tartalomnak tűnt.'
     screenshot: 'A képernyőkép felnőtt tartalomnak tűnt.'

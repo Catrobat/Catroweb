@@ -713,6 +713,20 @@ catro-notifications:
       comment: '你对某条评论的举报已经过审核，但被驳回。'
       user: '你对某位用户的举报已经过审核，但被驳回。'
       studio: '你对某个工作室的举报已经过审核，但被驳回。'
+  appeal-result:
+    approved:
+      project: '你对你的项目“%name%”的申诉已通过。'
+      comment: '你对你的评论“%name%”的申诉已通过。'
+      user: '你对你的个人资料“%name%”的申诉已通过。'
+      studio: '你对工作室“%name%”的申诉已通过。'
+    rejected:
+      project: '你对你的项目“%name%”的申诉已被驳回。'
+      comment: '你对你的评论“%name%”的申诉已被驳回。'
+      user: '你对你的个人资料“%name%”的申诉已被驳回。'
+      studio: '你对工作室“%name%”的申诉已被驳回。'
+    visible: '你的内容现在已重新显示。'
+    suspended: '当你的账号解除封停后，你的内容将重新显示。'
+    note: '理由：%note%'
   moderation-reason:
     image: '{1}一张图片（%names%）看起来是成人内容。|]1,Inf]一些图片（%names%）看起来是成人内容。'
     screenshot: '截图看起来是成人内容。'

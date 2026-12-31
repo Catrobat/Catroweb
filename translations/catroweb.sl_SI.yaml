@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Tvoja prijava komentarja je bila pregledana in zavrnjena.'
       user: 'Tvoja prijava uporabnika je bila pregledana in zavrnjena.'
       studio: 'Tvoja prijava studia je bila pregledana in zavrnjena.'
+  appeal-result:
+    approved:
+      project: 'Tvoji pritožbi glede tvojega projekta „%name%“ je bilo ugodeno.'
+      comment: 'Tvoji pritožbi glede tvojega komentarja „%name%“ je bilo ugodeno.'
+      user: 'Tvoji pritožbi glede tvojega profila „%name%“ je bilo ugodeno.'
+      studio: 'Tvoji pritožbi glede studia „%name%“ je bilo ugodeno.'
+    rejected:
+      project: 'Tvoja pritožba glede tvojega projekta „%name%“ je bila zavrnjena.'
+      comment: 'Tvoja pritožba glede tvojega komentarja „%name%“ je bila zavrnjena.'
+      user: 'Tvoja pritožba glede tvojega profila „%name%“ je bila zavrnjena.'
+      studio: 'Tvoja pritožba glede studia „%name%“ je bila zavrnjena.'
+    visible: 'Tvoja vsebina je spet vidna.'
+    suspended: 'Tvoja vsebina bo spet vidna, ko tvoj račun ne bo več začasno onemogočen.'
+    note: 'Razlog: %note%'
   moderation-reason:
     image: '{1}Slika (%names%) je bila videti kot vsebina za odrasle.|]1,Inf]Nekatere slike (%names%) so bile videti kot vsebina za odrasle.'
     screenshot: 'Posnetek zaslona je bil videti kot vsebina za odrasle.'

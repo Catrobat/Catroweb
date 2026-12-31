@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'A túa denuncia sobre un comentario foi revisada e rexeitada.'
       user: 'A túa denuncia sobre un usuario foi revisada e rexeitada.'
       studio: 'A túa denuncia sobre un estudo foi revisada e rexeitada.'
+  appeal-result:
+    approved:
+      project: 'Aprobouse o teu recurso sobre o teu proxecto «%name%».'
+      comment: 'Aprobouse o teu recurso sobre o teu comentario «%name%».'
+      user: 'Aprobouse o teu recurso sobre o teu perfil «%name%».'
+      studio: 'Aprobouse o teu recurso sobre o estudo «%name%».'
+    rejected:
+      project: 'Rexeitouse o teu recurso sobre o teu proxecto «%name%».'
+      comment: 'Rexeitouse o teu recurso sobre o teu comentario «%name%».'
+      user: 'Rexeitouse o teu recurso sobre o teu perfil «%name%».'
+      studio: 'Rexeitouse o teu recurso sobre o estudo «%name%».'
+    visible: 'O teu contido volve estar visible.'
+    suspended: 'O teu contido volverá estar visible cando a túa conta deixe de estar suspendida.'
+    note: 'Motivo: %note%'
   moderation-reason:
     image: '{1}Unha imaxe (%names%) parecía contido para adultos.|]1,Inf]Algunhas imaxes (%names%) parecían contido para adultos.'
     screenshot: 'A captura de pantalla parecía contido para adultos.'

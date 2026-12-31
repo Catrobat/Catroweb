@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Deine Meldung zu einem Kommentar wurde geprüft und abgelehnt.'
       user: 'Deine Meldung zu einem Nutzer wurde geprüft und abgelehnt.'
       studio: 'Deine Meldung zu einem Studio wurde geprüft und abgelehnt.'
+  appeal-result:
+    approved:
+      project: 'Dein Einspruch zu deinem Projekt „%name%“ wurde angenommen.'
+      comment: 'Dein Einspruch zu deinem Kommentar „%name%“ wurde angenommen.'
+      user: 'Dein Einspruch zu deinem Profil „%name%“ wurde angenommen.'
+      studio: 'Dein Einspruch zu dem Studio „%name%“ wurde angenommen.'
+    rejected:
+      project: 'Dein Einspruch zu deinem Projekt „%name%“ wurde abgelehnt.'
+      comment: 'Dein Einspruch zu deinem Kommentar „%name%“ wurde abgelehnt.'
+      user: 'Dein Einspruch zu deinem Profil „%name%“ wurde abgelehnt.'
+      studio: 'Dein Einspruch zu dem Studio „%name%“ wurde abgelehnt.'
+    visible: 'Deine Inhalte sind jetzt wieder sichtbar.'
+    suspended: 'Deine Inhalte werden wieder sichtbar, sobald dein Konto nicht mehr gesperrt ist.'
+    note: 'Begründung: %note%'
   moderation-reason:
     image: '{1}Ein Bild (%names%) sah nach Inhalten für Erwachsene aus.|]1,Inf]Einige Bilder (%names%) sahen nach Inhalten für Erwachsene aus.'
     screenshot: 'Der Screenshot sah nach Inhalten für Erwachsene aus.'

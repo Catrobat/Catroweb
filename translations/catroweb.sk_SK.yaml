@@ -731,6 +731,20 @@ catro-notifications:
       comment: 'Tvoje nahlásenie komentára bolo posúdené a zamietnuté.'
       user: 'Tvoje nahlásenie používateľa bolo posúdené a zamietnuté.'
       studio: 'Tvoje nahlásenie štúdia bolo posúdené a zamietnuté.'
+  appeal-result:
+    approved:
+      project: 'Tvoje odvolanie týkajúce sa tvojho projektu „%name%“ bolo schválené.'
+      comment: 'Tvoje odvolanie týkajúce sa tvojho komentára „%name%“ bolo schválené.'
+      user: 'Tvoje odvolanie týkajúce sa tvojho profilu „%name%“ bolo schválené.'
+      studio: 'Tvoje odvolanie týkajúce sa štúdia „%name%“ bolo schválené.'
+    rejected:
+      project: 'Tvoje odvolanie týkajúce sa tvojho projektu „%name%“ bolo zamietnuté.'
+      comment: 'Tvoje odvolanie týkajúce sa tvojho komentára „%name%“ bolo zamietnuté.'
+      user: 'Tvoje odvolanie týkajúce sa tvojho profilu „%name%“ bolo zamietnuté.'
+      studio: 'Tvoje odvolanie týkajúce sa štúdia „%name%“ bolo zamietnuté.'
+    visible: 'Tvoj obsah je teraz opäť viditeľný.'
+    suspended: 'Tvoj obsah bude opäť viditeľný, keď tvoj účet už nebude pozastavený.'
+    note: 'Dôvod: %note%'
   moderation-reason:
     image: '{1}Obrázok (%names%) vyzeral ako obsah pre dospelých.|]1,Inf]Niektoré obrázky (%names%) vyzerali ako obsah pre dospelých.'
     screenshot: 'Snímka obrazovky vyzerala ako obsah pre dospelých.'

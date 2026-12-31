@@ -731,6 +731,20 @@ catro-notifications:
       comment: 'Jou verslag oor ''n opmerking is nagegaan en verwerp.'
       user: 'Jou verslag oor ''n gebruiker is nagegaan en verwerp.'
       studio: 'Jou verslag oor ''n atelier is nagegaan en verwerp.'
+  appeal-result:
+    approved:
+      project: 'Jou appèl oor jou projek "%name%" is goedgekeur.'
+      comment: 'Jou appèl oor jou opmerking "%name%" is goedgekeur.'
+      user: 'Jou appèl oor jou profiel "%name%" is goedgekeur.'
+      studio: 'Jou appèl oor die ateljee "%name%" is goedgekeur.'
+    rejected:
+      project: 'Jou appèl oor jou projek "%name%" is afgekeur.'
+      comment: 'Jou appèl oor jou opmerking "%name%" is afgekeur.'
+      user: 'Jou appèl oor jou profiel "%name%" is afgekeur.'
+      studio: 'Jou appèl oor die ateljee "%name%" is afgekeur.'
+    visible: 'Jou inhoud is nou weer sigbaar.'
+    suspended: 'Jou inhoud sal weer sigbaar wees wanneer jou rekening nie meer opgeskort is nie.'
+    note: 'Rede: %note%'
   moderation-reason:
     image: '{1}''n Prent (%names%) het na volwasse inhoud gelyk.|]1,Inf]Sommige prente (%names%) het na volwasse inhoud gelyk.'
     screenshot: 'Die skermskoot het na volwasse inhoud gelyk.'

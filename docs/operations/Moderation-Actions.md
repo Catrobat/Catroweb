@@ -20,6 +20,8 @@ The warning is a `ModerationNotification` with `moderation_action = 'admin_warni
 
 **Reasons.** Every owner notification that announces a hide or a warning (automatic flags, community hides, `accept`, `hide_warn`, `warn`) carries `moderation_reason` (JSON, `ModerationNotification::reason()`): the report category, the names of flagged images (look file names without the hash prefix, or that the screenshot was flagged) and the text fields a signal was found in. The notifications API appends it translated (`catro-notifications.moderation-reason.*`): the flagged images and fields when there are any, otherwise a kid-friendly sentence for the category. Scores and detector details are never shown. `accept` notifies the owner too (`admin_hidden`, default text `catro-notifications.moderation-hidden.message`, plus the deletion sentence while the content is hidden). `flagAgeSignal()` takes the texts as named arguments (`name:`, `description:`, `credits:`), so it knows the field.
 
+**Appeal results.** The appellant's notification stores an English message (also what the data export holds), and in `moderation_reason` the content's name, the moderator's note and whether the content stays hidden. The notifications API builds the message from these in the reader's language (`catro-notifications.appeal-result.*`); results stored without them stay English.
+
 ## Where the actions are available
 
 - Admin moderation queue (`/admin/moderation/report/list`): the warn buttons share an optional message field.

@@ -708,6 +708,20 @@ catro-notifications:
       comment: 'Ripoti yako kuhusu maoni imekaguliwa na kukataliwa.'
       user: 'Ripoti yako kuhusu mtumiaji imekaguliwa na kukataliwa.'
       studio: 'Ripoti yako kuhusu studio imekaguliwa na kukataliwa.'
+  appeal-result:
+    approved:
+      project: 'Rufaa yako kuhusu mradi wako "%name%" imekubaliwa.'
+      comment: 'Rufaa yako kuhusu maoni yako "%name%" imekubaliwa.'
+      user: 'Rufaa yako kuhusu wasifu wako "%name%" imekubaliwa.'
+      studio: 'Rufaa yako kuhusu studio "%name%" imekubaliwa.'
+    rejected:
+      project: 'Rufaa yako kuhusu mradi wako "%name%" imekataliwa.'
+      comment: 'Rufaa yako kuhusu maoni yako "%name%" imekataliwa.'
+      user: 'Rufaa yako kuhusu wasifu wako "%name%" imekataliwa.'
+      studio: 'Rufaa yako kuhusu studio "%name%" imekataliwa.'
+    visible: 'Maudhui yako yanaonekana tena.'
+    suspended: 'Maudhui yako yataonekana tena akaunti yako itakapoacha kusimamishwa.'
+    note: 'Sababu: %note%'
   moderation-reason:
     image: '{1}Picha (%names%) ilionekana kuwa maudhui ya watu wazima.|]1,Inf]Baadhi ya picha (%names%) zilionekana kuwa maudhui ya watu wazima.'
     screenshot: 'Picha ya skrini ilionekana kuwa maudhui ya watu wazima.'

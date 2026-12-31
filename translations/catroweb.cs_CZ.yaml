@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Tvé nahlášení komentáře bylo zkontrolováno a zamítnuto.'
       user: 'Tvé nahlášení uživatele bylo zkontrolováno a zamítnuto.'
       studio: 'Tvé nahlášení studia bylo zkontrolováno a zamítnuto.'
+  appeal-result:
+    approved:
+      project: 'Tvé odvolání ohledně tvého projektu „%name%“ bylo schváleno.'
+      comment: 'Tvé odvolání ohledně tvého komentáře „%name%“ bylo schváleno.'
+      user: 'Tvé odvolání ohledně tvého profilu „%name%“ bylo schváleno.'
+      studio: 'Tvé odvolání ohledně studia „%name%“ bylo schváleno.'
+    rejected:
+      project: 'Tvé odvolání ohledně tvého projektu „%name%“ bylo zamítnuto.'
+      comment: 'Tvé odvolání ohledně tvého komentáře „%name%“ bylo zamítnuto.'
+      user: 'Tvé odvolání ohledně tvého profilu „%name%“ bylo zamítnuto.'
+      studio: 'Tvé odvolání ohledně studia „%name%“ bylo zamítnuto.'
+    visible: 'Tvůj obsah je teď opět viditelný.'
+    suspended: 'Tvůj obsah bude opět viditelný, až tvůj účet nebude pozastavený.'
+    note: 'Důvod: %note%'
   moderation-reason:
     image: '{1}Obrázek (%names%) vypadal jako obsah pro dospělé.|]1,Inf]Některé obrázky (%names%) vypadaly jako obsah pro dospělé.'
     screenshot: 'Snímek obrazovky vypadal jako obsah pro dospělé.'

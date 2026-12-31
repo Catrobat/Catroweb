@@ -710,6 +710,20 @@ catro-notifications:
       comment: '댓글에 대한 내 신고가 검토 후 거부되었어요.'
       user: '사용자에 대한 내 신고가 검토 후 거부되었어요.'
       studio: '스튜디오에 대한 내 신고가 검토 후 거부되었어요.'
+  appeal-result:
+    approved:
+      project: '내 프로젝트 "%name%"에 대한 이의 제기가 승인되었어요.'
+      comment: '내 댓글 "%name%"에 대한 이의 제기가 승인되었어요.'
+      user: '내 프로필 "%name%"에 대한 이의 제기가 승인되었어요.'
+      studio: '스튜디오 "%name%"에 대한 이의 제기가 승인되었어요.'
+    rejected:
+      project: '내 프로젝트 "%name%"에 대한 이의 제기가 거절되었어요.'
+      comment: '내 댓글 "%name%"에 대한 이의 제기가 거절되었어요.'
+      user: '내 프로필 "%name%"에 대한 이의 제기가 거절되었어요.'
+      studio: '스튜디오 "%name%"에 대한 이의 제기가 거절되었어요.'
+    visible: '이제 내 콘텐츠가 다시 보여요.'
+    suspended: '계정 정지가 해제되면 내 콘텐츠가 다시 보여요.'
+    note: '사유: %note%'
   moderation-reason:
     image: '{1}이미지(%names%)가 성인용 콘텐츠처럼 보였어요.|]1,Inf]몇몇 이미지(%names%)가 성인용 콘텐츠처럼 보였어요.'
     screenshot: '스크린샷이 성인용 콘텐츠처럼 보였어요.'

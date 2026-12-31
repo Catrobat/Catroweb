@@ -710,6 +710,20 @@ catro-notifications:
       comment: '你對某則留言的檢舉已經過審查，但遭到駁回。'
       user: '你對某位使用者的檢舉已經過審查，但遭到駁回。'
       studio: '你對某個工作室的檢舉已經過審查，但遭到駁回。'
+  appeal-result:
+    approved:
+      project: '你對你的專案「%name%」的申訴已通過。'
+      comment: '你對你的留言「%name%」的申訴已通過。'
+      user: '你對你的個人檔案「%name%」的申訴已通過。'
+      studio: '你對工作室「%name%」的申訴已通過。'
+    rejected:
+      project: '你對你的專案「%name%」的申訴已被駁回。'
+      comment: '你對你的留言「%name%」的申訴已被駁回。'
+      user: '你對你的個人檔案「%name%」的申訴已被駁回。'
+      studio: '你對工作室「%name%」的申訴已被駁回。'
+    visible: '你的內容現在已重新顯示。'
+    suspended: '當你的帳號解除停權後，你的內容將重新顯示。'
+    note: '理由：%note%'
   moderation-reason:
     image: '{1}一張圖片（%names%）看起來是成人內容。|]1,Inf]一些圖片（%names%）看起來是成人內容。'
     screenshot: '截圖看起來是成人內容。'

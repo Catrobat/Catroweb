@@ -284,6 +284,7 @@ final class AppealProcessorTest extends TestCase
 
     $this->assertCount(1, $notifications);
     $this->assertStringContainsString($expected, $notifications[0]->getMessage());
+    $this->assertSame(['name' => null, 'note' => null, 'still_hidden' => $still_hidden], $notifications[0]->getModerationReason());
   }
 
   #[Group('unit')]
@@ -293,7 +294,13 @@ final class AppealProcessorTest extends TestCase
     $visibility->expects($this->never())->method('showContent');
     $visibility->method('getContentName')->willReturn('Test Project');
 
+    $notifications = [];
     $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('persist')->willReturnCallback(static function (object $entity) use (&$notifications): void {
+      if ($entity instanceof ModerationNotification) {
+        $notifications[] = $entity;
+      }
+    });
 
     $processor = $this->buildProcessor(
       visibility_manager: $visibility,
@@ -309,6 +316,9 @@ final class AppealProcessorTest extends TestCase
 
     $this->assertSame(AppealState::Rejected->value, $appeal->getState());
     $this->assertSame('Violation confirmed', $appeal->getResolutionNote());
+    $this->assertCount(1, $notifications);
+    $this->assertSame('Your appeal for project "Test Project" has been rejected. Reason: Violation confirmed', $notifications[0]->getMessage());
+    $this->assertSame(['name' => 'Test Project', 'note' => 'Violation confirmed', 'still_hidden' => false], $notifications[0]->getModerationReason());
   }
 
   #[Group('unit')]

@@ -730,6 +730,20 @@ catro-notifications:
       comment: 'Tvoja prijava komentara je pregledana i odbijena.'
       user: 'Tvoja prijava korisnika je pregledana i odbijena.'
       studio: 'Tvoja prijava studija je pregledana i odbijena.'
+  appeal-result:
+    approved:
+      project: 'Tvoja žalba za tvoj projekat „%name%“ je odobrena.'
+      comment: 'Tvoja žalba za tvoj komentar „%name%“ je odobrena.'
+      user: 'Tvoja žalba za tvoj profil „%name%“ je odobrena.'
+      studio: 'Tvoja žalba za studio „%name%“ je odobrena.'
+    rejected:
+      project: 'Tvoja žalba za tvoj projekat „%name%“ je odbijena.'
+      comment: 'Tvoja žalba za tvoj komentar „%name%“ je odbijena.'
+      user: 'Tvoja žalba za tvoj profil „%name%“ je odbijena.'
+      studio: 'Tvoja žalba za studio „%name%“ je odbijena.'
+    visible: 'Tvoj sadržaj je sada ponovo vidljiv.'
+    suspended: 'Tvoj sadržaj će ponovo biti vidljiv kada tvoj nalog više ne bude suspendovan.'
+    note: 'Razlog: %note%'
   moderation-reason:
     image: '{1}Slika (%names%) je izgledala kao sadržaj za odrasle.|]1,Inf]Neke slike (%names%) su izgledale kao sadržaj za odrasle.'
     screenshot: 'Snimak ekrana je izgledao kao sadržaj za odrasle.'

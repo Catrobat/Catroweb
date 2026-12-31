@@ -708,6 +708,20 @@ catro-notifications:
       comment: 'E lebara akụkọ gị banyere otu nkwupụta anya ma jụ ya.'
       user: 'E lebara akụkọ gị banyere otu onye ọrụ anya ma jụ ya.'
       studio: 'E lebara akụkọ gị banyere otu studio anya ma jụ ya.'
+  appeal-result:
+    approved:
+      project: 'A nabatara arịrịọ mkpegharị gị banyere ọrụ gị "%name%".'
+      comment: 'A nabatara arịrịọ mkpegharị gị banyere nkwupụta gị "%name%".'
+      user: 'A nabatara arịrịọ mkpegharị gị banyere profaịlụ gị "%name%".'
+      studio: 'A nabatara arịrịọ mkpegharị gị banyere studio "%name%".'
+    rejected:
+      project: 'A jụrụ arịrịọ mkpegharị gị banyere ọrụ gị "%name%".'
+      comment: 'A jụrụ arịrịọ mkpegharị gị banyere nkwupụta gị "%name%".'
+      user: 'A jụrụ arịrịọ mkpegharị gị banyere profaịlụ gị "%name%".'
+      studio: 'A jụrụ arịrịọ mkpegharị gị banyere studio "%name%".'
+    visible: 'A na-ahụzi ọdịnaya gị ọzọ.'
+    suspended: 'A ga-ahụ ọdịnaya gị ọzọ mgbe a kwụsịrị nkwụsịtụ akaụntụ gị.'
+    note: 'Ihe kpatara ya: %note%'
   moderation-reason:
     image: '{1}Otu foto (%names%) yiri ihe e mere maka ndị okenye.|]1,Inf]Ụfọdụ foto (%names%) yiri ihe e mere maka ndị okenye.'
     screenshot: 'Foto ihuenyo ahụ yiri ihe e mere maka ndị okenye.'

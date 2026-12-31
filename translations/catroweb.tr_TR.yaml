@@ -729,6 +729,20 @@ catro-notifications:
       comment: 'Bir yorumla ilgili bildirimin incelendi ve reddedildi.'
       user: 'Bir kullanıcıyla ilgili bildirimin incelendi ve reddedildi.'
       studio: 'Bir stüdyoyla ilgili bildirimin incelendi ve reddedildi.'
+  appeal-result:
+    approved:
+      project: '"%name%" projen ile ilgili itirazın kabul edildi.'
+      comment: '"%name%" yorumun ile ilgili itirazın kabul edildi.'
+      user: '"%name%" profilin ile ilgili itirazın kabul edildi.'
+      studio: '"%name%" stüdyosu ile ilgili itirazın kabul edildi.'
+    rejected:
+      project: '"%name%" projen ile ilgili itirazın reddedildi.'
+      comment: '"%name%" yorumun ile ilgili itirazın reddedildi.'
+      user: '"%name%" profilin ile ilgili itirazın reddedildi.'
+      studio: '"%name%" stüdyosu ile ilgili itirazın reddedildi.'
+    visible: 'İçeriğin artık yeniden görünür.'
+    suspended: 'Hesabının askıya alınması sona erdiğinde içeriğin yeniden görünür olacak.'
+    note: 'Gerekçe: %note%'
   moderation-reason:
     image: '{1}Bir görsel (%names%) yetişkin içeriği gibi görünüyordu.|]1,Inf]Bazı görseller (%names%) yetişkin içeriği gibi görünüyordu.'
     screenshot: 'Ekran görüntüsü yetişkin içeriği gibi görünüyordu.'

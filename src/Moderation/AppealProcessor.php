@@ -144,7 +144,8 @@ class AppealProcessor
     $content_label = $content_name ? $content_type->value.' "'.$content_name.'"' : $content_type->value;
 
     // showContent() leaves the content of a suspended owner hidden until the suspension ends.
-    $approved_message = $this->visibility_manager->isContentHidden($content_type, $appeal->getContentId())
+    $still_hidden = $this->visibility_manager->isContentHidden($content_type, $appeal->getContentId());
+    $approved_message = $still_hidden
       ? ' Your content will be visible again when your account is no longer suspended.'
       : ' Your content is now visible again.';
     $message = AppealState::Approved === $state
@@ -162,6 +163,8 @@ class AppealProcessor
         $audit_action,
         $message,
       );
+      // For the notifications API, which says the result in the reader's language. The message stays English.
+      $notification->setModerationReason(['name' => $content_name, 'note' => $note, 'still_hidden' => $still_hidden]);
 
       $this->entity_manager->persist($notification);
     }
