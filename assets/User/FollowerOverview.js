@@ -138,30 +138,39 @@ document.addEventListener('DOMContentLoaded', () => {
       const current = new AbortController()
       request = current
       loadMore.disabled = true
-      const params = append ? `?${new URLSearchParams({ cursor: nextCursor })}` : ''
+      // A refresh (after follow/unfollow) reloads as many users as "Load more" already showed.
+      const shownCount = append ? 0 : displayedIds.size
+      let cursor = append ? nextCursor : null
+      const users = []
 
       try {
-        const response = await fetch(`${baseUrl}/api/users/${userId}/${endpoint}${params}`, {
-          credentials: 'same-origin',
-          signal: current.signal,
-        })
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        const page = await response.json()
-        if (current.signal.aborted) return
+        let page
+        do {
+          const params = cursor ? `?${new URLSearchParams({ cursor })}` : ''
+          const response = await fetch(`${baseUrl}/api/users/${userId}/${endpoint}${params}`, {
+            credentials: 'same-origin',
+            signal: current.signal,
+          })
+          if (!response.ok) throw new Error(`HTTP ${response.status}`)
+          page = await response.json()
+          if (current.signal.aborted) return
+          users.push(...page.data)
+          cursor = page.has_more ? page.next_cursor : null
+        } while (cursor && users.length < shownCount)
 
         if (!append) {
           cards.replaceChildren()
           displayedIds.clear()
-          empty.classList.toggle('d-none', page.data.length > 0)
+          empty.classList.toggle('d-none', users.length > 0)
         }
-        for (const user of page.data) {
+        for (const user of users) {
           if (displayedIds.has(user.id)) continue
           cards.insertAdjacentHTML('beforeend', renderFollowerCard(user, false, `${prefix}-item`))
           displayedIds.add(user.id)
         }
 
         updateTabCounts(page.total_followers, page.total_following)
-        nextCursor = page.has_more ? page.next_cursor : null
+        nextCursor = cursor
         loadMore.hidden = !nextCursor
       } catch (error) {
         if (current.signal.aborted) return
