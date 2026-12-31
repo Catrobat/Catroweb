@@ -26,3 +26,21 @@ Feature: Load more users on the followers page
       | tab          | list      | cards     |
       | follower-tab | followers | follower  |
       | follows-tab  | following | following |
+
+  Scenario: Following someone keeps the users added by "Load more"
+    Given 22 users follow:
+      | id | name   |
+      | 1  | Player |
+    And I log in as "Player"
+    And I should be logged in
+    And I am on "/app/follower"
+    And I wait for the page to be loaded
+    And the element "#follower-tab" should be visible
+    When I click "#follower-tab"
+    And I wait for the element "#followers-count" to contain "21"
+    And I click "#followers-load-more"
+    And I wait for the element "#follower-cards" to contain "User9"
+    And I click "#follower-cards .follow-btn"
+    Then I wait for the element "#following-count" to contain "1"
+    And the "#follower-cards" element should contain "User9"
+    And the element "#followers-load-more" should not be visible
