@@ -357,8 +357,10 @@ export default class extends Controller {
   }
 
   async openAddProjectModal() {
-    const { default: Swal } = await import('sweetalert2')
+    if (this._openingAddProjectModal) return
+    this._openingAddProjectModal = true
     try {
+      const { default: Swal } = await import('sweetalert2')
       // Derive base from projectsUrl (e.g., "/index_test.php/api/studios/1/projects" -> "/index_test.php/api/studios/1")
       const studioBase = this.projectsUrlValue.replace(/\/projects$/, '')
       const url = `${studioBase}/user-projects`
@@ -453,6 +455,8 @@ export default class extends Controller {
         this.element.dataset.transAddError || 'Failed to add projects.',
         SnackbarDuration.error,
       )
+    } finally {
+      this._openingAddProjectModal = false
     }
   }
 
