@@ -1120,9 +1120,12 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     }
 
     $is_debug_build = (new RequestHelper($this->request_stack))->isDebugBuildRequest();
+    // Dates and tags are translated into the request's locale (`hl` cookie first), not into the Accept-Language
+    // parameter: without it, one visitor's language is served to others.
+    $request_locale = $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en';
 
     // Both build types get new keys so neither can reuse a previously mixed cache entry.
-    return $cache_id.($is_debug_build ? '_debug' : '_release');
+    return $cache_id.'_'.$request_locale.($is_debug_build ? '_debug' : '_release');
   }
 
   #[\Override]

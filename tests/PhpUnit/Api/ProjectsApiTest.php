@@ -682,6 +682,57 @@ final class ProjectsApiTest extends KernelTestCase
   }
 
   /**
+   * The lists hold dates and tags in the request's locale (`hl` cookie first), which can differ from the
+   * Accept-Language parameter, so one visitor's language must not be served to another.
+   *
+   * @throws Exception
+   */
+  #[Group('unit')]
+  public function testSharedListCacheSeparatesRequestLocales(): void
+  {
+    $this->useViewer(isMinor: false);
+    $keys = [];
+    $response_manager = $this->createMock(ProjectsResponseManager::class);
+    $response_manager->expects($this->exactly(12))->method('getCachedResponse')
+      ->willReturnCallback(static function (string $key) use (&$keys): null {
+        $keys[] = $key;
+
+        return null;
+      })
+    ;
+    $response_manager->method('createProjectsListResponse')->willReturn(new ProjectsListResponse());
+    $response_manager->method('createProjectsKeysetResponse')->willReturn(new ProjectsListResponse());
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+    $this->facade->method('getLoader')->willReturn($this->createStub(ProjectsApiLoader::class));
+
+    foreach (['popular', 'most_viewed', 'categories', 'brick_projects'] as $category) {
+      $first_index = count($keys);
+      foreach (['en', 'de_DE', 'en'] as $request_locale) {
+        $request = Request::create('/api/projects', 'GET');
+        $request->setLocale($request_locale);
+        $this->request_stack->push($request);
+
+        try {
+          $response_code = 0;
+          $response_headers = [];
+          if ('categories' === $category) {
+            $this->object->projectsCategoriesGet('', 'pocketcode', 'en', $response_code, $response_headers);
+          } elseif ('brick_projects' === $category) {
+            $this->object->docsReferenceBricksTypeProjectsGet('SetXBrick', 20, null, 'id', $response_code, $response_headers);
+          } else {
+            $this->object->projectsGet('en', $category, '', 20, null, 'id', 'pocketcode', $response_code, $response_headers);
+          }
+        } finally {
+          $this->request_stack->pop();
+        }
+      }
+
+      $this->assertNotSame($keys[$first_index], $keys[$first_index + 1], $category);
+      $this->assertSame($keys[$first_index], $keys[$first_index + 2], $category);
+    }
+  }
+
+  /**
    * @throws Exception
    */
   #[Group('unit')]
