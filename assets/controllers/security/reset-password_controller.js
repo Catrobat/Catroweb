@@ -33,11 +33,12 @@ export default class extends AjaxController {
   /**
    * Request email to reset password
    *
-   * data-action="click->security--reset_password#requestPasswordResetEmail"
+   * data-action="submit->security--reset-password#requestPasswordResetEmail"
    *
    * @returns {Promise<void>}
    */
-  async requestPasswordResetEmail() {
+  async requestPasswordResetEmail(event) {
+    event?.preventDefault()
     const data = {
       email: document.getElementById('email').value,
       captcha_token: this.captchaWidget?.getToken() ?? '',
