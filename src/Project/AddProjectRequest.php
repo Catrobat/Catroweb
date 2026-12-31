@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\File\File;
 
 class AddProjectRequest
 {
-  public function __construct(private User $user, private File $project_file, private readonly ?string $ip = '127.0.0.1', private ?string $language = null, private readonly ?string $flavor = Flavor::POCKETCODE, private readonly ?string $project_id = null, private readonly ?int $scratch_id = null, private readonly bool $restore = false, private readonly bool $private = false)
+  public function __construct(private User $user, private File $project_file, private readonly ?string $ip = '127.0.0.1', private ?string $language = null, private readonly ?string $flavor = Flavor::POCKETCODE, private readonly ?string $project_id = null, private readonly ?int $scratch_id = null, private readonly bool $restore = false, private readonly bool $private = false, private readonly bool $preserve_flavor = false)
   {
   }
 
@@ -69,6 +69,12 @@ class AddProjectRequest
   public function isPrivate(): bool
   {
     return $this->private;
+  }
+
+  /** Resumable uploads use the flavor saved at session creation. */
+  public function shouldPreserveFlavor(): bool
+  {
+    return $this->preserve_flavor;
   }
 
   /** Set on projects converted from Scratch, so the first persisted row already says where it came from. */

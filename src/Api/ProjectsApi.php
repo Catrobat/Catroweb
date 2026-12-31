@@ -1314,7 +1314,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       set_time_limit(300);
 
       $rejected = false;
-      $response = $this->createProjectFromFile($user, $file, $accept_language, $upload->flavor, $upload->private, $upload->project_id, $started, $via, $responseCode, $responseHeaders, $rejected, $ip);
+      $response = $this->createProjectFromFile($user, $file, $accept_language, $upload->flavor, $upload->private, $upload->project_id, $started, $via, $responseCode, $responseHeaders, $rejected, $ip, preserve_flavor: true);
       if ($response instanceof ProjectResponse && Response::HTTP_CREATED === $responseCode) {
         $this->resumable_uploads->markCompleted($upload, (string) $response->getId());
       } elseif ($rejected && ($error = $response instanceof ErrorResponse ? $response->getError() : null) instanceof ErrorResponseError) {
@@ -1338,7 +1338,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
    * Shared by the single-request upload and the resumable upload's completion: the same checks, malware scan and
    * project creation either way. $rejected tells a verdict on the file apart from a server-side failure.
    */
-  private function createProjectFromFile(User $user, File $file, string $accept_language, string $flavor, bool $private, ?string $project_id, float $started, string $via, int &$responseCode, array &$responseHeaders, bool &$rejected = false, ?string $ip = null): ?object
+  private function createProjectFromFile(User $user, File $file, string $accept_language, string $flavor, bool $private, ?string $project_id, float $started, string $via, int &$responseCode, array &$responseHeaders, bool &$rejected = false, ?string $ip = null, bool $preserve_flavor = false): ?object
   {
     // Needed (for tests) to make sure everything is up to date (followers, ..)
     $this->facade->getProcessor()->refreshUser($user);
@@ -1353,6 +1353,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
           $flavor,
           $project_id,
           private: $private,
+          preserve_flavor: $preserve_flavor,
         )
       );
     } catch (InvalidCatrobatFileException $e) {
