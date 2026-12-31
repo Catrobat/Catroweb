@@ -719,6 +719,17 @@ catro-notifications:
     message: 'Egy moderátor megvizsgált egy bejelentést a tartalmadról, és elrejtette, mert megsérti a közösségi szabályainkat.'
   moderation-avatar-removed:
     message: 'A profilképedet eltávolítottuk, mert felnőtt tartalomnak tűnt. Feltölthetsz egy másikat.'
+  report-result:
+    accepted:
+      project: 'Egy projektről tett bejelentésedet megvizsgáltuk és elfogadtuk.'
+      comment: 'Egy hozzászólásról tett bejelentésedet megvizsgáltuk és elfogadtuk.'
+      user: 'Egy felhasználóról tett bejelentésedet megvizsgáltuk és elfogadtuk.'
+      studio: 'Egy stúdióról tett bejelentésedet megvizsgáltuk és elfogadtuk.'
+    rejected:
+      project: 'Egy projektről tett bejelentésedet megvizsgáltuk és elutasítottuk.'
+      comment: 'Egy hozzászólásról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
+      user: 'Egy felhasználóról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
+      studio: 'Egy stúdióról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
   moderation-reason:
     image: '{1}Egy kép (%names%) felnőtt tartalomnak tűnt.|]1,Inf]Néhány kép (%names%) felnőtt tartalomnak tűnt.'
     screenshot: 'A képernyőkép felnőtt tartalomnak tűnt.'

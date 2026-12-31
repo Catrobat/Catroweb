@@ -697,6 +697,17 @@ catro-notifications:
     message: 'Moderator kontenting haqidagi shikoyatni koʻrib chiqdi va u hamjamiyat qoidalarimizni buzgani uchun uni yashirdi.'
   moderation-avatar-removed:
     message: 'Profil rasming olib tashlandi, chunki u kattalar uchun kontentga oʻxshardi. Boshqa rasm yuklashing mumkin.'
+  report-result:
+    accepted:
+      project: 'Loyiha haqidagi shikoyating koʻrib chiqildi va qabul qilindi.'
+      comment: 'Izoh haqidagi shikoyating koʻrib chiqildi va qabul qilindi.'
+      user: 'Foydalanuvchi haqidagi shikoyating koʻrib chiqildi va qabul qilindi.'
+      studio: 'Studiya haqidagi shikoyating koʻrib chiqildi va qabul qilindi.'
+    rejected:
+      project: 'Loyiha haqidagi shikoyating koʻrib chiqildi va rad etildi.'
+      comment: 'Izoh haqidagi shikoyating koʻrib chiqildi va rad etildi.'
+      user: 'Foydalanuvchi haqidagi shikoyating koʻrib chiqildi va rad etildi.'
+      studio: 'Studiya haqidagi shikoyating koʻrib chiqildi va rad etildi.'
   moderation-reason:
     image: '{1}Rasm (%names%) kattalar uchun kontentga oʻxshardi.|]1,Inf]Baʼzi rasmlar (%names%) kattalar uchun kontentga oʻxshardi.'
     screenshot: 'Skrinshot kattalar uchun kontentga oʻxshardi.'

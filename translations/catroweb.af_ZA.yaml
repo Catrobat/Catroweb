@@ -720,6 +720,17 @@ catro-notifications:
     message: '''n Moderator het ''n verslag oor jou inhoud nagegaan en dit versteek omdat dit ons gemeenskapsreëls oortree.'
   moderation-avatar-removed:
     message: 'Jou profielprent is verwyder omdat dit na volwasse inhoud gelyk het. Jy kan ''n ander een oplaai.'
+  report-result:
+    accepted:
+      project: 'Jou verslag oor ''n projek is nagegaan en aanvaar.'
+      comment: 'Jou verslag oor ''n opmerking is nagegaan en aanvaar.'
+      user: 'Jou verslag oor ''n gebruiker is nagegaan en aanvaar.'
+      studio: 'Jou verslag oor ''n atelier is nagegaan en aanvaar.'
+    rejected:
+      project: 'Jou verslag oor ''n projek is nagegaan en verwerp.'
+      comment: 'Jou verslag oor ''n opmerking is nagegaan en verwerp.'
+      user: 'Jou verslag oor ''n gebruiker is nagegaan en verwerp.'
+      studio: 'Jou verslag oor ''n atelier is nagegaan en verwerp.'
   moderation-reason:
     image: '{1}''n Prent (%names%) het na volwasse inhoud gelyk.|]1,Inf]Sommige prente (%names%) het na volwasse inhoud gelyk.'
     screenshot: 'Die skermskoot het na volwasse inhoud gelyk.'

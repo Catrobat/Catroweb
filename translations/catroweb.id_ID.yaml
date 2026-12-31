@@ -699,6 +699,17 @@ catro-notifications:
     message: 'Seorang moderator memeriksa laporan tentang kontenmu dan menyembunyikannya karena melanggar aturan komunitas kami.'
   moderation-avatar-removed:
     message: 'Foto profilmu dihapus karena tampak seperti konten dewasa. Kamu bisa mengunggah foto lain.'
+  report-result:
+    accepted:
+      project: 'Laporanmu tentang sebuah proyek telah diperiksa dan diterima.'
+      comment: 'Laporanmu tentang sebuah komentar telah diperiksa dan diterima.'
+      user: 'Laporanmu tentang seorang pengguna telah diperiksa dan diterima.'
+      studio: 'Laporanmu tentang sebuah studio telah diperiksa dan diterima.'
+    rejected:
+      project: 'Laporanmu tentang sebuah proyek telah diperiksa dan ditolak.'
+      comment: 'Laporanmu tentang sebuah komentar telah diperiksa dan ditolak.'
+      user: 'Laporanmu tentang seorang pengguna telah diperiksa dan ditolak.'
+      studio: 'Laporanmu tentang sebuah studio telah diperiksa dan ditolak.'
   moderation-reason:
     image: '{1}Sebuah gambar (%names%) tampak seperti konten dewasa.|]1,Inf]Beberapa gambar (%names%) tampak seperti konten dewasa.'
     screenshot: 'Tangkapan layar tampak seperti konten dewasa.'

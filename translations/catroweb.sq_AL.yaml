@@ -719,6 +719,17 @@ catro-notifications:
     message: 'Një moderator shqyrtoi një raportim për përmbajtjen tënde dhe e fshehu sepse shkel rregullat e komunitetit.'
   moderation-avatar-removed:
     message: 'Fotoja jote e profilit u hoq sepse dukej si përmbajtje për të rritur. Mund të ngarkosh një tjetër.'
+  report-result:
+    accepted:
+      project: 'Raportimi yt për një projekt u shqyrtua dhe u pranua.'
+      comment: 'Raportimi yt për një koment u shqyrtua dhe u pranua.'
+      user: 'Raportimi yt për një përdorues u shqyrtua dhe u pranua.'
+      studio: 'Raportimi yt për një studio u shqyrtua dhe u pranua.'
+    rejected:
+      project: 'Raportimi yt për një projekt u shqyrtua dhe u refuzua.'
+      comment: 'Raportimi yt për një koment u shqyrtua dhe u refuzua.'
+      user: 'Raportimi yt për një përdorues u shqyrtua dhe u refuzua.'
+      studio: 'Raportimi yt për një studio u shqyrtua dhe u refuzua.'
   moderation-reason:
     image: '{1}Një imazh (%names%) dukej si përmbajtje për të rritur.|]1,Inf]Disa imazhe (%names%) dukeshin si përmbajtje për të rritur.'
     screenshot: 'Pamja e ekranit dukej si përmbajtje për të rritur.'

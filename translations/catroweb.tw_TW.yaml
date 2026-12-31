@@ -697,6 +697,17 @@ catro-notifications:
     message: 'Ɔhwɛfoɔ bi hwɛɛ amaneɛbɔ bi a ɛfa wo nneɛma ho, na ɔde siee ɛfiri sɛ ɛbu yɛn mpɔtam mmara so.'
   moderation-avatar-removed:
     message: 'Wɔayi wo profaɛl mfonini no afi hɔ ɛfiri sɛ na ɛte sɛ mpanimfoɔ nneɛma. Wobɛtumi de foforɔ ato so.'
+  report-result:
+    accepted:
+      project: 'Wɔahwɛ amanneɛbɔ a wode faa adwuma bi ho no mu, na wɔagye atom.'
+      comment: 'Wɔahwɛ amanneɛbɔ a wode faa asɛm bi ho no mu, na wɔagye atom.'
+      user: 'Wɔahwɛ amanneɛbɔ a wode faa odwumayɛfoɔ bi ho no mu, na wɔagye atom.'
+      studio: 'Wɔahwɛ amanneɛbɔ a wode faa studio bi ho no mu, na wɔagye atom.'
+    rejected:
+      project: 'Wɔahwɛ amanneɛbɔ a wode faa adwuma bi ho no mu, na wɔapow.'
+      comment: 'Wɔahwɛ amanneɛbɔ a wode faa asɛm bi ho no mu, na wɔapow.'
+      user: 'Wɔahwɛ amanneɛbɔ a wode faa odwumayɛfoɔ bi ho no mu, na wɔapow.'
+      studio: 'Wɔahwɛ amanneɛbɔ a wode faa studio bi ho no mu, na wɔapow.'
   moderation-reason:
     image: '{1}Mfonini baako (%names%) te sɛ mpanimfoɔ nneɛma.|]1,Inf]Mfonini bi (%names%) te sɛ mpanimfoɔ nneɛma.'
     screenshot: 'Screenshot no te sɛ mpanimfoɔ nneɛma.'

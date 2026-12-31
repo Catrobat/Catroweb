@@ -720,6 +720,17 @@ catro-notifications:
     message: 'Một người kiểm duyệt đã xem xét báo cáo về nội dung của bạn và đã ẩn nó vì nó vi phạm quy tắc cộng đồng.'
   moderation-avatar-removed:
     message: 'Ảnh hồ sơ của bạn đã bị gỡ vì trông giống nội dung người lớn. Bạn có thể tải lên ảnh khác.'
+  report-result:
+    accepted:
+      project: 'Báo cáo của bạn về một dự án đã được xem xét và chấp nhận.'
+      comment: 'Báo cáo của bạn về một bình luận đã được xem xét và chấp nhận.'
+      user: 'Báo cáo của bạn về một người dùng đã được xem xét và chấp nhận.'
+      studio: 'Báo cáo của bạn về một studio đã được xem xét và chấp nhận.'
+    rejected:
+      project: 'Báo cáo của bạn về một dự án đã được xem xét và bị từ chối.'
+      comment: 'Báo cáo của bạn về một bình luận đã được xem xét và bị từ chối.'
+      user: 'Báo cáo của bạn về một người dùng đã được xem xét và bị từ chối.'
+      studio: 'Báo cáo của bạn về một studio đã được xem xét và bị từ chối.'
   moderation-reason:
     image: '{1}Một hình ảnh (%names%) trông giống nội dung người lớn.|]1,Inf]Một số hình ảnh (%names%) trông giống nội dung người lớn.'
     screenshot: 'Ảnh chụp màn hình trông giống nội dung người lớn.'

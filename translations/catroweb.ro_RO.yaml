@@ -697,6 +697,17 @@ catro-notifications:
     message: 'Un moderator a analizat o raportare despre conținutul tău și l-a ascuns pentru că încalcă regulile comunității noastre.'
   moderation-avatar-removed:
     message: 'Poza ta de profil a fost eliminată deoarece părea conținut pentru adulți. Poți încărca alta.'
+  report-result:
+    accepted:
+      project: 'Raportarea ta despre un proiect a fost analizată și acceptată.'
+      comment: 'Raportarea ta despre un comentariu a fost analizată și acceptată.'
+      user: 'Raportarea ta despre un utilizator a fost analizată și acceptată.'
+      studio: 'Raportarea ta despre un studio a fost analizată și acceptată.'
+    rejected:
+      project: 'Raportarea ta despre un proiect a fost analizată și respinsă.'
+      comment: 'Raportarea ta despre un comentariu a fost analizată și respinsă.'
+      user: 'Raportarea ta despre un utilizator a fost analizată și respinsă.'
+      studio: 'Raportarea ta despre un studio a fost analizată și respinsă.'
   moderation-reason:
     image: '{1}O imagine (%names%) părea conținut pentru adulți.|]1,Inf]Câteva imagini (%names%) păreau conținut pentru adulți.'
     screenshot: 'Captura de ecran părea conținut pentru adulți.'

@@ -697,6 +697,17 @@ catro-notifications:
     message: 'Mai daidaitawa ya duba rahoto game da abin da ka saka kuma ya ɓoye shi saboda ya karya dokokin al''ummarmu.'
   moderation-avatar-removed:
     message: 'An cire hoton bayanin martabarka saboda ya yi kama da abin manya. Kana iya ɗora wani.'
+  report-result:
+    accepted:
+      project: 'An duba rahotonka game da wani aiki kuma an karɓa.'
+      comment: 'An duba rahotonka game da wani sharhi kuma an karɓa.'
+      user: 'An duba rahotonka game da wani mai amfani kuma an karɓa.'
+      studio: 'An duba rahotonka game da wani studio kuma an karɓa.'
+    rejected:
+      project: 'An duba rahotonka game da wani aiki kuma an ƙi.'
+      comment: 'An duba rahotonka game da wani sharhi kuma an ƙi.'
+      user: 'An duba rahotonka game da wani mai amfani kuma an ƙi.'
+      studio: 'An duba rahotonka game da wani studio kuma an ƙi.'
   moderation-reason:
     image: '{1}Wani hoto (%names%) ya yi kama da abin manya.|]1,Inf]Wasu hotuna (%names%) sun yi kama da abin manya.'
     screenshot: 'Hoton allo ya yi kama da abin manya.'

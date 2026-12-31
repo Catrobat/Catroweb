@@ -719,6 +719,17 @@ catro-notifications:
     message: 'Moderator sənin məzmunun haqqında şikayəti yoxladı və cəmiyyət qaydalarımızı pozduğu üçün onu gizlətdi.'
   moderation-avatar-removed:
     message: 'Profil şəklin silindi, çünki böyüklər üçün məzmuna bənzəyirdi. Başqa bir şəkil yükləyə bilərsən.'
+  report-result:
+    accepted:
+      project: 'Bir layihə haqqında şikayətin yoxlanıldı və qəbul edildi.'
+      comment: 'Bir şərh haqqında şikayətin yoxlanıldı və qəbul edildi.'
+      user: 'Bir istifadəçi haqqında şikayətin yoxlanıldı və qəbul edildi.'
+      studio: 'Bir studiya haqqında şikayətin yoxlanıldı və qəbul edildi.'
+    rejected:
+      project: 'Bir layihə haqqında şikayətin yoxlanıldı və rədd edildi.'
+      comment: 'Bir şərh haqqında şikayətin yoxlanıldı və rədd edildi.'
+      user: 'Bir istifadəçi haqqında şikayətin yoxlanıldı və rədd edildi.'
+      studio: 'Bir studiya haqqında şikayətin yoxlanıldı və rədd edildi.'
   moderation-reason:
     image: '{1}Bir şəkil (%names%) böyüklər üçün məzmuna bənzəyirdi.|]1,Inf]Bəzi şəkillər (%names%) böyüklər üçün məzmuna bənzəyirdi.'
     screenshot: 'Ekran görüntüsü böyüklər üçün məzmuna bənzəyirdi.'

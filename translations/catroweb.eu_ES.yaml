@@ -719,6 +719,17 @@ catro-notifications:
     message: 'Moderatzaile batek zure edukiari buruzko salaketa bat berrikusi du eta ezkutatu egin du, gure komunitatearen arauak hausten dituelako.'
   moderation-avatar-removed:
     message: 'Zure profileko argazkia kendu da, helduentzako edukia zirudielako. Beste bat igo dezakezu.'
+  report-result:
+    accepted:
+      project: 'Proiektu bati buruzko zure salaketa berrikusi eta onartu da.'
+      comment: 'Iruzkin bati buruzko zure salaketa berrikusi eta onartu da.'
+      user: 'Erabiltzaile bati buruzko zure salaketa berrikusi eta onartu da.'
+      studio: 'Estudio bati buruzko zure salaketa berrikusi eta onartu da.'
+    rejected:
+      project: 'Proiektu bati buruzko zure salaketa berrikusi eta baztertu da.'
+      comment: 'Iruzkin bati buruzko zure salaketa berrikusi eta baztertu da.'
+      user: 'Erabiltzaile bati buruzko zure salaketa berrikusi eta baztertu da.'
+      studio: 'Estudio bati buruzko zure salaketa berrikusi eta baztertu da.'
   moderation-reason:
     image: '{1}Irudi batek (%names%) helduentzako edukia zirudien.|]1,Inf]Irudi batzuek (%names%) helduentzako edukia zirudien.'
     screenshot: 'Pantaila-argazkiak helduentzako edukia zirudien.'

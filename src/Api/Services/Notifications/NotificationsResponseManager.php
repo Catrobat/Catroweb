@@ -300,6 +300,17 @@ class NotificationsResponseManager extends AbstractResponseManager
         $message = $this->trans('catro-notifications.moderation-avatar-removed.message');
       }
 
+      // Reporters' notices are stored in English: show them in the reader's language instead.
+      $report_result = match ($action) {
+        ReportProcessor::NOTIFICATION_REPORT_ACCEPTED => 'accepted',
+        ReportProcessor::NOTIFICATION_REPORT_REJECTED => 'rejected',
+        default => null,
+      };
+      $reported_type = ContentType::tryFrom((string) $notification->getContentType());
+      if (null !== $report_result && $reported_type instanceof ContentType) {
+        $message = $this->trans('catro-notifications.report-result.'.$report_result.'.'.$reported_type->value);
+      }
+
       $reason = $this->moderationReason($notification->getModerationReason());
       if ('' !== $reason) {
         $message .= ' '.$reason;

@@ -719,6 +719,17 @@ catro-notifications:
     message: 'Sinuri ng isang moderator ang ulat tungkol sa iyong nilalaman at itinago ito dahil lumalabag ito sa aming mga patakaran ng komunidad.'
   moderation-avatar-removed:
     message: 'Inalis ang iyong larawan sa profile dahil mukha itong pang-adultong nilalaman. Maaari kang mag-upload ng iba.'
+  report-result:
+    accepted:
+      project: 'Sinuri at tinanggap ang iyong ulat tungkol sa isang proyekto.'
+      comment: 'Sinuri at tinanggap ang iyong ulat tungkol sa isang komento.'
+      user: 'Sinuri at tinanggap ang iyong ulat tungkol sa isang user.'
+      studio: 'Sinuri at tinanggap ang iyong ulat tungkol sa isang studio.'
+    rejected:
+      project: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang proyekto.'
+      comment: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang komento.'
+      user: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang user.'
+      studio: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang studio.'
   moderation-reason:
     image: '{1}Mukhang pang-adultong nilalaman ang isang larawan (%names%).|]1,Inf]Mukhang pang-adultong nilalaman ang ilang larawan (%names%).'
     screenshot: 'Mukhang pang-adultong nilalaman ang screenshot.'

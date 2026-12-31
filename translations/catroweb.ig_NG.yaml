@@ -697,6 +697,17 @@ catro-notifications:
     message: 'Onye nlekọta lebara anya n''akụkọ gbasara ihe gị ma zoo ya n''ihi na ọ na-emebi iwu obodo anyị.'
   moderation-avatar-removed:
     message: 'E wepụrụ foto profaịlụ gị n''ihi na o yiri ihe e mere maka ndị okenye. Ị nwere ike ibugo foto ọzọ.'
+  report-result:
+    accepted:
+      project: 'E lebara akụkọ gị banyere otu ọrụ anya ma nabata ya.'
+      comment: 'E lebara akụkọ gị banyere otu nkwupụta anya ma nabata ya.'
+      user: 'E lebara akụkọ gị banyere otu onye ọrụ anya ma nabata ya.'
+      studio: 'E lebara akụkọ gị banyere otu studio anya ma nabata ya.'
+    rejected:
+      project: 'E lebara akụkọ gị banyere otu ọrụ anya ma jụ ya.'
+      comment: 'E lebara akụkọ gị banyere otu nkwupụta anya ma jụ ya.'
+      user: 'E lebara akụkọ gị banyere otu onye ọrụ anya ma jụ ya.'
+      studio: 'E lebara akụkọ gị banyere otu studio anya ma jụ ya.'
   moderation-reason:
     image: '{1}Otu foto (%names%) yiri ihe e mere maka ndị okenye.|]1,Inf]Ụfọdụ foto (%names%) yiri ihe e mere maka ndị okenye.'
     screenshot: 'Foto ihuenyo ahụ yiri ihe e mere maka ndị okenye.'
