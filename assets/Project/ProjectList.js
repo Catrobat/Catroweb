@@ -2,6 +2,7 @@ import { normalizeApiResponse } from '../Api/ResponseHelper'
 import { shareOrCopy } from '../Components/ClipboardHelper'
 import { getHorizontalScrollPosition } from '../Components/HorizontalScroll'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { withDisabledButton } from '../Components/PendingButton'
 import { buildPictureHTML, createPictureElement } from '../Layout/ImageVariants'
 import { showCustomTopBarTitle, showDefaultTopBarTitle } from '../Layout/TopBar'
 import '../Components/RetentionTooltip'
@@ -437,212 +438,225 @@ export class ProjectList {
 
     // Delete action
     wrapper.querySelectorAll('[data-action="delete"]').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
+      btn.addEventListener('click', (e) => {
         e.preventDefault()
         e.stopPropagation()
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
-        const { default: Swal } = await import('sweetalert2')
-        const result = await Swal.fire({
-          title: ds.transAreYouSure || 'Are you sure?',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: ds.transDeleteConfirm || 'Delete',
-          cancelButtonText: ds.transCancel || 'Cancel',
-          customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-outline-primary' },
-          buttonsStyling: false,
-        })
-        if (result.isConfirmed) {
-          const baseUrl = ds.baseUrl || ''
-          try {
-            const delResp = await fetch(
-              `${baseUrl}/api/projects/${encodeURIComponent(projectId)}`,
-              {
-                method: 'DELETE',
-                credentials: 'same-origin',
-              },
-            )
-            if (delResp.ok) {
-              wrapper.remove()
-              this.projectsLoaded = Math.max(0, this.projectsLoaded - 1)
-              if (this.projectsContainer.children.length === 0 && !this.hasMoreFromApi) {
-                this.empty = true
-                this.displayEmptyMessage()
+        return withDisabledButton(btn, async () => {
+          const { default: Swal } = await import('sweetalert2')
+          const result = await Swal.fire({
+            title: ds.transAreYouSure || 'Are you sure?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: ds.transDeleteConfirm || 'Delete',
+            cancelButtonText: ds.transCancel || 'Cancel',
+            customClass: {
+              confirmButton: 'btn btn-danger',
+              cancelButton: 'btn btn-outline-primary',
+            },
+            buttonsStyling: false,
+          })
+          if (result.isConfirmed) {
+            const baseUrl = ds.baseUrl || ''
+            try {
+              const delResp = await fetch(
+                `${baseUrl}/api/projects/${encodeURIComponent(projectId)}`,
+                {
+                  method: 'DELETE',
+                  credentials: 'same-origin',
+                },
+              )
+              if (delResp.ok) {
+                wrapper.remove()
+                this.projectsLoaded = Math.max(0, this.projectsLoaded - 1)
+                if (this.projectsContainer.children.length === 0 && !this.hasMoreFromApi) {
+                  this.empty = true
+                  this.displayEmptyMessage()
+                }
+                this.observeEnd()
+                return
               }
-              this.observeEnd()
-              return
+              if (delResp.status === 403) {
+                const { handleAccountState403 } = await import(
+                  '../Security/AccountStateErrorHandler'
+                )
+                await handleAccountState403(delResp, {}, ds.transDeleteError)
+                return
+              }
+            } catch (error) {
+              console.error('Failed to delete project:', error)
             }
-            if (delResp.status === 403) {
-              const { handleAccountState403 } = await import('../Security/AccountStateErrorHandler')
-              await handleAccountState403(delResp, {}, ds.transDeleteError)
-              return
-            }
-          } catch (error) {
-            console.error('Failed to delete project:', error)
+            const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
+            showSnackbar(
+              '#share-snackbar',
+              ds.transDeleteError || 'Failed to delete project.',
+              SnackbarDuration.error,
+            )
           }
-          const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
-          showSnackbar(
-            '#share-snackbar',
-            ds.transDeleteError || 'Failed to delete project.',
-            SnackbarDuration.error,
-          )
-        }
+        })
       })
     })
 
     // Report action
     wrapper.querySelectorAll('[data-action="report"]').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
+      btn.addEventListener('click', (e) => {
         e.preventDefault()
         e.stopPropagation()
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
 
-        const { showReportDialog, reportDialogTexts } = await import('../Moderation/ReportDialog')
-        showReportDialog({
-          contentType: 'project',
-          contentId: projectId,
-          apiUrl: `/api/projects/${projectId}/report`,
-          loginUrl: ds.loginUrl || '/app/login',
-          isLoggedIn: this.isLoggedIn,
-          translations: {
-            title: ds.transReportTitle || 'Report',
-            submit: ds.transReportSubmit || 'Submit',
-            cancel: ds.transReportCancel || 'Cancel',
-            success: ds.transReportSuccess || 'Report submitted',
-            error: ds.transReportError || 'Error submitting report',
-            duplicate: ds.transReportDuplicate || 'Already reported',
-            trustTooLow: ds.transReportTrustTooLow || 'Trust too low',
-            unverified: ds.transReportUnverified || 'Email verification required',
-            suspended: ds.transReportSuspended || 'Account suspended',
-            rateLimited: ds.transReportRateLimited || 'Too many reports',
-            notePlaceholder: ds.transReportPlaceholder || 'Please describe the issue...',
-            ...reportDialogTexts(ds),
-          },
+        return withDisabledButton(btn, async () => {
+          const { showReportDialog, reportDialogTexts } = await import('../Moderation/ReportDialog')
+          await showReportDialog({
+            contentType: 'project',
+            contentId: projectId,
+            apiUrl: `/api/projects/${projectId}/report`,
+            loginUrl: ds.loginUrl || '/app/login',
+            isLoggedIn: this.isLoggedIn,
+            translations: {
+              title: ds.transReportTitle || 'Report',
+              submit: ds.transReportSubmit || 'Submit',
+              cancel: ds.transReportCancel || 'Cancel',
+              success: ds.transReportSuccess || 'Report submitted',
+              error: ds.transReportError || 'Error submitting report',
+              duplicate: ds.transReportDuplicate || 'Already reported',
+              trustTooLow: ds.transReportTrustTooLow || 'Trust too low',
+              unverified: ds.transReportUnverified || 'Email verification required',
+              suspended: ds.transReportSuspended || 'Account suspended',
+              rateLimited: ds.transReportRateLimited || 'Too many reports',
+              notePlaceholder: ds.transReportPlaceholder || 'Please describe the issue...',
+              ...reportDialogTexts(ds),
+            },
+          })
         })
       })
     })
 
     // Toggle visibility action
     wrapper.querySelectorAll('[data-action="toggle-visibility"]').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
+      btn.addEventListener('click', (e) => {
         e.preventDefault()
         e.stopPropagation()
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
         const project = this.projectsData[projectId]
         const currentlyPrivate = project?.private || false
-        const { default: Swal } = await import('sweetalert2')
-        const result = await Swal.fire({
-          title: currentlyPrivate
-            ? ds.transSetPublicConfirm || 'Make this project public?'
-            : ds.transSetPrivateConfirm || 'Make this project private?',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: ds.transConfirm || 'Confirm',
-          cancelButtonText: ds.transCancel || 'Cancel',
-          customClass: {
-            confirmButton: 'btn btn-primary',
-            cancelButton: 'btn btn-outline-primary',
-          },
-          buttonsStyling: false,
-        })
-        if (result.isConfirmed) {
-          const { default: ProjectApi } = await import('../Api/ProjectApi')
-          const api = new ProjectApi()
-          api.updateProject(projectId, { private: !currentlyPrivate }, () => {
-            if (project) project.private = !currentlyPrivate
-            // Update button text/icon in dropdown
-            const icon = btn.querySelector('.material-icons')
-            const text = btn.querySelector('.js-visibility-text')
-            if (icon) icon.textContent = !currentlyPrivate ? 'lock_open' : 'lock'
-            if (text) {
-              text.textContent = !currentlyPrivate
-                ? ds.transSetPublic || 'Set public'
-                : ds.transSetPrivate || 'Set private'
-            }
-            // Update lock badge on thumbnail
-            // The not-for-kids badge shares the lock badge's class
-            const lockBadge = wrapper.querySelector(
-              '.projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)',
-            )
-            if (!currentlyPrivate) {
-              // Now private — add badge if missing
-              if (!lockBadge) {
-                const imgWrap = wrapper.querySelector('.projects-list-item--image-wrap')
-                if (imgWrap) {
-                  const icon = document.createElement('i')
-                  icon.className = 'material-icons projects-list-item--lock-badge'
-                  icon.textContent = 'lock'
-                  imgWrap.appendChild(icon)
-                }
-              }
-            } else {
-              // Now public — remove badge
-              if (lockBadge) lockBadge.remove()
-            }
+        return withDisabledButton(btn, async () => {
+          const { default: Swal } = await import('sweetalert2')
+          const result = await Swal.fire({
+            title: currentlyPrivate
+              ? ds.transSetPublicConfirm || 'Make this project public?'
+              : ds.transSetPrivateConfirm || 'Make this project private?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: ds.transConfirm || 'Confirm',
+            cancelButtonText: ds.transCancel || 'Cancel',
+            customClass: {
+              confirmButton: 'btn btn-primary',
+              cancelButton: 'btn btn-outline-primary',
+            },
+            buttonsStyling: false,
           })
-        }
+          if (result.isConfirmed) {
+            const { default: ProjectApi } = await import('../Api/ProjectApi')
+            const api = new ProjectApi()
+            api.updateProject(projectId, { private: !currentlyPrivate }, () => {
+              if (project) project.private = !currentlyPrivate
+              // Update button text/icon in dropdown
+              const icon = btn.querySelector('.material-icons')
+              const text = btn.querySelector('.js-visibility-text')
+              if (icon) icon.textContent = !currentlyPrivate ? 'lock_open' : 'lock'
+              if (text) {
+                text.textContent = !currentlyPrivate
+                  ? ds.transSetPublic || 'Set public'
+                  : ds.transSetPrivate || 'Set private'
+              }
+              // Update lock badge on thumbnail
+              // The not-for-kids badge shares the lock badge's class
+              const lockBadge = wrapper.querySelector(
+                '.projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)',
+              )
+              if (!currentlyPrivate) {
+                // Now private — add badge if missing
+                if (!lockBadge) {
+                  const imgWrap = wrapper.querySelector('.projects-list-item--image-wrap')
+                  if (imgWrap) {
+                    const icon = document.createElement('i')
+                    icon.className = 'material-icons projects-list-item--lock-badge'
+                    icon.textContent = 'lock'
+                    imgWrap.appendChild(icon)
+                  }
+                }
+              } else {
+                // Now public — remove badge
+                if (lockBadge) lockBadge.remove()
+              }
+            })
+          }
+        })
       })
     })
 
     // Toggle not-for-kids action
     wrapper.querySelectorAll('[data-action="toggle-not-for-kids"]').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
+      btn.addEventListener('click', (e) => {
         e.preventDefault()
         e.stopPropagation()
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
         const project = this.projectsData[projectId]
         const currentNfk = project?.not_for_kids || 0
-        if (currentNfk === 2) {
-          const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
-          showSnackbar(
-            '#share-snackbar',
-            ds.transNfkModeratorLocked || 'Locked by moderator',
-            SnackbarDuration.error,
-          )
-          return
-        }
-        const newValue = currentNfk === 0
-        const { default: Swal } = await import('sweetalert2')
-        const result = await Swal.fire({
-          title: newValue
-            ? ds.transMarkNotForKidsConfirm || 'Mark as not for kids?'
-            : ds.transMarkSafeForKidsConfirm || 'Mark as safe for kids?',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: ds.transConfirm || 'Confirm',
-          cancelButtonText: ds.transCancel || 'Cancel',
-          customClass: {
-            confirmButton: 'btn btn-primary',
-            cancelButton: 'btn btn-outline-primary',
-          },
-          buttonsStyling: false,
-        })
-        if (result.isConfirmed) {
-          const { default: ProjectApi } = await import('../Api/ProjectApi')
-          const api = new ProjectApi()
-          api.updateProject(projectId, { not_for_kids: newValue }, () => {
-            if (project) project.not_for_kids = newValue ? 1 : 0
-            const text = btn.querySelector('.js-nfk-text')
-            if (text) {
-              text.textContent = newValue
-                ? ds.transMarkSafeForKids || 'Mark safe for kids'
-                : ds.transMarkNotForKids || 'Mark not for kids'
-            }
-            // Update not-for-kids badge on thumbnail
-            if (newValue) {
-              const badge = document.createElement('i')
-              badge.className =
-                'material-icons projects-list-item--lock-badge projects-list-item--nfk-badge'
-              badge.textContent = 'no_accounts'
-              wrapper.querySelector('.projects-list-item--image-wrap')?.appendChild(badge)
-            } else {
-              wrapper.querySelector('.projects-list-item--nfk-badge')?.remove()
-            }
+        return withDisabledButton(btn, async () => {
+          if (currentNfk === 2) {
+            const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
+            showSnackbar(
+              '#share-snackbar',
+              ds.transNfkModeratorLocked || 'Locked by moderator',
+              SnackbarDuration.error,
+            )
+            return
+          }
+          const newValue = currentNfk === 0
+          const { default: Swal } = await import('sweetalert2')
+          const result = await Swal.fire({
+            title: newValue
+              ? ds.transMarkNotForKidsConfirm || 'Mark as not for kids?'
+              : ds.transMarkSafeForKidsConfirm || 'Mark as safe for kids?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: ds.transConfirm || 'Confirm',
+            cancelButtonText: ds.transCancel || 'Cancel',
+            customClass: {
+              confirmButton: 'btn btn-primary',
+              cancelButton: 'btn btn-outline-primary',
+            },
+            buttonsStyling: false,
           })
-        }
+          if (result.isConfirmed) {
+            const { default: ProjectApi } = await import('../Api/ProjectApi')
+            const api = new ProjectApi()
+            api.updateProject(projectId, { not_for_kids: newValue }, () => {
+              if (project) project.not_for_kids = newValue ? 1 : 0
+              const text = btn.querySelector('.js-nfk-text')
+              if (text) {
+                text.textContent = newValue
+                  ? ds.transMarkSafeForKids || 'Mark safe for kids'
+                  : ds.transMarkNotForKids || 'Mark not for kids'
+              }
+              // Update not-for-kids badge on thumbnail
+              if (newValue) {
+                const badge = document.createElement('i')
+                badge.className =
+                  'material-icons projects-list-item--lock-badge projects-list-item--nfk-badge'
+                badge.textContent = 'no_accounts'
+                wrapper.querySelector('.projects-list-item--image-wrap')?.appendChild(badge)
+              } else {
+                wrapper.querySelector('.projects-list-item--nfk-badge')?.remove()
+              }
+            })
+          }
+        })
       })
     })
   }
