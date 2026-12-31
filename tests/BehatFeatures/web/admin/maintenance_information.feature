@@ -30,7 +30,7 @@ Feature: Maintenance information
     And I should see "test"
     And I should not see "test2"
     When I click ".expand-button"
-    Then I should see "Additional information:"
+    Then I should see "Additional information: test"
 
 
   Scenario: There should be no maintenance information if closed

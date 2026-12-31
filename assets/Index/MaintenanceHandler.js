@@ -74,7 +74,7 @@ export class MaintenanceHandler {
         '<div class="additional-info-section" id="additional-info-' +
         item.id +
         '" style="display:none;">' +
-        '<span>Additional information: ' +
+        '<span>' +
         escapeHtml(additionalInfo) +
         '</span></div>'
     }

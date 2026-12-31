@@ -9,16 +9,23 @@ use App\Api\Services\Utility\UtilityApiLoader;
 use App\Api\Services\Utility\UtilityResponseManager;
 use App\Application\Controller\Base\IndexController;
 use App\Application\Locale\LocaleEventListener;
+use App\DB\Entity\System\MaintenanceInformation;
 use App\DB\Entity\User\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Translation\Loader\YamlFileLoader;
+use Symfony\Component\Translation\Translator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
@@ -28,6 +35,8 @@ use Twig\Environment;
 #[CoversClass(IndexController::class)]
 final class IndexControllerTest extends TestCase
 {
+  private const string TRANSLATIONS_DIR = __DIR__.'/../../../../../translations/';
+
   public function testBannersUseTheVisitorsOwnLocale(): void
   {
     $request = Request::create('/');
@@ -95,5 +104,65 @@ final class IndexControllerTest extends TestCase
     $controller->setContainer($container);
 
     $controller->index();
+  }
+
+  #[DataProvider('provideLocales')]
+  public function testMaintenanceBannerTranslatesTheAdditionalInformationLine(string $locale): void
+  {
+    $translator = new Translator($locale);
+    $translator->addLoader('yaml', new YamlFileLoader());
+    $translator->addResource('yaml', self::TRANSLATIONS_DIR."catroweb.{$locale}.yaml", $locale, 'catroweb');
+
+    $line = $this->getAdditionalInfo($translator, 'Back at noon');
+
+    $this->assertNotNull($line);
+    $this->assertStringContainsString('Back at noon', $line);
+    $this->assertNotSame('Back at noon', $line, 'The label is missing');
+    $this->assertStringNotContainsString('maintenanceinformations.', $line);
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function provideLocales(): iterable
+  {
+    foreach (glob(self::TRANSLATIONS_DIR.'catroweb.*.yaml') ?: [] as $file) {
+      $locale = substr(basename($file, '.yaml'), strlen('catroweb.'));
+      yield $locale => [$locale];
+    }
+  }
+
+  public function testMaintenanceBannerHasNoAdditionalInformationLineWithoutText(): void
+  {
+    $this->assertNull($this->getAdditionalInfo($this->createStub(TranslatorInterface::class), null));
+    $this->assertNull($this->getAdditionalInfo($this->createStub(TranslatorInterface::class), ''));
+  }
+
+  private function getAdditionalInfo(TranslatorInterface $translator, ?string $text): ?string
+  {
+    $info = $this->createStub(MaintenanceInformation::class);
+    $info->method('isActive')->willReturn(true);
+    $info->method('getId')->willReturn(1);
+    $info->method('getLtmAdditionalInformation')->willReturn($text);
+
+    $repository = $this->createStub(EntityRepository::class);
+    $repository->method('findAll')->willReturn([$info]);
+    $entity_manager = $this->createStub(EntityManagerInterface::class);
+    $entity_manager->method('getRepository')->willReturn($repository);
+
+    $controller = new IndexController(
+      $entity_manager,
+      $translator,
+      $this->createStub(UtilityApiLoader::class),
+      $this->createStub(UtilityResponseManager::class),
+      new RequestStack(),
+      new ParameterBag(),
+    );
+    $request = Request::create('/maintenance/list');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+
+    $banners = json_decode((string) $controller->getMaintenanceInformation($request)->getContent(), true, 512, JSON_THROW_ON_ERROR);
+
+    return $banners[0]['additional_info'];
   }
 }

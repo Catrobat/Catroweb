@@ -1038,7 +1038,7 @@ snackbar:
   project_set_public: 'Проект теперь общедоступный.'
 maintenanceinformations:
   maintenance_information:
-    additional_info: 'Дополнительная информация: additionalinfo'
+    additional_info: 'Дополнительная информация: additionalInfo'
     feature_1: 'Функция featureName не доступна с maintenanceStart до maintenanceEnd'
     feature_2: 'Функция featureName в данный момент недоступна'
 MarkNotForKids: Отметить как небезопасный для детей
