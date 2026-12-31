@@ -288,15 +288,16 @@ async function submitStudioSettings() {
     } else if (response.status === 403) {
       await handleStudio403(response, modal.dataset.transSaveError || 'Failed to save settings.')
     } else if (response.status === 422) {
-      let errorMessage = modal.dataset.transSaveError || 'Failed to save settings.'
-      try {
-        const json = await response.json()
-        const msg = json?.error?.message || json.error
-        if (msg) errorMessage = msg
-      } catch {
-        // Use default error message
-      }
-      showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
+      // error.message only says "Validation failed"; the translated reason is in error.details.
+      const fields = extractFieldErrors(await response.json().catch(() => null))
+      showSnackbar(
+        '#share-snackbar',
+        fields?.name ||
+          fields?.description ||
+          modal.dataset.transSaveError ||
+          'Failed to save settings.',
+        SnackbarDuration.error,
+      )
     } else {
       showSnackbar(
         '#share-snackbar',
