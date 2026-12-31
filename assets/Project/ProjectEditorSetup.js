@@ -43,5 +43,6 @@ export function initProjectEditor(projectId, projectDescriptionCredits, language
     projectEditor,
   )
   projectEditorModel.setOnTranslationsChanged(editorNavigation.getTranslations)
+  editorNavigation.setOnTranslationsLoaded(projectEditorModel.setDefinedLanguages)
   return editorNavigation
 }
