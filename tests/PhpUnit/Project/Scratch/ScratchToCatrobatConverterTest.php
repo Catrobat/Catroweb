@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Project\Scratch;
 
 use App\Project\Scratch\Converter\AssetNormalizer;
+use App\Project\Scratch\Converter\Formula;
 use App\Project\Scratch\Converter\ScratchConversionException;
 use App\Project\Scratch\Converter\ScratchToCatrobatConverter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -315,6 +316,10 @@ final class ScratchToCatrobatConverterTest extends TestCase
   {
     // 40 blocks, each using the next one twice: 2^40 formula nodes if every use were converted in full.
     yield 'nodes' => ['operator_add', 40, ['opcode' => 'motion_xposition', 'inputs' => [], 'fields' => []]];
+    // 16,384 uses of "letter 1 of x": half as many nodes as are allowed, if those that read x as text didn't count.
+    yield 'text of a variable' => ['operator_join', 14, ['opcode' => 'operator_letter_of', 'inputs' => ['LETTER' => [1, [6, '1']], 'STRING' => [3, [12, 'x', 'v1'], [10, '']]], 'fields' => []]];
+    // 1,024 uses of a variable with an 8 KiB name: half as much text as is allowed, if only one name counted for each.
+    yield 'name of a variable' => ['operator_join', 10, ['opcode' => 'operator_letter_of', 'inputs' => ['LETTER' => [1, [6, '1']], 'STRING' => [3, [12, str_repeat('x', 8192), 'v1'], [10, '']]], 'fields' => []]];
     // 15 blocks and one 8 KiB string: few nodes, but 256 MiB of text.
     yield 'text' => ['operator_join', 15, ['opcode' => 'operator_join', 'inputs' => ['STRING1' => [1, [10, str_repeat('x', 8192)]]], 'fields' => []]];
   }
@@ -461,6 +466,113 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $remember = '//brick[@type="IfThenLogicBeginBrick"][formulaList/formula/value="FINGER_TOUCHED"]//brick[@type="SetVariableBrick"][formulaList/formula[value="IF_THEN_ELSE"]/leftChild/value="COLLIDES_WITH_FINGER"]';
     $this->assertSame(1.0, $xpath->evaluate('count(//script[@type="StartScript"]'.$remember.')'));
     $this->assertSame(1.0, $xpath->evaluate('count(//script[@type="WhenClonedScript"]'.$remember.')'));
+  }
+
+  #[DataProvider('valuesAsScratchWritesThem')]
+  public function testLettersAndLengthAreThoseScratchReads(float|string $x, string $written): void
+  {
+    $sum = ['opcode' => 'operator_add', 'inputs' => ['NUM1' => [3, 'x', [4, '']], 'NUM2' => [1, [4, '0']]], 'fields' => []];
+    foreach (\is_float($x) ? ['x', 'sum'] : ['x'] as $value) {
+      $xml = self::convertBlocks([
+        'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'length', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+        'length' => ['opcode' => 'looks_say', 'next' => 'letter', 'inputs' => ['MESSAGE' => [3, 'length_of', [10, '']]], 'fields' => []],
+        'length_of' => ['opcode' => 'operator_length', 'inputs' => ['STRING' => [3, $value, [10, '']]], 'fields' => []],
+        'letter' => ['opcode' => 'looks_say', 'next' => null, 'inputs' => ['MESSAGE' => [3, 'letter_of', [10, '']]], 'fields' => []],
+        'letter_of' => ['opcode' => 'operator_letter_of', 'inputs' => ['LETTER' => [1, [6, '3']], 'STRING' => [3, $value, [10, '']]], 'fields' => []],
+        'x' => ['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]],
+        'sum' => $sum,
+      ], ['variables' => ['v1' => ['x', 0]]]);
+      $say = '//brick[@type="SayBubbleBrick"]/formulaList/formula';
+      $this->assertSame((float) \strlen($written), self::valueOf(self::formula($xml, $say, 0), $x, []), "length of {$value}");
+      $this->assertSame($written[2] ?? '', self::valueOf(self::formula($xml, $say, 1), $x, []), "letter 3 of {$value}");
+    }
+  }
+
+  /** @return iterable<string, array{float|string, string}> */
+  public static function valuesAsScratchWritesThem(): iterable
+  {
+    yield 'whole number' => [42.0, '42'];
+    yield 'negative number' => [-3.0, '-3'];
+    yield 'fraction' => [10.5, '10.5'];
+    yield 'word' => ['hello', 'hello'];
+    yield 'text that ends in a zero' => ['2.50', '2.50'];
+    yield 'text that looks like a double' => ['42.0', '42.0'];
+    yield 'nothing' => ['', ''];
+  }
+
+  public function testTheFirstLetterOfANumberIsNeverEmpty(): void
+  {
+    $letter = self::firstLetterOf(['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]]);
+    foreach ([10_000_000.0, 12_345_678.0] as $number) { // LENGTH is 8, but Java writes 1.0E7 and 1.2345678E7
+      $this->assertSame('1', self::valueOf($letter, $number, []));
+    }
+
+    $this->assertSame('N', self::valueOf($letter, NAN, []));
+  }
+
+  public function testNamesOfCostumesAndBackdropsAreReadAsTheyAre(): void
+  {
+    foreach (['OBJECT_LOOK_NAME', 'OBJECT_BACKGROUND_NAME'] as $sensor) {
+      $name = Formula::sensor($sensor);
+      $this->assertSame($name, $name->asText()); // JOIN would make "2.5" of "2.50"
+    }
+  }
+
+  public function testManyCallsWithManyInputsNeedLittleMemory(): void
+  {
+    $ids = array_map(static fn (int $i): string => 'id'.$i, range(1, 500));
+    $blocks = [
+      'def' => ['opcode' => 'procedures_definition', 'next' => 'c0', 'topLevel' => true, 'inputs' => ['custom_block' => [1, 'proto']], 'fields' => []],
+      'proto' => ['opcode' => 'procedures_prototype', 'shadow' => true, 'inputs' => [], 'fields' => [], 'mutation' => ['proccode' => 'f', 'argumentids' => json_encode($ids), 'argumentnames' => '[]', 'warp' => 'false']],
+    ];
+    for ($i = 0; $i < 500; ++$i) {
+      $blocks['c'.$i] = ['opcode' => 'procedures_call', 'next' => 'c'.($i + 1), 'inputs' => [], 'fields' => [], 'mutation' => ['proccode' => 'f']];
+    }
+
+    memory_reset_peak_usage();
+    $memory = memory_get_usage();
+    self::convertBlocks($blocks);
+    $this->assertLessThan(16 * 1024 * 1024, memory_get_peak_usage() - $memory);
+  }
+
+  public function testACustomBlockThatReadsLettersGetsANumberAsText(): void
+  {
+    $define = static fn (string $name, string $input, string $first): array => [
+      $name => ['opcode' => 'procedures_definition', 'next' => $first, 'topLevel' => true, 'inputs' => ['custom_block' => [1, $name.' prototype']], 'fields' => []],
+      $name.' prototype' => ['opcode' => 'procedures_prototype', 'shadow' => true, 'inputs' => [], 'fields' => [], 'mutation' => ['proccode' => $name.' %s', 'argumentids' => '["id"]', 'argumentnames' => '["'.$input.'"]', 'warp' => 'false']],
+      $input => ['opcode' => 'argument_reporter_string_number', 'inputs' => [], 'fields' => ['VALUE' => [$input, null]]],
+    ];
+    $call = static fn (string $name, string $value, ?string $next = null): array => ['opcode' => 'procedures_call', 'next' => $next, 'inputs' => ['id' => [3, $value, [10, '']]], 'fields' => [], 'mutation' => ['proccode' => $name.' %s']];
+    $xml = self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'write x', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'write x' => $call('write', 'x', 'move x'),
+      'move x' => $call('move', 'x'),
+      'x' => ['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]],
+      ...$define('write', 'text', 'pass on'), // reads no letters itself
+      'pass on' => $call('spell', 'text'),
+      ...$define('spell', 'word', 'say'),
+      'say' => ['opcode' => 'looks_say', 'next' => 'again', 'inputs' => ['MESSAGE' => [3, 'letter', [10, '']]], 'fields' => []],
+      'letter' => ['opcode' => 'operator_letter_of', 'inputs' => ['LETTER' => [1, [6, '1']], 'STRING' => [3, 'word', [10, '']]], 'fields' => []],
+      'again' => $call('spell', 'word'), // calls itself
+      ...$define('move', 'word', 'walk'), // an input of the same name, but no letters are read
+      'walk' => ['opcode' => 'motion_movesteps', 'next' => null, 'inputs' => ['STEPS' => [3, 'word', [4, '']]], 'fields' => []],
+    ], ['variables' => ['v1' => ['x', 0]]]);
+
+    $calls = '//brick[@type="UserDefinedBrick"][isCallingBrick="true"]/formulaList/formula';
+    $write = self::formula($xml, '//script[receivedMessage="__scratch green flag"]'.$calls, 0);
+    $this->assertSame('42', self::valueOf($write, 42.0, []));
+    $this->assertSame('2.50', self::valueOf($write, '2.50', []));
+    foreach ([10_000_000.0, 12_345_678.0, 12_345_670.0, -12_345_678.0] as $number) {
+      $this->assertSame($number, (float) self::valueOf($write, $number, []), 'the block can still calculate with it');
+    }
+
+    $move = self::formula($xml, '//script[receivedMessage="__scratch green flag"]'.$calls, 1);
+    $this->assertSame('USER_VARIABLE', self::child($move, 'type')?->textContent, 'a number stays a number elsewhere');
+    // Inside, the input is used as it is.
+    $inside = '//script[@type="UserDefinedScript"]'.$calls;
+    foreach ([self::formula($xml, $inside, 0), self::formula($xml, $inside, 1), self::formula($xml, '//formula[value="LETTER"]/rightChild', 0)] as $input) {
+      $this->assertSame('USER_DEFINED_BRICK_INPUT', self::child($input, 'type')?->textContent);
+    }
   }
 
   public function testMusicBlocksBecomeMusicBricks(): void
@@ -994,11 +1106,40 @@ final class ScratchToCatrobatConverterTest extends TestCase
       return false === $index ? 0.0 : (float) ($index + 1);
     }
 
-    if ('IF_THEN_ELSE' === $value) {
-      $else = self::child($element, 'additionalChildren')?->firstElementChild;
-      self::assertInstanceOf(\DOMElement::class, $else);
+    if ('IF_THEN_ELSE' === $value || 'SUBTEXT' === $value) {
+      $third_child = self::child($element, 'additionalChildren')?->firstElementChild;
+      self::assertInstanceOf(\DOMElement::class, $third_child);
+      $third = self::valueOf($third_child, $x, $list);
 
-      return 0.0 === $left ? self::valueOf($else, $x, $list) : $right;
+      if ('IF_THEN_ELSE' === $value) {
+        return 0.0 === $left ? $third : $right;
+      }
+
+      $text = self::javaText($third);
+
+      return $right > \strlen($text) ? '' : substr($text, (int) $left - 1, (int) $right - (int) $left + 1); // nothing if the end is past the text
+    }
+
+    if ('LETTER' === $value) {
+      return self::javaText($right)[(int) $left - 1] ?? '';
+    }
+
+    if ('LENGTH' === $value) {
+      $of_variable = null !== $left_child && 'USER_VARIABLE' === self::child($left_child, 'type')?->textContent;
+
+      if (\is_float($left) && is_nan($left)) {
+        return $of_variable ? 3.0 : 0.0;
+      }
+
+      return (float) \strlen($of_variable ? (string) $left : self::javaText($left ?? ''));
+    }
+
+    if ('JOIN' === $value) { // leaves a last zero after the decimal point out, see NumberFormats.trimTrailingCharacters
+      return implode('', array_map(static function (float|string $part): string {
+        $text = self::javaText($part);
+
+        return 1 === preg_match('/^(-?[1-9]\d*|0)\.(0|\d*[1-9]0)$/', $text) ? rtrim(substr($text, 0, -1), '.') : $text;
+      }, [$left ?? '', $right]));
     }
 
     if (\in_array($type, ['OPERATOR', 'FUNCTION'], true)) { // text is no number in an operator, and 0 in a function
@@ -1009,7 +1150,7 @@ final class ScratchToCatrobatConverterTest extends TestCase
     return match ($type.' '.$value) {
       'NUMBER '.$value => (float) $value,
       'USER_VARIABLE x', 'SENSOR TIMER', 'USER_DEFINED_BRICK_INPUT '.$value => $x,
-      'USER_LIST '.$value => $value,
+      'USER_LIST '.$value, 'STRING '.$value => $value,
       'BRACKET ' => $right,
       'OPERATOR PLUS' => (float) $left + (float) $right,
       'OPERATOR MINUS' => null === $left ? -(float) $right : (float) $left - (float) $right,
@@ -1024,6 +1165,39 @@ final class ScratchToCatrobatConverterTest extends TestCase
       'FUNCTION MAX' => max((float) $left, (float) $right),
       default => throw new \LogicException('Unexpected formula element '.$value),
     };
+  }
+
+  /** String.valueOf() of a value in Catroid, where every number is a double. */
+  private static function javaText(float|string $value): string
+  {
+    if (!\is_float($value) || is_nan($value)) {
+      return \is_float($value) ? 'NaN' : $value;
+    }
+
+    $exponent = abs($value) >= 1e7 ? (int) floor(log10(abs($value))) : 0;
+    $digits = (string) ($value / 10.0 ** (float) $exponent);
+
+    return $digits.(str_contains($digits, '.') ? '' : '.0').(0 === $exponent ? '' : 'E'.$exponent);
+  }
+
+  /** @param array<string, mixed> $value */
+  private static function firstLetterOf(array $value): \DOMElement
+  {
+    return self::formula(self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'say', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'say' => ['opcode' => 'looks_say', 'next' => null, 'inputs' => ['MESSAGE' => [3, 'letter', [10, '']]], 'fields' => []],
+      'letter' => ['opcode' => 'operator_letter_of', 'inputs' => ['LETTER' => [1, [6, '1']], 'STRING' => [3, 'value', [10, '']]], 'fields' => []],
+      'value' => $value,
+    ], ['variables' => ['v1' => ['x', 0]]]), '//brick[@type="SayBubbleBrick"]/formulaList/formula', 0);
+  }
+
+  private static function formula(\DOMDocument $xml, string $path, int $position): \DOMElement
+  {
+    $formulas = (new \DOMXPath($xml))->query($path);
+    $formula = false === $formulas ? null : $formulas->item($position);
+    self::assertInstanceOf(\DOMElement::class, $formula);
+
+    return $formula;
   }
 
   /**
