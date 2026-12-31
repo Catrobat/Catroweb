@@ -48,7 +48,14 @@ export default class extends AjaxController {
     } catch {
       showValidationMessage('', 'email')
       showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
+      // The server may have used up the CAPTCHA token before the connection dropped
+      this.captchaWidget?.reset()
       return
+    }
+
+    // A CAPTCHA token works only once. Invalid input (422) is rejected before the server uses it.
+    if (![204, 422].includes(response.status)) {
+      this.captchaWidget?.reset()
     }
 
     if (response.status === 429) {
