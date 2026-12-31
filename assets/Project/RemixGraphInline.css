@@ -5,7 +5,11 @@
 .remix-graph-panel {
   padding: 1.25rem;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(245, 250, 255, 0.92)),
+    linear-gradient(
+      180deg,
+      light-dark(rgba(255, 255, 255, 0.95), rgba(24, 35, 45, 0.96)),
+      light-dark(rgba(245, 250, 255, 0.92), rgba(18, 27, 35, 0.94))
+    ),
     radial-gradient(circle at top right, rgba(0, 172, 193, 0.14), transparent 45%);
   border: 3px dashed var(--primary);
   border-top: none;
@@ -42,10 +46,10 @@
 }
 
 .remix-graph-error {
-  color: #b85c00;
+  color: light-dark(#b85c00, #fbbf24);
 }
 .remix-graph-error .material-icons {
-  color: #d97706;
+  color: light-dark(#d97706, #fbbf24);
 }
 
 .remix-graph-toolbar {

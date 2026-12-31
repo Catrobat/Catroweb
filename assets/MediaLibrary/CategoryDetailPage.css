@@ -131,7 +131,7 @@
   max-width: 90% !important;
   max-height: 90%;
   font-size: 4rem;
-  color: var(--primary);
+  color: var(--primary-bg, var(--primary));
 }
 .medialib-content .category .mediafile.flavored {
   order: -1;
@@ -187,7 +187,7 @@
   background: none;
   border: 0;
   font-size: 3rem;
-  color: var(--primary);
+  color: var(--primary-bg, var(--primary));
   cursor: pointer;
   user-select: none;
   transition: transform 0.16s;
