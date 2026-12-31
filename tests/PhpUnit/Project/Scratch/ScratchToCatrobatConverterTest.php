@@ -119,6 +119,15 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame($header('remixOf'), $header('url'));
   }
 
+  public function testABlankTitleGetsAFallbackName(): void
+  {
+    $xml = self::convertProject(['targets' => [
+      ['isStage' => true, 'name' => 'Stage', 'variables' => [], 'lists' => [], 'blocks' => [], 'costumes' => [], 'sounds' => []],
+    ]], [], "\u{00A0}\u{3000}");
+
+    $this->assertSame('Scratch project 1', $xml->getElementsByTagName('programName')->item(0)?->textContent);
+  }
+
   public function testScriptsAndBricksAreTranslated(): void
   {
     $types = [];
@@ -1157,10 +1166,10 @@ final class ScratchToCatrobatConverterTest extends TestCase
    * @param array<string, mixed>  $project
    * @param array<string, string> $assets  md5ext => bytes
    */
-  private static function convertProject(array $project, array $assets = []): \DOMDocument
+  private static function convertProject(array $project, array $assets = [], string $title = 'Blocks'): \DOMDocument
   {
     $archive = (string) tempnam(sys_get_temp_dir(), 'scratch-test');
-    (new ScratchToCatrobatConverter(new AssetNormalizer()))->convert(1, $project, ['title' => 'Blocks'], $assets, null, $archive);
+    (new ScratchToCatrobatConverter(new AssetNormalizer()))->convert(1, $project, ['title' => $title], $assets, null, $archive);
     $zip = new \ZipArchive();
     $zip->open($archive);
     $xml = new \DOMDocument();

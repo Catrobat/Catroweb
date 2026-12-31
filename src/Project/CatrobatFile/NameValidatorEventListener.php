@@ -14,12 +14,14 @@ class NameValidatorEventListener
 {
   public function onProjectBeforeInsert(ProjectBeforeInsertEvent $event): void
   {
-    $this->validate($event->getExtractedFile());
+    $this->validate($event->getExtractedFile(), $event->isRestore());
   }
 
-  public function validate(ExtractedCatrobatFile $file): void
+  public function validate(ExtractedCatrobatFile $file, bool $restore = false): void
   {
-    if ('' === $file->getName()) {
+    // A restore keeps a whitespace name: its archive may have been accepted before those were rejected.
+    $name = $restore ? $file->getName() : mb_trim($file->getName());
+    if ('' === $name) {
       throw new InvalidCatrobatFileException('errors.name.missing', 509);
     }
 
