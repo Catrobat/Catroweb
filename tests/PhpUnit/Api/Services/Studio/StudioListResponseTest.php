@@ -128,6 +128,32 @@ final class StudioListResponseTest extends TestCase
     $this->assertSame(7, $response->getDownloads());
   }
 
+  public function testCreateProjectListResponseEncodesDateKeysetCursor(): void
+  {
+    $project = $this->createStub(Project::class);
+    $project->method('getName')->willReturn('Project');
+    $studio_project = $this->createStub(StudioProject::class);
+    $studio_project->method('getId')->willReturn(42);
+    $studio_project->method('getProject')->willReturn($project);
+    $studio_project->method('getUser')->willReturn(new User());
+    $studio_project->method('getCreatedOn')->willReturn(new \DateTime('2026-01-02 03:04:05', new \DateTimeZone('UTC')));
+
+    $manager = $this->responseManager($this->createStub(StudioManager::class));
+
+    $page = $manager->createProjectListResponse([$studio_project], true);
+    $this->assertTrue($page->isHasMore());
+    $this->assertSame(base64_encode('2026-01-02T03:04:05.000000+00:00|42'), $page->getNextCursor());
+
+    $final_page = $manager->createProjectListResponse([$studio_project], false);
+    $this->assertFalse($final_page->isHasMore());
+    $this->assertNull($final_page->getNextCursor());
+
+    $empty_page = $manager->createProjectListResponse([], false);
+    $this->assertSame([], $empty_page->getData());
+    $this->assertFalse($empty_page->isHasMore());
+    $this->assertNull($empty_page->getNextCursor());
+  }
+
   private function responseManager(StudioManager $manager): StudioResponseManager
   {
     return new StudioResponseManager(

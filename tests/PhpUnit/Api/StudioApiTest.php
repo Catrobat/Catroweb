@@ -73,6 +73,18 @@ final class StudioApiTest extends TestCase
     return new StudiosApi($this->facade, $create_daily ?? $no_limit, $no_limit, $invite_redeem ?? $no_limit, $no_limit, $no_limit, $project_add ?? $no_limit);
   }
 
+  private function createApiWithLoader(StudioApiLoader $loader): StudiosApi
+  {
+    $facade = $this->createStub(StudioApiFacade::class);
+    $facade->method('getLoader')->willReturn($loader);
+    $facade->method('getProcessor')->willReturn($this->processor);
+    $facade->method('getResponseManager')->willReturn($this->response_manager);
+    $facade->method('getAuthenticationManager')->willReturn($this->auth_manager);
+    $no_limit = new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage());
+
+    return new StudiosApi($facade, $no_limit, $no_limit, $no_limit, $no_limit, $no_limit, $no_limit);
+  }
+
   #[Group('unit')]
   public function testJoinWithCodeIsRateLimitedPerUser(): void
   {
@@ -320,6 +332,87 @@ final class StudioApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(StudioProjectListResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  public function testStudioProjectsGetPassesDecodedKeysetCursor(): void
+  {
+    $expected_date = new \DateTimeImmutable('2026-01-02T03:04:05.000000+00:00');
+    $cursor = base64_encode('2026-01-02T03:04:05.000000+00:00|42');
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(true);
+
+    $loader = $this->createMock(StudioApiLoader::class);
+    $loader->method('loadVisibleStudio')->willReturn($studio);
+    $loader->expects($this->once())
+      ->method('loadProjectsPage')
+      ->with($studio, 20, $this->equalTo(['date' => $expected_date, 'id' => '42']), null)
+      ->willReturn(['projects' => [], 'has_more' => false])
+    ;
+    $this->response_manager->method('createProjectListResponse')
+      ->willReturn(new StudioProjectListResponse())
+    ;
+
+    $response_code = 200;
+    $response_headers = [];
+    $result = $this->createApiWithLoader($loader)->studiosIdProjectsGet('some-id', 'en', 20, $cursor, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertInstanceOf(StudioProjectListResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  public function testStudioProjectsGetTreatsEmptyCursorAsFirstPage(): void
+  {
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(true);
+
+    $loader = $this->createMock(StudioApiLoader::class);
+    $loader->method('loadVisibleStudio')->willReturn($studio);
+    $loader->expects($this->once())
+      ->method('loadProjectsPage')
+      ->with($studio, 20, null, null)
+      ->willReturn(['projects' => [], 'has_more' => false])
+    ;
+    $this->response_manager->method('createProjectListResponse')
+      ->willReturn(new StudioProjectListResponse())
+    ;
+
+    $response_code = 200;
+    $response_headers = [];
+    $result = $this->createApiWithLoader($loader)->studiosIdProjectsGet('some-id', 'en', 20, '', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertInstanceOf(StudioProjectListResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  #[DataProvider('invalidProjectCursors')]
+  public function testStudioProjectsGetBadCursorReturns400(string $cursor): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(true);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+
+    $result = $this->api->studiosIdProjectsGet('some-id', 'en', 20, $cursor, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+    $this->assertNull($result);
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function invalidProjectCursors(): iterable
+  {
+    yield 'malformed base64' => ['invalid!!!'];
+    yield 'legacy bare id' => [base64_encode('42')];
+    yield 'non-numeric id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|not-an-int')];
+    yield 'zero id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|0')];
+    yield 'negative id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|-1')];
+    yield 'overflow id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|999999999999999999999999')];
   }
 
   #[Group('unit')]

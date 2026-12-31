@@ -1380,6 +1380,9 @@ class DataFixturesContext implements Context
       $user = $this->getUserManager()->findUserByUsername($config['user']);
 
       $studio_project = $studioManager->addProjectToStudio($user, $studio, $project);
+      if (isset($config['created_on']) && '' !== $config['created_on']) {
+        $studio_project?->setCreatedOn(new \DateTime($config['created_on'], new \DateTimeZone('UTC')));
+      }
       $this->getManager()->persist($studio_project);
     }
 
