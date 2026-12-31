@@ -13,7 +13,7 @@ for (const status of [401, 404, 503]) {
     })
     await assert.rejects(
       new Request('/test', 'GET', undefined, 'json').run(),
-      (error) => error.status === status,
+      (error) => error.status === status && error.cause instanceof SyntaxError,
     )
   })
 }
@@ -22,4 +22,15 @@ test('malformed successful JSON still rejects instead of becoming a successful r
     window: { fetch: async () => new Response('not JSON', { status: 200 }) },
   })
   await assert.rejects(new Request('/test', 'GET', undefined, 'json').run(), SyntaxError)
+})
+
+test('a readable JSON error retains its HTTP status and body', async () => {
+  const Request = runInNewContext(`${source}\nApiFetch`, {
+    window: { fetch: async () => Response.json({ error: 'Unauthorized' }, { status: 401 }) },
+  })
+  await assert.rejects(new Request('/test', 'GET', undefined, 'json').run(), (error) => {
+    assert.equal(error.status, 401)
+    assert.match(error.message, /Unauthorized/)
+    return true
+  })
 })
