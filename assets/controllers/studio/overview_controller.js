@@ -337,6 +337,12 @@ export default class extends Controller {
         escapeHtml(this.translations.pending) +
         '</span>'
     }
+    if (joinRequestStatus === 'declined') {
+      pills +=
+        '<span class="studios-list-item--pill studios-list-item--pill-declined">' +
+        escapeHtml(this.translations.declined) +
+        '</span>'
+    }
 
     const actionArea = this._buildActionArea(
       id,
@@ -453,7 +459,8 @@ export default class extends Controller {
       !isMyStudios &&
       !isMember &&
       !isBanned &&
-      joinRequestStatus !== 'pending'
+      joinRequestStatus !== 'pending' &&
+      joinRequestStatus !== 'declined'
     ) {
       menuItems +=
         '<div class="projects-list-item--dropdown-divider"></div>' +

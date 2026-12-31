@@ -124,6 +124,11 @@
   background-color: #fff3cd;
   border: 1px solid #ffc107;
 }
+.studios-list-item--heading .studios-list-item--pill-declined {
+  color: #842029;
+  background-color: #f8d7da;
+  border: 1px solid #f1aeb5;
+}
 
 .studios-list-item--icons {
   display: flex;
