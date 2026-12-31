@@ -483,6 +483,10 @@ class TextSanitizerTest extends TestCase
       'gujarati sister-in-law' => ['સાલી', 'gu'],
       'gujarati mother' => ['માડી', 'gu'],
       'gujarati caps' => ['ટોપા', 'gu'],
+      'gujarati donkey' => ['ગધેડો', 'gu'],
+      'gujarati dog (masculine)' => ['કુત્તો', 'gu'],
+      'gujarati dog (feminine)' => ['કુતરી', 'gu'],
+      'gujarati old man' => ['બુઢ્ઢો', 'gu'],
     ];
   }
 

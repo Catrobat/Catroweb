@@ -1,9 +1,6 @@
 # Gujarati profanity word list
 # Sources: readme-SVG/Banned-words
 કુત*
-કુતરી
-કુત્તો
-ગધેડો
 ગાંડ*
 ગાંડફાટ
 ગાંડમારા
@@ -19,7 +16,6 @@
 બાપની && ચૂત
 બાપની ચૂત
 બાબુચક
-બુઢ્ઢો
 બેનચોદ
 ભડવો
 ભોડો
