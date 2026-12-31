@@ -55,11 +55,12 @@ export default class extends AjaxController {
   /**
    * Handle user registration
    *
-   * data-action="click->security--registration#register"
+   * data-action="submit->security--registration#register"
    *
    * @returns {Promise<void>}
    */
-  async register() {
+  async register(event) {
+    event?.preventDefault()
     this.initRegistrationButton()
     this.spinRegistrationButton()
 
