@@ -1,6 +1,5 @@
 # Chinese profanity word list
 # Sources: GLINCKER/glin-profanity, readme-SVG/Banned-words
-13.
 13点
 㞗
 三级片

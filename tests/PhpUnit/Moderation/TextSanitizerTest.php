@@ -466,6 +466,26 @@ class TextSanitizerTest extends TestCase
     ];
   }
 
+  #[DataProvider('removedHarmlessWordProvider')]
+  public function testRemovedHarmlessWordsAreNotFiltered(string $input, string $locale): void
+  {
+    $this->assertSame($input, $this->sanitizer->sanitizeWithLocale($input, $locale));
+  }
+
+  /**
+   * @return array<string, array{string, string}>
+   */
+  public static function removedHarmlessWordProvider(): array
+  {
+    return [
+      'chinese age statement' => ['I am 13.', 'zh'],
+      'thai shrimp paste' => ['กะปิ', 'th'],
+      'gujarati sister-in-law' => ['સાલી', 'gu'],
+      'gujarati mother' => ['માડી', 'gu'],
+      'gujarati caps' => ['ટોપા', 'gu'],
+    ];
+  }
+
   // --- Multi-language ---
 
   public function testFiltersGermanProfanityWithDeLocale(): void
