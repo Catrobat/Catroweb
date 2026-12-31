@@ -17,6 +17,15 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class ContentModerationActionRepository extends ServiceEntityRepository
 {
+  /** DQL condition on the audit row a: no rejected report or approved appeal overturned it since. */
+  private const string NOT_OVERTURNED_DQL = 'NOT EXISTS (SELECT o.id FROM '.ContentModerationAction::class.' o
+    WHERE o.content_type = a.content_type AND o.content_id = a.content_id AND o.action IN (:overturning) AND o.id > a.id)';
+
+  private const array OVERTURNING_ACTIONS = [
+    ContentModerationAction::ACTION_ADMIN_REVERSED,
+    ContentModerationAction::ACTION_APPEAL_APPROVED,
+  ];
+
   public function __construct(ManagerRegistry $managerRegistry)
   {
     parent::__construct($managerRegistry, ContentModerationAction::class);
@@ -77,7 +86,7 @@ class ContentModerationActionRepository extends ServiceEntityRepository
   }
 
   /**
-   * Counts auto-hide actions targeting a user's content within the last N days.
+   * Counts auto-hide actions targeting a user's content within the last N days, except overturned ones.
    * Used to apply a probation penalty to repeat offenders.
    */
   public function countRecentAutoHidesForUser(string $user_id, int $days): int
@@ -92,6 +101,8 @@ class ContentModerationActionRepository extends ServiceEntityRepository
       ->andWhere('a.content_type = :project_type')
       ->andWhere('a.created_at >= :since')
       ->andWhere('a.content_id IN (SELECT p.id FROM '.Project::class.' p WHERE p.user = :user_id)')
+      ->andWhere(self::NOT_OVERTURNED_DQL)
+      ->setParameter('overturning', self::OVERTURNING_ACTIONS)
       ->setParameter('action', ContentModerationAction::ACTION_AUTO_HIDDEN)
       ->setParameter('project_type', 'project')
       ->setParameter('since', $since)
@@ -121,6 +132,8 @@ class ContentModerationActionRepository extends ServiceEntityRepository
         ->andWhere('a.content_type = :comment_type')
         ->andWhere('a.created_at >= :since')
         ->andWhere('a.content_id IN (:comment_ids)')
+        ->andWhere(self::NOT_OVERTURNED_DQL)
+        ->setParameter('overturning', self::OVERTURNING_ACTIONS)
         ->setParameter('action', ContentModerationAction::ACTION_AUTO_HIDDEN)
         ->setParameter('comment_type', 'comment')
         ->setParameter('since', $since)
@@ -138,6 +151,8 @@ class ContentModerationActionRepository extends ServiceEntityRepository
       ->andWhere('a.content_type = :user_type')
       ->andWhere('a.content_id = :user_id')
       ->andWhere('a.created_at >= :since')
+      ->andWhere(self::NOT_OVERTURNED_DQL)
+      ->setParameter('overturning', self::OVERTURNING_ACTIONS)
       ->setParameter('action', ContentModerationAction::ACTION_AUTO_HIDDEN)
       ->setParameter('user_type', 'user')
       ->setParameter('user_id', $user_id)
