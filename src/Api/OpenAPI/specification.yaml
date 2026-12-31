@@ -532,6 +532,11 @@ paths:
               description: 'Locale-based ETag for cache validation'
               schema:
                 type: string
+            Vary:
+              description: 'Request header used to select the language of display names'
+              schema:
+                type: string
+              example: Accept-Language
         '304':
           description: 'Not Modified — cached response is still valid'
 
