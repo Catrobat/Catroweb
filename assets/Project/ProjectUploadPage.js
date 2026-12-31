@@ -92,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxFileSize = Number(container.dataset.maxFileSize) || Infinity
     submitBtn.disabled = file.size > maxFileSize
     if (submitBtn.disabled) {
+      fileInput.value = ''
       showError(`${trans.fileTooLarge}: ${formatSize(file.size)} > ${formatSize(maxFileSize)}`)
     } else {
       hideError()
@@ -154,6 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showUploadError(error)
     } finally {
       uploading = false
+      fileInput.value = ''
       fileInput.disabled = false
       progressContainer.style.display = 'none'
     }
