@@ -742,7 +742,7 @@ export default class extends Controller {
         showReportDialog({
           contentType: 'project',
           contentId: projectId,
-          apiUrl: `/api/projects/${projectId}/report`,
+          apiUrl: `${this.apiBaseUrlValue}/projects/${encodeURIComponent(projectId)}/report`,
           loginUrl: this.loginPathValue,
           isLoggedIn: this.isLoggedInValue,
           translations: {
