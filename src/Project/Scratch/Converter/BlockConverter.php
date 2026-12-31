@@ -34,10 +34,15 @@ final class BlockConverter
     'FLUTE', 'WOODEN_FLUTE', 'BASSOON', 'CHOIR', 'VIBRAPHONE', 'MUSIC_BOX', 'STEEL_DRUM', 'MARIMBA', 'SYNTH_LEAD', 'SYNTH_PAD',
   ];
 
+  /** Formula nodes that a change of the pen's color writes, for MAX_NODES. */
+  private const int PEN_NODES = 100;
+
   /** @var array<string, array<string, mixed>> */
   private array $blocks = [];
 
   private string $sprite_key = '';
+
+  private bool $remembers_pen = false;
 
   /** @var array<string, array{id: string, names: list<string>, ids: list<string>, labels: list<array{0: string, 1: string}>, warp: bool}> */
   private array $procedures = [];
@@ -80,6 +85,7 @@ final class BlockConverter
   {
     $this->blocks = array_filter($target['blocks'] ?? [], is_array(...));
     $this->sprite_key = $sprite_key;
+    $this->remembers_pen = !$this->model->isStage($sprite_key) && self::changesPenColor($this->blocks);
     $this->procedures = $this->collectProcedures();
     $this->picking_blocks = [];
     $this->added_scripts = [];
@@ -469,13 +475,16 @@ final class BlockConverter
       case 'pen_penDown': return [$this->brick('PenDownBrick')];
       case 'pen_penUp': return [$this->brick('PenUpBrick')];
       case 'pen_setPenSizeTo': return [$this->brick('SetPenSizeBrick', ['PEN_SIZE' => $this->number($b, 'SIZE')])];
+      case 'pen_setPenColorParamTo':
+      case 'pen_changePenColorParamBy':
+        return $this->penColorParam($b, $opcode);
       case 'pen_setPenColorToColor':
         $color = $this->literalOf($b, 'COLOR');
         if (null === $color || 1 !== preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i', $color, $rgb)) {
           return [$this->note('pen color from a computed value is not supported')];
         }
 
-        return [$this->brick('SetPenColorBrick', [
+        return [...$this->rememberPenColor(hexdec($rgb[1]), hexdec($rgb[2]), hexdec($rgb[3])), $this->brick('SetPenColorBrick', [
           'PEN_COLOR_RED' => Formula::number(hexdec($rgb[1])),
           'PEN_COLOR_GREEN' => Formula::number(hexdec($rgb[2])),
           'PEN_COLOR_BLUE' => Formula::number(hexdec($rgb[3])),
@@ -673,6 +682,118 @@ final class BlockConverter
         : $this->brick('ChangeBrightnessByNBrick', ['BRIGHTNESS_CHANGE' => $value])],
       default => [$this->note('graphic effect "'.$effect.'" is not supported')],
     };
+  }
+
+  /**
+   * Whether these blocks set or change one part of the pen's color, so their sprite has to remember the color.
+   *
+   * @param array<mixed> $blocks
+   */
+  public static function changesPenColor(array $blocks): bool
+  {
+    return array_any($blocks, static fn (mixed $block): bool => \is_array($block) && \in_array($block['opcode'] ?? null, ['pen_setPenColorParamTo', 'pen_changePenColorParamBy'], true));
+  }
+
+  private function penValue(string $name): Formula
+  {
+    return Formula::variable($this->model->helper('pen '.$name));
+  }
+
+  private function setPenValue(string $name, Formula $value): \DOMElement
+  {
+    return $this->brick('SetVariableBrick', ['VARIABLE' => $value], [], [$this->model->variableElement($this->sprite_key, $this->model->helper('pen '.$name))]);
+  }
+
+  /**
+   * Pocket Code can only set the pen to a red, green and blue. For "change pen color by 10" the sprite remembers the
+   * pen's color, saturation and brightness (0 to 100, as in Scratch) and works out the red, green and blue from them.
+   *
+   * @return list<\DOMElement>
+   */
+  private function penColorParam(array $b, string $opcode): array
+  {
+    $param = strtolower((string) $this->literalOf($b, 'COLOR_PARAM'));
+    if (!\in_array($param, ['color', 'saturation', 'brightness'], true) || $this->model->isStage($this->sprite_key)) {
+      $this->model->unsupported($opcode);
+
+      return [$this->note($opcode.' '.$param.' is not supported in Pocket Code')];
+    }
+
+    for ($i = 0; $i < self::PEN_NODES; ++$i) {
+      $this->spend();
+    }
+
+    $value = $this->number($b, 'VALUE');
+    $value = 'pen_changePenColorParamBy' === $opcode ? Formula::op('PLUS', $this->penValue($param), $value) : $value;
+    if ('color' !== $param) {
+      return [$this->setPenValue($param, self::clamped($value, 0, 100)), $this->brick('SetPenColorBrick', $this->penRgb())];
+    }
+
+    // Wrapping needs the value twice, so it is stored first: a random number must be drawn only once.
+    // Scratch wraps after 101, not 100: MathUtil.wrapClamp counts both ends.
+    $color = $this->penValue('color');
+    $turns = Formula::fn('FLOOR', Formula::op('DIVIDE', $color, Formula::number(101)));
+
+    return [
+      $this->setPenValue('color', $value),
+      $this->setPenValue('color', Formula::op('MINUS', $color, Formula::op('MULT', Formula::number(101), $turns))),
+      $this->brick('SetPenColorBrick', $this->penRgb()),
+    ];
+  }
+
+  /**
+   * HSV to RGB without "if"s: around the color wheel, each of red, green and blue rises, stays and falls along a
+   * straight line. Pocket Code cuts the decimals off, like Scratch: 255.001 keeps a 2 from becoming 1.9999 and then 1.
+   *
+   * @return array<string, Formula>
+   */
+  private function penRgb(): array
+  {
+    $sixths = Formula::op('MULT', $this->penValue('color'), Formula::number(0.06)); // of the wheel, 0 to 6.06
+    $from = static fn (int $peak): Formula => Formula::fn('ABS', Formula::op('MINUS', $sixths, Formula::number($peak)));
+    $channel = fn (Formula $line): Formula => Formula::op('DIVIDE', Formula::op('MULT', Formula::op('MULT',
+      $this->penValue('brightness'),
+      Formula::op('MINUS', Formula::number(100), Formula::op('MULT', $this->penValue('saturation'), Formula::op('MINUS', Formula::number(1), self::clamped($line, 0, 1))))),
+      Formula::number(255.001)), Formula::number(10000));
+
+    return [
+      'PEN_COLOR_RED' => $channel(Formula::op('MINUS', $from(3), Formula::number(1))),
+      // Past 6 the wheel starts again, where only green rises.
+      'PEN_COLOR_GREEN' => $channel(Formula::fn('MAX', Formula::op('MINUS', Formula::number(2), $from(2)), Formula::op('MINUS', $sixths, Formula::number(6)))),
+      'PEN_COLOR_BLUE' => $channel(Formula::op('MINUS', Formula::number(2), $from(4))),
+    ];
+  }
+
+  /**
+   * "Set pen color to" a fixed color, for the "change pen color by" that may follow.
+   *
+   * @return list<\DOMElement>
+   */
+  private function rememberPenColor(float|int $red, float|int $green, float|int $blue): array
+  {
+    if (!$this->remembers_pen) {
+      return [];
+    }
+
+    $max = max($red, $green, $blue);
+    $range = $max - min($red, $green, $blue);
+    $sixths = match (true) {
+      0 === $range => 0,
+      $max === $red => ($green - $blue) / $range + ($green < $blue ? 6 : 0),
+      $max === $green => ($blue - $red) / $range + 2,
+      default => ($red - $green) / $range + 4,
+    };
+
+    return [
+      $this->setPenValue('color', Formula::number(round($sixths / 0.06, 10))),
+      $this->setPenValue('saturation', Formula::number(0 === $max ? 0 : round(100 * $range / $max, 10))),
+      $this->setPenValue('brightness', Formula::number(round($max / 2.55, 10))),
+    ];
+  }
+
+  private static function clamped(Formula $value, int $min, int $max): Formula
+  {
+    return Formula::fn('MAX', Formula::number($min), Formula::fn('MIN', Formula::number($max), $value));
   }
 
   private function playSound(array $b, string $opcode): \DOMElement

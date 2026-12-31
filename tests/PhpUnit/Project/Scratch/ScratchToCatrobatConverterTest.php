@@ -613,6 +613,64 @@ final class ScratchToCatrobatConverterTest extends TestCase
     }
   }
 
+  /**
+   * @param list<array{0: string, 1: float|int|string}> $blocks
+   * @param array{0: float, 1: float, 2: float}         $rgb    what Scratch's own color.js gives for the same blocks
+   */
+  #[DataProvider('penColors')]
+  public function testPenColorChangesLikeInScratch(array $blocks, array $rgb): void
+  {
+    $colors = self::penAfterEach($blocks);
+    $this->assertSame($rgb, end($colors));
+  }
+
+  /** @return iterable<string, array{0: list<array{0: string, 1: float|int|string}>, 1: array{0: float, 1: float, 2: float}}> */
+  public static function penColors(): iterable
+  {
+    yield 'red' => [[['color to', 0]], [255.0, 0.0, 0.0]];
+    yield 'cyan' => [[['color to', 50]], [0.0, 255.0, 255.0]];
+    yield 'from the starting blue' => [[['color by', 10]], [152.0, 0.0, 255.0]];
+    yield 'around the wheel' => [[['color by', 40]], [255.0, 86.0, 0.0]];
+    yield 'wraps after 101' => [[['color to', 100.5]], [255.0, 7.0, 0.0]];
+    yield 'below zero' => [[['color to', -10]], [255.0, 0.0, 137.0]];
+    yield 'paler' => [[['saturation by', -60]], [153.0, 153.0, 255.0]];
+    yield 'limited before the next change' => [[['brightness by', -150], ['brightness by', 40]], [0.0, 0.0, 102.0]];
+    yield 'from a fixed color' => [[['color', '#ff8800'], ['color by', 25]], [0.0, 255.0, 8.0]];
+    yield 'gray stays the same' => [[['color', '#020202'], ['brightness by', 0]], [2.0, 2.0, 2.0]];
+    yield 'color stays the same' => [[['color', '#123456'], ['color by', 0]], [18.0, 52.0, 86.0]];
+    yield 'from gray' => [[['color', '#808080'], ['saturation to', 50]], [128.0, 64.0, 64.0]];
+  }
+
+  public function testOnlySpritesThatChangeTheirPenRememberIt(): void
+  {
+    $xpath = new \DOMXPath(self::convertPen([['color', '#ff8800']]));
+    $this->assertSame(0.0, $xpath->evaluate('count(//objectList/object[2]/userVariables/*)'));
+    $this->assertSame(1.0, $xpath->evaluate('count(//brick[@type="SetPenColorBrick"])'));
+  }
+
+  public function testARandomPenColorIsDrawnOnce(): void
+  {
+    $xpath = new \DOMXPath(self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'pen', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'pen' => ['opcode' => 'pen_setPenColorParamTo', 'next' => null, 'inputs' => ['COLOR_PARAM' => [1, 'menu'], 'VALUE' => [3, 'random', [4, '50']]], 'fields' => []],
+      'menu' => ['opcode' => 'pen_menu_colorParam', 'shadow' => true, 'inputs' => [], 'fields' => ['colorParam' => ['color', null]]],
+      'random' => ['opcode' => 'operator_random', 'inputs' => ['FROM' => [1, [4, '1']], 'TO' => [1, [4, '200']]], 'fields' => []],
+    ]));
+    $this->assertSame(1.0, $xpath->evaluate('count(//*[type="FUNCTION" and value="RAND"])'));
+  }
+
+  public function testTooManyPenColorChangesAreRejected(): void
+  {
+    $this->expectException(ScratchConversionException::class);
+    self::convertPen(array_fill(0, 2500, ['color by', 1]));
+  }
+
+  public function testPenTransparencyBecomesANote(): void
+  {
+    $xpath = new \DOMXPath(self::convertPen([['transparency by', 10]]));
+    $this->assertSame('[Scratch] pen_changePenColorParamBy transparency is not supported in Pocket Code', self::text($xpath, '//brick[@type="NoteBrick"]//value'));
+  }
+
   public function testSavedListItemsAreStoredWithOneBrickPerList(): void
   {
     $xml = self::convertBlocks([], ['lists' => [
@@ -928,8 +986,94 @@ final class ScratchToCatrobatConverterTest extends TestCase
       'OPERATOR SMALLER_OR_EQUAL' => (float) ((float) $left <= (float) $right),
       'FUNCTION ROUND' => (float) max(PHP_INT_MIN, min(PHP_INT_MAX, floor((float) $left + 0.5))), // Java's Math.round to long
       'FUNCTION FLOOR' => floor((float) $left),
+      'FUNCTION ABS' => abs((float) $left),
+      'FUNCTION MIN' => min((float) $left, (float) $right),
+      'FUNCTION MAX' => max((float) $left, (float) $right),
       default => throw new \LogicException('Unexpected formula element '.$value),
     };
+  }
+
+  /**
+   * A sprite with these pen blocks in a row: ["color", "#ff8800"], ["saturation by", -10].
+   *
+   * @param list<array{0: string, 1: float|int|string}> $pen
+   */
+  private static function convertPen(array $pen): \DOMDocument
+  {
+    $blocks = ['hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'pen0', 'topLevel' => true, 'inputs' => [], 'fields' => []]];
+    foreach ($pen as $i => [$what, $value]) {
+      [$param, $verb] = [...explode(' ', $what), ''];
+      $number = [1, [4, (string) $value]];
+      [$opcode, $inputs] = match (true) {
+        '' === $verb => ['pen_setPenColorToColor', ['COLOR' => [1, [9, $value]]]],
+        default => ['to' === $verb ? 'pen_setPenColorParamTo' : 'pen_changePenColorParamBy', ['COLOR_PARAM' => [1, 'menu'.$i], 'VALUE' => $number]],
+      };
+      $blocks['pen'.$i] = ['opcode' => $opcode, 'next' => 'pen'.($i + 1), 'inputs' => $inputs, 'fields' => []];
+      $blocks['menu'.$i] = ['opcode' => 'pen_menu_colorParam', 'shadow' => true, 'inputs' => [], 'fields' => ['colorParam' => [$param, null]]];
+    }
+
+    return self::convertBlocks($blocks);
+  }
+
+  /**
+   * Runs the converted pen blocks. Like Pocket Code, it cuts the decimals of red, green and blue off.
+   *
+   * @param list<array{0: string, 1: float|int|string}> $pen
+   *
+   * @return list<list<float>> the red, green and blue that each block sets
+   */
+  private static function penAfterEach(array $pen): array
+  {
+    $xpath = new \DOMXPath(self::convertPen($pen));
+    $variables = [];
+    $set = [];
+    foreach (['__scratch init sprites', '__scratch green flag'] as $message) {
+      foreach ($xpath->query('//objectList/object[2]/scriptList/script[receivedMessage="'.$message.'"]/brickList/brick') ?: [] as $brick) {
+        self::assertInstanceOf(\DOMElement::class, $brick);
+        if (!\in_array($brick->getAttribute('type'), ['SetVariableBrick', 'SetPenColorBrick'], true)) {
+          continue;
+        }
+
+        foreach ($xpath->query('.//*[type="USER_VARIABLE"]', $brick) ?: [] as $use) {
+          self::assertInstanceOf(\DOMElement::class, $use);
+          $value = self::child($use, 'value');
+          $type = self::child($use, 'type');
+          self::assertNotNull($value);
+          self::assertNotNull($type);
+          $value->textContent = (string) $variables[$value->textContent];
+          $type->textContent = 'NUMBER';
+        }
+
+        $values = [];
+        foreach ($xpath->query('formulaList/formula', $brick) ?: [] as $formula) {
+          self::assertInstanceOf(\DOMElement::class, $formula);
+          $values[] = self::evaluate($formula, 0.0);
+        }
+
+        if ('SetVariableBrick' === $brick->getAttribute('type')) {
+          // Later uses only point back to the variable, so take it from the brick that has it in full.
+          $variables[self::variableName($xpath, $brick)] = $values[0];
+        } else {
+          $set[] = array_map(floor(...), $values);
+        }
+      }
+    }
+
+    return $set;
+  }
+
+  /** The name of the variable a brick sets, following its reference. */
+  private static function variableName(\DOMXPath $xpath, \DOMElement $brick): string
+  {
+    $variable = self::child($brick, 'userVariable');
+    while (null !== $variable && $variable->hasAttribute('reference')) {
+      $target = ($xpath->query($variable->getAttribute('reference'), $variable) ?: null)?->item(0);
+      $variable = $target instanceof \DOMElement ? $target : null;
+    }
+
+    self::assertInstanceOf(\DOMElement::class, $variable);
+
+    return self::text(new \DOMXPath($variable->ownerDocument ?? new \DOMDocument()), $variable->getNodePath().'//name');
   }
 
   /**
