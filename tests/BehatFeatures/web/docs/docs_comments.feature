@@ -116,3 +116,22 @@ Feature: Comments and tips below a docs page, moderated like every comment
     Then I wait for the element "#comment-00000000-0000-0000-0000-000000000012" to contain "**Deleted**"
     And the element "#comment-00000000-0000-0000-0000-000000000012 .comment-reply-button" should not exist
     And the element "#comment-00000000-0000-0000-0000-000000000010 .comment-reply-button" should exist
+
+  Scenario: A suspended user is told why their comment cannot be deleted
+    Given there are users:
+      | id | name      | profile_hidden |
+      | 3  | Suspended | true           |
+    And there are comments:
+      | id                                   | doc_path       | user_id | text    | upload_date         |
+      | 00000000-0000-0000-0000-000000000012 | tutorials/jump | 3       | old tip | 2013-01-03 12:00:00 |
+    And I log in as "Suspended"
+    When I go to "/app/docs/tutorials/jump"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#comment-00000000-0000-0000-0000-000000000012" to contain "old tip"
+    And I click "#comment-00000000-0000-0000-0000-000000000012 .comment-delete-button"
+    And I wait 500 milliseconds
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then I wait for the element ".swal2-popup" to contain "Your account has been suspended"
+    And the element "#comment-00000000-0000-0000-0000-000000000012 .comment-delete-button" should exist

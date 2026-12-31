@@ -381,6 +381,17 @@ export default class extends Controller {
         method: 'DELETE',
         credentials: 'same-origin',
       }).catch(() => null)
+      if (response?.status === 403) {
+        await handleAccountState403(
+          response,
+          {
+            unverified: this.element.dataset.transUnverified,
+            suspended: this.element.dataset.transSuspended,
+          },
+          this.element.dataset.transError,
+        )
+        return
+      }
       if (!response?.ok) {
         this.snack(this.element.dataset.transError)
         return
