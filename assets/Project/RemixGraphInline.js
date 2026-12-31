@@ -606,10 +606,18 @@ function bindControls(state) {
     }
   })
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      closeActionMenu(state)
+  // Handle Escape before the sidebar's document listener.
+  document.body.addEventListener('keydown', (event) => {
+    if (
+      event.key !== 'Escape' ||
+      event.defaultPrevented ||
+      state.elements.menu.classList.contains('d-none')
+    ) {
+      return
     }
+
+    event.preventDefault()
+    closeActionMenu(state)
   })
 }
 
