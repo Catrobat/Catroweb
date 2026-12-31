@@ -69,6 +69,22 @@ function submitAppeal(Swal, apiUrl, reason, translations) {
             "You're submitting appeals too quickly. Please wait and try again.",
         )
         return false
+      } else if (response.status === 400 || response.status === 422) {
+        return response
+          .json()
+          .then((body) => {
+            const serverMessage = body?.error?.details?.[0]?.message || body?.error?.message
+            Swal.showValidationMessage(
+              serverMessage || translations.error || 'Oops, that did not work. Please try again!',
+            )
+            return false
+          })
+          .catch(() => {
+            Swal.showValidationMessage(
+              translations.error || 'Oops, that did not work. Please try again!',
+            )
+            return false
+          })
       } else {
         Swal.showValidationMessage(
           translations.error || 'Oops, that did not work. Please try again!',

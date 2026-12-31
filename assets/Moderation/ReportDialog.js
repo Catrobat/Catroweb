@@ -163,6 +163,22 @@ function submitReport(Swal, apiUrl, { category, note }, translations, sessionKey
           translations,
           translations.trustTooLow || 'Your account is too new to file reports.',
         ).then(() => false)
+      } else if (response.status === 400 || response.status === 422) {
+        return response
+          .json()
+          .then((body) => {
+            const serverMessage = body?.error?.details?.[0]?.message || body?.error?.message
+            Swal.showValidationMessage(
+              serverMessage || translations.error || 'Oops, that did not work. Please try again!',
+            )
+            return false
+          })
+          .catch(() => {
+            Swal.showValidationMessage(
+              translations.error || 'Oops, that did not work. Please try again!',
+            )
+            return false
+          })
       } else {
         Swal.showValidationMessage(
           translations.error || 'Oops, that did not work. Please try again!',
