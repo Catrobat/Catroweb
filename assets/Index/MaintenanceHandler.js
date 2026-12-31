@@ -101,7 +101,7 @@ export class MaintenanceHandler {
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         el.style.display = 'none'
-        this.sendCloseEvent(item.id, closeUrl)
+        this.sendCloseEvent(item.id, closeUrl, el)
       })
     }
 
@@ -120,11 +120,19 @@ export class MaintenanceHandler {
     this.container.appendChild(el)
   }
 
-  sendCloseEvent(viewId, url) {
+  sendCloseEvent(viewId, url, el) {
     const formData = new FormData()
     formData.append('viewId', viewId)
-    fetch(url, { method: 'POST', credentials: 'same-origin', body: formData }).catch((e) =>
-      console.error('Failed to close maintenance banner:', e),
-    )
+
+    const showAgain = (error) => {
+      el.style.display = ''
+      console.error('Failed to close maintenance banner:', error)
+    }
+
+    fetch(url, { method: 'POST', credentials: 'same-origin', body: formData })
+      .then((response) => {
+        if (!response.ok) showAgain(response.status)
+      })
+      .catch(showAgain)
   }
 }
