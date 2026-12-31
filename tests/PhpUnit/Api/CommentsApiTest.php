@@ -6,12 +6,14 @@ namespace Tests\PhpUnit\Api;
 
 use App\Api\CommentsApi;
 use App\Api\Services\AuthenticationManager;
+use App\DB\Entity\Docs\DocPage;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\Comment\UserCommentRepository;
+use App\Docs\DocsLibrary;
 use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
@@ -22,6 +24,7 @@ use App\User\Notification\NotificationManager;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenAPI\Server\Model\CommentCreateRequest;
 use OpenAPI\Server\Model\CommentListResponse;
+use OpenAPI\Server\Model\CommentResponse;
 use OpenAPI\Server\Model\CommentTranslationResponse;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\ErrorResponseErrorDetailsInner;
@@ -65,6 +68,7 @@ final class CommentsApiTest extends TestCase
     ?RateLimiterFactory $translation_burst_limiter = null,
     ?StudioManager $studio_manager = null,
     ?TranslatorInterface $translator = null,
+    ?DocsLibrary $docs_library = null,
   ): CommentsApi {
     return new CommentsApi(
       $authentication_manager ?? $this->createLoggedInAuthenticationManager(),
@@ -80,7 +84,7 @@ final class CommentsApiTest extends TestCase
       $translation_burst_limiter ?? $this->createNoLimitRateLimiterFactory('phpunit_translation_burst'),
       $text_sanitizer ?? $this->createPassthroughTextSanitizer(),
       $user_avatar_service ?? $this->createStub(\App\User\UserAvatarService::class),
-      $this->createStub(\App\Docs\DocsLibrary::class),
+      $docs_library ?? $this->createStub(DocsLibrary::class),
       $this->createStub(\App\Docs\DocsCatalog::class),
       $studio_manager ?? $this->createStub(StudioManager::class),
       $translator ?? $this->createStub(TranslatorInterface::class),
@@ -413,6 +417,163 @@ final class CommentsApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
     $this->assertNull($result);
+  }
+
+  private function createAuthenticatedUserManager(string $user_id): AuthenticationManager
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn($user_id);
+
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+
+    return $authentication_manager;
+  }
+
+  #[Group('unit')]
+  #[DataProvider('invalidCommentParents')]
+  public function testProjectIdCommentsPostRejectsInvalidParent(
+    bool $exists,
+    bool $is_deleted,
+    bool $auto_hidden,
+    string $parent_project_id,
+    ?string $grandparent_id,
+    int $expected_code,
+  ): void {
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('project-1');
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+
+    $parent_comment = null;
+    if ($exists) {
+      $target_project = $this->createStub(Project::class);
+      $target_project->method('getId')->willReturn($parent_project_id);
+
+      $parent_author = $this->createStub(User::class);
+      $parent_author->method('getId')->willReturn('user-2');
+
+      $parent_comment = $this->createStub(UserComment::class);
+      $parent_comment->method('getProject')->willReturn($target_project);
+      $parent_comment->method('getUser')->willReturn($parent_author);
+      $parent_comment->method('getIsDeleted')->willReturn($is_deleted);
+      $parent_comment->method('getAutoHidden')->willReturn($auto_hidden);
+      $parent_comment->method('getParentId')->willReturn($grandparent_id);
+    }
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($parent_comment);
+
+    $entity_manager = $this->createMock(EntityManagerInterface::class);
+    $entity_manager->expects($this->never())->method('persist');
+
+    $api = $this->buildApi(
+      authentication_manager: $this->createAuthenticatedUserManager('user-1'),
+      project_manager: $project_manager,
+      comment_repository: $comment_repository,
+      entity_manager: $entity_manager,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+    $request = new CommentCreateRequest(['message' => 'reply text', 'parent_id' => '42']);
+
+    $result = $api->projectsIdCommentsPost('project-1', $request, 'en', $response_code, $response_headers);
+
+    $this->assertSame($expected_code, $response_code);
+    $this->assertNull($result);
+  }
+
+  #[Group('unit')]
+  #[DataProvider('invalidCommentParents')]
+  public function testDocsPagesPathCommentsPostRejectsInvalidParent(
+    bool $exists,
+    bool $is_deleted,
+    bool $auto_hidden,
+    string $parent_target_id,
+    ?string $grandparent_id,
+    int $expected_code,
+  ): void {
+    $docs_library = $this->createStub(DocsLibrary::class);
+    $docs_library->method('page')->willReturn(new DocPage(DocPage::GUIDE, 'tutorials/jump', 'en', 'tutorials/jump.md'));
+
+    $parent_comment = null;
+    if ($exists) {
+      $parent_author = $this->createStub(User::class);
+      $parent_author->method('getId')->willReturn('user-2');
+
+      $parent_comment = new UserComment()
+        ->setDocPath('project-1' === $parent_target_id ? 'tutorials/jump' : 'index')
+        ->setUser($parent_author)
+        ->setIsDeleted($is_deleted)
+        ->setAutoHidden($auto_hidden)
+        ->setParentId($grandparent_id)
+      ;
+    }
+
+    $comment_repository = $this->createStub(UserCommentRepository::class);
+    $comment_repository->method('findOneBy')->willReturn($parent_comment);
+
+    $entity_manager = $this->createMock(EntityManagerInterface::class);
+    $entity_manager->expects($this->never())->method('persist');
+
+    $api = $this->buildApi(
+      authentication_manager: $this->createAuthenticatedUserManager('user-1'),
+      comment_repository: $comment_repository,
+      entity_manager: $entity_manager,
+      docs_library: $docs_library,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+    $request = new CommentCreateRequest(['message' => 'reply text', 'parent_id' => '42']);
+
+    $result = $api->docsPagesPathCommentsPost('tutorials/jump', $request, 'en', $response_code, $response_headers);
+
+    $this->assertSame($expected_code, $response_code);
+    $this->assertNull($result);
+  }
+
+  /**
+   * @return iterable<string, array{bool, bool, bool, string, ?string, int}>
+   */
+  public static function invalidCommentParents(): iterable
+  {
+    yield 'missing' => [false, false, false, 'project-1', null, Response::HTTP_NOT_FOUND];
+    yield 'deleted' => [true, true, false, 'project-1', null, Response::HTTP_NOT_FOUND];
+    yield 'deleted on other target' => [true, true, false, 'project-2', null, Response::HTTP_NOT_FOUND];
+    yield 'hidden' => [true, false, true, 'project-1', null, Response::HTTP_NOT_FOUND];
+    yield 'different target' => [true, false, false, 'project-2', null, Response::HTTP_BAD_REQUEST];
+    yield 'already a reply' => [true, false, false, 'project-1', 'top-comment', Response::HTTP_BAD_REQUEST];
+  }
+
+  #[Group('unit')]
+  public function testProjectIdCommentsPostTreatsEmptyParentIdAsTopLevelComment(): void
+  {
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('project-1');
+
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+
+    $comment_repository = $this->createMock(UserCommentRepository::class);
+    $comment_repository->expects($this->never())->method('findOneBy');
+
+    $api = $this->buildApi(
+      project_manager: $project_manager,
+      comment_repository: $comment_repository,
+    );
+
+    $response_code = 200;
+    $response_headers = [];
+    $request = new CommentCreateRequest(['message' => 'top-level comment', 'parent_id' => '']);
+
+    $result = $api->projectsIdCommentsPost('project-1', $request, 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_CREATED, $response_code);
+    $this->assertInstanceOf(CommentResponse::class, $result);
+    $this->assertNull($result->getParentId());
   }
 
   // ==================== commentsIdDelete ====================

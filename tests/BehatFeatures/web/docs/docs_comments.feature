@@ -104,3 +104,15 @@ Feature: Comments and tips below a docs page, moderated like every comment
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then the element "#comment-00000000-0000-0000-0000-000000000010" should not exist
+
+  Scenario: A deleted comment on a docs page hides its reply button
+    Given there are comments:
+      | id                                   | doc_path       | user_id | text        | upload_date         | is_deleted |
+      | 00000000-0000-0000-0000-000000000012 | tutorials/jump | 2       | old deleted | 2013-01-03 12:00:00 | true       |
+    And I log in as "User2"
+    When I go to "/app/docs/tutorials/jump"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I wait for the element "#comment-00000000-0000-0000-0000-000000000012" to contain "**Deleted**"
+    And the element "#comment-00000000-0000-0000-0000-000000000012 .comment-reply-button" should not exist
+    And the element "#comment-00000000-0000-0000-0000-000000000010 .comment-reply-button" should exist

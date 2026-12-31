@@ -69,6 +69,7 @@ export function ProjectComments(config) {
       event.stopPropagation()
       const parentCommentContainer = document.querySelector('.js-project-parentComment')
       if (parentCommentContainer) {
+        if (parentCommentContainer.dataset.canReply === 'false') return
         // The page lists only replies to its own comment, so that comment stays the parent.
         showAndFocusCommentInput()
       } else {
@@ -453,13 +454,15 @@ export function ProjectComments(config) {
     const actions = document.createElement('div')
     actions.className = 'comment-actions d-flex align-items-center gap-2'
 
-    // Reply button
-    const replyAction = document.createElement('div')
-    replyAction.className = 'comment-reply-action'
-    const replyBtn = actionButton('comment-reply-button catro-icon-button', transReply)
-    replyBtn.appendChild(materialIcon('reply'))
-    replyAction.appendChild(replyBtn)
-    actions.appendChild(replyAction)
+    // Reply button (not for deleted comments or replies under an unreplyable parent)
+    if (!isDeleted && (!isReply || parentCommentContainer?.dataset.canReply !== 'false')) {
+      const replyAction = document.createElement('div')
+      replyAction.className = 'comment-reply-action'
+      const replyBtn = actionButton('comment-reply-button catro-icon-button', transReply)
+      replyBtn.appendChild(materialIcon('reply'))
+      replyAction.appendChild(replyBtn)
+      actions.appendChild(replyAction)
+    }
 
     // Reply count (always show for top-level comments, even when 0)
     if (!isReply) {
@@ -721,11 +724,22 @@ export function ProjectComments(config) {
             const actions = commentElement.querySelector('.comment-actions')
             if (actions) {
               Array.from(actions.children).forEach((child) => {
-                const keep =
-                  child.classList.contains('comment-reply-action') ||
-                  child.classList.contains('comment-replies-count')
-                if (!keep) child.remove()
+                if (!child.classList.contains('comment-replies-count')) child.remove()
               })
+            }
+
+            if (commentElement.closest?.('#parent-comment-container')) {
+              if (parentCommentContainer) {
+                parentCommentContainer.dataset.canReply = 'false'
+              }
+              document.querySelector('.add-reply-button')?.remove()
+              document.querySelectorAll('#comments-wrapper .comment-reply-action').forEach((el) => {
+                el.remove()
+              })
+              const userCommentWrapper = document.querySelector('#user-comment-wrapper')
+              if (userCommentWrapper) {
+                userCommentWrapper.style.display = 'none'
+              }
             }
 
             commentElement.classList.add('deleted-comment-wrapper')

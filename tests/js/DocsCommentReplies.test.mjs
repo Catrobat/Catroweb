@@ -579,3 +579,100 @@ test('concurrent deleteComment calls for the same id send only one DELETE reques
   await Promise.all([first, second])
   assert.equal(textEl.textContent, 'Deleted')
 })
+
+test('deleted top-level docs comments omit the reply button while active ones keep it', () => {
+  const controller = new CommentsController()
+  Object.assign(controller, {
+    currentUserIdValue: 'viewer',
+    isAdminValue: false,
+    profileUrlValue: '/app/user/__USER_ID__',
+    defaultAvatarUrlValue: '/avatar.webp',
+    element: {
+      dataset: {
+        ...translations,
+        transReply: 'Reply',
+        transReport: 'Report',
+        transDelete: 'Delete',
+        transDeleted: '**Deleted**',
+      },
+    },
+  })
+
+  const active = controller.render({
+    id: 'c-active',
+    parent_id: null,
+    is_deleted: false,
+    message: 'hello',
+    reply_count: 0,
+    created_at: '2026-12-01T10:00:00Z',
+    user: { id: 'author', username: 'Author' },
+  })
+  const deleted = controller.render({
+    id: 'c-deleted',
+    parent_id: null,
+    is_deleted: true,
+    message: null,
+    reply_count: 0,
+    created_at: '2026-12-01T10:00:00Z',
+    user: { id: 'author', username: 'Author' },
+  })
+  const nestedReply = controller.render({
+    id: 'c-reply',
+    parent_id: 'c-active',
+    is_deleted: false,
+    message: 'reply',
+    reply_count: 0,
+    created_at: '2026-12-02T10:00:00Z',
+    user: { id: 'author', username: 'Author' },
+  })
+
+  assert.ok(active.querySelector('[data-comment-action="reply"]'))
+  assert.equal(deleted.querySelector('[data-comment-action="reply"]'), null)
+  assert.equal(nestedReply.querySelector('[data-comment-action="reply"]'), null)
+})
+
+test('deleteComment removes the reply button and resets an active reply', async () => {
+  const titleAfter = []
+  const controller = new CommentsController()
+  Object.assign(controller, {
+    commentsUrlValue: '/api/docs/comments',
+    parentId: 'c-1',
+    cancelTarget: { hidden: false },
+    formTarget: { id: 'form' },
+    element: {
+      dataset: { transDeleted: '**Deleted**', transError: 'Error' },
+      querySelector: () => ({ after: (el) => titleAfter.push(el) }),
+    },
+  })
+
+  context.fetch = async () => ({ ok: true })
+
+  let removedReply = false
+  let removedDelete = false
+  const textEl = createElement('div', { className: 'comment-text' })
+  const commentEl = {
+    querySelector: () => textEl,
+    querySelectorAll: () => [
+      {
+        dataset: { commentAction: 'reply' },
+        remove() {
+          removedReply = true
+        },
+      },
+      {
+        dataset: { commentAction: 'delete' },
+        remove() {
+          removedDelete = true
+        },
+      },
+    ],
+  }
+
+  await controller.deleteComment('c-1', commentEl)
+
+  assert.equal(removedReply, true)
+  assert.equal(removedDelete, true)
+  assert.equal(controller.parentId, null)
+  assert.equal(controller.cancelTarget.hidden, true)
+  assert.deepEqual(titleAfter, [controller.formTarget])
+})

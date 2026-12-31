@@ -116,7 +116,7 @@ export default class extends Controller {
     }
     body.append(header, text)
 
-    if (!comment.parent_id) {
+    if (!comment.parent_id && !comment.is_deleted) {
       actions.append(this.button('reply', 'reply', this.element.dataset.transReply))
     }
     if (!comment.is_deleted && !own && !comment.user?.approved) {
@@ -393,8 +393,9 @@ export default class extends Controller {
           ':scope > .comment-payload-wrapper > .comment-header [data-comment-action]',
         )
         .forEach((button) => {
-          if (button.dataset.commentAction !== 'reply') button.remove()
+          button.remove()
         })
+      if (this.parentId === id) this.cancelReply()
     } finally {
       this.deleting.delete(id)
     }
