@@ -28,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('upload-file-input')
   const fileInfo = document.getElementById('upload-file-info')
   const fileName = document.getElementById('upload-file-name')
+  const removeBtn = document.getElementById('upload-file-remove')
   const submitBtn = document.getElementById('upload-submit')
   const progressContainer = document.getElementById('upload-progress')
   const progressFill = document.getElementById('upload-progress-fill')
@@ -71,14 +72,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })
 
+  removeBtn.addEventListener('click', () => {
+    clearFile()
+    hideError()
+    fileInput.focus()
+  })
+
+  function clearFile() {
+    selectedFile = null
+    fileInput.value = ''
+    fileInfo.style.display = 'none'
+    submitBtn.disabled = true
+    submitBtn.style.display = 'none'
+  }
+
   function handleFile(file) {
     if (uploading) return
     if (!file.name.toLowerCase().endsWith('.catrobat')) {
-      selectedFile = null
-      fileInput.value = ''
-      fileInfo.style.display = 'none'
-      submitBtn.disabled = true
-      submitBtn.style.display = 'none'
+      clearFile()
       showError(trans.invalidFile)
       return
     }
@@ -125,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function uploadProject(file) {
     uploading = true
     fileInput.disabled = true
+    removeBtn.disabled = true
     hideError()
     submitBtn.disabled = true
     submitBtn.textContent = trans.uploading
@@ -157,6 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
       uploading = false
       fileInput.value = ''
       fileInput.disabled = false
+      removeBtn.disabled = false
       progressContainer.style.display = 'none'
     }
   }
