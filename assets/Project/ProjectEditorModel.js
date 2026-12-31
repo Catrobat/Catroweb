@@ -13,9 +13,11 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   this.programId = programId
   this.textFieldModels = textFieldModels
 
+  // The languages offered for a new translation: all of them minus the already defined ones.
   this.languages = {}
   this.definedLanguages = {}
   this.selectedLanguage = ''
+  let allLanguages = null
 
   this.routing = document.getElementById('js-api-routing')
   this.baseUrl = this.routing.dataset.baseUrl
@@ -337,7 +339,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
     Promise.all([languagesPromise, definedLanguagesPromise])
       .then((results) => {
-        this.languages = results[0]
+        allLanguages = results[0]
         this.definedLanguages = results[1]
         this.filterLanguages()
         this.onLanguageList(this.languages)
@@ -354,14 +356,25 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   this.filterLanguages = () => {
     const specialLanguages = ['zh-CN', 'zh-TW', 'pt-BR', 'pt-PT']
 
-    for (const language in this.languages) {
-      if (
-        this.definedLanguages.includes(language) ||
-        (language.length !== 2 && !specialLanguages.includes(language))
-      ) {
-        delete this.languages[language]
-      }
-    }
+    this.languages = Object.fromEntries(
+      Object.entries(allLanguages).filter(
+        ([language]) =>
+          !this.definedLanguages.includes(language) &&
+          (language.length === 2 || specialLanguages.includes(language)),
+      ),
+    )
+  }
+
+  // Translations are added and deleted without a page load, so the offered languages have to follow.
+  this.setDefinedLanguages = (definedLanguages) => {
+    this.definedLanguages = definedLanguages
+    // Still loading: getLanguages() filters once it is done.
+    if (allLanguages === null) return
+
+    const offered = Object.keys(this.languages).join()
+    this.filterLanguages()
+    // Rebuilding the options resets the selection, so only do it when they changed.
+    if (Object.keys(this.languages).join() !== offered) this.onLanguageList(this.languages)
   }
 
   this.areChangesSaved = () => {

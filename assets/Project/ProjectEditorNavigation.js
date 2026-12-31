@@ -142,12 +142,18 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
       })
   }
 
+  this.setOnTranslationsLoaded = (onTranslationsLoaded) => {
+    this.onTranslationsLoaded = onTranslationsLoaded
+  }
+
   this.getTranslations = () => {
     const request = ++translationsRequest
     return this.customTranslationApi
       .getCustomTranslationLanguages(this.programId)
       .then((languages) => {
-        if (request === translationsRequest) this.showTranslations(languages)
+        if (request !== translationsRequest) return
+        this.showTranslations(languages)
+        this.onTranslationsLoaded?.(languages)
       })
       .catch((error) => {
         console.error('Error fetching translations:', error)
