@@ -66,12 +66,18 @@ function createPage(t) {
   return {
     dropZone: element('upload-drop-zone'),
     fileInput: element('upload-file-input'),
+    fileInfo: element('upload-file-info'),
     fileName: element('upload-file-name'),
+    remove: element('upload-file-remove'),
     submit: element('upload-submit'),
+    error: element('upload-error'),
     answers,
     choose(name) {
-      element('upload-file-input').files = [new File(['x'], name)]
-      element('upload-file-input').fire('change')
+      const input = element('upload-file-input')
+      if (input.value === name) return
+      input.value = name
+      input.files = [new File(['x'], name)]
+      input.fire('change')
     },
     drop(name) {
       element('upload-drop-zone').fire('drop', { dataTransfer: { files: [new File(['x'], name)] } })
@@ -135,6 +141,48 @@ test('invalid replacement clears the previously selected upload', (t) => {
   assert.equal(page.submit.disabled, false)
   page.submit.fire('click')
   assert.equal(page.answers.length, 1)
+})
+
+test('removing the selected file clears the upload and restores focus', (t) => {
+  const page = createPage(t)
+  const focus = t.mock.method(page.fileInput, 'focus')
+  page.choose('first.catrobat')
+  page.remove.fire('click')
+
+  assert.equal(page.fileInput.value, '')
+  assert.equal(page.fileInfo.style.display, 'none')
+  assert.equal(page.submit.style.display, 'none')
+  assert.equal(page.submit.disabled, true)
+  assert.equal(focus.mock.callCount(), 1)
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 0)
+})
+
+test('the same file can be selected again after removal', (t) => {
+  const page = createPage(t)
+  page.choose('first.catrobat')
+  page.remove.fire('click')
+  assert.equal(page.fileInfo.style.display, 'none')
+
+  page.choose('first.catrobat')
+  assert.equal(page.fileInfo.style.display, 'flex')
+  assert.equal(page.submit.disabled, false)
+  page.submit.fire('click')
+  assert.equal(page.answers.length, 1)
+})
+
+test('remove is disabled during upload and clears the error after failure', async (t) => {
+  const page = createPage(t)
+  page.choose('first.catrobat')
+  page.submit.fire('click')
+  assert.equal(page.remove.disabled, true)
+
+  page.answers[0]({ ok: false, status: 422, json: async () => ({}) })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(page.remove.disabled, false)
+  assert.equal(page.error.style.display, 'flex')
+  page.remove.fire('click')
+  assert.equal(page.error.style.display, 'none')
 })
 
 test('the server is asked for its messages in the site language', async (t) => {
