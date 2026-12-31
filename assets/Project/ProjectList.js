@@ -465,6 +465,11 @@ export class ProjectList {
             if (delResp.ok) {
               wrapper.remove()
               this.projectsLoaded = Math.max(0, this.projectsLoaded - 1)
+              // The tab counts all projects of the profile, not only the cards loaded so far.
+              const tabCount = document.getElementById('projects-count')
+              if (tabCount) {
+                tabCount.textContent = Math.max(0, parseInt(tabCount.textContent, 10) - 1)
+              }
               if (this.projectsContainer.children.length === 0 && !this.hasMoreFromApi) {
                 this.empty = true
                 this.displayEmptyMessage()

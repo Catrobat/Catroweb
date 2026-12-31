@@ -235,6 +235,7 @@ Feature:
   Scenario: Delete a project
     Then I should see "project 1"
     And I should see "project 2"
+    And I wait for the element "#projects-count" to contain "2"
     When I click ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
     Then I should see "Delete project"
     When I click ".projects-list-item-wrapper[data-project-id='1'] [data-action='delete']"
@@ -244,6 +245,7 @@ Feature:
     And I wait for AJAX to finish
     Then I should not see "project 1"
     But I should see "project 2"
+    And I wait for the element "#projects-count" to contain "1"
 
   Scenario: It should be possible toggle the project privacy on my profile
     Then I should see "project 1"
