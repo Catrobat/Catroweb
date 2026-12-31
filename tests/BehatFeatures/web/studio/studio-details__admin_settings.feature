@@ -224,3 +224,16 @@ Feature: As studio admin I must be able to configure a studio
     Then I should not see "Pending Join Request"
     And I should not see "Approved Join Requests"
     And I should not see "Declined Join Requests"
+
+  Scenario: As Studio admin I see why new settings are refused
+    Given I log in as "StudioAdmin"
+    And I am on "/app/studio/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#top-app-bar__btn-options"
+    And I wait 500 milliseconds
+    And I click "#top-app-bar__btn-edit-studio"
+    And I wait for the element "#studio-admin-settings-modal" to be visible
+    And I fill in the element "#studio-settings__studio-name" with "CatrobatStudio03"
+    And I click "#studio-settings__submit-button"
+    Then I wait for the element "#share-snackbar" to contain "Name already in use"
