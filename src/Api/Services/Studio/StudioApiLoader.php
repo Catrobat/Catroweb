@@ -152,11 +152,14 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
-   * @param User|null $viewer sees their own hidden/private projects; minors only see not-for-kids projects they own
+   * Newest first; continues after $cursor, the last studio project of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   * @param User|null                                        $viewer sees their own hidden/private projects; minors only see not-for-kids projects they own
    *
    * @return array{projects: StudioProject[], has_more: bool}
    */
-  public function loadProjectsPage(Studio $studio, int $limit, ?string $cursor_id, ?User $viewer = null): array
+  public function loadProjectsPage(Studio $studio, int $limit, ?array $cursor, ?User $viewer = null): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('sp')
@@ -174,9 +177,11 @@ class StudioApiLoader extends AbstractApiLoader
 
     StudioProjectRepository::applyViewerVisibility($qb, $viewer);
 
-    if (null !== $cursor_id) {
-      $qb->andWhere('sp.id < :cursor_id')
-        ->setParameter('cursor_id', $cursor_id)
+    if (null !== $cursor) {
+      // The cursor carries the date, so it still works when that project has been removed since.
+      $qb->andWhere('sp.created_on < :cursor_date OR (sp.created_on = :cursor_date AND sp.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', (int) $cursor['id'])
       ;
     }
 

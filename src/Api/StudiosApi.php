@@ -339,15 +339,22 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   #[\Override]
   public function studiosIdProjectsGet(string $id, string $accept_language, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|object|null
   {
-    $result = $this->loadStudioForListing($id, $cursor, $responseCode);
+    $result = $this->loadStudioForListing($id, null, $responseCode);
     if (null === $result) {
+      return null;
+    }
+
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null !== $cursor && '' !== $cursor && (null === $cursor_data || false === filter_var($cursor_data['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]))) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
       return null;
     }
 
     $page = $this->facade->getLoader()->loadProjectsPage(
       $result['studio'],
       $this->normalizeLimit($limit),
-      $result['cursor_id'],
+      $cursor_data,
       $this->facade->getAuthenticationManager()->getAuthenticatedUser(),
     );
 
