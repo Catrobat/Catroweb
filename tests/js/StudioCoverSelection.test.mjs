@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 
-test('a stale cover compression cannot replace a newer selection or a reset', async () => {
+import { compressImageIfNeeded, exceedsMaxSize } from '../../assets/Studio/ImageCompressor.js'
+
+function loadCreatePage(globals) {
   const handlers = {}
   const elements = Object.fromEntries(
     [
@@ -17,6 +19,7 @@ test('a stale cover compression cannot replace a newer selection or a reset', as
     ].map((id) => [
       id,
       {
+        dataset: {},
         style: {},
         textContent: '',
         classList: { add() {}, remove() {} },
@@ -26,8 +29,6 @@ test('a stale cover compression cannot replace a newer selection or a reset', as
       },
     ]),
   )
-  const pending = new Map()
-  const previews = []
   const source = readFileSync(
     new URL('../../assets/Studio/CreatePage.js', import.meta.url),
     'utf8',
@@ -38,6 +39,16 @@ test('a stale cover compression cannot replace a newer selection or a reset', as
       getElementById: (id) => elements[id],
     },
     isAllowedCoverType: () => true,
+    ...globals,
+  })
+
+  return { elements, handlers }
+}
+
+test('a stale cover compression cannot replace a newer selection or a reset', async () => {
+  const pending = new Map()
+  const previews = []
+  const { elements, handlers } = loadCreatePage({
     exceedsMaxSize: () => false,
     compressImageIfNeeded: (file) => new Promise((resolve) => pending.set(file.name, resolve)),
     FileReader: class {
@@ -70,4 +81,26 @@ test('a stale cover compression cannot replace a newer selection or a reset', as
   await third
   assert.equal(elements['studio-preview-image'].style.display, 'none')
   assert.equal(previews.length, 1)
+})
+
+test('a GIF over 1 MB, which is never compressed, is refused as too large', async () => {
+  let previews = 0
+  const { elements, handlers } = loadCreatePage({
+    compressImageIfNeeded,
+    exceedsMaxSize,
+    FileReader: class {
+      readAsDataURL() {
+        previews++
+      }
+    },
+  })
+  elements['studio-create-form'].dataset.transCompressing = 'compressing'
+  elements['studio-create-form'].dataset.transFileTooLarge = 'too large'
+
+  await handlers['studio-file-input:change']({
+    target: { files: [{ name: 'big.gif', type: 'image/gif', size: 1048577 }] },
+  })
+
+  assert.equal(elements['studio-file-name'].textContent, 'too large')
+  assert.equal(previews, 0)
 })
