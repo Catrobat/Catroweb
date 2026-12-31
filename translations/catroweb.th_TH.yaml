@@ -1050,7 +1050,7 @@ snackbar:
   project_set_public: "ตั้งโปรเจกต์เป็นสาธารณะแล้ว"
 maintenanceinformations:
   maintenance_information:
-    additional_info: 'ข้อมูลเพิ่มเติม: ข้อมูลเพิ่มเติม'
+    additional_info: 'ข้อมูลเพิ่มเติม: additionalInfo'
     feature_1: 'คุณลักษณะ featureName ไม่พร้อมใช้งานตั้งแต่ maintenanceStart จนถึง maintenanceEnd'
     feature_2: 'ฟีเจอร์ featureName ไม่พร้อมใช้งานในขณะนี้'
 MarkNotForKids: ทำเครื่องหมายว่าไม่ปลอดภัยสำหรับเด็ก

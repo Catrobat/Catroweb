@@ -91,6 +91,7 @@ class IndexController extends AbstractController
         $translationKey = $hasDates
           ? 'maintenanceinformations.maintenance_information.feature_1'
           : 'maintenanceinformations.maintenance_information.feature_2';
+        $additionalInfo = $info->getLtmAdditionalInformation();
 
         $result[] = [
           'id' => $info->getId(),
@@ -99,7 +100,7 @@ class IndexController extends AbstractController
           'feature_name' => $info->getInternalTitle(),
           'maintenance_start' => $info->getLtmMaintenanceStart()?->format('Y-m-d'),
           'maintenance_end' => $info->getLtmMaintenanceEnd()?->format('Y-m-d'),
-          'additional_info' => $info->getLtmAdditionalInformation(),
+          'additional_info' => null === $additionalInfo || '' === $additionalInfo ? null : $this->translator->trans('maintenanceinformations.maintenance_information.additional_info', ['additionalInfo' => $additionalInfo], 'catroweb'),
         ];
       }
     }

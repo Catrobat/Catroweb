@@ -1050,7 +1050,7 @@ snackbar:
   project_set_public: 'O projeto agora é público.'
 maintenanceinformations:
   maintenance_information:
-    additional_info: 'Informações adicionais: adicionar'
+    additional_info: 'Informações adicionais: additionalInfo'
     feature_1: 'O recurso featureName não está disponível desde a maintenanceStart até maintenanceEnd'
     feature_2: 'O recurso featureName não está disponível no momento'
 MarkNotForKids: Marcar como não seguro para crianças
