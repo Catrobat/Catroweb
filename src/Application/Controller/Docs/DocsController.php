@@ -229,9 +229,12 @@ class DocsController extends AbstractController
   /** An old brick section page: the reference, at the category when it was a category page (`#category_looks`). */
   private function oldBrickPage(string $category, ?string $locale): Response
   {
-    $url = $this->generateUrl('docs_reference', null === $locale ? [] : ['locale' => $locale]);
+    $query = null === $locale ? [] : ['locale' => $locale];
+    if ('' !== $category) {
+      $query['_fragment'] = 'category_'.(self::OLD_BRICK_CATEGORIES[$category] ?? $category);
+    }
 
-    return $this->redirect('' === $category ? $url : $url.'#category_'.(self::OLD_BRICK_CATEGORIES[$category] ?? $category), Response::HTTP_MOVED_PERMANENTLY);
+    return $this->redirectToRoute('docs_reference', $query, Response::HTTP_MOVED_PERMANENTLY);
   }
 
   /**
