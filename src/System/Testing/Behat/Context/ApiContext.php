@@ -390,7 +390,8 @@ class ApiContext implements Context
    * The resumable upload: start it, send every chunk, then complete it. The last response is the completion's.
    */
   #[\Behat\Step\When('I upload a valid Catrobat project in chunks')]
-  public function iUploadAValidCatrobatProjectInChunks(): void
+  #[\Behat\Step\When('I upload a valid Catrobat project in chunks with flavor :flavor')]
+  public function iUploadAValidCatrobatProjectInChunks(?string $flavor = null): void
   {
     $path = $this->FIXTURES_DIR.'test.catrobat';
     $user = null !== $this->username
@@ -401,7 +402,11 @@ class ApiContext implements Context
     $auth = $this->request_headers;
 
     $this->request_headers = $auth + ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
-    $this->request_content = json_encode(['file_size' => filesize($path), 'checksum' => md5_file($path)], JSON_THROW_ON_ERROR);
+    $session = ['file_size' => filesize($path), 'checksum' => md5_file($path)];
+    if (null !== $flavor) {
+      $session['flavor'] = $flavor;
+    }
+    $this->request_content = json_encode($session, JSON_THROW_ON_ERROR);
     $this->iRequestWith('POST', '/api/projects/uploads');
     Assert::assertSame(201, $this->getKernelBrowser()->getResponse()->getStatusCode(), $this->getResponseContent());
     $upload = json_decode($this->getResponseContent(), true, 512, JSON_THROW_ON_ERROR);

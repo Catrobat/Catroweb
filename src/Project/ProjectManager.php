@@ -322,7 +322,7 @@ class ProjectManager
     // ponytail: a replaced screenshot is not restored if promoting its thumbnail fails, back it up if that matters.
     $this->entity_manager->beginTransaction();
     try {
-      $this->event_dispatcher->dispatch(new ProjectBeforePersistEvent($extracted_file, $project));
+      $this->event_dispatcher->dispatch(new ProjectBeforePersistEvent($extracted_file, $project, $request->shouldPreserveFlavor()));
       $this->entity_manager->persist($project);
       $this->entity_manager->flush();
       $this->entity_manager->refresh($project);

@@ -6,9 +6,12 @@ namespace Tests\PhpUnit\Project\CatrobatFile;
 
 use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
+use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\ProjectFlavorEventListener;
+use App\Project\Event\ProjectBeforePersistEvent;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -57,5 +60,35 @@ class ProjectFlavorEventListenerTest extends TestCase
     $projectWithoutFlavor = new Project();
     $this->program_flavor_listener->checkFlavor($projectWithoutFlavor);
     Assert::assertSame(Flavor::POCKETCODE, $projectWithoutFlavor->getFlavor());
+  }
+
+  #[DataProvider('uploadFlavors')]
+  public function testResolvesUploadFlavor(?string $project_flavor, ?string $request_flavor, bool $preserve_flavor, string $expected): void
+  {
+    $project = new Project();
+    $project->setFlavor($project_flavor);
+    if (null !== $request_flavor) {
+      $request = new Request();
+      $request->attributes->set('flavor', $request_flavor);
+      $this->stack->push($request);
+    }
+
+    $this->program_flavor_listener->onEvent(new ProjectBeforePersistEvent(
+      $this->createStub(ExtractedCatrobatFile::class),
+      $project,
+      $preserve_flavor,
+    ));
+
+    Assert::assertSame($expected, $project->getFlavor());
+  }
+
+  public static function uploadFlavors(): iterable
+  {
+    yield 'session flavor during HTTP completion' => [Flavor::LUNA, Flavor::POCKETCODE, true, Flavor::LUNA];
+    yield 'session flavor during worker completion' => [Flavor::LUNA, null, true, Flavor::LUNA];
+    yield 'legacy request flavor overrides project flavor' => [Flavor::LUNA, Flavor::PHIROCODE, false, Flavor::PHIROCODE];
+    yield 'request flavor when project flavor is unset' => [null, Flavor::PHIROCODE, true, Flavor::PHIROCODE];
+    yield 'default with null flavor and no request' => [null, null, false, Flavor::POCKETCODE];
+    yield 'default with empty flavor and no request' => ['', null, false, Flavor::POCKETCODE];
   }
 }

@@ -19,7 +19,13 @@ readonly class ProjectFlavorEventListener
 
   public function onEvent(ProjectBeforePersistEvent $event): void
   {
-    $this->checkFlavor($event->getProjectEntity());
+    $project = $event->getProjectEntity();
+    $flavor = $project->getFlavor();
+    if ($event->preserve_flavor && null !== $flavor && '' !== $flavor) {
+      return;
+    }
+
+    $this->checkFlavor($project);
   }
 
   public function checkFlavor(Project $project): void
