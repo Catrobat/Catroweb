@@ -103,15 +103,20 @@ class UtilityApi extends AbstractApiController implements UtilityApiInterface
   #[\Override]
   public function languagesGet(string $accept_language, int &$responseCode, array &$responseHeaders): array
   {
-    // Browsers send a weighted list of languages, Locale::lookup() takes a single one.
-    $preferred = AcceptHeader::fromString($accept_language)->first()?->getValue() ?? 'en';
-    // lookup() answers in lower case, which misses the names for a script or region (sr_Latn, zh_TW).
-    $locale = \Locale::canonicalize(\Locale::lookup(
-      array_keys(Locales::getNames()),
-      str_replace('-', '_', $preferred),
-      true,
-      'en',
-    ) ?? 'en');
+    $supported_locales = array_keys(Locales::getNames());
+    $locale = 'en';
+    foreach (AcceptHeader::fromString($accept_language)->all() as $preference) {
+      if ($preference->getQuality() <= 0) {
+        break;
+      }
+
+      $match = \Locale::lookup($supported_locales, str_replace('-', '_', $preference->getValue()), true, '');
+      if (null !== $match && '' !== $match) {
+        // lookup() returns lowercase names, including script and region codes.
+        $locale = \Locale::canonicalize($match);
+        break;
+      }
+    }
 
     $locales = [];
     foreach (Locales::getNames($locale) as $key => $value) {
