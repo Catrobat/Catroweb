@@ -744,7 +744,3 @@
 .cv-decl-chip.cv-decl-chip--hidden {
   display: none;
 }
-/* LegacyBase.css hides every placeholder with !important */
-.cv-decl-filter::placeholder {
-  color: light-dark(#6c757d, #999) !important;
-}
