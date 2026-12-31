@@ -325,28 +325,40 @@ export default class extends Controller {
   }
 
   async confirmDeleteComment(event) {
+    const triggerButton = event.currentTarget
     const commentId =
-      event.currentTarget.dataset.commentId ||
+      triggerButton.dataset.commentId ||
       event.target.closest('[data-comment-id]')?.dataset.commentId
 
-    const { default: Swal } = await import('sweetalert2')
-    const result = await Swal.fire({
-      title: this.element.dataset.transAreYouSure || 'Are you sure?',
-      text: this.element.dataset.transNoWayOfReturn || 'This cannot be undone.',
-      icon: 'warning',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-      confirmButtonText: this.element.dataset.transDeleteIt || 'Delete',
-      cancelButtonText: this.element.dataset.transCancel || 'Cancel',
-    })
+    const run = async () => {
+      const { default: Swal } = await import('sweetalert2')
+      const result = await Swal.fire({
+        title: this.element.dataset.transAreYouSure || 'Are you sure?',
+        text: this.element.dataset.transNoWayOfReturn || 'This cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        allowOutsideClick: false,
+        customClass: {
+          confirmButton: 'btn btn-primary',
+          cancelButton: 'btn btn-outline-primary',
+        },
+        buttonsStyling: false,
+        confirmButtonText: this.element.dataset.transDeleteIt || 'Delete',
+        cancelButtonText: this.element.dataset.transCancel || 'Cancel',
+        didClose: () => {
+          if (triggerButton?.isConnected) triggerButton.focus?.()
+        },
+      })
 
-    if (result.isConfirmed) {
-      await this.deleteComment(commentId)
+      if (result.isConfirmed) {
+        await this.deleteComment(commentId)
+      }
+    }
+
+    if (triggerButton) {
+      await withDisabledButton(triggerButton, run)
+    } else {
+      await run()
     }
   }
 
