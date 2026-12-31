@@ -19,9 +19,9 @@ class ScratchToCatrobatConverter
    * import, or all at once with catro:scratch:reconvert. 2: loops yield a frame per pass, like Scratch. 4: "create
    * clone of <sprite>" is a native CloneBrick. 5: collision checks use converted sprite names. 6: sounds picked by a
    * value are played. 7: texts in costumes have Scratch's fonts. 8: drums and instruments picked by a value are the one
-   * Scratch picks. 9: pen color, saturation and brightness can be changed.
+   * Scratch picks. 9: pen color, saturation and brightness can be changed. 10: "repeat" rounds the number of times.
    */
-  public const int VERSION = 9;
+  public const int VERSION = 10;
 
   private const string SCENE = 'Scene';
   private const int MAX_BLOCKS = 100_000;

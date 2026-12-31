@@ -102,6 +102,12 @@ final class Formula
     return self::fn('FALSE');
   }
 
+  /** Scratch rounds a number of repetitions, where Catroid cuts it off: "repeat (9 / 2)" runs 5 times, not 4. */
+  public function rounded(): self
+  {
+    return 'NUMBER' === $this->type && ctype_digit((string) $this->value) ? $this : self::fn('ROUND', $this);
+  }
+
   public function toElement(\DOMDocument $doc, string $name, array $attributes = []): \DOMElement
   {
     $element = $doc->createElement($name);

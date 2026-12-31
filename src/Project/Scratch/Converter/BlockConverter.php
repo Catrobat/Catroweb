@@ -404,7 +404,7 @@ final class BlockConverter
 
         // control
       case 'control_wait': return [$this->brick('WaitBrick', ['TIME_TO_WAIT_IN_SECONDS' => $this->number($b, 'DURATION')])];
-      case 'control_repeat': return [$this->brick('RepeatBrick', ['TIMES_TO_REPEAT' => $this->number($b, 'TIMES')], [$this->list('loopBricks', $this->loopBody($sub, counted: true))])];
+      case 'control_repeat': return [$this->brick('RepeatBrick', ['TIMES_TO_REPEAT' => $this->number($b, 'TIMES')->rounded()], [$this->list('loopBricks', $this->loopBody($sub, counted: true))])];
       case 'control_forever': return [$this->brick('ForeverBrick', [], [$this->list('loopBricks', $this->loopBody($sub))])];
       case 'control_if': return [$this->brick('IfThenLogicBeginBrick', ['IF_CONDITION' => $this->condition($b, 'CONDITION')], [$this->list('ifBranchBricks', $sub())])];
       case 'control_if_else':

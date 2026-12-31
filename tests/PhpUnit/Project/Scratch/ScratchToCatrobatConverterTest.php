@@ -727,6 +727,30 @@ final class ScratchToCatrobatConverterTest extends TestCase
     yield 'empty forever' => ['control_forever', [], true];
   }
 
+  public function testRepeatRoundsTheNumberOfTimesLikeScratch(): void
+  {
+    $times = static function (array $input): \DOMElement {
+      $xml = self::convertBlocks([
+        'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'repeat', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+        'repeat' => ['opcode' => 'control_repeat', 'next' => null, 'inputs' => ['TIMES' => $input], 'fields' => []],
+        'x' => ['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]],
+      ], ['variables' => ['v1' => ['x', 0]]]);
+      $formulas = (new \DOMXPath($xml))->query('//brick[@type="RepeatBrick"]/formulaList/formula');
+      $formula = false === $formulas ? null : $formulas->item(0);
+      self::assertInstanceOf(\DOMElement::class, $formula);
+
+      return $formula;
+    };
+
+    $computed = $times([3, 'x', [6, '10']]);
+    foreach (['4.4' => 4.0, '4.5' => 5.0, '0.5' => 1.0, '3' => 3.0, '-0.5' => 0.0] as $x => $runs) {
+      $this->assertSame($runs, self::evaluate($computed, (float) $x), 'repeat '.$x);
+    }
+
+    $this->assertSame(3.0, self::evaluate($times([1, [6, '2.5']]), 0.0));
+    $this->assertSame('NUMBER', self::child($times([1, [6, '10']]), 'type')?->textContent); // whole numbers stay as they are
+  }
+
   public function testALoopWaitsForTheNextTickOfA30PerSecondClock(): void
   {
     $xml = self::convertBlocks([
