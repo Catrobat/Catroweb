@@ -17,6 +17,11 @@ for (const invalid of [false, true]) {
         showErrorList: () => calls.push('validation'),
       },
       console: { error() {} },
+      AcceptLanguage: class {
+        get() {
+          return 'en'
+        }
+      },
     })
     new Request(
       '/profile',

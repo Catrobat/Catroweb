@@ -16,6 +16,26 @@ const { ApiDeleteFetch, ApiPatchFetch } = await import('../../assets/Api/ApiHelp
 hooks.deregister()
 const { default: MessageDialogs } = await import(dialogsUrl)
 
+test('PATCH asks for errors in the site language', async (t) => {
+  let headers
+  globalThis.document = { getElementById: () => ({ dataset: { appLanguage: 'de_DE' } }) }
+  globalThis.window = {
+    fetch: async (_url, options) => {
+      headers = options.headers
+      return new Response(null, { status: 204 })
+    },
+  }
+  t.after(() => {
+    delete globalThis.document
+    delete globalThis.window
+  })
+
+  new ApiPatchFetch('/test', {}, 'Test request', 'Fallback error', () => {}).run()
+  await setImmediate()
+
+  assert.equal(headers['Accept-Language'], 'de_DE')
+})
+
 for (const [method, createRequest] of [
   ['PATCH', (...args) => new ApiPatchFetch('/test', {}, 'Test request', ...args)],
   ['DELETE', (...args) => new ApiDeleteFetch('/test', 'Test request', ...args)],
