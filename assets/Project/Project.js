@@ -1,5 +1,6 @@
 import { Modal, Tab } from 'bootstrap'
 import { ApiDeleteFetch, ApiFetch } from '../Api/ApiHelper'
+import { saveBlob } from '../Components/SaveBlob.js'
 import '@material/web/iconbutton/icon-button.js'
 import '@material/web/menu/menu-item.js'
 import '@material/web/menu/menu.js'
@@ -230,15 +231,7 @@ export const Project = (config) => {
         delete activeDownloads[suffix]
 
         // Trigger browser download
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.style.display = 'none'
-        a.href = url
-        a.download = filename
-        document.body.appendChild(a)
-        a.click()
-        window.URL.revokeObjectURL(url)
-        a.remove()
+        saveBlob(blob, filename)
 
         // Switch to complete state
         showDownloadState('complete', suffix)
