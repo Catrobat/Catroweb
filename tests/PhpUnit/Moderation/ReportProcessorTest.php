@@ -708,8 +708,9 @@ final class ReportProcessorTest extends TestCase
     $processor->resolveReport($report, $this->createUserStub('admin-id'), 'accept');
   }
 
+  #[DataProvider('provideBrigadingAlerts')]
   #[Group('unit')]
-  public function testBrigadingDetectionSkipsAutoHide(): void
+  public function testBrigadingDetectionSkipsAutoHide(bool $alerted, int $expected_notifications): void
   {
     $visibility = $this->createStub(ContentVisibilityManager::class);
     $visibility->method('contentExists')->willReturn(true);
@@ -723,10 +724,11 @@ final class ReportProcessorTest extends TestCase
     $report_repo->method('hasUserAlreadyReported')->willReturn(false);
     $report_repo->method('getCumulativeTrustScore')->willReturn(15.0);
     $report_repo->method('getRecentReportVelocity')->willReturn(6);
+    $report_repo->method('hasBrigadingAlertForPendingReports')->willReturn($alerted);
 
     $auto_mod = $this->createMock(AutoModerationService::class);
     $auto_mod->expects($this->never())->method('autoHideContent');
-    $auto_mod->expects($this->once())
+    $auto_mod->expects($this->exactly($expected_notifications))
       ->method('notifyAdminsOfSuspectedBrigading')
       ->with(ContentType::Project, 'project-id', 15.0, 6)
     ;
@@ -749,6 +751,13 @@ final class ReportProcessorTest extends TestCase
     );
 
     $this->assertFalse($result['auto_hidden']);
+  }
+
+  public static function provideBrigadingAlerts(): \Generator
+  {
+    // The score was past the threshold before this report in both cases.
+    yield 'admins not told yet' => [false, 1];
+    yield 'admins already told' => [true, 0];
   }
 
   /**

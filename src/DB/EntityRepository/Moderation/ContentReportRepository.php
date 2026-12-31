@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DB\EntityRepository\Moderation;
 
+use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Enum\ReportState;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -101,6 +102,31 @@ class ContentReportRepository extends ServiceEntityRepository
       ->setParameter('since', $since)
       ->getQuery()
       ->getSingleScalarResult()
+    ;
+  }
+
+  /**
+   * Whether admins were told about suspected brigading since the oldest pending report. A later burst, after those
+   * reports are resolved, is a new one.
+   */
+  public function hasBrigadingAlertForPendingReports(string $content_type, string $content_id): bool
+  {
+    $oldest_pending = 'SELECT MIN(r.created_at) FROM '.ContentReport::class.' r
+      WHERE r.content_type = :content_type AND r.content_id = :content_id AND r.state = :state';
+
+    return (int) $this->getEntityManager()->createQueryBuilder()
+      ->select('COUNT(a.id)')
+      ->from(ContentModerationAction::class, 'a')
+      ->where('a.content_type = :content_type')
+      ->andWhere('a.content_id = :content_id')
+      ->andWhere('a.action = :action')
+      ->andWhere('a.created_at >= ('.$oldest_pending.')')
+      ->setParameter('content_type', $content_type)
+      ->setParameter('content_id', $content_id)
+      ->setParameter('action', ContentModerationAction::ACTION_BRIGADING_SUSPECTED)
+      ->setParameter('state', ReportState::New->value)
+      ->getQuery()
+      ->getSingleScalarResult() > 0
     ;
   }
 
