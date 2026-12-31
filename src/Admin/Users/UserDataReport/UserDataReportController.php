@@ -53,7 +53,7 @@ class UserDataReportController extends CRUDController
 
   protected function getUserNotifications(string $user_id): array
   {
-    return $this->notification_repository->findBy(['user' => $user_id], ['id' => 'DESC']);
+    return $this->notification_repository->findBy(['user' => $user_id], ['created_at' => 'DESC', 'id' => 'DESC']);
   }
 
   protected function getReportedProjects(string $user_id): mixed
