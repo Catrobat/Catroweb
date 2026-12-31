@@ -30,7 +30,8 @@ export default class extends AjaxController {
     this.captchaWidget = null
   }
 
-  async requestManagementLink() {
+  async requestManagementLink(event) {
+    event?.preventDefault()
     const emailInput = document.getElementById('parent-email')
     const email = emailInput?.value?.trim() || ''
 
