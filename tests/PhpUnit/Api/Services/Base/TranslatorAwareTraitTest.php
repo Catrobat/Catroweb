@@ -117,7 +117,31 @@ final class TranslatorAwareTraitTest extends TestCase
       ['de_De', 'de_DE'],
       ['de_AT', 'de_DE'],
       ['DE', 'de_DE'],
+      ['eu-ES,eu;q=0.9,en;q=0.8', 'eu_ES'],
+      ['pa', 'pa_IN'],
     ];
+  }
+
+  #[Group('integration')]
+  #[DataProvider('provideTranslationFileLocales')]
+  public function testEveryTranslationFileLocaleIsKept(string $locale): void
+  {
+    $this->assertSame($locale, $this->object->sanitizeLocale($locale));
+    $this->assertSame($locale, $this->object->sanitizeLocale(str_replace('_', '-', $locale)));
+    // A bare language code must not end up in English either.
+    $language = explode('_', $locale)[0];
+    $this->assertStringStartsWith($language.'_', $this->object->sanitizeLocale($language));
+  }
+
+  public static function provideTranslationFileLocales(): \Generator
+  {
+    foreach (glob(dirname(__DIR__, 5).'/translations/catroweb.*.yaml') ?: [] as $file) {
+      $locale = explode('.', basename($file))[1];
+      // The source language: a bare "en" becomes "en_UK", which falls back to it.
+      if ('en' !== $locale) {
+        yield $locale => [$locale];
+      }
+    }
   }
 
   #[Group('unit')]
