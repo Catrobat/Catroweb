@@ -41,7 +41,7 @@ test('the featured video has a native play button and focuses the named player',
   banner.carouselInstance = { pause: t.mock.fn() }
   const slide = { title: 'Learn to draw', videoUrl: 'https://www.youtube.com/embed/example' }
 
-  assert.equal(banner.createVideoSlide(slide, 0), button)
+  assert.equal(banner.createVideoSlide(slide, 0, new EventTarget()), button)
   assert.equal(button.type, 'button')
   assert.deepEqual(button.setAttribute.mock.calls[0].arguments, [
     'aria-label',
@@ -87,6 +87,7 @@ test('the featured video keeps the query of its address and still autoplays', (t
   banner.createVideoSlide(
     { videoUrl: 'https://www.youtube.com/embed/example?si=abc123&start=30' },
     0,
+    new EventTarget(),
   )
   button.addEventListener.mock.calls[0].arguments[1]()
 
@@ -172,3 +173,48 @@ for (const prefersReducedMotion of [false, true]) {
     assert.equal(banner.carouselInstance.options.interval, 5000)
   })
 }
+
+test('leaving a featured video stops playback and restores the play button', (t) => {
+  const players = []
+  const button = {
+    setAttribute() {},
+    appendChild() {},
+    addEventListener: t.mock.fn(),
+    replaceWith: t.mock.fn(),
+  }
+  globalThis.document = {
+    getElementById: () => ({ dataset: { transPlayVideo: 'Play video' } }),
+    createElement(tag) {
+      if (tag === 'button') return button
+      if (tag === 'iframe') {
+        const iframe = { focus() {}, style: {}, replaceWith: t.mock.fn() }
+        players.push(iframe)
+        return iframe
+      }
+      return { setAttribute() {} }
+    },
+  }
+  t.after(() => delete globalThis.document)
+
+  const banner = new FeaturedBanner('featured-slider')
+  t.mock.method(banner, 'createSlideImage', () => ({}))
+  const carousel = new EventTarget()
+  banner.createVideoSlide({ videoUrl: 'https://www.youtube.com/embed/example' }, 0, carousel)
+  const activate = button.addEventListener.mock.calls[0].arguments[1]
+  const leave = (from) =>
+    carousel.dispatchEvent(Object.assign(new Event('slid.bs.carousel'), { from }))
+
+  activate()
+  assert.deepEqual(button.replaceWith.mock.calls[0].arguments, [players[0]])
+  leave(1)
+  assert.equal(players[0].replaceWith.mock.callCount(), 0)
+
+  leave(0)
+  assert.deepEqual(players[0].replaceWith.mock.calls[0]?.arguments, [button])
+
+  activate()
+  assert.deepEqual(button.replaceWith.mock.calls[1].arguments, [players[1]])
+  leave(0)
+  assert.equal(players[0].replaceWith.mock.callCount(), 1)
+  assert.deepEqual(players[1].replaceWith.mock.calls[0].arguments, [button])
+})
