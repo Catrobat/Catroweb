@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Controller\Studio;
 
+use App\Application\Controller\Security\LoginRedirectTrait;
 use App\DB\Entity\User\User;
 use App\Studio\StudioManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,6 +14,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class StudioController extends AbstractController
 {
+  use LoginRedirectTrait;
+
   public function __construct(
     protected StudioManager $studio_manager,
   ) {
@@ -32,10 +35,10 @@ class StudioController extends AbstractController
   }
 
   #[Route(path: '/studio/create', name: 'studio_new', methods: ['GET'])]
-  public function studioNew(): Response
+  public function studioNew(Request $request): Response
   {
     if (!$this->getUser()) {
-      return $this->redirectToRoute('login');
+      return $this->redirectToLogin($request);
     }
 
     return $this->render('Studio/CreatePage.html.twig');
@@ -49,16 +52,14 @@ class StudioController extends AbstractController
   public function joinWithCode(Request $request, string $code): Response
   {
     if (!$this->getUser()) {
-      $request->getSession()->set('catroweb_login_redirect', $request->getUri());
-
-      return $this->redirectToRoute('login');
+      return $this->redirectToLogin($request);
     }
 
     return $this->render('Studio/JoinWithCodePage.html.twig', ['code' => $code]);
   }
 
   #[Route(path: '/studio/{id}', name: 'studio_details', methods: ['GET'])]
-  public function studioDetails(string $id): Response
+  public function studioDetails(Request $request, string $id): Response
   {
     $studio = $this->studio_manager->findStudioById($id);
     if (null === $studio || $studio->getAutoHidden() || !$studio->isIsEnabled()) {
@@ -75,7 +76,7 @@ class StudioController extends AbstractController
     }
 
     if (!$studio->isIsPublic() && null === $user) {
-      return $this->redirectToRoute('login');
+      return $this->redirectToLogin($request);
     }
 
     return $this->render('Studio/DetailsPage.html.twig', [
