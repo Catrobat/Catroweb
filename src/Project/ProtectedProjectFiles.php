@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 /** Resolves files only after the caller has applied the relevant project access policy. */
 final class ProtectedProjectFiles
 {
+  /** Lets an SVG opened directly draw itself, but never run script in the site's origin. */
+  final public const string SVG_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:";
+
   public function __construct(
     #[Autowire('%catrobat.file.extract.dir%')]
     private readonly string $extract_dir,
@@ -96,7 +99,7 @@ final class ProtectedProjectFiles
     $uri = '/__protected-project-resources/extract/'.$id.'/'.implode('/', array_map(rawurlencode(...), $parts));
     $response = new ProtectedProjectFileResponse($file, $uri, $attachment ? 'application/octet-stream' : ($is_svg ? 'image/svg+xml' : $mime), allow_acceleration: !$is_svg);
     if ($is_svg) {
-      $response->headers->set('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:");
+      $response->headers->set('Content-Security-Policy', self::SVG_CSP);
     }
     $response->setContentDisposition($attachment ? ResponseHeaderBag::DISPOSITION_ATTACHMENT : ResponseHeaderBag::DISPOSITION_INLINE, str_replace('\\', '_', basename($file)), '' === $extension ? 'asset' : 'asset.'.$extension);
 
@@ -135,11 +138,16 @@ final class ProtectedProjectFiles
   private function safePath(string $path): bool
   {
     // A backslash is an ordinary filename character here (Catroid keeps imported names such as "Files\Enter.ogg").
-    if ('' === $path || str_contains($path, '%') || preg_match('/[\x00-\x1f\x7f]/', $path)) {
+    if ('' === $path || preg_match('/[\x00-\x1f\x7f]/', $path)) {
       return false;
     }
-    foreach (explode('/', $path) as $part) {
+    $parts = explode('/', $path);
+    foreach ($parts as $index => $part) {
       if ('' === $part || '.' === $part || '..' === $part) {
+        return false;
+      }
+      // Only a scene folder holds a literal "%" (Catroid names the scene "A: B" folder "A%3A B"): a path is never decoded here.
+      if (str_contains($part, '%') && !(0 === $index && 3 === count($parts))) {
         return false;
       }
     }

@@ -6,8 +6,10 @@ namespace App\Moderation;
 
 use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
+use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\DB\EntityRepository\Moderation\ContentReportRepository;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportCategory;
@@ -29,6 +31,8 @@ class ReportProcessor
   /** Hide the content and ban (profile-hide) its owner. */
   public const string ACTION_ACCEPT = 'accept';
   public const string ACTION_REJECT = 'reject';
+  /** Reject, and mark the reported project not for kids. Admin queue only, so not in ACTIONS (API and CLI). */
+  public const string ACTION_REJECT_NOT_FOR_KIDS = 'reject_not_for_kids';
   /** Hide the content, warn the owner, no ban. For user reports: clear the profile texts instead of hiding. */
   public const string ACTION_HIDE_WARN = 'hide_warn';
   /** Keep the content visible, warn the owner. */
@@ -40,9 +44,13 @@ class ReportProcessor
   public const string NOTIFICATION_ADMIN_HIDE_WARNING = 'admin_hide_warning';
   /** ModerationNotification::moderation_action telling the owner an admin accepted a report and hid the content. */
   public const string NOTIFICATION_ADMIN_HIDDEN = 'admin_hidden';
+  /** ModerationNotification::moderation_action telling a reporter the decision, translated when shown. */
+  public const string NOTIFICATION_REPORT_ACCEPTED = 'report_accepted';
+  public const string NOTIFICATION_REPORT_REJECTED = 'report_rejected';
 
   public function __construct(
     private readonly ContentReportRepository $report_repository,
+    private readonly ContentModerationActionRepository $action_repository,
     private readonly TrustScoreCalculator $trust_calculator,
     private readonly AutoModerationService $auto_moderation,
     private readonly ContentVisibilityManager $visibility_manager,
@@ -137,13 +145,20 @@ class ReportProcessor
   {
     $audit_action = match ($action) {
       self::ACTION_ACCEPT => ContentModerationAction::ACTION_ADMIN_CONFIRMED,
-      self::ACTION_REJECT => ContentModerationAction::ACTION_ADMIN_REVERSED,
+      self::ACTION_REJECT, self::ACTION_REJECT_NOT_FOR_KIDS => ContentModerationAction::ACTION_ADMIN_REVERSED,
       // A reported user is not hidden by hide_warn (profile texts are cleared), so that is a plain warning.
       self::ACTION_HIDE_WARN => ContentType::User->value === $report->getContentType() ? ContentModerationAction::ACTION_ADMIN_WARNED : ContentModerationAction::ACTION_ADMIN_HIDE_WARNED,
       self::ACTION_WARN => ContentModerationAction::ACTION_ADMIN_WARNED,
       default => throw new \InvalidArgumentException('Invalid action: '.$action),
     };
-    $state = self::ACTION_REJECT === $action ? ReportState::Rejected : ReportState::Accepted;
+    $state = in_array($action, [self::ACTION_REJECT, self::ACTION_REJECT_NOT_FOR_KIDS], true) ? ReportState::Rejected : ReportState::Accepted;
+    $project = null;
+    if (self::ACTION_REJECT_NOT_FOR_KIDS === $action) {
+      $project = ContentType::Project->value === $report->getContentType() ? $this->entity_manager->find(Project::class, $report->getContentId()) : null;
+      if (!$project instanceof Project) {
+        throw new \InvalidArgumentException('Only a reported project can be marked not for kids');
+      }
+    }
 
     $content_type = ContentType::from($report->getContentType());
     $content_id = $report->getContentId();
@@ -169,20 +184,17 @@ class ReportProcessor
         $this->warnContentOwner($report, $message);
         break;
       default:
-        // Only restore content visibility if no other active (new/accepted) reports exist.
-        // This prevents un-hiding content that was legitimately reported by others.
-        $report_id = $report->getId();
-        $has_other_reports = null !== $report_id && $this->report_repository->hasOtherActiveReports(
-          $report->getContentType(),
-          $content_id,
-          $report_id,
-        );
-        if (!$has_other_reports) {
+        // Other pending reports don't keep the content hidden: they are rejected below, together with this one.
+        // An admin's hide or ban does, and the audit row must not read as if it had been lifted.
+        if ($this->visibility_manager->isContentHidden($content_type, $content_id)
+            && $this->action_repository->isHiddenByAdmin($content_type->value, $content_id)) {
+          $audit_action = ContentModerationAction::ACTION_REPORT_REJECTED;
+        } else {
           $this->visibility_manager->showContent($content_type, $content_id);
         }
     }
 
-    $all_reports = $this->resolveRelatedReports($report, $state, $admin, $now);
+    $resolved_reports = $this->resolveRelatedReports($report, $state, $admin, $now);
 
     $audit = new ContentModerationAction();
     $audit->setContentType($report->getContentType());
@@ -192,11 +204,23 @@ class ReportProcessor
     $audit->setNote('Report #'.$report->getId().' resolved via admin: '.$action);
     $this->entity_manager->persist($audit);
 
+    if ($project instanceof Project) {
+      // Its own row: the reject row above keeps the meaning isHiddenByAdmin() and purge-hidden read from it.
+      $project->setNotForKids(Project::NOT_FOR_KIDS_MODERATOR);
+      $nfk_audit = new ContentModerationAction();
+      $nfk_audit->setContentType(ContentType::Project->value);
+      $nfk_audit->setContentId($content_id);
+      $nfk_audit->setAction(ContentModerationAction::ACTION_ADMIN_NOT_FOR_KIDS);
+      $nfk_audit->setPerformedBy($admin);
+      $nfk_audit->setNote('Report #'.$report->getId());
+      $this->entity_manager->persist($nfk_audit);
+    }
+
     if ($report->getReporter() instanceof User) {
       $this->trust_calculator->invalidate($report->getReporter());
     }
 
-    $this->notifyReporters($report, $all_reports, $state, $content_type);
+    $this->notifyReporters($report, $resolved_reports, $state, $content_type);
 
     $this->entity_manager->flush();
   }
@@ -251,7 +275,9 @@ class ReportProcessor
   }
 
   /**
-   * @return ContentReport[]
+   * Resolves every other pending report on the content the same way.
+   *
+   * @return ContentReport[] the reports this decision resolved, including the primary one, but none resolved earlier
    */
   private function resolveRelatedReports(ContentReport $primary, ReportState $state, User $admin, \DateTime $now): array
   {
@@ -260,6 +286,7 @@ class ReportProcessor
       $primary->getContentId()
     );
 
+    $resolved_reports = [$primary];
     foreach ($related_reports as $related) {
       if ($related->getId() === $primary->getId()) {
         continue;
@@ -270,26 +297,27 @@ class ReportProcessor
       $related->setState($state->value);
       $related->setResolvedAt($now);
       $related->setResolvedBy($admin);
+      $resolved_reports[] = $related;
       if (null !== $related->getReporter()) {
         $this->trust_calculator->invalidate($related->getReporter());
       }
     }
 
-    return $related_reports;
+    return $resolved_reports;
   }
 
   /**
-   * @param ContentReport[] $all_reports
+   * @param ContentReport[] $resolved_reports
    */
-  private function notifyReporters(ContentReport $primary_report, array $all_reports, ReportState $state, ContentType $content_type): void
+  private function notifyReporters(ContentReport $primary_report, array $resolved_reports, ReportState $state, ContentType $content_type): void
   {
     $notified_users = [];
-    $action = ReportState::Accepted === $state ? 'report_accepted' : 'report_rejected';
+    $action = ReportState::Accepted === $state ? self::NOTIFICATION_REPORT_ACCEPTED : self::NOTIFICATION_REPORT_REJECTED;
     $message = ReportState::Accepted === $state
       ? 'Your report regarding a '.$content_type->value.' has been reviewed and accepted.'
       : 'Your report regarding a '.$content_type->value.' has been reviewed and rejected.';
 
-    foreach ($all_reports as $report) {
+    foreach ($resolved_reports as $report) {
       $reporter = $report->getReporter();
       if (!$reporter instanceof User) {
         continue;

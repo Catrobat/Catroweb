@@ -15,10 +15,13 @@
         Just add your logic to the source code (UpdateSpecialCommand.php) and trigger the command.
         Typically, this is done automatically during the deployment.
       </p>
-      <a id="btn-update-database" class="btn btn-large btn-primary" href="{{ updateSpecialUrl }}">
-        <i class="glyphicon glyphicon-refresh"></i>
-        Manually trigger the database update
-      </a>
+      <form method="post" action="{{ updateSpecialUrl }}" style="display: inline-block;">
+        <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
+        <button type="submit" id="btn-update-database" class="btn btn-large btn-primary">
+          <i class="glyphicon glyphicon-refresh"></i>
+          Manually trigger the database update
+        </button>
+      </form>
     </div>
   </div>
 {% endblock %}

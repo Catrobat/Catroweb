@@ -7,7 +7,7 @@ Slow work runs outside web requests, on workers that each consume one queue, so 
 | `scratch`                    | Scratch imports (`ConvertScratchProject`), one at a time                                                              |
 | `uploads`                    | Completing resumable uploads that asked for it (`CompleteProjectUpload`)                                              |
 | `mail`                       | Mail delivery (`SendMail`), so a verification mail never waits behind other jobs                                      |
-| `default`                    | Follower notifications for a new project, code view exports, NSFW image scans (`ScanContentImages`)                   |
+| `default`                    | Follower notifications, code view exports, NSFW scans, search re-index after a rename (`ReindexUserProjects`)         |
 | `translation`                | Project machine translations (`TranslateProject`), no retries: a visitor waits on them                                |
 | `cleanup`                    | Bulk clean-ups that queue one batch after the next while work is left (`GarbageCollectOrphanedAssets`)                |
 | `scheduler_maintenance`      | Fast periodic tasks (popularity, rankings, achievements, small clean-ups)                                             |
@@ -41,7 +41,7 @@ journalctl -u catroweb-worker@scratch -f
 ```
 
 - **Deploys** run `messenger:stop-workers` (`deploy.php`, task `restart:workers`): each worker exits after its current job, and systemd (`Restart=always`) starts it again from the new release. The signal lives in the database (`cache_items`, `config/packages/cache.php`), not in `var/cache`, because each release has its own `var/cache` and the old workers would never see it. No sudo is needed. `check:workers` stops a deploy before it changes anything if the workers are not running. On `systemctl stop`/`restart` systemd sends SIGTERM to the worker only (`KillMode=mixed`), which finishes its current job first (up to `TimeoutStopSec`).
-- **Failed jobs**: a job is retried up to three times (growing delay, at most 10 minutes), then moves to the `failed` queue and its `background_job` row fails. See them at `/admin/system/background-tasks/list`: "Retry" queues the job again on its own queue, "Delete" drops it. A job row left unfinished by a killed worker counts as dead after 30 minutes and is failed by the hourly clean-up.
+- **Failed jobs**: a job is retried up to three times (growing delay, at most 10 minutes), then moves to the `failed` queue and its `background_job` row fails. Bugsnag only gets this last failure. See them at `/admin/system/background-tasks/list`: "Retry" queues the job again on its own queue, "Delete" drops it. A job row left unfinished by a killed worker counts as dead after 30 minutes and is failed by the hourly clean-up.
 - **Monitoring**: the Background tasks admin page; Grafana's "Background jobs" row; `catroweb-watchdog` alerts when a worker is not running, when jobs wait longer than 15 minutes, and when a job failed for good.
 - A worker restarts itself every hour (`--time-limit`) and after a job that took it over 512 MB (`--memory-limit`).
 

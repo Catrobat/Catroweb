@@ -1,25 +1,20 @@
 /* global globalConfiguration */
 /* global projectConfiguration */
 
-import '@material/web/textfield/filled-text-field.js'
-import '@material/web/fab/fab.js'
 import '../Components/FullscreenListModal'
+import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { prepareImageFileForUpload, readFileAsDataUrl } from '../Components/ImageUploadHelper'
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import { TranslateComments } from '../Translate/TranslateComments'
 import { TranslateProject } from '../Translate/TranslateProject'
 import { Project } from './Project'
 import { ProjectComments } from './ProjectComments'
 import { ProjectCredits } from './ProjectCredits'
 import { ProjectDescription } from './ProjectDescription'
-import { ProjectEditor } from './ProjectEditor'
-import { ProjectEditorModel } from './ProjectEditorModel'
-import { ProjectEditorNavigation } from './ProjectEditorNavigation'
-import { ProjectEditorTextField } from './ProjectEditorTextField'
-import { ProjectEditorTextFieldModel } from './ProjectEditorTextFieldModel'
 import { ProjectList } from './ProjectList'
 import { ProjectName } from './ProjectName'
 import './RemixGraphInline'
@@ -29,7 +24,7 @@ import './ProjectPage.css'
 const projectElement = document.querySelector('.js-project')
 const projectDescriptionCreditsElement = document.querySelector('.js-project-description-credits')
 const projectCommentsElement = document.querySelector('.js-project-comments')
-const appLanguageElement = document.querySelector('#app-language')
+const { visitorLocale } = document.querySelector('#app-language').dataset
 const projectId = projectElement.dataset.projectId
 const baseUrl = projectElement.dataset.baseUrl
 const isMyProject = projectElement.dataset.myProject === 'true'
@@ -40,13 +35,13 @@ const isWebview = projectElement.dataset.isWebview === 'true'
 const earlyInits = initEarlyComponents()
 
 // Project data fetch — renders metadata, then inits data-dependent components
-fetchProjectData().then((data) => {
+fetchProjectData().then(async (data) => {
   if (!data) {
     removeSkeletons()
     return
   }
   renderProjectMetadata(data)
-  initComponents(data, earlyInits)
+  initComponents(data, isMyProject ? await initEditor(earlyInits) : null)
 })
 
 function fetchProjectData() {
@@ -82,12 +77,25 @@ function initEarlyComponents() {
   const routing = document.getElementById('js-api-routing')
   const languagesUrl = routing ? routing.dataset.languages : '/languages'
   const languagesPromise = isMyProject
-    ? fetch(languagesUrl)
-        .then((r) => r.json())
+    ? fetch(languagesUrl, { headers: { 'Accept-Language': new AcceptLanguage().get() } })
+        .then((r) => {
+          if (!r.ok) {
+            throw new Error(`HTTP ${r.status}`)
+          }
+          return r.json()
+        })
         .catch(() => ({}))
     : null
 
-  return { languagesPromise }
+  // Only the owner can edit: other visitors don't download the editor
+  const editorPromise = isMyProject ? import('./ProjectEditorSetup') : null
+
+  return { languagesPromise, editorPromise }
+}
+
+async function initEditor({ languagesPromise, editorPromise }) {
+  const { initProjectEditor } = await editorPromise
+  return initProjectEditor(projectId, projectDescriptionCreditsElement, languagesPromise)
 }
 
 function removeSkeletons() {
@@ -297,13 +305,13 @@ function renderTagsAndExtensions(data) {
 
   if (!hasTags && !hasExtensions) return
 
-  const searchUrl = projectElement.dataset.searchUrl || '/search?q=__QUERY__'
+  const browseUrl = projectElement.dataset.browseUrl || '/projects'
 
-  const renderPillSection = (id, titleOne, titleOther, items, keys) => {
+  const renderPillSection = (id, titleOne, titleOther, items, keys, queryParam) => {
     const title = keys.length === 1 ? titleOne : titleOther
     let sectionHtml = `<div id="${id}"><p>${escapeHtml(title)}:</p><div class="list">`
     keys.forEach((key) => {
-      const url = searchUrl.replace('__QUERY__', encodeURIComponent(key))
+      const url = `${browseUrl}?${queryParam}=${encodeURIComponent(key)}`
       sectionHtml += `<a href="${url}"><span class="badge rounded-pill bg-primary">${escapeHtml(items[key])}</span></a>`
     })
     sectionHtml += '</div></div>'
@@ -319,6 +327,7 @@ function renderTagsAndExtensions(data) {
       projectElement.dataset.transExtensionsTitleOther || 'Extensions',
       extensions,
       extensionKeys,
+      'extension',
     )
   }
 
@@ -329,6 +338,7 @@ function renderTagsAndExtensions(data) {
       projectElement.dataset.transTagsTitleOther || 'Tags',
       tags,
       tagKeys,
+      'tag',
     )
   }
 
@@ -434,56 +444,11 @@ function renderDownloadButtons(data) {
   }
 }
 
-function initComponents(data, earlyInits) {
-  let editorNavigation = null
-
-  if (isMyProject) {
-    const nameEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'name',
-      true,
-      document.querySelector('#name').textContent.trim(),
-    )
-    new ProjectEditorTextField(nameEditorTextFieldModel)
-
-    const descriptionEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'description',
-      projectDescriptionCreditsElement.dataset.hasDescription === 'true',
-      document.querySelector('#description').textContent.trim(),
-    )
-    new ProjectEditorTextField(descriptionEditorTextFieldModel)
-
-    const creditsEditorTextFieldModel = new ProjectEditorTextFieldModel(
-      projectId,
-      'credits',
-      projectDescriptionCreditsElement.dataset.hasCredits === 'true',
-      document.querySelector('#credits').textContent.trim(),
-    )
-    new ProjectEditorTextField(creditsEditorTextFieldModel)
-
-    const projectEditorModel = new ProjectEditorModel(
-      projectId,
-      [nameEditorTextFieldModel, descriptionEditorTextFieldModel, creditsEditorTextFieldModel],
-      earlyInits.languagesPromise,
-    )
-    const projectEditor = new ProjectEditor(
-      projectDescriptionCreditsElement,
-      projectId,
-      projectEditorModel,
-    )
-
-    editorNavigation = new ProjectEditorNavigation(
-      projectDescriptionCreditsElement,
-      projectId,
-      projectEditor,
-    )
-  }
-
+function initComponents(data, editorNavigation) {
   // Report project button
   const reportBtn = document.getElementById('top-app-bar__btn-report-project')
   if (reportBtn) {
-    import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+    import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
       const buildReportDialogConfig = () => ({
         contentType: reportBtn.dataset.contentType,
         contentId: reportBtn.dataset.contentId,
@@ -502,6 +467,7 @@ function initComponents(data, earlyInits) {
           suspended: reportBtn.dataset.transReportSuspended,
           rateLimited: reportBtn.dataset.transReportRateLimited,
           notePlaceholder: reportBtn.dataset.transReportPlaceholder,
+          ...reportDialogTexts(reportBtn.dataset),
         },
       })
 
@@ -537,8 +503,8 @@ function initComponents(data, earlyInits) {
   // Appeal button for auto-hidden projects
   const appealBtn = document.getElementById('btn-appeal-project')
   if (appealBtn) {
-    import('../Moderation/AppealDialog').then(({ showAppealDialog }) => {
-      appealBtn.addEventListener('click', () => {
+    appealBtn.addEventListener('click', () => {
+      import('../Moderation/AppealDialog').then(({ showAppealDialog }) => {
         showAppealDialog({
           contentType: appealBtn.dataset.contentType,
           contentId: appealBtn.dataset.contentId,
@@ -546,6 +512,7 @@ function initComponents(data, earlyInits) {
           translations: {
             title: appealBtn.dataset.transAppealTitle,
             placeholder: appealBtn.dataset.transAppealPlaceholder,
+            reasonRequired: appealBtn.dataset.transAppealReasonRequired,
             submit: appealBtn.dataset.transAppealSubmit,
             cancel: appealBtn.dataset.transAppealCancel,
             success: appealBtn.dataset.transAppealSuccess,
@@ -584,7 +551,7 @@ function initComponents(data, earlyInits) {
 
   ProjectName(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     isMyProject,
     new CustomTranslationApi('name', baseUrl, definedLanguages),
     editorNavigation,
@@ -592,7 +559,7 @@ function initComponents(data, earlyInits) {
 
   ProjectDescription(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     projectDescriptionCreditsElement.dataset.transMoreInfo,
     projectDescriptionCreditsElement.dataset.transLessInfo,
     isMyProject,
@@ -601,7 +568,7 @@ function initComponents(data, earlyInits) {
 
   ProjectCredits(
     projectId,
-    appLanguageElement.dataset.appLanguage,
+    visitorLocale,
     isMyProject,
     new CustomTranslationApi('credit', baseUrl, definedLanguages),
   )
@@ -639,6 +606,9 @@ function initComponents(data, earlyInits) {
 }
 
 function initProjectScreenshotUpload() {
+  // One upload at a time: a slow one could otherwise replace the image chosen after it.
+  let isUploading = false
+
   const createTestFileInput = (parent) => {
     const input = document.createElement('input')
     input.type = 'file'
@@ -656,12 +626,16 @@ function initProjectScreenshotUpload() {
       if (globalConfiguration.environment === 'test' && parentElement) {
         createTestFileInput(parentElement)
       }
+      if (isUploading) return
+
+      isUploading = true
       const spinner = document.getElementById('upload-image-spinner')
       spinner.classList.remove('d-none')
 
       const file = input.files?.[0]
       const processed = await prepareImageFileForUpload(file)
       if (!processed.ok) {
+        isUploading = false
         spinner.classList.add('d-none')
         showSnackbar(
           '#share-snackbar',
@@ -683,6 +657,18 @@ function initProjectScreenshotUpload() {
           },
         )
 
+        if (response.status === 403) {
+          await handleAccountState403(
+            response,
+            {
+              unverified: projectElement.dataset.transAccountNotVerified,
+              suspended: projectElement.dataset.transAccountSuspended,
+            },
+            globalConfiguration.messages.unspecifiedErrorText,
+          )
+          return
+        }
+
         if (response.status !== 204) {
           showSnackbar(
             '#share-snackbar',
@@ -694,9 +680,7 @@ function initProjectScreenshotUpload() {
 
         const imageElement = document.getElementById('project-thumbnail-big')
         if (imageElement) {
-          const cacheBuster = `x=${Date.now()}`
-          const hasQuery = imageElement.src.includes('?')
-          imageElement.src = `${imageElement.src}${hasQuery ? '&' : '?'}${cacheBuster}`
+          updatePictureSources(imageElement, null, 'detail', image)
         }
 
         showSnackbar('#share-snackbar', projectConfiguration.messages.imageUploadSuccess)
@@ -707,6 +691,7 @@ function initProjectScreenshotUpload() {
           SnackbarDuration.error,
         )
       } finally {
+        isUploading = false
         spinner.classList.add('d-none')
       }
     }
@@ -714,6 +699,8 @@ function initProjectScreenshotUpload() {
   const changeButton = document.getElementById('change-project-thumbnail-button')
   if (changeButton) {
     changeButton.addEventListener('click', () => {
+      if (isUploading) return
+
       const input = document.createElement('input')
       input.type = 'file'
       input.accept = 'image/*'
@@ -731,7 +718,8 @@ function initProjectScreenshotUpload() {
 
 function initProjects() {
   const recommendedProjectsElement = document.querySelector('#recommended-projects')
-  document.querySelectorAll('.project-list', recommendedProjectsElement).forEach((element) => {
+  if (!recommendedProjectsElement) return
+  recommendedProjectsElement.querySelectorAll('.project-list').forEach((element) => {
     const id = element.dataset.projectId
     const category = element.dataset.category
     const property = element.dataset.property
@@ -739,10 +727,10 @@ function initProjects() {
     const flavor = element.dataset.flavor
     const elBaseUrl = element.dataset.baseUrl
 
-    let url = `${elBaseUrl}/api/projects/${id}/recommendations?category=${category}`
+    let url = `${elBaseUrl}/api/projects/${encodeURIComponent(id)}/recommendations?category=${encodeURIComponent(category)}`
 
     if (flavor !== 'pocketcode' || category === 'example') {
-      url += `&flavor=${flavor}`
+      url += `&flavor=${encodeURIComponent(flavor)}`
     }
 
     new ProjectList(element, category, url, property, theme)

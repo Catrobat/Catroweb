@@ -11,9 +11,13 @@ import { escapeHtml } from '../Components/HtmlEscape'
 import { prepareImageFileForUpload, readFileAsDataUrl } from '../Components/ImageUploadHelper'
 import MessageDialogs from '../Components/MessageDialogs'
 import { PasswordVisibilityToggle } from '../Components/PasswordVisibilityToggle'
+import { withDisabledButton } from '../Components/PendingButton'
+import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { ProjectList } from '../Project/ProjectList'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import { achievementBadgeHtml } from './AchievementBadge'
+import { usernameToSave } from './ProfileUsername'
 import VerifyAccountHandler from './VerifyAccountHandler'
 
 import './Profile.css'
@@ -50,6 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
           translations: {
             title: appealBtn.dataset.transAppealTitle,
             placeholder: appealBtn.dataset.transAppealPlaceholder,
+            reasonRequired: appealBtn.dataset.transAppealReasonRequired,
             submit: appealBtn.dataset.transAppealSubmit,
             cancel: appealBtn.dataset.transAppealCancel,
             success: appealBtn.dataset.transAppealSuccess,
@@ -63,9 +68,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 })
 
+// Says why the API refused a change. The account texts are on the studios section of the page.
+function showRefusal(response) {
+  const texts = document.querySelector('.js-profile-studios')?.dataset
+  return handleAccountState403(
+    response,
+    { unverified: texts?.transAccountNotVerified, suspended: texts?.transAccountSuspended },
+    myProfileConfiguration.messages.unspecifiedErrorText,
+  )
+}
+
 class OwnProfile {
   constructor(baseUrl) {
     this.baseUrl = baseUrl
+    // One upload at a time: a slow one could otherwise replace the picture chosen after it.
+    this.isUploadingPicture = false
   }
 
   initializeAll() {
@@ -76,15 +93,13 @@ class OwnProfile {
     this.initDeleteAccount()
   }
 
-  async updateProfilePicture(pictureDataUrl) {
-    const response = await window.fetch(`${this.baseUrl}/api/users/me`, {
+  updateProfilePicture(pictureDataUrl) {
+    return window.fetch(`${this.baseUrl}/api/users/me`, {
       method: 'PATCH',
       credentials: 'same-origin',
       headers: { 'Content-type': 'application/json' },
       body: JSON.stringify({ picture: pictureDataUrl }),
     })
-
-    return response.status === 204
   }
 
   updateProfile(data, successCallback, finalCallback) {
@@ -94,7 +109,7 @@ class OwnProfile {
       'Save Profile',
       myProfileConfiguration.messages.unspecifiedErrorText,
       successCallback,
-      undefined,
+      { 403: showRefusal },
       finalCallback,
     ).run()
   }
@@ -104,6 +119,8 @@ class OwnProfile {
     if (avatarElements.length) {
       this.avatarElement = avatarElements[0]
       this.avatarElement.addEventListener('click', () => {
+        if (this.isUploadingPicture) return
+
         const input = document.createElement('input')
         input.type = 'file'
         input.accept = 'image/*'
@@ -128,6 +145,9 @@ class OwnProfile {
   addProfilePictureChangeListenerToInput(input) {
     input.addEventListener('change', async () => {
       input.remove()
+      if (this.isUploadingPicture) return
+
+      this.isUploadingPicture = true
       let loadingSpinner
       if (this.avatarElement) {
         const loadingSpinnerTemplate = document.getElementById(
@@ -152,6 +172,7 @@ class OwnProfile {
 
       const processed = await prepareImageFileForUpload(input.files?.[0])
       if (!processed.ok) {
+        this.isUploadingPicture = false
         removeLoadingSpinner()
         showSnackbar(
           '#share-snackbar',
@@ -163,8 +184,12 @@ class OwnProfile {
 
       try {
         const image = await readFileAsDataUrl(processed.file)
-        const wasSuccessful = await this.updateProfilePicture(image)
-        if (!wasSuccessful) {
+        const response = await this.updateProfilePicture(image)
+        if (response.status === 403) {
+          await showRefusal(response)
+          return
+        }
+        if (response.status !== 204) {
           showSnackbar(
             '#share-snackbar',
             myProfileConfiguration.messages.profilePictureInvalid,
@@ -175,7 +200,7 @@ class OwnProfile {
 
         const avatarImage = this.avatarElement?.querySelector('.profile__basic-info__avatar__img')
         if (avatarImage) {
-          avatarImage.src = image
+          updatePictureSources(avatarImage, null, 'thumb', image)
         }
         showSnackbar('#share-snackbar', myProfileConfiguration.messages.imageUploadSuccess)
       } catch {
@@ -185,13 +210,34 @@ class OwnProfile {
           SnackbarDuration.error,
         )
       } finally {
+        this.isUploadingPicture = false
         removeLoadingSpinner()
       }
     })
   }
 
   initSaveProfileSettings() {
-    document.getElementById('profile_settings-save_action').addEventListener('click', () => {
+    const initialUsername = document.getElementById('profile-username')?.getAttribute('value') ?? ''
+    const emailField = document.getElementById('profile-email')
+    const initialEmail = emailField.getAttribute('value') ?? ''
+    // Same rule as the API: a new spelling of the same address is no change
+    const emailChanged = () => emailField.value.toLowerCase() !== initialEmail.toLowerCase()
+    // Not rendered for accounts that sign in only with OAuth: they have no password to confirm with
+    const passwordField = document.getElementById('profile-email-current-password')
+    const syncPasswordField = () => {
+      if (passwordField) {
+        document
+          .getElementById('profile-email-current-password-wrapper')
+          .classList.toggle('d-none', !emailChanged())
+        passwordField.required = emailChanged()
+      }
+    }
+    emailField.addEventListener('input', syncPasswordField)
+
+    const saveButton = document.getElementById('profile_settings-save_action')
+    saveButton.addEventListener('click', () => {
+      // Also when the value changed without an input event (autofill, restored form state)
+      syncPasswordField()
       const form = document.getElementById('profile-settings-form')
       if (form.reportValidity() === true) {
         const formData = new window.FormData(form)
@@ -199,15 +245,35 @@ class OwnProfile {
         formData.forEach((value, key) => {
           data[key] = value
         })
-        this.updateProfile(data, () => {
-          window.location.search = 'profileChangeSuccess'
-        })
+        const username = usernameToSave(data.username, initialUsername)
+        if (username === undefined) {
+          delete data.username
+        } else {
+          data.username = username
+        }
+        if (!emailChanged()) {
+          delete data.current_password
+        }
+        withDisabledButton(
+          saveButton,
+          () =>
+            new Promise((resolve) => {
+              this.updateProfile(
+                data,
+                () => {
+                  window.location.search = 'profileChangeSuccess'
+                },
+                resolve,
+              )
+            }),
+        )
       }
     })
   }
 
   initSaveSecuritySettings() {
-    document.getElementById('security_settings-save_action').addEventListener('click', () => {
+    const saveButton = document.getElementById('security_settings-save_action')
+    saveButton.addEventListener('click', () => {
       const form = document.getElementById('security-settings-form')
       if (form.reportValidity() === true) {
         const formData = new window.FormData(form)
@@ -216,19 +282,25 @@ class OwnProfile {
             myProfileConfiguration.messages.security.passwordsDontMatch,
           )
         } else {
-          this.updateProfile(
-            {
-              current_password: formData.get('current-password'),
-              password: formData.get('password'),
-            },
-            () => {
-              MessageDialogs.showSuccessMessage(
-                myProfileConfiguration.messages.passwordChangedSuccessText,
-              ).then(() => {
-                form.reset()
-                Modal.getInstance(document.getElementById('security-settings-modal')).hide()
-              })
-            },
+          const data = {
+            current_password: formData.get('current-password'),
+            password: formData.get('password'),
+          }
+          withDisabledButton(
+            saveButton,
+            () =>
+              new Promise((resolve) => {
+                let closed
+                const onSuccess = () => {
+                  closed = MessageDialogs.showSuccessMessage(
+                    myProfileConfiguration.messages.passwordChangedSuccessText,
+                  ).then(() => {
+                    form.reset()
+                    Modal.getInstance(document.getElementById('security-settings-modal')).hide()
+                  })
+                }
+                this.updateProfile(data, onSuccess, () => resolve(closed))
+              }),
           )
         }
       }
@@ -279,46 +351,70 @@ class OwnProfile {
         }
       } catch {
         MessageDialogs.showErrorMessage(errorText)
+      } finally {
+        btn.innerHTML = originalHTML
+        btn.disabled = false
       }
-
-      btn.innerHTML = originalHTML
-      btn.disabled = false
     })
   }
 
   initDeleteAccount() {
     const routingDataset = document.getElementById('js-api-routing').dataset
-    document.getElementById('btn-delete-account').addEventListener('click', async () => {
-      const msgParts =
-        myProfileConfiguration.userSettings.deleteAccount.confirmationText.split('\n')
-      const { default: Swal } = await import('sweetalert2')
-      Swal.fire({
-        title: msgParts[0],
-        html: `${msgParts[1]}<br><br>${msgParts[2]}`,
-        icon: 'warning',
-        showCancelButton: true,
-        allowOutsideClick: false,
-        customClass: {
-          confirmButton: 'btn btn-danger',
-          cancelButton: 'btn btn-outline-primary',
-        },
-        buttonsStyling: false,
-        confirmButtonText: msgParts[3],
-        cancelButtonText: msgParts[4],
-      }).then((result) => {
+    const deleteBtn = document.getElementById('btn-delete-account')
+    deleteBtn?.addEventListener('click', async () => {
+      let dialogClosed = false
+      let dismissed = false
+      const restoreFocus = () => {
+        if (dialogClosed && dismissed && !deleteBtn.disabled && deleteBtn.isConnected) {
+          deleteBtn.focus()
+        }
+      }
+
+      await withDisabledButton(deleteBtn, async () => {
+        const msgParts =
+          myProfileConfiguration.userSettings.deleteAccount.confirmationText.split('\n')
+        const { default: Swal } = await import('sweetalert2')
+        const firePromise = Swal.fire({
+          title: msgParts[0],
+          html: `${msgParts[1]}<br><br>${msgParts[2]}`,
+          icon: 'warning',
+          showCancelButton: true,
+          allowOutsideClick: false,
+          returnFocus: false,
+          didClose: () => {
+            dialogClosed = true
+            restoreFocus()
+          },
+          customClass: {
+            confirmButton: 'btn btn-danger',
+            cancelButton: 'btn btn-outline-primary',
+          },
+          buttonsStyling: false,
+          confirmButtonText: msgParts[3],
+          cancelButtonText: msgParts[4],
+        })
+        document.querySelector('.swal2-container.swal2-backdrop-show').style.backgroundColor =
+          'rgba(220, 53, 69, 0.75)' // changes the color of the overlay
+        const result = await firePromise
+        dismissed = result.isDismissed
         if (result.value) {
-          new ApiDeleteFetch(
-            `${this.baseUrl}/api/users/me`,
-            'Delete User',
-            myProfileConfiguration.messages.unspecifiedErrorText,
-            () => {
-              window.location.href = routingDataset.index
-            },
-          ).run()
+          await new Promise((resolve) => {
+            new ApiDeleteFetch(
+              `${this.baseUrl}/api/users/me`,
+              'Delete User',
+              myProfileConfiguration.messages.unspecifiedErrorText,
+              () => {
+                window.location.href = routingDataset.index
+              },
+              { 403: showRefusal },
+              resolve,
+            ).run()
+          })
         }
       })
-      document.querySelector('.swal2-container.swal2-backdrop-show').style.backgroundColor =
-        'rgba(220, 53, 69, 0.75)' // changes the color of the overlay
+
+      // The close callback and the button guard can finish in either order.
+      restoreFocus()
     })
   }
 }

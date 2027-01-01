@@ -62,6 +62,11 @@ public final class WebCompat {
 		return null;
 	}
 
+	/** Color.argb of the mockable SDK returns 0, so every pen color would be transparent. */
+	public static int argb(int alpha, int red, int green, int blue) {
+		return alpha << 24 | red << 16 | green << 8 | blue;
+	}
+
 	/**
 	 * A formula's colour ('#ff0000') in a brick: the app draws a square of it with android.graphics, which the web has
 	 * not; the code export keeps the text (FormulaSpannableStringBuilder.addColoredSquareToColorString, without it).
@@ -205,10 +210,15 @@ public final class WebCompat {
 		return UUID.fromString(hex.toString()); // TeaVM has no UUID(long, long)
 	}
 
-	/** Catroid hashes images to cache their physics outlines and texts for speech; a real MD5, lower-case hex. */
+	/**
+	 * Catroid hashes images to cache their physics outlines, texts for speech, and looks and sounds to find a clone's
+	 * own; a real MD5, lower-case hex. Sounds are not in the file storage (see Sounds), so their path stands in: with
+	 * the same checksum for all of them, a clone played its sprite's first sound for every other one.
+	 */
 	public static String md5Checksum(java.io.File file) {
-		com.badlogic.gdx.files.FileHandle handle = absolute(com.badlogic.gdx.Gdx.files, file.getAbsolutePath());
-		return handle.exists() ? md5Checksum(handle.readBytes()) : null;
+		String path = file.getAbsolutePath();
+		com.badlogic.gdx.files.FileHandle handle = absolute(com.badlogic.gdx.Gdx.files, path);
+		return handle.exists() ? md5Checksum(handle.readBytes()) : md5Checksum(path);
 	}
 
 	public static String md5Checksum(String string) {
@@ -358,7 +368,13 @@ public final class WebCompat {
 	/** Math.round as on the JVM, half up: TeaVM rounds half away from zero, so round(-0.5) gave -1 instead of 0. */
 	public static long round(double x) {
 		double floor = Math.floor(x);
-		return (long) (x - floor >= 0.5 ? floor + 1 : floor); // the cast saturates and takes NaN to 0, as Math.round
+		double rounded = x - floor >= 0.5 ? floor + 1 : floor;
+		// On the JVM, the cast takes NaN to 0 and saturates. Before TeaVM 0.17, it is BigInt(x), which throws for NaN and
+		// infinity.
+		if (Double.isNaN(rounded)) {
+			return 0;
+		}
+		return rounded >= Long.MAX_VALUE ? Long.MAX_VALUE : rounded <= Long.MIN_VALUE ? Long.MIN_VALUE : (long) rounded;
 	}
 
 	public static int round(float x) {
@@ -773,8 +789,9 @@ public final class WebCompat {
 	}
 
 	/**
-	 * CollisionInformation.createCollisionPolygon and createBoundingPolygonVertices, on a Pixmap: null when nothing
-	 * is opaque, empty when the outline simplifies away (both as in the app).
+	 * CollisionInformation.createCollisionPolygon, createBoundingPolygonVertices, joinIntoPolygons and
+	 * simplifyPolygons, on a Pixmap: null when nothing is opaque, empty when the outline simplifies away (both as in
+	 * the app). Its private simplification steps are opened by compat/Rewrite.
 	 */
 	private static Polygon[] outline(Pixmap pixmap) {
 		int width = pixmap.getWidth();
@@ -819,6 +836,10 @@ public final class WebCompat {
 				}
 			}
 			if (!found) {
+				if (vertical.isEmpty()) { // as in the app: an outline that cannot be closed ends the search
+					org.catrobat.web.android.Log.e("CollisionPolygon", "Unconnected outline");
+					break;
+				}
 				outlines.add(new java.util.ArrayList<>(java.util.List.of(vertical.remove(0))));
 			}
 		} while (!horizontal.isEmpty());
@@ -828,15 +849,15 @@ public final class WebCompat {
 		do {
 			polygons = new java.util.ArrayList<>();
 			for (var outline : outlines) {
-				var points = CollisionInformation.getPointsFromPolygonVertices(outline);
-				var simplified = CollisionInformation.simplifyPolygon(points, 0, points.size() - 1, epsilon);
+				var points = CollisionInformation.Companion.getPointsFromPolygonVertices(outline);
+				var simplified = CollisionInformation.Companion.simplifyPolygon(points, 0, points.size() - 1, epsilon);
 				float dx = simplified.get(simplified.size() - 1).x - simplified.get(0).x;
 				float dy = simplified.get(simplified.size() - 1).y - simplified.get(0).y;
 				if (Math.hypot(dx, dy) < epsilon) {
 					simplified.remove(simplified.size() - 1);
 				}
 				if (simplified.size() >= 3) {
-					polygons.add(CollisionInformation.createPolygonFromPoints(simplified));
+					polygons.add(CollisionInformation.Companion.createPolygonFromPoints(simplified));
 				}
 			}
 			epsilon *= 1.2f;

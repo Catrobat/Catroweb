@@ -1,6 +1,7 @@
 """Plays fixtures/sensors.catrobat in headless Chrome as on an emulated phone and checks that Catroid's formulas read
 what the phone reports: Chrome's DevTools protocol (cdp.py) sets the orientation (alpha 90, beta 20, gamma -30),
-linear acceleration (1, 2, 3) and location (47.07, 15.44), and Chrome's fake microphone beeps. The fixture
+linear acceleration (1, 2, 3) and location (47.07, 15.44), and Chrome's fake microphone beeps. It is 1:30 on January 2
+in India, still January 1 in GMT. The fixture
 (scripts/make_sensors_fixture.py) waits until the values have arrived and reports 7777 if they are right; the page must
 also have vibrated. Usage: python3 sensors_check.py <chrome> <player url>#<project id>"""
 import sys
@@ -17,6 +18,10 @@ with Chrome(chrome, ["--window-size=480,800", "--autoplay-policy=no-user-gesture
     browser.send("Emulation.setGeolocationOverride", page, latitude=47.07, longitude=15.44, accuracy=10)
     browser.send("Page.addScriptToEvaluateOnNewDocument", page, source="navigator.vibrate = function (ms) {"
                  " document.documentElement.dataset.vibrated = ms; return true; };")
+    browser.send("Emulation.setTimezoneOverride", page, timezoneId="Asia/Kolkata")
+    browser.send("Page.addScriptToEvaluateOnNewDocument", page, source="const shift = Date.UTC(2026, 0, 1, 20) - Date.now();"
+                 " Date = class extends Date { constructor(...a) { super(...(a.length ? a : [Date.now()])); }"
+                 " static now() { return super.now() + shift; } };")
     browser.send("Page.navigate", page, url=url)
     browser.send("Emulation.setSensorOverrideEnabled", page, enabled=True, type="linear-acceleration")
     result = ""

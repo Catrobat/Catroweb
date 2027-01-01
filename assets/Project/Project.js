@@ -4,9 +4,14 @@ import '@material/web/iconbutton/icon-button.js'
 import '@material/web/menu/menu-item.js'
 import '@material/web/menu/menu.js'
 import ProjectApi from '../Api/ProjectApi'
-import { escapeHtml } from '../Components/HtmlEscape'
+import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { redirect } from '../Components/RedirectButton'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import {
+  accountState403Message,
+  handleAccountState403,
+} from '../Security/AccountStateErrorHandler.js'
+import { findLinks } from './DescriptionLinks.js'
 
 export const Project = (config) => {
   const {
@@ -29,19 +34,15 @@ export const Project = (config) => {
   // -------------------------- FileHelper
 
   function createLinks() {
-    const urlPattern = /(https?|ftp):\/\/[\w?=&./+\-;#~%]+/g
     document.querySelectorAll('#description').forEach((element) => {
       const text = element.textContent
       const fragment = document.createDocumentFragment()
       let lastIndex = 0
-      let match
 
-      // biome-ignore lint/suspicious/noAssignInExpressions: idiomatic regex exec loop
-      while ((match = urlPattern.exec(text)) !== null) {
-        if (match.index > lastIndex) {
-          appendLines(fragment, text.slice(lastIndex, match.index))
+      for (const { start, url } of findLinks(text)) {
+        if (start > lastIndex) {
+          appendLines(fragment, text.slice(lastIndex, start))
         }
-        const url = match[0]
         const a = document.createElement('a')
         try {
           const parsed = new URL(url)
@@ -55,8 +56,7 @@ export const Project = (config) => {
         a.rel = 'noopener noreferrer'
         a.textContent = url
         fragment.appendChild(a)
-        fragment.appendChild(document.createTextNode(' '))
-        lastIndex = urlPattern.lastIndex
+        lastIndex = start + url.length
       }
 
       // No link: keep the server-rendered text (and its <br>s) instead of replacing it,
@@ -300,6 +300,8 @@ export const Project = (config) => {
 
   function initProjectLike() {
     let detailOpened = false
+    // The reaction buttons whose click opened the picker, so Escape can hand the focus back to them
+    let openedFrom = null
 
     const container = document.getElementById('project-like')
 
@@ -313,6 +315,7 @@ export const Project = (config) => {
       }
       projectLikeDetail.style.display = 'flex'
       detailOpened = true
+      openedFrom = projectLikeButton
     })
 
     const containerSmall = document.getElementById('project-like-small')
@@ -326,7 +329,14 @@ export const Project = (config) => {
       }
       projectLikeDetailSmall.style.display = 'flex'
       detailOpened = true
+      openedFrom = projectLikeButtonsSmall
     })
+
+    const closeDetail = () => {
+      projectLikeDetail.style.display = 'none'
+      projectLikeDetailSmall.style.display = 'none'
+      detailOpened = false
+    }
 
     document.body.addEventListener('mousedown', (event) => {
       if (!detailOpened) {
@@ -335,14 +345,35 @@ export const Project = (config) => {
       const isClickInsideDetail =
         projectLikeDetail.contains(event.target) || projectLikeDetailSmall.contains(event.target)
       if (!isClickInsideDetail) {
-        projectLikeDetail.style.display = 'none'
-        projectLikeDetailSmall.style.display = 'none'
-        detailOpened = false
+        closeDetail()
+      }
+    })
+
+    // Keyboard users cannot click outside: Escape closes the reaction picker. The focused picker button is
+    // hidden by that, so the focus goes back to the reaction button instead of being lost.
+    document.body.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && detailOpened) {
+        // Handled here: the sidebar stays open
+        event.preventDefault()
+        closeDetail()
+        openedFrom?.querySelector('button')?.focus()
       }
     })
 
     projectLikeCounter.addEventListener('click', (event) => counterClickAction(event, false))
     projectLikeCounterSmall.addEventListener('click', (event) => counterClickAction(event, true))
+
+    document.querySelectorAll('#reaction-modal-tab button').forEach((tabButton) => {
+      tabButton.addEventListener('shown.bs.tab', () =>
+        showReactionTab(tabButton.id.replace(/-tab$/, '')),
+      )
+    })
+    document
+      .getElementById('project-reactions-show-more')
+      .addEventListener('click', () => loadReactionUsers(activeReactionTab, reactionsGeneration))
+    document.getElementById('project-like-modal').addEventListener('hide.bs.modal', () => {
+      reactionsGeneration++
+    })
 
     projectLikeDetail.querySelectorAll('.btn').forEach((button) => {
       button.addEventListener('click', detailsAction)
@@ -353,14 +384,15 @@ export const Project = (config) => {
 
     fetchInitialReactions()
 
-    // Check for pending reaction after login
+    // A guest's reaction survives the login, for the next project page only: it is removed on the first read, so a
+    // reaction left behind on another project is never sent later without the user clicking again.
     const pendingReaction = sessionStorage.getItem('pendingReaction')
     if (pendingReaction && userRole !== 'guest') {
+      sessionStorage.removeItem('pendingReaction')
       try {
         const reaction = JSON.parse(pendingReaction)
         // Only execute if it's for the current project
-        if (reaction.projectId === projectId) {
-          sessionStorage.removeItem('pendingReaction')
+        if (reaction?.projectId === projectId) {
           // Execute the pending reaction immediately (synchronously)
           // This ensures it happens as part of page initialization
           const typeMap = { thumbs_up: 1, smile: 2, love: 3, wow: 4 }
@@ -371,147 +403,285 @@ export const Project = (config) => {
             reaction.action,
             projectLikeButtonsSmall,
             projectLikeCounterSmall,
-            projectLikeDetailSmall,
             true,
           )
         }
       } catch (e) {
         console.error('Failed to process pending reaction', e)
-        sessionStorage.removeItem('pendingReaction')
       }
     }
   }
 
+  let reactionsRequestPending = false
+  // Each opening of the dialog starts a new generation, and closing it ends the current one, so a request that
+  // finishes later changes nothing.
+  let reactionsGeneration = 0
+  let reactionTabs = {}
+  let activeReactionTab = 'all'
+  // The reaction types of the users shown in this opening, and the summary fetched for it: a tab whose list is
+  // not fully loaded yet is offered when either reports its type.
+  let reactionTypesSeen = new Set()
+  let reactionsDialogSummary = null
+  const reactionTypesByTab = {
+    'thumbs-up': 'thumbs_up',
+    smile: 'smile',
+    love: 'love',
+    wow: 'wow',
+  }
+
   function counterClickAction(_event, small) {
+    // A double click would otherwise open the dialog twice, leaving a second backdrop that blocks the page.
+    if (reactionsRequestPending) {
+      return
+    }
+    reactionsRequestPending = true
     const spinner = small
       ? document.getElementById('project-reactions-spinner-small')
       : document.getElementById('project-reactions-spinner')
     spinner.classList.remove('d-none')
 
-    fetch(`${apiReactionsUsersUrl}?limit=100`, {
+    const generation = ++reactionsGeneration
+    resetReactionTabs()
+
+    loadReactionUsers('all', generation)
+      .then((users) => {
+        if (!users) {
+          return
+        }
+        if (reactionTabs.all.hasMore) {
+          // Reaction types whose users are all on later pages are only known from the summary
+          loadReactionsDialogSummary(generation)
+        } else {
+          // Everyone fits on the first page: fill the other tabs from it instead of asking again
+          for (const [tab, type] of Object.entries(reactionTypesByTab)) {
+            appendReactionUsers(
+              tab,
+              users.filter((entry) => entry.types.includes(type)),
+            )
+            reactionTabs[tab].hasMore = false
+            reactionTabs[tab].settled = true
+          }
+        }
+        updateReactionTabs()
+
+        const modal = document.getElementById('project-like-modal')
+        Tab.getOrCreateInstance(document.getElementById('all-tab')).show()
+        updateReactionsShowMore()
+        Modal.getOrCreateInstance(modal).show()
+      })
+      .finally(() => {
+        // d-none (not an inline style), so the next click can show the spinner again.
+        document.getElementById('project-reactions-spinner').classList.add('d-none')
+        document.getElementById('project-reactions-spinner-small').classList.add('d-none')
+        reactionsRequestPending = false
+      })
+  }
+
+  function resetReactionTabs() {
+    activeReactionTab = 'all'
+    reactionTabs = {}
+    reactionTypesSeen = new Set()
+    reactionsDialogSummary = null
+    for (const tab of ['all', ...Object.keys(reactionTypesByTab)]) {
+      reactionTabs[tab] = { cursor: null, hasMore: true, loading: false, settled: false, users: 0 }
+      document.getElementById(`${tab}-tab-content`).innerHTML = ''
+    }
+    updateReactionTabs()
+  }
+
+  /**
+   * Shows each tab's number only once its list is fully loaded, as the number of users listed: the summary counts
+   * reactions of accounts the list leaves out too. A type tab is shown while it lists users, or while its list is
+   * incomplete and the loaded users or the summary report its type.
+   */
+  function updateReactionTabs() {
+    for (const [tab, state] of Object.entries(reactionTabs)) {
+      const tabButton = document.getElementById(`${tab}-tab`)
+      tabButton.querySelector('span').textContent = state.hasMore ? '' : state.users
+      const type = reactionTypesByTab[tab]
+      if (!type) {
+        continue
+      }
+      const reported = reactionTypesSeen.has(type) || (reactionsDialogSummary?.[type] ?? 0) > 0
+      tabButton.parentElement.style.display =
+        state.users > 0 || (state.hasMore && reported) ? 'block' : 'none'
+    }
+
+    const activeTabButton = document.getElementById(`${activeReactionTab}-tab`)
+    if (activeTabButton.parentElement.style.display === 'none') {
+      // Focus on the hidden tab, its list or Show more would be lost: it moves to the All tab, as Bootstrap's
+      // keyboard navigation focuses the tab it shows.
+      const focused = document.activeElement
+      const hadFocus =
+        activeTabButton.contains(focused) ||
+        document.getElementById(`${activeReactionTab}-tab-content`).contains(focused) ||
+        document.getElementById('project-reactions-show-more') === focused
+      const allTabButton = document.getElementById('all-tab')
+      Tab.getOrCreateInstance(allTabButton).show()
+      if (hadFocus) {
+        allTabButton.focus()
+      }
+    }
+  }
+
+  function loadReactionsDialogSummary(generation) {
+    fetch(apiReactionsUrl, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`)
+        }
+        return response.json()
+      })
+      .then((summary) => {
+        if (generation === reactionsGeneration) {
+          reactionsDialogSummary = summary
+          updateReactionTabs()
+        }
+      })
+      // The dialog works without it: the tabs of the types already loaded stay available
+      .catch((error) => console.error('Failed fetching reaction summary', error))
+  }
+
+  function showReactionTab(tab) {
+    activeReactionTab = tab
+    if (!reactionTabs[tab].settled) {
+      loadReactionUsers(tab, reactionsGeneration)
+    }
+    updateReactionsShowMore()
+  }
+
+  /**
+   * Loads the next page of a tab. Resolves to the page's users, or null if it failed or belongs to an
+   * earlier opening of the dialog.
+   */
+  function loadReactionUsers(tab, generation) {
+    const state = reactionTabs[tab]
+    if (state.loading || !state.hasMore) {
+      return Promise.resolve(null)
+    }
+    state.loading = true
+    updateReactionsShowMore()
+
+    const params = new URLSearchParams({ limit: '100' })
+    if (reactionTypesByTab[tab]) {
+      params.set('type', reactionTypesByTab[tab])
+    }
+    if (state.cursor) {
+      params.set('cursor', state.cursor)
+    }
+
+    return fetch(`${apiReactionsUsersUrl}?${params}`, {
       method: 'GET',
       headers: {
         'X-Requested-With': 'XMLHttpRequest',
         Accept: 'application/json',
       },
     })
-      .then((response) => response.json())
-      .then((responseData) => {
-        // Transform new API response to old format for compatibility
-        const data = (responseData.data || []).map((entry) => ({
-          user: {
-            id: entry.user?.id || '',
-            name: entry.user?.username || '',
-          },
-          types: entry.types || [],
-        }))
-
-        if (!Array.isArray(data)) {
-          showErrorAlert()
-          console.error('Invalid data returned by apiReactionsUsersUrl', responseData)
-          return
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`)
         }
-
-        const modal = document.getElementById('project-like-modal')
-        const bootstrapModal = new Modal(modal)
-        const firstTabEl = document.querySelector('#reaction-modal-tab li:first-child button')
-        const firstTab = new Tab(firstTabEl)
-        firstTab.show()
-
-        const thumbsUpData = data.filter((x) => x.types.includes('thumbs_up'))
-        const smileData = data.filter((x) => x.types.includes('smile'))
-        const loveData = data.filter((x) => x.types.includes('love'))
-        const wowData = data.filter((x) => x.types.includes('wow'))
-
-        const fnUpdateContent = (type, data) => {
-          const tab = modal.querySelector(`button#${type}-tab`)
-          const content = modal.querySelector(`#${type}-tab-content`)
-          content.innerHTML = ''
-
-          tab.querySelector('span').textContent = data.length
-
-          if (data.length === 0 && type !== 'all') {
-            tab.parentElement.style.display = 'none'
-            return
-          } else {
-            tab.parentElement.style.display = 'block'
-          }
-
-          data.forEach((like) => {
-            const likeDiv = document.createElement('div')
-            likeDiv.className = 'reaction'
-
-            const likeLink = document.createElement('a')
-            likeLink.href = profileUrl.replace('USERID', like.user.id)
-            likeLink.textContent = like.user.name
-            likeDiv.appendChild(likeLink)
-
-            const likeTypes = document.createElement('div')
-            likeTypes.className = 'types'
-            likeDiv.appendChild(likeTypes)
-
-            const iconMapping = {
-              thumbs_up: 'thumb_up',
-              smile: 'sentiment_very_satisfied',
-              love: 'favorite',
-              wow: 'wow',
-            }
-            const iconMappingClasses = {
-              thumbs_up: 'thumbs-up',
-              smile: 'smile',
-              love: 'love',
-              wow: 'wow',
-            }
-
-            like.types.forEach((type) => {
-              if (type !== 'wow') {
-                const icon = document.createElement('i')
-                icon.className = `material-icons md-18 ${iconMappingClasses[type]}`
-                icon.textContent = iconMapping[type]
-                likeTypes.appendChild(icon)
-              } else {
-                const img = document.createElement('IMG')
-                img.src = wowBlack
-                img.className = 'wow wow-reaction-modal'
-                img.alt = 'Wow Reaction'
-                likeTypes.appendChild(img)
-              }
-            })
-
-            content.appendChild(likeDiv)
-          })
+        return response.json()
+      })
+      .then((page) => {
+        if (generation !== reactionsGeneration) {
+          return null
         }
-
-        fnUpdateContent('all', data)
-        fnUpdateContent('thumbs-up', thumbsUpData)
-        fnUpdateContent('smile', smileData)
-        fnUpdateContent('love', loveData)
-        fnUpdateContent('wow', wowData)
-
-        document.getElementById('project-reactions-spinner').classList.add('d-none')
-        document.getElementById('project-reactions-spinner-small').classList.add('d-none')
-
-        bootstrapModal.show()
+        if (!Array.isArray(page.data)) {
+          throw new Error('Invalid data returned by apiReactionsUsersUrl')
+        }
+        const users = page.data.map((entry) => ({ ...entry, types: entry.types || [] }))
+        appendReactionUsers(tab, users)
+        state.cursor = page.has_more ? page.next_cursor : null
+        state.hasMore = Boolean(state.cursor)
+        updateReactionTabs()
+        return users
       })
       .catch((error) => {
-        document.getElementById('project-reactions-spinner').style.display = 'none'
-        document.getElementById('project-reactions-spinner-small').style.display = 'none'
-        showErrorAlert()
-        console.error('Failed fetching like list', error)
+        if (generation === reactionsGeneration) {
+          showErrorAlert()
+          console.error('Failed fetching like list', error)
+        }
+        return null
       })
+      .finally(() => {
+        // A closed dialog keeps its state until the next opening replaces it
+        if (generation === reactionsGeneration) {
+          state.loading = false
+          state.settled = true
+          updateReactionsShowMore()
+        }
+      })
+  }
+
+  function updateReactionsShowMore() {
+    const state = reactionTabs[activeReactionTab]
+    const showMore = document.getElementById('project-reactions-show-more')
+    showMore.hidden = !state.settled || !state.hasMore
+    showMore.disabled = state.loading
+  }
+
+  function appendReactionUsers(tab, users) {
+    const content = document.getElementById(`${tab}-tab-content`)
+    reactionTabs[tab].users += users.length
+    for (const entry of users) {
+      for (const type of entry.types) {
+        reactionTypesSeen.add(type)
+      }
+    }
+
+    const iconMapping = {
+      thumbs_up: 'thumb_up',
+      smile: 'sentiment_very_satisfied',
+      love: 'favorite',
+      wow: 'wow',
+    }
+    const iconMappingClasses = {
+      thumbs_up: 'thumbs-up',
+      smile: 'smile',
+      love: 'love',
+      wow: 'wow',
+    }
+
+    users.forEach((entry) => {
+      const likeDiv = document.createElement('div')
+      likeDiv.className = 'reaction'
+
+      const likeLink = document.createElement('a')
+      likeLink.href = profileUrl.replace('USERID', entry.user?.id || '')
+      likeLink.textContent = entry.user?.username || ''
+      likeDiv.appendChild(likeLink)
+
+      const likeTypes = document.createElement('div')
+      likeTypes.className = 'types'
+      likeDiv.appendChild(likeTypes)
+
+      entry.types.forEach((type) => {
+        if (type !== 'wow') {
+          const icon = document.createElement('i')
+          icon.className = `material-icons md-18 ${iconMappingClasses[type]}`
+          icon.textContent = iconMapping[type]
+          likeTypes.appendChild(icon)
+        } else {
+          const img = document.createElement('IMG')
+          img.src = wowBlack
+          img.className = 'wow wow-reaction-modal'
+          img.alt = 'Wow Reaction'
+          likeTypes.appendChild(img)
+        }
+      })
+
+      content.appendChild(likeDiv)
+    })
   }
 
   function detailsAction(event) {
     event.preventDefault()
     const action = this.classList.contains('active') ? likeActionRemove : likeActionAdd
-    sendProjectLike(
-      this.dataset.likeType,
-      action,
-      projectLikeButton,
-      projectLikeCounter,
-      projectLikeDetail,
-      false,
-    )
+    sendProjectLike(this.dataset.likeType, action, projectLikeButton, projectLikeCounter, false)
   }
 
   function detailsActionSmall(event) {
@@ -522,19 +692,11 @@ export const Project = (config) => {
       action,
       projectLikeButtonsSmall,
       projectLikeCounterSmall,
-      projectLikeDetailSmall,
       true,
     )
   }
 
-  function sendProjectLike(
-    likeType,
-    likeAction,
-    likeButtons,
-    likeCounter,
-    likeDetail,
-    smallScreen,
-  ) {
+  function sendProjectLike(likeType, likeAction, likeButtons, likeCounter, smallScreen) {
     // Map numeric type to string type name
     const typeMap = { 1: 'thumbs_up', 2: 'smile', 3: 'love', 4: 'wow' }
     const typeName = typeMap[likeType] || likeType
@@ -603,23 +765,34 @@ export const Project = (config) => {
         // Both POST (201/200) and DELETE (204) need to fetch summary for updated counts
         // POST returns ReactionResponse with just {type}, DELETE returns 204 No Content
         if (response.ok) {
+          // Both pickers (small and large layout) show the same reactions, so keep both in step
+          const isActive = likeAction === likeActionAdd
+          for (const detail of [projectLikeDetail, projectLikeDetailSmall]) {
+            const typeBtn = detail.querySelector(`.btn[data-like-type="${likeType}"]`)
+            typeBtn.classList.toggle('active', isActive)
+            typeBtn.setAttribute('aria-pressed', String(isActive))
+          }
+
           return fetch(apiReactionsUrl, {
             method: 'GET',
             headers: { Accept: 'application/json' },
-          }).then((r) => r.json())
+          })
+            .then((r) => {
+              if (!r.ok) {
+                throw new Error(`HTTP ${r.status}`)
+              }
+              return r.json()
+            })
+            .catch((error) => {
+              console.error('Failed to refresh reactions summary', error)
+              return null
+            })
         }
         // Handle other errors
         throw new Error(`Request failed with status ${response.status}`)
       })
       .then((data) => {
         if (!data) return
-
-        const typeBtn = likeDetail.querySelector(`.btn[data-like-type="${likeType}"]`)
-        if (likeAction === likeActionAdd) {
-          typeBtn.classList.add('active')
-        } else {
-          typeBtn.classList.remove('active')
-        }
 
         const iconSize = smallScreen ? 'md-24' : 'md-28'
         updateReactionButtons(data, likeButtons, likeCounter, iconSize)
@@ -644,25 +817,26 @@ export const Project = (config) => {
 
     const activeLikeTypes = data.active_types || []
     if (!Array.isArray(activeLikeTypes) || activeLikeTypes.length === 0) {
-      likeButtons.innerHTML = `<div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-                <i class="material-icons thumbs-up ${iconSize}">thumb_up</i></div>`
+      likeButtons.innerHTML = `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center" aria-label="${escapeAttr(reactionsText)}">
+                <i class="material-icons thumbs-up ${iconSize}" aria-hidden="true">thumb_up</i></button>`
     } else {
+      const label = `aria-label="${escapeAttr(reactionsText)}"`
       let html = ''
       if (activeLikeTypes.includes('thumbs_up')) {
-        html += `<div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-                    <i class="material-icons thumbs-up ${iconSize}">thumb_up</i></div>`
+        html += `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center" ${label}>
+                    <i class="material-icons thumbs-up ${iconSize}" aria-hidden="true">thumb_up</i></button>`
       }
       if (activeLikeTypes.includes('smile')) {
-        html += `<div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-                    <i class="material-icons smile ${iconSize}">sentiment_very_satisfied</i></div>`
+        html += `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center" ${label}>
+                    <i class="material-icons smile ${iconSize}" aria-hidden="true">sentiment_very_satisfied</i></button>`
       }
       if (activeLikeTypes.includes('love')) {
-        html += `<div class="btn btn-primary btn-round d-inline-flex justify-content-center">
-                    <i class="material-icons love ${iconSize}">favorite</i></div>`
+        html += `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center" ${label}>
+                    <i class="material-icons love ${iconSize}" aria-hidden="true">favorite</i></button>`
       }
       if (activeLikeTypes.includes('wow')) {
-        html += `<div class="btn btn-primary btn-round d-inline-flex justify-content-center align-items-center" id="wow-reaction">
-                    <img src="${wowWhite}" id="${iconSize === 'md-24' ? 'wow-reaction-img-small' : 'wow-reaction-img'}" class="wow" alt="Wow Reaction"></div>`
+        html += `<button type="button" class="btn btn-primary btn-round d-inline-flex justify-content-center align-items-center" id="wow-reaction" ${label}>
+                    <img src="${wowWhite}" id="${iconSize === 'md-24' ? 'wow-reaction-img-small' : 'wow-reaction-img'}" class="wow" alt=""></button>`
       }
       likeButtons.innerHTML = html
     }
@@ -673,7 +847,12 @@ export const Project = (config) => {
       method: 'GET',
       headers: { Accept: 'application/json' },
     })
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) {
+          throw new Error(`HTTP ${r.status}`)
+        }
+        return r.json()
+      })
       .then((data) => {
         updateReactionButtons(data, projectLikeButton, projectLikeCounter, 'md-28')
         updateReactionButtons(data, projectLikeButtonsSmall, projectLikeCounterSmall, 'md-24')
@@ -689,6 +868,7 @@ export const Project = (config) => {
           const typeName = typeNumToName[btn.dataset.likeType]
           if (typeName && userReactions.includes(typeName)) {
             btn.classList.add('active')
+            btn.setAttribute('aria-pressed', 'true')
           }
         })
       })
@@ -701,73 +881,6 @@ export const Project = (config) => {
     initProjectLike()
   }
 }
-
-// -------------------------- Sign App UI
-//
-
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('sign-app-ellipsis')?.addEventListener('click', () => {
-    document.getElementById('sign-app-ellipsis-container').open = true
-  })
-
-  document.getElementById('toggle_ads')?.addEventListener('click', () => {
-    const adsInfo = document.getElementById('ads_info')
-    const showAdsChk = document.getElementById('show_ads_chk')
-
-    if (showAdsChk.checked) {
-      adsInfo.style.display = 'block'
-    } else {
-      adsInfo.style.display = 'none'
-    }
-  })
-
-  const keyStoreFile = document.getElementById('key_store_file')
-  const keyStoreFileText = document.getElementById('key_store_file_text')
-  const keyStoreIcon = document.getElementById('key_store_icon')
-  const keyStorePath = document.getElementById('key_store_path')
-  const keyStorePathText = document.getElementById('key_store_path_text')
-  const keyFilePathIcon = document.getElementById('key_file_path_icon')
-
-  keyStoreFile?.addEventListener('change', () => {
-    keyStoreFileText.value = keyStoreFile.value
-  })
-
-  keyStoreFileText?.addEventListener('click', () => {
-    keyStoreFile.click()
-    keyStoreFileText.blur()
-  })
-
-  keyStoreIcon?.addEventListener('click', () => {
-    keyStoreFile.click()
-  })
-
-  keyStorePath?.addEventListener('change', () => {
-    keyStorePathText.value = keyStorePath.value
-  })
-
-  keyFilePathIcon?.addEventListener('click', () => {
-    keyStorePath.click()
-  })
-
-  keyStorePathText?.addEventListener('click', () => {
-    keyStorePath.click()
-    keyStorePathText.blur()
-  })
-
-  document.getElementById('inc_years')?.addEventListener('click', () => {
-    const yearsField = document.getElementById('key_validity')
-    if (yearsField.value < 99) {
-      yearsField.value = parseInt(yearsField.value, 10) + 1
-    }
-  })
-
-  document.getElementById('dec_years')?.addEventListener('click', () => {
-    const yearsField = document.getElementById('key_validity')
-    if (yearsField.value > 0) {
-      yearsField.value = parseInt(yearsField.value, 10) - 1
-    }
-  })
-})
 
 // --------------------------------
 // Project settings (options menu toggles)
@@ -821,24 +934,36 @@ async function editCustomUrl(item) {
     confirmButtonText: item.dataset.transSave,
     cancelButtonText: item.dataset.transCancel,
     showLoaderOnConfirm: true,
-    preConfirm: async (value) => {
-      const slug = value.trim().toLowerCase()
-      const response = await fetch(`${baseUrl}/api/projects/${item.dataset.projectId}`, {
-        method: 'PATCH',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug }),
-      })
-      if (response.ok) return slug
-      const data = await response.json().catch(() => ({}))
-      const detail = data?.error?.details?.find((d) => d.field === 'slug')
-      Swal.showValidationMessage(detail?.message || item.dataset.transError)
-      return false
-    },
+    preConfirm: (value) =>
+      submitCustomSlug(baseUrl, item.dataset.projectId, value, item.dataset.transError, Swal),
   }).then((result) => {
     if (!result.isConfirmed) return
     window.location.href = item.dataset.urlPrefix + (result.value || item.dataset.projectId)
   })
+}
+
+export async function submitCustomSlug(baseUrl, projectId, value, errorMessage, Swal) {
+  const slug = value.trim().toLowerCase()
+  try {
+    const response = await fetch(`${baseUrl}/api/projects/${projectId}`, {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug }),
+    })
+    if (response.ok) return slug
+    if (response.status === 403) {
+      Swal.showValidationMessage(await accountState403Message(response, {}, errorMessage))
+      return false
+    }
+    const data = await response.json().catch(() => ({}))
+    const detail = data?.error?.details?.find((d) => d.field === 'slug')
+    Swal.showValidationMessage(detail?.message || errorMessage)
+    return false
+  } catch {
+    Swal.showValidationMessage(errorMessage)
+    return false
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -968,6 +1093,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = `${baseUrl}/`
           },
           {
+            403: (response) => handleAccountState403(response, {}, deleteItem.dataset.transError),
             404: deleteItem.dataset.transNotFound,
           },
         ).run()

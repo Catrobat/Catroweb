@@ -7,6 +7,7 @@ namespace App\Project\Controller;
 use App\Project\CatrobatFile\ExtractedFileRepository;
 use App\Project\ProjectManager;
 use App\Project\ProtectedProjectFiles;
+use App\Utils\RateLimitKey;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -26,7 +27,9 @@ final class ProjectFilesController
   public function asset(Request $request, string $id, string $path): Response
   {
     $raw_path = explode('?', $request->getRequestUri(), 2)[0];
-    if (preg_match('/%(?:2f|00|25)/i', $raw_path)) {
+    // %25 is allowed: a scene folder name holds a literal "%" ("Level 1%3A Start"), sent as "Level%201%253A%20Start".
+    // Symfony decodes the path once, so what stays is a plain "%" that is no separator and decodes no further.
+    if (preg_match('/%(?:2f|00)/i', $raw_path)) {
       return $this->deny();
     }
     $project = $this->project_manager->findProjectIfVisibleToCurrentUser($id);
@@ -36,7 +39,7 @@ final class ProjectFilesController
     // Extracted previews use the project-page policy, including its owner/admin exceptions.
     if (!is_dir($this->extracted_files->getBaseDir($id))) {
       // Reuse the archive download budget before guest-triggerable extraction work.
-      $limit = $this->downloadBurstLimiter->create($request->getClientIp() ?? 'unknown')->consume();
+      $limit = $this->downloadBurstLimiter->create(RateLimitKey::forIp($request->getClientIp() ?? 'unknown'))->consume();
       if (!$limit->isAccepted()) {
         return new Response('', Response::HTTP_TOO_MANY_REQUESTS, [
           'Cache-Control' => 'private, no-store',

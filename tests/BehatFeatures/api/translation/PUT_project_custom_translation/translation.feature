@@ -65,7 +65,7 @@ Feature: Server stores new custom translation
       """
     When I request "PUT" "/api/projects/1/translation/<field>/fr"
     Then the response status code should be "404"
-    And there are project custom translations:
+    And there should be project custom translations:
       | project_id | language | name            | description            | credit            |
       | 1          | fr       | translated name | translated description | translated credit |
 
@@ -86,7 +86,7 @@ Feature: Server stores new custom translation
       """
     When I request "PUT" "/api/projects/1/translation/<field>/fr"
     Then the response status code should be "401"
-    And there are project custom translations:
+    And there should be project custom translations:
       | project_id | language | name            | description            | credit            |
       | 1          | fr       | translated name | translated description | translated credit |
 

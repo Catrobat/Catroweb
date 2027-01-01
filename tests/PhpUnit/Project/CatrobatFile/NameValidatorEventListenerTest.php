@@ -8,6 +8,7 @@ use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
 use App\Project\CatrobatFile\NameValidatorEventListener;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
 
@@ -44,6 +45,31 @@ class NameValidatorEventListenerTest extends TestCase
     $file->expects($this->atLeastOnce())->method('getName')->willReturn('');
     $this->expectException(InvalidCatrobatFileException::class);
     $this->name_validator->validate($file);
+  }
+
+  /**
+   * @throws Exception
+   */
+  #[TestWith(['   '])]
+  #[TestWith(["\u{00A0}\u{3000}"])]
+  public function testThrowsAnExceptionIfTheNameIsOnlyWhitespace(string $name): void
+  {
+    $file = $this->createMock(ExtractedCatrobatFile::class);
+    $file->expects($this->atLeastOnce())->method('getName')->willReturn($name);
+    $this->expectException(InvalidCatrobatFileException::class);
+    $this->name_validator->validate($file);
+  }
+
+  /**
+   * A restore brings back an archive that was accepted before, so its owner does not lose the files.
+   *
+   * @throws Exception
+   */
+  public function testARestoreKeepsAWhitespaceName(): void
+  {
+    $file = $this->createMock(ExtractedCatrobatFile::class);
+    $file->expects($this->atLeastOnce())->method('getName')->willReturn('   ');
+    $this->name_validator->validate($file, true);
   }
 
   /**

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Security\Authentication;
 
 use App\DB\Entity\User\User;
+use App\Security\Authentication\JWTCreatedEventListener;
 use App\Security\Authentication\JWTDecodedEventListener;
 use App\User\UserManager;
+use Lexik\Bundle\JWTAuthenticationBundle\Event\JWTCreatedEvent;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\JWTDecodedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -16,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @internal
  */
+#[CoversClass(JWTCreatedEventListener::class)]
 #[CoversClass(JWTDecodedEventListener::class)]
 final class JWTDecodedEventListenerTest extends TestCase
 {
@@ -27,6 +30,7 @@ final class JWTDecodedEventListenerTest extends TestCase
   public function testRejectsTokensIssuedBeforeTheCredentialsChanged(?int $changed_at, array $payload, bool $valid): void
   {
     $user = new User();
+    $user->setEnabled(true);
     if (null !== $changed_at) {
       $reflection = new \ReflectionProperty(User::class, 'credentials_changed_at');
       $reflection->setValue($user, new \DateTime('@'.$changed_at));
@@ -58,6 +62,40 @@ final class JWTDecodedEventListenerTest extends TestCase
       'no iat' => [$changed, ['username' => 'u'], false],
       'unknown user' => [$changed, ['username' => 'unknown', 'iat' => $changed - 60], true],
     ];
+  }
+
+  #[Group('unit')]
+  public function testRejectsTokensOfADisabledAccount(): void
+  {
+    $user_manager = $this->createStub(UserManager::class);
+    $user_manager->method('findOneBy')->willReturn(new User());
+
+    $event = new JWTDecodedEvent(['username' => 'u', 'iat' => time()]);
+    new JWTDecodedEventListener($user_manager)($event);
+
+    $this->assertFalse($event->isValid());
+  }
+
+  #[Group('unit')]
+  public function testATokenIsOnlyValidForTheAccountItWasIssuedTo(): void
+  {
+    $owner = new User();
+    $owner->setId('first');
+    $created = new JWTCreatedEvent(['username' => 'u', 'iat' => 1], $owner);
+    new JWTCreatedEventListener()($created);
+
+    foreach (['first' => true, 'second' => false] as $id => $valid) {
+      $current = new User();
+      $current->setId($id);
+      $current->setEnabled(true);
+      $user_manager = $this->createStub(UserManager::class);
+      $user_manager->method('findOneBy')->willReturn($current);
+
+      $event = new JWTDecodedEvent($created->getData());
+      new JWTDecodedEventListener($user_manager)($event);
+
+      $this->assertSame($valid, $event->isValid(), $id);
+    }
   }
 
   #[Group('unit')]

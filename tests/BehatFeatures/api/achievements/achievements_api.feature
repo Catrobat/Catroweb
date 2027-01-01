@@ -88,6 +88,50 @@ Feature: Achievements API endpoints
     And the client response should contain "count"
 
   # ---------------------------------------------------------------------------
+  # Language of the titles and descriptions
+  # ---------------------------------------------------------------------------
+
+  Scenario Outline: Achievements are in the language of the client
+    Given there are achievements:
+      | internal_title     | description_ltm_code                                         |
+      | verified_developer | achievements.achievement.type.verified_developer.description |
+    And there are user achievements:
+      | user  | achievement        |
+      | User2 | verified_developer |
+    And I use a valid JWT Bearer token for "User2"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "HTTP_ACCEPT_LANGUAGE" with value "<language>"
+    And I request "GET" "<url>"
+    Then the response status code should be "200"
+    And the client response should contain "<description>"
+
+    Examples:
+      | url                       | language       | description                  |
+      | /api/achievements         | de-DE,de;q=0.9 | Benutzerkonto erstellen      |
+      | /api/achievements         | eu-ES          | Sortu erabiltzaile-kontu bat |
+      | /api/users/2/achievements | eu-ES          | Sortu erabiltzaile-kontu bat |
+
+  Scenario Outline: The language chosen on the website wins over the browser's
+    Given there are achievements:
+      | internal_title     | description_ltm_code                                         |
+      | verified_developer | achievements.achievement.type.verified_developer.description |
+    And there are user achievements:
+      | user  | achievement        |
+      | User2 | verified_developer |
+    And I use a valid JWT Bearer token for "User2"
+    And I set request language to "French"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "HTTP_ACCEPT_LANGUAGE" with value "de-DE,de;q=0.9"
+    And I request "GET" "<url>"
+    Then the response status code should be "200"
+    And the client response should contain "un compte utilisateur"
+
+    Examples:
+      | url                       |
+      | /api/achievements         |
+      | /api/users/2/achievements |
+
+  # ---------------------------------------------------------------------------
   # PUT /api/achievements/read
   # ---------------------------------------------------------------------------
 

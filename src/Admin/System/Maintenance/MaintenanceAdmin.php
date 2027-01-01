@@ -29,6 +29,6 @@ class MaintenanceAdmin extends AbstractAdmin
   {
     // Find the implementation in the Controller-Folder
     $collection->clearExcept(['list']);
-    $collection->add('compressed');
+    $collection->add('compressed', methods: ['POST']);
   }
 }

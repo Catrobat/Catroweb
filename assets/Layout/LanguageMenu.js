@@ -1,25 +1,37 @@
+import { setCookie } from '../Security/CookieHelper'
 import './LanguageMenu.css'
 
 document.addEventListener('DOMContentLoaded', () => {
+  const languageMenu = document.querySelector('.language-body')
   const cancelButton = document.querySelector('#language_button_cancel')
 
   cancelButton.addEventListener('click', hideLanguageMenu)
+  // Also fires for Escape, which closes the native dialog without the cancel button
+  languageMenu.addEventListener('close', resetLanguageMenu)
 })
 
 function hideLanguageMenu() {
-  const languageMenu = document.querySelector('.language-body')
-  const languageMenuOverlay = document.querySelector('.language-body-overlay')
-  languageMenu.style.display = 'none'
-  languageMenuOverlay.style.display = 'none'
-  document.body.style.overflow = 'auto'
+  document.querySelector('.language-body').close()
+}
 
-  const lang = getCookie('hl')
+function resetLanguageMenu() {
+  document.body.style.overflow = ''
+
   const radioButtons = document.querySelectorAll('.language-option-radio')
   radioButtons.forEach((radio) => {
-    if (lang != null && radio.value === lang) {
-      radio.checked = true
+    radio.checked = radio.defaultChecked
+  })
+  updateLanguageSelection()
+}
+
+function confirmLanguageSelection() {
+  const radioButtons = document.querySelectorAll('.language-option-radio')
+  radioButtons.forEach((radio) => {
+    if (radio.checked) {
+      changeLanguage(radio.value)
     }
   })
+  hideLanguageMenu()
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -29,19 +41,19 @@ document.addEventListener('DOMContentLoaded', () => {
     radio.addEventListener('change', () => {
       updateLanguageSelection()
     })
+    radio.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        radio.checked = true
+        updateLanguageSelection()
+        confirmLanguageSelection()
+      }
+    })
   })
 
   const okButton = document.querySelector('#language_button_ok')
 
-  okButton.addEventListener('click', () => {
-    const radioButtons = document.querySelectorAll('.language-option-radio')
-    radioButtons.forEach((radio) => {
-      if (radio.checked) {
-        changeLanguage(radio.value)
-      }
-    })
-    hideLanguageMenu()
-  })
+  okButton.addEventListener('click', confirmLanguageSelection)
 })
 
 function updateLanguageSelection() {
@@ -69,20 +81,6 @@ function updateLanguageSelection() {
 }
 
 function changeLanguage(lang) {
-  document.cookie = `hl=${lang}; path=/`
+  setCookie('hl', lang)
   window.location.reload()
-}
-
-function getCookie(name) {
-  const cookieArr = document.cookie.split(';')
-
-  for (let i = 0; i < cookieArr.length; i++) {
-    const cookiePair = cookieArr[i].split('=')
-
-    if (name === cookiePair[0].trim()) {
-      return decodeURIComponent(cookiePair[1])
-    }
-  }
-
-  return null
 }

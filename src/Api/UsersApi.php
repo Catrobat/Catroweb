@@ -6,30 +6,23 @@ namespace App\Api;
 
 use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
+use App\Api\Services\Search\SearchQuery;
 use App\Api\Services\Studio\StudioApiLoader;
 use App\Api\Services\Studio\StudioResponseManager;
 use App\Api\Services\User\UserApiFacade;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
-use App\DB\Entity\Project\ProjectLike;
-use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\Security\Authentication\JwtRefresh\RefreshTokenService;
 use App\Security\Authentication\PasswordSessionService;
 use App\Security\Captcha\CaptchaVerifier;
 use App\User\ResetPassword\PasswordResetRequestedEvent;
-use Doctrine\ORM\EntityManagerInterface;
+use App\User\UserDataExporter;
 use OpenAPI\Server\Api\UsersApiInterface;
 use OpenAPI\Server\Model\RegisterRequest;
 use OpenAPI\Server\Model\ResetPasswordRequest;
 use OpenAPI\Server\Model\StudioListResponse;
 use OpenAPI\Server\Model\UpdateUserRequest;
-use OpenAPI\Server\Model\UserDataExportResponse;
-use OpenAPI\Server\Model\UserDataExportResponseCommentsInner;
-use OpenAPI\Server\Model\UserDataExportResponseFollowersInner;
-use OpenAPI\Server\Model\UserDataExportResponseProfile;
-use OpenAPI\Server\Model\UserDataExportResponseProjectsInner;
-use OpenAPI\Server\Model\UserDataExportResponseReactionsInner;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
@@ -44,13 +37,15 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
 
   public function __construct(
     private readonly UserApiFacade $facade,
+    private readonly RateLimiterFactory $registrationAttemptBurstLimiter,
     private readonly RateLimiterFactory $registrationBurstLimiter,
     private readonly RateLimiterFactory $passwordResetBurstLimiter,
     private readonly RateLimiterFactory $dataExportDailyLimiter,
+    private readonly RateLimiterFactory $accountChangeBurstLimiter,
     private readonly RateLimiterFactory $emailChangeDailyLimiter,
     private readonly RequestStack $request_stack,
     private readonly CaptchaVerifier $captchaVerifier,
-    private readonly EntityManagerInterface $entity_manager,
+    private readonly UserDataExporter $data_exporter,
     private readonly StudioApiLoader $studio_api_loader,
     private readonly StudioResponseManager $studio_response_manager,
     private readonly PasswordSessionService $password_sessions,
@@ -76,7 +71,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
 
     $responseCode = Response::HTTP_OK;
 
-    return $this->buildDataExportResponse($user);
+    return $this->data_exporter->export($user);
   }
 
   /**
@@ -86,12 +81,15 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   public function usersPost(RegisterRequest $register_request, string $accept_language, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $ip = $this->request_stack->getCurrentRequest()?->getClientIp() ?? 'unknown';
-    if (null === $this->checkIpRateLimit($ip, $this->registrationBurstLimiter)) {
+    // Validation says whether a username or email is taken: limit every attempt, dry runs included.
+    if (null === $this->checkIpRateLimit($ip, $this->registrationAttemptBurstLimiter)) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
 
+    $register_request->setAbout($this->facade->getProcessor()->sanitizeAbout($register_request->getAbout()));
+    $register_request->setCurrentlyWorkingOn($this->facade->getProcessor()->sanitizeCurrentlyWorkingOn($register_request->getCurrentlyWorkingOn()));
     $validation_wrapper = $this->facade->getRequestValidator()->validateRegistration($register_request, $accept_language);
 
     if ($validation_wrapper->hasError()) {
@@ -109,6 +107,13 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
+    // Consume the token only once the input is valid, but before the captcha, so failed captchas stay limited.
+    if (null === $this->checkIpRateLimit($ip, $this->registrationBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
+    }
+
     $captchaResult = $this->captchaVerifier->verify($register_request->getCaptchaToken(), $ip);
     $responseHeaders['X-Captcha-Result'] = $captchaResult['result'];
     if (!$captchaResult['success']) {
@@ -117,7 +122,7 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       return null;
     }
 
-    $user = $this->facade->getProcessor()->registerUser($register_request);
+    $user = $this->facade->getProcessor()->registerUser($register_request, $this->facade->getRequestValidator()->isPictureScanPending());
 
     $responseCode = Response::HTTP_CREATED;
     $token = $this->facade->getAuthenticationManager()->createAuthenticationTokenFromUser($user);
@@ -132,9 +137,16 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   #[\Override]
   public function usersMeDelete(int &$responseCode, array &$responseHeaders): void
   {
+    $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof User) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return;
+    }
+
     $responseCode = Response::HTTP_NO_CONTENT;
 
-    $this->facade->getProcessor()->deleteUser($this->facade->getAuthenticationManager()->getAuthenticatedUser());
+    $this->facade->getProcessor()->deleteUser($user);
     $this->facade->getResponseManager()->addClearedAuthenticationCookiesToHeader($responseHeaders);
   }
 
@@ -144,10 +156,15 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   #[\Override]
   public function usersMeGet(int &$responseCode, array &$responseHeaders): array|object|null
   {
+    $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof User) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return null;
+    }
+
     $responseCode = Response::HTTP_OK;
-    $response = $this->facade->getResponseManager()->createExtendedUserDataResponse(
-      $this->facade->getAuthenticationManager()->getAuthenticatedUser()
-    );
+    $response = $this->facade->getResponseManager()->createExtendedUserDataResponse($user);
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
 
@@ -199,28 +216,26 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     }
 
     $limit = min(max($limit, 1), self::MAX_LIMIT);
-    $cursor_id = $this->decodeIdCursor($cursor);
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
 
-    if (null === $cursor_id && null !== $cursor && '' !== $cursor) {
+    if (null === $cursor_data && null !== $cursor && '' !== $cursor) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
     }
 
     $is_own_profile = $viewer instanceof User && $viewer->getId() === $user->getId();
-    $page = $this->studio_api_loader->loadUserStudiosPage($user, $limit, $cursor_id, $is_own_profile);
+    $page = $this->studio_api_loader->loadUserStudiosPage($user, $limit, $cursor_data, $is_own_profile);
 
-    $studio_responses = [];
-    foreach ($page['studios'] as $studio) {
-      $studio_responses[] = $this->studio_response_manager->createStudioResponseWithUserContext($studio, $viewer);
-    }
+    $studio_responses = $this->studio_response_manager->createStudioResponses($page['studios'], $viewer);
 
     $next_cursor = null;
     if ($page['has_more'] && [] !== $page['studios']) {
       $last_studio = end($page['studios']);
-      $su_id = $this->studio_api_loader->getStudioUserIdForCursor($user, $last_studio);
-      if (null !== $su_id) {
-        $next_cursor = base64_encode($su_id);
+      // The list is ordered by when the user joined, so the cursor carries the membership's date and id.
+      $membership = $this->studio_api_loader->loadStudioUser($user, $last_studio);
+      if (null !== $membership) {
+        $next_cursor = $this->encodeDateKeysetCursor($membership->getCreatedOn(), (string) $membership->getId());
       }
     }
 
@@ -246,6 +261,21 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
 
       return null;
     }
+
+    $new_email = $update_user_request->getEmail();
+    $new_username = $update_user_request->getUsername();
+    $email_change = null !== $new_email && $new_email !== $user->getEmail();
+    $account_change = $email_change
+      || null !== $update_user_request->getPassword()
+      || (null !== $new_username && $new_username !== $user->getUsername());
+    if ($account_change && null === $this->checkUserRateLimit($user, $this->accountChangeBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
+    }
+
+    $update_user_request->setAbout($this->facade->getProcessor()->sanitizeAbout($update_user_request->getAbout()));
+    $update_user_request->setCurrentlyWorkingOn($this->facade->getProcessor()->sanitizeCurrentlyWorkingOn($update_user_request->getCurrentlyWorkingOn()));
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdateRequest($user, $update_user_request, $accept_language);
 
     if ($validation_wrapper->hasError()) {
@@ -264,14 +294,13 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     }
 
     // Every email change sends a verification mail.
-    $email = $update_user_request->getEmail();
-    if (null !== $email && $email !== $user->getEmail() && null === $this->checkUserRateLimit($user, $this->emailChangeDailyLimiter)) {
+    if ($email_change && null === $this->checkUserRateLimit($user, $this->emailChangeDailyLimiter)) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
 
-    $update = fn () => $this->facade->getProcessor()->updateUser($user, $update_user_request);
+    $update = fn () => $this->facade->getProcessor()->updateUser($user, $update_user_request, $this->facade->getRequestValidator()->isPictureScanPending());
     // Same check the processor uses before it sets a new password.
     $password_change = null !== $update_user_request->getPassword() && '' !== $update_user_request->getPassword() && '0' !== $update_user_request->getPassword();
     if (!$password_change && null === $update_user_request->getUsername()) {
@@ -301,16 +330,20 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   #[\Override]
   public function usersSearchGet(string $query, int $limit, ?string $cursor, string $attributes, int &$responseCode, array &$responseHeaders): array|object|null
   {
+    $words = SearchQuery::words($query);
+    if (null === $words) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return SearchQuery::invalidQueryResponse();
+    }
+
     // Elasticsearch only supports offset-based pagination (from/size), not keyset cursors
     $limit = min(max($limit, 1), self::MAX_LIMIT);
     $offset = $this->decodeCursorToOffset($cursor);
 
-    $users = $this->facade->getLoader()->searchUsers($query, $limit + 1, $offset);
-
-    $has_more = count($users) > $limit;
-    if ($has_more) {
-      array_pop($users);
-    }
+    $page = $this->facade->getLoader()->searchUsersPage(implode(' ', $words), $limit, $offset);
+    $users = $page['items'];
+    $has_more = $page['has_more'];
 
     $next_cursor = $has_more ? base64_encode((string) ($offset + $limit)) : null;
 
@@ -352,7 +385,10 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     }
 
     // Do not reveal whether a user account was found or not.
-    $this->facade->getEventDispatcher()->dispatch(new PasswordResetRequestedEvent($reset_password_request->getEmail(), $accept_language));
+    $email = $reset_password_request->getEmail();
+    if (null !== $email && '' !== $email) {
+      $this->facade->getEventDispatcher()->dispatch(new PasswordResetRequestedEvent($email));
+    }
     $responseCode = Response::HTTP_NO_CONTENT;
 
     return null;
@@ -398,13 +434,17 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
 
     // With search query: Elasticsearch only supports offset-based pagination
     if (null !== $query && '' !== trim($query)) {
-      $offset = $this->decodeCursorToOffset($cursor);
-      $users = $this->facade->getLoader()->getAllUsers($query, $limit + 1, $offset);
+      $words = SearchQuery::words($query);
+      if (null === $words) {
+        $responseCode = Response::HTTP_BAD_REQUEST;
 
-      $has_more = count($users) > $limit;
-      if ($has_more) {
-        array_pop($users);
+        return SearchQuery::invalidQueryResponse();
       }
+
+      $offset = $this->decodeCursorToOffset($cursor);
+      $page = $this->facade->getLoader()->searchUsersPage(implode(' ', $words), $limit, $offset);
+      $users = $page['items'];
+      $has_more = $page['has_more'];
 
       $next_cursor = $has_more ? base64_encode((string) ($offset + $limit)) : null;
 
@@ -453,124 +493,5 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
 
     return $response;
-  }
-
-  private function buildDataExportResponse(User $user): UserDataExportResponse
-  {
-    $profile = new UserDataExportResponseProfile([
-      'id' => $user->getId(),
-      'username' => $user->getUsername(),
-      'email' => $user->getEmail(),
-      'about' => $user->getAbout(),
-      'currently_working_on' => $user->getCurrentlyWorkingOn(),
-      'created_at' => $this->toDateTime($user->getCreatedAt()),
-    ]);
-
-    $projects = [];
-    foreach ($user->getProjects() as $project) {
-      $projects[] = new UserDataExportResponseProjectsInner([
-        'id' => $project->getId(),
-        'name' => $project->getName(),
-        'description' => $project->getDescription(),
-        'uploaded_at' => $project->getUploadedAt(),
-        'views' => $project->getViews(),
-        'downloads' => $project->getDownloads(),
-        'private' => $project->getPrivate(),
-      ]);
-    }
-
-    /** @var UserComment[] $userComments */
-    $userComments = $this->entity_manager->createQueryBuilder()
-      ->select('c')
-      ->from(UserComment::class, 'c')
-      ->where('c.user = :userId')
-      ->setParameter('userId', $user->getId())
-      ->getQuery()
-      ->getResult()
-    ;
-
-    $comments = [];
-    foreach ($userComments as $comment) {
-      $comments[] = new UserDataExportResponseCommentsInner([
-        'id' => $comment->getId(),
-        'text' => $comment->getText(),
-        'posted_at' => $comment->getUploadDate(),
-        'parent_id' => $comment->getParentId(),
-      ]);
-    }
-
-    $reactions = [];
-    foreach ($user->getLikes() as $like) {
-      $reactions[] = new UserDataExportResponseReactionsInner([
-        'project_id' => $like->getProgramId(),
-        'type' => ProjectLike::$TYPE_NAMES[$like->getType()] ?? 'unknown',
-        'created_at' => $like->getCreatedAt(),
-      ]);
-    }
-
-    $followers = $this->loadRelatedUsers($user, 'f.following');
-    $following = $this->loadRelatedUsers($user, 'f.followers');
-
-    return new UserDataExportResponse([
-      'exported_at' => new \DateTime(),
-      'profile' => $profile,
-      'projects' => $projects,
-      'comments' => $comments,
-      'reactions' => $reactions,
-      'followers' => $followers,
-      'following' => $following,
-    ]);
-  }
-
-  /**
-   * @return UserDataExportResponseFollowersInner[]
-   */
-  private function loadRelatedUsers(User $user, string $joinRelation): array
-  {
-    /** @var User[] $users */
-    $users = $this->entity_manager->createQueryBuilder()
-      ->select('f')
-      ->from(User::class, 'f')
-      ->join($joinRelation, 'u')
-      ->where('u.id = :userId')
-      ->setParameter('userId', $user->getId())
-      ->getQuery()
-      ->getResult()
-    ;
-
-    return array_map(
-      static fn (User $f): UserDataExportResponseFollowersInner => new UserDataExportResponseFollowersInner([
-        'id' => $f->getId(),
-        'username' => $f->getUsername(),
-      ]),
-      $users,
-    );
-  }
-
-  private function toDateTime(?\DateTimeInterface $dateTime): ?\DateTime
-  {
-    if (null === $dateTime) {
-      return null;
-    }
-
-    if ($dateTime instanceof \DateTime) {
-      return $dateTime;
-    }
-
-    return \DateTime::createFromInterface($dateTime);
-  }
-
-  private function decodeIdCursor(?string $cursor): ?string
-  {
-    if (null === $cursor || '' === $cursor) {
-      return null;
-    }
-
-    $decoded = base64_decode($cursor, true);
-    if (false === $decoded || '' === $decoded) {
-      return null;
-    }
-
-    return $decoded;
   }
 }

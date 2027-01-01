@@ -17,10 +17,13 @@
           <li>Trigger the update into the database</li>
       </ol>
 
-      <a id="btn-update-tags" class="btn btn-large btn-primary" href="{{ updateTagsUrl }}">
+      <form method="post" action="{{ updateTagsUrl }}" style="display: inline-block;">
+        <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
+        <button type="submit" id="btn-update-tags" class="btn btn-large btn-primary">
           <i class="glyphicon glyphicon-refresh"></i>
           Manually trigger the tags update
-      </a>
+        </button>
+      </form>
 
       <h3>Tags Overview</h3>
   </div>

@@ -44,6 +44,7 @@ doesNotExist: 'La ressource demandée n''existe pas.'
 pleaseTryAgain: 'Essayez à nouveau !'
 tryAgainButton: 'Réessayer'
 more: 'plus'
+moreOptions: 'Plus d’options'
 show-more: 'More information'
 more-information: 'Plus d''informations'
 less-information: 'Moins d''informations'
@@ -153,11 +154,13 @@ project:
     Oui, supprimer !
     Annuler
   my_projects: Mes projets
+  following: 'Nouveautés des personnes que vous suivez'
   trending: Projets tendance
   popular: Projets populaires
   random: Projets au hasard
   browse:
     explore: 'Explorer les projets'
+    sort: 'Trier les projets à découvrir'
     no_projects: "Vous n'avez encore créé aucun projet"
     no_explore: 'Aucun projet trouvé'
     load_more: 'Charger plus'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Les projets sont supprimés automatiquement après une période d''inactivité. Obtenez plus de téléchargements ou connectez-vous régulièrement pour prolonger leur conservation.'
     tooltip_protected: 'Ce projet est protégé et ne sera pas supprimé automatiquement.'
   downloads: '%downloads% téléchargements'
+  recent_downloads: '30 derniers jours : %downloads%'
+  recent_downloads_scope: 'Utilisateurs connectés uniquement'
   views: '%views% vues'
   likes:
     likersTitle: "Personnes ayant réagi à ce projet"
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: "Vérifiez votre adresse e-mail"
   welcome: "Bienvenue sur Catrobat !"
   greeting: "Merci pour votre inscription ! Veuillez vérifier votre adresse e-mail pour commencer."
-  message: "Cliquez sur le bouton ci-dessous pour confirmer votre adresse e-mail. Ce lien est valable jusqu'à %time% et ne peut être utilisé qu'une seule fois."
+  message: "Cliquez sur le bouton ci-dessous pour confirmer votre adresse e-mail. Ce lien est valable 24 heures et ne peut être utilisé qu'une seule fois."
   button: "Vérifier l'adresse e-mail"
   ignore: "Si vous n'avez pas créé de compte Catrobat, vous pouvez ignorer cet e-mail."
   autoDelete: "Les comptes non vérifiés sont supprimés automatiquement après 30 jours."
@@ -285,7 +290,7 @@ parent:
       text: "Conformément à la réglementation européenne sur la protection des enfants (RGPD) et à la COPPA, vous avez le droit de : consulter les données que nous détenons sur votre enfant, en demander une copie, retirer votre consentement à tout moment (ce qui restreint le compte) et demander la suppression définitive du compte de votre enfant et de toutes les données associées."
     minorRestrictions:
       title: "Quelles restrictions s'appliquent aux comptes de mineurs ?"
-      text: "Les utilisateurs de moins de 16 ans ne peuvent pas publier ni lire de commentaires, suivre d'autres utilisateurs ou voir les contenus marqués comme inadaptés aux enfants. Ils peuvent toujours créer et publier des projets, parcourir les projets publics et réagir aux projets avec des « j'aime ». Ces restrictions visent à offrir un environnement d'apprentissage sûr."
+      text: "Les utilisateurs de moins de 14 ans ne peuvent pas publier ni lire de commentaires, suivre d'autres utilisateurs ou voir les contenus marqués comme inadaptés aux enfants. Ils peuvent toujours créer et publier des projets, parcourir les projets publics et réagir aux projets avec des « j'aime ». Ces restrictions visent à offrir un environnement d'apprentissage sûr."
     manageButton: "Gérer le compte de votre enfant"
   portal:
     title: "Espace parents"
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: Bibliothèque multimédia
   studio: Studios
   language: Langue
+  noLanguageOptionsAvailable: Aucune langue disponible
 login:
   login: Se connecter
+  commentsHint: Connecte-toi pour lire et écrire des commentaires
   button:
     loginNow: Se connecter
     createAccount: Créer un compte
@@ -440,6 +447,7 @@ login:
     or: "ou"
   passOrUser: Votre mot de passe ou votre nom d'utilisateur est incorrect.
   accountSuspended: 'Votre compte a été suspendu. Si vous pensez qu''il s''agit d''une erreur, veuillez contacter le support.'
+  tooManyAttempts: 'Trop de tentatives. Veuillez patienter quelques minutes et réessayer.'
   recoverPassSend: Un email a été envoyé à votre adresse. Vérifiez votre boite de réception.
   alreadyReset: Le mot de passe pour cet utilisateur a déjà été demandé au cours des dernières 24 heures.
   username: Nom d'utilisateur
@@ -465,6 +473,10 @@ registration:
     helpTitle: "Vous n'avez pas reçu l'e-mail ?"
     hint: "Vérifiez votre dossier de spam. Le lien est valable 24 heures."
     resendButton: "Renvoyer l'e-mail de vérification"
+    wrongEmail: 'Tu as saisi une mauvaise adresse e-mail ?'
+    changeButton: 'Changer l''adresse e-mail'
+    changed: 'C''est fait ! Nous avons envoyé un nouvel e-mail de vérification à l''adresse corrigée.'
+    rateLimited: 'Tu as changé ton adresse e-mail trop souvent aujourd''hui. Réessaie demain.'
   consentPending:
     title: "En attente du consentement parental"
     message: "Votre adresse e-mail est vérifiée ! Avant de pouvoir utiliser pleinement la plateforme, un parent ou tuteur doit donner son consentement."
@@ -473,6 +485,9 @@ registration:
     hint: "Demandez à votre parent de vérifier son dossier de spam. Le lien est valable 24 heures."
     resendButton: "Renvoyer l'e-mail de consentement"
     wrongEmail: "Vous avez saisi une mauvaise adresse e-mail parentale ?"
+    newEmailPlaceholder: Nouvel e-mail du parent
+    changeButton: Changer l'e-mail
+    afterConsent: "Ton parent a déjà donné son accord ? Aucun e-mail supplémentaire n'est envoyé. Recharge simplement cette page pour continuer."
   consentRevoked:
     title: "Le consentement parental a été retiré"
     message: "Votre parent ou tuteur a retiré son consentement pour votre compte. Votre compte a des fonctionnalités limitées jusqu'à ce que le consentement soit à nouveau accordé."
@@ -532,6 +547,8 @@ user:
     this_week: 'Meilleurs créateurs de la semaine'
     points: 'points'
 api:
+  comment:
+    messageTooLong: 'Commentaire trop long'
   registerUser:
     emailMissing: 'Courriel manquant'
     emailEmpty: 'L''e-mail ne peut pas être vide'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: "L'adresse e-mail d'un parent est obligatoire pour les utilisateurs de moins de 14 ans"
     parentEmailInvalid: "L'adresse e-mail du parent n'est pas valide"
     parentEmailSameAsUser: "L'adresse e-mail du parent doit être différente de la vôtre"
+    aboutTooLong: 'Le texte « À propos de moi » est trop long'
+    currentlyWorkingOnTooLong: 'Le texte « Travaille actuellement sur » est trop long'
   updateUser:
     currentPasswordMissing: "Le mot de passe actuel est manquant"
     currentPasswordWrong: "Le mot de passe actuel est incorrect"
@@ -597,6 +616,7 @@ admin:
     removableObjects: Objets amovibles
 recommender:
   moreFromThisUser: Plus de %username%
+  similarProjects: Projets similaires
 codeview:
   title: 'Vue de code'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: "Il semble que vous n'ayez aucune notification de projet."
   studio-deletion-warning:
     message: 'Votre studio « %studio_name% » ne contient aucun projet et rien ne s''y est passé depuis 90 jours. Il sera supprimé dans %days% jours si vous n''y ajoutez pas de projet.'
+    requester: 'Le studio « %studio_name% » que vous avez demandé à rejoindre ne contient aucun projet et rien ne s''y est passé depuis 90 jours. Il sera supprimé dans %days% jours, et votre demande avec lui.'
   project-files-lost:
     message: 'Une erreur du serveur a fait perdre les fichiers de %count% de vos projets : %projects%. Ils restent masqués jusqu''à ce que vous les publiiez à nouveau depuis Pocket Code. Les projets qui ne sont pas republiés dans les 14 jours seront supprimés.'
     more: 'et %count% de plus'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'Le contenu masqué sera supprimé %days% jours après avoir été masqué, sauf si vous le corrigez ou contestez la décision.'
   moderation-hidden:
     message: 'Un modérateur a examiné un signalement concernant votre contenu et l''a masqué, car il enfreint nos règles de la communauté.'
+  moderation-avatar-removed:
+    message: 'Ta photo de profil a été supprimée, car elle semblait être du contenu pour adultes. Tu peux en envoyer une autre.'
+  report-result:
+    accepted:
+      project: 'Votre signalement concernant un projet a été examiné et accepté.'
+      comment: 'Votre signalement concernant un commentaire a été examiné et accepté.'
+      user: 'Votre signalement concernant un utilisateur a été examiné et accepté.'
+      studio: 'Votre signalement concernant un studio a été examiné et accepté.'
+    rejected:
+      project: 'Votre signalement concernant un projet a été examiné et refusé.'
+      comment: 'Votre signalement concernant un commentaire a été examiné et refusé.'
+      user: 'Votre signalement concernant un utilisateur a été examiné et refusé.'
+      studio: 'Votre signalement concernant un studio a été examiné et refusé.'
+  appeal-result:
+    approved:
+      project: 'Votre recours concernant votre projet « %name% » a été accepté.'
+      comment: 'Votre recours concernant votre commentaire « %name% » a été accepté.'
+      user: 'Votre recours concernant votre profil « %name% » a été accepté.'
+      studio: 'Votre recours concernant le studio « %name% » a été accepté.'
+    rejected:
+      project: 'Votre recours concernant votre projet « %name% » a été rejeté.'
+      comment: 'Votre recours concernant votre commentaire « %name% » a été rejeté.'
+      user: 'Votre recours concernant votre profil « %name% » a été rejeté.'
+      studio: 'Votre recours concernant le studio « %name% » a été rejeté.'
+    visible: 'Votre contenu est de nouveau visible.'
+    suspended: 'Votre contenu sera de nouveau visible lorsque votre compte ne sera plus suspendu.'
+    note: 'Motif : %note%'
   moderation-reason:
     image: '{1}Une image (%names%) semblait être du contenu pour adultes.|]1,Inf]Certaines images (%names%) semblaient être du contenu pour adultes.'
     screenshot: 'La capture d''écran semblait être du contenu pour adultes.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Description'
       toggle_allow_comments: 'Commentaires'
       toggle_privacy: 'Public'
+      save_success: Paramètres enregistrés.
+      save_error: Échec de l'enregistrement des paramètres.
     banned: 'Vous ne pouvez pas rejoindre ce studio.'
     invites:
       title: 'Codes d''invitation'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Ce code n''est pas valide. Il a peut-être expiré ou été révoqué.'
     banned: 'Vous avez été banni(e) de ce studio.'
     rate_limited: 'Trop de tentatives. Veuillez patienter quelques minutes et réessayer.'
+  checkout_this_studio: Découvre ce studio Catrobat
 media_library:
   file:
     size: 'Taille : %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'médias'
   view_all: 'Tout voir'
   back_to_app: 'Retour à l''application'
+  play_sound: 'Lire %name%'
 snackbar:
   project_not_found: 'Le projet demandé n''est pas disponible'
   project_not_for_kids: 'Le projet a été marqué comme inadapté aux enfants !'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informations complémentaires : additionalInfo'
     feature_1: 'La fonctionnalité featureName n''est pas disponible de maintenanceStart à maintenanceEnd'
-    feature_2: 'La fonctionnalité'
-    feature_3: 'La fonctionnalité'
+    feature_2: 'La fonctionnalité featureName est actuellement indisponible'
 MarkNotForKids: Marquer comme inadapté aux enfants
 MarkSafeForKids: Marquer comme adapté aux enfants
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Oui, continuer !'
 moderation:
   report:
-    title: "Signaler ce %content_type%"
+    title_project: "Signaler ce projet"
+    title_comment: "Signaler ce commentaire"
+    title_user: "Signaler cet utilisateur"
+    title_studio: "Signaler ce studio"
+    note_label: "Détails supplémentaires"
+    select_category: "Choisissez une catégorie"
+    category:
+      copyright: "Droit d'auteur"
+      sexual_content: "Contenu sexuel"
+      graphic_violence: "Violence explicite"
+      hateful_content: "Contenu haineux"
+      improper_rating: "Classification inappropriée"
+      spam: "Spam"
+      other: "Autre"
+      inappropriate: "Inapproprié"
+      harassment: "Harcèlement"
+      impersonation: "Usurpation d'identité"
+      inappropriate_profile: "Profil inapproprié"
+      spam_account: "Compte de spam"
+      inappropriate_content: "Contenu inapproprié"
     reason_placeholder: "Veuillez expliquer pourquoi vous faites ce signalement..."
     submit: "Envoyer le signalement"
     success: "Votre signalement a été envoyé. Merci."
@@ -1035,10 +1105,27 @@ moderation:
     unverified: "Veuillez vérifier que vous êtes connecté(e) et que l'adresse e-mail de votre compte est vérifiée."
     rate_limited: "Vous envoyez des signalements trop rapidement. Veuillez patienter et réessayer."
     suspended: "Votre compte est suspendu."
+  my_reports:
+    title: "Mes signalements"
+    all: "Tous"
+    pending: "En attente"
+    accepted: "Acceptés"
+    rejected: "Refusés"
+    empty_all: "Vous n'avez encore envoyé aucun signalement."
+    empty_pending: "Aucun signalement en attente."
+    empty_accepted: "Aucun signalement accepté."
+    empty_rejected: "Aucun signalement refusé."
+    report_project: "Signalement de projet"
+    report_comment: "Signalement de commentaire"
+    report_user: "Signalement d'utilisateur"
+    report_studio: "Signalement de studio"
+    category: "Catégorie : %category%"
+    resolved: "Traité le : %date%"
   appeal:
     button: "Contester"
     title: "Contester cette décision"
     placeholder: "Expliquez pourquoi ce contenu ne devrait pas être masqué..."
+    reason_required: 'Veuillez indiquer le motif de votre contestation.'
     submit: "Envoyer la contestation"
     cancel: "Annuler"
     success: "Votre contestation a été envoyée pour examen."
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Vous nous manquez !'
   content: 'Vous ne vous êtes pas connecté(e) à votre compte Catrobat « %username% » depuis deux ans et il ne contient ni projets ni commentaires. Pour que notre communauté reste active, nous le supprimerons dans %days% jours. Pour le garder, il suffit de vous connecter une fois.'
   button: 'Me connecter pour garder mon compte'
+
+emailChanged:
+  subject: 'L''adresse e-mail de votre compte Catrobat a été modifiée'
+  content: 'L''adresse e-mail de votre compte Catrobat « %username% » vient d''être modifiée. Désormais, nous enverrons nos e-mails à la nouvelle adresse.'
+  notYou: 'Si vous n''êtes pas à l''origine de ce changement, écrivez-nous immédiatement à %supportEmail% afin que nous puissions vous aider.'
 
 docs:
   play_example: "Joue à un exemple"
@@ -1091,6 +1183,8 @@ docs:
   video: "Lire la vidéo (chargée depuis YouTube)"
   comments: "Commentaires et astuces"
   comments_empty: "Pas encore de commentaires. Quelque chose n’est pas clair, ou tu as une astuce ? Écris-la ici."
+  show_replies: "Afficher les réponses (%count%)"
+  loading_replies: "Chargement des réponses…"
   reference_jump:
     start: "Démarrer"
     move: "Bouger"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Personne n'a encore expliqué cette brique. Tu peux écrire la première explication."
     setting: "Pour voir cette brique dans l’application, active « %setting% » dans les paramètres."
     empty: "La référence des briques n'est pas disponible pour le moment."
+
+registration.rateLimited: 'Trop de tentatives d''inscription. Patiente un moment et réessaie.'
+resetPassword.rateLimited: 'Trop de tentatives de réinitialisation du mot de passe. Patiente un moment et réessaie.'
+parent.portal.emailRequired: 'Saisis ton adresse e-mail'
+parent.portal.sending: 'Envoi en cours...'
+parent.portal.rateLimited: 'Tu ne peux demander qu''un seul lien de gestion par jour. Réessaie demain.'
+errors.name.missing: 'Le projet doit avoir un nom.'
+errors.name.toolong: 'Le nom du projet est trop long.'
+errors.description.toolong: 'La description du projet est trop longue.'
+errors.notesAndCredits.toolong: 'Les notes et crédits sont trop longs.'
+errors.platform.unsupported: 'Cette plateforme n''est pas prise en charge.'
+errors.xml.header_missing: 'Le code du projet n''a pas d''en-tête.'
+errors.file.malware: 'Le projet a été refusé, car il peut contenir un logiciel malveillant.'
+errors.file.too_many_files: 'Le projet contient trop de fichiers.'
+errors.file.too_large_unpacked: 'Le projet est trop volumineux une fois décompressé.'
+api.projectsPost.invalid_file_extension: 'Type de fichier non valide. Envoie un fichier .catrobat.'
+api.projectsPost.file_too_large: 'Le fichier est trop volumineux. La taille maximale est de 100 Mo.'
+api.registerUser.pictureNsfw: 'Ta photo de profil ressemble à du contenu pour adultes. Choisis-en une autre.'
+studio.details.members_list.demote_confirm_title: 'Rétrograder cet administrateur au rang de membre ?'
+studio.details.members_list.demote_confirm: 'Rétrograder'
+studio.overview.admins_cannot_leave: 'Les administrateurs ne peuvent pas quitter le studio'
+captcha.failed: 'La vérification CAPTCHA a échoué. Réessaie !'
+a11y.back: 'Retour à la page précédente'
+a11y.open_sidebar: 'Ouvrir le menu de navigation latéral'
+a11y.search: 'Rechercher'
+a11y.save: 'Enregistrer'
+a11y.slide_of: 'Diapositive %current% sur %total%'
+a11y.pause_slideshow: 'Mettre le diaporama en pause'
+a11y.play_slideshow: 'Lancer le diaporama'

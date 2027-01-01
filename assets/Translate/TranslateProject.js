@@ -1,3 +1,4 @@
+import { setMultilineText } from '../Components/MultilineText.js'
 import { ByLineElementContainer, Translation } from './Translation'
 
 export class TranslateProject extends Translation {
@@ -79,11 +80,14 @@ export class TranslateProject extends Translation {
     nameTranslation.textContent = data.translated_title
 
     if (this.hasDescription) {
-      document.getElementById('description-translation').textContent = data.translated_description
+      setMultilineText(
+        document.getElementById('description-translation'),
+        data.translated_description,
+      )
     }
 
     if (this.hasCredit) {
-      document.getElementById('credits-translation').textContent = data.translated_credit
+      setMultilineText(document.getElementById('credits-translation'), data.translated_credit)
     }
 
     const byLineElements = new ByLineElementContainer(
@@ -154,7 +158,9 @@ export class TranslateProject extends Translation {
     const poll = () =>
       fetch(url, { method: 'GET' }).then((response) => {
         if (response.status === 202 && Date.now() < deadline && isCurrent()) {
-          return new Promise((resolve) => setTimeout(resolve, 3000)).then(poll)
+          return new Promise((resolve) => setTimeout(resolve, 3000)).then(() =>
+            isCurrent() ? poll() : null,
+          )
         }
         if (!response.ok || response.status === 202) {
           throw new Error(`Translation failed: ${response.status}`, { cause: response.status })

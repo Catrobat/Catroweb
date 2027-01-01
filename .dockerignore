@@ -1,4 +1,7 @@
-# Dependencies (built inside container via multi-stage builds)
+# Only what docker/Dockerfile copies matters; everything else here just keeps the build context small and keeps local
+# files (secrets, uploads) out of image layers.
+
+# Dependencies (built inside the image by the build stages)
 vendor/
 node_modules/
 
@@ -13,12 +16,26 @@ node_modules/
 .idea/
 .vscode/
 
+# Local secrets and overrides: never bake them into an image
+.env.local
+.env.*.local
+.env.local.php
+.jwt/
+config/jwt/*.pem
+
 # Build artifacts and caches
 var/
 tmp/
 public/build/
+public/bundles/
 .phpunit.cache
 .php-cs-fixer.cache
+
+# Local uploads and generated project files; only the placeholder files are kept, so the directories exist
+public/resources/**
+!public/resources/**/.gitignore
+public/resources_test/**
+!public/resources_test/**/.gitignore
 
 # Test reports (generated at runtime)
 tests/TestReports/
@@ -26,16 +43,18 @@ tests/TestReports/
 # Claude Code
 .claude/
 
-# Docker (avoid recursive copy)
+# Docker (avoid recursive copy); the NSFW scanner is a separate image with its own context
 docker/docker-compose.*.yaml
+docker/nsfw-scanner/
 
 # Documentation
 *.md
 docs/
 
+# Not used by the image
+player/
+user-docs/
+
 # OS files
 .DS_Store
 Thumbs.db
-
-# User docs: not copied into the image (63 MB of media); docker-compose.dev.yaml mounts them
-user-docs/

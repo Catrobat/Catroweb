@@ -46,7 +46,7 @@ trait KeysetCursorTrait
   protected function decodeDateKeysetCursor(?string $cursor): ?array
   {
     $data = $this->decodeKeysetCursor($cursor);
-    if (null === $data) {
+    if (null === $data || str_contains($data['value'], "\0")) {
       return null;
     }
 
@@ -56,6 +56,11 @@ trait KeysetCursorTrait
     }
 
     if (false === $date) {
+      return null;
+    }
+
+    $errors = \DateTimeImmutable::getLastErrors();
+    if (false !== $errors && ($errors['warning_count'] > 0 || $errors['error_count'] > 0)) {
       return null;
     }
 
@@ -97,5 +102,41 @@ trait KeysetCursorTrait
   protected function encodeIntKeysetCursor(int $value, string $id): string
   {
     return $this->encodeKeysetCursor((string) $value, $id);
+  }
+
+  /**
+   * Decode a keyset cursor of format: base64("score|downloads|id").
+   *
+   * @return array{score: int, downloads: int, id: string}|null
+   */
+  protected function decodeScoreKeysetCursor(?string $cursor): ?array
+  {
+    if (null === $cursor || '' === $cursor) {
+      return null;
+    }
+
+    $decoded = base64_decode($cursor, true);
+    if (false === $decoded) {
+      return null;
+    }
+
+    $parts = explode('|', $decoded, 3);
+    if (3 !== count($parts) || !ctype_digit($parts[0]) || !ctype_digit($parts[1]) || '' === $parts[2]) {
+      return null;
+    }
+
+    return [
+      'score' => (int) $parts[0],
+      'downloads' => (int) $parts[1],
+      'id' => $parts[2],
+    ];
+  }
+
+  /**
+   * Encode a keyset cursor from a similarity score, download count, and ID.
+   */
+  protected function encodeScoreKeysetCursor(int $score, int $downloads, string $id): string
+  {
+    return base64_encode($score.'|'.$downloads.'|'.$id);
   }
 }

@@ -148,6 +148,30 @@ Feature: Projects should have an editor a custom translation can be defined
     Then there should be project custom translations:
       | project_id | language | name | description | credit |
 
+  Scenario: A deleted custom translation can be added again without reloading the page
+    Given there are project custom translations:
+      | project_id | language | name             | description             | credit             |
+      | 1          | fr       | name translation | description translation | credit translation |
+    And I log in as "Catrobat"
+    And I go to "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#name" to contain "project"
+    When I click "#edit-project-button"
+    And I wait for the element "#edit-default-button" to be visible
+    And I wait for AJAX to finish
+    And I wait for the element "#edit-fr-button" to be visible
+    And I click "#edit-fr-button"
+    And I wait for AJAX to finish
+    And I click "#edit-delete-button"
+    And I click ".swal2-deny"
+    And I wait for the element "#edit-text-ui" to appear and if so to disappear again
+    And I wait for AJAX to finish
+    And I click "#add-translation-button"
+    And I wait for AJAX to finish
+    And I wait for the element "#edit-language-selector" to be visible
+    Then I choose "French" from selector "#edit-language-selector"
+
   Scenario: A new custom translation can be pre-filled with the machine translation
     Given I log in as "Catrobat"
     And I go to "/app/project/1"

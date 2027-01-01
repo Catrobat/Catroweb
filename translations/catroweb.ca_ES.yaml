@@ -44,6 +44,7 @@ doesNotExist: 'El recurs sol·licitat no existeix.'
 pleaseTryAgain: 'Torna-ho a provar!'
 tryAgainButton: 'Torna-ho a provar'
 more: 'més'
+moreOptions: 'Més opcions'
 show-more: 'Més informació'
 more-information: 'Més informació'
 less-information: 'Menys informació'
@@ -153,11 +154,13 @@ project:
     Sí, elimina-ho!
     Cancel·la
   my_projects: Els meus projectes compartits
+  following: 'Novetats de les persones que segueixes'
   trending: Projectes en tendència
   popular: Projectes populars
   random: Projectes aleatoris
   browse:
     explore: 'Explora projectes'
+    sort: 'Ordena els projectes per explorar'
     no_projects: "Encara no has creat cap projecte"
     no_explore: 'No s''ha trobat cap projecte'
     load_more: 'Carrega''n més'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Els projectes s''eliminen automàticament després d''un període d''inactivitat. Aconsegueix més descàrregues o inicia sessió regularment per allargar-ne la conservació.'
     tooltip_protected: 'Aquest projecte està protegit i no s''eliminarà automàticament.'
   downloads: '%downloads% descàrregues'
+  recent_downloads: 'Últims 30 dies: %downloads%'
+  recent_downloads_scope: 'Només usuaris amb sessió iniciada'
   views: '%views% visualitzacions'
   likes:
     likersTitle: "Persones que han reaccionat a aquest projecte"
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: "Verifica la teva adreça de correu electrònic"
   welcome: "Benvingut a Catrobat!"
   greeting: "Gràcies per registrar-te! Verifica la teva adreça de correu electrònic per començar."
-  message: "Fes clic al botó de sota per confirmar el teu correu electrònic. Aquest enllaç és vàlid fins a %time% i només es pot fer servir una vegada."
+  message: "Fes clic al botó de sota per confirmar el teu correu electrònic. Aquest enllaç és vàlid durant 24 hores i només es pot fer servir una vegada."
   button: "Verifica l'adreça de correu electrònic"
   ignore: "Si no has creat cap compte de Catrobat, pots ignorar aquest correu sense problemes."
   autoDelete: "Els comptes no verificats s'eliminen automàticament al cap de 30 dies."
@@ -285,7 +290,7 @@ parent:
       text: "D'acord amb la normativa de la UE de protecció de menors (RGPD) i la COPPA, tens dret a: revisar les dades que tenim del teu fill o filla, demanar-ne una còpia, retirar el teu consentiment en qualsevol moment (cosa que restringeix el compte) i demanar l'eliminació definitiva del compte del teu fill o filla i de totes les dades associades."
     minorRestrictions:
       title: "Quines restriccions tenen els comptes de menors?"
-      text: "Els usuaris de menys de 16 anys no poden publicar ni llegir comentaris, seguir altres usuaris ni veure contingut marcat com a no adequat per a infants. Sí que poden crear i pujar projectes, explorar projectes públics i reaccionar-hi amb m'agrades. Aquestes restriccions existeixen per oferir un entorn d'aprenentatge segur."
+      text: "Els usuaris de menys de 14 anys no poden publicar ni llegir comentaris, seguir altres usuaris ni veure contingut marcat com a no adequat per a infants. Sí que poden crear i pujar projectes, explorar projectes públics i reaccionar-hi amb m'agrades. Aquestes restriccions existeixen per oferir un entorn d'aprenentatge segur."
     manageButton: "Gestiona el compte del teu fill o filla"
   portal:
     title: "Portal per a famílies"
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: Mediateca
   studio: Estudis
   language: Idioma
+  noLanguageOptionsAvailable: No hi ha cap idioma disponible
 login:
   login: Inicia sessió
+  commentsHint: Inicia sessió per llegir i escriure comentaris
   button:
     loginNow: Inicia sessió ara
     createAccount: Crea un compte
@@ -440,6 +447,7 @@ login:
     or: "o"
   passOrUser: La contrasenya o el nom d'usuari no són correctes.
   accountSuspended: 'El teu compte ha estat suspès. Si creus que és un error, contacta amb el suport.'
+  tooManyAttempts: 'Massa intents. Espera uns minuts i torna-ho a provar.'
   recoverPassSend: T'hem enviat un correu a la teva adreça electrònica. Revisa la safata d'entrada.
   alreadyReset: Ja s'ha demanat la contrasenya d'aquest usuari durant les últimes 24 hores.
   username: Usuari
@@ -465,6 +473,10 @@ registration:
     helpTitle: "No t'ha arribat el correu?"
     hint: "Revisa la carpeta de correu brossa. L'enllaç és vàlid durant 24 hores."
     resendButton: "Torna a enviar el correu de verificació"
+    wrongEmail: 'Has introduït una adreça electrònica incorrecta?'
+    changeButton: 'Canvia l''adreça electrònica'
+    changed: 'Fet! Hem enviat un nou correu de verificació a l''adreça corregida.'
+    rateLimited: 'Avui has canviat massa vegades l''adreça electrònica. Torna-ho a provar demà.'
   consentPending:
     title: "Esperant el consentiment parental"
     message: "El teu correu està verificat! Abans de poder fer servir del tot la plataforma, un pare, mare o tutor ha de donar el seu consentiment."
@@ -473,6 +485,9 @@ registration:
     hint: "Demana al teu pare o mare que revisi la carpeta de correu brossa. L'enllaç és vàlid durant 24 hores."
     resendButton: "Torna a enviar el correu de consentiment"
     wrongEmail: "Has escrit malament el correu del pare o la mare?"
+    newEmailPlaceholder: Nou correu del pare o la mare
+    changeButton: Canvia el correu
+    afterConsent: "Els teus pares ja hi han donat el consentiment? No s'envia cap correu addicional. Només cal que tornis a carregar aquesta pàgina per continuar."
   consentRevoked:
     title: "S'ha retirat el consentiment parental"
     message: "El teu pare, mare o tutor ha retirat el consentiment per al teu compte. El teu compte tindrà funcions limitades fins que es torni a donar el consentiment."
@@ -532,6 +547,8 @@ user:
     this_week: 'Millors creadors d''aquesta setmana'
     points: 'punts'
 api:
+  comment:
+    messageTooLong: 'El comentari és massa llarg'
   registerUser:
     emailMissing: 'Falta el correu electrònic'
     emailEmpty: 'El correu electrònic no pot estar buit'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: "Cal el correu d'un pare, mare o tutor per als usuaris de menys de 14 anys"
     parentEmailInvalid: "El correu del pare, mare o tutor no és vàlid"
     parentEmailSameAsUser: "El correu del pare, mare o tutor ha de ser diferent de la teva adreça de correu"
+    aboutTooLong: 'El text «Sobre mi» és massa llarg'
+    currentlyWorkingOnTooLong: 'El text «Ara treballo en» és massa llarg'
   updateUser:
     currentPasswordMissing: "Falta la contrasenya actual"
     currentPasswordWrong: "La contrasenya actual no és correcta"
@@ -597,6 +616,7 @@ admin:
     removableObjects: Objectes eliminables
 recommender:
   moreFromThisUser: Més de %username%
+  similarProjects: Projectes similars
 codeview:
   title: 'Vista del codi'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: "Sembla que no tens cap notificació de projectes."
   studio-deletion-warning:
     message: 'El teu estudi "%studio_name%" no té projectes i fa 90 dies que no hi passa res. S''eliminarà d''aquí a %days% dies si no hi afegeixes un projecte.'
+    requester: 'L''estudi "%studio_name%" al qual has demanat unir-te no té projectes i fa 90 dies que no hi passa res. S''eliminarà d''aquí a %days% dies, juntament amb la teva sol·licitud.'
   project-files-lost:
     message: 'Un error del servidor ha fet perdre els fitxers de %count% dels teus projectes: %projects%. Estaran amagats fins que els tornis a pujar des de Pocket Code. Els projectes que no es tornin a pujar en 14 dies s''eliminaran.'
     more: 'i %count% més'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'El contingut amagat s''eliminarà %days% dies després d''haver-se amagat, tret que el corregeixis o hi presentis un recurs.'
   moderation-hidden:
     message: 'Un moderador ha revisat una denúncia sobre el teu contingut i l''ha amagat perquè incompleix les normes de la comunitat.'
+  moderation-avatar-removed:
+    message: 'S''ha eliminat la teva imatge de perfil perquè semblava contingut per a adults. En pots pujar una altra.'
+  report-result:
+    accepted:
+      project: 'La teva denúncia sobre un projecte s''ha revisat i s''ha acceptat.'
+      comment: 'La teva denúncia sobre un comentari s''ha revisat i s''ha acceptat.'
+      user: 'La teva denúncia sobre un usuari s''ha revisat i s''ha acceptat.'
+      studio: 'La teva denúncia sobre un estudi s''ha revisat i s''ha acceptat.'
+    rejected:
+      project: 'La teva denúncia sobre un projecte s''ha revisat i s''ha rebutjat.'
+      comment: 'La teva denúncia sobre un comentari s''ha revisat i s''ha rebutjat.'
+      user: 'La teva denúncia sobre un usuari s''ha revisat i s''ha rebutjat.'
+      studio: 'La teva denúncia sobre un estudi s''ha revisat i s''ha rebutjat.'
+  appeal-result:
+    approved:
+      project: 'S''ha aprovat el teu recurs sobre el teu projecte «%name%».'
+      comment: 'S''ha aprovat el teu recurs sobre el teu comentari «%name%».'
+      user: 'S''ha aprovat el teu recurs sobre el teu perfil «%name%».'
+      studio: 'S''ha aprovat el teu recurs sobre l''estudi «%name%».'
+    rejected:
+      project: 'S''ha rebutjat el teu recurs sobre el teu projecte «%name%».'
+      comment: 'S''ha rebutjat el teu recurs sobre el teu comentari «%name%».'
+      user: 'S''ha rebutjat el teu recurs sobre el teu perfil «%name%».'
+      studio: 'S''ha rebutjat el teu recurs sobre l''estudi «%name%».'
+    visible: 'El teu contingut torna a ser visible.'
+    suspended: 'El teu contingut tornarà a ser visible quan el teu compte ja no estigui suspès.'
+    note: 'Motiu: %note%'
   moderation-reason:
     image: '{1}Una imatge (%names%) semblava contingut per a adults.|]1,Inf]Algunes imatges (%names%) semblaven contingut per a adults.'
     screenshot: 'La captura de pantalla semblava contingut per a adults.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Descripció'
       toggle_allow_comments: 'Comentaris'
       toggle_privacy: 'Públic'
+      save_success: S'ha desat la configuració.
+      save_error: No s'ha pogut desar la configuració.
     banned: 'No et pots unir a aquest estudi.'
     invites:
       title: 'Codis d''invitació'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Aquest codi no és vàlid. Pot ser que hagi caducat o que s''hagi revocat.'
     banned: 'T''han expulsat d''aquest estudi.'
     rate_limited: 'Massa intents. Espera uns minuts i torna-ho a provar.'
+  checkout_this_studio: Mira aquest estudi de Catrobat
 media_library:
   file:
     size: 'Mida: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'recursos'
   view_all: 'Mostra-ho tot'
   back_to_app: 'Torna a l''aplicació'
+  play_sound: 'Reprodueix %name%'
 snackbar:
   project_not_found: 'El projecte sol·licitat no està disponible'
   project_not_for_kids: 'El projecte s''ha marcat com a no adequat per a infants!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informació addicional: additionalInfo'
     feature_1: 'La funció featureName no està disponible des de maintenanceStart fins a maintenanceEnd'
-    feature_2: 'La funció'
-    feature_3: 'La funció'
+    feature_2: 'La funció featureName no està disponible actualment'
 MarkNotForKids: Marca com a no adequat per a infants
 MarkSafeForKids: Marca com a adequat per a infants
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Sí, continua!'
 moderation:
   report:
-    title: "Denuncia aquest contingut (%content_type%)"
+    title_project: "Denuncia aquest projecte"
+    title_comment: "Denuncia aquest comentari"
+    title_user: "Denuncia aquest usuari"
+    title_studio: "Denuncia aquest estudi"
+    note_label: "Detalls addicionals"
+    select_category: "Selecciona una categoria"
+    category:
+      copyright: "Drets d'autor"
+      sexual_content: "Contingut sexual"
+      graphic_violence: "Violència explícita"
+      hateful_content: "Contingut d'odi"
+      improper_rating: "Classificació incorrecta"
+      spam: "Correu brossa"
+      other: "Altres"
+      inappropriate: "Inapropiat"
+      harassment: "Assetjament"
+      impersonation: "Suplantació d'identitat"
+      inappropriate_profile: "Perfil inapropiat"
+      spam_account: "Compte de correu brossa"
+      inappropriate_content: "Contingut inapropiat"
     reason_placeholder: "Explica per què ho denuncies..."
     submit: "Envia la denúncia"
     success: "S'ha enviat la teva denúncia. Gràcies."
@@ -1035,10 +1105,27 @@ moderation:
     unverified: "Assegura't que has iniciat sessió i que el correu electrònic del teu compte està verificat."
     rate_limited: "Envies denúncies massa ràpid. Espera una mica i torna-ho a provar."
     suspended: "El teu compte està suspès."
+  my_reports:
+    title: "Les meves denúncies"
+    all: "Totes"
+    pending: "Pendents"
+    accepted: "Acceptades"
+    rejected: "Rebutjades"
+    empty_all: "Encara no has enviat cap denúncia."
+    empty_pending: "No hi ha denúncies pendents."
+    empty_accepted: "No hi ha denúncies acceptades."
+    empty_rejected: "No hi ha denúncies rebutjades."
+    report_project: "Denúncia de projecte"
+    report_comment: "Denúncia de comentari"
+    report_user: "Denúncia d'usuari"
+    report_studio: "Denúncia d'estudi"
+    category: "Categoria: %category%"
+    resolved: "Resolta el: %date%"
   appeal:
     button: "Recorre"
     title: "Recorre aquesta decisió"
     placeholder: "Explica per què aquest contingut no s'hauria d'amagar..."
+    reason_required: 'Indica el motiu del recurs.'
     submit: "Envia el recurs"
     cancel: "Cancel·la"
     success: "El teu recurs s'ha enviat per revisar-lo."
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Et trobem a faltar!'
   content: 'Fa dos anys que no inicies sessió al teu compte de Catrobat "%username%" i no té cap projecte ni comentari. Per mantenir viva la nostra comunitat, l''eliminarem d''aquí a %days% dies. Si el vols conservar, només cal que iniciïs sessió una vegada.'
   button: 'Inicia sessió per conservar el meu compte'
+
+emailChanged:
+  subject: 'S''ha canviat l''adreça electrònica del teu compte de Catrobat'
+  content: 'S''acaba de canviar l''adreça electrònica del teu compte de Catrobat "%username%". A partir d''ara enviarem els nostres correus a la nova adreça.'
+  notYou: 'Si no has fet aquest canvi, escriu-nos de seguida a %supportEmail% perquè et puguem ajudar.'
 
 docs:
   play_example: "Juga a un exemple"
@@ -1091,6 +1183,8 @@ docs:
   video: "Reprodueix el vídeo (es carrega des de YouTube)"
   comments: "Comentaris i consells"
   comments_empty: "Encara no hi ha comentaris. Hi ha alguna cosa que no és clara o tens un consell? Escriu-lo aquí."
+  show_replies: "Mostra les respostes (%count%)"
+  loading_replies: "S'estan carregant les respostes…"
   reference_jump:
     start: "Comença"
     move: "Mou"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Encara ningú no ha explicat aquest bloc. Pots escriure la primera explicació."
     setting: "Per veure aquest bloc a l’aplicació, activa «%setting%» a la configuració."
     empty: "La referència de blocs no està disponible ara mateix."
+
+registration.rateLimited: 'Massa intents de registre. Espera una estona i torna-ho a provar.'
+resetPassword.rateLimited: 'Massa intents de restabliment de la contrasenya. Espera una estona i torna-ho a provar.'
+parent.portal.emailRequired: 'Introdueix la teva adreça electrònica'
+parent.portal.sending: 'S''està enviant...'
+parent.portal.rateLimited: 'Només pots demanar un enllaç de gestió al dia. Torna-ho a provar demà.'
+errors.name.missing: 'El projecte necessita un nom.'
+errors.name.toolong: 'El nom del projecte és massa llarg.'
+errors.description.toolong: 'La descripció del projecte és massa llarga.'
+errors.notesAndCredits.toolong: 'Les notes i els crèdits són massa llargs.'
+errors.platform.unsupported: 'Aquesta plataforma no és compatible.'
+errors.xml.header_missing: 'El codi del projecte no té capçalera.'
+errors.file.malware: 'El projecte s''ha rebutjat perquè potser conté programari maliciós.'
+errors.file.too_many_files: 'El projecte conté massa fitxers.'
+errors.file.too_large_unpacked: 'El projecte és massa gran un cop descomprimit.'
+api.projectsPost.invalid_file_extension: 'Tipus de fitxer no vàlid. Puja un fitxer .catrobat.'
+api.projectsPost.file_too_large: 'El fitxer és massa gran. La mida màxima és de 100 MB.'
+api.registerUser.pictureNsfw: 'La teva imatge de perfil sembla contingut per a adults. Tria''n una altra.'
+studio.details.members_list.demote_confirm_title: 'Vols baixar aquest administrador a membre?'
+studio.details.members_list.demote_confirm: 'Baixa'
+studio.overview.admins_cannot_leave: 'Els administradors no poden abandonar l''estudi'
+captcha.failed: 'La comprovació CAPTCHA no s''ha superat. Torna-ho a provar!'
+a11y.back: 'Torna a la pàgina anterior'
+a11y.open_sidebar: 'Obre el menú de navegació lateral'
+a11y.search: 'Cerca'
+a11y.save: 'Desa'
+a11y.slide_of: 'Diapositiva %current% de %total%'
+a11y.pause_slideshow: 'Posa en pausa la presentació'
+a11y.play_slideshow: 'Reprodueix la presentació'

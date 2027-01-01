@@ -52,4 +52,5 @@ Feature: A profile loads its projects page by page while scrolling
     And I scroll to the bottom of the page
     Then I wait for the element "#user-projects" to contain "paged project 01"
     And I wait for the element "#user-projects" to contain "paged project 35"
+    And I scroll to the top of the page
     And I should see 35 "#user-projects .project-list__project"

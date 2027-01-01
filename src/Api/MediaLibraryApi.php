@@ -7,13 +7,17 @@ namespace App\Api;
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\MediaLibrary\MediaLibraryApiFacade;
 use App\Api\Services\MediaLibrary\MediaLibraryRequestValidator;
+use App\Api\Services\Search\SearchQuery;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Flavor;
+use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaFileType as DbMediaFileType;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\FlavorRepository;
+use App\Project\ProtectedProjectFiles;
 use OpenAPI\Server\Api\MediaLibraryApiInterface;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\MediaAssetResponse;
 use OpenAPI\Server\Model\MediaAssetsListResponse;
 use OpenAPI\Server\Model\MediaAssetUpdateRequest;
@@ -68,6 +72,13 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     $search = null !== $search ? trim($search) : null;
     if ('' === $search) {
       $search = null;
+    }
+
+    // Every category is filtered by the search in PHP and queried with it for its preview assets.
+    if (null !== $search && null === SearchQuery::words($search)) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return SearchQuery::invalidQueryResponse('search');
     }
 
     if (null !== $search) {
@@ -261,8 +272,8 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       return;
     }
 
-    $assets_count = $this->facade->getLoader()->countAssets($category->getId(), null, null, null);
-    if ($assets_count > 0) {
+    // Deactivated files count too: they would be deleted with their category.
+    if ($this->facade->getLoader()->hasAssets($category)) {
       $responseCode = Response::HTTP_CONFLICT;
 
       return;
@@ -286,7 +297,7 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     ?string $flavors,
     int &$responseCode,
     array &$responseHeaders,
-  ): ?MediaAssetsListResponse {
+  ): ErrorResponse|MediaAssetsListResponse|null {
     $ip = $this->request_stack->getCurrentRequest()?->getClientIp() ?? 'unknown';
     $rate_limit = $this->checkIpRateLimit($ip, $this->mediaLibraryBurstLimiter);
     if (null === $rate_limit) {
@@ -298,6 +309,12 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     $this->addRateLimitHeaders($responseHeaders, $rate_limit);
 
     $db_file_type = $file_type ? $this->convertToDbFileType($file_type) : null;
+
+    if (null !== $search && null === SearchQuery::words($search)) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return SearchQuery::invalidQueryResponse('search');
+    }
 
     $flavor_list = null !== $flavors && '' !== trim($flavors)
       ? array_values(array_filter(array_map('trim', explode(',', $flavors))))
@@ -318,7 +335,7 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       );
       $response = $this->facade->getResponseManager()->createAssetsResponse($assets, $limit, $offset);
     } else {
-      $cursor_data = $this->decodeKeysetCursor($cursor);
+      $cursor_data = 'name' === $sort_by ? $this->decodeNameKeysetCursor($cursor) : $this->decodeKeysetCursor($cursor);
       if (null === $cursor_data && null !== $cursor && '' !== $cursor) {
         $responseCode = Response::HTTP_BAD_REQUEST;
 
@@ -384,6 +401,11 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     $file_type = str_starts_with($file_mime_type, 'audio/') ? DbMediaFileType::SOUND : DbMediaFileType::IMAGE;
 
     $flavor_entities = $this->loadFlavors($flavors);
+    if (null === $flavor_entities) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return null;
+    }
     $asset = $this->facade->getProcessor()->createAsset(
       $name,
       $description,
@@ -409,14 +431,14 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     int &$responseCode,
     array &$responseHeaders,
   ): ?MediaAssetResponse {
-    $asset = $this->facade->getLoader()->getAssetById($id);
-    if (!$asset instanceof \App\DB\Entity\MediaLibrary\MediaAsset) {
+    $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    $asset = $this->loadAssetFor($user, $id);
+    if (!$asset instanceof MediaAsset) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
     }
 
-    $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     $responseCode = Response::HTTP_OK;
     $response = $this->facade->getResponseManager()->createAssetResponse($asset, $user);
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
@@ -431,8 +453,8 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     int &$responseCode,
     array &$responseHeaders,
   ): array|object|null {
-    $asset = $this->facade->getLoader()->getAssetById($id);
-    if (!$asset instanceof \App\DB\Entity\MediaLibrary\MediaAsset) {
+    $asset = $this->loadAssetFor($this->facade->getAuthenticationManager()->getAuthenticatedUser(), $id);
+    if (!$asset instanceof MediaAsset) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -447,10 +469,15 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
 
     $this->facade->getProcessor()->incrementDownloads($asset);
 
-    $filename = $asset->getName().'.'.$asset->getExtension();
+    // Content-Disposition rejects slashes and backslashes, and names like "Yes/No" contain them.
+    $filename = str_replace(['/', '\\'], '_', $asset->getName()).'.'.$asset->getExtension();
     $fallback = $asset->getId().'.'.$asset->getExtension();
     $response = new BinaryFileResponse($file);
     $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $filename, $fallback);
+    if ('svg' === $asset->getExtension()) {
+      // An SVG can carry script: a client that renders it despite the attachment must not run it in the site's origin.
+      $response->headers->set('Content-Security-Policy', ProtectedProjectFiles::SVG_CSP);
+    }
 
     return $response;
   }
@@ -471,15 +498,16 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     }
 
     $asset = $this->facade->getLoader()->getAssetById($id);
-    if (!$asset instanceof \App\DB\Entity\MediaLibrary\MediaAsset) {
+    if (!$asset instanceof MediaAsset) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
     }
 
     $category = null;
-    if ($media_asset_update_request->getCategoryId()) {
-      $category = $this->facade->getLoader()->getCategoryById($media_asset_update_request->getCategoryId());
+    $category_id = $media_asset_update_request->getCategoryId();
+    if (null !== $category_id && '' !== $category_id) {
+      $category = $this->facade->getLoader()->getCategoryById($category_id);
       if (!$category instanceof \App\DB\Entity\MediaLibrary\MediaCategory) {
         $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
@@ -488,8 +516,14 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     }
 
     $flavors = null;
-    if ($media_asset_update_request->getFlavors()) {
-      $flavors = $this->loadFlavors($media_asset_update_request->getFlavors());
+    $flavor_names = $media_asset_update_request->getFlavors();
+    if (null !== $flavor_names) {
+      $flavors = $this->loadFlavors($flavor_names);
+      if (null === $flavors) {
+        $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+        return null;
+      }
     }
 
     $this->facade->getProcessor()->updateAsset(
@@ -524,7 +558,7 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
     }
 
     $asset = $this->facade->getLoader()->getAssetById($id);
-    if (!$asset instanceof \App\DB\Entity\MediaLibrary\MediaAsset) {
+    if (!$asset instanceof MediaAsset) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return;
@@ -532,6 +566,16 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
 
     $this->facade->getProcessor()->deleteAsset($asset);
     $responseCode = Response::HTTP_NO_CONTENT;
+  }
+
+  /**
+   * A deactivated file is gone for everyone but the media admins, who can activate it again.
+   */
+  private function loadAssetFor(?User $user, string $id): ?MediaAsset
+  {
+    $asset = $this->facade->getLoader()->getAssetById($id);
+
+    return true === $asset?->getActive() || true === $user?->hasRole(User::ROLE_MEDIA_ADMIN) ? $asset : null;
   }
 
   private function convertToDbFileType(string $apiType): ?DbMediaFileType
@@ -546,18 +590,39 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
   /**
    * @param array<string> $flavor_names
    *
-   * @return array<Flavor>
+   * @return array<Flavor>|null null when any flavor name does not exist
    */
-  private function loadFlavors(array $flavor_names): array
+  private function loadFlavors(array $flavor_names): ?array
   {
     $flavors = [];
     foreach ($flavor_names as $name) {
       $flavor = $this->flavor_repository->findOneBy(['name' => $name]);
-      if ($flavor instanceof Flavor) {
-        $flavors[] = $flavor;
+      if (!$flavor instanceof Flavor) {
+        return null;
       }
+      $flavors[] = $flavor;
     }
 
     return $flavors;
+  }
+
+  /**
+   * A name may contain the "|" separator or be empty, so the id is what follows the last "|".
+   *
+   * @return array{value: string, id: string}|null
+   */
+  private function decodeNameKeysetCursor(?string $cursor): ?array
+  {
+    $decoded = base64_decode($cursor ?? '', true);
+    if (false === $decoded) {
+      return null;
+    }
+
+    $separator = strrpos($decoded, '|');
+    if (false === $separator || $separator === strlen($decoded) - 1) {
+      return null;
+    }
+
+    return ['value' => substr($decoded, 0, $separator), 'id' => substr($decoded, $separator + 1)];
   }
 }

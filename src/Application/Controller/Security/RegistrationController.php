@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Controller\Security;
 
+use App\Api\Services\User\UserRequestValidator;
 use App\DB\Entity\User\User;
 use App\Security\Authentication\VerifyEmail;
 use App\Security\ParentalConsent\ParentalConsentService;
@@ -67,7 +68,9 @@ class RegistrationController extends AbstractController
     $this->entity_manager->flush();
     $this->achievement_manager->unlockAchievementAccountVerification($user);
 
-    if ('pending' === $user->getConsentStatus() && null !== $user->getParentEmail()) {
+    // At most one request a day from here; the consent-pending page offers a resend with its own limit.
+    if ('pending' === $user->getConsentStatus() && null !== $user->getParentEmail()
+      && $this->parentPortalDailyLimiter->create('verify_consent_'.$user->getId())->consume()->isAccepted()) {
       $this->parental_consent_service->sendConsentRequest($user);
     }
 
@@ -121,13 +124,6 @@ class RegistrationController extends AbstractController
       return $this->redirectToRoute('consent_pending');
     }
 
-    $limiter = $this->parentPortalDailyLimiter->create('change_parent_'.$user->getId());
-    if (!$limiter->consume()->isAccepted()) {
-      $this->addFlash('error', 'You can only change the parent email once per day. Please try again tomorrow.');
-
-      return $this->redirectToRoute('consent_pending');
-    }
-
     $newEmail = trim($request->request->getString('parent_email'));
     if ('' === $newEmail || !filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
       $this->addFlash('error', 'Please enter a valid email address.');
@@ -135,8 +131,7 @@ class RegistrationController extends AbstractController
       return $this->redirectToRoute('consent_pending');
     }
 
-    $userEmail = $user->getEmail();
-    if (null !== $userEmail && mb_strtolower($newEmail) === mb_strtolower($userEmail)) {
+    if (UserRequestValidator::isSameEmail($newEmail, $user->getEmail())) {
       $this->addFlash('error', 'Parent email must be different from your own email address.');
 
       return $this->redirectToRoute('consent_pending');
@@ -149,11 +144,20 @@ class RegistrationController extends AbstractController
       return $this->redirectToRoute('consent_pending');
     }
 
+    $limiter = $this->parentPortalDailyLimiter->create('change_parent_'.$user->getId());
+    if (!$limiter->consume()->isAccepted()) {
+      $this->addFlash('error', 'You can only change the parent email once per day. Please try again tomorrow.');
+
+      return $this->redirectToRoute('consent_pending');
+    }
+
     $user->setParentEmail($newEmail);
     $this->entity_manager->flush();
-    $this->parental_consent_service->sendConsentRequest($user);
-
-    $this->addFlash('success', 'Consent request sent to '.$newEmail);
+    if ($this->parental_consent_service->sendConsentRequest($user)) {
+      $this->addFlash('success', 'Consent request sent to '.$newEmail);
+    } else {
+      $this->addFlash('error', 'Consent request could not be sent. Please try again later.');
+    }
 
     return $this->redirectToRoute('consent_pending');
   }
@@ -180,8 +184,11 @@ class RegistrationController extends AbstractController
       return $this->redirectToRoute('consent_pending');
     }
 
-    $this->parental_consent_service->sendConsentRequest($user);
-    $this->addFlash('success', 'Consent email resent to '.$user->getParentEmail());
+    if ($this->parental_consent_service->sendConsentRequest($user)) {
+      $this->addFlash('success', 'Consent email resent to '.$user->getParentEmail());
+    } else {
+      $this->addFlash('error', 'Consent email could not be sent. Please try again later.');
+    }
 
     return $this->redirectToRoute('consent_pending');
   }

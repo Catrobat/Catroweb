@@ -17,6 +17,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use OpenAPI\Server\Model\FollowersListResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
@@ -56,7 +57,7 @@ final class FollowersApiTest extends TestCase
 
     $this->user_manager->method('find')->willReturn(null);
 
-    $result = $this->object->usersIdFollowersGet('nonexistent', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowersGet('nonexistent', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
     $this->assertNull($result);
@@ -85,7 +86,7 @@ final class FollowersApiTest extends TestCase
       new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
     );
 
-    $result = $this->object->usersIdFollowersGet('hidden-user', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowersGet('hidden-user', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
     $this->assertNull($result);
@@ -121,7 +122,7 @@ final class FollowersApiTest extends TestCase
     $response_manager->method('createFollowersListResponse')->willReturn($expected_response);
     $this->facade->method('getResponseManager')->willReturn($response_manager);
 
-    $result = $this->object->usersIdFollowersGet('user-1', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowersGet('user-1', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(FollowersListResponse::class, $result);
@@ -135,7 +136,7 @@ final class FollowersApiTest extends TestCase
 
     $this->user_manager->method('find')->willReturn(null);
 
-    $result = $this->object->usersIdFollowingGet('nonexistent', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowingGet('nonexistent', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
     $this->assertNull($result);
@@ -171,7 +172,7 @@ final class FollowersApiTest extends TestCase
     $response_manager->method('createFollowersListResponse')->willReturn($expected_response);
     $this->facade->method('getResponseManager')->willReturn($response_manager);
 
-    $result = $this->object->usersIdFollowingGet('user-1', $response_code, $response_headers);
+    $result = $this->object->usersIdFollowingGet('user-1', 20, null, $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(FollowersListResponse::class, $result);
@@ -281,6 +282,92 @@ final class FollowersApiTest extends TestCase
     $this->assertSame(Response::HTTP_OK, $response_code);
   }
 
+  /**
+   * A suspended, disabled or consent-pending account 404s like on its profile, and gets no follower.
+   */
+  #[Group('unit')]
+  public function testFollowPostToAHiddenProfileReturns404(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $user->method('getFollowing')->willReturn(new ArrayCollection());
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($auth_manager);
+
+    $this->user_manager->method('find')->willReturn($this->createStub(User::class));
+
+    $processor = $this->createMock(FollowersApiProcessor::class);
+    $processor->expects($this->never())->method('followUser');
+    $this->facade->method('getProcessor')->willReturn($processor);
+
+    $this->createApiWithProfileAccess(false)->usersIdFollowPost('user-2', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_NOT_FOUND, $response_code);
+  }
+
+  #[Group('unit')]
+  #[TestWith([true, false])]
+  #[TestWith([false, true])]
+  public function testFollowPostByOrOfAMinorReturns403(bool $user_is_minor, bool $target_is_minor): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $target_user = $this->createStub(User::class);
+    $target_user->method('isMinor')->willReturn($target_is_minor);
+
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $user->method('isMinor')->willReturn($user_is_minor);
+    $user->method('getFollowing')->willReturn(new ArrayCollection());
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($auth_manager);
+
+    $this->user_manager->method('find')->willReturn($target_user);
+
+    $processor = $this->createMock(FollowersApiProcessor::class);
+    $processor->expects($this->never())->method('followUser');
+    $this->facade->method('getProcessor')->willReturn($processor);
+
+    $this->object->usersIdFollowPost('user-2', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_FORBIDDEN, $response_code);
+  }
+
+  /**
+   * Like removing a reaction: unfollowing an account that got hidden in the meantime still works.
+   */
+  #[Group('unit')]
+  public function testUnfollowDeleteWorksForAHiddenProfile(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($auth_manager);
+
+    $this->user_manager->method('find')->willReturn($this->createStub(User::class));
+
+    $processor = $this->createMock(FollowersApiProcessor::class);
+    $processor->expects($this->once())->method('unfollowUser');
+    $this->facade->method('getProcessor')->willReturn($processor);
+
+    $this->createApiWithProfileAccess(false)->usersIdUnfollowDelete('user-2', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_NO_CONTENT, $response_code);
+  }
+
   #[Group('unit')]
   public function testUnfollowDeleteUnauthenticated(): void
   {
@@ -357,5 +444,18 @@ final class FollowersApiTest extends TestCase
     $this->object->usersIdUnfollowDelete('user-2', $response_code, $response_headers);
 
     $this->assertSame(Response::HTTP_NO_CONTENT, $response_code);
+  }
+
+  private function createApiWithProfileAccess(bool $can_access_profile): FollowersApi
+  {
+    $user_api_loader = $this->createStub(UserApiLoader::class);
+    $user_api_loader->method('canAccessProfile')->willReturn($can_access_profile);
+
+    return new FollowersApi(
+      $this->facade,
+      $this->user_manager,
+      $user_api_loader,
+      new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
+    );
   }
 }

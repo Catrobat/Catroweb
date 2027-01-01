@@ -8,8 +8,6 @@ use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\Notifications\CatroNotification;
-use App\DB\Entity\User\RecommenderSystem\UserLikeSimilarityRelation;
-use App\DB\Entity\User\RecommenderSystem\UserRemixSimilarityRelation;
 use App\Security\Authentication\VerifyEmail;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Mink\Exception\ElementNotFoundException;
@@ -68,7 +66,7 @@ class CatrowebBrowserContext extends BrowserContext
     $file_bytes = $allowed->getContent(false);
     Assert::assertNotEmpty($file_bytes);
 
-    // Deliberately omit the front controller: otherwise Symfony's empty 404 masks Apache routing.
+    // Deliberately omit the front controller: otherwise Symfony's empty 404 masks the web server routing.
     $raw_url = $origin.$legacy;
     $denied = $client->request('GET', $raw_url);
     Assert::assertSame(404, $denied->getStatusCode());
@@ -165,6 +163,39 @@ class CatrowebBrowserContext extends BrowserContext
   }
 
   /**
+   * Opens the management link of the parent portal a parent would receive by e-mail, without going through the mailer.
+   */
+  #[\Behat\Step\When('/^I open the parent management link for "([^"]*)"$/')]
+  public function iOpenTheParentManagementLinkFor(string $parent_email): void
+  {
+    $verify_email_helper = $this->getSymfonyService(VerifyEmailHelperInterface::class);
+    Assert::assertInstanceOf(VerifyEmailHelperInterface::class, $verify_email_helper);
+
+    $this->openSignedUrl(static fn (): string => $verify_email_helper->generateSignature(
+      'parent_management',
+      'parent',
+      $parent_email,
+      ['theme' => 'app', 'email' => $parent_email]
+    )->getSignedUrl());
+  }
+
+  #[\Behat\Step\When('I accept the confirmation dialogs')]
+  public function iAcceptTheConfirmationDialogs(): void
+  {
+    $this->getSession()->executeScript('window.confirm = () => true;');
+  }
+
+  #[\Behat\Step\Given('/^the parent email of "([^"]*)" is changed to "([^"]*)"$/')]
+  public function theParentEmailOfIsChangedTo(string $username, string $parent_email): void
+  {
+    $user = $this->getUserManager()->findUserByUsername($username);
+    Assert::assertNotNull($user, 'Unknown user: '.$username);
+
+    $user->setParentEmail($parent_email);
+    $this->getUserManager()->updateUser($user);
+  }
+
+  /**
    * The signature covers the whole absolute URL, so the URL is signed for the address the browser will open
    * (host and the test front controller), and opened unchanged.
    *
@@ -222,8 +253,11 @@ class CatrowebBrowserContext extends BrowserContext
   #[\Behat\Step\When('/^I logout$/')]
   public function iLogout(): void
   {
+    $this->iOpenTheMenu();
     $this->assertElementOnPage('#btn-logout');
     $this->getSession()->getPage()->find('css', '#btn-logout')->click();
+    // The click starts a request and then a redirect; a page visited before both are done is replaced by the redirect.
+    $this->getSession()->wait(10_000, "document.readyState === 'complete' && document.querySelector('#btn-logout') === null");
     $this->getUserDataFixtures()->setCurrentUser(null);
   }
 
@@ -252,15 +286,6 @@ class CatrowebBrowserContext extends BrowserContext
     $this->iUseTheUserAgentParameterized('0.998', Flavor::POCKETCODE, '0.9.60', $build_type);
   }
 
-  #[\Behat\Step\Given('/^I use an ios app$/')]
-  public function iUseAnIOSApp(): void
-  {
-    // see org.catrobat.catroid.ui.WebViewActivity
-    $platform = 'iPhone';
-    $user_agent = ' Platform/'.$platform;
-    $this->iUseTheUserAgent($user_agent);
-  }
-
   // --------------------------------------------------------------------------------------------------------------------
   //  Everything -> ToDo CleanUp
   // --------------------------------------------------------------------------------------------------------------------
@@ -277,14 +302,12 @@ class CatrowebBrowserContext extends BrowserContext
   /**
    * @throws ExpectationException
    */
-  #[\Behat\Step\Given('/^cookie "([^"]+)" should exist"$/')]
-  public function cookieShouldExist(string $cookie_name): void
+  private function cookieShouldExist(string $cookie_name): void
   {
     $this->assertSession()->cookieExists($cookie_name);
   }
 
-  #[\Behat\Step\Given('/^cookie "([^"]+)" should not exist"$/')]
-  public function cookieShouldNotExist(string $cookie_name): void
+  private function cookieShouldNotExist(string $cookie_name): void
   {
     $cookie = $this->getSession()->getCookie($cookie_name);
     Assert::assertNull($cookie);
@@ -342,20 +365,6 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertEquals($expected_username, $actual_username);
   }
 
-  #[\Behat\Step\Then('/^I should see an unavailable node with id "([^"]*)"$/')]
-  public function iShouldSeeAnUnavailableNodeWithId(string $node_id): void
-  {
-    /** @var array $result */
-    $result = $this->getSession()->evaluateScript(
-      'return RemixGraph.getInstance().getNodes().get("'.$node_id.'");'
-    );
-
-    Assert::assertTrue(isset($result['id']));
-    Assert::assertEquals($node_id, $result['id']);
-    Assert::assertFalse(isset($result['name']));
-    Assert::assertFalse(isset($result['username']));
-  }
-
   #[\Behat\Step\Then('/^I should see an edge from "([^"]*)" to "([^"]*)"$/')]
   public function iShouldSeeAnEdgeFromTo(string $from_id, string $to_id): void
   {
@@ -368,6 +377,38 @@ class CatrowebBrowserContext extends BrowserContext
     Assert::assertCount(1, $result);
     Assert::assertEquals($from_id, $result[0]['from']);
     Assert::assertEquals($to_id, $result[0]['to']);
+  }
+
+  /**
+   * Arrows, Page Up/Down and - = [ ] are the keys the remix graph pans and zooms with. A blocked key no longer types,
+   * moves the cursor or scrolls.
+   */
+  #[\Behat\Step\Then('/^the remix graph keys pressed in "([^"]*)" should (be|not be) blocked$/')]
+  public function theRemixGraphKeysPressedInShouldBeBlocked(string $css_selector, string $expectation): void
+  {
+    $key_codes = [33, 34, 37, 38, 39, 40, 187, 189, 219, 221];
+    $blocked = $this->getSession()->evaluateScript(sprintf(
+      'return %s.filter((keyCode) => {
+         const target = document.querySelector(%s);
+         const passed = target.dispatchEvent(new KeyboardEvent("keydown", {keyCode, bubbles: true, cancelable: true}));
+         target.dispatchEvent(new KeyboardEvent("keyup", {keyCode, bubbles: true}));
+         return !passed;
+       });',
+      json_encode($key_codes, JSON_THROW_ON_ERROR),
+      json_encode($css_selector, JSON_THROW_ON_ERROR)
+    ));
+
+    Assert::assertSame('be' === $expectation ? $key_codes : [], $blocked);
+  }
+
+  #[\Behat\Step\Then('the page should not scroll horizontally')]
+  public function thePageShouldNotScrollHorizontally(): void
+  {
+    $widths = $this->getSession()->evaluateScript(
+      'return [document.documentElement.scrollWidth, document.documentElement.clientWidth];'
+    );
+    Assert::assertIsArray($widths);
+    Assert::assertLessThanOrEqual($widths[1], $widths[0], 'The page is wider than the screen');
   }
 
   #[\Behat\Step\Given('I enter :value into the :fieldName field')]
@@ -482,6 +523,7 @@ class CatrowebBrowserContext extends BrowserContext
       'Russisch' => $this->getSession()->setCookie('hl', 'ru_RU'),
       'French' => $this->getSession()->setCookie('hl', 'fr_FR'),
       'Italian' => $this->getSession()->setCookie('hl', 'it_IT'),
+      'Arabic' => $this->getSession()->setCookie('hl', 'ar_SA'),
       default => throw new \InvalidArgumentException('Invalid language: '.$arg1),
     };
     $this->reload();
@@ -745,14 +787,6 @@ class CatrowebBrowserContext extends BrowserContext
     $textarea->setValue($arg1);
   }
 
-  #[\Behat\Step\Then('/^I click the "([^"]*)" RadioButton$/')]
-  public function iClickTheRadiobutton(string $arg1): void
-  {
-    $page = $this->getSession()->getPage();
-    $radioButton = $page->find('css', $arg1);
-    $radioButton->click();
-  }
-
   #[\Behat\Step\Then('/^comments or catro notifications should not exist$/')]
   public function commentsOrCatroNotificationsShouldNotExist(): void
   {
@@ -837,6 +871,17 @@ class CatrowebBrowserContext extends BrowserContext
     $this->getSession()->getPage()->find('css', $arg1)->click();
   }
 
+  /**
+   * A real key press from the browser, so it shows what a user gets.
+   */
+  #[\Behat\Step\When('I press enter in the element :selector')]
+  public function iPressEnterInTheElement(string $selector): void
+  {
+    $element = $this->getSession()->getPage()->find('css', $selector);
+    Assert::assertNotNull($element, sprintf("Element '%s' was not found", $selector));
+    $element->keyDown(13);
+  }
+
   #[\Behat\Step\Then('/^I should see media file with id "([^"]*)"$/')]
   public function iShouldSeeMediaFileWithId(string $id): void
   {
@@ -849,35 +894,6 @@ class CatrowebBrowserContext extends BrowserContext
   {
     $link = $this->getSession()->getPage()->find('css', '#mediafile-'.$id);
     Assert::assertNull($link, 'media file is visible');
-  }
-
-  #[\Behat\Step\Then('/^I should see media file with id ([0-9]+) in category "([^"]*)"$/')]
-  public function iShouldSeeMediaFileWithIdInCategory(string $id, string $category): void
-  {
-    $link = $this->getSession()->getPage()
-      ->find('css', '[data-name="'.$category.'"]')
-      ->find('css', '#mediafile-'.$id)
-    ;
-    Assert::assertNotNull($link, 'media file is visible in category');
-  }
-
-  #[\Behat\Step\Then('/^I should see ([0-9]+) media files? in category "([^"]*)"$/')]
-  public function iShouldSeeNumberOfMediaFilesInCategory(string $count, string $category): void
-  {
-    $elements = $this->getSession()->getPage()
-      ->find('css', '[data-name="'.$category.'"]')
-      ->findAll('css', '.mediafile')
-    ;
-    Assert::assertEquals($count, count($elements));
-  }
-
-  #[\Behat\Step\When('/^I should see the video available at "([^"]*)"$/')]
-  public function iShouldSeeTheVideoAvailableAt(string $url): void
-  {
-    $page = $this->getSession()->getPage();
-    $video = $page->find('css', '.video-container > iframe');
-    Assert::assertNotNull($video, 'Video not found!');
-    Assert::assertTrue(str_contains((string) $video->getAttribute('src'), $url));
   }
 
   #[\Behat\Step\Then('/^I should see the slider with the values "([^"]*)"$/')]
@@ -980,15 +996,6 @@ class CatrowebBrowserContext extends BrowserContext
     $this->getSession()->setRequestHeader('Authorization', '');
   }
 
-  #[\Behat\Step\Given('I have a project zip :project_zip_name')]
-  public function iHaveAProjectZip(string $project_zip_name): void
-  {
-    $filesystem = new Filesystem();
-    $original_file = $this->FIXTURES_DIR.$project_zip_name;
-    $target_file = sys_get_temp_dir().'/project_generated.catrobat';
-    $filesystem->copy($original_file, $target_file, true);
-  }
-
   /**
    * @throws \Exception
    */
@@ -1028,21 +1035,6 @@ class CatrowebBrowserContext extends BrowserContext
       'platform' => $platform,
       'applicationVersion' => $version,
     ]);
-  }
-
-  /**
-   * @throws ResponseTextException
-   */
-  #[\Behat\Step\Then('/^I should see the reported table:$/')]
-  public function shouldSeeReportedTable(TableNode $table): void
-  {
-    $user_stats = $table->getHash();
-    foreach ($user_stats as $user_stat) {
-      $this->assertSession()->pageTextContains($user_stat['#Reported Comments']);
-      $this->assertSession()->pageTextContains($user_stat['#Reported Projects']);
-      $this->assertSession()->pageTextContains($user_stat['Username']);
-      $this->assertSession()->pageTextContains($user_stat['Email']);
-    }
   }
 
   #[\Behat\Step\Then('/^I should see the table with all projects in the following order:$/')]
@@ -1104,23 +1096,6 @@ class CatrowebBrowserContext extends BrowserContext
   /**
    * @throws ResponseTextException
    */
-  #[\Behat\Step\Then('/^I should see the reported projects table:$/')]
-  public function seeReportedProjectsTable(TableNode $table): void
-  {
-    $user_stats = $table->getHash();
-    foreach ($user_stats as $user_stat) {
-      $this->assertSession()->pageTextContains($user_stat['Note']);
-      $this->assertSession()->pageTextContains($user_stat['State']);
-      $this->assertSession()->pageTextContains($user_stat['Category']);
-      $this->assertSession()->pageTextContains($user_stat['Reporting User']);
-      $this->assertSession()->pageTextContains($user_stat['Project']);
-      $this->assertSession()->pageTextContains($user_stat['Project Visible']);
-    }
-  }
-
-  /**
-   * @throws ResponseTextException
-   */
   #[\Behat\Step\Then('/^I should see the ready maintenance information table:$/')]
   public function seeReadyMaintenanceInformationTable(TableNode $table): void
   {
@@ -1128,7 +1103,6 @@ class CatrowebBrowserContext extends BrowserContext
     foreach ($user_stats as $user_stat) {
       $this->assertSession()->pageTextContains($user_stat['Feature Name']);
       $this->assertSession()->pageTextContains($user_stat['Active']);
-      $this->assertSession()->pageTextContains($user_stat['LTM Code']);
       $this->assertSession()->pageTextContains($user_stat['Maintenance Start']);
       $this->assertSession()->pageTextContains($user_stat['Maintenance End']);
       $this->assertSession()->pageTextContains($user_stat['Additional Information']);
@@ -1227,52 +1201,6 @@ class CatrowebBrowserContext extends BrowserContext
     }
   }
 
-  /**
-   * @throws ResponseTextException
-   */
-  #[\Behat\Step\Then('/^I should see the media package categories table:$/')]
-  public function seeMediaPackageCategoriesTable(TableNode $table): void
-  {
-    $user_stats = $table->getHash();
-    foreach ($user_stats as $user_stat) {
-      $this->assertSession()->pageTextContains($user_stat['Id']);
-      $this->assertSession()->pageTextContains($user_stat['Name']);
-      $this->assertSession()->pageTextContains($user_stat['Package']);
-      $this->assertSession()->pageTextContains($user_stat['Priority']);
-    }
-  }
-
-  /**
-   * @throws ResponseTextException
-   */
-  #[\Behat\Step\Then('/^I should see the media packages table:$/')]
-  public function seeMediaPackages(TableNode $table): void
-  {
-    $user_stats = $table->getHash();
-    foreach ($user_stats as $user_stat) {
-      $this->assertSession()->pageTextContains($user_stat['name']);
-      $this->assertSession()->pageTextContains($user_stat['name_url']);
-    }
-  }
-
-  /**
-   * @throws ResponseTextException
-   */
-  #[\Behat\Step\Then('/^I should see the media package files table:$/')]
-  public function seeMediaPackageFilesTable(TableNode $table): void
-  {
-    $user_stats = $table->getHash();
-    foreach ($user_stats as $user_stat) {
-      $this->assertSession()->pageTextContains($user_stat['Id']);
-      $this->assertSession()->pageTextContains($user_stat['Name']);
-      $this->assertSession()->pageTextContains($user_stat['Category']);
-      $this->assertSession()->pageTextContains($user_stat['Author']);
-      $this->assertSession()->pageTextContains($user_stat['Flavors']);
-      $this->assertSession()->pageTextContains($user_stat['Downloads']);
-      $this->assertSession()->pageTextContains($user_stat['Active']);
-    }
-  }
-
   #[\Behat\Step\Given('/^there is a file "([^"]*)" with size "([^"]*)" bytes in the compressed-folder$/')]
   public function thereIsAFileWithSizeBytesInTheExtractedFolder(string $filename, string $size): void
   {
@@ -1304,60 +1232,6 @@ class CatrowebBrowserContext extends BrowserContext
     ]);
   }
 
-  #[\Behat\Step\Then('/^I should get following like similarities:$/')]
-  public function iShouldGetFollowingLikeProjects(TableNode $table): void
-  {
-    $all_like_similarities = $this->getUserLikeSimilarityRelationRepository()->findAll();
-    $all_like_similarities_count = count($all_like_similarities);
-    $expected_like_similarities = $table->getHash();
-    Assert::assertEquals(count($expected_like_similarities), $all_like_similarities_count,
-      'Wrong number of returned similarity entries');
-    for ($i = 0; $i < $all_like_similarities_count; ++$i) {
-      /** @var UserLikeSimilarityRelation $like_similarity */
-      $like_similarity = $all_like_similarities[$i];
-      Assert::assertEquals(
-        $expected_like_similarities[$i]['first_user_id'],
-        $like_similarity->getFirstUserId(),
-        'Wrong value for first_user_id or wrong order of results'
-      );
-      Assert::assertEquals(
-        $expected_like_similarities[$i]['second_user_id'],
-        $like_similarity->getSecondUserId(),
-        'Wrong value for second_user_id'
-      );
-      Assert::assertEquals(
-        round((float) $expected_like_similarities[$i]['similarity'], 3),
-        round($like_similarity->getSimilarity(), 3),
-        'Wrong value for similarity'
-      );
-    }
-  }
-
-  #[\Behat\Step\Then('/^I should get following remix similarities:$/')]
-  public function iShouldGetFollowingRemixProjects(TableNode $table): void
-  {
-    $all_remix_similarities = $this->getUserRemixSimilarityRelationRepository()->findAll();
-    $all_remix_similarities_count = count($all_remix_similarities);
-    $expected_remix_similarities = $table->getHash();
-    Assert::assertEquals(count($expected_remix_similarities), $all_remix_similarities_count,
-      'Wrong number of returned similarity entries');
-    for ($i = 0; $i < $all_remix_similarities_count; ++$i) {
-      /** @var UserRemixSimilarityRelation $remix_similarity */
-      $remix_similarity = $all_remix_similarities[$i];
-      Assert::assertEquals(
-        $expected_remix_similarities[$i]['first_user_id'], $remix_similarity->getFirstUserId(),
-        'Wrong value for first_user_id or wrong order of results'
-      );
-      Assert::assertEquals(
-        $expected_remix_similarities[$i]['second_user_id'], $remix_similarity->getSecondUserId(),
-        'Wrong value for second_user_id'
-      );
-      Assert::assertEquals(round((float) $expected_remix_similarities[$i]['similarity'], 3),
-        round($remix_similarity->getSimilarity(), 3),
-        'Wrong value for similarity');
-    }
-  }
-
   #[\Behat\Step\Given('/^I have a project with arduino, mindstorms and phiro extensions$/')]
   public function iHaveAProjectWithArduinoMindstormsAndPhiroExtensions(): void
   {
@@ -1365,37 +1239,6 @@ class CatrowebBrowserContext extends BrowserContext
     $original_file = $this->FIXTURES_DIR.'extensions.catrobat';
     $target_file = sys_get_temp_dir().'/project_generated.catrobat';
     $filesystem->copy($original_file, $target_file, true);
-  }
-
-  /**
-   * @throws \Exception
-   */
-  #[\Behat\Step\Then('/^We can\\\'t test anything here$/')]
-  public function weCantTestAnythingHere(): never
-  {
-    throw new \Exception(':(');
-  }
-
-  #[\Behat\Step\Then('the button :button should be disabled until download is finished')]
-  public function theButtonShouldBeDisabledUntilDownloadIsFinished(string $button): void
-  {
-    $this->theElementShouldBeVisible($button);
-  }
-
-  /**
-   * @throws ResponseTextException
-   */
-  #[\Behat\Step\Then('/^I should see the featured table:$/')]
-  public function iShouldSeeTheFeaturedTable(TableNode $table): void
-  {
-    $user_stats = $table->getHash();
-    foreach ($user_stats as $user_stat) {
-      $this->assertSession()->pageTextContains($user_stat['Id']);
-      $this->assertSession()->pageTextContains($user_stat['Project']);
-      $this->assertSession()->pageTextContains($user_stat['Url']);
-      $this->assertSession()->pageTextContains($user_stat['Flavor']);
-      $this->assertSession()->pageTextContains($user_stat['Priority']);
-    }
   }
 
   #[\Behat\Step\Given('/^I click on the "([^"]*)" link$/')]

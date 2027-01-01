@@ -61,7 +61,10 @@ class MediaLibraryApiLoader extends AbstractApiLoader
     ?string $cursor_sort_value = null,
     ?string $cursor_id = null,
   ): array {
-    $category = $category_id ? $this->category_repository->find($category_id) : null;
+    $category = $this->findCategoryFilter($category_id);
+    if (false === $category) {
+      return [];
+    }
 
     return $this->asset_repository->findPaginatedKeyset(
       $limit + 1,
@@ -102,7 +105,10 @@ class MediaLibraryApiLoader extends AbstractApiLoader
     string $sort_by,
     string $sort_order,
   ): array {
-    $category = $category_id ? $this->category_repository->find($category_id) : null;
+    $category = $this->findCategoryFilter($category_id);
+    if (false === $category) {
+      return [];
+    }
 
     return $this->asset_repository->findPaginated(
       $limit,
@@ -122,7 +128,10 @@ class MediaLibraryApiLoader extends AbstractApiLoader
     ?string $flavor,
     ?string $search,
   ): int {
-    $category = $category_id ? $this->category_repository->find($category_id) : null;
+    $category = $this->findCategoryFilter($category_id);
+    if (false === $category) {
+      return 0;
+    }
 
     return $this->asset_repository->countAll(
       $category,
@@ -130,6 +139,14 @@ class MediaLibraryApiLoader extends AbstractApiLoader
       $flavor,
       $search
     );
+  }
+
+  /**
+   * Whether the category has any files, active or not; countAssets() only counts the active ones.
+   */
+  public function hasAssets(MediaCategory $category): bool
+  {
+    return $this->asset_repository->count(['category' => $category]) > 0;
   }
 
   /**
@@ -148,7 +165,10 @@ class MediaLibraryApiLoader extends AbstractApiLoader
     string $sort_order,
     array $flavors,
   ): array {
-    $category = $category_id ? $this->category_repository->find($category_id) : null;
+    $category = $this->findCategoryFilter($category_id);
+    if (false === $category) {
+      return [];
+    }
 
     $all = $this->asset_repository->findPaginated(self::RANKING_FETCH_LIMIT, 0, $category, $file_type, $flavor, $search, $sort_by, $sort_order);
 
@@ -162,6 +182,19 @@ class MediaLibraryApiLoader extends AbstractApiLoader
     });
 
     return array_slice($all, $offset, $limit + 1);
+  }
+
+  /**
+   * The category to filter by, or null when no category_id was given. False when the given category does not
+   * exist: the repository leaves out a null filter, so callers return nothing instead of every category's files.
+   */
+  private function findCategoryFilter(?string $category_id): MediaCategory|false|null
+  {
+    if (null === $category_id || '' === $category_id) {
+      return null;
+    }
+
+    return $this->category_repository->find($category_id) ?? false;
   }
 
   // overlap_count >= 1 for matches, -1 for neutral (no flavors), -2 for non-matching

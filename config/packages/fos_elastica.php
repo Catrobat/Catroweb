@@ -21,6 +21,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           ],
         ],
       ],
+      // No stop word filter in any index: names such as "Will" or "It" are English stop words and could not be found.
       'indexes' => [
         'app_program' => [
           'settings' => [
@@ -32,16 +33,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                   'filter' => [
                     'lowercase',
                     'elision',
-                    'language_stop',
-                  ],
-                ],
-              ],
-              'filter' => [
-                'language_stop' => [
-                  'type' => 'stop',
-                  'ignore_case' => true,
-                  'stopwords' => [
-                    '_english_',
                   ],
                 ],
               ],
@@ -88,6 +79,9 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'persistence' => [
             'driver' => 'orm',
             'model' => Project::class,
+            'elastica_to_model_transformer' => [
+              'ignore_missing' => true,
+            ],
           ],
         ],
         'app_user' => [
@@ -100,16 +94,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                   'filter' => [
                     'lowercase',
                     'elision',
-                    'language_stop',
-                  ],
-                ],
-              ],
-              'filter' => [
-                'language_stop' => [
-                  'type' => 'stop',
-                  'ignore_case' => true,
-                  'stopwords' => [
-                    '_english_',
                   ],
                 ],
               ],
@@ -126,6 +110,9 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'persistence' => [
             'driver' => 'orm',
             'model' => User::class,
+            'elastica_to_model_transformer' => [
+              'ignore_missing' => true,
+            ],
           ],
         ],
         // The user docs search (docs/operations/User-Docs.md, "Search"): guides and bricks in every locale. Documents are
@@ -162,16 +149,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                   'filter' => [
                     'lowercase',
                     'elision',
-                    'language_stop',
-                  ],
-                ],
-              ],
-              'filter' => [
-                'language_stop' => [
-                  'type' => 'stop',
-                  'ignore_case' => true,
-                  'stopwords' => [
-                    '_english_',
                   ],
                 ],
               ],
@@ -194,6 +171,9 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'persistence' => [
             'driver' => 'orm',
             'model' => Studio::class,
+            'elastica_to_model_transformer' => [
+              'ignore_missing' => true,
+            ],
           ],
         ],
       ],

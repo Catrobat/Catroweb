@@ -50,7 +50,7 @@
 }
 
 #studio-delete-button span {
-  background-color: var(--primary);
+  background-color: var(--primary-bg, var(--primary));
   border-radius: 50%;
   color: white;
   padding: 0.2rem;

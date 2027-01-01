@@ -10,7 +10,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class ProjectBeforePersistEvent extends Event
 {
-  public function __construct(protected ExtractedCatrobatFile $extracted_file, protected Project $project)
+  public function __construct(protected ExtractedCatrobatFile $extracted_file, protected Project $project, public readonly bool $preserve_flavor = false)
   {
   }
 

@@ -44,8 +44,6 @@ class CheckDataConsistencyCommand extends Command
     private readonly ImageVariantGenerator $image_variant_generator,
     #[Autowire('%catrobat.file.extract.dir%')]
     private readonly string $extract_dir,
-    #[Autowire('%catrobat.thumbnail.dir%')]
-    private readonly string $thumbnail_dir,
   ) {
     parent::__construct();
   }
@@ -64,7 +62,7 @@ On production, run write commands from the application directory as www-data:
 Do not add nice: it does not match the production sudo rule. Running as deploy
 can fail because generated files must be owned by www-data.
 HELP)
-      ->addOption('hide', null, InputOption::VALUE_NONE, 'Set projects without a project file invisible and flag them as broken (never deletes).')
+      ->addOption('hide', null, InputOption::VALUE_NONE, 'Flag projects without a project file as broken, which hides them from everyone but their owner and admins (never deletes).')
       ->addOption('regenerate-thumbnails', null, InputOption::VALUE_NONE, 'Regenerate missing thumbnails and image variants where the screenshot exists.')
       ->addOption('force', null, InputOption::VALUE_NONE, sprintf('Let --hide act even when more than %d%% of the scanned projects would be hidden.', (int) (self::HIDE_MAX_RATIO * 100)))
       ->addOption('project', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only check these project ids (repeatable).')
@@ -79,7 +77,6 @@ HELP)
     $regenerate = $input->getOption('regenerate-thumbnails');
     /** @var list<string> $only_ids */
     $only_ids = $input->getOption('project');
-    $screenshot_dir = $this->screenshot_repository->getScreenshotDir();
 
     /** @var array<string, list<string>> $found */
     $found = ['missing_project_file' => [], 'missing_screenshot' => [], 'missing_thumbnail' => [], 'missing_variants' => []];
@@ -106,8 +103,9 @@ HELP)
           $found['missing_project_file'][] = $id;
         }
 
+        $screenshot_dir = $this->screenshot_repository->getScreenshotDir($id);
         $screenshot = $screenshot_dir.'screen_'.$id.'.png';
-        $thumbnail = $this->thumbnail_dir.'screen_'.$id.'.png';
+        $thumbnail = $this->screenshot_repository->getThumbnailDir($id).'screen_'.$id.'.png';
         $basename = $this->screenshot_repository->getScreenshotVariantBasename($id);
         if (!is_file($screenshot)) {
           $found['missing_screenshot'][] = $id;
@@ -209,19 +207,21 @@ HELP)
   /**
    * Goes through the ORM so search-index listeners see the change.
    *
+   * Only sets has_missing_files, never `visible`: an invisible project counts as deleted by its owner for the storage
+   * lifecycle, which would delete it for good on its next run.
+   *
    * @param list<string> $ids
    *
-   * @return list<string> ids that were visible before and are hidden now
+   * @return list<string> ids that were not flagged before and are now
    */
   private function hideProjects(array $ids): array
   {
     $hidden = [];
     foreach ($this->entity_manager->getRepository(Project::class)->findBy(['id' => $ids]) as $project) {
-      if ($project->getVisible()) {
+      if (!$project->hasMissingFiles()) {
         $hidden[] = (string) $project->getId();
       }
 
-      $project->setVisible(false);
       $project->setHasMissingFiles(true);
     }
 

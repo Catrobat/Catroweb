@@ -4,8 +4,12 @@ import '../Components/Switch'
 import '../Components/TextArea'
 import '../Components/TextField'
 import AcceptLanguage from '../Api/AcceptLanguage'
+import { extractFieldErrors } from '../Api/ResponseHelper'
 import { app } from '../bootstrap'
+import { copyToClipboard } from '../Components/ClipboardHelper'
 import { escapeHtml } from '../Components/HtmlEscape'
+import { getPageLocales } from '../Components/PageLocale'
+import { withDisabledButton } from '../Components/PendingButton'
 import ActivityListController from '../controllers/studio/activity-list_controller'
 import CommentController from '../controllers/studio/comment_controller'
 import JoinRequestsController from '../controllers/studio/join-requests_controller'
@@ -13,7 +17,9 @@ import MemberListController from '../controllers/studio/member-list_controller'
 import ProjectListController from '../controllers/studio/project-list_controller'
 import { updatePictureSources } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
-import { compressImageIfNeeded, exceedsMaxSize, isAllowedImageType } from './ImageCompressor'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
+import { handleStudio403 } from './AccountStateRefusal'
+import { compressImageIfNeeded, exceedsMaxSize, isAllowedCoverType } from './ImageCompressor'
 
 import '../Project/ProjectList.css'
 import './AdminSettings.css'
@@ -39,20 +45,28 @@ document.getElementById('studio-detail-tabs')?.addEventListener('change', (event
   activePane.classList.add('show', 'active')
 })
 
-document.getElementById('std-header-form')?.addEventListener('change', (event) => {
+document.getElementById('std-header-form')?.addEventListener('change', async (event) => {
   event.preventDefault()
   const fileInput = document.getElementById('std-header')
   const studioId = document.getElementById('studio-id').value
   const url = `${document.getElementById('js-api-routing').dataset.baseUrl}/api/studios/${studioId}`
   if (fileInput.files.length > 0) {
-    uploadCoverImage(url, fileInput.files[0])
+    // One upload at a time: a slow one could otherwise replace the cover chosen after it.
+    fileInput.disabled = true
+    try {
+      await uploadCoverImage(url, fileInput.files[0])
+    } finally {
+      // Cleared, or choosing the same file again (a retry) would fire no change event.
+      fileInput.value = ''
+      fileInput.disabled = false
+    }
   }
 })
 
 async function uploadCoverImage(url, file) {
   const header = document.getElementById('studio-header')
 
-  if (!isAllowedImageType(file)) {
+  if (!isAllowedCoverType(file)) {
     showSnackbar(
       '#share-snackbar',
       header?.dataset.transInvalidType || 'Invalid image type. Please use JPEG, PNG, or GIF.',
@@ -121,59 +135,108 @@ async function uploadCoverImage(url, file) {
   }
 
   if (response.status === 200) {
-    response.json().then((data) => {
-      const uploadedImg = document.querySelector('#studio-img-container img')
-      if (uploadedImg) {
-        updatePictureSources(
-          uploadedImg,
-          data.cover,
-          'detail',
-          '/images/default/thumbnail-card@1x.webp',
-        )
-      }
+    const data = await response.json().catch(() => null)
+    if (!data?.cover) {
+      showSnackbar(
+        '#share-snackbar',
+        header?.dataset.transError || 'Oops, something did not work. Please try again!',
+        SnackbarDuration.error,
+      )
+      return
+    }
+    const uploadedImg = document.querySelector('#studio-img-container img')
+    if (uploadedImg) {
+      updatePictureSources(
+        uploadedImg,
+        data.cover,
+        'detail',
+        '/images/default/thumbnail-card@1x.webp',
+      )
+    }
+  } else if (response.status === 422) {
+    const data = await response.json().catch(() => null)
+    showSnackbar(
+      '#share-snackbar',
+      extractFieldErrors(data)?.image_file ||
+        header?.dataset.transError ||
+        'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
+  } else if (response.status === 403) {
+    handleAccountState403(response, {
+      unverified: header?.dataset.transAccountNotVerified,
+      suspended: header?.dataset.transAccountSuspended,
+      error: header?.dataset.transError,
     })
-  }
-
-  if (response.status === 422) {
-    response.text().then((text) => {
-      showSnackbar('#share-snackbar', text, SnackbarDuration.error)
-    })
+  } else {
+    showSnackbar(
+      '#share-snackbar',
+      header?.dataset.transError || 'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
   }
 }
 
 // Report studio button
 const reportStudioBtn = document.getElementById('top-app-bar__btn-report-studio')
-if (reportStudioBtn) {
-  import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
-    reportStudioBtn.addEventListener('click', () => {
-      showReportDialog({
-        contentType: reportStudioBtn.dataset.contentType,
-        contentId: reportStudioBtn.dataset.contentId,
-        apiUrl: reportStudioBtn.dataset.reportUrl,
-        loginUrl: reportStudioBtn.dataset.loginUrl,
-        isLoggedIn: reportStudioBtn.dataset.loggedIn === 'true',
-        translations: {
-          title: reportStudioBtn.dataset.transReportTitle,
-          submit: reportStudioBtn.dataset.transReportSubmit,
-          cancel: reportStudioBtn.dataset.transReportCancel,
-          success: reportStudioBtn.dataset.transReportSuccess,
-          error: reportStudioBtn.dataset.transReportError,
-          duplicate: reportStudioBtn.dataset.transReportDuplicate,
-          trustTooLow: reportStudioBtn.dataset.transReportTrustTooLow,
-          rateLimited: reportStudioBtn.dataset.transReportRateLimited,
-          notePlaceholder: reportStudioBtn.dataset.transReportPlaceholder,
-          unverified: reportStudioBtn.dataset.transReportUnverified,
-          suspended: reportStudioBtn.dataset.transReportSuspended,
-        },
-      })
-    })
+reportStudioBtn?.addEventListener('click', openStudioReport)
+
+async function openStudioReport() {
+  const { showReportDialog, reportDialogTexts } = await import('../Moderation/ReportDialog')
+  showReportDialog({
+    contentType: reportStudioBtn.dataset.contentType,
+    contentId: reportStudioBtn.dataset.contentId,
+    apiUrl: reportStudioBtn.dataset.reportUrl,
+    loginUrl: reportStudioBtn.dataset.loginUrl,
+    isLoggedIn: reportStudioBtn.dataset.loggedIn === 'true',
+    translations: {
+      title: reportStudioBtn.dataset.transReportTitle,
+      submit: reportStudioBtn.dataset.transReportSubmit,
+      cancel: reportStudioBtn.dataset.transReportCancel,
+      success: reportStudioBtn.dataset.transReportSuccess,
+      error: reportStudioBtn.dataset.transReportError,
+      duplicate: reportStudioBtn.dataset.transReportDuplicate,
+      trustTooLow: reportStudioBtn.dataset.transReportTrustTooLow,
+      rateLimited: reportStudioBtn.dataset.transReportRateLimited,
+      notePlaceholder: reportStudioBtn.dataset.transReportPlaceholder,
+      unverified: reportStudioBtn.dataset.transReportUnverified,
+      suspended: reportStudioBtn.dataset.transReportSuspended,
+      ...reportDialogTexts(reportStudioBtn.dataset),
+    },
   })
 }
 
+// Re-open one pending report handoff once after login on the matching studio. It waits for the
+// user's role: admins can't report their own studio.
+function resumeStudioReport(isAdmin) {
+  if (reportStudioBtn?.dataset.loggedIn !== 'true') return
+
+  const pending = sessionStorage.getItem('pendingAction')
+  if (!pending) return
+
+  try {
+    const pendingAction = JSON.parse(pending)
+    if (
+      pendingAction?.actionType !== 'report' ||
+      pendingAction.contentType !== reportStudioBtn.dataset.contentType ||
+      pendingAction.contentId !== reportStudioBtn.dataset.contentId
+    ) {
+      return
+    }
+
+    sessionStorage.removeItem('pendingAction')
+    if (!isAdmin) openStudioReport()
+  } catch (error) {
+    console.error('Failed to parse pending report handoff', error)
+    sessionStorage.removeItem('pendingAction')
+  }
+}
+
 // Admin settings form submission via API
-document.getElementById('studio-settings__submit-button')?.addEventListener('click', () => {
-  submitStudioSettings()
-})
+const saveSettingsButton = document.getElementById('studio-settings__submit-button')
+saveSettingsButton?.addEventListener('click', () =>
+  withDisabledButton(saveSettingsButton, submitStudioSettings),
+)
 
 async function submitStudioSettings() {
   const modal = document.getElementById('studio-admin-settings-modal')
@@ -222,16 +285,19 @@ async function submitStudioSettings() {
         SnackbarDuration.short,
       )
       window.location.reload()
+    } else if (response.status === 403) {
+      await handleStudio403(response, modal.dataset.transSaveError || 'Failed to save settings.')
     } else if (response.status === 422) {
-      let errorMessage = modal.dataset.transSaveError || 'Failed to save settings.'
-      try {
-        const json = await response.json()
-        const msg = json?.error?.message || json.error
-        if (msg) errorMessage = msg
-      } catch {
-        // Use default error message
-      }
-      showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
+      // error.message only says "Validation failed"; the translated reason is in error.details.
+      const fields = extractFieldErrors(await response.json().catch(() => null))
+      showSnackbar(
+        '#share-snackbar',
+        fields?.name ||
+          fields?.description ||
+          modal.dataset.transSaveError ||
+          'Failed to save settings.',
+        SnackbarDuration.error,
+      )
     } else {
       showSnackbar(
         '#share-snackbar',
@@ -268,6 +334,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const studio = await response.json()
     renderHeader(header, studio)
     initDescriptionToggle()
+    resumeStudioReport(studio.user_role === 'admin')
 
     // Pass user role to the project-list Stimulus controller
     const projectPane = document.getElementById('projects-pane')
@@ -421,9 +488,13 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
            data-trans-ban-failed="${escapeHtml(header.dataset.transBanFailed)}"
            data-trans-demote-member="${escapeHtml(header.dataset.transDemoteMember)}"
            data-trans-demotion-failed="${escapeHtml(header.dataset.transDemotionFailed)}"
+           data-trans-demote-confirm-title="${escapeHtml(header.dataset.transDemoteConfirmTitle)}"
+           data-trans-demote-confirm="${escapeHtml(header.dataset.transDemoteConfirm)}"
+           data-trans-cancel="${escapeHtml(header.dataset.transCancel)}"
            data-trans-no-studio-projects="${escapeHtml(header.dataset.transNoStudioProjects)}"
            data-trans-one-studio-project="${escapeHtml(header.dataset.transOneStudioProject)}"
            data-trans-n-studio-projects="${escapeHtml(header.dataset.transNStudioProjects)}"
+           data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
         <a type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--member"
@@ -437,8 +508,14 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
           modalId,
           header.dataset.transMembersTitle,
           listId,
-          isAdmin
-            ? `
+          `
+          <button type="button" id="${listId}LoadMore" class="btn btn-outline-primary"
+                  data-studio--member-list-target="loadMore"
+                  data-action="studio--member-list#loadMoreMembers" hidden>
+            ${escapeHtml(header.dataset.transLoadMore)}
+          </button>` +
+            (isAdmin
+              ? `
           <section data-studio--member-list-target="bannedSection" hidden>
             <h2>${escapeHtml(header.dataset.transBannedMembers)}</h2>
             <p>${escapeHtml(header.dataset.transUnbanHint)}</p>
@@ -449,7 +526,7 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
               ${escapeHtml(header.dataset.transLoadMore)}
             </button>
           </section>`
-            : '',
+              : ''),
         )}
       </div>
     `
@@ -481,6 +558,7 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
            data-trans-join-studio="${escapeHtml(header.dataset.transJoinStudio)}"
            data-trans-add-project="${escapeHtml(header.dataset.transAddProject)}"
            data-trans-add-comment="${escapeHtml(header.dataset.transAddComment)}"
+           data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
         <a type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--activity"
@@ -491,7 +569,16 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
           <span class="material-icons">schedule</span>
           <span id="activity_count" class="ms-2 activity_count">${studio.activities_count ?? 0}</span>
         </a>
-        ${createModalHtml(modalId, header.dataset.transActivityTitle, listId)}
+        ${createModalHtml(
+          modalId,
+          header.dataset.transActivityTitle,
+          listId,
+          `<button type="button" class="btn btn-outline-primary" aria-controls="${listId}"
+                   data-studio--activity-list-target="loadMore"
+                   data-action="studio--activity-list#loadMoreActivities" hidden>
+             ${escapeHtml(header.dataset.transLoadMore)}
+           </button>`,
+        )}
       </div>
     `
   } else {
@@ -540,7 +627,17 @@ function renderJoinRequestsSection(header, studio, baseUrl, studioId) {
           ${count}
         </span>
       </a>
-      ${createModalHtml(modalId, header.dataset.transJoinRequestsTitle, listId)}
+      ${createModalHtml(
+        modalId,
+        header.dataset.transJoinRequestsTitle,
+        listId,
+        `
+        <button type="button" id="${listId}LoadMore" class="btn btn-outline-primary"
+                data-studio--join-requests-target="loadMore"
+                data-action="studio--join-requests#loadMoreJoinRequests" hidden>
+          ${escapeHtml(header.dataset.transLoadMore)}
+        </button>`,
+      )}
     </div>
   `
 }
@@ -577,13 +674,14 @@ function renderActionButton(header, studio, baseUrl, studioId, isLoggedIn, isAdm
         ${escapeHtml(header.dataset.transBanned)}
       </p>
     `
-  } else if (studio.join_request_status === 'pending') {
+  } else if (studio.is_public === false && studio.join_request_status === 'pending') {
+    // Join requests only exist for private studios; a leftover one on a public studio is ignored.
     container.innerHTML = `
       <button class="studio-detail__header__details__pending-button btn btn-outline-primary btn-block requestPending" disabled>
         ${escapeHtml(header.dataset.transPending)}
       </button>
     `
-  } else if (studio.join_request_status === 'declined') {
+  } else if (studio.is_public === false && studio.join_request_status === 'declined') {
     container.innerHTML = `
       <button class="studio-detail__header__details__declined-button btn btn-outline-danger btn-block requestDecline" disabled>
         ${escapeHtml(header.dataset.transDeclined)}
@@ -605,7 +703,7 @@ function renderActionButton(header, studio, baseUrl, studioId, isLoggedIn, isAdm
       event.preventDefault()
       const url = el.getAttribute('data-url')
       const method = el.getAttribute('data-method') || 'POST'
-      makeAjaxRequest(url, method)
+      withDisabledButton(el, () => makeAjaxRequest(url, method))
     })
   })
 }
@@ -636,24 +734,39 @@ function createModalHtml(modalId, title, listId, extraHtml = '') {
 }
 
 function makeAjaxRequest(url, method) {
-  fetch(url, {
+  return fetch(url, {
     method: method,
     credentials: 'same-origin',
   })
     .then((response) => {
+      if (response.status === 403) {
+        return handleStudio403(
+          response,
+          document.getElementById('studio-header')?.dataset.transError,
+        )
+      }
       if (!response.ok) {
         showSnackbar(
           '#share-snackbar',
-          'Oops, that did not work. Please try again!',
+          document.getElementById('studio-header')?.dataset.transError ||
+            'Oops, something did not work. Please try again!',
           SnackbarDuration.error,
         )
         console.error('Studio request failed:', response.status)
       } else {
         window.location.reload()
+        // Never settles, so the button stays disabled until the new page has loaded
+        return new Promise(() => {})
       }
     })
     .catch((error) => {
       console.error('There was an error with the fetch operation:', error)
+      showSnackbar(
+        '#share-snackbar',
+        document.getElementById('studio-header')?.dataset.transError ||
+          'Oops, something did not work. Please try again!',
+        SnackbarDuration.error,
+      )
     })
 }
 
@@ -663,7 +776,8 @@ if (invitesSection) {
   document
     .getElementById('studio-admin-settings-modal')
     ?.addEventListener('show.bs.modal', () => loadInvites())
-  document.getElementById('studio-invite-create')?.addEventListener('click', () => createInvite())
+  const createButton = document.getElementById('studio-invite-create')
+  createButton?.addEventListener('click', () => withDisabledButton(createButton, createInvite))
 }
 
 function invitesUrl() {
@@ -676,22 +790,23 @@ function inviteError() {
 }
 
 async function loadInvites() {
-  let response
+  let data
   try {
-    response = await fetch(invitesUrl(), {
+    const response = await fetch(invitesUrl(), {
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     })
+    if (!response.ok) {
+      inviteError()
+      return
+    }
+    ;({ data } = await response.json())
+    if (!Array.isArray(data)) throw new TypeError('The answer contains no list of invites')
   } catch (error) {
     console.error('Loading studio invites failed:', error)
     inviteError()
     return
   }
-  if (!response.ok) {
-    inviteError()
-    return
-  }
-  const { data } = await response.json()
   const list = document.getElementById('studio-invite-list')
   list.replaceChildren(...data.map(renderInvite))
   if (data.length === 0) {
@@ -707,7 +822,10 @@ async function createInvite() {
   const maxUses = document.getElementById('studio-invite-max-uses').value
   const body = {}
   // The chosen day still counts: the code works until its end, in the admin's time zone.
-  if (expires) body.expires_at = new Date(`${expires}T23:59:59`).toISOString()
+  // The API rejects the milliseconds toISOString() always writes.
+  if (expires) {
+    body.expires_at = new Date(`${expires}T23:59:59`).toISOString().replace(/\.\d{3}Z$/, 'Z')
+  }
   if (maxUses) body.max_uses = Number.parseInt(maxUses, 10)
 
   let response
@@ -721,6 +839,10 @@ async function createInvite() {
   } catch (error) {
     console.error('Creating studio invite failed:', error)
     inviteError()
+    return
+  }
+  if (response.status === 403) {
+    await handleStudio403(response, invitesSection.dataset.transError)
     return
   }
   if (response.status !== 201) {
@@ -751,7 +873,7 @@ function renderInvite(invite) {
       ? ds.transUses.replace('%uses%', invite.uses)
       : ds.transUsesMax.replace('%uses%', invite.uses).replace('%max%', invite.max_uses)
   meta.textContent = invite.expires_at
-    ? `${uses} · ${ds.transExpires.replace('%date%', new Date(invite.expires_at).toLocaleDateString())}`
+    ? `${uses} · ${ds.transExpires.replace('%date%', new Date(invite.expires_at).toLocaleDateString(getPageLocales()))}`
     : uses
 
   const copy = document.createElement('button')
@@ -759,10 +881,9 @@ function renderInvite(invite) {
   copy.className = 'btn btn-sm btn-outline-primary me-2 studio-invite__copy'
   copy.textContent = ds.transCopy
   copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(invite.url)
+    if (await copyToClipboard(invite.url, copy.closest('.modal'))) {
       showSnackbar('#share-snackbar', ds.transCopied, SnackbarDuration.short)
-    } catch {
+    } else {
       inviteError()
     }
   })
@@ -771,24 +892,30 @@ function renderInvite(invite) {
   revoke.type = 'button'
   revoke.className = 'btn btn-sm btn-outline-danger studio-invite__revoke'
   revoke.textContent = ds.transRevoke
-  revoke.addEventListener('click', async () => {
-    let response
-    try {
-      response = await fetch(`${invitesUrl()}/${invite.id}`, {
-        method: 'DELETE',
-        credentials: 'same-origin',
-      })
-    } catch (error) {
-      console.error('Revoking studio invite failed:', error)
-      inviteError()
-      return
-    }
-    if (response.status !== 204) {
-      inviteError()
-      return
-    }
-    await loadInvites()
-  })
+  revoke.addEventListener('click', () =>
+    withDisabledButton(revoke, async () => {
+      let response
+      try {
+        response = await fetch(`${invitesUrl()}/${encodeURIComponent(invite.id)}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        })
+      } catch (error) {
+        console.error('Revoking studio invite failed:', error)
+        inviteError()
+        return
+      }
+      if (response.status === 403) {
+        await handleStudio403(response, invitesSection.dataset.transError)
+        return
+      }
+      if (response.status !== 204) {
+        inviteError()
+        return
+      }
+      await loadInvites()
+    }),
+  )
 
   const actions = document.createElement('div')
   actions.className = 'mt-2'

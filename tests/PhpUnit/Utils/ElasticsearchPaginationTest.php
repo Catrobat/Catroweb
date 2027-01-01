@@ -6,6 +6,8 @@ namespace Tests\PhpUnit\Utils;
 
 use App\Utils\ElasticsearchPagination;
 use FOS\ElasticaBundle\Finder\TransformedFinder;
+use FOS\ElasticaBundle\Paginator\TransformedPaginatorAdapter;
+use FOS\ElasticaBundle\Paginator\TransformedPartialResults;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -54,5 +56,57 @@ final class ElasticsearchPaginationTest extends TestCase
       'at the window' => [20, 10000, null],
       'far beyond the window' => [20, PHP_INT_MAX, null],
     ];
+  }
+
+  public function testFindPageRequestsOnlyLimitAndReportsHasMoreWhenOneEntryIsMissing(): void
+  {
+    $results = $this->createMock(TransformedPartialResults::class);
+    $results->expects($this->once())->method('toArray')->willReturn(['user-1']);
+    $results->expects($this->once())->method('getTotalHits')->willReturn(5);
+
+    $adapter = $this->createMock(TransformedPaginatorAdapter::class);
+    $adapter->expects($this->once())
+      ->method('getResults')
+      ->with(0, 2)
+      ->willReturn($results)
+    ;
+
+    $finder = $this->createMock(TransformedFinder::class);
+    $finder->expects($this->once())
+      ->method('createPaginatorAdapter')
+      ->with('query')
+      ->willReturn($adapter)
+    ;
+
+    $page = ElasticsearchPagination::findPage($finder, 'query', 2, 0);
+
+    $this->assertSame(['user-1'], $page['items']);
+    $this->assertTrue($page['has_more']);
+  }
+
+  public function testFindPageReturnsHasMoreFalseOnLastPage(): void
+  {
+    $results = $this->createMock(TransformedPartialResults::class);
+    $results->expects($this->once())->method('toArray')->willReturn(['user-3']);
+    $results->expects($this->once())->method('getTotalHits')->willReturn(3);
+
+    $adapter = $this->createMock(TransformedPaginatorAdapter::class);
+    $adapter->expects($this->once())
+      ->method('getResults')
+      ->with(2, 2)
+      ->willReturn($results)
+    ;
+
+    $finder = $this->createMock(TransformedFinder::class);
+    $finder->expects($this->once())
+      ->method('createPaginatorAdapter')
+      ->with('query')
+      ->willReturn($adapter)
+    ;
+
+    $page = ElasticsearchPagination::findPage($finder, 'query', 2, 2);
+
+    $this->assertSame(['user-3'], $page['items']);
+    $this->assertFalse($page['has_more']);
   }
 }

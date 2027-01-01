@@ -30,6 +30,7 @@ use App\Docs\DocsLibrary;
 use App\Moderation\AutoModerationService;
 use App\Moderation\ContentVisibilityManager;
 use App\Moderation\ReportProcessor;
+use App\Moderation\ScanContentImagesHandler;
 use App\System\Commands\Maintenance\PurgeHiddenContentCommand;
 use App\User\UserAvatarService;
 use OpenAPI\Server\Model\NotificationListResponse;
@@ -54,7 +55,7 @@ class NotificationsResponseManager extends AbstractResponseManager
   ];
 
   public function __construct(
-    TranslatorInterface $translator,
+    private readonly TranslatorInterface $request_translator,
     SerializerInterface $serializer,
     \Psr\Cache\CacheItemPoolInterface $cache,
     private readonly NotificationRepository $notification_repository,
@@ -63,7 +64,24 @@ class NotificationsResponseManager extends AbstractResponseManager
     private readonly UrlGeneratorInterface $url_generator,
     private readonly DocsLibrary $docs_library,
   ) {
-    parent::__construct($translator, $serializer, $cache);
+    parent::__construct($request_translator, $serializer, $cache);
+  }
+
+  /**
+   * Without a locale the messages follow the request (the `hl` cookie or Accept-Language, see LocaleEventListener),
+   * not the trait's `en` fallback.
+   */
+  #[\Override]
+  public function trans(string $id, array $parameter = [], ?string $locale = null): string
+  {
+    return $this->request_translator->trans($id, $parameter, 'catroweb', $locale);
+  }
+
+  /** For the Content-Language header. */
+  #[\Override]
+  public function getLocale(): string
+  {
+    return $this->request_translator->getLocale();
   }
 
   private function docCommentsUrl(string $doc_path): string
@@ -71,13 +89,49 @@ class NotificationsResponseManager extends AbstractResponseManager
     return $this->url_generator->generate('docs', ['theme' => 'app', 'path' => 'index' === $doc_path ? '' : $doc_path]).'#comments';
   }
 
+  /**
+   * The studio a moderation notification is about, with its page as long as that one opens.
+   *
+   * @return array{studio: string, studio_name: string|null, url?: string}
+   */
+  private function moderatedStudio(string $studio_id): array
+  {
+    $studio = [
+      'studio' => $studio_id,
+      'studio_name' => $this->content_visibility_manager->getContentName(ContentType::Studio, $studio_id),
+    ];
+    if ($this->content_visibility_manager->hasStudioPage($studio_id)) {
+      $studio['url'] = $this->url_generator->generate('studio_details', ['theme' => 'app', 'id' => $studio_id]);
+    }
+
+    return $studio;
+  }
+
   /** The text fields a moderation reason can name (catro-notifications.moderation-reason.text.*). */
   private const array MODERATION_REASON_FIELDS = ['name', 'description', 'credits', 'about', 'currently_working_on', 'username'];
 
   /**
+   * @param array{name?: string|null, note?: string|null, still_hidden?: bool, ...} $appeal
+   */
+  private function appealResult(string $result, ContentType $content_type, array $appeal): string
+  {
+    // The name is missing when the content was deleted while the appeal was pending.
+    $message = $this->trans('catro-notifications.appeal-result.'.$result.'.'.$content_type->value, ['%name%' => $appeal['name'] ?? '…']);
+    if ('approved' === $result) {
+      $visibility = ($appeal['still_hidden'] ?? false) ? 'suspended' : 'visible';
+
+      return $message.' '.$this->trans('catro-notifications.appeal-result.'.$visibility);
+    }
+
+    $note = $appeal['note'] ?? '';
+
+    return '' === $note ? $message : $message.' '.$this->trans('catro-notifications.appeal-result.note', ['%note%' => $note]);
+  }
+
+  /**
    * Kid-friendly and without detector internals: which images or texts, or else the report category.
    *
-   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>}|null $reason
+   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>, ...}|null $reason
    */
   private function moderationReason(?array $reason): string
   {
@@ -260,6 +314,30 @@ class NotificationsResponseManager extends AbstractResponseManager
         $message = $this->trans('catro-notifications.moderation-warning.message');
       } elseif ('' === $message && ReportProcessor::NOTIFICATION_ADMIN_HIDDEN === $action) {
         $message = $this->trans('catro-notifications.moderation-hidden.message');
+      } elseif ('' === $message && ScanContentImagesHandler::NOTIFICATION_AVATAR_REMOVED === $action) {
+        $message = $this->trans('catro-notifications.moderation-avatar-removed.message');
+      }
+
+      // Reporters' notices are stored in English: show them in the reader's language instead.
+      $report_result = match ($action) {
+        ReportProcessor::NOTIFICATION_REPORT_ACCEPTED => 'accepted',
+        ReportProcessor::NOTIFICATION_REPORT_REJECTED => 'rejected',
+        default => null,
+      };
+      $reported_type = ContentType::tryFrom((string) $notification->getContentType());
+      if (null !== $report_result && $reported_type instanceof ContentType) {
+        $message = $this->trans('catro-notifications.report-result.'.$report_result.'.'.$reported_type->value);
+      }
+
+      // Appeal results are stored in English too. Older ones lack the data to translate them and stay as they are.
+      $appeal_result = match ($action) {
+        ContentModerationAction::ACTION_APPEAL_APPROVED => 'approved',
+        ContentModerationAction::ACTION_APPEAL_REJECTED => 'rejected',
+        default => null,
+      };
+      $appeal = $notification->getModerationReason();
+      if (null !== $appeal_result && null !== $appeal && $reported_type instanceof ContentType) {
+        $message = $this->appealResult($appeal_result, $reported_type, $appeal);
       }
 
       $reason = $this->moderationReason($notification->getModerationReason());
@@ -303,9 +381,13 @@ class NotificationsResponseManager extends AbstractResponseManager
         if (null !== $doc_path) {
           $response['url'] = $this->docCommentsUrl($doc_path);
         }
+
+        $studio_id = $this->content_visibility_manager->getCommentStudioId($content_id);
+        if (null !== $studio_id) {
+          $response = array_merge($response, $this->moderatedStudio($studio_id));
+        }
       } elseif ('studio' === $content_type && null !== $content_id) {
-        $response['studio'] = $content_id;
-        $response['studio_name'] = $this->content_visibility_manager->getContentName(ContentType::Studio, $content_id);
+        $response = array_merge($response, $this->moderatedStudio($content_id));
       }
 
       return new NotificationResponse($response);
@@ -402,7 +484,7 @@ class NotificationsResponseManager extends AbstractResponseManager
         'seen' => $notification->getSeen(),
         'studio' => $notification->getStudio()?->getId(),
         'studio_name' => $notification->getStudioName(),
-        'message' => $this->trans('catro-notifications.studio-deletion-warning.message', [
+        'message' => $this->trans('catro-notifications.studio-deletion-warning.'.($notification->isForRequester() ? 'requester' : 'message'), [
           '%studio_name%' => $notification->getStudioName(),
           '%days%' => (string) StudioDeletionWarningNotification::DAYS_UNTIL_DELETION,
         ]),

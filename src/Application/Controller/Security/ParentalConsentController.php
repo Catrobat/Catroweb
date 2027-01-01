@@ -34,14 +34,14 @@ class ParentalConsentController extends AbstractController
   {
     $id = $request->query->get('id');
     if (null === $id) {
-      $this->addFlash('error', 'Invalid consent link.');
+      $this->addFlash('snackbar', 'Invalid consent link.');
 
       return $this->redirectToRoute('index');
     }
 
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
-      $this->addFlash('error', 'User not found.');
+      $this->addFlash('snackbar', 'User not found.');
 
       return $this->redirectToRoute('index');
     }
@@ -53,7 +53,7 @@ class ParentalConsentController extends AbstractController
       );
     } catch (VerifyEmailExceptionInterface $e) {
       $this->logger->warning('Parental consent verification failed: '.$e->getReason().' URI: '.$request->getUri().' User: '.$user->getId().' Email: '.$user->getParentEmail());
-      $this->addFlash('error', 'This consent link is invalid or has expired. Please request a new one from the consent-pending page.');
+      $this->addFlash('snackbar', 'This consent link is invalid or has expired. Please request a new one from the consent-pending page.');
 
       return $this->redirectToRoute('index');
     }

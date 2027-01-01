@@ -11,6 +11,13 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# NudeNet's 640m detector (the package ships only the small 320n model), pinned by checksum. The release's
+# github.com download link redirects anonymous requests to the login page; the API asset URL serves the file.
+RUN python -c "import urllib.request as u; \
+r = u.urlopen(u.Request('https://api.github.com/repos/notAI-tech/NudeNet/releases/assets/176832019', \
+  headers={'Accept': 'application/octet-stream'}), timeout=300); open('640m.onnx', 'wb').write(r.read())" \
+  && echo "04fe3d77980780c1f8297dc6d7f942fd5b3abe6942a188f742a85241e4f634eb  640m.onnx" | sha256sum -c -
+
 COPY app.py flatten.py test_flatten.py ./
 RUN python test_flatten.py && rm test_flatten.py
 

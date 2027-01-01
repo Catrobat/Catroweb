@@ -43,6 +43,42 @@ Feature: Update user
       | User2 |
     And the user "NewUser" should not exist
 
+  Scenario: The projects of a renamed user are found under the new username only
+    Given there are projects:
+      | id        | name     | owned by |
+      | qysm-rhwt | Galaxies | NewUser  |
+    And I wait for the search index to be updated
+    And I use a valid JWT Bearer token for "NewUser"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "dry_run": false,
+        "username": "Renamed"
+      }
+    """
+    When I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+    When I wait for the search index to be updated
+    And I use a valid JWT Bearer token for "Renamed"
+    And I have a parameter "query" with value "Renamed"
+    And I request "GET" "/api/projects/search"
+    Then the response status code should be "200"
+    And the response should contain projects in the following order:
+      | Name     |
+      | Galaxies |
+    When I have a parameter "query" with value "NewUser"
+    And I request "GET" "/api/projects/search"
+    Then the response status code should be "200"
+    And I should get the json object:
+    """
+      {
+        "data": [],
+        "has_more": false
+      }
+    """
+
   Scenario: Update user username with an existing username
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "HTTP_ACCEPT" with value "application/json"
@@ -119,6 +155,54 @@ Feature: Update user
           "message": "Validation failed",
           "details": [
             {"field": "username", "message": "Username invalid"}
+          ]
+        }
+      }
+    """
+
+  Scenario: Update user with a too long about me
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have a JSON request body with a "about" of 70000 characters
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "422"
+    And I should get the json object:
+    """
+      {
+        "error": {
+          "code": 422,
+          "type": "validation_error",
+          "message": "Validation failed",
+          "details": [
+            {"field": "about", "message": "\"About me\" is too long"}
+          ]
+        }
+      }
+    """
+
+  Scenario: Update user with a too long currently working on
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "dry_run": false,
+        "currently_working_on": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "422"
+    And I should get the json object:
+    """
+      {
+        "error": {
+          "code": 422,
+          "type": "validation_error",
+          "message": "Validation failed",
+          "details": [
+            {"field": "currently_working_on", "message": "\"Currently working on\" is too long"}
           ]
         }
       }
@@ -237,12 +321,85 @@ Feature: Update user
     """
       {
         "dry_run": false,
+        "current_password": "54321",
         "email": "user@catrobat.at"
       }
     """
     And I request "PATCH" "/api/users/me"
     Then the response code should be "204"
     And user "Catroweb" with email "user@catrobat.at" should exist
+
+  Scenario: Update user email without current password
+    Given I use a valid JWT Bearer token for "Catroweb"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "user@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "422"
+    And I should get the json object:
+    """
+      {
+        "error": {
+          "code": 422,
+          "type": "validation_error",
+          "message": "Validation failed",
+          "details": [
+            {"field": "current_password", "message": "Current password is missing"}
+          ]
+        }
+      }
+    """
+    And user "Catroweb" with email "Catroweb@catrobat.at" should exist
+
+  Scenario: Update user email with a wrong current password
+    Given I use a valid JWT Bearer token for "Catroweb"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "current_password": "wrong-password",
+        "email": "user@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "422"
+    And I should get the json object:
+    """
+      {
+        "error": {
+          "code": 422,
+          "type": "validation_error",
+          "message": "Validation failed",
+          "details": [
+            {"field": "current_password", "message": "Current password is wrong"}
+          ]
+        }
+      }
+    """
+    And user "Catroweb" with email "Catroweb@catrobat.at" should exist
+
+  Scenario: An account made by an OAuth sign-in can change the email without a password
+    Given there are users:
+      | name      | id | oauth_user |
+      | OAuthUser | 6  | true       |
+    And I use a valid JWT Bearer token for "OAuthUser"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "oauth-new@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+    And user "OAuthUser" with email "oauth-new@catrobat.at" should exist
 
   Scenario: Update user with invalid email
     Given I use a valid JWT Bearer token for "Catroweb"
@@ -251,6 +408,7 @@ Feature: Update user
     And I have the following JSON request body:
     """
       {
+        "current_password": "54321",
         "email": "catroweb"
       }
     """
@@ -278,6 +436,7 @@ Feature: Update user
     """
       {
         "dry_run": false,
+        "current_password": "12345",
         "email": "User1@catrobat.at"
       }
     """
@@ -345,6 +504,7 @@ Feature: Update user
     And I have the following JSON request body:
     """
       {
+        "current_password": "54321",
         "email": "user@catrobat.invalid"
       }
     """
@@ -387,6 +547,7 @@ Feature: Update user
     And I have the following JSON request body:
     """
       {
+        "current_password": "12345",
         "email": "new@catrobat.at"
       }
     """
@@ -395,6 +556,38 @@ Feature: Update user
     And the user "Catrobat" should have a verification status of "false"
     And the user "Catrobat" should have a verification email requested at "1406901600"
 
+  Scenario: Changing only the case of the email keeps the account verified
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "catrobat@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+    And user "Catrobat" with email "catrobat@catrobat.at" should exist
+    And the user "Catrobat" should have a verification status of "true"
+    And the user "Catrobat" should have a verification email requested at "null"
+
+  Scenario: Changing only the case of the email sends an unverified user a new verification email
+    Given I use a valid JWT Bearer token for "User1"
+    And the current time is "01.08.2014 14:00"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "email": "user1@catrobat.at"
+      }
+    """
+    And I request "PATCH" "/api/users/me"
+    Then the response code should be "204"
+    And the user "User1" should have a verification status of "false"
+    And the user "User1" should have a verification email requested at "1406901600"
+
   Scenario: An unverified user can still fix the email
     Given I use a valid JWT Bearer token for "User1"
     And I have a request header "HTTP_ACCEPT" with value "application/json"
@@ -402,6 +595,7 @@ Feature: Update user
     And I have the following JSON request body:
     """
       {
+        "current_password": "vwxyz",
         "email": "fixed@catrobat.at"
       }
     """

@@ -11,6 +11,8 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     [
       'secret' => '%env(APP_SECRET)%',
       'default_locale' => '%env(LOCALE)%',
+      // Absolute URLs (mail links) are built from the Host header. Empty allows every host.
+      'trusted_hosts' => '%env(TRUSTED_HOSTS)%',
       'translator' => [
         'fallback' => 'en',
       ],

@@ -8,7 +8,6 @@
        userName: user_name|default(''),
        isLoggedIn: user_name is defined and user_name ? true : false,
        commentsEnabled: studio.isAllowComments,
-       isMinor: app.user ? app.user.isMinor() : false,
      }) }}
      data-trans-are-you-sure="{{ 'studio.details.are_you_sure'|trans({}, 'catroweb')|default('Are you sure?') }}"
      data-trans-no-way-of-return="{{ 'studio.details.no_way_of_return'|trans({}, 'catroweb')|default('This cannot be undone.') }}"
@@ -17,11 +16,12 @@
      data-trans-remove-comment="{{ 'studio.details.comments.remove_comment'|trans({}, 'catroweb')|default('Remove comment') }}"
      data-trans-remove-error="{{ 'studio.details.comments.remove_error'|trans({}, 'catroweb')|default('Failed to remove comment.') }}"
      data-trans-post-error="{{ 'studio.details.comments.post_error'|trans({}, 'catroweb')|default('Failed to post comment.') }}"
+     data-trans-load-error="{{ 'somethingWentWrong'|trans({}, 'catroweb')|default('Something went wrong. Please try again.') }}"
      data-trans-rate-limited="{{ 'moderation.studio.rate_limited'|trans({}, 'catroweb')|default('You are posting comments too quickly.') }}"
      data-trans-replies="{{ 'studio.details.comments.replies'|trans({}, 'catroweb')|default('replies') }}"
      data-trans-deleted-comment="{{ 'project.deletedComment'|trans({}, 'catroweb')|default('Deleted') }}"
      data-trans-report="{{ 'project.report'|trans({}, 'catroweb')|default('Report') }}"
-     data-trans-report-title="{{ 'moderation.report.title'|trans({'%content_type%': 'comment'}, 'catroweb') }}"
+     data-trans-report-title="{{ 'moderation.report.title_comment'|trans({}, 'catroweb') }}"
      data-trans-report-submit="{{ 'moderation.report.submit'|trans({}, 'catroweb')|default('Submit Report') }}"
      data-trans-report-cancel="{{ 'cancel'|trans({}, 'catroweb')|default('Cancel') }}"
      data-trans-report-success="{{ 'moderation.report.success'|trans({}, 'catroweb')|default('Your report has been submitted.') }}"
@@ -31,12 +31,13 @@
      data-trans-report-unverified="{{ 'moderation.report.unverified'|trans({}, 'catroweb')|default('Email verification required.') }}"
      data-trans-report-suspended="{{ 'moderation.report.suspended'|trans({}, 'catroweb')|default('Your account has been suspended.') }}"
      data-trans-report-rate-limited="{{ 'moderation.report.rate_limited'|trans({}, 'catroweb')|default('You are submitting reports too quickly.') }}"
-     data-trans-report-placeholder="{{ 'moderation.report.placeholder'|trans({}, 'catroweb')|default('Please describe why you are reporting this...') }}"
+     {{ include('Moderation/ReportDialogAttributes.html.twig') }}
+     data-trans-report-placeholder="{{ 'moderation.report.reason_placeholder'|trans({}, 'catroweb')|default('Please describe why you are reporting this...') }}"
      data-path-login-url="{{ path('login', {theme: 'pocketcode'}) }}"
 >
   <div id="studio-comments" class="mt-3">
 
-    {% if user_role|default(null) is not null and studio.isAllowComments and (not app.user or not app.user.isMinor()) %}
+    {% if user_role|default(null) is not null and studio.isAllowComments %}
       {% import 'Components/ResponsiveImage.html.twig' as responsive_image %}
       <div id="user-comment-wrapper" class="col-12" data-studio--comment-target="form">
         <div class="comment-avatar">
@@ -48,7 +49,7 @@
         </div>
         <div class="comment-payload-wrapper">
           <div class="comment-message">
-            <textarea data-studio--comment-target="messageInput"
+            <textarea data-studio--comment-target="messageInput" maxlength="{{ constant('App\\DB\\Entity\\User\\Comment\\UserComment::MAX_TEXT_LENGTH') }}"
                       data-action="focus->studio--comment#onMessageFocus"
                       class="msg"
                       placeholder="{{ 'studio.details.comments.type_something'|trans({}, 'catroweb') }}"

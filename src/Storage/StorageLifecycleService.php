@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Storage;
 
+use App\DB\Entity\FeaturedBanner;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\Special\ExampleProject;
 use App\DB\Entity\Project\Special\FeaturedProject;
@@ -11,9 +12,12 @@ use App\DB\Entity\User\Notifications\ProjectDeletedNotification;
 use App\DB\Entity\User\Notifications\ProjectExpiringNotification;
 use App\DB\Entity\User\Notifications\ProjectFilesLostNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\Project\CatrobatFile\ProjectFileRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\Persistence\ManagerRegistry;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class StorageLifecycleService
 {
@@ -31,61 +35,122 @@ class StorageLifecycleService
   public const float DISK_CRITICAL_THRESHOLD = 0.95;
 
   private const int ACTIVE_DOWNLOAD_MINIMUM = 10;
-  private const int USER_ACTIVE_DAYS = 180;
+
+  /** Days between the expiry warning and the deletion. */
+  public const int EXPIRY_WARNING_DAYS = 7;
+
+  /** Days a warning counts for a project that disk pressure made overdue. An older one is stale: the pressure was gone. */
+  public const int EXPIRY_WARNING_VALID_DAYS = 14;
 
   /** Days an owner has to re-upload a project whose files were lost, counted from the lost-files notice. */
   public const int LOST_FILES_GRACE_DAYS = 14;
 
-  /** @var string[]|null */
-  private ?array $featured_project_ids = null;
-
-  /** @var string[]|null */
-  private ?array $example_project_ids = null;
+  /** @var array<string, true>|null ids of the projects a featured, example or banner entry points at */
+  private ?array $protected_project_ids = null;
 
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
     private readonly ProjectFileRepository $file_repository,
     private readonly ScreenshotRepository $screenshot_repository,
     private readonly LoggerInterface $logger,
+    private readonly ContentModerationActionRepository $moderation_actions,
+    private readonly ManagerRegistry $doctrine,
+    #[Autowire('%catrobat.file.storage.dir%')]
+    private readonly string $storage_dir = '',
   ) {
   }
 
   /**
-   * Returns the number of days remaining before a project expires.
+   * Returns the number of days remaining before a project expires and its expiry date, at the current disk usage.
    * Returns -1 for protected (never expires), 0 for pending immediate deletion.
+   * Both count in whole days.
    *
-   * @return array{remaining: int, tier: int}
+   * @return array{remaining: int, tier: int, expiry: ?\DateTime}
    */
   public function getRetentionInfo(Project $project): array
   {
     $tier = $this->getRetentionTier($project);
-    if (self::PROTECTED_DAYS === $tier || self::HIDDEN_DAYS === $tier) {
-      return ['remaining' => $tier, 'tier' => $tier];
+    if (self::PROTECTED_DAYS === $tier) {
+      return ['remaining' => $tier, 'tier' => $tier, 'expiry' => null];
     }
 
-    $expiry = (clone $this->getAnchorDate($project, $tier))->modify('+'.$tier.' days');
-    $remaining = (int) (new \DateTime())->diff($expiry)->format('%r%a');
+    $disk_ratio = '' !== $this->storage_dir ? $this->getDiskUsageRatio($this->storage_dir) : 0.0;
+    $expiry = $this->getExpiryDate($project, $tier, $disk_ratio)->setTime(0, 0);
+    if (self::HIDDEN_DAYS === $tier) {
+      return ['remaining' => $tier, 'tier' => $tier, 'expiry' => $expiry];
+    }
 
-    return ['remaining' => max(0, $remaining), 'tier' => $tier];
+    $remaining = (int) (new \DateTime('today'))->diff($expiry)->format('%r%a');
+
+    return ['remaining' => max(0, $remaining), 'tier' => $tier, 'expiry' => $expiry];
   }
 
   /**
-   * Returns the date from which retention is measured.
-   * ACTIVE projects use the latest of uploaded_at or owner's last login.
+   * Returns when a project of an expiring tier runs out, at the given disk usage.
+   * Retention counts from the upload. ACTIVE projects also get theirs from the owner's last login. If only the login
+   * makes them active, an upload after it gives them the days of the tier they drop to once the login is too old.
    */
-  public function getAnchorDate(Project $project, int $tier): \DateTime
+  public function getExpiryDate(Project $project, int $tier, float $disk_ratio = 0.0): \DateTime
   {
-    $uploaded = $project->getUploadedAt();
+    $last_login = self::ACTIVE_DAYS === $tier ? $project->getUser()?->getLastLogin() : null;
+    $upload_tier = self::ACTIVE_DAYS === $tier && $project->getDownloads() < self::ACTIVE_DOWNLOAD_MINIMUM
+      ? $this->getInactiveTier($project)
+      : $tier;
 
-    if (self::ACTIVE_DAYS === $tier) {
-      $user = $project->getUser();
-      $lastLogin = $user?->getLastLogin();
-      if ($lastLogin instanceof \DateTime && $lastLogin > $uploaded) {
-        return $lastLogin;
-      }
+    $expiry = $this->addRetention($project->getUploadedAt(), $upload_tier, $disk_ratio);
+
+    return $last_login instanceof \DateTime ? max($expiry, $this->addRetention($last_login, $tier, $disk_ratio)) : $expiry;
+  }
+
+  /**
+   * True if the deadline of a visible project is past. Disk pressure can move it there at once, and a project can
+   * wait behind one that failed to delete: its owner may never have been warned a week before, see EXPIRY_WARNING_DAYS.
+   * Hidden projects go at once, the owner can't see them anyway.
+   */
+  private function isOverdue(int $tier, \DateTime $expiry, \DateTime $now): bool
+  {
+    return self::HIDDEN_DAYS !== $tier && $expiry < $now;
+  }
+
+  /**
+   * The earliest creation time of a warning that is about the current, overdue deadline. The warning of the daily run
+   * can come a day early (it counts whole days), see sendExpiryWarnings().
+   */
+  private function getOverdueWarningSince(Project $project, \DateTime $expiry, \DateTime $now): \DateTime
+  {
+    return max(
+      (clone $expiry)->modify('-'.(self::EXPIRY_WARNING_DAYS + 1).' days'),
+      (clone $now)->modify('-'.self::EXPIRY_WARNING_VALID_DAYS.' days'),
+      $project->getUploadedAt(),
+    );
+  }
+
+  /**
+   * Whether the owner got an expiry warning in [$since, $until] (no upper bound if null).
+   */
+  private function hasExpiryWarning(Project $project, User $user, \DateTime $since, ?\DateTime $until = null): bool
+  {
+    $query = $this->entity_manager->createQueryBuilder()
+      ->select('COUNT(n.id)')
+      ->from(ProjectExpiringNotification::class, 'n')
+      ->where('n.user = :user')
+      ->andWhere('n.project = :project')
+      ->andWhere('n.created_at >= :since')
+      ->setParameter('user', $user)
+      ->setParameter('project', $project)
+      ->setParameter('since', $since)
+    ;
+
+    if ($until instanceof \DateTime) {
+      $query->andWhere('n.created_at <= :until')->setParameter('until', $until);
     }
 
-    return $uploaded;
+    return (int) $query->getQuery()->getSingleScalarResult() > 0;
+  }
+
+  private function addRetention(\DateTime $from, int $tier, float $disk_ratio): \DateTime
+  {
+    return (clone $from)->modify('+'.$this->applyDiskPressure($tier, $disk_ratio).' days');
   }
 
   /**
@@ -111,15 +176,16 @@ class StorageLifecycleService
       return self::ACTIVE_DAYS;
     }
 
-    if ($this->isStandard($project)) {
-      return self::STANDARD_DAYS;
-    }
+    return $this->getInactiveTier($project);
+  }
 
-    return self::SHORT_DAYS;
+  private function getInactiveTier(Project $project): int
+  {
+    return $this->isStandard($project) ? self::STANDARD_DAYS : self::SHORT_DAYS;
   }
 
   /**
-   * Protected: featured, example, or admin-approved projects. Never deleted.
+   * Protected: featured (also as a banner), example, or admin-approved projects. Never deleted.
    */
   public function isProtected(Project $project): bool
   {
@@ -132,33 +198,28 @@ class StorageLifecycleService
       return false;
     }
 
-    if (null === $this->featured_project_ids) {
-      $this->featured_project_ids = $this->entity_manager->createQueryBuilder()
-        ->select('IDENTITY(f.project)')
-        ->from(FeaturedProject::class, 'f')
-        ->getQuery()
-        ->getSingleColumnResult()
-      ;
+    if (null === $this->protected_project_ids) {
+      $this->protected_project_ids = [];
+      foreach ([[FeaturedProject::class, 'f.project'], [ExampleProject::class, 'e.project'], [FeaturedBanner::class, 'b.project']] as [$entity, $field]) {
+        $ids = $this->entity_manager->createQueryBuilder()
+          ->select('IDENTITY('.$field.')')
+          ->from($entity, $field[0])
+          ->where($field.' IS NOT NULL') // entries whose project is gone
+          ->getQuery()
+          ->getSingleColumnResult()
+        ;
+        $this->protected_project_ids += array_fill_keys($ids, true);
+      }
     }
 
-    if (in_array($projectId, $this->featured_project_ids, true)) {
-      return true;
-    }
-
-    if (null === $this->example_project_ids) {
-      $this->example_project_ids = $this->entity_manager->createQueryBuilder()
-        ->select('IDENTITY(e.project)')
-        ->from(ExampleProject::class, 'e')
-        ->getQuery()
-        ->getSingleColumnResult()
-      ;
-    }
-
-    return in_array($projectId, $this->example_project_ids, true);
+    return isset($this->protected_project_ids[$projectId]);
   }
 
   /**
-   * Active: >= 10 downloads OR owner logged in within 180 days.
+   * Active: >= 10 downloads OR owner logged in within ACTIVE_DAYS.
+   *
+   * The login window must not be shorter than the retention it grants: a project would drop to a shorter tier, which
+   * counts from the upload, and be deleted at once instead of after the days its owner was shown, without a warning.
    */
   public function isActive(Project $project): bool
   {
@@ -176,7 +237,7 @@ class StorageLifecycleService
       return false;
     }
 
-    $cutoff = new \DateTime('-'.self::USER_ACTIVE_DAYS.' days');
+    $cutoff = new \DateTime('-'.self::ACTIVE_DAYS.' days');
 
     return $lastLogin >= $cutoff;
   }
@@ -246,7 +307,7 @@ class StorageLifecycleService
   }
 
   /**
-   * Finds and deletes expired projects in batches.
+   * Finds and deletes expired projects in batches, except those kept as evidence.
    *
    * @return array{checked: int, deleted: int, errors: int}
    */
@@ -284,10 +345,17 @@ class StorageLifecycleService
       }
 
       $deleted_in_batch = 0;
+      // Asked for every batch: a hold that is set while a long run is going on must count.
+      $held_ids = array_flip($this->moderation_actions->findHeldProjectIds());
 
       /** @var Project $project */
-      foreach ($projects as $project) {
+      foreach ($projects as $index => $project) {
         ++$checked;
+
+        // Kept as evidence, also when the owner deleted it. The tier doesn't say so: the owner can see it.
+        if (isset($held_ids[$project->getId() ?? ''])) {
+          continue;
+        }
 
         $tier = $this->getRetentionTier($project);
         $retention_days = $this->applyDiskPressure($tier, $disk_ratio);
@@ -299,15 +367,26 @@ class StorageLifecycleService
         // Files still lost and the owner was told long enough ago to re-upload: delete regardless of tier.
         // A notice from before the last upload is about an earlier loss and does not count.
         // A lost Scratch import goes at once: opening it on Scratch converts it again.
+        // The flag only changes when catrobat:workflow:detect_broken_projects runs, so files restored from a backup
+        // since then still count as lost; the disk is the last word, checked only for projects that are due.
         $noticed_at = $lost_files_due_ids[$project->getId() ?? ''] ?? null;
         $lost_files_due = $project->hasMissingFiles()
-          && (null !== $project->getScratchId() || (null !== $noticed_at && $noticed_at >= $project->getUploadedAt()));
+          && (null !== $project->getScratchId() || (null !== $noticed_at && $noticed_at >= $project->getUploadedAt()))
+          && !$this->file_repository->checkIfProjectFilesExist($project->getId() ?? '');
         if (!$lost_files_due) {
-          $anchor = $this->getAnchorDate($project, $tier);
-          $expiry = (clone $anchor)->modify('+'.$retention_days.' days');
-
+          $expiry = $this->getExpiryDate($project, $tier, $disk_ratio);
           if ($expiry >= $now) {
             continue;
+          }
+
+          // Overdue: the owner has the warning period first, as promised, also when no earlier run could warn them.
+          $owner = $project->getUser();
+          if ($owner instanceof User && $this->isOverdue($tier, $expiry, $now)) {
+            $since = $this->getOverdueWarningSince($project, $expiry, $now);
+            $warned_until = (clone $now)->modify('-'.self::EXPIRY_WARNING_DAYS.' days');
+            if (!$this->hasExpiryWarning($project, $owner, $since, $warned_until)) {
+              continue;
+            }
           }
         }
 
@@ -328,11 +407,11 @@ class StorageLifecycleService
 
         try {
           $user = $project->getUser();
-          // The lost-files notice already told the owner; "removed due to inactivity" would be wrong.
-          if ($user instanceof User && !$lost_files_due) {
-            $notification = new ProjectDeletedNotification($user, $projectName);
-            $this->entity_manager->persist($notification);
-            $this->entity_manager->flush();
+          // Only a visible project that moderation did not hide expired from inactivity. An invisible one was deleted
+          // by its owner or hidden by an admin, and the lost-files notice already told the owner about the other case.
+          if ($user instanceof User && $project->getVisible() && !$project->getAutoHidden() && !$lost_files_due) {
+            // Saved with the delete, not before it: a delete that fails must not leave a notice that repeats every run.
+            $this->entity_manager->persist(new ProjectDeletedNotification($user, $projectName));
           }
           $this->hardDeleteProject($project);
           ++$deleted;
@@ -348,9 +427,13 @@ class StorageLifecycleService
             'error' => $e->getMessage(),
             'exception' => $e,
           ]);
-          // A failed flush closes the EntityManager; every later delete would fail the same way.
+          // A failed flush closes the EntityManager and detaches the rest of the batch: start over with a fresh one,
+          // past the rows that stay (the ones before this project that were deleted are gone from the query).
           if (!$this->entity_manager->isOpen()) {
-            break 2;
+            $this->doctrine->resetManager();
+            $offset += $index + 1 - $deleted_in_batch;
+
+            continue 2;
           }
         }
       }
@@ -418,7 +501,7 @@ class StorageLifecycleService
    *
    * @return array{warned: int}
    */
-  public function sendExpiryWarnings(int $warning_days = 7, string $storage_path = ''): array
+  public function sendExpiryWarnings(int $warning_days = self::EXPIRY_WARNING_DAYS, string $storage_path = ''): array
   {
     $disk_ratio = '' !== $storage_path ? $this->getDiskUsageRatio($storage_path) : 0.0;
     $now = new \DateTime();
@@ -441,8 +524,15 @@ class StorageLifecycleService
         break;
       }
 
+      // Asked for every batch, as in deleteExpiredProjects(): nothing is deleted under a hold, so nothing to warn about.
+      $held_ids = array_flip($this->moderation_actions->findHeldProjectIds());
+
       /** @var Project $project */
       foreach ($projects as $project) {
+        if (isset($held_ids[$project->getId() ?? ''])) {
+          continue;
+        }
+
         $tier = $this->getRetentionTier($project);
         $retention_days = $this->applyDiskPressure($tier, $disk_ratio);
 
@@ -450,11 +540,12 @@ class StorageLifecycleService
           continue;
         }
 
-        $anchor = $this->getAnchorDate($project, $tier);
-        $expiry = (clone $anchor)->modify('+'.$retention_days.' days');
+        $expiry = $this->getExpiryDate($project, $tier, $disk_ratio);
         $days_left = (int) $now->diff($expiry)->format('%r%a');
 
-        if ($days_left <= 0 || $days_left > $warning_days) {
+        // Already past the deadline (disk pressure, or a failed delete held it up): warn now, the deletion waits for the warning period.
+        $overdue = $this->isOverdue($tier, $expiry, $now);
+        if (!$overdue && ($days_left <= 0 || $days_left > $warning_days)) {
           continue;
         }
 
@@ -463,23 +554,16 @@ class StorageLifecycleService
           continue;
         }
 
-        // Check if we already sent a warning for this project recently
-        $existing = $this->entity_manager->createQueryBuilder()
-          ->select('COUNT(n.id)')
-          ->from(ProjectExpiringNotification::class, 'n')
-          ->where('n.user = :user')
-          ->andWhere('n.project = :project')
-          ->setParameter('user', $user)
-          ->setParameter('project', $project)
-          ->getQuery()
-          ->getSingleScalarResult()
-        ;
+        // One warning per deadline. An older one is about a deadline that a login or re-upload has moved since.
+        $window_start = $overdue
+          ? $this->getOverdueWarningSince($project, $expiry, $now)
+          : max((clone $now)->modify('-'.($warning_days + 1).' days'), $project->getUploadedAt());
 
-        if ((int) $existing > 0) {
+        if ($this->hasExpiryWarning($project, $user, $window_start)) {
           continue;
         }
 
-        $notification = new ProjectExpiringNotification($user, $project, $days_left);
+        $notification = new ProjectExpiringNotification($user, $project, $overdue ? $warning_days : $days_left);
         $this->entity_manager->persist($notification);
         ++$warned;
       }

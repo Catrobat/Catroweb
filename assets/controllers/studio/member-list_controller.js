@@ -3,12 +3,14 @@ import '@material/web/iconbutton/icon-button.js'
 import '@material/web/menu/menu-item.js'
 import '@material/web/menu/menu.js'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
-  static targets = ['bannedSection', 'bannedList', 'bannedLoadMore']
+  static targets = ['loadMore', 'bannedSection', 'bannedList', 'bannedLoadMore']
 
   static values = {
     membersUrl: String,
@@ -26,22 +28,15 @@ export default class extends Controller {
   async loadMembers() {
     const listElement = document.getElementById(this.listElementIdValue)
     listElement.innerHTML = ''
+    this.memberCursor = null
+    this.membersGeneration = (this.membersGeneration ?? 0) + 1
+    this.loadMoreTarget.hidden = true
 
     try {
-      const response = await fetch(`${this.membersUrlValue}?limit=50`, {
-        credentials: 'same-origin',
-      })
-      if (!response.ok) {
+      if (!(await this._fetchMembers())) {
         return
       }
 
-      const data = await response.json()
-      if (data.data && data.data.length > 0) {
-        const isStudioAdmin = this.element.dataset.isStudioAdmin === 'true'
-        data.data.forEach((member) => {
-          listElement.appendChild(this._renderMember(member, isStudioAdmin))
-        })
-      }
       if (this.hasBannedListTarget) {
         this.bannedListTarget.innerHTML = ''
         this.bannedCursor = null
@@ -49,7 +44,62 @@ export default class extends Controller {
       }
     } catch (e) {
       console.error('Failed to load members:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transError || 'Failed to load members.',
+        SnackbarDuration.error,
+      )
     }
+  }
+
+  async loadMoreMembers() {
+    const button = this.loadMoreTarget
+    if (button.disabled) return
+    button.disabled = true
+    try {
+      await this._fetchMembers()
+    } catch (e) {
+      console.error('Failed to load more members:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transError || 'Failed to load members.',
+        SnackbarDuration.error,
+      )
+    } finally {
+      button.disabled = false
+    }
+  }
+
+  async _fetchMembers() {
+    const generation = this.membersGeneration
+    const url = new URL(this.membersUrlValue, window.location.origin)
+    url.searchParams.set('limit', '50')
+    if (this.memberCursor) url.searchParams.set('cursor', this.memberCursor)
+
+    const response = await fetch(url, { credentials: 'same-origin' })
+    if (!response.ok) {
+      if (generation === this.membersGeneration) {
+        showSnackbar(
+          '#share-snackbar',
+          this.element.dataset.transError || 'Failed to load members.',
+          SnackbarDuration.error,
+        )
+      }
+      return false
+    }
+
+    const data = await response.json()
+    // The dialog was reopened meanwhile: this page belongs to the old list.
+    if (generation !== this.membersGeneration) return false
+
+    const listElement = document.getElementById(this.listElementIdValue)
+    const isStudioAdmin = this.element.dataset.isStudioAdmin === 'true'
+    data.data?.forEach((member) => {
+      listElement.appendChild(this._renderMember(member, isStudioAdmin))
+    })
+    this.memberCursor = data.has_more ? data.next_cursor : null
+    this.loadMoreTarget.hidden = !this.memberCursor
+    return true
   }
 
   async loadBannedMembers() {
@@ -98,6 +148,10 @@ export default class extends Controller {
         method: 'POST',
         credentials: 'same-origin',
       })
+      if (response.status === 403) {
+        await handleStudio403(response, this.element.dataset.transUnbanFailed)
+        return
+      }
       if (response.status !== 204) throw new Error('Could not remove studio ban')
       button.closest('.studio-banned-member').remove()
       this.bannedSectionTarget.hidden =
@@ -225,39 +279,11 @@ export default class extends Controller {
    * @returns {Promise<void>}
    */
   async promoteMemberToAdmin(event) {
-    const { url, errorMessage, confirmButton, cancelButton, confirmText } =
-      event.currentTarget.dataset
-
-    const { default: Swal } = await import('sweetalert2')
-    const result = await Swal.fire({
-      title: confirmText || 'Promote this member to admin?',
-      icon: 'warning',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-      confirmButtonText: confirmButton || 'Promote',
-      cancelButtonText: cancelButton || 'Cancel',
+    await this._confirmAndPostMemberAction(event.currentTarget, {
+      defaultTitle: this.element.dataset.transPromoteMember || 'Promote this member to admin?',
+      defaultConfirm: this.element.dataset.transPromoteMember || 'Promote',
+      defaultCancel: this.element.dataset.transCancel || 'Cancel',
     })
-
-    if (!result.isConfirmed) {
-      return
-    }
-
-    const response = await fetch(url, {
-      method: 'POST',
-      credentials: 'same-origin',
-    })
-
-    if (response.status !== 204) {
-      showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
-      return
-    }
-
-    window.location.reload()
   }
 
   /**
@@ -267,39 +293,11 @@ export default class extends Controller {
    * @returns {Promise<void>}
    */
   async banUserFromStudio(event) {
-    const { url, errorMessage, confirmButton, cancelButton, confirmText } =
-      event.currentTarget.dataset
-
-    const { default: Swal } = await import('sweetalert2')
-    const result = await Swal.fire({
-      title: confirmText || 'Remove this member from the studio?',
-      icon: 'warning',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-      confirmButtonText: confirmButton || 'Remove',
-      cancelButtonText: cancelButton || 'Cancel',
+    await this._confirmAndPostMemberAction(event.currentTarget, {
+      defaultTitle: this.element.dataset.transBanMember || 'Remove this member from the studio?',
+      defaultConfirm: this.element.dataset.transBanMember || 'Remove',
+      defaultCancel: this.element.dataset.transCancel || 'Cancel',
     })
-
-    if (!result.isConfirmed) {
-      return
-    }
-
-    const response = await fetch(url, {
-      method: 'POST',
-      credentials: 'same-origin',
-    })
-
-    if (response.status !== 204) {
-      showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
-      return
-    }
-
-    window.location.reload()
   }
 
   /**
@@ -309,37 +307,77 @@ export default class extends Controller {
    * @returns {Promise<void>}
    */
   async demoteAdminToMember(event) {
-    const { url, errorMessage } = event.currentTarget.dataset
-
-    const { default: Swal } = await import('sweetalert2')
-    const result = await Swal.fire({
-      title: 'Demote this admin to member?',
-      icon: 'warning',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-      confirmButtonText: 'Demote',
-      cancelButtonText: 'Cancel',
+    await this._confirmAndPostMemberAction(event.currentTarget, {
+      defaultTitle: this.element.dataset.transDemoteConfirmTitle || 'Demote this admin to member?',
+      defaultConfirm: this.element.dataset.transDemoteConfirm || 'Demote',
+      defaultCancel: this.element.dataset.transCancel || 'Cancel',
     })
+  }
 
-    if (!result.isConfirmed) {
-      return
+  async _confirmAndPostMemberAction(button, { defaultTitle, defaultConfirm, defaultCancel }) {
+    const { url, errorMessage, confirmButton, cancelButton, confirmText } = button.dataset
+    let dialogClosed = false
+    let dismissed = false
+    const restoreFocus = () => {
+      if (dialogClosed && dismissed && !button.disabled && button.isConnected) {
+        const trigger =
+          button
+            .closest?.('.member__list-entry__admin-buttons')
+            ?.querySelector?.('md-icon-button') ?? button
+        trigger.focus()
+      }
     }
 
-    const response = await fetch(url, {
-      method: 'POST',
-      credentials: 'same-origin',
+    await withDisabledButton(button, async () => {
+      const { default: Swal } = await import('sweetalert2')
+      const result = await Swal.fire({
+        title: confirmText || defaultTitle,
+        icon: 'warning',
+        showCancelButton: true,
+        allowOutsideClick: false,
+        returnFocus: false,
+        didClose: () => {
+          dialogClosed = true
+          restoreFocus()
+        },
+        customClass: {
+          confirmButton: 'btn btn-primary',
+          cancelButton: 'btn btn-outline-primary',
+        },
+        buttonsStyling: false,
+        confirmButtonText: confirmButton || defaultConfirm,
+        cancelButtonText: cancelButton || defaultCancel,
+      })
+
+      dismissed = Boolean(result.isDismissed)
+      if (!result.isConfirmed) {
+        return
+      }
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          credentials: 'same-origin',
+        })
+
+        if (response.status === 403) {
+          await handleStudio403(response, errorMessage)
+          return
+        }
+
+        if (response.status !== 204) {
+          showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
+          return
+        }
+
+        window.location.reload()
+      } catch (error) {
+        console.error('Studio member action failed:', error)
+        showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
+      }
     })
 
-    if (response.status !== 204) {
-      showSnackbar('#share-snackbar', errorMessage, SnackbarDuration.error)
-      return
-    }
-
-    window.location.reload()
+    // The close callback and the button guard can finish in either order.
+    restoreFocus()
   }
 }

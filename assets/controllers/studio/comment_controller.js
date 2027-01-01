@@ -1,7 +1,10 @@
 import { Controller } from '@hotwired/stimulus'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { getPageLocales } from '../../Components/PageLocale'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -14,13 +17,11 @@ export default class extends Controller {
     userName: String,
     isLoggedIn: Boolean,
     commentsEnabled: Boolean,
-    isMinor: Boolean,
   }
 
   static targets = [
     'container',
     'loadMore',
-    'count',
     'noComments',
     'disabledComments',
     'form',
@@ -30,6 +31,8 @@ export default class extends Controller {
 
   cursor = null
   hasMore = false
+  loading = false
+  countVersion = 0
 
   connect() {
     if (!this.commentsEnabledValue) {
@@ -45,6 +48,18 @@ export default class extends Controller {
   }
 
   async loadComments() {
+    if (this.loading) {
+      return
+    }
+
+    this.loading = true
+    const loadMoreButton = this.hasLoadMoreTarget
+      ? this.loadMoreTarget.querySelector('button')
+      : null
+    if (loadMoreButton) {
+      loadMoreButton.disabled = true
+    }
+
     const url = new URL(this.commentsUrlValue, window.location.origin)
     url.searchParams.set('limit', '20')
     if (this.cursor) {
@@ -54,7 +69,7 @@ export default class extends Controller {
     try {
       const response = await fetch(url, { credentials: 'same-origin' })
       if (!response.ok) {
-        return
+        throw new Error(`HTTP ${response.status}`)
       }
 
       const data = await response.json()
@@ -79,40 +94,51 @@ export default class extends Controller {
       }
     } catch (e) {
       console.error('Failed to load comments:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transLoadError || 'Something went wrong. Please try again.',
+        SnackbarDuration.error,
+      )
+    } finally {
+      this.loading = false
+      if (loadMoreButton) {
+        loadMoreButton.disabled = false
+      }
     }
   }
 
-  renderComment(comment) {
+  renderComment(comment, { prepend = false } = {}) {
     const canDelete =
       this.userRoleValue === 'admin' ||
       (this.isLoggedInValue && comment.username === this.userNameValue)
 
     const rawDate = comment.created_at || comment.timestamp
-    const dateStr = rawDate ? new Date(rawDate).toLocaleString('en-GB') : ''
+    const dateStr = rawDate ? new Date(rawDate).toLocaleString(getPageLocales()) : ''
 
     const isOwnComment = this.isLoggedInValue && comment.username === this.userNameValue
-    const showReport =
-      !isOwnComment && !comment.is_deleted && !comment.user_approved && !this.isMinorValue
+    const showReport = !isOwnComment && !comment.is_deleted && !comment.user_approved
 
     const reportBtn = showReport
-      ? `<a id="comment-report-button-${escapeAttr(String(comment.id))}"
+      ? `<button type="button" id="comment-report-button-${escapeAttr(String(comment.id))}"
             class="comment-report-button"
             data-action="click->studio--comment#reportComment"
             data-comment-id="${escapeAttr(String(comment.id))}"
             data-bs-toggle="tooltip"
+            aria-label="${escapeAttr(this.element.dataset.transReport || 'Report')}"
             title="${escapeAttr(this.element.dataset.transReport || 'Report')}">
-          <i class="material-icons">report</i>
-        </a>`
+          <i class="material-icons" aria-hidden="true">report</i>
+        </button>`
       : ''
 
     const deleteBtn = canDelete
-      ? `<a class="comment-delete-button"
+      ? `<button type="button" class="comment-delete-button"
             data-action="click->studio--comment#confirmDeleteComment"
             data-comment-id="${escapeAttr(String(comment.id))}"
             data-bs-toggle="tooltip"
+            aria-label="${escapeAttr(this.element.dataset.transRemoveComment || 'Remove comment')}"
             title="${escapeAttr(this.element.dataset.transRemoveComment || 'Remove comment')}">
-          <i class="material-icons text-danger">delete</i>
-        </a>`
+          <i class="material-icons text-danger" aria-hidden="true">delete</i>
+        </button>`
       : ''
 
     const replyInfo =
@@ -127,6 +153,9 @@ export default class extends Controller {
     el.id = `comment-${comment.id}`
     el.className = 'single-comment'
     el.dataset.commentId = comment.id
+    if (comment.parent_id) {
+      el.dataset.parentId = comment.parent_id
+    }
     el.innerHTML = `
       <div class="comment-avatar">
         <a href="/app/user/${escapeAttr(String(comment.user_id || ''))}">
@@ -156,7 +185,11 @@ export default class extends Controller {
       </div>
     `
 
-    this.containerTarget.appendChild(el)
+    if (prepend) {
+      this.containerTarget.prepend(el)
+    } else {
+      this.containerTarget.appendChild(el)
+    }
   }
 
   loadMore() {
@@ -184,14 +217,18 @@ export default class extends Controller {
     }
   }
 
-  async postComment(event) {
+  postComment(event) {
     event.preventDefault()
+    return withDisabledButton(event.currentTarget, () => this.sendComment())
+  }
 
+  async sendComment() {
     if (!this.hasMessageInputTarget) {
       return
     }
 
-    const message = this.messageInputTarget.value.trim()
+    const submittedText = this.messageInputTarget.value
+    const message = submittedText.trim()
     if (message === '') {
       return
     }
@@ -206,13 +243,18 @@ export default class extends Controller {
 
       if (response.status === 201) {
         const comment = await response.json()
-        this.renderComment(comment)
-        this.messageInputTarget.value = ''
-        this.cancelComment()
+        // The list is newest first
+        this.renderComment(comment, { prepend: true })
+        if (this.messageInputTarget.value === submittedText) this.cancelComment()
         if (this.hasNoCommentsTarget) {
           this.noCommentsTarget.style.display = 'none'
         }
         this.updateCount(1)
+      } else if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transPostError || 'Failed to post comment.',
+        )
       } else if (response.status === 429) {
         showSnackbar(
           '#share-snackbar',
@@ -248,7 +290,7 @@ export default class extends Controller {
 
     const apiUrl = `/api/comments/${encodeURIComponent(commentId)}/report`
 
-    import('../../Moderation/ReportDialog').then(({ showReportDialog }) =>
+    import('../../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) =>
       showReportDialog({
         contentType: 'comment',
         contentId: commentId,
@@ -276,6 +318,7 @@ export default class extends Controller {
           notePlaceholder:
             this.element.dataset.transReportPlaceholder ||
             'Please describe why you are reporting this...',
+          ...reportDialogTexts(this.element.dataset),
         },
       }),
     )
@@ -308,7 +351,13 @@ export default class extends Controller {
   }
 
   async deleteComment(commentId) {
-    const url = this.deleteUrlValue.replace('__COMMENT_ID__', commentId)
+    this._deletingComments ??= new Set()
+    if (this._deletingComments.has(commentId)) {
+      return
+    }
+    this._deletingComments.add(commentId)
+
+    const url = this.deleteUrlValue.replace('__COMMENT_ID__', encodeURIComponent(commentId))
     try {
       const response = await fetch(url, {
         method: 'DELETE',
@@ -332,7 +381,15 @@ export default class extends Controller {
           }
           commentEl.classList.add('deleted-comment-wrapper')
         }
-        this.updateCount(-1)
+        // The server's comment count leaves replies out.
+        if (!commentEl?.dataset.parentId) {
+          this.updateCount(-1)
+        }
+      } else if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transRemoveError || 'Failed to remove comment.',
+        )
       } else {
         showSnackbar(
           '#share-snackbar',
@@ -347,17 +404,38 @@ export default class extends Controller {
         this.element.dataset.transRemoveError || 'Failed to remove comment.',
         SnackbarDuration.error,
       )
+    } finally {
+      this._deletingComments.delete(commentId)
     }
   }
 
-  updateCount(delta) {
-    if (this.hasCountTarget) {
-      const current = parseInt(this.countTarget.textContent, 10) || 0
-      const newCount = current + delta
-      this.countTarget.textContent = String(newCount)
-      if (newCount <= 0 && this.hasNoCommentsTarget) {
-        this.noCommentsTarget.style.display = 'block'
+  async updateCount(delta) {
+    // The tab belongs to the header, outside this controller's comments-pane scope.
+    const count = document.getElementById('comments-count')
+    if (!count) {
+      return
+    }
+    const version = ++this.countVersion
+    const current = parseInt(count.textContent, 10)
+    if (!Number.isNaN(current)) {
+      count.textContent = String(Math.max(0, current + delta))
+      return
+    }
+
+    // The header has not loaded, so there is no number to count from.
+    try {
+      const response = await fetch(this.commentsUrlValue.replace(/\/comments$/, ''), {
+        credentials: 'same-origin',
+      })
+      if (response.ok) {
+        const studio = await response.json()
+        // A slow response must not overwrite a newer count.
+        if (version === this.countVersion) {
+          count.textContent = String(studio.comments_count ?? '')
+        }
       }
+    } catch (e) {
+      console.error('Failed to load the comment count:', e)
     }
   }
 }

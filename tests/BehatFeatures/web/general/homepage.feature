@@ -120,3 +120,13 @@ Feature: Pocketcode homepage
     And I should see "License to play"
     And I should see "Privacy policy"
     And I should see "Terms of Use"
+
+  Scenario Outline: Missing pages redirect to the same theme's homepage
+    When I go to "/<theme>/does-not-exist"
+    Then I should be on "/<theme>/"
+
+    Examples:
+      | theme         |
+      | app           |
+      | luna          |
+      | create@school |

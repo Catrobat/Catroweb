@@ -28,6 +28,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
   $parameters->set('catrobat.file.extract.dir', '%catrobat.pubdir%resources_test/extract/');
   $parameters->set('catrobat.file.extract.path', 'resources_test/extract/');
   $parameters->set('catrobat.file.storage.dir', '%catrobat.pubdir%resources_test/projects/');
+  $parameters->set('catrobat.hidden_images.dir', '%catrobat.pubdir%resources_test/hidden-project-images/');
   $parameters->set('catrobat.screenshot.dir', '%catrobat.pubdir%resources_test/screenshots/');
   $parameters->set('catrobat.screenshot.path', 'resources_test/screenshots/');
   $parameters->set('catrobat.thumbnail.dir', '%catrobat.pubdir%resources_test/thumbnails/');

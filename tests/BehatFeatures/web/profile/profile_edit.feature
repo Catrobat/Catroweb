@@ -70,10 +70,25 @@ Feature:
     And I wait for the element "#user-settings-modal" to be visible
     And I click ".profile__user-settings .nav-link[data-bs-target='#profile-settings-modal']"
     And I wait for the element "#profile-settings-modal" to be visible
+    Then the element "#profile-email-current-password" should not be visible
     When I fill in "email" with "first@email.com"
+    Then the element "#profile-email-current-password" should be visible
+    When I fill in "current_password" with "123456"
     And I click "#profile_settings-save_action"
     And I wait for the page to be loaded
     Then I should be on "/app/verify-pending"
+
+  Scenario: changing email with a wrong current password should not work
+    Given I click "#top-app-bar__btn-settings"
+    And I wait for the element "#user-settings-modal" to be visible
+    And I click ".profile__user-settings .nav-link[data-bs-target='#profile-settings-modal']"
+    And I wait for the element "#profile-settings-modal" to be visible
+    When I fill in "email" with "first@email.com"
+    And I fill in "current_password" with "wrong-password"
+    And I click "#profile_settings-save_action"
+    And I wait for AJAX to finish
+    And I wait for the element ".swal2-shown" to be visible
+    Then I should see "Current password is wrong"
 
   Scenario: changing email addresses with an invalid email should not work
     Given I click "#top-app-bar__btn-settings"
@@ -81,11 +96,14 @@ Feature:
     And I click ".profile__user-settings .nav-link[data-bs-target='#profile-settings-modal']"
     And I wait for the element "#profile-settings-modal" to be visible
     When I fill in "email" with "first"
+    And I fill in "current_password" with "123456"
     And I click "#profile_settings-save_action"
+    And I wait for AJAX to finish
     And I wait for the element ".swal2-shown" to be visible
     Then I should see "Email invalid"
     When I fill in "email" with "first@email"
     And I click "#profile_settings-save_action"
+    And I wait for AJAX to finish
     And I wait for the element ".swal2-shown" to be visible
     Then I should see "Email invalid"
 
@@ -200,6 +218,21 @@ Feature:
     And I wait for the element ".swal2-shown" to be visible
     Then I should see "Password too long"
 
+  Scenario: errors of the profile settings are in the site language
+    Given I switch the language to "Deutsch"
+    And I wait for the page to be loaded
+    And I click "#top-app-bar__btn-settings"
+    And I wait for the element "#user-settings-modal" to be visible
+    And I click ".profile__user-settings .nav-link[data-bs-target='#security-settings-modal']"
+    And I wait for the element "#security-settings-modal" to be visible
+    When I fill in "current-password" with "wrong-password"
+    And I fill in "password" with "abcdef"
+    And I fill in "repeat-password" with "abcdef"
+    And I click "#security_settings-save_action"
+    And I wait for AJAX to finish
+    And I wait for the element ".swal2-shown" to be visible
+    Then I should see "Das aktuelle Passwort ist falsch"
+
   Scenario: check project deletion PopUp
     Then I should see "project 1"
     And I should see "project 2"
@@ -217,6 +250,7 @@ Feature:
   Scenario: Delete a project
     Then I should see "project 1"
     And I should see "project 2"
+    And I wait for the element "#projects-count" to contain "2"
     When I click ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
     Then I should see "Delete project"
     When I click ".projects-list-item-wrapper[data-project-id='1'] [data-action='delete']"
@@ -226,6 +260,7 @@ Feature:
     And I wait for AJAX to finish
     Then I should not see "project 1"
     But I should see "project 2"
+    And I wait for the element "#projects-count" to contain "1"
 
   Scenario: It should be possible toggle the project privacy on my profile
     Then I should see "project 1"
@@ -277,6 +312,41 @@ Feature:
     And I wait for AJAX to finish
     And I wait 1000 milliseconds
     Then the element ".projects-list-item-wrapper[data-project-id='2'] .projects-list-item--lock-badge" should not exist
+
+  Scenario: Setting a not-for-kids project private and public again changes only the lock badge
+    Given the not-for-kids status of project "1" is set to "1"
+    And I am on "/app/user"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should be visible
+    When I click ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click ".projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-visibility']"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)" should be visible
+    When I click ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click ".projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-visibility']"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)" should not exist
+    And the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should be visible
+
+  Scenario: Marking a project not for kids and safe again updates the badge on its card
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should not exist
+    When I click ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click ".projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-not-for-kids']"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should be visible
+    When I click ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click ".projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-not-for-kids']"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element ".projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should not exist
 
   Scenario: Programs with too high language version can also be set to visible
     Then I should see "project 2"

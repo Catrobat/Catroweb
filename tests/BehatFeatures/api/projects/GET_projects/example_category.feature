@@ -1,4 +1,4 @@
-@api @projects @disabled
+@api @projects
 Feature: Get example projects
 
   Background:

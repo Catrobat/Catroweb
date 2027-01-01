@@ -43,6 +43,9 @@ class Project implements \Stringable
 {
   final public const int INITIAL_VERSION = 1;
 
+  /** not_for_kids set by a moderator (0 safe, 1 flagged by the owner): the owner can't lift it. */
+  final public const int NOT_FOR_KIDS_MODERATOR = 2;
+
   /** The browser player (player/) loads projects from this Catrobat language version on, as the app does. */
   final public const string PLAYER_MIN_LANGUAGE_VERSION = '0.9';
 
@@ -225,13 +228,13 @@ class Project implements \Stringable
   /**
    * @var Collection<int, ProjectLike>
    */
-  #[ORM\OneToMany(targetEntity: ProjectLike::class, mappedBy: 'project', cascade: ['persist', 'remove'], orphanRemoval: true)]
+  #[ORM\OneToMany(targetEntity: ProjectLike::class, mappedBy: 'project', cascade: ['persist', 'remove'], orphanRemoval: true, fetch: 'EXTRA_LAZY')]
   protected Collection $likes;
 
   #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
   protected bool $approved = false;
 
-  #[ORM\JoinColumn(name: 'approved_by_user', referencedColumnName: 'id', nullable: true)]
+  #[ORM\JoinColumn(name: 'approved_by_user', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
   #[ORM\ManyToOne(targetEntity: User::class)]
   protected ?User $approved_by_user = null;
 

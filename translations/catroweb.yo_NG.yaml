@@ -44,6 +44,7 @@ doesNotExist: "Ohun tí o béèrè kò sí."
 pleaseTryAgain: "Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i!"
 tryAgainButton: "Gbìyànjú lẹ́ẹ̀kan sí i"
 more: "síi"
+moreOptions: 'Àwọn àṣàyàn míì'
 show-more: "Fi púpọ̀ hàn"
 more-information: "Àlàyé síwájú sí i"
 less-information: "Àlàyé díẹ̀"
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "Ṣé o dájú pé o fẹ́ pa àsọyé yìí rẹ́?"
   deleteAccountConfirmation: "Pípa àkáǹtì rẹ́?\nṢé o dájú pé o fẹ́ pa àkáǹtì rẹ rẹ́? Èyí yóò tún pa àwọn iṣẹ́ tí o gbé sókè àti àwọn àsọyé rẹ rẹ́!\nKò sí ọ̀nà láti mú ìgbésẹ̀ rẹ padà!\nBẹ́ẹ̀ ni, pa á rẹ́!\nFagilé\n"
   my_projects: "Àwọn iṣẹ́ tí mo pín"
+  following: 'Tuntun láti ọ̀dọ̀ àwọn tí o ń tẹ̀lé'
   trending: "Àwọn iṣẹ́ tí ń gbajúmọ̀"
   popular: "Àwọn iṣẹ́ olókìkí"
   random: "Àwọn iṣẹ́ àìròtẹ́lẹ̀"
   browse:
     explore: "Ṣàwárí Àwọn Iṣẹ́"
+    sort: 'Ṣàtò àwọn iṣẹ́ àṣàwárí'
     no_projects: "O kò tíì ṣẹ̀dá iṣẹ́ kankan"
     no_explore: "A kò rí iṣẹ́ kankan"
     load_more: "Gbé Púpọ̀ Sí I"
@@ -152,6 +155,8 @@ project:
     tooltip: "A máa ń yọ àwọn iṣẹ́ kúrò fúnra rẹ̀ lẹ́yìn àkókò àìṣiṣẹ́. Gba ìgbàsílẹ̀ púpọ̀ sí i tàbí máa wọlé déédéé láti fa àkókò ìpamọ́ gùn."
     tooltip_protected: "Iṣẹ́ yìí wà ní ààbò, a kò sì ní pa á rẹ́ fúnra rẹ̀."
   downloads: "Ìgbàsílẹ̀ %downloads%"
+  recent_downloads: 'Ọjọ́ 30 tó kọjá: %downloads%'
+  recent_downloads_scope: 'Àwọn olùlò tó wọlé sí àkọọ́lẹ̀ wọn nìkan'
   views: "Ìwò %views%"
   likes:
     likersTitle: "Àwọn ènìyàn tí ó hùwà sí iṣẹ́ yẹn"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "Jẹ́rìí àdírẹ́sì ímeèlì rẹ"
   welcome: "Káàbọ̀ sí Catrobat!"
   greeting: "O ṣé fún ìforúkọsílẹ̀! Jọ̀wọ́ jẹ́rìí àdírẹ́sì ímeèlì rẹ láti bẹ̀rẹ̀."
-  message: "Tẹ bọ́tìnnì ìsàlẹ̀ yìí láti jẹ́rìí ímeèlì rẹ. Ìjápọ̀ yìí wúlò títí di %time%, ó sì ṣeé lò lẹ́ẹ̀kan ṣoṣo."
+  message: "Tẹ bọ́tìnnì ìsàlẹ̀ yìí láti jẹ́rìí ímeèlì rẹ. Ìjápọ̀ yìí wúlò fún wákàtí 24, ó sì ṣeé lò lẹ́ẹ̀kan ṣoṣo."
   button: "Jẹ́rìí Àdírẹ́sì Ímeèlì"
   ignore: "Tí kì í bá ṣe ìwọ ló ṣẹ̀dá àkáǹtì Catrobat, o lè fojú fo ímeèlì yìí láìléwu."
   autoDelete: "A máa ń pa àwọn àkáǹtì tí a kò jẹ́rìí rẹ́ fúnra rẹ̀ lẹ́yìn ọgbọ̀n ọjọ́."
@@ -268,7 +273,7 @@ parent:
       text: "Lábẹ́ ìlànà ààbò ọmọdé ti EU (GDPR) àti COPPA, o ní ẹ̀tọ́ láti: ṣàyẹ̀wò dátà tí a ní nípa ọmọ rẹ, béèrè ẹ̀dà dátà náà, fagilé ìfọwọ́sí rẹ nígbàkúùgbà (èyí tí yóò dín àkáǹtì náà kù), àti béèrè pípa àkáǹtì ọmọ rẹ àti gbogbo dátà tó jẹmọ́ rẹ̀ rẹ́ pátápátá."
     minorRestrictions:
       title: "Àwọn ìdíwọ̀n wo ló kan àkáǹtì àwọn ọmọdé?"
-      text: "Àwọn olùmúlò tí kò tíì pé ọmọ ọdún 16 kò lè fi àsọyé ránṣẹ́ tàbí kà á, tẹ̀lé àwọn olùmúlò mìíràn, tàbí wo àkóónú tí a sàmì sí pé kò yẹ fún ọmọdé. Wọ́n ṣì lè ṣẹ̀dá àti gbé àwọn iṣẹ́ sókè, wo àwọn iṣẹ́ gbangba, kí wọ́n sì hùwà sí àwọn iṣẹ́ pẹ̀lú ìfẹ́ràn. Àwọn ìdíwọ̀n yìí wà láti pèsè àyíká ẹ̀kọ́ tó ní ààbò."
+      text: "Àwọn olùmúlò tí kò tíì pé ọmọ ọdún 14 kò lè fi àsọyé ránṣẹ́ tàbí kà á, tẹ̀lé àwọn olùmúlò mìíràn, tàbí wo àkóónú tí a sàmì sí pé kò yẹ fún ọmọdé. Wọ́n ṣì lè ṣẹ̀dá àti gbé àwọn iṣẹ́ sókè, wo àwọn iṣẹ́ gbangba, kí wọ́n sì hùwà sí àwọn iṣẹ́ pẹ̀lú ìfẹ́ràn. Àwọn ìdíwọ̀n yìí wà láti pèsè àyíká ẹ̀kọ́ tó ní ààbò."
     manageButton: "Ṣàkóso Àkáǹtì Ọmọ Rẹ"
   portal:
     title: "Ẹnu-ọ̀nà Òbí"
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: "Ibi ìkówèésí mídíà"
   studio: "Àwọn ilé-iṣẹ́ ọnà"
   language: "Èdè"
+  noLanguageOptionsAvailable: Kò sí èdè kankan
 login:
   login: "Wọlé"
+  commentsHint: Wọlé láti ka àwọn àsọyé àti láti kọ wọ́n
   button:
     loginNow: "Wọlé báyìí"
     createAccount: "Ṣẹ̀dá àkáǹtì"
@@ -420,6 +427,7 @@ login:
     or: "tàbí"
   passOrUser: "Ọ̀rọ̀ aṣínà tàbí orúkọ olùmúlò rẹ kò tọ́."
   accountSuspended: "A ti dá àkáǹtì rẹ dúró. Tí o bá gbàgbọ́ pé àṣìṣe ni èyí, jọ̀wọ́ kàn sí ìrànlọ́wọ́."
+  tooManyAttempts: 'Ìgbìyànjú ti pọ̀ jù. Jọ̀wọ́ dúró fún ìṣẹ́jú díẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.'
   recoverPassSend: "A ti fi ímeèlì kan ránṣẹ́ sí àdírẹ́sì ímeèlì rẹ. Jọ̀wọ́ ṣàyẹ̀wò àpótí ímeèlì rẹ."
   alreadyReset: "A ti béèrè ọ̀rọ̀ aṣínà fún olùmúlò yìí láàrin wákàtí 24 sẹ́yìn."
   username: "Orúkọ olùmúlò"
@@ -445,6 +453,10 @@ registration:
     helpTitle: "Ṣé o kò rí ímeèlì náà gbà?"
     hint: "Ṣàyẹ̀wò fódà spam rẹ. Ìjápọ̀ náà wúlò fún wákàtí 24."
     resendButton: "Tún ímeèlì ìjẹ́rìísí ránṣẹ́"
+    wrongEmail: 'Ṣé o tẹ àdírẹ́sì ímeèlì tí kò tọ́ sílẹ̀?'
+    changeButton: 'Yí àdírẹ́sì ímeèlì padà'
+    changed: 'Ó ti parí! A ti fi ímeèlì ìjẹ́rìísí tuntun ránṣẹ́ sí àdírẹ́sì tí a tún ṣe.'
+    rateLimited: 'O ti yí àdírẹ́sì ímeèlì rẹ padà ní ìgbà púpọ̀ jù lónìí. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i lọ́la.'
   consentPending:
     title: "À ń dúró de ìfọwọ́sí òbí"
     message: "A ti jẹ́rìí ímeèlì rẹ! Kí o tó lè lo pẹpẹ náà ní kíkún, òbí tàbí alágbàtọ́ kan gbọ́dọ̀ fún ní ìfọwọ́sí."
@@ -453,6 +465,9 @@ registration:
     hint: "Ní kí òbí rẹ ṣàyẹ̀wò fódà spam wọn. Ìjápọ̀ náà wúlò fún wákàtí 24."
     resendButton: "Tún ímeèlì ìfọwọ́sí ránṣẹ́"
     wrongEmail: "Ṣé o tẹ ímeèlì òbí tí kò tọ́?"
+    newEmailPlaceholder: Ímeèlì tuntun ti òbí
+    changeButton: Yí ímeèlì padà
+    afterConsent: "Ṣé òbí rẹ ti fọwọ́ sí i tẹ́lẹ̀? A kò ní fi ímeèlì míì ránṣẹ́. Kàn tún ojú-ìwé yìí gbé láti máa bá a lọ."
   consentRevoked:
     title: "A ti fagilé ìfọwọ́sí òbí"
     message: "Òbí tàbí alágbàtọ́ rẹ ti fagilé ìfọwọ́sí fún àkáǹtì rẹ. Àkáǹtì rẹ yóò ní iṣẹ́ tó lópin títí wọn yóò fi tún fún ní ìfọwọ́sí."
@@ -510,6 +525,8 @@ user:
     this_week: 'Àwọn olùṣẹ̀dá tó ga jù ní ọ̀sẹ̀ yìí'
     points: 'àmì'
 api:
+  comment:
+    messageTooLong: 'Ọ̀rọ̀ ìwòye gùn jù'
   registerUser:
     emailMissing: "Ímeèlì kò sí"
     emailEmpty: "Ímeèlì kò lè ṣófo"
@@ -535,6 +552,8 @@ api:
     parentEmailMissing: "A nílò ímeèlì òbí fún àwọn olùmúlò tí kò tíì pé ọmọ ọdún 14"
     parentEmailInvalid: "Ímeèlì òbí kò wúlò"
     parentEmailSameAsUser: "Ímeèlì òbí gbọ́dọ̀ yàtọ̀ sí àdírẹ́sì ímeèlì tìrẹ"
+    aboutTooLong: '"Nípa mi" gùn jù'
+    currentlyWorkingOnTooLong: '"Ohun tí mò ń ṣiṣẹ́ lé lórí lọ́wọ́lọ́wọ́" gùn jù'
   updateUser:
     currentPasswordMissing: "Ọ̀rọ̀ aṣínà lọ́wọ́lọ́wọ́ kò sí"
     currentPasswordWrong: "Ọ̀rọ̀ aṣínà lọ́wọ́lọ́wọ́ kò tọ́"
@@ -575,6 +594,7 @@ admin:
     removableObjects: "Àwọn ohun tí a lè yọ kúrò"
 recommender:
   moreFromThisUser: "Púpọ̀ sí i láti ọ̀dọ̀ %username%"
+  similarProjects: Àwọn iṣẹ́ tó jọra
 codeview:
   title: "Ìwò kóòdù"
 codeView:
@@ -666,6 +686,7 @@ catro-notifications:
   noProjects: "Ó dàbí pé o kò ní ìfitónilétí iṣẹ́ kankan."
   studio-deletion-warning:
     message: 'Ilé-iṣẹ́ ọnà rẹ "%studio_name%" kò ní iṣẹ́ kankan, kò sì sí ohun tó ṣẹlẹ̀ nínú rẹ̀ fún ọjọ́ 90. A óò pa á rẹ́ ní ọjọ́ %days% àyàfi tí o bá fi iṣẹ́ kan kún un.'
+    requester: 'Ilé-iṣẹ́ ọnà "%studio_name%" tí o béèrè láti darapọ̀ mọ́ kò ní iṣẹ́ kankan, kò sì sí ohun tó ṣẹlẹ̀ nínú rẹ̀ fún ọjọ́ 90. A óò pa á rẹ́ ní ọjọ́ %days%, pẹ̀lú ìbéèrè rẹ.'
   project-files-lost:
     message: 'Àṣìṣe sáfà kan mú kí àwọn fáìlì %count% nínú àwọn iṣẹ́ rẹ sọnù: %projects%. A ti fi wọ́n pamọ́ títí tí o fi máa tún gbé wọn sókè láti Pocket Code. A óò pa àwọn iṣẹ́ tí a kò tún gbé sókè láàárín ọjọ́ 14 rẹ́.'
     more: 'àti %count% mìíràn'
@@ -674,6 +695,33 @@ catro-notifications:
     deletion: 'A óò pa àkóónú tí a fi pamọ́ rẹ́ ní ọjọ́ %days% lẹ́yìn tí a fi í pamọ́, àyàfi tí o bá ṣàtúnṣe rẹ̀ tàbí pe ẹjọ́.'
   moderation-hidden:
     message: 'Alábòójútó kan ṣàyẹ̀wò ìròyìn kan nípa àkóónú rẹ, ó sì fi í pamọ́ nítorí pé ó rú àwọn òfin àwùjọ wa.'
+  moderation-avatar-removed:
+    message: 'A ti yọ àwòrán profaili rẹ kúrò nítorí ó dàbí àkóónú àwọn àgbàlagbà. O lè gbé òmíràn sókè.'
+  report-result:
+    accepted:
+      project: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa iṣẹ́ àkànṣe kan, a sì gbà á.'
+      comment: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa ọ̀rọ̀ kan, a sì gbà á.'
+      user: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa olùlò kan, a sì gbà á.'
+      studio: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa ilé-iṣẹ́ kan, a sì gbà á.'
+    rejected:
+      project: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa iṣẹ́ àkànṣe kan, a sì kọ̀ ọ́.'
+      comment: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa ọ̀rọ̀ kan, a sì kọ̀ ọ́.'
+      user: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa olùlò kan, a sì kọ̀ ọ́.'
+      studio: 'A ti ṣàyẹ̀wò ìjábọ̀ rẹ nípa ilé-iṣẹ́ kan, a sì kọ̀ ọ́.'
+  appeal-result:
+    approved:
+      project: 'A ti fọwọ́ sí ẹ̀bẹ̀ rẹ nípa iṣẹ́ àkànṣe rẹ "%name%".'
+      comment: 'A ti fọwọ́ sí ẹ̀bẹ̀ rẹ nípa ọ̀rọ̀ rẹ "%name%".'
+      user: 'A ti fọwọ́ sí ẹ̀bẹ̀ rẹ nípa àkọsílẹ̀ rẹ "%name%".'
+      studio: 'A ti fọwọ́ sí ẹ̀bẹ̀ rẹ nípa ilé-iṣẹ́ "%name%".'
+    rejected:
+      project: 'A ti kọ ẹ̀bẹ̀ rẹ nípa iṣẹ́ àkànṣe rẹ "%name%".'
+      comment: 'A ti kọ ẹ̀bẹ̀ rẹ nípa ọ̀rọ̀ rẹ "%name%".'
+      user: 'A ti kọ ẹ̀bẹ̀ rẹ nípa àkọsílẹ̀ rẹ "%name%".'
+      studio: 'A ti kọ ẹ̀bẹ̀ rẹ nípa ilé-iṣẹ́ "%name%".'
+    visible: 'Àkóónú rẹ ti hàn báyìí.'
+    suspended: 'Àkóónú rẹ yóò tún hàn nígbà tí a bá ti mú ìdádúró kúrò lórí àkántì rẹ.'
+    note: 'Ìdí: %note%'
   moderation-reason:
     image: '{1}Àwòrán kan (%names%) dàbí àkóónú àwọn àgbàlagbà.|]1,Inf]Àwọn àwòrán kan (%names%) dàbí àkóónú àwọn àgbàlagbà.'
     screenshot: 'Àwòrán ojú-ìbojú náà dàbí àkóónú àwọn àgbàlagbà.'
@@ -944,6 +992,8 @@ studio:
       studio_description: "Àpèjúwe"
       toggle_allow_comments: "Àwọn àsọyé"
       toggle_privacy: "Gbangba"
+      save_success: A ti fi àwọn ètò pamọ́.
+      save_error: Kò ṣeé fi àwọn ètò pamọ́.
     banned: 'O kò lè darapọ̀ mọ́ ilé-iṣẹ́ ọnà yìí.'
     invites:
       title: 'Àwọn kóòdù ìpè'
@@ -967,6 +1017,7 @@ studio:
     invalid: 'Kóòdù yìí kò wúlò. Ó lè ti parí tàbí kí a ti fagilé e.'
     banned: 'A ti lé ọ kúrò nínú ilé-iṣẹ́ ọnà yìí.'
     rate_limited: 'Ìgbìyànjú ti pọ̀ jù. Jọ̀wọ́ dúró fún ìṣẹ́jú díẹ̀ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.'
+  checkout_this_studio: Wo ilé-iṣẹ́ ọnà Catrobat yìí
 media_library:
   file:
     size: "Ìwọ̀n: %size%"
@@ -981,6 +1032,7 @@ media_library:
   assets_count: "àwọn ohun èlò"
   view_all: "Wo gbogbo rẹ̀"
   back_to_app: "Padà sí áàpù"
+  play_sound: 'Mú %name% ṣiṣẹ́'
 snackbar:
   project_not_found: "Iṣẹ́ tí o béèrè kò sí"
   project_not_for_kids: "A ti sàmì sí iṣẹ́ náà pé kò yẹ fún àwọn ọmọdé!"
@@ -992,8 +1044,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Àlàyé àfikún: additionalInfo"
     feature_1: "Ẹ̀yà featureName kò sí láti maintenanceStart títí di maintenanceEnd"
-    feature_2: "Ẹ̀yà náà"
-    feature_3: "Ẹ̀yà náà"
+    feature_2: 'Ẹya featureName ko si lọwọlọwọ'
 MarkNotForKids: "Sàmì sí pé kò yẹ fún àwọn ọmọdé"
 MarkSafeForKids: "Sàmì sí pé ó yẹ fún àwọn ọmọdé"
 notForKids:
@@ -1003,7 +1054,26 @@ notForKids:
   confirmYes: "Bẹ́ẹ̀ ni, tẹ̀síwájú!"
 moderation:
   report:
-    title: "Jábọ̀ %content_type% yìí"
+    title_project: "Jábọ̀ iṣẹ́ àkànṣe yìí"
+    title_comment: "Jábọ̀ ọ̀rọ̀ yìí"
+    title_user: "Jábọ̀ olùlò yìí"
+    title_studio: "Jábọ̀ ilé-iṣẹ́ yìí"
+    note_label: "Àlàyé afikún"
+    select_category: "Jọ̀wọ́ yan ẹ̀ka kan"
+    category:
+      copyright: "Ẹ̀tọ́ àwòkọ"
+      sexual_content: "Àkóónú ìbálòpọ̀"
+      graphic_violence: "Ìwà ipá líle"
+      hateful_content: "Àkóónú ìkórìíra"
+      improper_rating: "Ìdíwọ̀n tí kò tọ́"
+      spam: "Àwúrúju"
+      other: "Òmíràn"
+      inappropriate: "Kò yẹ"
+      harassment: "Ìyọlẹ́nu"
+      impersonation: "Ìpẹ́ra bí ẹlòmíràn"
+      inappropriate_profile: "Àkọọ́lẹ̀ tí kò yẹ"
+      spam_account: "Àkọọ́lẹ̀ àwúrúju"
+      inappropriate_content: "Àkóónú tí kò yẹ"
     reason_placeholder: "Jọ̀wọ́ ṣàlàyé ìdí tí o fi ń jábọ̀ èyí..."
     submit: "Fi Ìròyìn Ránṣẹ́"
     success: "A ti fi ìròyìn rẹ ránṣẹ́. O ṣé."
@@ -1013,10 +1083,27 @@ moderation:
     unverified: "Jọ̀wọ́ rí i dájú pé o ti wọlé àti pé a ti jẹ́rìí ímeèlì àkáǹtì rẹ."
     rate_limited: "Ò ń fi ìròyìn ránṣẹ́ ní kíákíá jù. Jọ̀wọ́ dúró kí o sì gbìyànjú lẹ́ẹ̀kan sí i."
     suspended: "A ti dá àkáǹtì rẹ dúró."
+  my_reports:
+    title: "Àwọn ìjábọ̀ mi"
+    all: "Gbogbo wọn"
+    pending: "Ń dúró"
+    accepted: "Ti gbà"
+    rejected: "Ti kọ̀"
+    empty_all: "O kò tíì jábọ̀ nǹkankan."
+    empty_pending: "Kò sí ìjábọ̀ tó ń dúró."
+    empty_accepted: "Kò sí ìjábọ̀ tí a gbà."
+    empty_rejected: "Kò sí ìjábọ̀ tí a kọ̀."
+    report_project: "Ìjábọ̀ iṣẹ́ àkànṣe"
+    report_comment: "Ìjábọ̀ ọ̀rọ̀"
+    report_user: "Ìjábọ̀ olùlò"
+    report_studio: "Ìjábọ̀ ilé-iṣẹ́"
+    category: "Ẹ̀ka: %category%"
+    resolved: "Ti yanjú: %date%"
   appeal:
     button: "Pe ẹjọ́"
     title: "Pe ẹjọ́ ìpinnu yìí"
     placeholder: "Ṣàlàyé ìdí tí kò fi yẹ kí a fi àkóónú yìí pamọ́..."
+    reason_required: 'Jọ̀wọ́ ṣàlàyé ìdí ẹ̀bẹ̀ rẹ.'
     submit: "Fi Ẹ̀bẹ̀ Ránṣẹ́"
     cancel: "Fagilé"
     success: "A ti fi ẹ̀bẹ̀ rẹ ránṣẹ́ fún àyẹ̀wò."
@@ -1041,6 +1128,11 @@ inactiveAccount:
   title: 'Àárò rẹ ń sọ wá!'
   content: 'O kò tíì wọlé sí àkáǹtì Catrobat rẹ "%username%" fún ọdún méjì, kò sì ní iṣẹ́ tàbí àsọyé kankan. Kí àwùjọ wa lè máa wà láàyè, a óò pa á rẹ́ ní ọjọ́ %days%. Tí o bá fẹ́ pa á mọ́, kàn wọlé lẹ́ẹ̀kan ṣoṣo.'
   button: 'Wọlé láti pa àkáǹtì mi mọ́'
+
+emailChanged:
+  subject: 'A ti yí àdírẹ́sì ímeèlì àkáǹtì Catrobat rẹ padà'
+  content: 'A ṣẹ̀ṣẹ̀ yí àdírẹ́sì ímeèlì àkáǹtì Catrobat rẹ "%username%" padà. Láti ìsinsìnyí lọ, a ó máa fi ímeèlì wa ránṣẹ́ sí àdírẹ́sì tuntun náà.'
+  notYou: 'Tí kì í bá ṣe ìwọ ló ṣe ìyípadà yìí, kọ̀wé sí wa lẹ́sẹ̀kẹsẹ̀ ní %supportEmail% kí a lè ràn ọ́ lọ́wọ́.'
 
 docs:
   play_example: "Ṣeré àpẹẹrẹ kan"
@@ -1069,6 +1161,8 @@ docs:
   video: "Ṣe fídíò (ó ń gbé wọlé láti YouTube)"
   comments: "Àwọn àsọyé àti ìmọ̀ràn"
   comments_empty: "Kò sí àsọyé kankan síbẹ̀. Ṣé ohun kan kò yé ọ, tàbí o ní ìmọ̀ràn kan? Kọ ọ́ síbí."
+  show_replies: "Fi àwọn ìdáhùn hàn (%count%)"
+  loading_replies: "Àwọn ìdáhùn ń wọlé…"
   reference_jump:
     start: "Bẹ̀rẹ̀"
     move: "Gbé"
@@ -1085,3 +1179,32 @@ docs:
     no_prose: "Kò sí ẹni tó ti ṣàlàyé búlọ́ọ̀kù yìí síbẹ̀. O lè kọ àlàyé àkọ́kọ́."
     setting: "Láti rí búlọ́ọ̀kù yìí nínú áàpù náà, tan “%setting%” nínú ètò."
     empty: "Ìtọ́kasí búlọ́ọ̀kù kò sí nísinsìnyí."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

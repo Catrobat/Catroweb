@@ -44,6 +44,7 @@ doesNotExist: "요청한 항목이 존재하지 않아요."
 pleaseTryAgain: '다시 시도하세요!'
 tryAgainButton: "다시 시도"
 more: '자세히'
+moreOptions: '옵션 더 보기'
 show-more: '더 보기'
 more-information: '자세한 정보 보기'
 less-information: '작은 정보보기'
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "이 댓글을 정말 삭제할까요?"
   deleteAccountConfirmation: "계정을 삭제할까요?\n정말 계정을 삭제할까요? 업로드한 프로젝트와 댓글도 모두 삭제돼요!\n되돌릴 수 없어요!\n네, 삭제할게요!\n취소\n"
   my_projects: 내 프로젝트
+  following: '팔로우하는 사람들의 새 프로젝트'
   trending: "인기 급상승 프로젝트"
   popular: "인기 프로젝트"
   random: "랜덤 프로젝트"
   browse:
     explore: "프로젝트 둘러보기"
+    sort: '탐색 프로젝트 정렬'
     no_projects: "아직 만든 프로젝트가 없어요"
     no_explore: "프로젝트를 찾을 수 없어요"
     load_more: "더 보기"
@@ -152,6 +155,8 @@ project:
     tooltip: "프로젝트는 일정 기간 활동이 없으면 자동으로 삭제돼요. 다운로드를 더 받거나 꾸준히 로그인하면 보관 기간이 늘어나요."
     tooltip_protected: "이 프로젝트는 보호되어 있어서 자동으로 삭제되지 않아요."
   downloads: "다운로드 %downloads%회"
+  recent_downloads: '최근 30일: %downloads%'
+  recent_downloads_scope: '로그인한 사용자만'
   views: "조회수 %views%회"
   likes:
     likersTitle: "이 프로젝트에 반응한 사람들"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "이메일 주소를 인증해 주세요"
   welcome: "Catrobat에 오신 걸 환영해요!"
   greeting: "가입해 줘서 고마워요! 시작하려면 이메일 주소를 인증해 주세요."
-  message: "아래 버튼을 눌러 이메일을 확인해 주세요. 이 링크는 %time%까지 유효하고 한 번만 쓸 수 있어요."
+  message: "아래 버튼을 눌러 이메일을 확인해 주세요. 이 링크는 24시간 동안 유효하고 한 번만 쓸 수 있어요."
   button: "이메일 주소 인증"
   ignore: "Catrobat 계정을 만든 적이 없다면 이 이메일은 무시해도 괜찮아요."
   autoDelete: "인증되지 않은 계정은 30일 후에 자동으로 삭제돼요."
@@ -268,7 +273,7 @@ parent:
       text: "EU 아동 보호 규정(GDPR)과 COPPA에 따라 보호자는 다음 권리가 있어요: 자녀에 대해 보관 중인 데이터 열람, 그 데이터의 사본 요청, 언제든지 동의 철회(계정이 제한됨), 자녀의 계정과 관련된 모든 데이터의 영구 삭제 요청."
     minorRestrictions:
       title: "미성년자 계정에는 어떤 제한이 있나요?"
-      text: "16세 미만 사용자는 댓글을 쓰거나 읽을 수 없고, 다른 사용자를 팔로우하거나 어린이에게 적합하지 않은 콘텐츠를 볼 수 없어요. 프로젝트를 만들고 업로드하고, 공개 프로젝트를 둘러보고, 좋아요로 반응하는 건 그대로 할 수 있어요. 이런 제한은 안전한 학습 환경을 위한 거예요."
+      text: "14세 미만 사용자는 댓글을 쓰거나 읽을 수 없고, 다른 사용자를 팔로우하거나 어린이에게 적합하지 않은 콘텐츠를 볼 수 없어요. 프로젝트를 만들고 업로드하고, 공개 프로젝트를 둘러보고, 좋아요로 반응하는 건 그대로 할 수 있어요. 이런 제한은 안전한 학습 환경을 위한 거예요."
     manageButton: "자녀 계정 관리"
   portal:
     title: "보호자 포털"
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: 미디어 라이브러리
   studio: "스튜디오"
   language: 언어
+  noLanguageOptionsAvailable: 사용 가능한 언어가 없습니다
 login:
   login: 로그인
+  commentsHint: 댓글을 읽고 쓰려면 로그인하세요
   button:
     loginNow: "지금 로그인"
     createAccount: 계정 만들기
@@ -420,6 +427,7 @@ login:
     or: "또는"
   passOrUser: 사용자 이름 또는 암호가 잘못되었습니다.
   accountSuspended: "계정이 정지되었어요. 오류라고 생각되면 고객 지원에 문의해 주세요."
+  tooManyAttempts: '시도 횟수가 너무 많아요. 몇 분 기다린 후 다시 시도해 주세요.'
   recoverPassSend: 이메일이 귀하의 이메일 주소로 보냈습니다. 받은 편지함을 확인하시기 바랍니다.
   alreadyReset: 이 사용자 암호는 지난 24시간안에 이미 요청했습니다.
   username: 아이디
@@ -445,6 +453,10 @@ registration:
     helpTitle: "이메일을 못 받았나요?"
     hint: "스팸함을 확인해 보세요. 링크는 24시간 동안 유효해요."
     resendButton: "인증 이메일 다시 보내기"
+    wrongEmail: '이메일 주소를 잘못 입력했나요?'
+    changeButton: '이메일 주소 변경'
+    changed: '완료! 수정한 주소로 새 인증 이메일을 보냈어요.'
+    rateLimited: '오늘 이메일 주소를 너무 자주 변경했어요. 내일 다시 시도해 주세요.'
   consentPending:
     title: "보호자 동의를 기다리는 중"
     message: "이메일 인증이 끝났어요! 플랫폼을 모두 이용하려면 부모님이나 보호자가 동의해야 해요."
@@ -453,6 +465,9 @@ registration:
     hint: "부모님께 스팸함을 확인해 달라고 해 보세요. 링크는 24시간 동안 유효해요."
     resendButton: "동의 이메일 다시 보내기"
     wrongEmail: "보호자 이메일을 잘못 입력했나요?"
+    newEmailPlaceholder: 보호자의 새 이메일
+    changeButton: 이메일 변경
+    afterConsent: "보호자가 이미 동의했나요? 추가 이메일은 보내지 않아요. 이 페이지를 새로고침하면 계속할 수 있어요."
   consentRevoked:
     title: "보호자 동의가 철회되었어요"
     message: "부모님이나 보호자가 계정에 대한 동의를 철회했어요. 다시 동의할 때까지 계정 기능이 제한돼요."
@@ -512,6 +527,8 @@ user:
     this_week: '이번 주 최고의 크리에이터'
     points: '점'
 api:
+  comment:
+    messageTooLong: '댓글이 너무 길어요'
   registerUser:
     emailMissing: '이메일 주소 없음'
     emailEmpty: '이메일은 필수 정보입니다.'
@@ -537,6 +554,8 @@ api:
     parentEmailMissing: "14세 미만 사용자는 보호자 이메일을 입력해야 해요"
     parentEmailInvalid: "보호자 이메일이 올바르지 않아요"
     parentEmailSameAsUser: "보호자 이메일은 내 이메일 주소와 달라야 해요"
+    aboutTooLong: '"내 소개"이 너무 깁니다'
+    currentlyWorkingOnTooLong: '"지금 만들고 있는 것"이 너무 깁니다'
   updateUser:
     currentPasswordMissing: "현재 비밀번호를 입력하지 않았어요"
     currentPasswordWrong: "현재 비밀번호가 틀렸어요"
@@ -577,6 +596,7 @@ admin:
     removableObjects: 삭제 가능한 오브젝트
 recommender:
   moreFromThisUser: '%username% 의 항목 더보기'
+  similarProjects: 비슷한 프로젝트
 codeview:
   title: '코드 보기'
 codeView:
@@ -668,6 +688,7 @@ catro-notifications:
   noProjects: "프로젝트 알림이 없는 것 같아요."
   studio-deletion-warning:
     message: '스튜디오 "%studio_name%"에 프로젝트가 없고 90일 동안 아무 활동도 없었어요. 프로젝트를 추가하지 않으면 %days%일 후에 삭제돼요.'
+    requester: '가입을 요청한 스튜디오 "%studio_name%"에 프로젝트가 없고 90일 동안 아무 활동도 없었어요. %days%일 후에 가입 요청과 함께 삭제돼요.'
   project-files-lost:
     message: '서버 오류로 프로젝트 %count%개의 파일이 사라졌어요: %projects%. Pocket Code에서 다시 업로드할 때까지 숨겨져요. 14일 안에 다시 업로드하지 않은 프로젝트는 삭제돼요.'
     more: '외 %count%개'
@@ -676,6 +697,33 @@ catro-notifications:
     deletion: '숨겨진 콘텐츠는 수정하거나 이의를 제기하지 않으면 숨겨진 지 %days%일 후에 삭제돼요.'
   moderation-hidden:
     message: '모더레이터가 내 콘텐츠에 대한 신고를 검토했고, 커뮤니티 규칙을 어겨서 숨겼어요.'
+  moderation-avatar-removed:
+    message: '프로필 사진이 성인용 콘텐츠처럼 보여서 삭제되었어요. 다른 사진을 업로드할 수 있어요.'
+  report-result:
+    accepted:
+      project: '프로젝트에 대한 내 신고가 검토 후 승인되었어요.'
+      comment: '댓글에 대한 내 신고가 검토 후 승인되었어요.'
+      user: '사용자에 대한 내 신고가 검토 후 승인되었어요.'
+      studio: '스튜디오에 대한 내 신고가 검토 후 승인되었어요.'
+    rejected:
+      project: '프로젝트에 대한 내 신고가 검토 후 거부되었어요.'
+      comment: '댓글에 대한 내 신고가 검토 후 거부되었어요.'
+      user: '사용자에 대한 내 신고가 검토 후 거부되었어요.'
+      studio: '스튜디오에 대한 내 신고가 검토 후 거부되었어요.'
+  appeal-result:
+    approved:
+      project: '내 프로젝트 "%name%"에 대한 이의 제기가 승인되었어요.'
+      comment: '내 댓글 "%name%"에 대한 이의 제기가 승인되었어요.'
+      user: '내 프로필 "%name%"에 대한 이의 제기가 승인되었어요.'
+      studio: '스튜디오 "%name%"에 대한 이의 제기가 승인되었어요.'
+    rejected:
+      project: '내 프로젝트 "%name%"에 대한 이의 제기가 거절되었어요.'
+      comment: '내 댓글 "%name%"에 대한 이의 제기가 거절되었어요.'
+      user: '내 프로필 "%name%"에 대한 이의 제기가 거절되었어요.'
+      studio: '스튜디오 "%name%"에 대한 이의 제기가 거절되었어요.'
+    visible: '이제 내 콘텐츠가 다시 보여요.'
+    suspended: '계정 정지가 해제되면 내 콘텐츠가 다시 보여요.'
+    note: '사유: %note%'
   moderation-reason:
     image: '{1}이미지(%names%)가 성인용 콘텐츠처럼 보였어요.|]1,Inf]몇몇 이미지(%names%)가 성인용 콘텐츠처럼 보였어요.'
     screenshot: '스크린샷이 성인용 콘텐츠처럼 보였어요.'
@@ -946,6 +994,8 @@ studio:
       studio_description: '설명'
       toggle_allow_comments: '코멘트'
       toggle_privacy: "공개"
+      save_success: 설정이 저장되었습니다.
+      save_error: 설정을 저장하지 못했습니다.
     banned: '이 스튜디오에 가입할 수 없어요.'
     invites:
       title: '초대 코드'
@@ -969,6 +1019,7 @@ studio:
     invalid: '유효하지 않은 코드예요. 만료되었거나 취소되었을 수 있어요.'
     banned: '이 스튜디오에서 차단되었어요.'
     rate_limited: '시도 횟수가 너무 많아요. 몇 분 기다린 후 다시 시도해 주세요.'
+  checkout_this_studio: 이 Catrobat 스튜디오를 확인해 보세요
 media_library:
   file:
     size: '크기: %size%'
@@ -983,6 +1034,7 @@ media_library:
   assets_count: "개 자료"
   view_all: "모두 보기"
   back_to_app: "앱으로 돌아가기"
+  play_sound: '%name% 재생'
 snackbar:
   project_not_found: "요청한 프로젝트를 볼 수 없어요"
   project_not_for_kids: "프로젝트가 어린이에게 적합하지 않음으로 표시되었어요!"
@@ -994,8 +1046,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "추가 정보: additionalInfo"
     feature_1: "featureName 기능은 maintenanceStart부터 maintenanceEnd까지 사용할 수 없어요"
-    feature_2: "기능"
-    feature_3: "기능"
+    feature_2: 'featureName 기능은 현재 사용할 수 없습니다'
 MarkNotForKids: "어린이에게 적합하지 않음으로 표시"
 MarkSafeForKids: "어린이에게 안전함으로 표시"
 notForKids:
@@ -1005,7 +1056,26 @@ notForKids:
   confirmYes: "네, 계속할게요!"
 moderation:
   report:
-    title: "이 %content_type% 신고하기"
+    title_project: "이 프로젝트 신고하기"
+    title_comment: "이 댓글 신고하기"
+    title_user: "이 사용자 신고하기"
+    title_studio: "이 스튜디오 신고하기"
+    note_label: "추가 설명"
+    select_category: "카테고리를 선택해 주세요"
+    category:
+      copyright: "저작권"
+      sexual_content: "성적인 콘텐츠"
+      graphic_violence: "잔인한 폭력"
+      hateful_content: "혐오 콘텐츠"
+      improper_rating: "부적절한 등급"
+      spam: "스팸"
+      other: "기타"
+      inappropriate: "부적절함"
+      harassment: "괴롭힘"
+      impersonation: "사칭"
+      inappropriate_profile: "부적절한 프로필"
+      spam_account: "스팸 계정"
+      inappropriate_content: "부적절한 콘텐츠"
     reason_placeholder: "왜 신고하는지 설명해 주세요..."
     submit: "신고 제출"
     success: "신고가 접수되었어요. 고마워요."
@@ -1015,10 +1085,27 @@ moderation:
     unverified: "로그인했는지, 그리고 계정 이메일이 인증되었는지 확인해 주세요."
     rate_limited: "신고를 너무 빨리 보내고 있어요. 잠시 기다린 뒤 다시 시도해 주세요."
     suspended: "계정이 정지되었어요."
+  my_reports:
+    title: "내 신고"
+    all: "전체"
+    pending: "대기 중"
+    accepted: "승인됨"
+    rejected: "거부됨"
+    empty_all: "아직 신고한 내역이 없어요."
+    empty_pending: "대기 중인 신고가 없어요."
+    empty_accepted: "승인된 신고가 없어요."
+    empty_rejected: "거부된 신고가 없어요."
+    report_project: "프로젝트 신고"
+    report_comment: "댓글 신고"
+    report_user: "사용자 신고"
+    report_studio: "스튜디오 신고"
+    category: "카테고리: %category%"
+    resolved: "처리일: %date%"
   appeal:
     button: "이의 제기"
     title: "이 결정에 이의 제기하기"
     placeholder: "이 콘텐츠를 숨기면 안 되는 이유를 설명해 주세요..."
+    reason_required: '이의를 제기하는 이유를 입력해 주세요.'
     submit: "이의 제기 제출"
     cancel: "취소"
     success: "이의 제기가 검토를 위해 접수되었어요."
@@ -1043,6 +1130,11 @@ inactiveAccount:
   title: '보고 싶어요!'
   content: 'Catrobat 계정 "%username%"에 2년 동안 로그인하지 않았고, 계정에 프로젝트나 댓글도 없어요. 커뮤니티를 활기차게 유지하기 위해 %days%일 후에 계정을 삭제할 거예요. 계정을 지키고 싶다면 한 번만 로그인하면 돼요.'
   button: '로그인해서 계정 유지하기'
+
+emailChanged:
+  subject: 'Catrobat 계정의 이메일 주소가 변경되었어요'
+  content: 'Catrobat 계정 "%username%"의 이메일 주소가 방금 변경되었어요. 앞으로는 새 주소로 이메일을 보낼게요.'
+  notYou: '직접 변경하지 않았다면 바로 %supportEmail%로 연락해 주세요. 도와드릴게요.'
 
 docs:
   play_example: "예제 플레이하기"
@@ -1071,6 +1163,8 @@ docs:
   video: "동영상 재생 (YouTube에서 불러옴)"
   comments: "댓글과 팁"
   comments_empty: "아직 댓글이 없어요. 이해하기 어려운 부분이 있거나 팁이 있나요? 여기에 적어 주세요."
+  show_replies: "답글 보기 (%count%개)"
+  loading_replies: "답글을 불러오는 중…"
   reference_jump:
     start: "시작하기"
     move: "움직이기"
@@ -1087,3 +1181,32 @@ docs:
     no_prose: "아직 아무도 이 블록을 설명하지 않았어요. 첫 번째 설명을 써 보세요."
     setting: "앱에서 이 블록을 보려면 설정에서 “%setting%”을(를) 켜 주세요."
     empty: "지금은 블록 참고서를 사용할 수 없습니다."
+
+registration.rateLimited: '가입 시도가 너무 많아요. 잠시 기다렸다가 다시 시도해 주세요.'
+resetPassword.rateLimited: '비밀번호 재설정 시도가 너무 많아요. 잠시 기다렸다가 다시 시도해 주세요.'
+parent.portal.emailRequired: '이메일 주소를 입력해 주세요'
+parent.portal.sending: '보내는 중...'
+parent.portal.rateLimited: '관리 링크는 하루에 한 번만 요청할 수 있어요. 내일 다시 시도해 주세요.'
+errors.name.missing: '프로젝트에 이름이 필요해요.'
+errors.name.toolong: '프로젝트 이름이 너무 길어요.'
+errors.description.toolong: '프로젝트 설명이 너무 길어요.'
+errors.notesAndCredits.toolong: '메모와 크레딧이 너무 길어요.'
+errors.platform.unsupported: '이 플랫폼은 지원되지 않아요.'
+errors.xml.header_missing: '프로젝트 코드에 헤더가 없어요.'
+errors.file.malware: '악성코드가 포함되어 있을 수 있어 프로젝트가 거부되었어요.'
+errors.file.too_many_files: '프로젝트에 파일이 너무 많아요.'
+errors.file.too_large_unpacked: '압축을 풀면 프로젝트가 너무 커요.'
+api.projectsPost.invalid_file_extension: '파일 형식이 올바르지 않아요. .catrobat 파일을 올려 주세요.'
+api.projectsPost.file_too_large: '파일이 너무 커요. 최대 크기는 100MB예요.'
+api.registerUser.pictureNsfw: '프로필 사진이 성인용 콘텐츠처럼 보여요. 다른 사진을 선택해 주세요.'
+studio.details.members_list.demote_confirm_title: '이 관리자를 멤버로 강등할까요?'
+studio.details.members_list.demote_confirm: '강등'
+studio.overview.admins_cannot_leave: '관리자는 스튜디오를 나갈 수 없어요'
+captcha.failed: 'CAPTCHA 확인을 통과하지 못했어요. 다시 시도해 주세요!'
+a11y.back: '이전 페이지로 돌아가기'
+a11y.open_sidebar: '사이드바 탐색 메뉴 열기'
+a11y.search: '검색'
+a11y.save: '저장'
+a11y.slide_of: '슬라이드 %current% / %total%'
+a11y.pause_slideshow: '슬라이드쇼 일시정지'
+a11y.play_slideshow: '슬라이드쇼 재생'

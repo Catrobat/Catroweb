@@ -220,6 +220,18 @@ json;
     $this->assertNull($this->user_manager->findUserByEmail('new8150@localhost.org'));
   }
 
+  public function testSignInRefusesToCreateAnAccountWhenTheProviderProvidesNoEmail(): void
+  {
+    foreach ([null, '', '   '] as $missing_email) {
+      try {
+        $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-missing-email', $missing_email, true));
+        $this->fail('creating the account without an email must be refused');
+      } catch (CustomUserMessageAccountStatusException $exception) {
+        $this->assertSame('The sign-in provider did not provide an email address.', $exception->getMessage());
+      }
+    }
+  }
+
   public function testSignInKeepsTheCredentialsOfAVerifiedAccount(): void
   {
     $owner = $this->createUserWithRefreshToken('owner7393', 'owner7393@localhost.org', true);
@@ -230,6 +242,22 @@ json;
     $this->assertSame($owner->getId(), $user->getId());
     $this->assertTrue($this->user_manager->isPasswordValid($user, 'squatter-password'));
     $this->assertSame(1, $this->countRefreshTokens('owner7393'));
+  }
+
+  public function testTheUsernameOfANewAccountFollowsTheRegistrationRules(): void
+  {
+    $user = $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-names-a', 'names-a@localhost.org', true, 'Scratch:', 'admin'));
+
+    $this->assertInstanceOf(User::class, $user);
+    $this->assertMatchesRegularExpression('/^user\d*$/', (string) $user->getUsername());
+  }
+
+  public function testSpacesAroundTheProviderNameAreTrimmed(): void
+  {
+    $user = $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-names-b', 'names-b@localhost.org', true, ' Trimmed', 'Name '));
+
+    $this->assertInstanceOf(User::class, $user);
+    $this->assertSame('TrimmedName', $user->getUsername());
   }
 
   private function createUserWithRefreshToken(string $username, string $email, bool $verified): User
@@ -265,7 +293,7 @@ json;
     return $entity_manager;
   }
 
-  private function googleResponse(string $google_id, string $email, bool $email_verified = true): PathUserResponse
+  private function googleResponse(string $google_id, ?string $email, bool $email_verified = true, string $first_name = 'a', string $last_name = 'b'): PathUserResponse
   {
     $resourceOwner = new GoogleResourceOwner(
       $this->createStub(HttpClientInterface::class),
@@ -279,7 +307,7 @@ json;
     $response = new PathUserResponse();
     $response->setResourceOwner($resourceOwner);
     $response->setPaths($this->paths);
-    $response->setData(json_encode(['id' => $google_id, 'email' => $email, 'verified_email' => $email_verified, 'first_name' => 'a', 'last_name' => 'b'], JSON_THROW_ON_ERROR));
+    $response->setData(json_encode(['id' => $google_id, 'email' => $email, 'verified_email' => $email_verified, 'first_name' => $first_name, 'last_name' => $last_name], JSON_THROW_ON_ERROR));
     $response->setOAuthToken(new OAuthToken($this->tokenData));
 
     return $response;

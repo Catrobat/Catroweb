@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\PhpUnit\Security;
 
+use App\Security\DefaultSecretsCheck;
 use App\Security\DefaultSecretsWarningListener;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  * @internal
  */
 #[CoversClass(DefaultSecretsWarningListener::class)]
+#[CoversClass(DefaultSecretsCheck::class)]
 class DefaultSecretsWarningListenerTest extends TestCase
 {
   private const string DEFAULT_APP_SECRET = '93055246cfa39f62f5be97928084989a';
@@ -31,14 +33,14 @@ class DefaultSecretsWarningListenerTest extends TestCase
         $this->stringContains('Default development secrets detected'),
         $this->callback(static fn (array $ctx): bool => 'prod' === $ctx['env']
           && str_contains($ctx['names'], 'APP_SECRET')
-          && str_contains($ctx['names'], 'JWT_PASSPHRASE'))
+          && str_contains($ctx['names'], 'JWT_PASSPHRASE')
+          && str_contains($ctx['names'], 'CAPTCHA_SECRET'))
       )
     ;
 
     $listener = new DefaultSecretsWarningListener(
       'prod',
-      self::DEFAULT_APP_SECRET,
-      self::DEFAULT_JWT_PASSPHRASE,
+      new DefaultSecretsCheck(self::DEFAULT_APP_SECRET, self::DEFAULT_JWT_PASSPHRASE, 'default-secret'),
       $logger,
     );
 
@@ -52,8 +54,7 @@ class DefaultSecretsWarningListenerTest extends TestCase
 
     $listener = new DefaultSecretsWarningListener(
       'dev',
-      self::DEFAULT_APP_SECRET,
-      self::DEFAULT_JWT_PASSPHRASE,
+      new DefaultSecretsCheck(self::DEFAULT_APP_SECRET, self::DEFAULT_JWT_PASSPHRASE, 'default-secret'),
       $logger,
     );
 
@@ -67,8 +68,7 @@ class DefaultSecretsWarningListenerTest extends TestCase
 
     $listener = new DefaultSecretsWarningListener(
       'test',
-      self::DEFAULT_APP_SECRET,
-      self::DEFAULT_JWT_PASSPHRASE,
+      new DefaultSecretsCheck(self::DEFAULT_APP_SECRET, self::DEFAULT_JWT_PASSPHRASE, 'default-secret'),
       $logger,
     );
 
@@ -82,8 +82,7 @@ class DefaultSecretsWarningListenerTest extends TestCase
 
     $listener = new DefaultSecretsWarningListener(
       'prod',
-      self::SAFE_SECRET,
-      self::SAFE_SECRET,
+      new DefaultSecretsCheck(self::SAFE_SECRET, self::SAFE_SECRET, self::SAFE_SECRET),
       $logger,
     );
 
@@ -103,8 +102,7 @@ class DefaultSecretsWarningListenerTest extends TestCase
 
     $listener = new DefaultSecretsWarningListener(
       'prod',
-      self::SAFE_SECRET,
-      self::DEFAULT_JWT_PASSPHRASE,
+      new DefaultSecretsCheck(self::SAFE_SECRET, self::DEFAULT_JWT_PASSPHRASE, self::SAFE_SECRET),
       $logger,
     );
 
@@ -118,8 +116,7 @@ class DefaultSecretsWarningListenerTest extends TestCase
 
     $listener = new DefaultSecretsWarningListener(
       'prod',
-      self::DEFAULT_APP_SECRET,
-      self::DEFAULT_JWT_PASSPHRASE,
+      new DefaultSecretsCheck(self::DEFAULT_APP_SECRET, self::DEFAULT_JWT_PASSPHRASE, 'default-secret'),
       $logger,
     );
 
@@ -135,8 +132,7 @@ class DefaultSecretsWarningListenerTest extends TestCase
 
     $listener = new DefaultSecretsWarningListener(
       'prod',
-      self::DEFAULT_APP_SECRET,
-      self::DEFAULT_JWT_PASSPHRASE,
+      new DefaultSecretsCheck(self::DEFAULT_APP_SECRET, self::DEFAULT_JWT_PASSPHRASE, 'default-secret'),
       $logger,
     );
 

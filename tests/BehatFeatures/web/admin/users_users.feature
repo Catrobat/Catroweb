@@ -106,3 +106,28 @@ Feature: Admin featured programs
       | Frank Jr. | dev3@pocketcode.org  |        | 1       | November 11, 2014 11:11 |
 
 
+  Scenario: Show stored user data for a user with a comment and without a last login
+    Given there are projects:
+      | id | name         | owned by |
+      | 1  | User Project | Superman |
+    And there are comments:
+      | id                                   | project_id | user_id | text          | parent_id | is_deleted |
+      | 00000000-0000-0000-0000-000000000001 | 1          | 2       | Hello comment | NULL      |            |
+    And I log in as "Edmin" with the password "123456"
+    When I am on "/admin/user/data-report/2/retrieveUserData"
+    And I wait for the page to be loaded
+    Then I should see "Show stored data for user 'Superman'"
+    And I should see "2012-11-11 11:11:11"
+    And I should see "Hello comment"
+    And I should see "User Project"
+
+  Scenario: Stored user data lists notifications newest first with their date
+    Given there are catro notifications:
+      | id                                   | user     | type    | title        | message | created_at          |
+      | 00000000-0000-0000-0000-0000000000a2 | Superman | default | Older notice | first   | 2024-01-02 10:00:00 |
+      | 00000000-0000-0000-0000-0000000000a1 | Superman | default | Newer notice | second  | 2024-03-04 10:00:00 |
+    And I log in as "Edmin" with the password "123456"
+    When I am on "/admin/user/data-report/2/retrieveUserData"
+    And I wait for the page to be loaded
+    Then I should see text matching "2024-03-04 10:00:00.*2024-01-02 10:00:00"
+    And I should see text matching "Newer notice.*Older notice"

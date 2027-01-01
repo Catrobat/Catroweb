@@ -93,6 +93,35 @@ class ProjectsResponseManager extends AbstractResponseManager
   }
 
   /**
+   * Drops example projects whose underlying project was deleted: they have nothing to show, and clients read
+   * attributes such as project_url from every list entry.
+   *
+   * @param array<Project|SpecialProject> $projects
+   *
+   * @return array<Project|SpecialProject>
+   */
+  private function withoutOrphanedExamples(array $projects): array
+  {
+    return array_values(array_filter(
+      $projects,
+      static fn (Project|SpecialProject $project): bool => !$project instanceof SpecialProject || null !== $project->getProject()
+    ));
+  }
+
+  /**
+   * @param array<Project|SpecialProject> $projects
+   *
+   * @return array<Project|SpecialProject>
+   */
+  private function withoutProjectsHiddenFromCurrentMinor(array $projects): array
+  {
+    return array_values(array_filter(
+      $projects,
+      fn (Project|SpecialProject $project): bool => !$project instanceof Project || !$this->project_manager->isHiddenFromCurrentMinor($project)
+    ));
+  }
+
+  /**
    * @param ?string                                                         $attributes       Comma-separated list of attributes to include into response
    * @param ?array{likes: array<string, int>, comments: array<string, int>} $preloaded_counts Pre-fetched counts to avoid N+1 queries
    */
@@ -109,8 +138,12 @@ class ProjectsResponseManager extends AbstractResponseManager
       $attributes_list = explode(',', $attributes);
     }
 
-    /** @var Project $extraced_project */
+    /** @var Project|null $extraced_project */
     $extraced_project = $project->isExample() ? $project->getProject() : $project;
+    if (null === $extraced_project) {
+      // An example project whose underlying project was deleted has nothing to expose.
+      return new ProjectResponse([]);
+    }
 
     $data = [];
 
@@ -123,7 +156,7 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('author', $attributes_list, true)) {
-      $data['author'] = $extraced_project->getUser()->getUserIdentifier();
+      $data['author'] = $extraced_project->getUser()?->getUserIdentifier() ?? '';
     }
 
     if (in_array('author_id', $attributes_list, true)) {
@@ -181,7 +214,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $project_tags = $extraced_project->getTags();
       /** @var Tag $tag */
       foreach ($project_tags as $tag) {
-        $tags[$tag->getInternalTitle()] = $this->trans($tag->getTitleLtmCode());
+        $tags[$tag->getInternalTitle()] = $this->transForRequest($tag->getTitleLtmCode());
       }
 
       $data['tags'] = $tags;
@@ -192,7 +225,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $project_extensions = $extraced_project->getExtensions();
       /** @var Extension $extension */
       foreach ($project_extensions as $extension) {
-        $extensions[$extension->getInternalTitle()] = $this->trans($extension->getTitleLtmCode());
+        $extensions[$extension->getInternalTitle()] = $this->transForRequest($extension->getTitleLtmCode());
       }
 
       $data['extensions'] = $extensions;
@@ -203,11 +236,7 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('uploaded_string', $attributes_list, true)) {
-      try {
-        $data['uploaded_string'] = $this->time_formatter->format($extraced_project->getUploadedAt()->getTimestamp());
-      } catch (\Exception) {
-        $data['uploaded_string'] = $extraced_project->getUploadedAt()->format(\DateTimeInterface::RFC2822);
-      }
+      $data['uploaded_string'] = $this->time_formatter->formatSince($extraced_project->getUploadedAt());
     }
 
     if (in_array('screenshot', $attributes_list, true)) {
@@ -218,7 +247,7 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('project_url', $attributes_list, true)) {
-      $data['project_url'] = ltrim($this->createProjectLocation($project->getProject()), '/');
+      $data['project_url'] = ltrim($this->createProjectLocation($extraced_project), '/');
     }
 
     if (in_array('download_url', $attributes_list, true)) {
@@ -240,29 +269,41 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('retention_days', $attributes_list, true) || in_array('retention_expiry', $attributes_list, true)) {
-      $retention_days = $this->computeRetentionDays($extraced_project);
+      $retention = $this->storage_lifecycle->getRetentionInfo($extraced_project);
       if (in_array('retention_days', $attributes_list, true)) {
-        $data['retention_days'] = $retention_days;
+        $data['retention_days'] = $retention['remaining'];
       }
       if (in_array('retention_expiry', $attributes_list, true)) {
-        if (StorageLifecycleService::PROTECTED_DAYS === $retention_days) {
-          $data['retention_expiry'] = null;
-        } else {
-          $uploaded = $extraced_project->getUploadedAt();
-          $data['retention_expiry'] = \DateTime::createFromInterface($uploaded)->modify("+{$retention_days} days");
-        }
+        $data['retention_expiry'] = $retention['expiry'];
       }
     }
 
     return new ProjectResponse($data);
   }
 
-  public function createProjectsListResponse(array $projects, int $limit, ?string $attributes = null, int $offset = 0): ProjectsListResponse
+  /**
+   * In the request's language (`hl` cookie or Accept-Language), like uploaded_string. The trait's trans() without a
+   * locale is English, and GET /projects/{id} has no Accept-Language parameter to pass on.
+   */
+  private function transForRequest(string $id): string
   {
-    $has_more = count($projects) > $limit;
-    if ($has_more) {
-      array_pop($projects);
+    return $this->translator->trans($id, [], 'catroweb');
+  }
+
+  public function createProjectsListResponse(array $projects, int $limit, ?string $attributes = null, int $offset = 0, ?bool $has_more = null): ProjectsListResponse
+  {
+    if (null === $has_more) {
+      $has_more = count($projects) > $limit;
+      if ($has_more) {
+        array_pop($projects);
+      }
+      // The offset advances by the rows fetched, also those skipped below, or the next page would repeat rows.
+      $cursor_step = count($projects);
+    } else {
+      $cursor_step = $limit;
     }
+
+    $projects = $this->withoutProjectsHiddenFromCurrentMinor($this->withoutOrphanedExamples($projects));
 
     $preloaded_counts = $this->preloadProjectListCounts($projects);
 
@@ -271,7 +312,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       $data[] = $this->createProjectDataResponse($project, $attributes, $preloaded_counts);
     }
 
-    $next_cursor = ($has_more && [] !== $data) ? $this->encodeCursorFromOffset($offset, count($data)) : null;
+    $next_cursor = ($has_more && $cursor_step > 0) ? $this->encodeCursorFromOffset($offset, $cursor_step) : null;
 
     return new ProjectsListResponse([
       'data' => $data,
@@ -286,6 +327,41 @@ class ProjectsResponseManager extends AbstractResponseManager
    * @param string $sort_by The sort column: 'uploaded_at', 'views', or 'downloads'
    */
   public function createProjectsKeysetResponse(array $projects, int $limit, string $sort_by, ?string $attributes = null): ProjectsListResponse
+  {
+    return $this->finalizeProjectsKeysetResponse(
+      $projects,
+      $limit,
+      $attributes,
+      fn (Project $last, string $last_id): string => match ($sort_by) {
+        'views' => $this->encodeIntKeysetCursor($last->getViews(), $last_id),
+        'downloads' => $this->encodeIntKeysetCursor($last->getDownloads(), $last_id),
+        default => $this->encodeDateKeysetCursor($last->getUploadedAt(), $last_id),
+      },
+    );
+  }
+
+  /**
+   * @param array<string, int> $scores
+   */
+  public function createSimilarProjectsKeysetResponse(array $projects, array $scores, int $limit, ?string $attributes = null): ProjectsListResponse
+  {
+    return $this->finalizeProjectsKeysetResponse(
+      $projects,
+      $limit,
+      $attributes,
+      fn (Project $last, string $last_id): string => $this->encodeScoreKeysetCursor(
+        $scores[$last_id] ?? 0,
+        $last->getDownloads(),
+        $last_id,
+      ),
+    );
+  }
+
+  /**
+   * @param array<Project>                    $projects
+   * @param callable(Project, string): string $build_cursor
+   */
+  private function finalizeProjectsKeysetResponse(array $projects, int $limit, ?string $attributes, callable $build_cursor): ProjectsListResponse
   {
     $has_more = count($projects) > $limit;
     if ($has_more) {
@@ -304,11 +380,7 @@ class ProjectsResponseManager extends AbstractResponseManager
       /** @var Project $last */
       $last = end($projects);
       $last_id = (string) $last->getId();
-      $next_cursor = match ($sort_by) {
-        'views' => $this->encodeIntKeysetCursor($last->getViews(), $last_id),
-        'downloads' => $this->encodeIntKeysetCursor($last->getDownloads(), $last_id),
-        default => $this->encodeDateKeysetCursor($last->getUploadedAt(), $last_id),
-      };
+      $next_cursor = $build_cursor($last, $last_id);
     }
 
     return new ProjectsListResponse([
@@ -353,6 +425,7 @@ class ProjectsResponseManager extends AbstractResponseManager
    */
   public function createProjectsDataResponse(array $projects, ?string $attributes = null): array
   {
+    $projects = $this->withoutOrphanedExamples($projects);
     $preloaded_counts = $this->preloadProjectListCounts($projects);
 
     $response = [];
@@ -361,11 +434,6 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     return $response;
-  }
-
-  private function computeRetentionDays(Project $project): int
-  {
-    return $this->storage_lifecycle->getRetentionInfo($project)['remaining'];
   }
 
   public function createFeaturedProjectResponse(FeaturedProject $featured_project, ?string $attributes = null): FeaturedProjectResponse
@@ -401,10 +469,9 @@ class ProjectsResponseManager extends AbstractResponseManager
 
     if (in_array('url', $attributes_list, true) || in_array('project_url', $attributes_list, true)) {
       $url = $featured_project->getUrl();
-      $project_url = null;
+      $project_url = null !== $project ? ltrim($this->createProjectLocation($project), '/') : null;
       if (null === $url || '' === $url || '0' === $url) {
-        $url = ltrim($this->createProjectLocation($featured_project->getProject()), '/');
-        $project_url = $url;
+        $url = $project_url ?? '';
       }
 
       if (in_array('project_url', $attributes_list, true)) {

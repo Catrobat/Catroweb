@@ -381,6 +381,35 @@ Feature: Registering a new user.
       }
     """
 
+  Scenario: An email address longer than the email column is invalid
+    Given I have the following JSON request body:
+    """
+      {
+        "dry_run": true,
+        "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.cccccccccccccccccccccccccccccccccccccccccccccccccccc.at",
+        "username": "LongEmail",
+        "password": "1234asdf",
+        "date_of_birth": "2000-01-15"
+      }
+    """
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "POST" "/api/users"
+    Then the response status code should be "422"
+    And I should get the json object:
+    """
+      {
+        "error": {
+          "code": 422,
+          "type": "validation_error",
+          "message": "Validation failed",
+          "details": [
+            {"field": "email", "message": "Email invalid"}
+          ]
+        }
+      }
+    """
+
   Scenario: Registering a user should send an email to verify the account
     Given I have the following JSON request body:
     """

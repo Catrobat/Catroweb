@@ -37,14 +37,48 @@ Feature: As a visitor I want to write, see and report comments.
 
 
   Scenario: There should be a commend section on every program page
-    Given I am on "/app/project/1"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "Comments"
     And the element "#add-comment-button" should be visible
+    And the element ".comments-login-hint" should not exist
+
+  Scenario: A guest gets a login link instead of the comments and comes back to the project
+    Given I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element "#project-comments" should contain "Log in to read and write comments"
+    And the element "#add-comment-button" should not exist
+    And the element "#comment-message" should not exist
+    And the element ".single-comment" should not exist
+    When I click "#project-comments .comments-login-hint"
+    And I wait for the page to be loaded
+    Then I should be on "/app/login"
+    When I fill in "_username" with "OtherUser"
+    And I fill in "_password" with "123456"
+    And I press "Login"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the url should match "/app/project/1"
+    And I wait for the element "#comments-wrapper" to contain "c1"
+
+  Scenario: A user under 14 sees neither comments nor the login hint
+    Given there are users:
+      | id | name  | is_minor | consent_status | parent_email   |
+      | 4  | Minor | true     | granted        | parent@test.at |
+    And I log in as "Minor"
+    And I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element "#project-comments" should not exist
+    And the element ".comments-login-hint" should not exist
+    And the element ".single-comment" should not exist
 
   Scenario: It should be possible to toggle the visibility of the post a comment container
-    Given I am on "/app/project/1"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "Comments"
@@ -58,51 +92,26 @@ Feature: As a visitor I want to write, see and report comments.
     But the element "#comment-cancel-button" should be visible
     And the element "#user-comment-wrapper" should be visible
 
-  Scenario: I should not be able to write a comment without being logged in
-    Given I am on "/app/project/1"
-    And I wait for the page to be loaded
-    And I wait for AJAX to finish
-    And I click "#add-comment-button"
-    And I wait for AJAX to finish
-    And I write "hello" in textbox
-    And I wait for AJAX to finish
-    When I click "#comment-post-button"
-    And I wait for the page to be loaded
-    And I wait for AJAX to finish
-    Then I should be on "/app/login"
-
-
-  Scenario: If a logged out user enters a comment into the textbox, it should be remembered throughout the login process and page reloads
-    Given I am on "/app/project/1"
-    And I wait for the page to be loaded
-    And I wait for AJAX to finish
-    And I wait for the element "#name" to contain "project 1"
-    And I click "#add-comment-button"
-    And I wait for AJAX to finish
-    And I write "comment to remember" in textbox
-    And I wait for AJAX to finish
-    When I click "#comment-post-button"
-    And I wait for the page to be loaded
-    And I wait for AJAX to finish
-    Then I should be on "/app/login"
-    And I fill in "_username" with "Catrobat"
-    And I fill in "_password" with "123456"
-    Then I press "Login"
-    And I wait for the page to be loaded
-    And I wait for AJAX to finish
-    Then I should be on "/app/project/1#login"
+  Scenario: A comment draft is only restored on the project it was written for
+    Given I log in as "Catrobat"
     And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     And I wait for the element "#name" to contain "project 1"
-    And I wait for the element "#user-comment-wrapper" to be visible
-    And the element "#add-comment-button" should not be visible
-    And the element "#comment-cancel-button" should be visible
-    And the element "#user-comment-wrapper" should be visible
-    And I click "#comment-post-button"
+    And I click "#add-comment-button"
+    And I wait for the element "#comment-message" to be visible
+    And I write "draft for project 1" in textbox
+    When I am on "/app/project/2"
+    And I wait for the page to be loaded
     And I wait for AJAX to finish
-    Then I should see "comment to remember"
-    And the element ".single-comment" should be visible
+    And I wait for the element "#name" to contain "project 2"
+    Then the element "#user-comment-wrapper" should not be visible
+    And the element "#add-comment-button" should be visible
+    When I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And I wait for the element "#name" to contain "project 1"
+    Then the element "#user-comment-wrapper" should be visible
 
   Scenario: I should be able to write a comment when I am logged in
     Given I log in as "Catrobat"
@@ -120,14 +129,16 @@ Feature: As a visitor I want to write, see and report comments.
     And the element ".single-comment" should be visible
 
   Scenario: I should be able to see existing comments
-    Given I am on "/app/project/1"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "c1"
     But I should not see "c2"
 
   Scenario: I should be able to see the number of replies that belong to a comment - comment with zero replies
-    Given I am on "/app/project/1"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "c1"
@@ -135,7 +146,8 @@ Feature: As a visitor I want to write, see and report comments.
     But I should not see "c2"
 
   Scenario: I should be able to see the number of replies that belong to a comment - comment with more than one reply
-    Given I am on "/app/project/2"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/2"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "c8"
@@ -162,31 +174,36 @@ Feature: As a visitor I want to write, see and report comments.
     But I should not see "c11"
 
   Scenario: I should be able to see the number of replies that belong to a comment - comment with one reply
-    Given I am on "/app/project/4"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/4"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "c12"
     And one of the "#comment-00000000-0000-0000-0000-000000000012 .comment-replies-count span" elements should contain "1"
 
   Scenario: I should be able to see the deleted comments, however, not their text.
-    Given I am on "/app/project/5"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/5"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     And one of the "#comment-00000000-0000-0000-0000-000000000014 .comment-text" elements should contain "**Deleted**"
     And one of the "#comment-00000000-0000-0000-0000-000000000014 .comment-replies-count span" elements should contain "1"
 
+    And the element "#comment-00000000-0000-0000-0000-000000000014 .comment-reply-button" should not exist
     And the element ".comment-translation-button" should not exist
     And the element ".comment-report-button" should not exist
     And the element ".comment-delete-button" should not exist
 
   Scenario: I should not see any comments when there are none
-    Given I am on "/app/project/3"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/3"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then the element ".single-comment" should not exist
 
   Scenario: I should be able to see only the first 5 existing comments (order newest first) without scrolling
-    Given I am on "/app/project/2"
+    Given I log in as "Catrobat"
+    And I am on "/app/project/2"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
     Then I should see "c8"
@@ -203,19 +220,13 @@ Feature: As a visitor I want to write, see and report comments.
     And I wait for AJAX to finish
     Then the element ".comment-report-button" should not exist
 
-  Scenario: When I click the report button and I am not logged in, I should be redirected to the login page
-    Given I am on "/app/project/1"
-    And I wait for the page to be loaded
-    And I wait for AJAX to finish
-    When I click ".comment-report-button"
-    And I wait for AJAX to finish
-    Then I should be on "/app/login"
-
   Scenario: There should be a report dialog with category selection
     Given I log in as "OtherUser"
     And I am on "/app/project/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
+    Then the element "button#comment-report-button-00000000-0000-0000-0000-000000000001[type='button'][aria-label]" should exist
+    And the element "button.comment-reply-button[type='button'][aria-label]" should exist
     When I click "#comment-report-button-00000000-0000-0000-0000-000000000001"
     And I wait 500 milliseconds
     Then I should see "Report"
@@ -295,3 +306,80 @@ Feature: As a visitor I want to write, see and report comments.
     Then I should see "hello"
     When I am on "/app/notifications"
     Then the element "#catro-notification-1" should not exist
+
+  Scenario: A reply written on the comment detail page should be saved under its parent comment
+    Given I log in as "OtherUser"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000001"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click ".add-reply-button"
+    And I write "my reply" in textbox
+    And I click "#comment-post-button"
+    And I wait for AJAX to finish
+    Then I should see "my reply"
+    When I am on "/app/project/1"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "c1"
+    And I should not see "my reply"
+    And one of the "#comment-00000000-0000-0000-0000-000000000001 .comment-replies-count span" elements should contain "1"
+
+  Scenario: A new reply on the comment detail page should be listed first, like after a reload
+    Given I log in as "Catrobat"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#comment-00000000-0000-0000-0000-000000000013 .comment-reply-button"
+    And I write "newest reply" in textbox
+    And I click "#comment-post-button"
+    Then I wait for the element "#comments-wrapper > .single-reply:first-child" to contain "newest reply"
+    When I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the "#comments-wrapper > .single-reply:first-child" element should contain "newest reply"
+
+  Scenario: A reply to a reply on the comment detail page should stay under the comment of the page
+    Given I log in as "Catrobat"
+    And I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#comment-00000000-0000-0000-0000-000000000013 .comment-reply-button"
+    And I write "reply to a reply" in textbox
+    And I click "#comment-post-button"
+    And I wait for AJAX to finish
+    Then I should see "reply to a reply"
+    When I am on "/app/project/comment/00000000-0000-0000-0000-000000000012"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "c13"
+    And I should see "reply to a reply"
+
+  Scenario: Comment detail offers reply controls without project actions
+    Given I log in as "Catrobat"
+    And I go to "/app/project/comment/00000000-0000-0000-0000-000000000001"
+    And I wait for the page to be loaded
+    Then the element "#top-app-bar__btn-report-project" should not exist
+    And the element "#top-app-bar__btn-toggle-visibility" should not exist
+    And the element "#top-app-bar__btn-share-page" should exist
+    When I click ".add-reply-button"
+    Then the element "#user-comment-wrapper" should be visible
+
+  Scenario: A reply's own detail page hides both reply buttons
+    Given I log in as "Catrobat"
+    And I go to "/app/project/comment/00000000-0000-0000-0000-000000000013"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then I should see "c13"
+    And the element "#parent-comment-container .comment-reply-button" should not exist
+    And the element ".add-reply-button" should not exist
+
+  Scenario: A deleted comment's detail page hides reply buttons
+    Given I log in as "Catrobat"
+    And I go to "/app/project/comment/00000000-0000-0000-0000-000000000014"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    Then the element "#parent-comment-container .deleted-comment" should exist
+    And the element "#comments-wrapper" should contain "c15"
+    And the element "#parent-comment-container .comment-reply-button" should not exist
+    And the element ".add-reply-button" should not exist
+    And the element "#comments-wrapper .comment-reply-button" should not exist

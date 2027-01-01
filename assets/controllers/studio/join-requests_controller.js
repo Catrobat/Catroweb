@@ -2,14 +2,21 @@ import { Controller } from '@hotwired/stimulus'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
+  static targets = ['loadMore']
+
   static values = {
     joinRequestsUrl: String,
     studioId: String,
     listElementId: String,
   }
+
+  cursor = null
+  pendingActions = new Set()
+  resolvedDuringListLoad = null
 
   /**
    * Load pending join requests for the studio
@@ -19,28 +26,101 @@ export default class extends Controller {
   async loadJoinRequests() {
     const listElement = document.getElementById(this.listElementIdValue)
     listElement.innerHTML = ''
+    this.cursor = null
+    this.requestsGeneration = (this.requestsGeneration ?? 0) + 1
+    if (this.hasLoadMoreTarget) {
+      this.loadMoreTarget.hidden = true
+      this.loadMoreTarget.disabled = false
+    }
 
+    await this._fetchJoinRequests(listElement)
+  }
+
+  async loadMoreJoinRequests() {
+    if (!this.cursor) return
+    const button = this.loadMoreTarget
+    if (button.disabled) return
+    button.disabled = true
+    const generation = this.requestsGeneration
+    const listElement = document.getElementById(this.listElementIdValue)
     try {
-      const response = await fetch(`${this.joinRequestsUrlValue}?limit=50`, {
+      await this._fetchJoinRequests(listElement)
+    } finally {
+      if (generation === this.requestsGeneration) {
+        button.disabled = false
+      }
+    }
+  }
+
+  async _fetchJoinRequests(listElement) {
+    const generation = this.requestsGeneration
+    const url = new URL(this.joinRequestsUrlValue, window.location.origin)
+    url.searchParams.set('limit', '50')
+    if (this.cursor) {
+      url.searchParams.set('cursor', this.cursor)
+    }
+
+    const resolvedDuringLoad = new Set()
+    this.resolvedDuringListLoad = resolvedDuringLoad
+    try {
+      const response = await fetch(url, {
         credentials: 'same-origin',
       })
+      if (generation !== this.requestsGeneration) {
+        return
+      }
       if (!response.ok) {
+        showSnackbar(
+          '#share-snackbar',
+          this.element.dataset.transError || 'Something went wrong. Please try again.',
+          SnackbarDuration.error,
+        )
         return
       }
 
       const data = await response.json()
-      if (data.data && data.data.length > 0) {
-        data.data.forEach((request) => {
+      if (generation !== this.requestsGeneration) {
+        return
+      }
+
+      this.cursor = data.has_more && data.next_cursor ? data.next_cursor : null
+      if (this.hasLoadMoreTarget) {
+        this.loadMoreTarget.hidden = !this.cursor
+      }
+
+      const pendingRequests = (data.data ?? []).filter(({ id }) => !resolvedDuringLoad.has(id))
+      if (pendingRequests.length > 0) {
+        listElement.querySelectorAll('.join-request-empty').forEach((el) => {
+          el.remove()
+        })
+        pendingRequests.forEach((request) => {
           listElement.appendChild(this._renderJoinRequest(request))
         })
-      } else {
-        const emptyItem = document.createElement('li')
-        emptyItem.className = 'join-request-empty text-muted text-center py-4'
-        emptyItem.textContent = this.element.dataset.transNoRequests || 'No pending join requests.'
-        listElement.appendChild(emptyItem)
       }
+      this._syncEmptyState(listElement)
     } catch (e) {
+      if (generation !== this.requestsGeneration) {
+        return
+      }
       console.error('Failed to load join requests:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transError || 'Something went wrong. Please try again.',
+        SnackbarDuration.error,
+      )
+    } finally {
+      if (this.resolvedDuringListLoad === resolvedDuringLoad) {
+        this.resolvedDuringListLoad = null
+      }
+    }
+  }
+
+  _syncEmptyState(listElement) {
+    if (listElement.children.length === 0 && !this.cursor) {
+      const emptyItem = document.createElement('li')
+      emptyItem.className = 'join-request-empty text-muted text-center py-4'
+      emptyItem.textContent = this.element.dataset.transNoRequests || 'No pending join requests.'
+      listElement.appendChild(emptyItem)
     }
   }
 
@@ -75,20 +155,31 @@ export default class extends Controller {
       </div>
     `
 
-    li.querySelector('.join-request-accept-btn').addEventListener('click', (e) => {
-      this._handleAction(e, request.id, 'accept')
+    this._setActionButtonsDisabled(li, this.pendingActions.has(request.id))
+    li.querySelector('.join-request-accept-btn').addEventListener('click', () => {
+      this._handleAction(request.id, 'accept')
     })
 
-    li.querySelector('.join-request-decline-btn').addEventListener('click', (e) => {
-      this._handleAction(e, request.id, 'decline')
+    li.querySelector('.join-request-decline-btn').addEventListener('click', () => {
+      this._handleAction(request.id, 'decline')
     })
 
     return li
   }
 
-  async _handleAction(event, requestId, action) {
-    const btn = event.currentTarget
-    btn.disabled = true
+  _setActionButtonsDisabled(item, disabled) {
+    item
+      ?.querySelectorAll('.join-request-accept-btn, .join-request-decline-btn')
+      .forEach((button) => {
+        button.disabled = disabled
+      })
+  }
+
+  async _handleAction(requestId, action) {
+    if (this.pendingActions.has(requestId)) return
+    this.pendingActions.add(requestId)
+    const itemId = `join-request-${requestId}`
+    this._setActionButtonsDisabled(document.getElementById(itemId), true)
 
     const baseUrl = this.joinRequestsUrlValue
     const url = `${baseUrl}/${requestId}/${action}`
@@ -100,9 +191,16 @@ export default class extends Controller {
       })
 
       if (response.ok) {
-        const item = document.getElementById(`join-request-${requestId}`)
+        this.resolvedDuringListLoad?.add(requestId)
+        const item = document.getElementById(itemId)
         if (item) {
           item.remove()
+        }
+
+        if (action === 'accept') {
+          document.querySelectorAll('.member_count').forEach((el) => {
+            el.textContent = String((parseInt(el.textContent, 10) || 0) + 1)
+          })
         }
 
         // Update the badge count
@@ -116,14 +214,10 @@ export default class extends Controller {
           }
         }
 
-        // Check if the list is empty now
+        // An in-flight list load will update the empty state when it has rendered.
         const listElement = document.getElementById(this.listElementIdValue)
-        if (listElement && listElement.children.length === 0) {
-          const emptyItem = document.createElement('li')
-          emptyItem.className = 'join-request-empty text-muted text-center py-4'
-          emptyItem.textContent =
-            this.element.dataset.transNoRequests || 'No pending join requests.'
-          listElement.appendChild(emptyItem)
+        if (listElement && !this.resolvedDuringListLoad) {
+          this._syncEmptyState(listElement)
         }
 
         const msgKey = action === 'accept' ? 'transAcceptSuccess' : 'transDeclineSuccess'
@@ -133,8 +227,12 @@ export default class extends Controller {
           this.element.dataset[msgKey] || defaultMsg,
           SnackbarDuration.short,
         )
+      } else if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transError || 'Something went wrong. Please try again.',
+        )
       } else {
-        btn.disabled = false
         showSnackbar(
           '#share-snackbar',
           this.element.dataset.transError || 'Something went wrong. Please try again.',
@@ -142,13 +240,15 @@ export default class extends Controller {
         )
       }
     } catch (e) {
-      btn.disabled = false
       console.error(`Failed to ${action} join request:`, e)
       showSnackbar(
         '#share-snackbar',
         this.element.dataset.transError || 'Something went wrong. Please try again.',
         SnackbarDuration.error,
       )
+    } finally {
+      this.pendingActions.delete(requestId)
+      this._setActionButtonsDisabled(document.getElementById(itemId), false)
     }
   }
 }

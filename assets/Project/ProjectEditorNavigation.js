@@ -1,3 +1,4 @@
+import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
 import { escapeAttr } from '../Components/HtmlEscape'
 import { showCustomTopBarTitle, showDefaultTopBarTitle } from '../Layout/TopBar'
@@ -16,6 +17,7 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
 
   const navBaseUrl = document.getElementById('js-api-routing')?.dataset?.baseUrl || ''
   this.customTranslationApi = new CustomTranslationApi('', navBaseUrl)
+  let translationsRequest = 0
 
   this.translationsText = projectDescriptionCredits.dataset.transTranslations
   this.defaultText = projectDescriptionCredits.dataset.transDefault
@@ -122,21 +124,37 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
   function getLanguages() {
     const routing = document.getElementById('js-api-routing')
     const languagesUrl = routing ? routing.dataset.languages : '/languages'
-    fetch(languagesUrl)
-      .then((response) => response.json())
+    fetch(languagesUrl, { headers: { 'Accept-Language': new AcceptLanguage().get() } })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+        return response.json()
+      })
       .then((data) => {
         self.languages = data
-        self.getTranslations()
       })
       .catch((error) => {
         console.error('Error fetching languages:', error)
       })
+      .finally(() => {
+        self.getTranslations()
+      })
+  }
+
+  this.setOnTranslationsLoaded = (onTranslationsLoaded) => {
+    this.onTranslationsLoaded = onTranslationsLoaded
   }
 
   this.getTranslations = () => {
-    this.customTranslationApi
+    const request = ++translationsRequest
+    return this.customTranslationApi
       .getCustomTranslationLanguages(this.programId)
-      .then(this.showTranslations)
+      .then((languages) => {
+        if (request !== translationsRequest) return
+        this.showTranslations(languages)
+        this.onTranslationsLoaded?.(languages)
+      })
       .catch((error) => {
         console.error('Error fetching translations:', error)
       })

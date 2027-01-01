@@ -36,6 +36,8 @@ class ResetPasswordEmail
   }
 
   /**
+   * @return array{resetToken: \SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordToken}
+   *
    * @throws ResetPasswordExceptionInterface
    */
   public function getContext(): array
@@ -57,12 +59,27 @@ class ResetPasswordEmail
    */
   public function send(): void
   {
-    $this->mailer->send(
-      $this->user->getEmail(),
-      $this->translator->trans('passwordRecovery.subject', [], 'catroweb', $this->locale),
-      $this->getTemplate(),
-      $this->getContext(),
-      'reset'
-    );
+    $context = $this->getContext();
+    $sent = false;
+    try {
+      $sent = $this->mailer->send(
+        $this->user->getEmail(),
+        $this->translator->trans('passwordRecovery.subject', [], 'catroweb', $this->locale),
+        $this->getTemplate(),
+        $context,
+        'reset'
+      );
+      if (!$sent) {
+        throw new \RuntimeException('The password reset email could not be queued.');
+      }
+    } finally {
+      if (!$sent) {
+        try {
+          $this->reset_password_helper->removeResetRequest($context['resetToken']->getToken());
+        } catch (\Throwable) {
+          // Preserve the original delivery failure.
+        }
+      }
+    }
   }
 }

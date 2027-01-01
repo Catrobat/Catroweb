@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Admin\Projects\ApproveProjects;
 
 use App\Admin\Projects\ProjectPreUpdateTrait;
+use App\Admin\Users\UserAdmin;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
@@ -16,13 +17,13 @@ use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\AdminBundle\Form\Type\ModelAutocompleteType;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\AdminBundle\Show\ShowMapper;
 use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
 use Sonata\DoctrineORMAdminBundle\Filter\DateTimeRangeFilter;
 use Sonata\Form\Type\DateTimeRangePickerType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
@@ -52,7 +53,6 @@ class ApproveProjectsAdmin extends AbstractAdmin
     private readonly ProjectManager $project_manager,
     private readonly ExtractedFileRepository $extracted_file_repository,
     protected TokenStorageInterface $security_token_storage,
-    protected ParameterBagInterface $parameter_bag,
   ) {
   }
 
@@ -124,6 +124,10 @@ class ApproveProjectsAdmin extends AbstractAdmin
     $qb->andWhere(
       $qb->expr()->eq($qb->getRootAliases()[0].'.approved', $qb->expr()->literal(false))
     );
+    // Projects hidden by moderation are decided in the moderation queue, not approved here.
+    $qb->andWhere(
+      $qb->expr()->eq($qb->getRootAliases()[0].'.auto_hidden', $qb->expr()->literal(false))
+    );
 
     /* @psalm-suppress LessSpecificReturnStatement, MoreSpecificReturnType */
     return $query; // @phpstan-ignore return.type
@@ -183,7 +187,12 @@ class ApproveProjectsAdmin extends AbstractAdmin
   {
     $form
       ->add('name', TextType::class, ['label' => 'Program name'])
-      ->add('user', EntityType::class, ['class' => User::class])
+      ->add('user', ModelAutocompleteType::class, [
+        'property' => 'username',
+        'target_admin_access_action' => UserAdmin::AUTOCOMPLETE,
+        'btn_add' => false,
+        'strict' => true,
+      ])
     ;
   }
 
@@ -228,8 +237,8 @@ class ApproveProjectsAdmin extends AbstractAdmin
   {
     $collection->remove('create')->remove('delete');
     $collection
-      ->add('approve', $this->getRouterIdParameter().'/approve')
-      ->add('invisible', $this->getRouterIdParameter().'/invisible')
+      ->add('approve', $this->getRouterIdParameter().'/approve', methods: ['POST'])
+      ->add('invisible', $this->getRouterIdParameter().'/invisible', methods: ['POST'])
       ->add('skip', $this->getRouterIdParameter().'/skip')
     ;
   }

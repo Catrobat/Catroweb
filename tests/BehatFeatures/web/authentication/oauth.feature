@@ -71,6 +71,7 @@ Feature:
     And I click "#btn-fake-oauth-submit"
     And I wait for the page to be loaded
     Then I should be on "/app/complete-registration"
+    And the element "#date-of-birth" should have type "date"
     When I fill in "date-of-birth__input" with "2000-06-15"
     And I click "#complete-registration-form button[type=submit]"
     And I wait for the page to be loaded
@@ -79,3 +80,20 @@ Feature:
     And I should see "random username"
     When I click ".swal2-confirm"
     Then I should not see "External account sign in information"
+
+  Scenario: Completing the registration asks only a child for a parent email
+    Given I am on "/app/login"
+    And I wait for the page to be loaded
+    When I click "#btn-login-google"
+    And I wait for the page to be loaded
+    And I fill in "email" with "new-oauth-child@catrobat.org"
+    And I fill in "first_name" with "New"
+    And I fill in "last_name" with "Child"
+    And I click "#btn-fake-oauth-submit"
+    And I wait for the page to be loaded
+    Then I should be on "/app/complete-registration"
+    And the element "#parent-email" should not be visible
+    When I fill in "date-of-birth__input" with "2022-06-15"
+    Then the element "#parent-email" should be visible
+    When I fill in "date-of-birth__input" with "2000-06-15"
+    Then the element "#parent-email" should not be visible

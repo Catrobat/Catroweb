@@ -74,10 +74,33 @@ final class ProjectsRequestValidatorTest extends TestCase
   }
 
   #[Group('unit')]
-  public function testValidateUpdateRequestWithEmptyName(): void
+  #[DataProvider('projectTextLimits')]
+  public function testProjectTextLimitsMatchEditor(string $field, int $limit): void
+  {
+    // The emoji takes two UTF-16 code units in the editor.
+    $text = str_repeat('界', $limit - 2).'🎮';
+    $request = new UpdateProjectRequest([$field => $text]);
+    $this->assertFalse($this->validator->validateUpdateRequest($request, 'en')->hasError());
+
+    $request = new UpdateProjectRequest([$field => $text.'界']);
+    $this->assertArrayHasKey($field, $this->validator->validateUpdateRequest($request, 'en')->getErrors());
+  }
+
+  public static function projectTextLimits(): array
+  {
+    return [
+      'name' => ['name', 255],
+      'description' => ['description', 10_000],
+      'credits' => ['credits', 3_000],
+    ];
+  }
+
+  #[Group('unit')]
+  #[DataProvider('blankNameProvider')]
+  public function testValidateUpdateRequestWithEmptyName(string $name): void
   {
     $request = new UpdateProjectRequest([
-      'name' => '',
+      'name' => $name,
       'description' => 'Valid description',
       'credits' => '',
       'private' => false,
@@ -86,6 +109,18 @@ final class ProjectsRequestValidatorTest extends TestCase
     $result = $this->validator->validateUpdateRequest($request, 'en');
     $this->assertTrue($result->hasError());
     $this->assertSame('api.project.nameEmpty', $result->getError('name'));
+  }
+
+  /**
+   * @return array<string, array{string}>
+   */
+  public static function blankNameProvider(): array
+  {
+    return [
+      'empty' => [''],
+      'spaces' => ['   '],
+      'unicode whitespace' => ["\u{00A0}\u{3000}"],
+    ];
   }
 
   #[Group('unit')]

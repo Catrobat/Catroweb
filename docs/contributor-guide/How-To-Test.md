@@ -27,12 +27,23 @@ Failure artifacts: `tests/TestReports/TestScreenshots/`, `tests/TestReports/Beha
 
 ## Static analysis
 
+`yarn` is only installed on the host, not in `app.catroweb`. Running the full `yarn test` / `yarn fix` on the host also requires **PHP 8.5** and `composer install` (for `test-php` and `test-twig`).
+
+If you use Docker without local PHP/Composer, run JS/CSS/Markdown/YAML checks on the host and PHP/Symfony checks inside `app.catroweb`:
+
 ```bash
+# On the host (Node + Yarn):
+yarn test-js && yarn test-css && yarn test-asset
+# Or, with local PHP 8.5 + composer install:
 yarn test     # Biome (JS/JSON/CSS), Prettier (MD/YAML), PHP-CS-Fixer, Twig CS Fixer
 yarn fix
-bin/phpstan analyse
-bin/psalm
-bin/console lint:twig templates/
-bin/console lint:yaml translations/ config/ .github/ docker/
-bin/console lint:container
+
+# Inside Docker (docker exec -it app.catroweb ...):
+docker exec -it app.catroweb bin/php-cs-fixer fix --dry-run --allow-risky=yes --verbose --format=txt
+docker exec -it app.catroweb bin/twig-cs-fixer lint
+docker exec -it app.catroweb bin/phpstan analyse
+docker exec -it app.catroweb bin/psalm
+docker exec -it app.catroweb bin/console lint:twig templates/
+docker exec -it app.catroweb bin/console lint:yaml translations/ config/ .github/ docker/
+docker exec -it app.catroweb bin/console lint:container
 ```

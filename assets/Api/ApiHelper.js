@@ -1,6 +1,7 @@
 /* global globalConfiguration */
 
 import MessageDialogs from '../Components/MessageDialogs'
+import AcceptLanguage from './AcceptLanguage.js'
 
 export class ApiFetch {
   constructor(url, method = 'GET', data = undefined, expect = 'none') {
@@ -14,7 +15,8 @@ export class ApiFetch {
     const config = {
       method: this.method,
       credentials: 'same-origin',
-      headers: {},
+      // The API words its validation errors in this language, else in the browser's.
+      headers: { 'Accept-Language': new AcceptLanguage().get() },
     }
 
     if (this.data !== undefined) {
@@ -29,26 +31,35 @@ export class ApiFetch {
     const response = await this.generateAuthenticatedFetch()
 
     let data
-    switch (this.expect) {
-      case 'json':
-        data = await response.json()
-        break
-      case 'text':
-        data = await response.text()
-        break
-      case 'blob':
-        data = await response.blob()
-        break
-      case 'arrayBuffer':
-        data = await response.arrayBuffer()
-        break
+    try {
+      switch (this.expect) {
+        case 'json':
+          data = await response.json()
+          break
+        case 'text':
+          data = await response.text()
+          break
+        case 'blob':
+          data = await response.blob()
+          break
+        case 'arrayBuffer':
+          data = await response.arrayBuffer()
+          break
+      }
+    } catch (cause) {
+      if (response.ok) throw cause
+      const error = new Error(`ERROR ${response.status}: Failed to read response body`, { cause })
+      error.status = response.status
+      throw error
     }
 
     if (response.ok) {
       return Promise.resolve(data)
     } else {
       const errorMessage = `ERROR ${response.status}: ${JSON.stringify(data)}`
-      return Promise.reject(new Error(errorMessage))
+      const error = new Error(errorMessage)
+      error.status = response.status
+      return Promise.reject(error)
     }
   }
 }
@@ -79,7 +90,7 @@ export class ApiPatchFetch {
   run() {
     new ApiFetch(this.url, 'PATCH', this.data)
       .generateAuthenticatedFetch()
-      .then((response) => {
+      .then(async (response) => {
         switch (response.status) {
           case 204:
             if (typeof this.successCallback === 'function') {
@@ -92,7 +103,7 @@ export class ApiPatchFetch {
             MessageDialogs.showErrorMessage(globalConfiguration.messages.authenticationErrorText)
             break
           case 422:
-            response.json().then((body) => {
+            await response.json().then((body) => {
               console.error(`${this.componentName} ERROR 422`, body, response)
               const details = body?.error?.details
               if (Array.isArray(details)) {
@@ -106,7 +117,7 @@ export class ApiPatchFetch {
             break
           default:
             console.error(`${this.componentName} ERROR ${response.status}`, response)
-            if (Object.hasOwn(this.otherErrorMessages, response.status)) {
+            if (Object.hasOwn(this.otherErrorMessages ?? {}, response.status)) {
               const errorHandler = this.otherErrorMessages[response.status]
               if (typeof errorHandler === 'function') {
                 errorHandler(response)
@@ -168,7 +179,7 @@ export class ApiDeleteFetch {
             break
           default:
             console.error(`${this.componentName} ERROR ${response.status}`, response)
-            if (Object.hasOwn(this.otherErrorMessages, response.status)) {
+            if (Object.hasOwn(this.otherErrorMessages ?? {}, response.status)) {
               const errorHandler = this.otherErrorMessages[response.status]
               if (typeof errorHandler === 'function') {
                 errorHandler(response)

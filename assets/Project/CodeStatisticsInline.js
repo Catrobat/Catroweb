@@ -303,6 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const chevron = toggleBtn.querySelector('.project-section-toggle__chevron')
   const statsUrl = container.dataset.statsUrl
   let loaded = false
+  let loading = false
 
   toggleBtn.addEventListener('click', async () => {
     const isHidden = panel.classList.contains('d-none')
@@ -311,8 +312,13 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.classList.remove('d-none')
       toggleBtn.setAttribute('aria-expanded', 'true')
       chevron.textContent = 'expand_less'
-      if (!loaded && statsUrl) {
-        loaded = await loadStats(statsUrl, container, panel)
+      if (!loaded && !loading && statsUrl) {
+        loading = true
+        try {
+          loaded = await loadStats(statsUrl, container, panel)
+        } finally {
+          loading = false
+        }
       }
     } else {
       panel.classList.add('d-none')

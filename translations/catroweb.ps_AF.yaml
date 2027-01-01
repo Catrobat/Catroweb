@@ -44,6 +44,7 @@ doesNotExist: 'غوښتل شوې سرچینه شتون نه لري.'
 pleaseTryAgain: 'مهرباني وکړه بیا هڅه وکړه!'
 tryAgainButton: 'بیا هڅه وکړه'
 more: 'نور'
+moreOptions: 'نور اختیارونه'
 show-more: 'نور وښیه'
 more-information: 'نور مالومات'
 less-information: 'لږ معلومات'
@@ -153,11 +154,13 @@ project:
     هو، حذف یې کړه!
     لغوه کړه
   my_projects: زما پروژې
+  following: 'د هغو کسانو نوي چې تاسو یې تعقیبوئ'
   trending: 'مخ پر ودې پروژې'
   popular: 'مشهورې پروژې'
   random: 'تصادفي پروژې'
   browse:
     explore: 'پروژې وپلټه'
+    sort: 'د سپړنې پروژې ترتیب کړئ'
     no_projects: 'تا تر اوسه هیڅ پروژه نه ده جوړه کړې'
     no_explore: 'هیڅ پروژه ونه موندل شوه'
     load_more: 'نور راوړه'
@@ -169,6 +172,8 @@ project:
     tooltip: 'پروژې د یوې مودې غیرفعالیت وروسته په اوتومات ډول لرې کېږي. ډېر ډاونلوډونه ترلاسه کړه یا په منظم ډول ننوځه څو ساتنه اوږده کړې.'
     tooltip_protected: 'دا پروژه خوندي ده او په اوتومات ډول به نه حذف کېږي.'
   downloads: '%downloads% ډاونلوډونه'
+  recent_downloads: 'تېرې ۳۰ ورځې: %downloads%'
+  recent_downloads_scope: 'یوازې هغه کارنان چې خپل حساب ته ننوتلي دي'
   views: '%views% کتنې'
   likes:
     likersTitle: 'هغه کسان چې دې پروژې ته یې غبرګون ښودلی'
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: 'خپل ایمیل پته تایید کړه'
   welcome: 'Catrobat ته ښه راغلاست!'
   greeting: 'د نوم لیکنې مننه! مهرباني وکړه د پیل لپاره خپل ایمیل پته تایید کړه.'
-  message: 'د خپل ایمیل د تایید لپاره لاندې تڼۍ کلیک کړه. دا لینک تر %time% پورې اعتبار لري او یوازې یو ځل کارول کېدای شي.'
+  message: 'د خپل ایمیل د تایید لپاره لاندې تڼۍ کلیک کړه. دا لینک د 24 ساعتونو لپاره اعتبار لري او یوازې یو ځل کارول کېدای شي.'
   button: 'ایمیل پته تایید کړه'
   ignore: 'که تا د Catrobat حساب نه وي جوړ کړی، کولی شې دا ایمیل له پامه وغورځوې.'
   autoDelete: 'تایید نه شوي حسابونه له 30 ورځو وروسته په اوتومات ډول حذف کېږي.'
@@ -285,7 +290,7 @@ parent:
       text: 'د اروپايي اتحادیې د ماشومانو د ساتنې د مقرراتو (GDPR) او COPPA له مخې، ته حق لرې چې: هغه معلومات وګورې چې موږ یې ستا د ماشوم په اړه لرو، د هغو معلوماتو د کاپي غوښتنه وکړې، هر وخت خپل رضایت بېرته واخلې (چې حساب محدودوي)، او د خپل ماشوم د حساب او ټولو اړوندو معلوماتو د تل لپاره حذف کولو غوښتنه وکړې.'
     minorRestrictions:
       title: 'پر کم عمره حسابونو کوم محدودیتونه پلي کېږي؟'
-      text: 'د 16 کلونو څخه کم عمر کاروونکي نه شي کولی تبصرې ولیکي یا ولولي، نور کاروونکي تعقیب کړي، یا هغه منځپانګه وګوري چې د ماشومانو لپاره نامناسبه په نښه شوې. دوی لا هم کولی شي پروژې جوړې او پورته کړي، عامه پروژې وپلټي، او پر پروژو د خوښې غبرګون وښيي. دا محدودیتونه د یوه خوندي زده کړې چاپېریال د برابرولو لپاره دي.'
+      text: 'د 14 کلونو څخه کم عمر کاروونکي نه شي کولی تبصرې ولیکي یا ولولي، نور کاروونکي تعقیب کړي، یا هغه منځپانګه وګوري چې د ماشومانو لپاره نامناسبه په نښه شوې. دوی لا هم کولی شي پروژې جوړې او پورته کړي، عامه پروژې وپلټي، او پر پروژو د خوښې غبرګون وښيي. دا محدودیتونه د یوه خوندي زده کړې چاپېریال د برابرولو لپاره دي.'
     manageButton: 'د خپل ماشوم حساب اداره کړه'
   portal:
     title: 'د والدینو پورټال'
@@ -431,8 +436,10 @@ menu:
   mediaLibrary: د رسنیو کتابتون
   studio: 'سټوډیوګانې'
   language: ژبه
+  noLanguageOptionsAvailable: هیڅ ژبه شتون نلري
 login:
   login: د ننه کیدل
+  commentsHint: د تبصرو لوستلو او لیکلو لپاره ننوځه
   button:
     loginNow: اوس ننوتل
     createAccount: ګڼون جوړول
@@ -442,6 +449,7 @@ login:
     or: "یا"
   passOrUser: 'ستا پټنوم یا کارن نوم غلط و.'
   accountSuspended: 'ستا حساب ځنډول شوی دی. که فکر کوې دا تېروتنه ده، مهرباني وکړه له ملاتړ سره اړیکه ونیسه.'
+  tooManyAttempts: 'ډېرې هڅې. مهرباني وکړه څو دقیقې انتظار وکړه او بیا هڅه وکړه.'
   recoverPassSend: 'ستا ایمیل پتې ته یو ایمیل ولېږل شو. مهرباني وکړه خپل ان باکس وګوره.'
   alreadyReset: د دې کارونکي لپاره پاسورډ لا دمخه په تیرو 24 ساعتونو کې غوښتل شوی.
   username: کارن نوم
@@ -467,6 +475,10 @@ registration:
     helpTitle: 'ایمیل دې ترلاسه نه کړ؟'
     hint: 'خپل سپام فولډر وګوره. لینک د 24 ساعتونو لپاره اعتبار لري.'
     resendButton: 'د تایید ایمیل بیا ولېږه'
+    wrongEmail: 'ایمیل پته دې غلطه ولیکله؟'
+    changeButton: 'د ایمیل پته بدله کړه'
+    changed: 'وشو! موږ سمې شوې پتې ته نوی د تایید ایمیل ولېږه.'
+    rateLimited: 'تا نن ورځ خپل د ایمیل پته ډیرې ځله بدله کړې. مهرباني وکړه سبا بیا هڅه وکړه.'
   consentPending:
     title: 'د والدینو رضایت ته په تمه'
     message: 'ستا ایمیل تایید شو! مخکې له دې چې پلاتفورم په بشپړه توګه وکاروې، یو والد یا سرپرست باید رضایت ورکړي.'
@@ -475,6 +487,9 @@ registration:
     hint: 'له خپل والد څخه وغواړه چې خپل سپام فولډر وګوري. لینک د 24 ساعتونو لپاره اعتبار لري.'
     resendButton: 'د رضایت ایمیل بیا ولېږه'
     wrongEmail: 'د والد غلط ایمیل دې ولیکه؟'
+    newEmailPlaceholder: د مور یا پلار نوی ایمیل
+    changeButton: ایمیل بدل کړئ
+    afterConsent: "ایا ستا مور یا پلار دمخه موافقه کړې ده؟ اضافي برېښنالیک نه لېږل کېږي. د دوام لپاره یوازې دا پاڼه بیا پورته کړه."
   consentRevoked:
     title: 'د والدینو رضایت بېرته واخیستل شو'
     message: 'ستا والد یا سرپرست ستا د حساب لپاره رضایت بېرته اخیستی. ستا حساب به تر هغه محدود فعالیت ولري چې بیا رضایت ورکړل شي.'
@@ -534,6 +549,8 @@ user:
     this_week: 'د دې اونۍ غوره جوړونکي'
     points: 'نمرې'
 api:
+  comment:
+    messageTooLong: 'تبصره ډېره اوږده ده'
   registerUser:
     emailMissing: 'بریښنالیک ورک دی'
     emailEmpty: 'بریښنالیک خالي نه وي'
@@ -559,6 +576,8 @@ api:
     parentEmailMissing: 'د 14 کلونو څخه کم عمر کاروونکو لپاره د والد ایمیل اړین دی'
     parentEmailInvalid: 'د والد ایمیل ناسم دی'
     parentEmailSameAsUser: 'د والد ایمیل باید ستا له خپل ایمیل پتې سره توپیر ولري'
+    aboutTooLong: 'د "زما په اړه" متن ډیر اوږد دی'
+    currentlyWorkingOnTooLong: 'د "اوس مهال پر دې کار کوم" متن ډیر اوږد دی'
   updateUser:
     currentPasswordMissing: 'اوسنی پټنوم نشته'
     currentPasswordWrong: 'اوسنی پټنوم غلط دی'
@@ -599,6 +618,7 @@ admin:
     removableObjects: د لرې کولو وړ توکي
 recommender:
   moreFromThisUser: د %username% څخه نور
+  similarProjects: ورته پروژې
 codeview:
   title: 'کوډ لید'
 codeView:
@@ -690,6 +710,7 @@ catro-notifications:
   noProjects: 'داسې ښکاري چې د پروژو هیڅ خبرتیا نه لرې.'
   studio-deletion-warning:
     message: 'ستا سټوډیو "%studio_name%" هېڅ پروژه نه لري او په ۹۰ ورځو کې پکې هېڅ نه دي شوي. په %days% ورځو کې به ړنګه شي، مګر دا چې ته پکې یوه پروژه ورزیاته کړې.'
+    requester: 'هغه سټوډیو "%studio_name%" چې تا ورسره د یوځای کېدو غوښتنه کړې، هېڅ پروژه نه لري او په ۹۰ ورځو کې پکې هېڅ نه دي شوي. په %days% ورځو کې به ستا له غوښتنې سره یوځای ړنګه شي.'
   project-files-lost:
     message: 'د سرور یوې تېروتنې ستا د %count% پروژو فایلونه ورک کړل: %projects%. دا تر هغه پټې دي چې ته یې له Pocket Code څخه بیا پورته کړې. هغه پروژې چې په ۱۴ ورځو کې بیا پورته نه شي، ړنګې به شي.'
     more: 'او %count% نورې'
@@ -698,6 +719,33 @@ catro-notifications:
     deletion: 'پټه منځپانګه به د پټېدو نه %days% ورځې وروسته ړنګه شي، مګر دا چې ته یې سمه کړې یا اعتراض وکړې.'
   moderation-hidden:
     message: 'یوه منځګړي ستا د منځپانګې په اړه یو راپور وکوت او هغه یې پټه کړه ځکه چې زموږ د ټولنې قواعد ماتوي.'
+  moderation-avatar-removed:
+    message: 'ستا د پروفایل انځور لرې شو، ځکه چې د لویانو منځپانګې ته ورته و. ته کولی شې بل انځور پورته کړې.'
+  report-result:
+    accepted:
+      project: 'د یوې پروژې په اړه ستا راپور وکتل شو او ومنل شو.'
+      comment: 'د یوې تبصرې په اړه ستا راپور وکتل شو او ومنل شو.'
+      user: 'د یو کاروونکي په اړه ستا راپور وکتل شو او ومنل شو.'
+      studio: 'د یوې سټوډیو په اړه ستا راپور وکتل شو او ومنل شو.'
+    rejected:
+      project: 'د یوې پروژې په اړه ستا راپور وکتل شو او رد شو.'
+      comment: 'د یوې تبصرې په اړه ستا راپور وکتل شو او رد شو.'
+      user: 'د یو کاروونکي په اړه ستا راپور وکتل شو او رد شو.'
+      studio: 'د یوې سټوډیو په اړه ستا راپور وکتل شو او رد شو.'
+  appeal-result:
+    approved:
+      project: 'د خپلې پروژې "%name%" په اړه ستا اعتراض ومنل شو.'
+      comment: 'د خپلې تبصرې "%name%" په اړه ستا اعتراض ومنل شو.'
+      user: 'د خپل پروفایل "%name%" په اړه ستا اعتراض ومنل شو.'
+      studio: 'د سټوډیو "%name%" په اړه ستا اعتراض ومنل شو.'
+    rejected:
+      project: 'د خپلې پروژې "%name%" په اړه ستا اعتراض رد شو.'
+      comment: 'د خپلې تبصرې "%name%" په اړه ستا اعتراض رد شو.'
+      user: 'د خپل پروفایل "%name%" په اړه ستا اعتراض رد شو.'
+      studio: 'د سټوډیو "%name%" په اړه ستا اعتراض رد شو.'
+    visible: 'ستا منځپانګه اوس بیا ښکاري.'
+    suspended: 'کله چې ستا حساب نور ځنډول شوی نه وي، ستا منځپانګه به بیا ښکاره شي.'
+    note: 'لامل: %note%'
   moderation-reason:
     image: '{1}یو انځور (%names%) د لویانو منځپانګې ته ورته و.|]1,Inf]ځینې انځورونه (%names%) د لویانو منځپانګې ته ورته وو.'
     screenshot: 'سکرین شاټ د لویانو منځپانګې ته ورته و.'
@@ -968,6 +1016,8 @@ studio:
       studio_description: 'تفصیل'
       toggle_allow_comments: 'تبصرې'
       toggle_privacy: 'عامه'
+      save_success: تنظیمات خوندي شول.
+      save_error: تنظیمات خوندي کول ناکام شول.
     banned: 'ته له دې سټوډیو سره نه شې یوځای کېدای.'
     invites:
       title: 'د بلنې کوډونه'
@@ -991,6 +1041,7 @@ studio:
     invalid: 'دا کوډ سم نه دی. کېدای شي موده یې پای ته رسېدلې وي یا لغوه شوی وي.'
     banned: 'ته له دې سټوډیو څخه منع شوی یې.'
     rate_limited: 'ډېرې هڅې. مهرباني وکړه څو دقیقې انتظار وکړه او بیا هڅه وکړه.'
+  checkout_this_studio: دا د کاتروبات سټوډیو وګورئ
 media_library:
   file:
     size: 'اندازه: %size%'
@@ -1005,6 +1056,7 @@ media_library:
   assets_count: 'توکي'
   view_all: 'ټول وګوره'
   back_to_app: 'اپ ته بېرته'
+  play_sound: '%name% غږول'
 snackbar:
   project_not_found: 'غوښتنه شوې پروژه شتون نلري'
   project_not_for_kids: 'پروژه د ماشومانو لپاره ناخوندي په نښه شوه!'
@@ -1016,8 +1068,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'اضافي معلومات: additionalInfo'
     feature_1: 'ځانګړتیا featureName له maintenanceStart څخه تر maintenanceEnd پورې شتون نه لري'
-    feature_2: 'ځانګړتیا'
-    feature_3: 'ځانګړتیا'
+    feature_2: 'د featureName ځانګړتیا اوس مهال شتون نلري'
 MarkNotForKids: 'د ماشومانو لپاره ناخوندي په نښه کړه'
 MarkSafeForKids: 'د ماشومانو لپاره خوندي په نښه کړه'
 notForKids:
@@ -1027,7 +1078,26 @@ notForKids:
   confirmYes: 'هو، دوام ورکړه!'
 moderation:
   report:
-    title: 'پر دې %content_type% راپور ورکړه'
+    title_project: "پر دې پروژې راپور ورکړه"
+    title_comment: "پر دې تبصرې راپور ورکړه"
+    title_user: "پر دې کاروونکي راپور ورکړه"
+    title_studio: "پر دې سټوډیو راپور ورکړه"
+    note_label: "نور توضیحات"
+    select_category: "مهرباني وکړه یو کټګوري وټاکه"
+    category:
+      copyright: "د کاپي حق"
+      sexual_content: "جنسي منځپانګه"
+      graphic_violence: "سخت تاوتریخوالی"
+      hateful_content: "د کرکې منځپانګه"
+      improper_rating: "ناسمه کچه"
+      spam: "سپیم"
+      other: "نور"
+      inappropriate: "ناوړه"
+      harassment: "ځورول"
+      impersonation: "د بل چا نقل"
+      inappropriate_profile: "ناوړه پروفایل"
+      spam_account: "د سپیم حساب"
+      inappropriate_content: "ناوړه منځپانګه"
     reason_placeholder: 'مهرباني وکړه ووایه چې ولې پر دې راپور ورکوې...'
     submit: 'راپور وسپاره'
     success: 'ستا راپور وسپارل شو. مننه.'
@@ -1037,10 +1107,27 @@ moderation:
     unverified: 'مهرباني وکړه ډاډ ترلاسه کړه چې ننوتلی یې او د حساب ایمیل دې تایید شوی دی.'
     rate_limited: 'ته ډېر ژر ژر راپورونه سپارې. مهرباني وکړه لږ صبر وکړه او بیا هڅه وکړه.'
     suspended: 'ستا حساب ځنډول شوی دی.'
+  my_reports:
+    title: "زما راپورونه"
+    all: "ټول"
+    pending: "په تمه"
+    accepted: "منل شوي"
+    rejected: "رد شوي"
+    empty_all: "تاسو تر اوسه هیڅ راپور نه دی ورکړی."
+    empty_pending: "هیڅ په تمه راپور نشته."
+    empty_accepted: "هیڅ منل شوی راپور نشته."
+    empty_rejected: "هیڅ رد شوی راپور نشته."
+    report_project: "د پروژې راپور"
+    report_comment: "د تبصرې راپور"
+    report_user: "د کاروونکي راپور"
+    report_studio: "د سټوډیو راپور"
+    category: "کټګوري: %category%"
+    resolved: "حل شو: %date%"
   appeal:
     button: 'اعتراض'
     title: 'پر دې پرېکړې اعتراض وکړه'
     placeholder: 'ووایه چې ولې دا منځپانګه باید پټه نه شي...'
+    reason_required: 'د خپل اعتراض دلیل ولیکه.'
     submit: 'اعتراض وسپاره'
     cancel: 'لغوه کړه'
     success: 'ستا اعتراض د بیاکتنې لپاره وسپارل شو.'
@@ -1065,6 +1152,11 @@ inactiveAccount:
   title: 'موږ دې یادوو!'
   content: 'تا دوه کاله کېږي چې خپل د Catrobat حساب "%username%" ته نه یې ننوتی او په دې کې هېڅ پروژه یا تبصره نشته. د دې لپاره چې زموږ ټولنه ژوندۍ پاتې شي، موږ به یې په %days% ورځو کې ړنګ کړو. که غواړې چې وې ساتې، یوازې یو ځل ننوځه.'
   button: 'ننوځه چې حساب مې پاتې شي'
+
+emailChanged:
+  subject: 'ستا د Catrobat حساب د برېښنالیک پته بدله شوه'
+  content: 'ستا د Catrobat حساب "%username%" د برېښنالیک پته همدا اوس بدله شوه. له دې وروسته به موږ خپل برېښنالیکونه نوې پتې ته لېږو.'
+  notYou: 'که دا بدلون تا نه وي کړی، سمدستي موږ ته په %supportEmail% ولیکه چې موږ درسره مرسته وکړو.'
 
 docs:
   play_example: "یوه بېلګه وچلوه"
@@ -1093,6 +1185,8 @@ docs:
   video: "ویډیو وچلوئ (له YouTube څخه بارېږي)"
   comments: "نظرونه او لارښوونې"
   comments_empty: "لا تر اوسه کوم نظر نشته. کوم څه روښانه نه دي، که کومه لارښوونه لرې؟ دلته یې ولیکه."
+  show_replies: "ځوابونه وښیه (%count%)"
+  loading_replies: "ځوابونه پورته کېږي…"
   reference_jump:
     start: "پیل کړه"
     move: "وخوځوه"
@@ -1109,3 +1203,32 @@ docs:
     no_prose: "تر اوسه چا دا بلاک نه دی تشریح کړی. ته لومړی تشریح لیکلی شې."
     setting: "په اپلیکیشن کې د دې بلاک لیدلو لپاره، په ترتیباتو کې «%setting%» فعال کړه."
     empty: "د بلاکونو لارښود اوس شتون نه لري."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

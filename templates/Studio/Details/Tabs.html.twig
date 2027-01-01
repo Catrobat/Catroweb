@@ -4,7 +4,9 @@
   <md-primary-tab id="projects-tab" active aria-controls="projects-pane">
     <span class="tab-text">{{ 'studio.details.projects.title'|trans({}, 'catroweb') }}&nbsp;<span id="projects-count"><span class="skeleton studio-detail__tab-count-skeleton js-studio-header-skeleton"></span></span></span>
   </md-primary-tab>
-  <md-primary-tab id="comments-tab" aria-controls="comments-pane">
-    <span class="tab-text">{{ 'studio.details.comments.title'|trans({}, 'catroweb') }}&nbsp;(<span id="comments-count" data-studio--comment-target="count"><span class="skeleton studio-detail__tab-count-skeleton js-studio-header-skeleton"></span></span>)</span>
-  </md-primary-tab>
+  {% if not app.user or not app.user.isMinor() %}
+    <md-primary-tab id="comments-tab" aria-controls="comments-pane">
+      <span class="tab-text">{{ 'studio.details.comments.title'|trans({}, 'catroweb') }}&nbsp;(<span id="comments-count"><span class="skeleton studio-detail__tab-count-skeleton js-studio-header-skeleton"></span></span>)</span>
+    </md-primary-tab>
+  {% endif %}
 </md-tabs>

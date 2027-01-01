@@ -75,6 +75,7 @@ class NotificationsApiTest extends TestCase
 
     $this->assertEquals(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(NotificationsCountResponse::class, $response);
+    $this->assertSame('private, no-store', $response_headers['Cache-Control']);
   }
 
   #[Group('unit')]

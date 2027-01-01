@@ -18,6 +18,7 @@ import org.catrobat.catroid.content.bricks.Brick;
 import org.catrobat.catroid.content.bricks.ForeverBrick;
 import org.catrobat.catroid.content.bricks.MoveNStepsBrick;
 import org.catrobat.catroid.content.bricks.PenDownBrick;
+import org.catrobat.catroid.content.bricks.SetPenColorBrick;
 import org.catrobat.catroid.content.bricks.TurnRightBrick;
 import org.catrobat.catroid.formulaeditor.SensorHandler;
 import org.catrobat.catroid.formulaeditor.SensorLoudness;
@@ -36,6 +37,8 @@ import org.catrobat.web.loader.Sounds;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.browser.Window;
 
+import java.util.TimeZone;
+
 public class WebLauncher {
 	public static void main(String[] args) {
 		// XStream sniffs the JVM from these; TeaVM leaves them unset.
@@ -44,6 +47,7 @@ public class WebLauncher {
 			System.setProperty(key, "TeaVM");
 		}
 		System.setProperty("java.specification.version", "21");
+		TimeZone.setDefault(TimeZone.getTimeZone(timeZone())); // TeaVM's default is GMT; the date and time sensors use it
 		ActionRegistry.registerAll();
 		SensorHandler.getInstance(WebContext.INSTANCE); // StageResourceHolder's job on Android; sensor formulas read it
 		ProjectManager projectManager;
@@ -120,13 +124,19 @@ public class WebLauncher {
 		};
 		StageListener stage = new StageListener() {
 			private boolean restartRequested;
+			private boolean looksLoaded;
 
 			@Override
 			public void create() {
-				// gdx-teavm keeps local files in IndexedDB and reloads them on every start; looks are per play.
-				((WebFiles) Gdx.files).localStorage = new MemoryFileStorage();
-				if (!projectId.isEmpty()) {
-					ProjectLoader.loadLooks(project, projectId); // needs Gdx.files, which exists from here on
+				// Catroid calls create() again when a scene starts or restarts: the looks loaded for this play stay,
+				// clones copy their files from there.
+				if (!looksLoaded) {
+					// gdx-teavm keeps local files in IndexedDB and reloads them on every start; looks are per play.
+					((WebFiles) Gdx.files).localStorage = new MemoryFileStorage();
+					if (!projectId.isEmpty()) {
+						ProjectLoader.loadLooks(project, projectId); // needs Gdx.files, which exists from here on
+					}
+					looksLoaded = true;
 				}
 				// A fresh Android GL context clears to transparent; the pen and plot buffers rely on it.
 				Gdx.gl.glClearColor(0f, 0f, 0f, 0f);
@@ -146,6 +156,7 @@ public class WebLauncher {
 				boolean restart = restartRequested;
 				if (restart) {
 					restartRequested = false;
+					TimeZone.setDefault(TimeZone.getTimeZone(timeZone())); // it may have changed since the player started
 					for (Scene scene : project.getSceneList()) {
 						for (Sprite sprite : scene.getSpriteList()) {
 							sprite.getIdToEventThreadMap().clear();
@@ -196,6 +207,10 @@ public class WebLauncher {
 		}
 	}
 
+	/** The browser's offset from GMT, such as GMT+0530. */
+	@JSBody(script = "return new Date().toString().match(/GMT[+-][0-9]{4}/)[0];")
+	private static native String timeZone();
+
 	/** gdx-teavm's page has no viewport meta, so phones laid it out 980 px wide and zoomed out. */
 	@JSBody(script = "var meta = document.createElement('meta'); meta.name = 'viewport'; "
 			+ "meta.content = 'width=device-width, initial-scale=1, viewport-fit=cover'; document.head.append(meta);")
@@ -226,6 +241,7 @@ public class WebLauncher {
 
 		Sprite pen = new Sprite("Pen");
 		StartScript script = new StartScript();
+		script.addBrick(new SetPenColorBrick(0, 0, 255)); // blue, smoke.sh looks for it
 		script.addBrick(new PenDownBrick());
 		ForeverBrick forever = new ForeverBrick();
 		forever.addBrick(new MoveNStepsBrick(6));

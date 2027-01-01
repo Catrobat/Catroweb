@@ -1,7 +1,26 @@
 import { normalizeApiResponse } from '../Api/ResponseHelper'
 import { createPictureElement } from '../Layout/ImageVariants'
+import { replaceSnackbar, SnackbarDuration } from '../Layout/Snackbar'
 import { showTopBarDefault, showTopBarDownload } from '../Layout/TopBar'
 import { getFileTypeFilter } from './FileTypeFilter'
+
+export function toggleAudioPreview(audio, setPlaying, onError) {
+  if (audio.paused) {
+    setPlaying(true)
+    const playPromise = audio.play()
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((error) => {
+        if (error?.name === 'AbortError') return
+        setPlaying(false)
+        audio.load?.()
+        onError?.(error)
+      })
+    }
+  } else {
+    setPlaying(false)
+    audio.pause()
+  }
+}
 
 export function MediaLib(
   categoryId,
@@ -16,6 +35,7 @@ export function MediaLib(
 
   function getCategoryFiles(_categoryId, mediaSearchPath, flavor) {
     let downloadList = []
+    let hasFailed = false
     let displayedAssets = 0
 
     const downloadBtn = document.getElementById('top-app-bar__btn-download-selection')
@@ -34,10 +54,18 @@ export function MediaLib(
       }
     }
 
+    // The class drives the styling, aria-pressed tells assistive technology about the state.
+    function setSelected(mediafileEl, selected) {
+      mediafileEl.classList.toggle('selected', selected)
+      mediafileEl
+        .querySelector('.mediafile__select')
+        ?.setAttribute('aria-pressed', String(selected))
+    }
+
     if (cancelBtn) {
       cancelBtn.onclick = () => {
         for (let i = 0; i < downloadList.length; i++) {
-          document.getElementById(`mediafile-${downloadList[i].id}`).classList.remove('selected')
+          setSelected(document.getElementById(`mediafile-${downloadList[i].id}`), false)
         }
         downloadList = []
         if (typeof showTopBarDefault === 'function') {
@@ -57,6 +85,8 @@ export function MediaLib(
     let nextCursor = null
     let isLoading = false
     let hasMore = true
+
+    const loadErrorEl = document.getElementById('load-error')
 
     function removeSkeletonMediaItems() {
       if (skeletonMediaItems) {
@@ -95,8 +125,19 @@ export function MediaLib(
       }
 
       isLoading = true
+      hasFailed = false
+      if (loadErrorEl) {
+        loadErrorEl.style.display = 'none'
+      }
+      let loadedSuccessfully = false
       fetch(buildUrl(nextCursor))
-        .then((response) => response.json())
+        .then((response) => {
+          // An error answer (e.g. 500) can carry a JSON body too: it is no empty page
+          if (!response.ok) {
+            throw new Error(`Unexpected response status ${response.status}`)
+          }
+          return response.json()
+        })
         .then((responseData) => {
           // API returns {data: [], next_cursor, has_more}
           const envelope = normalizeApiResponse(responseData)
@@ -114,23 +155,35 @@ export function MediaLib(
             let fileFlavorArray = []
             if ('flavors' in file && Array.isArray(file.flavors)) {
               fileFlavorArray = file.flavors
-            } else if ('flavor' in file) {
+            } else if (file.flavor) {
               fileFlavorArray.push(file.flavor)
             }
 
-            const isFlavored = !fileFlavorArray.includes('pocketcode')
-            const flavorFound = fileFlavorArray.some((item) => acceptedFlavors.includes(item))
+            // A file without any flavor fits every flavor, like in the overview.
+            const hasFlavors = fileFlavorArray.length > 0
+            const isFlavored = hasFlavors && !fileFlavorArray.includes('pocketcode')
+            const flavorFound =
+              !hasFlavors || fileFlavorArray.some((item) => acceptedFlavors.includes(item))
             if (!flavorFound) {
               return
             }
 
             // media container
-            const mediafileContainer = document.createElement('a')
+            const mediafileContainer = document.createElement('div')
             mediafileContainer.classList.add('mediafile')
             mediafileContainer.id = `mediafile-${file.id}`
+
+            // The button makes the selection reachable by keyboard; its click bubbles to the container.
+            const selectBtn = document.createElement('button')
+            selectBtn.type = 'button'
+            selectBtn.classList.add('mediafile__select')
+            selectBtn.setAttribute('aria-pressed', 'false')
+            selectBtn.setAttribute('aria-label', file.name)
+            mediafileContainer.appendChild(selectBtn)
+
             mediafileContainer.addEventListener('click', () => {
-              mediafileContainer.classList.toggle('selected')
               const indexInDownloadList = downloadList.indexOf(file)
+              setSelected(mediafileContainer, indexInDownloadList === -1)
 
               if (indexInDownloadList === -1) {
                 downloadList.push(file)
@@ -220,9 +273,14 @@ export function MediaLib(
 
           const searchResultsEl = document.getElementById('search-results')
           const searchResultsText = document.getElementById('search-results-text')
-          if (searchQuery && searchResultsEl && searchResultsText) {
+          if (searchResultsEl && searchResultsText) {
             if (displayedAssets === 0 && !hasMore) {
               searchResultsText.textContent = translations.noResults
+              // The "search results" heading only fits a search
+              const heading = searchResultsEl.querySelector('h1')
+              if (heading) {
+                heading.style.display = searchQuery ? '' : 'none'
+              }
               searchResultsEl.style.display = 'block'
             } else {
               searchResultsEl.style.display = 'none'
@@ -230,27 +288,43 @@ export function MediaLib(
           }
 
           showCategoryContent()
+          loadedSuccessfully = true
         })
         .catch((error) => {
           console.error(`Error loading media library category ${categoryName}`, error)
           removeSkeletonMediaItems()
+          hasFailed = true
+          if (loadErrorEl) {
+            loadErrorEl.style.display = 'block'
+          }
         })
         .finally(() => {
           isLoading = false
+          // The files of a page may all be filtered out by flavor. Then the page can't be
+          // scrolled, so no scroll event would ever load the next one.
+          if (loadedSuccessfully && isNearPageEnd()) {
+            loadMoreAssets()
+          }
         })
     }
 
-    window.addEventListener('scroll', () => {
-      if (isLoading || !hasMore) {
-        return
-      }
+    function isNearPageEnd() {
       const threshold = 240
       const scrollPosition = window.innerHeight + window.scrollY
       const pageHeight = document.documentElement.scrollHeight
-      if (scrollPosition >= pageHeight - threshold) {
+      return scrollPosition >= pageHeight - threshold
+    }
+
+    window.addEventListener('scroll', () => {
+      if (isLoading || !hasMore || hasFailed) {
+        return
+      }
+      if (isNearPageEnd()) {
         loadMoreAssets()
       }
     })
+
+    document.getElementById('load-error-retry')?.addEventListener('click', loadMoreAssets)
 
     loadMoreAssets()
   }
@@ -289,26 +363,40 @@ export function MediaLib(
       imageContainer.appendChild(buildImageFromFile(file))
     } else if (file.file_type === 'sound') {
       imageContainer.setAttribute('data-filetype', 'audio')
-      audio = new Audio(file.download_url)
+      // Every request to the download URL counts as a download, so nothing is loaded before the sound is played.
+      audio = new Audio()
+      audio.preload = 'none'
+      audio.src = file.download_url
 
-      previewBtn = document.createElement('i')
+      previewBtn = document.createElement('button')
+      previewBtn.type = 'button'
       previewBtn.classList.add('audio-control', 'material-icons')
-      previewBtn.textContent = 'play_arrow'
+      // The name stays the same while playing, aria-pressed tells assistive technology about the state.
+      previewBtn.setAttribute(
+        'aria-label',
+        translations.playSound.replace('%name%', () => file.name),
+      )
 
-      previewBtn.addEventListener('click', () => {
-        if (audio.paused) {
-          previewBtn.textContent = 'pause'
-          audio.play()
-        } else {
-          previewBtn.textContent = 'play_arrow'
-          audio.pause()
-        }
-        return false
+      const setPlaying = (playing) => {
+        previewBtn.textContent = playing ? 'pause' : 'play_arrow'
+        previewBtn.setAttribute('aria-pressed', String(playing))
+      }
+      setPlaying(false)
+
+      previewBtn.addEventListener('click', (event) => {
+        // The file around the button is selected by a click.
+        event.stopPropagation()
+        toggleAudioPreview(audio, setPlaying, () => {
+          replaceSnackbar(
+            '#share-snackbar',
+            translations.loadError || 'Oops, something did not work. Please try again!',
+            SnackbarDuration.error,
+          )
+        })
       })
 
-      audio.onended = () => {
-        previewBtn.textContent = 'play_arrow'
-      }
+      audio.onended = () => setPlaying(false)
+      audio.onerror = () => setPlaying(false)
 
       imageContainer.appendChild(previewBtn)
     } else if (file.file_type === 'video') {

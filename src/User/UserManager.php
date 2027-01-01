@@ -8,7 +8,7 @@ use App\DB\Entity\Project\Project;
 use App\DB\Entity\RefreshToken;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
-use App\Project\ProjectManager;
+use App\Moderation\SuspendedEmails;
 use App\Security\PasswordGenerator;
 use App\Utils\CanonicalFieldsUpdater;
 use App\Utils\ElasticsearchPagination;
@@ -24,22 +24,39 @@ use Elastica\Query\Terms;
 use Elastica\Util;
 use FOS\ElasticaBundle\Finder\TransformedFinder;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 
 class UserManager
 {
+  public const array BLOCKED_CONSENT = ['pending', 'revoked'];
+
   public function __construct(
     protected CanonicalFieldsUpdater $canonicalFieldsUpdater,
     protected UserPasswordHasherInterface $userPasswordHasher,
     protected EntityManagerInterface $entity_manager,
     #[Autowire(service: 'fos_elastica.finder.app_user')]
     protected TransformedFinder $user_finder,
-    protected ProjectManager $project_manager,
-    protected UrlHelper $url_helper,
     protected UserRepository $user_repository,
+    private readonly SuspendedEmails $suspended_emails,
   ) {
+  }
+
+  /**
+   * Whether the viewer may read the profile and what belongs to it: followers, studios, projects, achievements.
+   * Everybody may read the accounts that the public user lists show. The placeholder of a Scratch author isn't listed,
+   * because it is never enabled, but its profile is the page that links to the author on Scratch.
+   */
+  public function canAccessProfile(User $user, ?User $viewer): bool
+  {
+    if (!$user->getProfileHidden()
+      && ($user->isEnabled() || $user->isScratchUser())
+      && !\in_array($user->getConsentStatus(), self::BLOCKED_CONSENT, true)) {
+      return true;
+    }
+
+    return $viewer instanceof User
+      && ($viewer->getId() === $user->getId() || $viewer->hasRole('ROLE_ADMIN') || $viewer->hasRole('ROLE_SUPER_ADMIN'));
   }
 
   public function isPasswordValid(User $user, string $password): bool
@@ -142,13 +159,32 @@ class UserManager
   public function search(string $query, ?int $limit = 10, int $offset = 0): array
   {
     $project_query = $this->userSearchQuery($query);
+    if (null === $project_query) {
+      return [];
+    }
 
     return ElasticsearchPagination::find($this->user_finder, $project_query, $limit, $offset);
+  }
+
+  /**
+   * @return array{items: list<mixed>, has_more: bool}
+   */
+  public function searchPage(string $query, int $limit = 10, int $offset = 0): array
+  {
+    $project_query = $this->userSearchQuery($query);
+    if (null === $project_query) {
+      return ['items' => [], 'has_more' => false];
+    }
+
+    return ElasticsearchPagination::findPage($this->user_finder, $project_query, $limit, $offset);
   }
 
   public function searchCount(string $query): int
   {
     $project_query = $this->userSearchQuery($query);
+    if (null === $project_query) {
+      return 0;
+    }
 
     $paginator = $this->user_finder->findPaginated($project_query);
 
@@ -188,17 +224,14 @@ class UserManager
     return array_map(static fn (array $value): mixed => $value['id'], $result);
   }
 
-  protected function userSearchQuery(string $query): BoolQuery
+  protected function userSearchQuery(string $query): ?BoolQuery
   {
-    $query = Util::escapeTerm($query);
-
-    $words = explode(' ', $query);
-    foreach ($words as &$word) {
-      $word .= '*';
+    $words = preg_split('/\s+/u', trim(Util::escapeTerm($query)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    if ([] === $words) {
+      return null;
     }
 
-    unset($word);
-    $query = implode(' ', $words);
+    $query = implode(' ', array_map(static fn (string $word): string => $word.'*', $words));
 
     $query_string = new QueryString();
     $query_string->setQuery($query);
@@ -243,6 +276,12 @@ class UserManager
     return $this->findOneBy([
       'emailCanonical' => $this->canonicalFieldsUpdater->canonicalizeEmail($email),
     ]);
+  }
+
+  /** Whether the email belonged to a suspended account that was deleted: no new account may use it. */
+  public function isEmailSuspended(string $email): bool
+  {
+    return $this->suspended_emails->contains($email);
   }
 
   public function findUserByUsernameOrEmail(string $usernameOrEmail): ?User

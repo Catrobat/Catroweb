@@ -44,6 +44,7 @@ doesNotExist: 'Hindi umiiral ang hinihinging resource.'
 pleaseTryAgain: 'Pakisubukan ulit!'
 tryAgainButton: 'Subukan ulit'
 more: 'higit pa'
+moreOptions: 'Higit pang opsyon'
 show-more: 'Ipakita ang higit pa'
 more-information: 'Higit pang impormasyon'
 less-information: 'Mas kaunting impormasyon'
@@ -153,11 +154,13 @@ project:
     Oo, burahin ito!
     I-cancel
   my_projects: 'Mga ibinahagi kong proyekto'
+  following: 'Bago mula sa mga taong sinusundan mo'
   trending: 'Mga trending na proyekto'
   popular: 'Mga sikat na proyekto'
   random: 'Mga random na proyekto'
   browse:
     explore: 'Tuklasin ang mga proyekto'
+    sort: 'Pagbukud-bukurin ang mga proyektong tutuklasin'
     no_projects: 'Wala ka pang nagagawang proyekto'
     no_explore: 'Walang nahanap na proyekto'
     load_more: 'Mag-load pa'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Awtomatikong binubura ang mga proyekto pagkatapos ng isang panahon ng kawalan ng aktibidad. Magkaroon ng mas maraming download o mag-login nang regular para mas tumagal ito.'
     tooltip_protected: 'Protektado ang proyektong ito at hindi awtomatikong mabubura.'
   downloads: '%downloads% download'
+  recent_downloads: 'Nakaraang 30 araw: %downloads%'
+  recent_downloads_scope: 'Mga user na naka-sign in lang'
   views: '%views% view'
   likes:
     likersTitle: 'Mga taong nag-react sa proyektong iyon'
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: 'I-verify ang iyong email address'
   welcome: 'Maligayang pagdating sa Catrobat!'
   greeting: 'Salamat sa pag-sign up! I-verify ang iyong email address para makapagsimula.'
-  message: 'I-click ang button sa ibaba para kumpirmahin ang iyong email. Valid ang link na ito hanggang %time% at isang beses lang magagamit.'
+  message: 'I-click ang button sa ibaba para kumpirmahin ang iyong email. Valid ang link na ito sa loob ng 24 oras at isang beses lang magagamit.'
   button: 'I-verify ang email address'
   ignore: 'Kung hindi ka gumawa ng Catrobat account, maaari mong balewalain ang email na ito.'
   autoDelete: 'Awtomatikong binubura ang mga hindi na-verify na account pagkalipas ng 30 araw.'
@@ -285,7 +290,7 @@ parent:
       text: 'Ayon sa mga regulasyon ng EU para sa proteksyon ng mga bata (GDPR) at COPPA, may karapatan kang: suriin ang datos na hawak namin tungkol sa iyong anak, humingi ng kopya ng datos na iyon, bawiin ang iyong pahintulot anumang oras (na maglilimita sa account), at hilingin ang permanenteng pagbura ng account ng iyong anak at lahat ng kaugnay na datos.'
     minorRestrictions:
       title: 'Anong mga limitasyon ang nalalapat sa account ng menor de edad?'
-      text: 'Ang mga user na wala pang 16 taong gulang ay hindi maaaring mag-post o magbasa ng mga komento, sumunod sa ibang user, o tumingin ng nilalamang minarkahang hindi angkop para sa mga bata. Maaari pa rin silang gumawa at mag-upload ng mga proyekto, mag-browse ng mga pampublikong proyekto, at mag-react sa mga proyekto gamit ang likes. Nandito ang mga limitasyong ito para magbigay ng ligtas na kapaligiran sa pag-aaral.'
+      text: 'Ang mga user na wala pang 14 taong gulang ay hindi maaaring mag-post o magbasa ng mga komento, sumunod sa ibang user, o tumingin ng nilalamang minarkahang hindi angkop para sa mga bata. Maaari pa rin silang gumawa at mag-upload ng mga proyekto, mag-browse ng mga pampublikong proyekto, at mag-react sa mga proyekto gamit ang likes. Nandito ang mga limitasyong ito para magbigay ng ligtas na kapaligiran sa pag-aaral.'
     manageButton: 'Pamahalaan ang account ng iyong anak'
   portal:
     title: 'Portal ng magulang'
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: 'Aklatan ng media'
   studio: 'Mga studio'
   language: Lengguahe
+  noLanguageOptionsAvailable: Walang magagamit na wika
 login:
   login: Mag-Login
+  commentsHint: Mag-login para makabasa at makasulat ng mga komento
   button:
     loginNow: 'Mag-login na'
     createAccount: 'Gumawa ng account'
@@ -440,6 +447,7 @@ login:
     or: "o"
   passOrUser: 'Mali ang iyong password o username.'
   accountSuspended: 'Sinuspinde ang iyong account. Kung sa tingin mo ay pagkakamali ito, makipag-ugnayan sa support.'
+  tooManyAttempts: 'Masyadong maraming pagsubok. Maghintay ng ilang minuto at subukan ulit.'
   recoverPassSend: 'May ipinadalang email sa iyong email address. Tingnan ang iyong inbox.'
   alreadyReset: 'Nahiling na ang password para sa user na ito sa loob ng huling 24 oras.'
   username: Pangalan ng gumagamit
@@ -465,6 +473,10 @@ registration:
     helpTitle: 'Hindi mo natanggap ang email?'
     hint: 'Tingnan ang iyong spam folder. Valid ang link sa loob ng 24 oras.'
     resendButton: 'Ipadala ulit ang email para sa pag-verify'
+    wrongEmail: 'Mali ang nailagay mong email address?'
+    changeButton: 'Palitan ang email address'
+    changed: 'Tapos na! Nagpadala kami ng bagong verification email sa naitamang address.'
+    rateLimited: 'Masyado mong madalas pinalitan ang email address mo ngayon. Pakisubukan ulit bukas.'
   consentPending:
     title: 'Hinihintay ang pahintulot ng magulang'
     message: 'Na-verify na ang iyong email! Bago mo ganap na magamit ang plataporma, kailangang magbigay ng pahintulot ang isang magulang o tagapag-alaga.'
@@ -473,6 +485,9 @@ registration:
     hint: 'Sabihan ang iyong magulang na tingnan ang kanilang spam folder. Valid ang link sa loob ng 24 oras.'
     resendButton: 'Ipadala ulit ang email para sa pahintulot'
     wrongEmail: 'Mali ang nailagay na email ng magulang?'
+    newEmailPlaceholder: Bagong email ng magulang
+    changeButton: Palitan ang email
+    afterConsent: "Pumayag na ba ang magulang mo? Walang ipapadalang dagdag na email. I-reload lang ang pahinang ito para magpatuloy."
   consentRevoked:
     title: 'Binawi ang pahintulot ng magulang'
     message: 'Binawi ng iyong magulang o tagapag-alaga ang pahintulot para sa iyong account. Limitado ang magagawa ng iyong account hanggang maibigay ulit ang pahintulot.'
@@ -532,6 +547,8 @@ user:
     this_week: 'Mga nangungunang creator ngayong linggo'
     points: 'puntos'
 api:
+  comment:
+    messageTooLong: 'Masyadong mahaba ang komento'
   registerUser:
     emailMissing: 'Walang email'
     emailEmpty: 'Hindi maaaring walang laman ang email'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: 'Kailangan ang email ng magulang para sa mga user na wala pang 14 taong gulang'
     parentEmailInvalid: 'Hindi valid ang email ng magulang'
     parentEmailSameAsUser: 'Dapat iba ang email ng magulang sa sarili mong email address'
+    aboutTooLong: 'Masyadong mahaba ang "Tungkol sa akin"'
+    currentlyWorkingOnTooLong: 'Masyadong mahaba ang "Kasalukuyang ginagawa"'
   updateUser:
     currentPasswordMissing: 'Walang kasalukuyang password'
     currentPasswordWrong: 'Mali ang kasalukuyang password'
@@ -597,6 +616,7 @@ admin:
     removableObjects: 'Mga object na maaaring alisin'
 recommender:
   moreFromThisUser: 'Higit pa mula kay %username%'
+  similarProjects: Mga katulad na proyekto
 codeview:
   title: 'Tingnan ang code'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: 'Mukhang wala kang mga abiso tungkol sa proyekto.'
   studio-deletion-warning:
     message: 'Walang proyekto ang iyong studio na "%studio_name%" at walang nangyari rito sa loob ng 90 araw. Buburahin ito sa loob ng %days% araw maliban kung magdagdag ka ng proyekto.'
+    requester: 'Walang proyekto ang studio na "%studio_name%" na hiniling mong salihan at walang nangyari rito sa loob ng 90 araw. Buburahin ito sa loob ng %days% araw, kasama ang iyong hiling.'
   project-files-lost:
     message: 'Dahil sa isang error sa server, nawala ang mga file ng %count% sa iyong mga proyekto: %projects%. Nakatago ang mga ito hanggang i-upload mo ulit mula sa Pocket Code. Buburahin ang mga proyektong hindi na-upload ulit sa loob ng 14 na araw.'
     more: 'at %count% pa'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'Buburahin ang nakatagong nilalaman %days% araw matapos itong itago maliban kung ayusin mo ito o iapela.'
   moderation-hidden:
     message: 'Sinuri ng isang moderator ang ulat tungkol sa iyong nilalaman at itinago ito dahil lumalabag ito sa aming mga patakaran ng komunidad.'
+  moderation-avatar-removed:
+    message: 'Inalis ang iyong larawan sa profile dahil mukha itong pang-adultong nilalaman. Maaari kang mag-upload ng iba.'
+  report-result:
+    accepted:
+      project: 'Sinuri at tinanggap ang iyong ulat tungkol sa isang proyekto.'
+      comment: 'Sinuri at tinanggap ang iyong ulat tungkol sa isang komento.'
+      user: 'Sinuri at tinanggap ang iyong ulat tungkol sa isang user.'
+      studio: 'Sinuri at tinanggap ang iyong ulat tungkol sa isang studio.'
+    rejected:
+      project: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang proyekto.'
+      comment: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang komento.'
+      user: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang user.'
+      studio: 'Sinuri at tinanggihan ang iyong ulat tungkol sa isang studio.'
+  appeal-result:
+    approved:
+      project: 'Inaprubahan ang iyong apela tungkol sa iyong proyektong "%name%".'
+      comment: 'Inaprubahan ang iyong apela tungkol sa iyong komentong "%name%".'
+      user: 'Inaprubahan ang iyong apela tungkol sa iyong profile na "%name%".'
+      studio: 'Inaprubahan ang iyong apela tungkol sa studio na "%name%".'
+    rejected:
+      project: 'Tinanggihan ang iyong apela tungkol sa iyong proyektong "%name%".'
+      comment: 'Tinanggihan ang iyong apela tungkol sa iyong komentong "%name%".'
+      user: 'Tinanggihan ang iyong apela tungkol sa iyong profile na "%name%".'
+      studio: 'Tinanggihan ang iyong apela tungkol sa studio na "%name%".'
+    visible: 'Nakikita na muli ang iyong nilalaman.'
+    suspended: 'Makikita muli ang iyong nilalaman kapag hindi na suspendido ang iyong account.'
+    note: 'Dahilan: %note%'
   moderation-reason:
     image: '{1}Mukhang pang-adultong nilalaman ang isang larawan (%names%).|]1,Inf]Mukhang pang-adultong nilalaman ang ilang larawan (%names%).'
     screenshot: 'Mukhang pang-adultong nilalaman ang screenshot.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Paglalarawan'
       toggle_allow_comments: 'Mga komento'
       toggle_privacy: 'Pampubliko'
+      save_success: Na-save ang mga setting.
+      save_error: Hindi na-save ang mga setting.
     banned: 'Hindi ka maaaring sumali sa studio na ito.'
     invites:
       title: 'Mga invite code'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Hindi valid ang code na ito. Maaaring nag-expire na ito o binawi.'
     banned: 'Na-ban ka sa studio na ito.'
     rate_limited: 'Masyadong maraming pagsubok. Maghintay ng ilang minuto at subukan ulit.'
+  checkout_this_studio: Tingnan ang Catrobat studio na ito
 media_library:
   file:
     size: 'Laki: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'mga asset'
   view_all: 'Tingnan lahat'
   back_to_app: 'Bumalik sa app'
+  play_sound: 'I-play ang %name%'
 snackbar:
   project_not_found: 'Hindi available ang hinihinging proyekto'
   project_not_for_kids: 'Minarkahan ang proyekto na hindi ligtas para sa mga bata!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Karagdagang impormasyon: additionalInfo'
     feature_1: 'Hindi available ang feature na featureName mula maintenanceStart hanggang maintenanceEnd'
-    feature_2: 'Ang feature'
-    feature_3: 'Ang feature'
+    feature_2: 'Hindi available sa ngayon ang feature na featureName'
 MarkNotForKids: 'Markahang hindi ligtas para sa mga bata'
 MarkSafeForKids: 'Markahang ligtas para sa mga bata'
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Oo, ituloy!'
 moderation:
   report:
-    title: 'Iulat ang %content_type% na ito'
+    title_project: "Iulat ang proyektong ito"
+    title_comment: "Iulat ang komentong ito"
+    title_user: "Iulat ang user na ito"
+    title_studio: "Iulat ang studio na ito"
+    note_label: "Karagdagang detalye"
+    select_category: "Pumili ng kategorya"
+    category:
+      copyright: "Copyright"
+      sexual_content: "Sekswal na nilalaman"
+      graphic_violence: "Graphic na karahasan"
+      hateful_content: "Nilalamang may galit"
+      improper_rating: "Maling rating"
+      spam: "Spam"
+      other: "Iba pa"
+      inappropriate: "Hindi angkop"
+      harassment: "Panliligalig"
+      impersonation: "Panggagaya ng iba"
+      inappropriate_profile: "Hindi angkop na profile"
+      spam_account: "Spam na account"
+      inappropriate_content: "Hindi angkop na nilalaman"
     reason_placeholder: 'Ilarawan kung bakit mo ito iniuulat...'
     submit: 'Isumite ang ulat'
     success: 'Naisumite na ang iyong ulat. Salamat.'
@@ -1035,10 +1105,27 @@ moderation:
     unverified: 'Siguraduhing naka-login ka at na-verify na ang email ng iyong account.'
     rate_limited: 'Masyadong mabilis ang pagsusumite mo ng mga ulat. Maghintay muna at subukan ulit.'
     suspended: 'Sinuspinde ang iyong account.'
+  my_reports:
+    title: "Mga ulat ko"
+    all: "Lahat"
+    pending: "Nakabinbin"
+    accepted: "Tinanggap"
+    rejected: "Tinanggihan"
+    empty_all: "Wala ka pang naisusumiteng ulat."
+    empty_pending: "Walang nakabinbing ulat."
+    empty_accepted: "Walang tinanggap na ulat."
+    empty_rejected: "Walang tinanggihang ulat."
+    report_project: "Ulat sa proyekto"
+    report_comment: "Ulat sa komento"
+    report_user: "Ulat sa user"
+    report_studio: "Ulat sa studio"
+    category: "Kategorya: %category%"
+    resolved: "Naresolba: %date%"
   appeal:
     button: 'Mag-apela'
     title: 'Iapela ang desisyong ito'
     placeholder: 'Ipaliwanag kung bakit hindi dapat itago ang nilalamang ito...'
+    reason_required: 'Ilagay ang dahilan ng iyong apela.'
     submit: 'Isumite ang apela'
     cancel: "I-cancel"
     success: 'Naisumite na ang iyong apela para suriin.'
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Nami-miss ka namin!'
   content: 'Dalawang taon ka nang hindi nagla-log in sa iyong Catrobat account na "%username%" at wala itong mga proyekto o komento. Para manatiling buhay ang ating komunidad, buburahin namin ito sa loob ng %days% araw. Kung gusto mo itong panatilihin, mag-log in ka lang nang isang beses.'
   button: 'Mag-log in para panatilihin ang account ko'
+
+emailChanged:
+  subject: 'Binago ang email address ng iyong Catrobat account'
+  content: 'Kababago lang ng email address ng iyong Catrobat account na "%username%". Mula ngayon, ipapadala namin ang aming mga email sa bagong address.'
+  notYou: 'Kung hindi ikaw ang gumawa ng pagbabagong ito, sumulat kaagad sa amin sa %supportEmail% para matulungan ka namin.'
 
 docs:
   play_example: "Maglaro ng halimbawa"
@@ -1091,6 +1183,8 @@ docs:
   video: "I-play ang video (naglo-load mula sa YouTube)"
   comments: "Mga komento at tip"
   comments_empty: "Wala pang komento. May hindi ba malinaw, o may tip ka? Isulat mo rito."
+  show_replies: "Ipakita ang mga tugon (%count%)"
+  loading_replies: "Nilo-load ang mga tugon…"
   reference_jump:
     start: "Magsimula"
     move: "Gumalaw"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Wala pang nagpaliwanag sa brick na ito. Ikaw ang puwedeng sumulat ng unang paliwanag."
     setting: "Para makita ang brick na ito sa app, i-on ang “%setting%” sa mga setting."
     empty: "Hindi available ngayon ang sanggunian ng mga brick."
+
+registration.rateLimited: 'Masyadong maraming pagsubok sa pagpaparehistro. Maghintay sandali at subukan ulit.'
+resetPassword.rateLimited: 'Masyadong maraming pagsubok sa pag-reset ng password. Maghintay sandali at subukan ulit.'
+parent.portal.emailRequired: 'Pakilagay ang iyong email address'
+parent.portal.sending: 'Ipinapadala...'
+parent.portal.rateLimited: 'Isang management link lang ang puwede mong hilingin kada araw. Subukan ulit bukas.'
+errors.name.missing: 'Kailangan ng pangalan ng proyekto.'
+errors.name.toolong: 'Masyadong mahaba ang pangalan ng proyekto.'
+errors.description.toolong: 'Masyadong mahaba ang paglalarawan ng proyekto.'
+errors.notesAndCredits.toolong: 'Masyadong mahaba ang mga tala at kredito.'
+errors.platform.unsupported: 'Hindi sinusuportahan ang platform na ito.'
+errors.xml.header_missing: 'Walang header ang code ng proyekto.'
+errors.file.malware: 'Tinanggihan ang proyekto dahil maaaring may malware ito.'
+errors.file.too_many_files: 'Masyadong maraming file ang proyekto.'
+errors.file.too_large_unpacked: 'Masyadong malaki ang proyekto kapag na-unpack.'
+api.projectsPost.invalid_file_extension: 'Hindi wasto ang uri ng file. Mag-upload ng .catrobat file.'
+api.projectsPost.file_too_large: 'Masyadong malaki ang file. Ang pinakamalaking sukat ay 100 MB.'
+api.registerUser.pictureNsfw: 'Mukhang nilalamang pang-adulto ang iyong larawan sa profile. Pumili ng iba.'
+studio.details.members_list.demote_confirm_title: 'Ibaba ang admin na ito bilang miyembro?'
+studio.details.members_list.demote_confirm: 'Ibaba'
+studio.overview.admins_cannot_leave: 'Hindi puwedeng umalis ang mga admin sa studio'
+captcha.failed: 'Hindi pumasa ang CAPTCHA check. Subukan ulit!'
+a11y.back: 'Bumalik sa nakaraang pahina'
+a11y.open_sidebar: 'Buksan ang sidebar navigation menu'
+a11y.search: 'Hanapin'
+a11y.save: 'I-save'
+a11y.slide_of: 'Slide %current% ng %total%'
+a11y.pause_slideshow: 'I-pause ang slideshow'
+a11y.play_slideshow: 'I-play ang slideshow'

@@ -7,24 +7,29 @@
 
 {% block body %}
   <div {{ stimulus_controller('project--browse', {
-    apiBaseUrl: app.request.schemeAndHttpHost ~ '/api',
+    apiBaseUrl: app.request.getBaseURL() ~ '/api',
     projectDetailPath: path('project', {id: '__ID__'}),
     uploadPath: is_logged_in ? path('project_upload') : path('login'),
     loginPath: path('login'),
     isLoggedIn: is_logged_in,
     userId: user_id,
+    tag: filter_tag|default(''),
+    extension: filter_extension|default(''),
   }) }}
     data-trans-my-projects="{{ 'project.my_projects'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-explore="{{ 'project.browse.explore'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-no-projects="{{ 'project.browse.no_projects'|trans({}, 'catroweb')|e('html_attr') }}"
+    data-trans-load-error="{{ 'somethingWentWrong'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-load-more="{{ 'project.browse.load_more'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-no-explore="{{ 'project.browse.no_explore'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-downloads="{{ 'project.downloads'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-views="{{ 'project.views'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-open="{{ 'project.open'|trans({}, 'catroweb')|default('Open')|e('html_attr') }}"
+    data-trans-more-options="{{ 'moreOptions'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-download="{{ 'project.download'|trans({}, 'catroweb')|default('Download')|e('html_attr') }}"
     data-trans-share="{{ 'project.shareAction'|trans({}, 'catroweb')|default('Share')|e('html_attr') }}"
     data-trans-delete="{{ 'project.deleteAction'|trans({}, 'catroweb')|default('Delete')|e('html_attr') }}"
+    data-trans-delete-error="{{ 'somethingWentWrong'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-report="{{ 'report.title'|trans({}, 'catroweb')|default('Report')|e('html_attr') }}"
     data-trans-share-success="{{ 'share.success'|trans({}, 'catroweb')|default('Link copied!')|e('html_attr') }}"
     data-trans-are-you-sure="{{ 'project.deleteConfirmationTitle'|trans({}, 'catroweb')|default('Are you sure?')|e('html_attr') }}"
@@ -40,6 +45,7 @@
     data-trans-report-unverified="{{ 'moderation.report.unverified'|trans({}, 'catroweb')|default('Email verification required')|e('html_attr') }}"
     data-trans-report-suspended="{{ 'moderation.report.suspended'|trans({}, 'catroweb')|default('Account suspended')|e('html_attr') }}"
     data-trans-report-rate-limited="{{ 'moderation.report.rate_limited'|trans({}, 'catroweb')|default('Too many reports')|e('html_attr') }}"
+    {{ include('Moderation/ReportDialogAttributes.html.twig') }}
     data-trans-report-placeholder="{{ 'moderation.report.reason_placeholder'|trans({}, 'catroweb')|default('Please describe the issue...')|e('html_attr') }}"
     data-trans-retention-protected="{{ 'project.retention.protected'|trans({}, 'catroweb')|default('Protected')|e('html_attr') }}"
     data-trans-retention-day="{{ 'project.retention.day_left'|trans({}, 'catroweb')|default('1 day left')|e('html_attr') }}"
@@ -55,9 +61,11 @@
     data-trans-mark-safe-for-kids="{{ 'MarkSafeForKids'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-mark-nfk-confirm="{{ 'notForKids.confirmMark'|trans({}, 'catroweb')|e('html_attr') }}"
     data-trans-unmark-nfk-confirm="{{ 'notForKids.confirmUnmark'|trans({}, 'catroweb')|e('html_attr') }}"
+    data-trans-nfk-moderator-locked="{{ 'project.nfkModeratorLocked'|trans({}, 'catroweb')|e('html_attr') }}"
     data-login-url="{{ path('login') }}"
   >
-    {% if is_logged_in %}
+    {% set has_filter = (filter_tag|default('') is not empty) or (filter_extension|default('') is not empty) %}
+    {% if is_logged_in and not has_filter %}
       <section class="projects-section">
         <h2 class="projects-section__title" data-project--browse-target="myProjectsHeader">{{ 'project.my_projects'|trans({}, 'catroweb') }}</h2>
         <div data-project--browse-target="myProjects">
@@ -74,11 +82,92 @@
             </div>
           {% endfor %}
         </div>
+        <div class="text-center my-3" data-project--browse-target="myProjectsRetry" hidden>
+          <button type="button" class="btn btn-outline-primary" data-action="click->project--browse#retryMyProjects">
+            {{ 'tryAgainButton'|trans({}, 'catroweb') }}
+          </button>
+        </div>
+        <div id="my-projects-load-more" class="text-center my-3" data-project--browse-target="myProjectsLoadMore" style="display: none;">
+          <button type="button" class="btn btn-outline-primary" data-action="click->project--browse#loadMoreMyProjects">
+            {{ 'project.browse.load_more'|trans({}, 'catroweb')|default('Load More') }}
+          </button>
+        </div>
       </section>
     {% endif %}
 
     <section class="projects-section">
-      <h2 class="projects-section__title" data-project--browse-target="exploreProjectsHeader">{{ 'project.browse.explore'|trans({}, 'catroweb') }}</h2>
+      <div class="projects-section__header">
+        <h2 class="projects-section__title" data-project--browse-target="exploreProjectsHeader">{{ 'project.browse.explore'|trans({}, 'catroweb') }}</h2>
+        <div class="projects-sort" data-project--browse-target="sortContainer">
+          <button
+            type="button"
+            class="projects-sort__button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-labelledby="projects-sort-prefix projects-sort-label"
+            data-project--browse-target="sortButton"
+            data-action="click->project--browse#toggleSortMenu"
+          >
+            <span id="projects-sort-prefix" class="visually-hidden">{{ 'project.browse.sort'|trans({}, 'catroweb') }}:</span>
+            <span class="material-icons projects-sort__icon" aria-hidden="true">sort</span>
+            <span id="projects-sort-label" class="projects-sort__label" data-project--browse-target="sortLabel">
+              {{ (has_filter ? 'category.recent' : 'category.random')|trans({}, 'catroweb') }}
+            </span>
+            <span class="material-icons projects-sort__chevron" aria-hidden="true">expand_more</span>
+          </button>
+          <div
+            class="projects-sort__menu"
+            role="menu"
+            aria-label="{{ 'project.browse.sort'|trans({}, 'catroweb')|e('html_attr') }}"
+            data-project--browse-target="sortMenu"
+            data-action="keydown->project--browse#onSortMenuKeydown"
+            hidden
+          >
+            {% if not has_filter %}
+              <button type="button" role="menuitemradio" class="projects-sort__option" data-sort="random" data-action="click->project--browse#selectExploreSort">
+                <span class="material-icons projects-sort__option-icon" aria-hidden="true">shuffle</span>
+                <span class="projects-sort__option-text">{{ 'category.random'|trans({}, 'catroweb') }}</span>
+                <span class="material-icons projects-sort__check" aria-hidden="true">check</span>
+              </button>
+            {% endif %}
+            <button type="button" role="menuitemradio" class="projects-sort__option" data-sort="recent" data-action="click->project--browse#selectExploreSort">
+              <span class="material-icons projects-sort__option-icon" aria-hidden="true">schedule</span>
+              <span class="projects-sort__option-text">{{ 'category.recent'|trans({}, 'catroweb') }}</span>
+              <span class="material-icons projects-sort__check" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="menuitemradio" class="projects-sort__option" data-sort="most_downloaded" data-action="click->project--browse#selectExploreSort">
+              <span class="material-icons projects-sort__option-icon" aria-hidden="true">file_download</span>
+              <span class="projects-sort__option-text">{{ 'category.most_downloaded'|trans({}, 'catroweb') }}</span>
+              <span class="material-icons projects-sort__check" aria-hidden="true">check</span>
+            </button>
+            <button type="button" role="menuitemradio" class="projects-sort__option" data-sort="most_viewed" data-action="click->project--browse#selectExploreSort">
+              <span class="material-icons projects-sort__option-icon" aria-hidden="true">visibility</span>
+              <span class="projects-sort__option-text">{{ 'category.most_viewed'|trans({}, 'catroweb') }}</span>
+              <span class="material-icons projects-sort__check" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      {% if has_filter %}
+        <div class="projects-filter-chips">
+          {% if filter_tag|default('') is not empty %}
+            <a href="{{ filter_extension|default('') is not empty ? path('projects_browse', {extension: filter_extension}) : path('projects_browse') }}"
+               class="projects-filter-chip"
+               aria-label="{{ ('Remove filter: ' ~ filter_tag_label|default(filter_tag))|e('html_attr') }}">
+              <span>{{ filter_tag_label|default(filter_tag) }}</span>
+              <span class="projects-filter-chip__close" aria-hidden="true">&times;</span>
+            </a>
+          {% endif %}
+          {% if filter_extension|default('') is not empty %}
+            <a href="{{ filter_tag|default('') is not empty ? path('projects_browse', {tag: filter_tag}) : path('projects_browse') }}"
+               class="projects-filter-chip"
+               aria-label="{{ ('Remove filter: ' ~ filter_extension_label|default(filter_extension))|e('html_attr') }}">
+              <span>{{ filter_extension_label|default(filter_extension) }}</span>
+              <span class="projects-filter-chip__close" aria-hidden="true">&times;</span>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
       <div data-project--browse-target="exploreProjects">
         {% for i in range(0, 7) %}
           <div class="projects-list-item-wrapper projects-browse-skeleton">
@@ -92,6 +181,11 @@
             </div>
           </div>
         {% endfor %}
+      </div>
+      <div class="text-center my-3" data-project--browse-target="exploreProjectsRetry" hidden>
+        <button type="button" class="btn btn-outline-primary" data-action="click->project--browse#retryExploreProjects">
+          {{ 'tryAgainButton'|trans({}, 'catroweb') }}
+        </button>
       </div>
     </section>
 

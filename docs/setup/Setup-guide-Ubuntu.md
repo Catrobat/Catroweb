@@ -9,12 +9,11 @@ sudo LC_ALL=C.UTF-8 add-apt-repository ppa:ondrej/php
 sudo apt update && sudo apt upgrade
 sudo apt install php8.5-common php8.5-ldap php8.5-cli php8.5-curl php8.5-intl php8.5-apcu php8.5-imagick \
   php8.5-mbstring php8.5-xml php8.5-fpm php8.5-mysql php8.5-gd php8.5-zip php8.5-bcmath \
-  composer apache2 libapache2-mod-php curl acl git mariadb-server mariadb-client \
+  composer nginx curl acl git mariadb-server mariadb-client \
   librsvg2-bin sox libsox-fmt-mp3 pngquant   # Scratch converter: vector costumes, compressed sounds, smaller costumes
 curl https://raw.githubusercontent.com/creationix/nvm/master/install.sh | bash
 nvm install node && corepack enable
 sudo phpenmod mbstring
-sudo a2enmod php8.5
 ```
 
 Google Chrome (for Behat):
@@ -63,25 +62,18 @@ php bin/console catrobat:reset --hard
 yarn dev
 ```
 
-## 5. Apache
+## 5. nginx + PHP-FPM
+
+The vhost is the one the Docker image uses, `docker/nginx/catroweb.conf`. It serves `/var/www/catroweb/public` (hence the symlink) through the `php8.5-fpm` socket `unix:/run/php/php8.5-fpm.sock` on port 80; adapt `root`, `alias`, `fastcgi_pass` or `listen` if your setup differs.
 
 ```bash
-sudo ln -s $(pwd) /var/www/catroweb
-sudo tee /etc/apache2/sites-available/catroweb.conf <<'CONF'
-<VirtualHost *:80>
-    ServerName catroweb
-    DocumentRoot /var/www/catroweb/public
-    <Directory /var/www/catroweb/public>
-        DirectoryIndex /index.php
-        FallbackResource /index.php
-    </Directory>
-    SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
-    ErrorLog ${APACHE_LOG_DIR}/error.log
-    CustomLog ${APACHE_LOG_DIR}/access.log combined
-</VirtualHost>
-CONF
+sudo ln -s "$(pwd)" /var/www/catroweb
+sudo cp docker/nginx/catroweb.conf /etc/nginx/sites-available/catroweb.conf
+sudo ln -s /etc/nginx/sites-available/catroweb.conf /etc/nginx/sites-enabled/catroweb.conf
+sudo rm /etc/nginx/sites-enabled/default
+printf '\nupload_max_filesize = 100M\npost_max_size = 105M\n' | sudo tee -a /etc/php/8.5/fpm/php.ini
 echo "127.0.0.1 catroweb" | sudo tee -a /etc/hosts
-sudo a2dissite 000-default.conf && sudo a2ensite catroweb.conf && sudo service apache2 restart
+sudo nginx -t && sudo service php8.5-fpm restart && sudo service nginx restart
 sudo sh ./docker/app/set-permissions.sh
 ```
 

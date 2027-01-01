@@ -28,7 +28,7 @@ class SendMailToUserAdmin extends AbstractAdmin
   protected function configureRoutes(RouteCollectionInterface $collection): void
   {
     $collection->clearExcept(['list']);
-    $collection->add('send');
+    $collection->add('send', methods: ['POST']);
     $collection->add('preview');
   }
 }

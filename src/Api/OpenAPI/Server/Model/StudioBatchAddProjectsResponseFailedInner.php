@@ -53,7 +53,7 @@ class StudioBatchAddProjectsResponseFailedInner
   /**
    * @SerializedName("reason")
    *
-   * @Assert\Choice({ "not_found", "conflict" })
+   * @Assert\Choice({ "not_found", "conflict", "forbidden", "error" })
    *
    * @Assert\Type("string")
    *

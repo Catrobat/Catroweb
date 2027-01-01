@@ -129,6 +129,10 @@ class FileHelper
     }
 
     $files = scandir($directory_path);
+    if (false === $files) {
+      throw new \RuntimeException(sprintf('Failed to read directory "%s"', $directory_path));
+    }
+
     foreach ($files as $file) {
       if ('.' !== $file && '..' !== $file) {
         if ('.gitignore' === $file && !$force) {
@@ -136,7 +140,7 @@ class FileHelper
         }
 
         if ('dir' === filetype($directory_path.DIRECTORY_SEPARATOR.$file)) {
-          self::removeDirectory($directory_path.DIRECTORY_SEPARATOR.$file);
+          self::removeDirectory($directory_path.DIRECTORY_SEPARATOR.$file, $force);
         } else {
           unlink($directory_path.DIRECTORY_SEPARATOR.$file);
         }

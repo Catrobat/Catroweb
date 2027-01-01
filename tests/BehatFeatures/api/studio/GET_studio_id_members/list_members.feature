@@ -40,6 +40,30 @@ Feature: List studio members
     Then the response status code should be "200"
     And the JSON response field "data.0.username" should be '"Member"'
 
+  Scenario: Paging goes on after the member the cursor names when they have left
+    Given there are users:
+      | id | name |
+      | 4  | Late |
+    And there are studios:
+      | id | name        | description | is_public |
+      | 3  | PagedStudio | Paged       | true      |
+    And there are studio users:
+      | id                                   | user   | studio_name | role   | created_on          |
+      | f0000000-0000-4000-8000-000000000001 | Admin  | PagedStudio | admin  | 2026-01-01 12:00:00 |
+      | 00000000-0000-4000-8000-000000000002 | Member | PagedStudio | member | 2026-02-01 12:00:00 |
+      | 00000000-0000-4000-8000-000000000003 | Late   | PagedStudio | member | 2026-03-01 12:00:00 |
+    When I GET "/api/studios/3/members?limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data.1.username" should be '"Member"'
+    And I save the next_cursor from the response
+    Given I use a valid JWT Bearer token for "Member"
+    And I request "DELETE" "/api/studios/3/leave"
+    And the response status code should be "204"
+    When I request page 2 with the saved cursor at "/api/studios/3/members?limit=2"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.username" should be '"Late"'
+    And the client response should not contain "Admin"
+
   Scenario: List members of non-existent studio returns 404
     When I GET "/api/studios/nonexistent/members"
     Then the response status code should be "404"

@@ -1,7 +1,7 @@
 .floating-action-button {
   position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  inset-inline-end: 1.5rem;
   z-index: 100;
   display: flex;
   align-items: center;
@@ -82,8 +82,21 @@
   transition: border 0.5s;
 }
 .medialib-content .category .mediafile:hover,
-.medialib-content .category .mediafile:focus {
+.medialib-content .category .mediafile:focus-within {
   background: hsla(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l), 0.12);
+}
+/* Keyboard/screen reader control for selecting the file. Pointer clicks go to the card itself. */
+.medialib-content .category .mediafile .mediafile__select {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+.medialib-content .category .mediafile .mediafile__select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 .medialib-content .category .mediafile .checkbox {
   position: absolute;
@@ -170,7 +183,11 @@
 }
 .medialib-content .category .mediafile .audio-control {
   z-index: 2;
+  padding: 0;
+  background: none;
+  border: 0;
   font-size: 3rem;
+  color: var(--primary);
   cursor: pointer;
   user-select: none;
   transition: transform 0.16s;
@@ -178,6 +195,10 @@
 }
 .medialib-content .category .mediafile .audio-control:hover {
   transform: scale(1.08);
+}
+/* The button sits on the white image container in both color schemes. */
+.medialib-content .category .mediafile .audio-control:focus-visible {
+  outline: 2px solid var(--primary-bg, var(--primary));
 }
 .medialib-content .category .header {
   font-size: 1.5em;

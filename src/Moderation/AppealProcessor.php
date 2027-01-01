@@ -48,11 +48,16 @@ class AppealProcessor
       $reason = mb_substr($reason, 0, ReportProcessor::MAX_NOTE_LENGTH);
     }
 
-    $this->validateAppeal($appellant, $content_type, $content_id);
+    $appellant_id = $appellant->getId();
+    if (null === $appellant_id) {
+      throw new \LogicException('Cannot process appeal for a user without an ID.');
+    }
+
+    $this->validateAppeal($appellant, $appellant_id, $content_type, $content_id);
 
     // Remove any resolved (approved/rejected) appeals for the same content+user
     // to make room in the unique constraint for the new appeal.
-    $this->appeal_repository->removeResolvedAppeals($content_type->value, $content_id, $appellant->getId());
+    $this->appeal_repository->removeResolvedAppeals($content_type->value, $content_id, $appellant_id);
 
     $appeal = new ContentAppeal();
     $appeal->setContentType($content_type->value);
@@ -82,10 +87,9 @@ class AppealProcessor
 
   public function approveAppeal(ContentAppeal $appeal, User $admin, ?string $note = null): void
   {
+    // First, so that the notification can tell whether the content is visible.
+    $this->visibility_manager->showContent(ContentType::from($appeal->getContentType()), $appeal->getContentId());
     $this->resolveAppeal($appeal, $admin, AppealState::Approved, $note);
-
-    $content_type = ContentType::from($appeal->getContentType());
-    $this->visibility_manager->showContent($content_type, $appeal->getContentId());
 
     // Only reject pending (New) reports — leave already-accepted reports as-is to avoid
     // retroactively penalizing reporters who made valid reports before the appeal.
@@ -95,16 +99,18 @@ class AppealProcessor
         $report->setState(ReportState::Rejected->value);
         $report->setResolvedAt(TimeUtils::getDateTime());
         $report->setResolvedBy($admin);
-        if (null !== $report->getReporter()) {
-          $this->trust_calculator->invalidate($report->getReporter());
+        $reporter = $report->getReporter();
+        if ($reporter instanceof User) {
+          $this->trust_calculator->invalidate($reporter);
         }
       }
     }
 
     $this->entity_manager->flush();
 
-    if ($appeal->getAppellant() instanceof User) {
-      $this->trust_calculator->invalidate($appeal->getAppellant());
+    $appellant = $appeal->getAppellant();
+    if ($appellant instanceof User) {
+      $this->trust_calculator->invalidate($appellant);
     }
   }
 
@@ -137,8 +143,13 @@ class AppealProcessor
     $content_name = $this->visibility_manager->getContentName($content_type, $appeal->getContentId());
     $content_label = $content_name ? $content_type->value.' "'.$content_name.'"' : $content_type->value;
 
+    // showContent() leaves the content of a suspended owner hidden until the suspension ends.
+    $still_hidden = $this->visibility_manager->isContentHidden($content_type, $appeal->getContentId());
+    $approved_message = $still_hidden
+      ? ' Your content will be visible again when your account is no longer suspended.'
+      : ' Your content is now visible again.';
     $message = AppealState::Approved === $state
-      ? 'Your appeal for '.$content_label.' has been approved. Your content is now visible again.'
+      ? 'Your appeal for '.$content_label.' has been approved.'.$approved_message
       : 'Your appeal for '.$content_label.' has been rejected.'.($note ? ' Reason: '.$note : '');
 
     $this->entity_manager->persist($action);
@@ -152,6 +163,8 @@ class AppealProcessor
         $audit_action,
         $message,
       );
+      // For the notifications API, which says the result in the reader's language. The message stays English.
+      $notification->setModerationReason(['name' => $content_name, 'note' => $note, 'still_hidden' => $still_hidden]);
 
       $this->entity_manager->persist($notification);
     }
@@ -160,7 +173,7 @@ class AppealProcessor
   /**
    * @throws AppealException
    */
-  private function validateAppeal(User $appellant, ContentType $content_type, string $content_id): void
+  private function validateAppeal(User $appellant, string $appellant_id, ContentType $content_type, string $content_id): void
   {
     if (!$this->visibility_manager->contentExists($content_type, $content_id)) {
       throw AppealException::contentNotFound();
@@ -171,7 +184,12 @@ class AppealProcessor
     }
 
     $owner_id = $this->visibility_manager->getContentOwnerId($content_type, $content_id);
-    if (null !== $owner_id && $owner_id !== $appellant->getId()) {
+    if (null !== $owner_id && $owner_id !== $appellant_id) {
+      throw AppealException::notOwner();
+    }
+
+    // Only studios have a fallback (membership, below); other content without an owner cannot be appealed
+    if (null === $owner_id && ContentType::Studio !== $content_type) {
       throw AppealException::notOwner();
     }
 
@@ -191,7 +209,7 @@ class AppealProcessor
       }
     }
 
-    if ($this->appeal_repository->hasExistingAppeal($content_type->value, $content_id, $appellant->getId())) {
+    if ($this->appeal_repository->hasExistingAppeal($content_type->value, $content_id, $appellant_id)) {
       throw AppealException::appealAlreadyExists();
     }
   }

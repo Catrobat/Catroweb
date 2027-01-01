@@ -6,9 +6,9 @@ namespace App\Project;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectDownloads;
+use App\DB\Entity\Project\Special\SpecialProject;
 use App\DB\Entity\Project\Tag;
 use App\DB\Entity\User\User;
-use App\DB\EntityRepository\Project\ExtensionRepository;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\EntityRepository\Project\Special\ExampleRepository;
 use App\DB\EntityRepository\Project\Special\FeaturedRepository;
@@ -18,9 +18,11 @@ use App\Project\CatrobatFile\CatrobatFileSanitizer;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
 use App\Project\CatrobatFile\ProjectFileRepository;
+use App\Project\CatrobatFile\ProjectZipReconstructor;
 use App\Project\Event\ProjectAfterInsertEvent;
 use App\Project\Event\ProjectBeforeInsertEvent;
 use App\Project\Event\ProjectBeforePersistEvent;
+use App\Project\Event\ProjectFilesStoredEvent;
 use App\Security\Malware\MalwareScanner;
 use App\Security\Malware\MalwareScanUnavailableException;
 use App\Storage\Images\ImageVariantUrlBuilder;
@@ -30,13 +32,13 @@ use App\Utils\RequestHelper;
 use App\Utils\TimeUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
-use Doctrine\ORM\NonUniqueResultException;
-use Doctrine\ORM\NoResultException;
 use OpenAPI\Server\Model\ImageVariants;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 class ProjectManager
@@ -53,13 +55,13 @@ class ProjectManager
     protected EventDispatcherInterface $event_dispatcher,
     private readonly LoggerInterface $logger,
     protected RequestHelper $request_helper,
-    protected ExtensionRepository $extension_repository,
     protected CatrobatFileSanitizer $file_sanitizer,
     protected NotificationManager $notification_service,
     protected Security $security,
     private readonly MalwareScanner $malware_scanner,
     private readonly ProjectDeduplicationService $deduplication_service,
     private readonly ImageVariantUrlBuilder $image_variant_url_builder,
+    private readonly LockFactory $locks = new LockFactory(new InMemoryStore()),
   ) {
   }
 
@@ -119,19 +121,34 @@ class ProjectManager
    */
   public function hidesNotForKidsOf(string $owner_id): bool
   {
-    $user = $this->security->getUser();
+    $minor_id = $this->getCurrentMinorId();
 
-    return $user instanceof User && $user->isMinor() && $user->getId() !== $owner_id;
+    return null !== $minor_id && $minor_id !== $owner_id;
   }
 
   /**
-   * @param array<Project> $projects
+   * The current user's id if they are a minor, for list queries that must leave out other users'
+   * not-for-kids projects.
+   */
+  public function getCurrentMinorId(): ?string
+  {
+    $user = $this->security->getUser();
+
+    return $user instanceof User && $user->isMinor() ? $user->getId() : null;
+  }
+
+  /**
+   * Special projects (e.g. the curated example projects) are not filtered, like in the API response manager.
    *
-   * @return array<Project>
+   * @template T
+   *
+   * @param array<T> $projects
+   *
+   * @return array<T>
    */
   public function filterNotSafeForMinors(array $projects): array
   {
-    return array_values(array_filter($projects, fn (Project $p): bool => !$this->isHiddenFromCurrentMinor($p)));
+    return array_values(array_filter($projects, fn (Project|SpecialProject $p): bool => !$p instanceof Project || !$this->isHiddenFromCurrentMinor($p)));
   }
 
   /**
@@ -169,8 +186,38 @@ class ProjectManager
     return !$this->isHiddenBecauseDebugBuild($project);
   }
 
+  /**
+   * The images of a hidden project stay visible to its owner, even after deleting it, and to admins (appeals, moderation
+   * queue, admin lists). Everyone else sees them if they may open the project page.
+   */
+  public function areImagesVisibleToCurrentUser(string $id): bool
+  {
+    $project = $this->find($id);
+    if (null === $project) {
+      return false;
+    }
+
+    return $this->isProjectReadableByCurrentUser($project)
+      // Scoped admins whose project lists show hidden projects
+      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL')
+      || $this->security->isGranted('ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL');
+  }
+
+  /**
+   * For what belongs to a project: whoever may open the project page, and also the owner and admins while the project is
+   * hidden from everyone else.
+   */
+  private function isProjectReadableByCurrentUser(Project $project): bool
+  {
+    $user = $this->security->getUser();
+
+    return (null !== $user && $project->getUser() === $user)
+      || $this->security->isGranted('ROLE_ADMIN')
+      || $this->isProjectVisibleForCurrentUser($project);
+  }
+
   /*
-   * Adds a new project and notifies all followers of the uploader about it.
+   * Adds a new project and notifies all followers of the uploader about it, or updates an existing one.
    *
    * @throws Exception
    */
@@ -196,18 +243,22 @@ class ProjectManager
     }
 
     $extracted_file = $this->file_extractor->extract($file);
+    $staged_zip = null;
     try {
-      return $this->addExtractedProject($request, $extracted_file);
+      // Before the database changes: a full disk must fail the upload while the project is still as it was.
+      $staged_zip = $this->file_repository->stageProjectZipFile($file);
+
+      return $this->addExtractedProject($request, $extracted_file, $staged_zip);
     } finally {
-      // On success the extraction has already moved to the project's extract dir; a rejected upload leaves nothing.
-      new Filesystem()->remove($extracted_file->getPath());
+      // On success both have already moved to the project's own place; a rejected upload leaves nothing.
+      new Filesystem()->remove(array_filter([$extracted_file->getPath(), $staged_zip]));
     }
   }
 
   /**
    * @throws ORMException
    */
-  private function addExtractedProject(AddProjectRequest $request, ExtractedCatrobatFile $extracted_file): ?Project
+  private function addExtractedProject(AddProjectRequest $request, ExtractedCatrobatFile $extracted_file, string $staged_zip): ?Project
   {
     $file = $request->getProjectFile();
     $this->file_sanitizer->sanitize($extracted_file);
@@ -225,23 +276,12 @@ class ProjectManager
       return null;
     }
 
-    /** @var Project|null $old_project */
-    $old_project = null;
-    $request_project_id = $request->getProjectId();
-    if (null !== $request_project_id) {
-      $old_project = $this->find($request_project_id);
-      if (null !== $old_project && $old_project->getUser()?->getId() !== $request->getUser()->getId()) {
-        $old_project = null;
-      }
-    }
-
-    $old_project ??= $this->findOneByNameAndUser($extracted_file->getName(), $request->getUser());
+    $old_project = $this->findProjectToUpdate($request, $extracted_file->getName());
     if (null !== $old_project) {
       $project = $old_project;
       $this->removeAllTags($project);
       // it's an update
       $project->incrementVersion();
-      $project->setVisible($old_project->getVisible()); // necessary to keep reported projects invisible after re-upload!
     } else {
       $project = new Project();
       $project->setRemixRoot(true);
@@ -267,6 +307,10 @@ class ProjectManager
     $project->setRemixMigratedAt(null);
     $project->setFlavor($request->getFlavor());
     $project->setDebugBuild($extracted_file->isDebugBuild());
+    // Not set to false: the apps never send it, and an update must not publish a private project.
+    if ($request->isPrivate()) {
+      $project->setPrivate(true);
+    }
     if (null !== $request->getScratchId()) {
       $project->setScratchId($request->getScratchId());
     }
@@ -278,7 +322,7 @@ class ProjectManager
     // ponytail: a replaced screenshot is not restored if promoting its thumbnail fails, back it up if that matters.
     $this->entity_manager->beginTransaction();
     try {
-      $this->event_dispatcher->dispatch(new ProjectBeforePersistEvent($extracted_file, $project));
+      $this->event_dispatcher->dispatch(new ProjectBeforePersistEvent($extracted_file, $project, $request->shouldPreserveFlavor()));
       $this->entity_manager->persist($project);
       $this->entity_manager->flush();
       $this->entity_manager->refresh($project);
@@ -311,80 +355,94 @@ class ProjectManager
       return null;
     }
 
-    // Safe file replacement: rename old zip before saving new one, restore on failure
     $project_id = $project->getId() ?? throw new \RuntimeException('Project ID must not be null after persist');
-    $has_old_zip = $this->file_repository->checkIfProjectZipFileExists($project_id);
-    $backup_path = $this->file_repository->zip_dir.$project_id.'.catrobat.bak';
     $filesystem = new Filesystem();
-
-    if ($has_old_zip) {
-      $filesystem->rename(
-        $this->file_repository->zip_dir.$project_id.'.catrobat',
-        $backup_path,
-        true,
-      );
-    }
-
+    $lock = $this->locks->createLock(ProjectZipReconstructor::lockName($project_id));
+    $lock->acquire(true);
     try {
-      $this->file_repository->saveProjectZipFile($file, $project_id);
-    } catch (\Exception $e) {
-      $this->logger->error('UploadError -> saveProjectZipFile failed, restoring backup', ['exception' => $e]);
-      if ($has_old_zip && file_exists($backup_path)) {
-        $filesystem->rename($backup_path, $this->file_repository->zip_dir.$project_id.'.catrobat', true);
+      $this->file_repository->publishStagedZipFile($staged_zip, $project_id);
+
+      // A re-upload restores a project whose files were lost: show it again right away. The flush updates the
+      // search index; the DQL update covers the detector flagging the row after this request loaded the entity.
+      $project->setHasMissingFiles(false);
+      $this->entity_manager->flush();
+      $this->entity_manager->createQueryBuilder()
+        ->update(Project::class, 'p')
+        ->set('p.has_missing_files', ':false')
+        ->where('p.id = :id')
+        ->setParameter('false', false)
+        ->setParameter('id', $project_id)
+        ->getQuery()
+        ->execute()
+      ;
+
+      $this->event_dispatcher->dispatch(new ProjectAfterInsertEvent($extracted_file, $project, $request->isRestore()));
+      if (null === $old_project && !$request->isRestore()) {
+        $this->notification_service->queueNewProjectNotifications($project);
+      }
+      // Deduplicate from this request's own extraction, before it moves into the shared extract dir: there, a
+      // concurrent request finding the dir missing re-extracts the zip and swaps the dir under the running loop.
+      try {
+        if (null !== $old_project) {
+          $this->deduplication_service->removeProjectMappings($project_id);
+        }
+
+        $this->deduplication_service->deduplicateProject($project, $extracted_file->getPath());
+      } catch (\Throwable $e) {
+        $this->logger->error('Asset deduplication failed (non-fatal)', [
+          'project_id' => $project_id,
+          'error' => $e->getMessage(),
+          'exception' => $e,
+        ]);
       }
 
-      throw $e;
-    }
-
-    // New zip saved successfully, remove backup
-    if (file_exists($backup_path)) {
-      $filesystem->remove($backup_path);
-    }
-
-    // A re-upload restores a project whose files were lost: show it again right away. The flush updates the
-    // search index; the DQL update covers the detector flagging the row after this request loaded the entity.
-    $project->setHasMissingFiles(false);
-    $this->entity_manager->flush();
-    $this->entity_manager->createQueryBuilder()
-      ->update(Project::class, 'p')
-      ->set('p.has_missing_files', ':false')
-      ->where('p.id = :id')
-      ->setParameter('false', false)
-      ->setParameter('id', $project_id)
-      ->getQuery()
-      ->execute()
-    ;
-
-    $this->event_dispatcher->dispatch(new ProjectAfterInsertEvent($extracted_file, $project, $request->isRestore()));
-    if (!$request->isRestore()) {
-      $this->notification_service->queueNewProjectNotifications($project);
-    }
-    // Deduplicate from this request's own extraction, before it moves into the shared extract dir: there, a
-    // concurrent request finding the dir missing re-extracts the zip and swaps the dir under the running loop.
-    try {
-      if (null !== $old_project) {
-        $this->deduplication_service->removeProjectMappings($project_id);
+      $compressed_file_directory = $this->file_extractor->getExtractDir().$project_id;
+      if (is_dir($compressed_file_directory)) {
+        $filesystem->remove($compressed_file_directory);
       }
 
-      $this->deduplication_service->deduplicateProject($project, $extracted_file->getPath());
-    } catch (\Throwable $e) {
-      $this->logger->error('Asset deduplication failed (non-fatal)', [
-        'project_id' => $project_id,
-        'error' => $e->getMessage(),
-        'exception' => $e,
-      ]);
+      if (is_dir($extracted_file->getPath())) {
+        $filesystem->rename($extracted_file->getPath(), $compressed_file_directory);
+      }
+    } finally {
+      $lock->release();
     }
 
-    $compressed_file_directory = $this->file_extractor->getExtractDir().$project_id;
-    if (is_dir($compressed_file_directory)) {
-      $filesystem->remove($compressed_file_directory);
-    }
-
-    if (is_dir($extracted_file->getPath())) {
-      $filesystem->rename($extracted_file->getPath(), $compressed_file_directory);
-    }
+    $this->event_dispatcher->dispatch(new ProjectFilesStoredEvent($project));
 
     return $project;
+  }
+
+  /**
+   * The uploader's project that this upload replaces, if any. Not a deleted one (visible = false): the upload would
+   * stay hidden, and the nightly cleanup would remove it for good. A project hidden by moderation (auto_hidden) is
+   * still updated and stays hidden, even if its owner deleted it.
+   */
+  private function findProjectToUpdate(AddProjectRequest $request, string $name): ?Project
+  {
+    // Restores and Scratch imports are no uploads by the owner and keep the row they ask for (scratch_id is unique).
+    $include_deleted = $request->isRestore() || null !== $request->getScratchId();
+
+    $project_id = $request->getProjectId();
+    $project = null === $project_id ? null : $this->find($project_id);
+    if (null !== $project
+      && $project->getUser()?->getId() === $request->getUser()->getId()
+      && ($include_deleted || $project->getVisible() || $project->getAutoHidden())) {
+      return $project;
+    }
+
+    if ($include_deleted) {
+      return $this->findOneByNameAndUser($name, $request->getUser());
+    }
+
+    // The database also matches similar names (other case, accents or emoji); only the same name is the same project.
+    $namesakes = array_filter(
+      $this->project_repository->findBy(['name' => $name, 'user' => $request->getUser()]),
+      static fn (Project $project): bool => $project->getName() === $name
+    );
+
+    return array_find($namesakes, static fn (Project $project): bool => $project->getVisible())
+      ?? array_find($namesakes, static fn (Project $project): bool => $project->getAutoHidden());
   }
 
   public function addTags(Project $project, ExtractedCatrobatFile $extracted_file): void
@@ -422,22 +480,14 @@ class ProjectManager
   /**
    * @internal
    * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function markAllProjectsAsNotYetMigrated(): void
-  {
-    $this->project_repository->markAllProjectsAsNotYetMigrated();
-  }
-
-  /**
-   * @internal
-   * ATTENTION! Internal use only! (no visible/private/debug check)
+   *
+   * Only the exact name: to the database, "Game" and "game", "Résumé" and "Resume", and any two emoji are the same
    */
   public function findOneByNameAndUser(string $project_name, UserInterface $user): ?Project
   {
-    return $this->project_repository->findOneBy([
-      'name' => $project_name,
-      'user' => $user,
-    ]);
+    $namesakes = $this->project_repository->findBy(['name' => $project_name, 'user' => $user]);
+
+    return array_find($namesakes, static fn (Project $project): bool => $project->getName() === $project_name);
   }
 
   /**
@@ -477,17 +527,6 @@ class ProjectManager
   }
 
   /**
-   * @throws NoResultException
-   * @throws NonUniqueResultException
-   *
-   * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function findNext(string $previous_project_id): mixed
-  {
-    return $this->project_repository->findNext($previous_project_id);
-  }
-
-  /**
    * @internal
    * ATTENTION! Internal use only! (no visible/private/debug check)
    */
@@ -499,6 +538,13 @@ class ProjectManager
   public function findProjectBySlug(string $slug): ?Project
   {
     return $this->project_repository->findOneBy(['slug' => strtolower($slug)]);
+  }
+
+  public function findProjectIfReadableByCurrentUser(string $id): ?Project
+  {
+    $project = $this->find($id);
+
+    return null !== $project && $this->isProjectReadableByCurrentUser($project) ? $project : null;
   }
 
   public function findProjectIfVisibleToCurrentUser(?string $id): ?Project
@@ -517,15 +563,6 @@ class ProjectManager
     }
 
     return null;
-  }
-
-  /**
-   * @internal
-   * ATTENTION! Internal use only! (no visible/private/debug check)
-   */
-  public function findOneByRemixMigratedAt(?\DateTime $remix_migrated_at): ?Project
-  {
-    return $this->project_repository->findOneBy(['remix_migrated_at' => $remix_migrated_at]);
   }
 
   public function getUserProjects(string $user_id, ?int $limit = 20, ?int $offset = 0, ?string $flavor = null, string $max_version = ''): array
@@ -553,9 +590,17 @@ class ProjectManager
    *
    * @return Project[]
    */
-  public function getProjectsKeyset(string $order_by, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null): array
+  public function getProjectsKeyset(string $order_by, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?int $cursor_value = null, ?string $cursor_id = null, ?string $tag = null, ?string $extension = null): array
   {
-    return $this->project_repository->getProjectsKeyset($flavor, $max_version, $limit, $order_by, $cursor_date, $cursor_value, $cursor_id);
+    return $this->project_repository->getProjectsKeyset($flavor, $max_version, $limit, $order_by, $cursor_date, $cursor_value, $cursor_id, $this->getCurrentMinorId(), $tag, $extension);
+  }
+
+  /**
+   * @return array<Project>
+   */
+  public function getFollowingProjectsKeyset(string $follower_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null): array
+  {
+    return $this->project_repository->getFollowingProjectsKeyset($follower_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id, $this->getCurrentMinorId());
   }
 
   /**
@@ -564,7 +609,7 @@ class ProjectManager
   public function getProjectsUsingBrickKeyset(string $brick_type, int $limit, ?int $cursor_downloads = null, ?string $cursor_id = null): array
   {
     return $this->filterNotSafeForMinors(
-      $this->project_repository->getProjectsUsingBrickKeyset($brick_type, $limit, $cursor_downloads, $cursor_id)
+      $this->project_repository->getProjectsUsingBrickKeyset($brick_type, $limit, $cursor_downloads, $cursor_id, $this->getCurrentMinorId())
     );
   }
 
@@ -589,12 +634,49 @@ class ProjectManager
    */
   public function getMoreProjectsFromUserKeyset(string $user_id, string $exclude_project_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null): array
   {
-    return $this->project_repository->getMoreProjectsFromUserKeyset($user_id, $exclude_project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id);
+    return $this->project_repository->getMoreProjectsFromUserKeyset($user_id, $exclude_project_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id, $this->getCurrentMinorId());
   }
 
-  public function countPublicUserProjects(string $user_id, ?string $flavor = null, string $max_version = ''): int
+  /**
+   * @param list<string> $extra_excluded_project_ids
+   *
+   * @return array{projects: list<Project>, scores: array<string, int>}
+   */
+  public function getSimilarProjectsKeyset(
+    string $source_project_id,
+    ?string $exclude_user_id,
+    ?string $flavor,
+    string $max_version,
+    int $limit,
+    ?int $cursor_score = null,
+    ?int $cursor_downloads = null,
+    ?string $cursor_id = null,
+    array $extra_excluded_project_ids = [],
+  ): array {
+    return $this->project_repository->findSimilarProjectsKeyset(
+      $source_project_id,
+      $exclude_user_id,
+      $flavor,
+      $max_version,
+      $limit,
+      $cursor_score,
+      $cursor_downloads,
+      $cursor_id,
+      $this->getCurrentMinorId(),
+      $extra_excluded_project_ids,
+    );
+  }
+
+  /**
+   * As many as the user's project list shows the current user.
+   */
+  public function countUserProjectsVisibleToCurrentUser(string $user_id): int
   {
-    return $this->project_repository->countPublicUserProjects($user_id, $flavor, $max_version);
+    $viewer = $this->security->getUser();
+
+    return $viewer instanceof User && $viewer->getId() === $user_id
+      ? $this->countUserProjects($user_id)
+      : $this->project_repository->countPublicUserProjects($user_id, minor_id: $this->getCurrentMinorId());
   }
 
   public function getRecentProjects(?string $flavor = null, int $limit = 20, int $offset = 0, string $max_version = ''): array
@@ -610,20 +692,20 @@ class ProjectManager
   public function getExampleProjects(?string $flavor = null, ?int $limit = null, int $offset = 0, string $max_version = ''): array
   {
     return $this->example_repository->getExampleProjects(
-      $this->request_helper->isDebugBuildRequest(), $flavor, $limit, $offset, $max_version
+      $this->request_helper->isDebugBuildRequest(), $flavor, $limit, $offset, null, $max_version, $this->getCurrentMinorId()
     );
   }
 
   public function getExampleProjectsCount(?string $flavor = null, string $max_version = ''): int
   {
     return $this->example_repository->getExampleProjectsCount(
-      $this->request_helper->isDebugBuildRequest(), $flavor, $max_version
+      $this->request_helper->isDebugBuildRequest(), $flavor, $max_version, $this->getCurrentMinorId()
     );
   }
 
   public function getScratchRemixesProjects(?string $flavor = null, int $limit = 20, int $offset = 0, string $max_version = ''): array
   {
-    return $this->project_repository->getScratchRemixProjects($flavor, $max_version, $limit, $offset);
+    return $this->project_repository->getScratchRemixProjects($flavor, $max_version, $limit, $offset, $this->getCurrentMinorId());
   }
 
   public function getScratchRemixesProjectsCount(?string $flavor = null, string $max_version = ''): int
@@ -638,12 +720,12 @@ class ProjectManager
 
   private function getTrendingProjects(?string $flavor = null, int $limit = 20, int $offset = 0, string $max_version = ''): array
   {
-    return $this->project_repository->getTrendingProjects($flavor, $max_version, $limit, $offset, 'downloads');
+    return $this->project_repository->getTrendingProjects($flavor, $max_version, $limit, $offset, 'downloads', 'DESC', $this->getCurrentMinorId());
   }
 
   public function getRandomProjects(?string $flavor = null, int $limit = 20, int $offset = 0, string $max_version = ''): array
   {
-    return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'rand');
+    return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'rand', 'DESC', $this->getCurrentMinorId());
   }
 
   public function countProjects(?string $flavor = null, string $max_version = ''): int
@@ -661,33 +743,6 @@ class ProjectManager
     $this->entity_manager->flush();
   }
 
-  public function getProjectsByTagInternalTitle(string $name, ?int $limit, int $offset): array
-  {
-    return $this->project_repository->getProjectsByTagInternalTitle($name, $limit, $offset);
-  }
-
-  public function getProjectsByExtensionInternalTitle(string $name, ?int $limit, int $offset): array
-  {
-    return $this->project_repository->getProjectsByExtensionInternalTitle($name, $limit, $offset);
-  }
-
-  public function searchTagCount(string $tag_name): int
-  {
-    return $this->project_repository->searchTagCount($tag_name);
-  }
-
-  public function searchExtensionCount(string $query): int
-  {
-    return $this->project_repository->searchExtensionCount($query);
-  }
-
-  public function getOtherMostDownloadedProjectsOfUsersThatAlsoDownloadedGivenProject(string $flavor, Project $project, ?int $limit, int $offset): array
-  {
-    return $this->project_repository->getOtherMostDownloadedProjectsOfUsersThatAlsoDownloadedGivenProject(
-      $flavor, $project, $limit, $offset
-    );
-  }
-
   /**
    * Responsive screenshot variants for the given project. Returns null when
    * neither legacy PNG nor the variant set exists yet (e.g. a brand-new
@@ -700,8 +755,8 @@ class ProjectManager
     }
 
     return $this->image_variant_url_builder->build(
-      $this->screenshot_repository->getScreenshotDir(),
-      $this->screenshot_repository->getScreenshotPublicPath(),
+      $this->screenshot_repository->getScreenshotDir($id),
+      $this->screenshot_repository->getScreenshotPublicPath($id),
       $this->screenshot_repository->getScreenshotVariantBasename($id),
     );
   }
@@ -741,6 +796,6 @@ class ProjectManager
 
   private function getPopularProjects(?string $flavor, int $limit, int $offset, string $max_version): array
   {
-    return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'popularity');
+    return $this->project_repository->getProjects($flavor, $max_version, $limit, $offset, 'popularity', 'DESC', $this->getCurrentMinorId());
   }
 }

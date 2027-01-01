@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Api\Services\Base;
 
 use OpenAPI\Server\Service\SerializerInterface;
-use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Cache\InvalidArgumentException;
-use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -81,85 +79,6 @@ abstract class AbstractResponseManager implements TranslatorAwareInterface
     ]);
     $item->expiresAfter($ttl);
     $this->cache->save($item);
-  }
-
-  /**
-   * Get cached response or compute it.
-   *
-   * @param callable(CacheItemInterface): array{response_code: int, response_headers: array, response: mixed} $callback
-   *
-   * @return array{response_code: int, response_headers: array, response: mixed}
-   *
-   * @throws InvalidArgumentException
-   */
-  public function getCachedOrCompute(string $cache_id, callable $callback, int $ttl = self::DEFAULT_CACHE_TTL): array
-  {
-    if ('prod' !== ($_ENV['APP_ENV'] ?? 'dev')) {
-      // In non-prod environments, always compute without caching
-      return $callback(new class implements CacheItemInterface, ItemInterface {
-        #[\Override]
-        public function getKey(): string
-        {
-          return '';
-        }
-
-        #[\Override]
-        public function get(): mixed
-        {
-          return null;
-        }
-
-        #[\Override]
-        public function isHit(): bool
-        {
-          return false;
-        }
-
-        #[\Override]
-        public function set(mixed $value): static
-        {
-          return $this;
-        }
-
-        #[\Override]
-        public function expiresAt(?\DateTimeInterface $expiration): static
-        {
-          return $this;
-        }
-
-        #[\Override]
-        public function expiresAfter(\DateInterval|int|null $time): static
-        {
-          return $this;
-        }
-
-        #[\Override]
-        public function getMetadata(): array
-        {
-          return [];
-        }
-
-        #[\Override]
-        public function tag(string|iterable $tags): static
-        {
-          return $this;
-        }
-      });
-    }
-
-    $cache_key = $this->sanitizeCacheKey($cache_id);
-    $item = $this->cache->getItem($cache_key);
-
-    if ($item->isHit()) {
-      return $item->get();
-    }
-
-    $result = $callback($item);
-    $item->set($result);
-    $item->expiresAfter($ttl);
-    $this->cache->save($item);
-
-    return $result;
   }
 
   /**

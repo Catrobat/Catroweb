@@ -17,6 +17,7 @@ use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
 use App\Studio\StudioManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -30,12 +31,32 @@ class StudioApiProcessor extends AbstractApiProcessor
   ) {
   }
 
+  /**
+   * Runs before validation: redaction can make a text longer and stripping invisible characters can make it empty, so
+   * the limits are checked on what gets stored.
+   *
+   * A text over twice its limit is returned as it is and fails validation: sanitizing costs more than linear time, so
+   * it must not run on arbitrarily large input. Such a text could only fit once redacted if it is mostly links, which
+   * are rejected rather than shortened to "[link removed]".
+   */
+  public function sanitizeText(?string $text, int $max_length): ?string
+  {
+    if (null === $text || TextSanitizer::isTooLongToSanitize($text, $max_length)) {
+      return $text;
+    }
+
+    return $this->textSanitizer->sanitize($text);
+  }
+
+  /**
+   * Expects a name and description from sanitizeText().
+   */
   public function create(User $user, string $name, string $description, bool $is_public, bool $enable_comments, ?UploadedFile $image_file): Studio
   {
     $studio = $this->studio_manager->createStudio(
       $user,
-      $this->textSanitizer->sanitize($name) ?? '',
-      $this->textSanitizer->sanitize($description) ?? '',
+      $name,
+      $description,
       $is_public,
       true,
       $enable_comments,
@@ -46,12 +67,15 @@ class StudioApiProcessor extends AbstractApiProcessor
     return $studio;
   }
 
+  /**
+   * Expects a name and description from sanitizeText().
+   */
   public function update(Studio $studio, ?string $name, ?string $description, ?bool $is_public, ?bool $enable_comments, ?UploadedFile $image_file): Studio
   {
     $studio = $this->studio_manager->updateStudio(
       $studio,
-      $this->textSanitizer->sanitize($name),
-      $this->textSanitizer->sanitize($description),
+      $name,
+      $description,
       $is_public,
       $enable_comments,
       $image_file
@@ -89,7 +113,13 @@ class StudioApiProcessor extends AbstractApiProcessor
       if (!$admin instanceof StudioUser) {
         return false;
       }
-      $this->studio_manager->addUserToStudio($admin->getUser(), $studio, $user);
+      $member = $this->studio_manager->addUserToStudio($admin->getUser(), $studio, $user);
+
+      // A request from while the studio was private is obsolete once the user is a member.
+      $joinRequest = $member instanceof StudioUser ? $this->studio_manager->findJoinRequestByUserAndStudio($user, $studio) : null;
+      if (null !== $joinRequest) {
+        $this->studio_manager->removeJoinRequest($joinRequest);
+      }
     } else {
       $this->studio_manager->setJoinRequest($user, $studio, StudioJoinRequest::STATUS_PENDING);
     }
@@ -142,9 +172,15 @@ class StudioApiProcessor extends AbstractApiProcessor
   {
     $added = [];
     $failed = [];
+    $em_closed = false;
 
     foreach ($project_ids as $project_id) {
-      $result = $this->addProject($user, $studio, $project_id);
+      if ($em_closed) {
+        $failed[] = ['project_id' => $project_id, 'reason' => 'error'];
+        continue;
+      }
+
+      $result = $this->addProjectResult($user, $studio, $project_id, $em_closed);
       if ('ok' === $result) {
         $added[] = $project_id;
       } else {
@@ -156,9 +192,17 @@ class StudioApiProcessor extends AbstractApiProcessor
   }
 
   /**
-   * @return string 'ok'|'not_found'|'conflict'
+   * @return string 'ok'|'not_found'|'conflict'|'forbidden'
    */
   public function addProject(User $user, Studio $studio, string $project_id): string
+  {
+    return $this->addProjectResult($user, $studio, $project_id);
+  }
+
+  /**
+   * @return string 'ok'|'not_found'|'conflict'|'forbidden'
+   */
+  private function addProjectResult(User $user, Studio $studio, string $project_id, bool &$em_closed = false): string
   {
     $project = $this->project_manager->find($project_id);
     if (!$project instanceof Project) {
@@ -176,7 +220,16 @@ class StudioApiProcessor extends AbstractApiProcessor
       return 'conflict';
     }
 
-    $this->studio_manager->addProjectToStudio($user, $studio, $project);
+    try {
+      if (null === $this->studio_manager->addProjectToStudio($user, $studio, $project)) {
+        return 'forbidden';
+      }
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the project between the check above and the insert.
+      $em_closed = true;
+
+      return 'conflict';
+    }
 
     return 'ok';
   }
@@ -187,18 +240,17 @@ class StudioApiProcessor extends AbstractApiProcessor
   public function removeProject(User $user, Studio $studio, string $project_id): string
   {
     $project = $this->project_manager->find($project_id);
-    if (!$project instanceof Project) {
+    $isOwner = $project instanceof Project && $project->getUser()?->getId() === $user->getId();
+    // Only members and the project's owner may learn whether a project is in the studio.
+    if (!$isOwner && !$this->studio_manager->isUserInStudio($user, $studio)) {
+      return 'forbidden';
+    }
+
+    if (!$project instanceof Project || null === $this->studio_manager->findStudioProject($studio, $project)) {
       return 'not_found';
     }
 
-    $studioProject = $this->studio_manager->findStudioProject($studio, $project);
-    if (null === $studioProject) {
-      return 'not_found';
-    }
-
-    $isAdmin = $this->studio_manager->isUserAStudioAdmin($user, $studio);
-    $isOwner = $project->getUser()?->getId() === $user->getId();
-    if (!$isAdmin && !$isOwner) {
+    if (!$isOwner && !$this->studio_manager->isUserAStudioAdmin($user, $studio)) {
       return 'forbidden';
     }
 
@@ -245,9 +297,12 @@ class StudioApiProcessor extends AbstractApiProcessor
     return $this->studio_manager->unbanStudioUser($admin, $studio, $target);
   }
 
+  /**
+   * Expects a text from sanitizeText().
+   */
   public function addComment(User $user, Studio $studio, string $text, string $parent_id): ?UserComment
   {
-    return $this->studio_manager->addCommentToStudio($user, $studio, $this->textSanitizer->sanitize($text) ?? '', $parent_id);
+    return $this->studio_manager->addCommentToStudio($user, $studio, $text, $parent_id);
   }
 
   public function deleteComment(User $user, string $comment_id): void
@@ -265,7 +320,7 @@ class StudioApiProcessor extends AbstractApiProcessor
     $this->studio_manager->updateJoinRequests($joinRequest, '1', $requestUser, $admin, $studio);
   }
 
-  public function declineJoinRequest(StudioJoinRequest $joinRequest): void
+  public function declineJoinRequest(User $admin, StudioJoinRequest $joinRequest): void
   {
     $requestUser = $joinRequest->getUser();
     $requestStudio = $joinRequest->getStudio();
@@ -273,6 +328,6 @@ class StudioApiProcessor extends AbstractApiProcessor
       return;
     }
 
-    $this->studio_manager->updateJoinRequests($joinRequest, '0', $requestUser, $requestUser, $requestStudio);
+    $this->studio_manager->updateJoinRequests($joinRequest, '0', $requestUser, $admin, $requestStudio);
   }
 }

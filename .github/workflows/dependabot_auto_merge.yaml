@@ -12,6 +12,10 @@
 #      check goes red the pull request simply stays open. Removing the required contexts from the branch protection
 #      would turn this into an unconditional merge — so do not do that without removing this workflow too.
 #
+#  - This job waits for `SafeDep vet` and `Generate SBOM + scan` on this commit before it approves. If one fails,
+#    start this job again after re-running that check. Renaming one of those jobs means renaming it here too, otherwise
+#    this job waits until its timeout.
+#
 #  - Only Dependabot's own pull requests are touched. Everything else, including human dependency bumps, keeps the
 #    normal review requirement.
 #
@@ -24,6 +28,7 @@
 name: 'Dependabot auto-merge'
 
 permissions:
+  checks: read
   contents: write
   pull-requests: write
 
@@ -41,7 +46,35 @@ jobs:
     name: Approve and enable auto-merge
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
+      # Auto-merge stays enabled when Dependabot pushes again; switch it off until the new commit is checked.
+      - name: Disable auto-merge of an earlier commit
+        run: |
+          if [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')" = true ]; then
+            gh pr merge --disable-auto "$PR_URL"
+          fi
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Wait for the supply chain checks
+        run: |
+          for check in 'SafeDep vet' 'Generate SBOM + scan'; do
+            while true; do
+              conclusion=$(gh api --method GET "repos/$REPO/commits/$HEAD_SHA/check-runs" \
+                -f check_name="$check" -f filter=latest --jq '.check_runs[0].conclusion // "pending"') || conclusion=pending
+              [ "$conclusion" = pending ] || break
+              sleep 30
+            done
+            echo "$check: $conclusion"
+            [ "$conclusion" = success ] || exit 1
+          done
+        env:
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Approve
         run: gh pr review --approve "$PR_URL"
         env:
@@ -49,7 +82,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Enable auto-merge
-        run: gh pr merge --auto --squash --delete-branch "$PR_URL"
+        run: gh pr merge --auto --squash --delete-branch --match-head-commit "$HEAD_SHA" "$PR_URL"
         env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -18,21 +18,12 @@ use Symfony\Component\HttpKernel\KernelEvents;
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 512)]
 class DefaultSecretsWarningListener
 {
-  /** @var array<string, string> Maps env var names to their known insecure default values */
-  private const array DEFAULT_SECRETS = [
-    'APP_SECRET' => '93055246cfa39f62f5be97928084989a',
-    'JWT_PASSPHRASE' => 'catroweb',
-  ];
-
   private bool $already_warned = false;
 
   public function __construct(
     #[Autowire('%kernel.environment%')]
     private readonly string $environment,
-    #[Autowire('%env(APP_SECRET)%')]
-    private readonly string $app_secret,
-    #[Autowire('%env(JWT_PASSPHRASE)%')]
-    private readonly string $jwt_passphrase,
+    private readonly DefaultSecretsCheck $check,
     private readonly LoggerInterface $logger,
   ) {
   }
@@ -53,7 +44,7 @@ class DefaultSecretsWarningListener
 
     $this->already_warned = true;
 
-    $insecure = $this->detectInsecureDefaults();
+    $insecure = $this->check->insecureNames();
     if ([] === $insecure) {
       return;
     }
@@ -68,23 +59,5 @@ class DefaultSecretsWarningListener
         'names' => $names,
       ]
     );
-  }
-
-  /**
-   * @return list<string> names of env vars still using insecure defaults
-   */
-  private function detectInsecureDefaults(): array
-  {
-    $insecure = [];
-
-    if (hash_equals(self::DEFAULT_SECRETS['APP_SECRET'], $this->app_secret)) {
-      $insecure[] = 'APP_SECRET';
-    }
-
-    if (hash_equals(self::DEFAULT_SECRETS['JWT_PASSPHRASE'], $this->jwt_passphrase)) {
-      $insecure[] = 'JWT_PASSPHRASE';
-    }
-
-    return $insecure;
   }
 }

@@ -3,7 +3,8 @@ import '../Components/Switch'
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { showValidationMessage } from '../Components/TextField'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
-import { compressImageIfNeeded, exceedsMaxSize, isAllowedImageType } from './ImageCompressor'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
+import { compressImageIfNeeded, exceedsMaxSize, isAllowedCoverType } from './ImageCompressor'
 
 import './CreateStudio.css'
 
@@ -14,8 +15,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Holds the (possibly compressed) file ready for upload
   let processedFile = null
+  let selectionVersion = 0
+  let processing = false
 
   saveButton.addEventListener('click', (event) => {
+    if (processing) {
+      event.preventDefault()
+      return
+    }
     if (createForm.reportValidity()) {
       event.preventDefault()
       submitForm(
@@ -33,12 +40,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })
 
+  function isSwitchSelected(value) {
+    // Switch.html.twig renders "1"/"" initially; Switch.js writes "true"/"false" on change.
+    return value === 'true' || value === '1'
+  }
+
   async function submitForm(config, input) {
     const formData = new FormData()
     formData.append('name', input.name)
     formData.append('description', input.description)
-    formData.append('is_public', input.is_public === '1')
-    formData.append('enable_comments', input.enable_comments === '1')
+    formData.append('is_public', isSwitchSelected(input.is_public))
+    formData.append('enable_comments', isSwitchSelected(input.enable_comments))
     if (input.image_file) {
       formData.append('image_file', input.image_file)
     }
@@ -72,6 +84,18 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
+    if (response.status === 403) {
+      await handleAccountState403(
+        response,
+        {
+          unverified: createForm.dataset.transAccountNotVerified,
+          suspended: createForm.dataset.transAccountSuspended,
+        },
+        createForm.dataset.transError,
+      )
+      return
+    }
+
     if (response.status === 429) {
       showValidationMessage(
         createForm.dataset.transRateLimited ||
@@ -82,10 +106,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (response.status === 422) {
-      response.text().then((text) => {
-        handleValidationError(text)
-      })
-      return
+      try {
+        handleValidationError(await response.text())
+        return
+      } catch {
+        // A disconnected response body or invalid JSON needs the same feedback as a failed request.
+      }
     }
 
     showSnackbar(
@@ -110,13 +136,27 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const fileInput = document.getElementById('studio-file-input')
+  const uploadCoverButton = document.getElementById('studio-upload-cover-button')
   const fileName = document.getElementById('studio-file-name')
   const previewImage = document.getElementById('studio-preview-image')
   const deleteButton = document.getElementById('studio-delete-button')
   const emptyFileMsg = fileName.textContent
   let currentFileName = emptyFileMsg
 
+  if (uploadCoverButton) {
+    uploadCoverButton.addEventListener('click', (event) => {
+      if (event.target !== fileInput) {
+        fileInput.click()
+      }
+    })
+  }
+
   fileInput.addEventListener('change', async (event) => {
+    const version = ++selectionVersion
+    processing = false
+    processedFile = null
+    previewImage.style.display = 'none'
+    deleteButton.style.display = 'none'
     const file = event.target.files[0]
     compressedNotice.style.display = 'none'
 
@@ -125,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return
     }
 
-    if (!isAllowedImageType(file)) {
+    if (!isAllowedCoverType(file)) {
       fileName.textContent =
         createForm.dataset.transInvalidType || 'Invalid image type. Please use JPEG, PNG, or GIF.'
       fileName.classList.add('error-text')
@@ -141,8 +181,10 @@ document.addEventListener('DOMContentLoaded', () => {
       fileName.textContent = createForm.dataset.transCompressing || 'Compressing image...'
     }
 
+    processing = true
     try {
       const result = await compressImageIfNeeded(file)
+      if (version !== selectionVersion) return
       processedFile = result.file
 
       if (result.wasCompressed) {
@@ -166,15 +208,19 @@ document.addEventListener('DOMContentLoaded', () => {
       // Display image preview
       const reader = new FileReader()
       reader.onload = (e) => {
+        if (version !== selectionVersion) return
         previewImage.src = e.target.result
         previewImage.style.display = 'block'
         deleteButton.style.display = 'flex'
       }
       reader.readAsDataURL(processedFile)
     } catch {
+      if (version !== selectionVersion) return
       fileName.textContent = createForm.dataset.transCompressionFailed || 'Failed to process image.'
       fileName.classList.add('error-text')
       processedFile = null
+    } finally {
+      if (version === selectionVersion) processing = false
     }
   })
 
@@ -183,6 +229,8 @@ document.addEventListener('DOMContentLoaded', () => {
   })
 
   function resetFileInput() {
+    selectionVersion++
+    processing = false
     fileInput.value = ''
     processedFile = null
     currentFileName = emptyFileMsg

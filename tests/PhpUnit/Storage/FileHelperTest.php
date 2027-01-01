@@ -112,4 +112,46 @@ class FileHelperTest extends TestCase
 
     Assert::assertFalse(FileHelper::isDirectoryEmpty($non_empty));
   }
+
+  public function testEmptyDirectoryKeepsGitignoreFilesWithoutForce(): void
+  {
+    $root = $this->createDirectoryWithNestedGitignore();
+
+    FileHelper::emptyDirectory($root);
+
+    Assert::assertFileExists($root.'.gitignore');
+    Assert::assertFileExists($root.'nested'.DIRECTORY_SEPARATOR.'.gitignore');
+    Assert::assertFileDoesNotExist($root.'file.txt');
+    Assert::assertFileDoesNotExist($root.'nested'.DIRECTORY_SEPARATOR.'file.txt');
+  }
+
+  public function testEmptyDirectoryWithForceAlsoRemovesNestedGitignoreFiles(): void
+  {
+    $root = $this->createDirectoryWithNestedGitignore();
+
+    FileHelper::emptyDirectory($root, true);
+
+    Assert::assertTrue(FileHelper::isDirectoryEmpty($root));
+  }
+
+  public function testRemoveDirectoryWithForceRemovesNestedDirectoriesContainingGitignore(): void
+  {
+    $root = $this->createDirectoryWithNestedGitignore();
+
+    FileHelper::removeDirectory($root, true);
+
+    Assert::assertDirectoryDoesNotExist($root);
+  }
+
+  private function createDirectoryWithNestedGitignore(): string
+  {
+    $root = $this->temp_dir.'to_clear'.DIRECTORY_SEPARATOR;
+    $this->filesystem->mkdir($root.'nested');
+    foreach ([$root, $root.'nested'.DIRECTORY_SEPARATOR] as $directory) {
+      file_put_contents($directory.'.gitignore', '*');
+      file_put_contents($directory.'file.txt', 'data');
+    }
+
+    return $root;
+  }
 }

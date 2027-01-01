@@ -1,8 +1,13 @@
+/* global globalConfiguration */
+
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
-import { REPORT_CATEGORIES } from './ReportCategories'
+import { REPORT_CATEGORIES, reportDialogTexts } from './ReportCategories'
+import { readReportDraft } from './ReportDraft'
 
 import '@material/web/textfield/outlined-text-field.js'
+
+export { reportDialogTexts }
 
 const SESSION_KEY_PREFIX = 'pendingReport_'
 const REPORT_CATEGORY_ICONS = {
@@ -44,7 +49,7 @@ export async function showReportDialog({
 
   const categories = REPORT_CATEGORIES[contentType] || []
   const sessionKey = `${SESSION_KEY_PREFIX + contentType}_${contentId}`
-  const oldData = JSON.parse(sessionStorage.getItem(sessionKey) || '{}')
+  const oldData = readReportDraft(sessionStorage, sessionKey)
 
   const { default: Swal } = await import('sweetalert2')
   Swal.fire({
@@ -140,7 +145,7 @@ function submitReport(Swal, apiUrl, { category, note }, translations, sessionKey
           icon: 'success',
           customClass: { confirmButton: 'btn btn-primary' },
           buttonsStyling: false,
-          confirmButtonText: translations.confirm || 'Confirm',
+          confirmButtonText: globalConfiguration.messages.okayButtonText,
         })
         return true
       } else if (response.status === 409) {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\DB\Entity\User\User;
 use App\Security\Authentication\ApiAuthenticationSuccessHandler;
-use App\Security\Authentication\FormLoginSuccessHandler;
 use App\Security\Authentication\JwtRefresh\ApiRefreshTokenSuccessHandler;
 use App\Security\Authentication\WebView\WebviewJWTAuthenticator;
 use App\Security\OAuth\HwiOauthUserProvider;
@@ -70,12 +69,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'provider' => 'user_provider',
           'user_checker' => SuspendedUserChecker::class,
           'stateless' => false,
-          'form_login' => [
-            'login_path' => '/app/login',
-            'default_target_path' => '/',
-            'success_handler' => FormLoginSuccessHandler::class,
-            'enable_csrf' => true,
-          ],
           'custom_authenticators' => [
             WebviewJWTAuthenticator::class,
           ],
@@ -100,22 +93,12 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'pattern' => '^/(_(profiler|wdt)|css|images|js)/',
           'provider' => 'user_provider',
           'security' => false,
-          'form_login' => [
-            'always_use_default_target_path' => true,
-            'default_target_path' => '/user',
-          ],
           'logout' => true,
         ],
       ],
       'access_control' => [
         [
           'path' => '^/api/authentication/refresh/?$',
-          'roles' => 'PUBLIC_ACCESS',
-          'methods' => ['POST'],
-          'requires_channel' => '%env(SECURE_SCHEME)%',
-        ],
-        [
-          'path' => '^/api/authentication/upgrade/?$',
           'roles' => 'PUBLIC_ACCESS',
           'methods' => ['POST'],
           'requires_channel' => '%env(SECURE_SCHEME)%',
@@ -128,6 +111,13 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ],
         [
           'path' => '^/api/authentication/?$',
+          'roles' => 'PUBLIC_ACCESS',
+          'methods' => ['POST'],
+          'requires_channel' => '%env(SECURE_SCHEME)%',
+        ],
+        [
+          // Android restore keys: the new device has no session yet. Rate limited in AuthenticationApi.
+          'path' => '^/api/restore-credentials/(sign-in/options|sign-in/verify|handoff/exchange)/?$',
           'roles' => 'PUBLIC_ACCESS',
           'methods' => ['POST'],
           'requires_channel' => '%env(SECURE_SCHEME)%',
@@ -457,7 +447,6 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         [
           'path' => '^/api/moderation/',
           'roles' => 'ROLE_ADMIN',
-          'methods' => ['GET', 'PUT'],
           'requires_channel' => '%env(SECURE_SCHEME)%',
         ],
         [
@@ -465,19 +454,8 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'roles' => 'IS_AUTHENTICATED_FULLY',
         ],
         [
-          'path' => '^.*?/api/checkToken/check.json',
-          'roles' => 'IS_AUTHENTICATED_FULLY',
-        ],
-        [
-          'path' => '^.*?/api/upload/upload.json',
-          'roles' => 'IS_AUTHENTICATED_FULLY',
-        ],
-        [
           'path' => '^/system/',
-          'role' => [
-            'ROLE_ADMIN',
-            'ROLE_SONATA_ADMIN',
-          ],
+          'role' => 'ROLE_ADMIN',
           'requires_channel' => '%env(SECURE_SCHEME)%',
         ],
         [
@@ -502,32 +480,37 @@ return static function (ContainerConfigurator $containerConfigurator): void {
           'ROLE_MODERATOR',
           'ROLE_USER',
           'ROLE_SONATA_ADMIN',
+          'ROLE_ADMIN_BLOCK_MODERATION_REPORTS_ALL',
+          'ROLE_ADMIN_BLOCK_MODERATION_APPEALS_ALL',
         ],
         'ROLE_SUPER_ADMIN' => [
           'ROLE_ADMIN',
           'ROLE_ALLOWED_TO_SWITCH',
         ],
+        // Scoped admin roles must not include ROLE_ADMIN. Sonata matches ROLE_<admin service id>_ALL.
+        // _AUTOCOMPLETE: search another section by name from an own form's field (AutocompleteAccessTrait).
         'ROLE_FEATURED' => [
-          'ROLE_ADMIN_BLOCK_FEATURED_PROGRAM_ADMIN',
-          'ROLE_ADMIN_BLOCK_PROGRAMS_CATEGORIES_ADMIN',
-          'ROLE_ADMIN',
+          'ROLE_ADMIN_BLOCK_FEATURED_BANNERS_ALL',
+          'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_AUTOCOMPLETE',
+          'ROLE_ADMIN_BLOCK_STUDIOS_OVERVIEW_AUTOCOMPLETE',
+          'ROLE_SONATA_ADMIN',
         ],
         'ROLE_APPROVE' => [
-          'ROLE_ADMIN_BLOCK_PROGRAMS_ALL_ADMIN',
-          'ROLE_ADMIN_BLOCK_PROGRAMS_APPROVE_ADMIN',
-          'ROLE_ADMIN_BLOCK_PROGRAMS_REPORTED_ADMIN',
-          'ROLE_ADMIN_BLOCK_PROGRAMS_COMMENTS_ADMIN',
-          'ROLE_ADMIN',
+          'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL',
+          'ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL',
+          'ROLE_ADMIN_BLOCK_COMMENTS_OVERVIEW_ALL',
+          'ROLE_ADMIN_BLOCK_USERS_OVERVIEW_AUTOCOMPLETE',
+          'ROLE_SONATA_ADMIN',
         ],
         'ROLE_MEDIAPACKAGE' => [
-          'ROLE_ADMIN_BLOCK_MEDIAPACKAGE_FILE_ADMIN',
-          'ROLE_ADMIN_BLOCK_MEDIAPACKAGE_CATEGORY_ADMIN',
-          'ROLE_ADMIN_BLOCK_MEDIAPACKAGE_PACKAGE_ADMIN',
-          'ROLE_ADMIN',
+          'ROLE_ADMIN_MEDIA_LIBRARY_CATEGORY_ALL',
+          'ROLE_ADMIN_MEDIA_LIBRARY_ASSET_ALL',
+          'ROLE_SONATA_ADMIN',
         ],
         'ROLE_STATISTICS' => [
-          'ROLE_ADMIN_BLOCK_STATISTICS_PROJECT_CUSTOM_TRANSLATION_ADMIN',
-          'ROLE_ADMIN',
+          'ROLE_ADMIN_BLOCK_STATISTICS_PROJECT_CUSTOM_TRANSLATION_ALL',
+          'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_AUTOCOMPLETE',
+          'ROLE_SONATA_ADMIN',
         ],
       ],
     ]

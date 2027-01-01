@@ -18,6 +18,7 @@ export function ProjectEditorTextFieldModel(
 
   const tfBaseUrl = document.getElementById('js-api-routing')?.dataset?.baseUrl || ''
   this.customTranslationApi = new CustomTranslationApi(sectionKey, tfBaseUrl)
+  let readRequest = 0
 
   this.setOnTextChanged = (onTextChanged) => {
     this.onTextChanged = onTextChanged
@@ -43,32 +44,28 @@ export function ProjectEditorTextFieldModel(
     return { [this.programSection]: this.text }
   }
 
-  this.handleTranslations = (language) => {
+  this.handleTranslations = async (language, isCurrent) => {
     if (this.areChangesSaved() || !this.enabled) {
       return null
     }
-    if (this.text === '') {
-      return this.delete(language)
-    } else {
-      return this.customTranslationApi.saveCustomTranslation(
-        this.programId,
-        this.text,
-        language,
-        this.clearError,
-        this.setError,
-      )
-    }
+    const text = this.text
+    const response =
+      text === ''
+        ? await this.delete(language, isCurrent)
+        : await this.customTranslationApi.saveCustomTranslation(this.programId, text, language)
+    // A retry only needs to submit the fields that failed or changed since this request.
+    if (response.ok && isCurrent()) this.lastSavedText = text
+    return response
   }
 
-  this.delete = (language) => {
-    this.clearError()
-
-    return this.customTranslationApi.deleteCustomTranslation(
+  // The draft stays, so a later Save can restore a field whose delete went through.
+  this.delete = async (language, isCurrent) => {
+    const response = await this.customTranslationApi.deleteCustomTranslation(
       this.programId,
       language,
-      this.clearError,
-      this.setError,
     )
+    if (response.ok && isCurrent()) this.lastSavedText = ''
+    return response
   }
 
   this.setText = (text) => {
@@ -82,15 +79,12 @@ export function ProjectEditorTextFieldModel(
   }
 
   this.fetchText = (language) => {
+    const request = ++readRequest
     this.clearError()
 
-    if (language === 'default') {
-      this.setEnabled(true)
-      this.setText(this.initialText)
-      this.onTextChanged(this.initialText)
-      this.lastSavedText = this.initialText
-    } else if (this.shouldDisable(language)) {
-      this.setEnabled(false)
+    if (language === 'default' || this.shouldDisable(language)) {
+      this.setLoading(false)
+      this.setEnabled(language === 'default')
       this.setText(this.initialText)
       this.onTextChanged(this.initialText)
       this.lastSavedText = this.initialText
@@ -100,6 +94,7 @@ export function ProjectEditorTextFieldModel(
       this.setLoading(true)
 
       const getCustomTranslationSuccess = (data) => {
+        if (request !== readRequest) return
         this.setLoading(false)
         this.setText(data)
         this.onTextChanged(data)
@@ -108,6 +103,7 @@ export function ProjectEditorTextFieldModel(
       }
 
       const getCustomTranslationError = () => {
+        if (request !== readRequest) return
         this.setLoading(false)
         this.setText('')
         this.onTextChanged('')

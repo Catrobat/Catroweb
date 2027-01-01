@@ -22,6 +22,9 @@ use Twig\TwigFunction;
 #[Autoconfigure(tags: ['twig.extension'])]
 class TwigExtension extends AbstractExtension
 {
+  /** Arabic, Persian, Hebrew, Pashto, Sindhi and Urdu */
+  private const array RTL_LANGUAGES = ['ar', 'fa', 'he', 'ps', 'sd', 'ur'];
+
   public function __construct(
     private readonly RequestStack $request_stack,
     private readonly ParameterBagInterface $parameter_bag,
@@ -39,7 +42,16 @@ class TwigExtension extends AbstractExtension
     return [
       new TwigFilter('decamelize', $this->decamelizeFilter(...)),
       new TwigFilter('humanFriendlyNumber', $this->humanFriendlyNumberFilter(...)),
+      new TwigFilter('language_tag', self::languageTag(...)),
     ];
+  }
+
+  public static function languageTag(string $locale): string
+  {
+    $tag = str_replace('_', '-', $locale);
+
+    // The internal Kabyle locale has a placeholder region.
+    return 0 === strcasecmp($tag, 'kab-KAB') ? 'kab' : $tag;
   }
 
   /**
@@ -56,7 +68,7 @@ class TwigExtension extends AbstractExtension
 
   public function humanFriendlyNumberFilter(mixed $input): bool|string
   {
-    $user_locale = $this->request_stack->getCurrentRequest()->getLocale();
+    $user_locale = $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en_US';
     $locale = str_replace(' ', '_', $user_locale);
     $locale = \Locale::canonicalize($locale) ?: 'en_US';
 
@@ -116,7 +128,18 @@ class TwigExtension extends AbstractExtension
       new TwigFunction('assetFileExists', $this->assetFileExists(...)),
       new TwigFunction('isFeatureFlagEnabled', $this->isFeatureFlagEnabled(...)),
       new TwigFunction('getStatistics', $this->getStatistics(...)),
+      new TwigFunction('textDirection', $this->textDirection(...)),
     ];
+  }
+
+  /**
+   * The writing direction ('rtl' or 'ltr') of a locale such as 'ar', 'fa_IR' or 'he-IL'; defaults to the request's.
+   */
+  public function textDirection(?string $locale = null): string
+  {
+    $locale ??= $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en';
+
+    return \in_array(strtolower(substr($locale, 0, 2)), self::RTL_LANGUAGES, true) ? 'rtl' : 'ltr';
   }
 
   public function isFeatureFlagEnabled(string $featureFlag): bool
@@ -140,7 +163,7 @@ class TwigExtension extends AbstractExtension
   public function getLanguageOptions(): array
   {
     $path = $this->catrobat_translation_dir;
-    $current_language = $this->request_stack->getCurrentRequest()->getLocale();
+    $current_language = $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en';
 
     $list = [];
 

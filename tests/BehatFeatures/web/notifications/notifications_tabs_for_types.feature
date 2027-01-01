@@ -50,6 +50,9 @@ Feature: User gets notifications for new followers, reactions, comments, ..
     When I click "#studio-notif"
     And I wait for AJAX to finish
     Then I should see "It looks like you don't have any studio notifications."
+    When I click "#project-notif"
+    And I wait for AJAX to finish
+    Then I should see "It looks like you don't have any project notifications."
 
   Scenario: Notifications tabs contain only notifications of their type
     Given there are "1" "like" notifications for project "program 1" from "User"
@@ -92,6 +95,13 @@ Feature: User gets notifications for new followers, reactions, comments, ..
     Then I should see "User created a remix program 1 of your game program 1."
     But I should not see "User is now following you."
     And I should not see "User commented on program 1."
+    And I should not see "User reacted to program 1."
+
+    When I click "#project-notif"
+    And I wait for AJAX to finish
+    Then I should see "User commented on program 1."
+    But I should not see "User is now following you."
+    And I should not see "User created a remix program 1 of your game program 1."
     And I should not see "User reacted to program 1."
 
     When I click "#all-notif"

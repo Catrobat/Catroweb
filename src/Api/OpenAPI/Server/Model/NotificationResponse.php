@@ -213,7 +213,7 @@ class NotificationResponse
   protected ?string $review_url = null;
 
   /**
-   * Page the notification is about, when it is not a project, studio or user (a docs page).
+   * Page to open for the notification, such as a docs page or the studio of a moderation notification.
    *
    * @SerializedName("url")
    *
@@ -589,7 +589,7 @@ class NotificationResponse
   /**
    * Sets url.
    *
-   * @param string|null $url Page the notification is about, when it is not a project, studio or user (a docs page)
+   * @param string|null $url Page to open for the notification, such as a docs page or the studio of a moderation notification
    *
    * @return $this
    */

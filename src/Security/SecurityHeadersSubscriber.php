@@ -88,7 +88,7 @@ class SecurityHeadersSubscriber
     if (null !== $player_origin) {
       $frame_src[] = $player_origin;
     }
-    // Docs videos (::video), loaded only when the reader clicks play.
+    // Docs videos (::video) and featured video banners, loaded only when the visitor clicks play.
     $frame_src[] = 'https://www.youtube-nocookie.com';
 
     return implode('; ', [
@@ -101,6 +101,9 @@ class SecurityHeadersSubscriber
       'worker-src '.implode(' ', $worker_src),
       'frame-src '.implode(' ', $frame_src),
       "frame-ancestors 'self'",
+      // No page has a <base>, and every form posts to this site.
+      "base-uri 'none'",
+      "form-action 'self'",
     ]);
   }
 

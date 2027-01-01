@@ -17,9 +17,11 @@ class ScratchToCatrobatConverter
   /**
    * Raise when a change should reach projects converted before it: older copies are converted again on their next
    * import, or all at once with catro:scratch:reconvert. 2: loops yield a frame per pass, like Scratch. 4: "create
-   * clone of <sprite>" is a native CloneBrick.
+   * clone of <sprite>" is a native CloneBrick. 5: collision checks use converted sprite names. 6: sounds picked by a
+   * value are played. 7: texts in costumes have Scratch's fonts. 8: drums and instruments picked by a value are the one
+   * Scratch picks. 9: pen color, saturation and brightness can be changed. 10: "repeat" rounds the number of times.
    */
-  public const int VERSION = 4;
+  public const int VERSION = 10;
 
   private const string SCENE = 'Scene';
   private const int MAX_BLOCKS = 100_000;
@@ -139,6 +141,9 @@ class ScratchToCatrobatConverter
         $stage['lists'][$model->helper('backdrop names')] = [$model->helper('backdrop names'), array_column($stage['costumes'] ?? [], 'name')];
       }
     }
+    if (self::picksSounds($stage)) {
+      $stage['lists'][$model->helper('stage sound names')] = [$model->helper('stage sound names'), array_column($stage['sounds'] ?? [], 'name')];
+    }
 
     $keyed = [ProjectModel::STAGE => $stage];
     $model->addTarget(ProjectModel::STAGE, $stage, 'Background');
@@ -152,6 +157,16 @@ class ScratchToCatrobatConverter
 
       if (self::switchesByComputedName($sprite, 'looks_switchcostumeto', 'COSTUME')) {
         $sprite['lists'][$model->helper('costume names')] = [$model->helper('costume names'), array_column($sprite['costumes'] ?? [], 'name')];
+      }
+
+      if (self::picksSounds($sprite)) {
+        $sprite['lists'][$model->helper('sound names')] = [$model->helper('sound names'), array_column($sprite['sounds'] ?? [], 'name')];
+      }
+
+      if (BlockConverter::changesPenColor($sprite['blocks'] ?? [])) {
+        foreach (['color' => 66.66, 'saturation' => 100, 'brightness' => 100] as $part => $value) { // Scratch's blue
+          $sprite['variables'][$model->helper('pen '.$part)] = [$model->helper('pen '.$part), $value];
+        }
       }
 
       $name = (string) $sprite['name'];
@@ -207,8 +222,8 @@ class ScratchToCatrobatConverter
 
     XStreamReferences::resolve($doc);
 
-    // Scratch allows control characters in names and texts; XML 1.0 does not, and Pocket Code would reject the file.
-    $xml = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', (string) $doc->saveXML());
+    // Scratch allows control characters (and U+FFFE, U+FFFF) in names and texts; XML 1.0 does not, and Pocket Code would reject the file.
+    $xml = (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]/u', '', (string) $doc->saveXML());
     $this->writeArchive($archive_path, $xml, $files, $thumbnail);
 
     return $model->unsupportedOpcodes();
@@ -220,7 +235,7 @@ class ScratchToCatrobatConverter
    * @param array<string, string> $files    archive path => bytes, filled here
    * @param float                 $deadline microtime(true) after which the conversion gives up
    *
-   * @return array{0: list<array{name: string, file: string}>, 1: list<array{name: string, file: string}>}
+   * @return array{0: list<array{name: string, file: string}>, 1: list<array{name: string, file: string, seconds: float}>}
    */
   private function media(array $target, array $assets, array &$files, float $deadline): array
   {
@@ -243,7 +258,8 @@ class ScratchToCatrobatConverter
       [$bytes, $extension] = $this->assets->playableSound($assets[(string) $sound['md5ext']] ?? throw new ScratchConversionException('Missing sound.'), $sound, $deadline);
       $file = self::uniqueFile($files, self::SCENE.'/sounds/', (string) $sound['name'], (string) $sound['assetId'], $extension);
       $files[self::SCENE.'/sounds/'.$file] = $bytes;
-      $sounds[] = ['name' => (string) $sound['name'], 'file' => $file];
+      $rate = (float) ($sound['rate'] ?? 0);
+      $sounds[] = ['name' => (string) $sound['name'], 'file' => $file, 'seconds' => $rate > 0 ? round((float) ($sound['sampleCount'] ?? 0) / $rate, 2) : 0.0];
     }
 
     return [$looks, $sounds];
@@ -525,7 +541,8 @@ class ScratchToCatrobatConverter
   {
     $author = (string) ($metadata['author']['username'] ?? '');
     $description = trim(implode("\n\n", array_filter([(string) ($metadata['instructions'] ?? ''), (string) ($metadata['description'] ?? '')])));
-    $credits = 'Converted from Scratch project https://scratch.mit.edu/projects/'.$scratch_id.('' !== $author ? ' by '.$author : '').'.';
+    $scratch_url = 'https://scratch.mit.edu/projects/'.$scratch_id;
+    $credits = 'Converted from Scratch project '.$scratch_url.('' !== $author ? ' by '.$author : '').'.';
     $unsupported = array_sum($model->unsupportedOpcodes());
     if ($unsupported > 0) {
       $credits .= ' '.$unsupported.' Scratch blocks have no Pocket Code equivalent and are marked with notes.';
@@ -538,10 +555,10 @@ class ScratchToCatrobatConverter
       'isCastProject' => 'false', 'landscapeMode' => 'true', 'listeningLanguageTag' => '',
       'mediaLicense' => 'https://developer.catrobat.org/ccbysa_v4', 'notesAndCredits' => mb_strcut($credits, 0, self::MAX_CREDITS_BYTES),
       'platform' => 'Android', 'platformVersion' => '33', 'programLicense' => 'https://developer.catrobat.org/agpl_v3',
-      'programName' => '' !== trim((string) ($metadata['title'] ?? '')) ? (string) $metadata['title'] : 'Scratch project '.$scratch_id,
-      'remixOf' => 'https://scratch.mit.edu/projects/'.$scratch_id, 'scenesEnabled' => 'true',
+      'programName' => '' !== mb_trim((string) ($metadata['title'] ?? '')) ? (string) $metadata['title'] : 'Scratch project '.$scratch_id,
+      'remixOf' => $scratch_url, 'scenesEnabled' => 'true',
       'screenHeight' => '360', 'screenMode' => 'MAXIMIZE', 'screenWidth' => '480',
-      'tags' => '', 'url' => '', 'userHandle' => $author,
+      'tags' => '', 'url' => $scratch_url, 'userHandle' => $author,
     ];
 
     $header = $doc->createElement('header');
@@ -665,7 +682,7 @@ class ScratchToCatrobatConverter
   }
 
   /**
-   * Whether a target switches costume/backdrop to a computed value (a reporter dropped into the menu).
+   * Whether a target switches costume/backdrop to, or plays, a computed value (a reporter dropped into the menu).
    *
    * @param array<string, mixed> $target
    */
@@ -684,6 +701,12 @@ class ScratchToCatrobatConverter
     }
 
     return false;
+  }
+
+  /** @param array<string, mixed> $target */
+  private static function picksSounds(array $target): bool
+  {
+    return self::switchesByComputedName($target, 'sound_play', 'SOUND_MENU') || self::switchesByComputedName($target, 'sound_playuntildone', 'SOUND_MENU');
   }
 
   /** @param array<string, string> $files */

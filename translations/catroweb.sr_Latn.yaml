@@ -44,6 +44,7 @@ doesNotExist: 'Traženi resurs ne postoji.'
 pleaseTryAgain: 'Pokušaj ponovo!'
 tryAgainButton: 'Pokušaj ponovo'
 more: 'više'
+moreOptions: 'Više opcija'
 show-more: 'Prikaži još'
 more-information: 'Više informacija'
 less-information: 'Manje informacija'
@@ -153,11 +154,13 @@ project:
     Da, obriši!
     Otkaži
   my_projects: Moji projekti
+  following: 'Novo od ljudi koje pratite'
   trending: 'Projekti u trendu'
   popular: 'Popularni projekti'
   random: 'Nasumični projekti'
   browse:
     explore: 'Istraži projekte'
+    sort: 'Sortiraj projekte za istraživanje'
     no_projects: 'Još nemaš nijedan projekat'
     no_explore: 'Nema pronađenih projekata'
     load_more: 'Učitaj još'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Projekti se automatski uklanjaju posle određenog perioda neaktivnosti. Skupljaj više preuzimanja ili se redovno prijavljuj da bi se čuvanje produžilo.'
     tooltip_protected: 'Ovaj projekat je zaštićen i neće biti automatski obrisan.'
   downloads: '%downloads% preuzimanja'
+  recent_downloads: 'Poslednjih 30 dana: %downloads%'
+  recent_downloads_scope: 'Samo prijavljeni korisnici'
   views: '%views% pregleda'
   likes:
     likersTitle: 'Ljudi koji su reagovali na ovaj projekat'
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: 'Potvrdi svoju e-mail adresu'
   welcome: 'Dobro došli na Catrobat!'
   greeting: 'Hvala na registraciji! Potvrdi svoju e-mail adresu i možeš da počneš.'
-  message: 'Klikni na dugme ispod da potvrdiš svoj e-mail. Ovaj link važi do %time% i može se iskoristiti samo jednom.'
+  message: 'Klikni na dugme ispod da potvrdiš svoj e-mail. Ovaj link važi 24 sata i može se iskoristiti samo jednom.'
   button: 'Potvrdi e-mail adresu'
   ignore: 'Ako nisi napravio/la Catrobat nalog, slobodno zanemari ovaj e-mail.'
   autoDelete: 'Nepotvrđeni nalozi se automatski brišu posle 30 dana.'
@@ -285,7 +290,7 @@ parent:
       text: 'Prema propisima EU o zaštiti dece (GDPR) i COPPA imaš pravo da: pregledaš podatke koje čuvamo o tvom detetu, zatražiš kopiju tih podataka, u bilo kom trenutku povučeš saglasnost (čime se nalog ograničava) i zatražiš trajno brisanje naloga tvog deteta i svih povezanih podataka.'
     minorRestrictions:
       title: 'Koja ograničenja važe za naloge maloletnika?'
-      text: 'Korisnici mlađi od 16 godina ne mogu da objavljuju ni čitaju komentare, prate druge korisnike niti gledaju sadržaj označen kao neprikladan za decu. I dalje mogu da prave i otpremaju projekte, pregledaju javne projekte i reaguju na projekte sviđanjima. Ova ograničenja postoje da bi se obezbedilo bezbedno okruženje za učenje.'
+      text: 'Korisnici mlađi od 14 godina ne mogu da objavljuju ni čitaju komentare, prate druge korisnike niti gledaju sadržaj označen kao neprikladan za decu. I dalje mogu da prave i otpremaju projekte, pregledaju javne projekte i reaguju na projekte sviđanjima. Ova ograničenja postoje da bi se obezbedilo bezbedno okruženje za učenje.'
     manageButton: 'Upravljaj nalogom svog deteta'
   portal:
     title: 'Portal za roditelje'
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: Medijska biblioteka
   studio: 'Studiji'
   language: Jezik
+  noLanguageOptionsAvailable: Nema dostupnih jezika
 login:
   login: Prijava
+  commentsHint: Prijavi se da čitaš i pišeš komentare
   button:
     loginNow: 'Prijavi se sada'
     createAccount: 'Napravi nalog'
@@ -440,6 +447,7 @@ login:
     or: "ili"
   passOrUser: Lozinka ili korisničko ime je netačno.
   accountSuspended: 'Tvoj nalog je suspendovan. Ako misliš da je to greška, kontaktiraj podršku.'
+  tooManyAttempts: 'Previše pokušaja. Sačekaj nekoliko minuta i pokušaj ponovo.'
   recoverPassSend: E-mail je poslan na tvoju e-mail adresu. Molimo proveri svoje prijemno sanduče.
   alreadyReset: Lozinka za ovog korisnika već je zatražena u poslednja 24 sata.
   username: Korisničko ime
@@ -465,6 +473,10 @@ registration:
     helpTitle: 'Nije ti stigao e-mail?'
     hint: 'Proveri folder za neželjenu poštu. Link važi 24 sata.'
     resendButton: 'Ponovo pošalji e-mail za potvrdu'
+    wrongEmail: 'Uneo si pogrešnu e-mail adresu?'
+    changeButton: 'Promeni e-mail adresu'
+    changed: 'Gotovo! Poslali smo novu e-poruku za potvrdu na ispravljenu adresu.'
+    rateLimited: 'Danas si previše puta promenio e-mail adresu. Pokušaj ponovo sutra.'
   consentPending:
     title: 'Čeka se saglasnost roditelja'
     message: 'Tvoj e-mail je potvrđen! Pre nego što budeš mogao/la u potpunosti da koristiš platformu, roditelj ili staratelj treba da da saglasnost.'
@@ -473,6 +485,9 @@ registration:
     hint: 'Zamoli roditelja da proveri folder za neželjenu poštu. Link važi 24 sata.'
     resendButton: 'Ponovo pošalji e-mail za saglasnost'
     wrongEmail: 'Uneta je pogrešna e-mail adresa roditelja?'
+    newEmailPlaceholder: Nova e-pošta roditelja
+    changeButton: Promeni e-poštu
+    afterConsent: "Da li je tvoj roditelj već dao saglasnost? Dodatni imejl se ne šalje. Samo ponovo učitaj ovu stranicu da nastaviš."
   consentRevoked:
     title: 'Saglasnost roditelja je povučena'
     message: 'Tvoj roditelj ili staratelj je povukao saglasnost za tvoj nalog. Tvoj nalog ima ograničene funkcije dok saglasnost ponovo ne bude data.'
@@ -532,6 +547,8 @@ user:
     this_week: 'Najbolji stvaraoci ove nedelje'
     points: 'poeni'
 api:
+  comment:
+    messageTooLong: 'Komentar je predugačak'
   registerUser:
     emailMissing: 'Email nedostaje'
     emailEmpty: 'E-mail ne sme biti prazan'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: 'E-mail roditelja je obavezan za korisnike mlađe od 14 godina'
     parentEmailInvalid: 'E-mail roditelja je nevažeći'
     parentEmailSameAsUser: 'E-mail roditelja mora se razlikovati od tvoje e-mail adrese'
+    aboutTooLong: 'Tekst „O meni” je predugačak'
+    currentlyWorkingOnTooLong: 'Tekst „Trenutno radim na” je predugačak'
   updateUser:
     currentPasswordMissing: 'Trenutna lozinka nedostaje'
     currentPasswordWrong: 'Trenutna lozinka je pogrešna'
@@ -597,6 +616,7 @@ admin:
     removableObjects: Uklonjivi objekti
 recommender:
   moreFromThisUser: Više od %username%
+  similarProjects: Slični projekti
 codeview:
   title: 'Prikaz koda'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: 'Izgleda da nemaš nikakvih obaveštenja o projektima.'
   studio-deletion-warning:
     message: 'Tvoj studio „%studio_name%“ nema projekata i u njemu se ništa nije dešavalo 90 dana. Biće obrisan za %days% dana ako ne dodaš projekat.'
+    requester: 'Studio „%studio_name%“ za koji je poslat tvoj zahtev za pridruživanje nema projekata i u njemu se ništa nije dešavalo 90 dana. Biće obrisan za %days% dana, zajedno sa tvojim zahtevom.'
   project-files-lost:
     message: 'Zbog greške na serveru izgubljene su datoteke tvojih projekata (%count%): %projects%. Sakriveni su dok ih ponovo ne otpremiš iz Pocket Code-a. Projekti koji ne budu ponovo otpremljeni u roku od 14 dana biće obrisani.'
     more: 'i još %count%'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'Sakriveni sadržaj biće obrisan %days% dana nakon što je sakriven, osim ako ga ne ispraviš ili uložiš žalbu.'
   moderation-hidden:
     message: 'Moderator je pregledao prijavu tvog sadržaja i sakrio ga jer krši pravila zajednice.'
+  moderation-avatar-removed:
+    message: 'Tvoja profilna slika je uklonjena jer je izgledala kao sadržaj za odrasle. Možeš da otpremiš drugu.'
+  report-result:
+    accepted:
+      project: 'Tvoja prijava projekta je pregledana i prihvaćena.'
+      comment: 'Tvoja prijava komentara je pregledana i prihvaćena.'
+      user: 'Tvoja prijava korisnika je pregledana i prihvaćena.'
+      studio: 'Tvoja prijava studija je pregledana i prihvaćena.'
+    rejected:
+      project: 'Tvoja prijava projekta je pregledana i odbijena.'
+      comment: 'Tvoja prijava komentara je pregledana i odbijena.'
+      user: 'Tvoja prijava korisnika je pregledana i odbijena.'
+      studio: 'Tvoja prijava studija je pregledana i odbijena.'
+  appeal-result:
+    approved:
+      project: 'Tvoja žalba za tvoj projekat „%name%“ je odobrena.'
+      comment: 'Tvoja žalba za tvoj komentar „%name%“ je odobrena.'
+      user: 'Tvoja žalba za tvoj profil „%name%“ je odobrena.'
+      studio: 'Tvoja žalba za studio „%name%“ je odobrena.'
+    rejected:
+      project: 'Tvoja žalba za tvoj projekat „%name%“ je odbijena.'
+      comment: 'Tvoja žalba za tvoj komentar „%name%“ je odbijena.'
+      user: 'Tvoja žalba za tvoj profil „%name%“ je odbijena.'
+      studio: 'Tvoja žalba za studio „%name%“ je odbijena.'
+    visible: 'Tvoj sadržaj je sada ponovo vidljiv.'
+    suspended: 'Tvoj sadržaj će ponovo biti vidljiv kada tvoj nalog više ne bude suspendovan.'
+    note: 'Razlog: %note%'
   moderation-reason:
     image: '{1}Slika (%names%) je izgledala kao sadržaj za odrasle.|]1,Inf]Neke slike (%names%) su izgledale kao sadržaj za odrasle.'
     screenshot: 'Snimak ekrana je izgledao kao sadržaj za odrasle.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Opis'
       toggle_allow_comments: 'Komentari'
       toggle_privacy: 'Javno'
+      save_success: Podešavanja su sačuvana.
+      save_error: Čuvanje podešavanja nije uspelo.
     banned: 'Ne možeš da se pridružiš ovom studiju.'
     invites:
       title: 'Kodovi pozivnica'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Ovaj kod nije važeći. Možda je istekao ili je opozvan.'
     banned: 'Zabranjen ti je pristup ovom studiju.'
     rate_limited: 'Previše pokušaja. Sačekaj nekoliko minuta i pokušaj ponovo.'
+  checkout_this_studio: Pogledaj ovaj Catrobat studio
 media_library:
   file:
     size: 'Veličina: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'sadržaja'
   view_all: 'Prikaži sve'
   back_to_app: 'Nazad u aplikaciju'
+  play_sound: 'Pusti %name%'
 snackbar:
   project_not_found: 'Traženi projekat nije dostupan'
   project_not_for_kids: 'Projekat je označen kao neprikladan za decu!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Dodatne informacije: additionalInfo'
     feature_1: 'Funkcija featureName nije dostupna od maintenanceStart do maintenanceEnd'
-    feature_2: 'Funkcija'
-    feature_3: 'Funkcija'
+    feature_2: 'Funkcija featureName trenutno nije dostupna'
 MarkNotForKids: 'Označi kao neprikladno za decu'
 MarkSafeForKids: 'Označi kao bezbedno za decu'
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Da, nastavi!'
 moderation:
   report:
-    title: 'Prijavi ovaj sadržaj (%content_type%)'
+    title_project: "Prijavi ovaj projekat"
+    title_comment: "Prijavi ovaj komentar"
+    title_user: "Prijavi ovog korisnika"
+    title_studio: "Prijavi ovo studio"
+    note_label: "Dodatni detalji"
+    select_category: "Izaberi kategoriju"
+    category:
+      copyright: "Autorska prava"
+      sexual_content: "Seksualni sadržaj"
+      graphic_violence: "Grafičko nasilje"
+      hateful_content: "Sadržaj koji širi mržnju"
+      improper_rating: "Neispravna ocena"
+      spam: "Spam"
+      other: "Ostalo"
+      inappropriate: "Neprikladno"
+      harassment: "Uznemiravanje"
+      impersonation: "Lažno predstavljanje"
+      inappropriate_profile: "Neprikladan profil"
+      spam_account: "Spam nalog"
+      inappropriate_content: "Neprikladan sadržaj"
     reason_placeholder: 'Opiši zašto ovo prijavljuješ...'
     submit: 'Pošalji prijavu'
     success: 'Tvoja prijava je poslata. Hvala ti.'
@@ -1035,10 +1105,27 @@ moderation:
     unverified: 'Proveri da li si prijavljen/a i da li je e-mail adresa tvog naloga potvrđena.'
     rate_limited: 'Prebrzo šalješ prijave. Sačekaj malo i pokušaj ponovo.'
     suspended: 'Tvoj nalog je suspendovan.'
+  my_reports:
+    title: "Moje prijave"
+    all: "Sve"
+    pending: "Na čekanju"
+    accepted: "Prihvaćene"
+    rejected: "Odbijene"
+    empty_all: "Još nisi podneo/la nijednu prijavu."
+    empty_pending: "Nema prijava na čekanju."
+    empty_accepted: "Nema prihvaćenih prijava."
+    empty_rejected: "Nema odbijenih prijava."
+    report_project: "Prijava projekta"
+    report_comment: "Prijava komentara"
+    report_user: "Prijava korisnika"
+    report_studio: "Prijava studija"
+    category: "Kategorija: %category%"
+    resolved: "Rešeno: %date%"
   appeal:
     button: 'Žalba'
     title: 'Uloži žalbu na ovu odluku'
     placeholder: 'Objasni zašto ovaj sadržaj ne bi trebalo da bude sakriven...'
+    reason_required: 'Navedi razlog za žalbu.'
     submit: 'Pošalji žalbu'
     cancel: "Otkaži"
     success: 'Tvoja žalba je poslata na pregled.'
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Nedostaješ nam!'
   content: 'Nisi se prijavio/la na svoj Catrobat nalog „%username%“ već dve godine i on nema projekata ni komentara. Da bi naša zajednica ostala živa, obrisaćemo ga za %days% dana. Ako želiš da ga zadržiš, samo se jednom prijavi.'
   button: 'Prijavi se i zadrži nalog'
+
+emailChanged:
+  subject: 'Adresa e-pošte tvog Catrobat naloga je promenjena'
+  content: 'Adresa e-pošte tvog Catrobat naloga „%username%“ upravo je promenjena. Od sada ćemo slati poruke na novu adresu.'
+  notYou: 'Ako nisi ti napravio/la ovu promenu, odmah nam piši na %supportEmail% da bismo ti mogli pomoći.'
 
 docs:
   play_example: "Pokreni primer"
@@ -1091,6 +1183,8 @@ docs:
   video: "Pusti video (učitava se sa YouTube-a)"
   comments: "Komentari i saveti"
   comments_empty: "Još nema komentara. Da li je nešto nejasno ili imaš savet? Napiši ga ovde."
+  show_replies: "Prikaži odgovore (%count%)"
+  loading_replies: "Učitavanje odgovora…"
   reference_jump:
     start: "Počni"
     move: "Pomeri"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Niko još nije objasnio ovaj blok. Možeš da napišeš prvo objašnjenje."
     setting: "Da bi video ovaj blok u aplikaciji, uključi „%setting%“ u podešavanjima."
     empty: "Pregled blokova trenutno nije dostupan."
+
+registration.rateLimited: 'Previše pokušaja registracije. Sačekaj malo i pokušaj ponovo.'
+resetPassword.rateLimited: 'Previše pokušaja resetovanja lozinke. Sačekaj malo i pokušaj ponovo.'
+parent.portal.emailRequired: 'Unesi svoju imejl adresu'
+parent.portal.sending: 'Slanje...'
+parent.portal.rateLimited: 'Možeš zatražiti samo jedan link za upravljanje dnevno. Pokušaj ponovo sutra.'
+errors.name.missing: 'Projekat treba da ima ime.'
+errors.name.toolong: 'Naziv projekta je predugačak.'
+errors.description.toolong: 'Opis projekta je predugačak.'
+errors.notesAndCredits.toolong: 'Beleške i zahvalnice su predugački.'
+errors.platform.unsupported: 'Ova platforma nije podržana.'
+errors.xml.header_missing: 'Kôd projekta nema zaglavlje.'
+errors.file.malware: 'Projekat je odbijen jer možda sadrži zlonamerni softver.'
+errors.file.too_many_files: 'Projekat sadrži previše fajlova.'
+errors.file.too_large_unpacked: 'Projekat je prevelik kada se raspakuje.'
+api.projectsPost.invalid_file_extension: 'Neispravan tip fajla. Otpremi .catrobat fajl.'
+api.projectsPost.file_too_large: 'Fajl je prevelik. Maksimalna veličina je 100 MB.'
+api.registerUser.pictureNsfw: 'Tvoja profilna slika izgleda kao sadržaj za odrasle. Izaberi drugu.'
+studio.details.members_list.demote_confirm_title: 'Spustiti ovog administratora na člana?'
+studio.details.members_list.demote_confirm: 'Spusti'
+studio.overview.admins_cannot_leave: 'Administratori ne mogu da napuste studio'
+captcha.failed: 'CAPTCHA provera nije prošla. Pokušaj ponovo!'
+a11y.back: 'Nazad na prethodnu stranicu'
+a11y.open_sidebar: 'Otvori bočni meni za navigaciju'
+a11y.search: 'Pretraga'
+a11y.save: 'Sačuvaj'
+a11y.slide_of: 'Slajd %current% od %total%'
+a11y.pause_slideshow: 'Pauziraj prezentaciju'
+a11y.play_slideshow: 'Pokreni prezentaciju'

@@ -31,6 +31,7 @@
 namespace OpenAPI\Server\Controller;
 
 use App\Api\Exceptions\ApiErrorResponse;
+use App\System\Log\ExceptionReporter;
 use OpenAPI\Server\Api\ApiServer;
 use OpenAPI\Server\Service\SerializerInterface;
 use OpenAPI\Server\Service\ValidatorInterface;
@@ -95,6 +96,11 @@ class Controller extends AbstractController
    */
   public function createErrorResponse(HttpException $exception): Response
   {
+    // The actions wrap whatever they caught; nothing else sees it once it is a response.
+    if (($caught = $exception->getPrevious()) instanceof \Throwable) {
+      $this->container->get(ExceptionReporter::class)->report($caught);
+    }
+
     $statusCode = $exception->getStatusCode();
     $headers = array_merge($exception->getHeaders(), ['Content-Type' => 'application/json']);
 

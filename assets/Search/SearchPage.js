@@ -184,9 +184,9 @@ function renderPage(container, query, theme, baseUrl, trans, docs) {
 
   Promise.all([search('all'), docsSearch])
     .then(([data, docsData]) => {
-      renderProjects(projectsSection, data.projects || [], theme)
-      renderUsers(usersSection, data.users || [], baseUrl, trans)
-      renderStudios(studiosSection, data.studios || [], baseUrl, trans)
+      renderProjects(projectsSection, data.projects || [], data.projects_total || 0, theme)
+      renderUsers(usersSection, data.users || [], baseUrl, theme, trans)
+      renderStudios(studiosSection, data.studios || [], baseUrl, theme, trans)
       const docsFound = renderDocs(docsSection, docsData, baseUrl, theme, trans)
       const hits = new Map([
         [projectsSection, (data.projects || []).length > 0],
@@ -306,7 +306,7 @@ function wireShowMore(section, type, query, baseUrl, theme, trans) {
           })
         } else if (type === 'users') {
           items.forEach((user) => {
-            const url = `${baseUrl}/app/user/${escapeAttr(String(user.id))}`
+            const url = `${baseUrl}/${theme}/user/${escapeAttr(String(user.id))}`
             container.appendChild(
               createCard(
                 url,
@@ -321,7 +321,7 @@ function wireShowMore(section, type, query, baseUrl, theme, trans) {
           })
         } else if (type === 'studios') {
           items.forEach((studio) => {
-            const url = `${baseUrl}/app/studio/${escapeAttr(String(studio.id))}`
+            const url = `${baseUrl}/${theme}/studio/${escapeAttr(String(studio.id))}`
             container.appendChild(
               createCard(
                 url,
@@ -344,13 +344,16 @@ function wireShowMore(section, type, query, baseUrl, theme, trans) {
         const more =
           type === 'scratch'
             ? (data.scratch_projects_total || 0) > nextOffset
-            : items.length >= RESULTS_PER_PAGE
+            : type === 'projects'
+              ? (data.projects_total || 0) > nextOffset
+              : items.length >= RESULTS_PER_PAGE
         if (!more) {
           btn.classList.add('d-none')
         }
       })
       .catch((error) => {
         console.error('Search load more error:', error)
+        showSnackbar('#share-snackbar', trans.error, SnackbarDuration.error)
       })
       .finally(() => {
         loading = false
@@ -431,7 +434,7 @@ function renderDocs(section, data, baseUrl, theme, trans, docs) {
   return found
 }
 
-function renderProjects(section, projects, theme) {
+function renderProjects(section, projects, total, theme) {
   const items = section.querySelector('.search-section__items')
   items.innerHTML = ''
 
@@ -439,7 +442,8 @@ function renderProjects(section, projects, theme) {
     return
   }
 
-  if (projects.length >= RESULTS_PER_PAGE) {
+  // The total, not the page size: a minor's page loses other users' not-for-kids projects after the cut.
+  if (total > RESULTS_PER_PAGE) {
     section.querySelector('.search-section__title__show-more').classList.remove('d-none')
   }
 
@@ -459,7 +463,7 @@ function renderProjects(section, projects, theme) {
   })
 }
 
-function renderUsers(section, users, baseUrl, trans) {
+function renderUsers(section, users, baseUrl, theme, trans) {
   const items = section.querySelector('.search-section__items')
   items.innerHTML = ''
 
@@ -472,7 +476,7 @@ function renderUsers(section, users, baseUrl, trans) {
   }
 
   users.forEach((user) => {
-    const url = `${baseUrl}/app/user/${escapeAttr(String(user.id))}`
+    const url = `${baseUrl}/${theme}/user/${escapeAttr(String(user.id))}`
     const card = createCard(
       url,
       user.avatar,
@@ -486,7 +490,7 @@ function renderUsers(section, users, baseUrl, trans) {
   })
 }
 
-function renderStudios(section, studios, baseUrl, trans) {
+function renderStudios(section, studios, baseUrl, theme, trans) {
   const items = section.querySelector('.search-section__items')
   items.innerHTML = ''
 
@@ -499,7 +503,7 @@ function renderStudios(section, studios, baseUrl, trans) {
   }
 
   studios.forEach((studio) => {
-    const url = `${baseUrl}/app/studio/${escapeAttr(String(studio.id))}`
+    const url = `${baseUrl}/${theme}/studio/${escapeAttr(String(studio.id))}`
     const card = createCard(
       url,
       studio.cover,

@@ -38,6 +38,7 @@ set('keep_releases', 5);
 set('shared_dirs', [
   'var/log',
   'var/code-view', // code views made by the player's code export (App\Project\CodeView)
+  'var/hidden-project-images', // screenshots and thumbnails of hidden projects (App\Storage\ScreenshotRepository)
   'var/sessions',
   'var/resumable_uploads', // project files arriving in chunks (App\Project\Upload); must survive a deploy mid-upload
   'public/resources',
@@ -55,8 +56,14 @@ set('writable_dirs', [
   'var/cache',
   'var/log',
   'var/code-view',
+  'var/hidden-project-images',
   'var/sessions',
   'public/resources',
+]);
+
+// Tracked files a release must not ship, removed by deploy:clear_paths
+set('clear_paths', [
+  'public/index_test.php', // Behat's front controller: boots the app in the test environment
 ]);
 
 // Symfony directories
@@ -198,6 +205,11 @@ task('deploy:player', function () {
   run("printf '%s' '<!doctype html><script>location.replace(\"{$version}/index.html\" + location.hash)</script><meta http-equiv=\"refresh\" content=\"0; url={$version}/index.html\">' > {{release_path}}/public/player/index.html");
 });
 
+task('deploy:check-secrets', function () {
+  cd('{{release_path}}');
+  run('{{bin/php}} bin/console catrobat:check:secrets --env=prod --no-debug');
+});
+
 task('deploy:jwt', function () {
   cd('{{release_path}}');
   run('sh docker/app/init-jwt-config.sh');
@@ -304,6 +316,20 @@ task('docs:publish', function () {
   }
 });
 
+// A scheduled release (.github/workflows/scheduled_release.yaml) is a tag without a version bump in .env: the
+// deployment workflow passes the tag's version, which goes into the release's .env before dump:env reads it.
+task('deploy:version', function () {
+  $version = getenv('DEPLOY_VERSION') ?: '';
+  if ('' === $version) {
+    return;
+  }
+  if (1 !== preg_match('/^\d+\.\d+\.\d+$/D', $version)) {
+    throw new \RuntimeException("Invalid DEPLOY_VERSION: {$version}");
+  }
+  run("sed -i -E \"s/^APP_VERSION=.*/APP_VERSION='{$version}'/\" {{release_path}}/.env");
+  info("APP_VERSION={$version}");
+});
+
 // dump the .env file as .env.local.php to speed up the loading of the env vars
 task('dump:env', function () {
   cd('{{release_path}}');
@@ -332,7 +358,50 @@ task('smoke_test', function () {
     }
   }
 
-  throw new \RuntimeException("Health check failed after {$maxRetries} attempts (Final HTTP Code: {$result})");
+  $message = "Health check failed after {$maxRetries} attempts (Final HTTP Code: {$result})";
+  // The release is already live: put the release that was live before this deploy back.
+  try {
+    invoke('smoke_test:rollback');
+  } catch (\Throwable $e) {
+    warning("Rollback failed: {$e->getMessage()}");
+
+    throw new \RuntimeException("{$message}; rollback failed ({$e->getMessage()}), the broken release is still live");
+  }
+  $message .= '; rolled back to release '.get('live_release_before_deploy');
+  try {
+    invoke('smoke_test:restart');
+  } catch (\Throwable $e) {
+    warning("Restart after the rollback failed: {$e->getMessage()}");
+    $message .= "; restarting nginx, PHP-FPM and the workers failed ({$e->getMessage()}), restart them by hand";
+  }
+
+  throw new \RuntimeException($message);
+});
+
+// Not the next older release: that can be a deploy that failed half way. Read before deploy:symlink; empty on a first deploy.
+task('deploy:remember_live', function () {
+  set('live_release_before_deploy', basename(trim(run('readlink {{current_path}} || true'))));
+});
+
+// Migrations and the update:* tasks already ran and are not undone: migrations must stay compatible with the previous release.
+task('smoke_test:rollback', function () {
+  $live = get('live_release_before_deploy');
+  if ('' === $live) {
+    throw new \RuntimeException('no release was live before this deploy');
+  }
+  set('rollback_candidate', $live);
+  invoke('rollback'); // also marks the failed release BAD_RELEASE, so a later rollback skips it
+  // rollback aborts without an error when it is not confirmed (non-interactive): check where current points
+  if (basename(trim(run('readlink {{current_path}}'))) !== $live) {
+    throw new \RuntimeException("current does not point to release {$live}");
+  }
+});
+
+task('smoke_test:restart', function () {
+  run('sudo /usr/sbin/service nginx restart');
+  run('sudo /usr/sbin/service php{{php_fpm_version}}-fpm restart');
+  // The console of current (the release rolled back to), not of the failed release.
+  run('cd {{current_path}} && {{bin/php}} bin/console messenger:stop-workers');
 });
 
 // ---------------------------------------------------
@@ -344,16 +413,19 @@ task('deploy', [
   'check:workers',
   'deploy:prepare',
   'deploy:clear_paths',
+  'deploy:version',
   'deploy:vendors',
   'install:assets',
   'install:yarn',
   'deploy:encore',
   'deploy:player',
   'dump:env',
+  'deploy:check-secrets',
   'deploy:jwt',
   'deploy:cache:clear',
   'database:migrate',
   'update:docs',
+  'deploy:remember_live',
   'deploy:symlink',
   'restart:nginx',
   'restart:php-fpm',

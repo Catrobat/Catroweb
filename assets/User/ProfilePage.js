@@ -136,7 +136,7 @@ function initReportUser() {
   const reportBtn = document.getElementById('top-app-bar__btn-report-user')
   if (!reportBtn) return
 
-  import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+  import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
     const buildReportDialogConfig = () => ({
       contentType: reportBtn.dataset.contentType,
       contentId: reportBtn.dataset.contentId,
@@ -155,6 +155,7 @@ function initReportUser() {
         suspended: reportBtn.dataset.transReportSuspended,
         rateLimited: reportBtn.dataset.transReportRateLimited,
         notePlaceholder: reportBtn.dataset.transReportPlaceholder,
+        ...reportDialogTexts(reportBtn.dataset),
       },
     })
 
@@ -230,7 +231,10 @@ function initProfileAchievements() {
   fetch(`${baseUrl}/api/users/${userId}/achievements`, {
     headers: { Accept: 'application/json' },
   })
-    .then((r) => r.json())
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      return r.json()
+    })
     .then((response) => {
       const achievements = Array.isArray(response) ? response : response?.data || []
       const skeleton = container.querySelector('.js-achievements-skeleton')

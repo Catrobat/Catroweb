@@ -116,6 +116,16 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('360', $header('screenHeight'));
     $this->assertSame('Fixture', $header('programName'));
     $this->assertSame('https://scratch.mit.edu/projects/42', $header('remixOf'));
+    $this->assertSame($header('remixOf'), $header('url'));
+  }
+
+  public function testABlankTitleGetsAFallbackName(): void
+  {
+    $xml = self::convertProject(['targets' => [
+      ['isStage' => true, 'name' => 'Stage', 'variables' => [], 'lists' => [], 'blocks' => [], 'costumes' => [], 'sounds' => []],
+    ]], [], "\u{00A0}\u{3000}");
+
+    $this->assertSame('Scratch project 1', $xml->getElementsByTagName('programName')->item(0)?->textContent);
   }
 
   public function testScriptsAndBricksAreTranslated(): void
@@ -420,6 +430,21 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame(1.0, $xpath->evaluate('count(//brick[@type="BroadcastBrick"][broadcastMessage="'.$received.'"])'));
   }
 
+  public function testTouchingRenamedSpriteUsesConvertedObjectName(): void
+  {
+    $xml = self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'wait', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'wait' => ['opcode' => 'control_wait_until', 'next' => null, 'inputs' => ['CONDITION' => [2, 'touch']], 'fields' => []],
+      'touch' => ['opcode' => 'sensing_touchingobject', 'inputs' => ['TOUCHINGOBJECTMENU' => [1, 'menu']], 'fields' => []],
+      'menu' => ['opcode' => 'sensing_touchingobjectmenu', 'shadow' => true, 'inputs' => [], 'fields' => ['TOUCHINGOBJECTMENU' => ['Background', null]]],
+    ], ['name' => 'Background']);
+    $xpath = new \DOMXPath($xml);
+    $name = $xpath->evaluate('string(//object[scriptList/script/brickList/brick[@type="WaitUntilBrick"]]/@name)');
+    $this->assertNotSame('', $name);
+    $this->assertNotSame('Background', $name);
+    $this->assertSame($name, $xpath->evaluate('string(//brick[@type="WaitUntilBrick"]/formulaList/formula/value)'));
+  }
+
   public function testTouchingTheMouseRemembersTheLastTouch(): void
   {
     $xml = self::convertBlocks([
@@ -456,16 +481,42 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('OPEN_CUICA', $xpath->evaluate('string(//brick[@type="PlayDrumForBeatsBrick"]/drumSelection)'));
   }
 
-  public function testAComputedInstrumentPicksFromTheMenu(): void
+  /** Scratch rounds the number and wraps it around; text that is no number counts as 0. */
+  public function testADrumOrInstrumentPickedByAValueIsTheOneScratchPlays(): void
   {
-    $xml = self::convertBlocks([
-      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'inst', 'topLevel' => true, 'inputs' => [], 'fields' => []],
-      'inst' => ['opcode' => 'music_setInstrument', 'next' => null, 'inputs' => ['INSTRUMENT' => [3, [12, 'which', 'v1'], 'im']], 'fields' => []],
-      'im' => ['opcode' => 'music_menu_INSTRUMENT', 'shadow' => true, 'inputs' => [], 'fields' => ['INSTRUMENT' => ['1', null]]],
-    ], ['variables' => ['v1' => ['which', 3]]]);
-    $xpath = new \DOMXPath($xml);
-    $this->assertSame(21.0, $xpath->evaluate('count(//brick[@type="IfThenLogicBeginBrick"]/ifBranchBricks/brick[@type="SetInstrumentBrick"])'));
-    $this->assertSame('ORGAN', $xpath->evaluate('string(//brick[@type="IfThenLogicBeginBrick"][formulaList/formula/rightChild/value="3"]//instrumentSelection)'));
+    $choices = [
+      'music_playDrumForBeats' => ['1' => 'SNARE_DRUM', '2.5' => 'SIDE_STICK', '18' => 'OPEN_CUICA', '19' => 'SNARE_DRUM', '0' => 'OPEN_CUICA', '-1' => 'VIBRASLAP', 'abc' => 'OPEN_CUICA'],
+      'music_setInstrument' => ['1' => 'PIANO', '3' => 'ORGAN', '21' => 'SYNTH_PAD', '22' => 'PIANO', '0' => 'SYNTH_PAD'],
+    ];
+    foreach ($choices as $opcode => $picks) {
+      $xpath = new \DOMXPath(self::convertPickingX($opcode));
+      $call = ($xpath->query('//script[@type="BroadcastScript"]/brickList/brick[@type="UserDefinedBrick"]') ?: null)?->item(0);
+      $this->assertInstanceOf(\DOMElement::class, $call);
+      foreach ($picks as $value => $name) {
+        $this->assertSame([$name], self::soundsPlayed($xpath, $call, (string) $value, []), $opcode.' '.$value);
+      }
+    }
+  }
+
+  public function testADrumOrInstrumentPickedByAValueIsWorkedOutOnce(): void
+  {
+    $random = ['opcode' => 'operator_random', 'inputs' => ['FROM' => [1, [4, '1']], 'TO' => [1, [4, '3']]], 'fields' => []];
+    foreach (['music_playDrumForBeats', 'music_setInstrument'] as $opcode) {
+      $xpath = new \DOMXPath(self::convertPickingX($opcode, ['x' => $random]));
+      $this->assertSame(1.0, $xpath->evaluate('count(//*[type="FUNCTION" and value="RAND"])'), $opcode);
+    }
+  }
+
+  public function testALoopNeedsNoPauseWhenItWaitsForAPickedDrum(): void
+  {
+    // An instrument change takes no time, so its loop still waits for the next frame.
+    foreach (['music_playDrumForBeats' => 0.0, 'music_setInstrument' => 1.0] as $opcode => $pauses) {
+      $xpath = new \DOMXPath(self::convertPickingX($opcode, [
+        'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'loop', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+        'loop' => ['opcode' => 'control_forever', 'next' => null, 'inputs' => ['SUBSTACK' => [2, 'pick']], 'fields' => []],
+      ]));
+      $this->assertSame($pauses, $xpath->evaluate('count(//script[@type="BroadcastScript"]//loopBricks/brick[last()][@type="WaitBrick"])'), $opcode);
+    }
   }
 
   public function testHelperNamesStayClearOfTheProjectsOwnNames(): void
@@ -507,6 +558,126 @@ final class ScratchToCatrobatConverterTest extends TestCase
     foreach ([-1e20, 1e20, -PHP_FLOAT_MAX] as $x) {
       $this->assertTrue(is_finite(self::evaluate($wrapped, $x)));
     }
+  }
+
+  /** Scratch looks for a sound of that name first, then takes the value as a number, cut off and wrapped around. */
+  public function testASoundPickedByAValueIsTheOneScratchPlays(): void
+  {
+    $seconds = ['pop' => '0.5', 'Meow' => '1', 'drum' => '1.5', '2nd' => '2'];
+    $picks = [
+      'Meow' => 'Meow', '1' => 'pop', '4' => '2nd', '5' => 'pop', '0' => '2nd', '-1' => 'drum', '2.7' => 'Meow', '1000' => '2nd',
+      'meow' => null, 'purr' => null, '' => null,
+    ];
+    foreach (['sound_play', 'sound_playuntildone'] as $opcode) {
+      $xpath = new \DOMXPath(self::convertPlayingX($opcode, array_keys($seconds)));
+      $call = ($xpath->query('//script[@type="BroadcastScript"]/brickList/brick[@type="UserDefinedBrick"]') ?: null)?->item(0);
+      $this->assertInstanceOf(\DOMElement::class, $call);
+      foreach ($picks as $value => $name) {
+        $expected = null === $name ? [] : ('sound_play' === $opcode ? [$name] : [$name, $seconds[$name].' s']);
+        $this->assertSame($expected, self::soundsPlayed($xpath, $call, (string) $value, array_keys($seconds)), $opcode.' '.$value);
+      }
+    }
+  }
+
+  public function testALoopNeedsNoPauseWhenItWaitsForAPickedSound(): void
+  {
+    foreach (['sound_play' => 1.0, 'sound_playuntildone' => 0.0] as $opcode => $pauses) {
+      $xpath = new \DOMXPath(self::convertPlayingX($opcode, ['a', 'b'], [
+        'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'loop', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+        'loop' => ['opcode' => 'control_forever', 'next' => null, 'inputs' => ['SUBSTACK' => [2, 'play']], 'fields' => []],
+      ]));
+      $this->assertSame($pauses, $xpath->evaluate('count(//script[@type="BroadcastScript"]//loopBricks/brick[last()][@type="WaitBrick"])'), $opcode);
+    }
+  }
+
+  public function testASoundPickedByAValueIsWorkedOutOnce(): void
+  {
+    $random = ['opcode' => 'operator_random', 'inputs' => ['FROM' => [1, [4, '1']], 'TO' => [1, [4, '3']]], 'fields' => []];
+    $xpath = new \DOMXPath(self::convertPlayingX('sound_play', ['a', 'b', 'c'], ['x' => $random]));
+    $this->assertSame(1.0, $xpath->evaluate('count(//*[type="FUNCTION" and value="RAND"])'));
+  }
+
+  public function testCustomBlocksForSoundsStayClearOfTheProjectsOwn(): void
+  {
+    $xpath = new \DOMXPath(self::convertPlayingX('sound_play', ['a', 'b'], [
+      'def' => ['opcode' => 'procedures_definition', 'next' => null, 'topLevel' => true, 'inputs' => ['custom_block' => [1, 'proto']], 'fields' => []],
+      'proto' => ['opcode' => 'procedures_prototype', 'shadow' => true, 'inputs' => [], 'fields' => [], 'mutation' => [
+        'proccode' => 'play sound %s', 'argumentids' => '["id1"]', 'argumentnames' => '["which"]', 'warp' => 'false',
+      ]],
+    ]));
+    $call = '//script[@type="BroadcastScript"]//brick[@type="UserDefinedBrick"]';
+    $this->assertSame('2', self::text($xpath, $call.'//userDefinedBrickLabel[last()]/label'));
+    $id = self::text($xpath, $call.'/userDefinedBrickID');
+    $this->assertSame(1.0, $xpath->evaluate('count(//userDefinedBrickList/brick[userDefinedBrickID="'.$id.'"])'));
+    $this->assertSame(1.0, $xpath->evaluate('count(//script[@type="UserDefinedScript"][userDefinedBrickID="'.$id.'"])'));
+  }
+
+  public function testSoundsThatDoNotExistBecomeNotes(): void
+  {
+    $menu = ['opcode' => 'sound_sounds_menu', 'shadow' => true, 'inputs' => [], 'fields' => ['SOUND_MENU' => ['gone', null]]];
+    foreach (['play missing sound "gone"' => [['pop'], ['x' => $menu]], 'play missing sound ""' => [[], []]] as $note => [$names, $blocks]) {
+      $xpath = new \DOMXPath(self::convertPlayingX('sound_play', $names, $blocks));
+      $this->assertSame('[Scratch] '.$note, self::text($xpath, '//brick[@type="NoteBrick"]/formulaList/formula/value'));
+      $this->assertSame(0.0, $xpath->evaluate('count(//brick[@type="UserDefinedBrick"])'));
+    }
+  }
+
+  /**
+   * @param list<array{0: string, 1: float|int|string}> $blocks
+   * @param array{0: float, 1: float, 2: float}         $rgb    what Scratch's own color.js gives for the same blocks
+   */
+  #[DataProvider('penColors')]
+  public function testPenColorChangesLikeInScratch(array $blocks, array $rgb): void
+  {
+    $colors = self::penAfterEach($blocks);
+    $this->assertSame($rgb, end($colors));
+  }
+
+  /** @return iterable<string, array{0: list<array{0: string, 1: float|int|string}>, 1: array{0: float, 1: float, 2: float}}> */
+  public static function penColors(): iterable
+  {
+    yield 'red' => [[['color to', 0]], [255.0, 0.0, 0.0]];
+    yield 'cyan' => [[['color to', 50]], [0.0, 255.0, 255.0]];
+    yield 'from the starting blue' => [[['color by', 10]], [152.0, 0.0, 255.0]];
+    yield 'around the wheel' => [[['color by', 40]], [255.0, 86.0, 0.0]];
+    yield 'wraps after 101' => [[['color to', 100.5]], [255.0, 7.0, 0.0]];
+    yield 'below zero' => [[['color to', -10]], [255.0, 0.0, 137.0]];
+    yield 'paler' => [[['saturation by', -60]], [153.0, 153.0, 255.0]];
+    yield 'limited before the next change' => [[['brightness by', -150], ['brightness by', 40]], [0.0, 0.0, 102.0]];
+    yield 'from a fixed color' => [[['color', '#ff8800'], ['color by', 25]], [0.0, 255.0, 8.0]];
+    yield 'gray stays the same' => [[['color', '#020202'], ['brightness by', 0]], [2.0, 2.0, 2.0]];
+    yield 'color stays the same' => [[['color', '#123456'], ['color by', 0]], [18.0, 52.0, 86.0]];
+    yield 'from gray' => [[['color', '#808080'], ['saturation to', 50]], [128.0, 64.0, 64.0]];
+  }
+
+  public function testOnlySpritesThatChangeTheirPenRememberIt(): void
+  {
+    $xpath = new \DOMXPath(self::convertPen([['color', '#ff8800']]));
+    $this->assertSame(0.0, $xpath->evaluate('count(//objectList/object[2]/userVariables/*)'));
+    $this->assertSame(1.0, $xpath->evaluate('count(//brick[@type="SetPenColorBrick"])'));
+  }
+
+  public function testARandomPenColorIsDrawnOnce(): void
+  {
+    $xpath = new \DOMXPath(self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'pen', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'pen' => ['opcode' => 'pen_setPenColorParamTo', 'next' => null, 'inputs' => ['COLOR_PARAM' => [1, 'menu'], 'VALUE' => [3, 'random', [4, '50']]], 'fields' => []],
+      'menu' => ['opcode' => 'pen_menu_colorParam', 'shadow' => true, 'inputs' => [], 'fields' => ['colorParam' => ['color', null]]],
+      'random' => ['opcode' => 'operator_random', 'inputs' => ['FROM' => [1, [4, '1']], 'TO' => [1, [4, '200']]], 'fields' => []],
+    ]));
+    $this->assertSame(1.0, $xpath->evaluate('count(//*[type="FUNCTION" and value="RAND"])'));
+  }
+
+  public function testTooManyPenColorChangesAreRejected(): void
+  {
+    $this->expectException(ScratchConversionException::class);
+    self::convertPen(array_fill(0, 2500, ['color by', 1]));
+  }
+
+  public function testPenTransparencyBecomesANote(): void
+  {
+    $xpath = new \DOMXPath(self::convertPen([['transparency by', 10]]));
+    $this->assertSame('[Scratch] pen_changePenColorParamBy transparency is not supported in Pocket Code', self::text($xpath, '//brick[@type="NoteBrick"]//value'));
   }
 
   public function testSavedListItemsAreStoredWithOneBrickPerList(): void
@@ -565,6 +736,30 @@ final class ScratchToCatrobatConverterTest extends TestCase
     yield 'empty forever' => ['control_forever', [], true];
   }
 
+  public function testRepeatRoundsTheNumberOfTimesLikeScratch(): void
+  {
+    $times = static function (array $input): \DOMElement {
+      $xml = self::convertBlocks([
+        'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'repeat', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+        'repeat' => ['opcode' => 'control_repeat', 'next' => null, 'inputs' => ['TIMES' => $input], 'fields' => []],
+        'x' => ['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]],
+      ], ['variables' => ['v1' => ['x', 0]]]);
+      $formulas = (new \DOMXPath($xml))->query('//brick[@type="RepeatBrick"]/formulaList/formula');
+      $formula = false === $formulas ? null : $formulas->item(0);
+      self::assertInstanceOf(\DOMElement::class, $formula);
+
+      return $formula;
+    };
+
+    $computed = $times([3, 'x', [6, '10']]);
+    foreach (['4.4' => 4.0, '4.5' => 5.0, '0.5' => 1.0, '3' => 3.0, '-0.5' => 0.0] as $x => $runs) {
+      $this->assertSame($runs, self::evaluate($computed, (float) $x), 'repeat '.$x);
+    }
+
+    $this->assertSame(3.0, self::evaluate($times([1, [6, '2.5']]), 0.0));
+    $this->assertSame('NUMBER', self::child($times([1, [6, '10']]), 'type')?->textContent); // whole numbers stay as they are
+  }
+
   public function testALoopWaitsForTheNextTickOfA30PerSecondClock(): void
   {
     $xml = self::convertBlocks([
@@ -620,6 +815,30 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame('123', (new \DOMXPath($xml))->evaluate('string(//userDefinedBrickLabel/label)'));
   }
 
+  public function testACustomBlockKeepsItsInputsWhenANameHasHalfAnEmoji(): void
+  {
+    // ScratchFetcher has already repaired the project; argumentnames is JSON inside that JSON, and still has the half.
+    $xpath = new \DOMXPath(self::convertBlocks([
+      'def' => ['opcode' => 'procedures_definition', 'next' => 'say', 'topLevel' => true, 'inputs' => ['custom_block' => [1, 'proto']], 'fields' => []],
+      'proto' => ['opcode' => 'procedures_prototype', 'shadow' => true, 'inputs' => [], 'fields' => [], 'mutation' => [
+        'proccode' => 'greet %s %s',
+        'argumentids' => '["id1","id2"]',
+        'argumentnames' => '["who\ud83d","\ud83d\ude00"]',
+        'warp' => 'false',
+      ]],
+      'say' => ['opcode' => 'looks_say', 'next' => null, 'inputs' => ['MESSAGE' => [3, 'who', [10, '']]], 'fields' => []],
+      'who' => ['opcode' => 'argument_reporter_string_number', 'next' => null, 'inputs' => [], 'fields' => ['VALUE' => ["who\u{FFFD}", null]]],
+      'flag' => ['opcode' => 'event_whenflagclicked', 'next' => 'call', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'call' => ['opcode' => 'procedures_call', 'next' => null, 'inputs' => ['id1' => [1, [10, 'world']], 'id2' => [1, [10, '!']]], 'fields' => [], 'mutation' => ['proccode' => 'greet %s %s']],
+    ]));
+
+    $call = '//brick[@type="UserDefinedBrick"]/formulaList/formula';
+    $this->assertSame("who\u{FFFD}", self::text($xpath, $call.'[1]/@input'));
+    $this->assertSame('world', self::text($xpath, $call.'[1]/value'));
+    $this->assertSame('😀', self::text($xpath, $call.'[2]/@input'));
+    $this->assertSame("who\u{FFFD}", self::text($xpath, '//script[@type="UserDefinedScript"]//formula[type="USER_DEFINED_BRICK_INPUT"]/value'));
+  }
+
   public function testMismatchedProcedureArgumentsAndNonArrayShadowFieldsDoNotCrash(): void
   {
     $xml = self::convertBlocks([
@@ -671,6 +890,14 @@ final class ScratchToCatrobatConverterTest extends TestCase
     $this->assertSame(0.0, $xpath->evaluate('count(//object[@name="Sprite"]//brick[@type="SetLookBrick"])'));
   }
 
+  public function testCharactersXmlForbidsAreRemovedFromNames(): void
+  {
+    // U+FFFE and U+FFFF are valid in Scratch but not in XML 1.0, so Pocket Code would reject the code.xml
+    $xml = self::convertBlocks([], ['name' => "Ca\x01t\u{FFFE}\u{FFFF} 🐱"]);
+
+    $this->assertSame(1.0, (new \DOMXPath($xml))->evaluate('count(//object[@name="Cat 🐱"])'));
+  }
+
   /** @return int the number of references */
   private static function assertReferencesPointBack(\DOMDocument $xml): int
   {
@@ -691,28 +918,235 @@ final class ScratchToCatrobatConverterTest extends TestCase
     return $references->length;
   }
 
-  /** Evaluates a formula like Catroid's FormulaElement does, for the few element types the costume wrap uses. */
+  /**
+   * The names of the sounds, drums or instruments a brick picks and the seconds it waits, as Catroid runs custom
+   * blocks and "if"s.
+   *
+   * @param float|string $x     value of the variable, or of the custom block's input
+   * @param list<string> $names of the sprite's sounds, also the list to look a name up in
+   *
+   * @return list<string>
+   */
+  private static function soundsPlayed(\DOMXPath $xpath, \DOMElement $brick, float|string $x, array $names): array
+  {
+    $sound = self::child($brick, 'sound');
+    if (null !== $sound) {
+      $reference = $sound->getAttribute('reference');
+      $name = $xpath->evaluate('string('.('' === $reference ? '.' : $reference).'/@name)', $sound);
+      self::assertIsString($name);
+
+      return [$name];
+    }
+
+    $selection = self::child($brick, 'drumSelection') ?? self::child($brick, 'instrumentSelection');
+    if (null !== $selection) {
+      return [$selection->textContent];
+    }
+
+    $formula = ($xpath->query('formulaList/formula', $brick) ?: null)?->item(0);
+    self::assertInstanceOf(\DOMElement::class, $formula);
+    $value = self::valueOf($formula, $x, $names);
+    if ('WaitBrick' === $brick->getAttribute('type')) {
+      return [(string) $value.' s'];
+    }
+
+    $custom = 'UserDefinedBrick' === $brick->getAttribute('type');
+    $inside = match (true) {
+      $custom => '//script[@type="UserDefinedScript"][userDefinedBrickID="'.self::child($brick, 'userDefinedBrickID')?->textContent.'"]/brickList/brick',
+      0.0 !== $value => 'ifBranchBricks/brick',
+      default => 'elseBranchBricks/brick',
+    };
+    $played = [];
+    foreach ($xpath->query($inside, $brick) ?: [] as $inner) {
+      self::assertInstanceOf(\DOMElement::class, $inner);
+      $played = [...$played, ...self::soundsPlayed($xpath, $inner, $custom ? $value : $x, $names)];
+    }
+
+    return $played;
+  }
+
   private static function evaluate(\DOMElement $element, float $x): float
   {
+    $value = self::valueOf($element, $x, []);
+    self::assertIsFloat($value);
+
+    return $value;
+  }
+
+  /**
+   * Evaluates a formula like Catroid's FormulaElement does, for the few element types the tests use.
+   *
+   * @param float|string $x    value of the variable, or of the custom block's input
+   * @param list<string> $list the items of the user list
+   */
+  private static function valueOf(\DOMElement $element, float|string $x, array $list): float|string
+  {
     $child = static fn (string $name): ?\DOMElement => self::child($element, $name);
+    $type = (string) $child('type')?->textContent;
     $value = (string) $child('value')?->textContent;
     $left_child = $child('leftChild');
     $right_child = $child('rightChild');
-    $left = null === $left_child ? null : self::evaluate($left_child, $x);
-    $right = null === $right_child ? 0.0 : self::evaluate($right_child, $x);
+    $left = null === $left_child ? null : self::valueOf($left_child, $x, $list);
+    $right = null === $right_child ? 0.0 : self::valueOf($right_child, $x, $list);
+    if ('INDEX_OF_ITEM' === $value) {
+      $index = array_search($left, $list, true);
 
-    return match ((string) $child('type')?->textContent.' '.$value) {
+      return false === $index ? 0.0 : (float) ($index + 1);
+    }
+
+    if ('IF_THEN_ELSE' === $value) {
+      $else = self::child($element, 'additionalChildren')?->firstElementChild;
+      self::assertInstanceOf(\DOMElement::class, $else);
+
+      return 0.0 === $left ? self::valueOf($else, $x, $list) : $right;
+    }
+
+    if (\in_array($type, ['OPERATOR', 'FUNCTION'], true)) { // text is no number in an operator, and 0 in a function
+      $left = null === $left || is_numeric($left) ? $left : ('OPERATOR' === $type ? NAN : 0.0);
+      $right = is_numeric($right) ? $right : NAN;
+    }
+
+    return match ($type.' '.$value) {
       'NUMBER '.$value => (float) $value,
-      'USER_VARIABLE x', 'SENSOR TIMER' => $x,
+      'USER_VARIABLE x', 'SENSOR TIMER', 'USER_DEFINED_BRICK_INPUT '.$value => $x,
+      'USER_LIST '.$value => $value,
       'BRACKET ' => $right,
-      'OPERATOR PLUS' => $left + $right,
-      'OPERATOR MINUS' => null === $left ? -$right : $left - $right,
-      'OPERATOR MULT' => $left * $right,
-      'OPERATOR DIVIDE' => $left / $right,
+      'OPERATOR PLUS' => (float) $left + (float) $right,
+      'OPERATOR MINUS' => null === $left ? -(float) $right : (float) $left - (float) $right,
+      'OPERATOR MULT' => (float) $left * (float) $right,
+      'OPERATOR DIVIDE' => (float) $left / (float) $right,
+      'OPERATOR GREATER_THAN' => (float) ((float) $left > (float) $right),
+      'OPERATOR SMALLER_OR_EQUAL' => (float) ((float) $left <= (float) $right),
       'FUNCTION ROUND' => (float) max(PHP_INT_MIN, min(PHP_INT_MAX, floor((float) $left + 0.5))), // Java's Math.round to long
       'FUNCTION FLOOR' => floor((float) $left),
+      'FUNCTION ABS' => abs((float) $left),
+      'FUNCTION MIN' => min((float) $left, (float) $right),
+      'FUNCTION MAX' => max((float) $left, (float) $right),
       default => throw new \LogicException('Unexpected formula element '.$value),
     };
+  }
+
+  /**
+   * A sprite with these pen blocks in a row: ["color", "#ff8800"], ["saturation by", -10].
+   *
+   * @param list<array{0: string, 1: float|int|string}> $pen
+   */
+  private static function convertPen(array $pen): \DOMDocument
+  {
+    $blocks = ['hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'pen0', 'topLevel' => true, 'inputs' => [], 'fields' => []]];
+    foreach ($pen as $i => [$what, $value]) {
+      [$param, $verb] = [...explode(' ', $what), ''];
+      $number = [1, [4, (string) $value]];
+      [$opcode, $inputs] = match (true) {
+        '' === $verb => ['pen_setPenColorToColor', ['COLOR' => [1, [9, $value]]]],
+        default => ['to' === $verb ? 'pen_setPenColorParamTo' : 'pen_changePenColorParamBy', ['COLOR_PARAM' => [1, 'menu'.$i], 'VALUE' => $number]],
+      };
+      $blocks['pen'.$i] = ['opcode' => $opcode, 'next' => 'pen'.($i + 1), 'inputs' => $inputs, 'fields' => []];
+      $blocks['menu'.$i] = ['opcode' => 'pen_menu_colorParam', 'shadow' => true, 'inputs' => [], 'fields' => ['colorParam' => [$param, null]]];
+    }
+
+    return self::convertBlocks($blocks);
+  }
+
+  /**
+   * Runs the converted pen blocks. Like Pocket Code, it cuts the decimals of red, green and blue off.
+   *
+   * @param list<array{0: string, 1: float|int|string}> $pen
+   *
+   * @return list<list<float>> the red, green and blue that each block sets
+   */
+  private static function penAfterEach(array $pen): array
+  {
+    $xpath = new \DOMXPath(self::convertPen($pen));
+    $variables = [];
+    $set = [];
+    foreach (['__scratch init sprites', '__scratch green flag'] as $message) {
+      foreach ($xpath->query('//objectList/object[2]/scriptList/script[receivedMessage="'.$message.'"]/brickList/brick') ?: [] as $brick) {
+        self::assertInstanceOf(\DOMElement::class, $brick);
+        if (!\in_array($brick->getAttribute('type'), ['SetVariableBrick', 'SetPenColorBrick'], true)) {
+          continue;
+        }
+
+        foreach ($xpath->query('.//*[type="USER_VARIABLE"]', $brick) ?: [] as $use) {
+          self::assertInstanceOf(\DOMElement::class, $use);
+          $value = self::child($use, 'value');
+          $type = self::child($use, 'type');
+          self::assertNotNull($value);
+          self::assertNotNull($type);
+          $value->textContent = (string) $variables[$value->textContent];
+          $type->textContent = 'NUMBER';
+        }
+
+        $values = [];
+        foreach ($xpath->query('formulaList/formula', $brick) ?: [] as $formula) {
+          self::assertInstanceOf(\DOMElement::class, $formula);
+          $values[] = self::evaluate($formula, 0.0);
+        }
+
+        if ('SetVariableBrick' === $brick->getAttribute('type')) {
+          // Later uses only point back to the variable, so take it from the brick that has it in full.
+          $variables[self::variableName($xpath, $brick)] = $values[0];
+        } else {
+          $set[] = array_map(floor(...), $values);
+        }
+      }
+    }
+
+    return $set;
+  }
+
+  /** The name of the variable a brick sets, following its reference. */
+  private static function variableName(\DOMXPath $xpath, \DOMElement $brick): string
+  {
+    $variable = self::child($brick, 'userVariable');
+    while (null !== $variable && $variable->hasAttribute('reference')) {
+      $target = ($xpath->query($variable->getAttribute('reference'), $variable) ?: null)?->item(0);
+      $variable = $target instanceof \DOMElement ? $target : null;
+    }
+
+    self::assertInstanceOf(\DOMElement::class, $variable);
+
+    return self::text(new \DOMXPath($variable->ownerDocument ?? new \DOMDocument()), $variable->getNodePath().'//name');
+  }
+
+  /**
+   * A sprite that plays the sound its variable x picks. The first one takes half a second, each other half a second more.
+   *
+   * @param list<string>                        $names  of its sounds
+   * @param array<string, array<string, mixed>> $blocks more blocks; one called x picks the sound instead
+   */
+  private static function convertPlayingX(string $opcode, array $names, array $blocks = []): \DOMDocument
+  {
+    return self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'play', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'play' => ['opcode' => $opcode, 'next' => null, 'inputs' => ['SOUND_MENU' => [3, 'x', 'menu']], 'fields' => []],
+      'menu' => ['opcode' => 'sound_sounds_menu', 'shadow' => true, 'inputs' => [], 'fields' => ['SOUND_MENU' => ['pop', null]]],
+      'x' => ['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]],
+      ...$blocks,
+    ], [
+      'variables' => ['v1' => ['x', 0]],
+      'sounds' => array_map(static fn (string $name, int $i): array => [
+        'name' => $name, 'md5ext' => 'a.mp3', 'assetId' => 'a', 'dataFormat' => 'mp3', 'rate' => 48000, 'sampleCount' => 24000 * ($i + 1),
+      ], $names, array_keys($names)),
+    ], ['a.mp3' => 'ID3']);
+  }
+
+  /**
+   * A sprite that plays the drum, or sets the instrument, that its variable x picks.
+   *
+   * @param array<string, array<string, mixed>> $blocks more blocks; one called x picks instead
+   */
+  private static function convertPickingX(string $opcode, array $blocks = []): \DOMDocument
+  {
+    [$input, $inputs] = 'music_playDrumForBeats' === $opcode ? ['DRUM', ['BEATS' => [1, [4, '0.25']]]] : ['INSTRUMENT', []];
+
+    return self::convertBlocks([
+      'hat' => ['opcode' => 'event_whenflagclicked', 'next' => 'pick', 'topLevel' => true, 'inputs' => [], 'fields' => []],
+      'pick' => ['opcode' => $opcode, 'next' => null, 'inputs' => [$input => [3, 'x', 'menu'], ...$inputs], 'fields' => []],
+      'menu' => ['opcode' => 'music_menu_'.$input, 'shadow' => true, 'inputs' => [], 'fields' => [$input => ['1', null]]],
+      'x' => ['opcode' => 'data_variable', 'inputs' => [], 'fields' => ['VARIABLE' => ['x', 'v1']]],
+      ...$blocks,
+    ], ['variables' => ['v1' => ['x', 0]]]);
   }
 
   /**
@@ -732,10 +1166,10 @@ final class ScratchToCatrobatConverterTest extends TestCase
    * @param array<string, mixed>  $project
    * @param array<string, string> $assets  md5ext => bytes
    */
-  private static function convertProject(array $project, array $assets = []): \DOMDocument
+  private static function convertProject(array $project, array $assets = [], string $title = 'Blocks'): \DOMDocument
   {
     $archive = (string) tempnam(sys_get_temp_dir(), 'scratch-test');
-    (new ScratchToCatrobatConverter(new AssetNormalizer()))->convert(1, $project, ['title' => 'Blocks'], $assets, null, $archive);
+    (new ScratchToCatrobatConverter(new AssetNormalizer()))->convert(1, $project, ['title' => $title], $assets, null, $archive);
     $zip = new \ZipArchive();
     $zip->open($archive);
     $xml = new \DOMDocument();

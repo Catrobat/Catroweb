@@ -53,7 +53,7 @@ class RefreshTokenService
 
   public function refreshRequestAuthentication(Request $request): void
   {
-    // Apache's "SetEnvIf Authorization" passes an empty header on every request; that carries no credentials.
+    // An empty Authorization header carries no credentials.
     if ('' !== (string) $request->headers->get('Authorization') || !$request->cookies->has('REFRESH_TOKEN')) {
       return;
     }
@@ -64,10 +64,15 @@ class RefreshTokenService
 
     $refresh_token = $this->getRefreshTokenFromRequest($request);
     if ($refresh_token instanceof RefreshTokenInterface && $this->isValidRefreshToken($refresh_token)) {
+      $username = $refresh_token->getUsername();
+      if (null === $username || '' === $username) {
+        throw new \LogicException('Valid refresh token must have a username.');
+      }
+
       /** @var User|null $user */
-      $user = $this->user_manager->findUserByUsername($refresh_token->getUsername());
+      $user = $this->user_manager->findUserByUsername($username);
       if (null !== $user) {
-        if ($user->getProfileHidden()) {
+        if ($user->getProfileHidden() || !$user->isEnabled()) {
           $this->refresh_manager->delete($refresh_token);
           $this->markAuthenticationCookiesForClearing($request);
 

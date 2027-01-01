@@ -27,11 +27,25 @@ Scratch is served from Share without converting again.
 - **Stage:** 480×360 with `MAXIMIZE`, so Scratch coordinates are 1:1. Costumes are padded so Scratch's rotation
   center, measured from the SVG viewBox origin, becomes the image center. SVGs are rendered with `rsvg-convert`,
   and IMA-ADPCM wavs are transcoded with `sox`; wavs over 256 KB become MP3 when sox has MP3 support (`libsox-fmt-mp3`). Costumes are palette-quantized with `pngquant` when installed.
+- **Fonts:** texts in SVG costumes are drawn with Scratch's own fonts, which are in
+  `src/Project/Scratch/Converter/fonts`. Scratch saves a picture just as wide as its text, so a wider substitute
+  font (DejaVu Sans) cut off the last letters. The server's fonts are only used for letters that Scratch's lack.
 - **Scratch 2 text:** SVG costumes imported from Scratch 2 use its text-positioning rules (obsolete x/y ignored,
-  top-aligned lines). Ordinary Scratch 3 SVGs keep their original coordinates.
+  top-aligned lines) and font names. Ordinary Scratch 3 SVGs keep their original coordinates.
 - **Costume identity:** named costume switches become indexed switches. Catroid copies a clone's named look
   references by checksum; distinct Scratch costumes can have identical rendered images, so an index preserves
   the costume name and animation order (including Whack-a-Mole's up/down frames).
+- **Sounds picked by a value:** Pocket Code's sound bricks name one sound each. For "play sound (pick random 1 to 5)"
+  the sprite gets two custom blocks: "play sound" finds the sound's number like Scratch (by name, else as a number that
+  wraps around), "play sound number" plays it with nested "if"s. As a block's input, the value is worked out only once.
+  "Until done" waits for the length in the project file: with Pocket Code's own brick, every call would open the files
+  of all the sprite's sounds.
+- **Drums and instruments picked by a value:** Pocket Code's music bricks name one drum or instrument each. A computed
+  number goes into a custom block that wraps it around like Scratch and picks with nested "if"s, so it is worked out
+  only once.
+- **Pen color:** Pocket Code only sets a pen's red, green and blue. A sprite that changes its pen's color, saturation or
+  brightness remembers them in its own variables and calculates red, green and blue from them. Transparency remains
+  unsupported.
 - **Variable monitors:** visible saved variable monitors are restored at their saved positions, including
   Scratch 2 watchers. Default monitors show the variable name and live value; large monitors show the value.
   Show/hide-variable blocks refer to the same displayed monitor. List monitors remain unsupported.

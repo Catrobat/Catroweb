@@ -33,6 +33,7 @@ class DetectBrokenProjectsCommandTest extends TestCase
     $fs->dumpFile($this->extract_dir.'extract-only/code.xml', '<program/>');
     $fs->dumpFile($this->extract_dir.'both/code.xml', '<program/>');
     $fs->dumpFile($this->extract_dir.'restored/code.xml', '<program/>');
+    $fs->dumpFile($this->extract_dir.'emptied/code.xml', '');
   }
 
   #[\Override]
@@ -51,6 +52,13 @@ class DetectBrokenProjectsCommandTest extends TestCase
     self::assertSame(['nothing'], $updates[':true']);
     self::assertSame(['restored'], $updates[':false']);
     self::assertSame(['nothing', 'restored'], $reindexed);
+  }
+
+  public function testAnEmptyExtractedCodeXmlCountsAsMissing(): void
+  {
+    [$updates] = $this->runCommand(['emptied' => false], zips: []);
+
+    $this->assertSame(['emptied'], $updates[':true']);
   }
 
   /**

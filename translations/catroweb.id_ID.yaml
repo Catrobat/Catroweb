@@ -44,6 +44,7 @@ doesNotExist: 'Sumber yang diminta tidak ada.'
 pleaseTryAgain: 'Silahkan coba lagi!'
 tryAgainButton: 'Coba lagi'
 more: 'lebih'
+moreOptions: 'Opsi lainnya'
 show-more: 'Menampilkan lebih banyak'
 more-information: 'Informasi lebih lanjut'
 less-information: 'Lebih sedikit informasi'
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: 'Apakah kamu yakin ingin menghapus komentar ini?'
   deleteAccountConfirmation: "Hapus akun?\nApakah kamu yakin ingin menghapus akunmu? Ini juga akan menghapus proyek dan komentar yang sudah kamu unggah!\nTindakanmu tidak bisa dipulihkan!\nYa, hapus!\nBatal\n"
   my_projects: Proyek saya
+  following: 'Baru dari orang yang Anda ikuti'
   trending: 'Proyek yang sedang tren'
   popular: 'Proyek populer'
   random: 'Proyek acak'
   browse:
     explore: 'Jelajahi Proyek'
+    sort: 'Urutkan proyek jelajah'
     no_projects: 'Kamu belum membuat proyek apa pun'
     no_explore: 'Tidak ada proyek ditemukan'
     load_more: 'Muat Lebih Banyak'
@@ -152,6 +155,8 @@ project:
     tooltip: 'Proyek dihapus otomatis setelah tidak aktif selama beberapa waktu. Dapatkan lebih banyak unduhan atau masuklah secara rutin agar proyek disimpan lebih lama.'
     tooltip_protected: 'Proyek ini dilindungi dan tidak akan dihapus secara otomatis.'
   downloads: '%downloads% unduhan'
+  recent_downloads: '30 hari terakhir: %downloads%'
+  recent_downloads_scope: 'Hanya pengguna yang sudah masuk'
   views: '%views% kali dilihat'
   likes:
     likersTitle: 'Orang yang bereaksi pada proyek ini'
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: 'Verifikasi alamat emailmu'
   welcome: 'Selamat datang di Catrobat!'
   greeting: 'Terima kasih sudah mendaftar! Verifikasi alamat emailmu untuk memulai.'
-  message: 'Klik tombol di bawah untuk mengonfirmasi emailmu. Tautan ini berlaku sampai %time% dan hanya bisa digunakan sekali.'
+  message: 'Klik tombol di bawah untuk mengonfirmasi emailmu. Tautan ini berlaku selama 24 jam dan hanya bisa digunakan sekali.'
   button: 'Verifikasi Alamat Email'
   ignore: 'Jika kamu tidak membuat akun Catrobat, kamu bisa mengabaikan email ini.'
   autoDelete: 'Akun yang belum diverifikasi akan dihapus otomatis setelah 30 hari.'
@@ -268,7 +273,7 @@ parent:
       text: 'Berdasarkan peraturan perlindungan anak Uni Eropa (GDPR) dan COPPA, kamu berhak untuk: meninjau data yang kami simpan tentang anakmu, meminta salinan data tersebut, mencabut izinmu kapan saja (yang akan membatasi akun), dan meminta penghapusan permanen akun anakmu beserta semua data terkait.'
     minorRestrictions:
       title: 'Pembatasan apa yang berlaku untuk akun anak di bawah umur?'
-      text: 'Pengguna di bawah 16 tahun tidak bisa menulis atau membaca komentar, mengikuti pengguna lain, atau melihat konten yang ditandai tidak cocok untuk anak-anak. Mereka tetap bisa membuat dan mengunggah proyek, menjelajahi proyek publik, dan bereaksi pada proyek dengan suka. Pembatasan ini ada untuk menyediakan lingkungan belajar yang aman.'
+      text: 'Pengguna di bawah 14 tahun tidak bisa menulis atau membaca komentar, mengikuti pengguna lain, atau melihat konten yang ditandai tidak cocok untuk anak-anak. Mereka tetap bisa membuat dan mengunggah proyek, menjelajahi proyek publik, dan bereaksi pada proyek dengan suka. Pembatasan ini ada untuk menyediakan lingkungan belajar yang aman.'
     manageButton: 'Kelola Akun Anakmu'
   portal:
     title: 'Portal Orang Tua'
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: Perpustakaan media
   studio: 'Studio'
   language: Bahasa
+  noLanguageOptionsAvailable: Tidak ada bahasa yang tersedia
 login:
   login: Gabung
+  commentsHint: Masuk untuk membaca dan menulis komentar
   button:
     loginNow: 'Masuk sekarang'
     createAccount: Membuat akun
@@ -420,6 +427,7 @@ login:
     or: "atau"
   passOrUser: Sandi atau nama pengguna adalah salah.
   accountSuspended: 'Akunmu telah ditangguhkan. Jika menurutmu ini kesalahan, silakan hubungi dukungan.'
+  tooManyAttempts: 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.'
   recoverPassSend: Email dikirim ke alamat email kamu. Silakan cek inbox kamu.
   alreadyReset: Kata sandi untuk pengguna ini telah diminta dalam 24 jam terakhir.
   username: Nama pengguna
@@ -445,6 +453,10 @@ registration:
     helpTitle: 'Tidak menerima emailnya?'
     hint: 'Cek folder spam-mu. Tautan berlaku selama 24 jam.'
     resendButton: 'Kirim ulang email verifikasi'
+    wrongEmail: 'Salah memasukkan alamat email?'
+    changeButton: 'Ubah alamat email'
+    changed: 'Selesai! Kami telah mengirim email verifikasi baru ke alamat yang sudah diperbaiki.'
+    rateLimited: 'Kamu terlalu sering mengubah alamat email hari ini. Coba lagi besok.'
   consentPending:
     title: 'Menunggu izin orang tua'
     message: 'Emailmu sudah terverifikasi! Sebelum kamu bisa menggunakan platform sepenuhnya, orang tua atau wali perlu memberikan izin.'
@@ -453,6 +465,9 @@ registration:
     hint: 'Minta orang tuamu mengecek folder spam mereka. Tautan berlaku selama 24 jam.'
     resendButton: 'Kirim ulang email izin'
     wrongEmail: 'Salah memasukkan email orang tua?'
+    newEmailPlaceholder: Email baru orang tua
+    changeButton: Ubah email
+    afterConsent: "Apakah orang tuamu sudah memberikan persetujuan? Tidak ada email tambahan yang dikirim. Cukup muat ulang halaman ini untuk melanjutkan."
   consentRevoked:
     title: 'Izin orang tua telah dicabut'
     message: 'Orang tua atau walimu telah mencabut izin untuk akunmu. Fungsi akunmu dibatasi sampai izin diberikan lagi.'
@@ -512,6 +527,8 @@ user:
     this_week: 'Kreator teratas minggu ini'
     points: 'poin'
 api:
+  comment:
+    messageTooLong: 'Komentar terlalu panjang'
   registerUser:
     emailMissing: 'Email hilang'
     emailEmpty: 'Email tidak boleh kosong'
@@ -537,6 +554,8 @@ api:
     parentEmailMissing: 'Email orang tua wajib diisi untuk pengguna di bawah 14 tahun'
     parentEmailInvalid: 'Email orang tua tidak valid'
     parentEmailSameAsUser: 'Email orang tua harus berbeda dari alamat emailmu sendiri'
+    aboutTooLong: 'Teks "Tentang aku" terlalu panjang'
+    currentlyWorkingOnTooLong: 'Teks "Sedang mengerjakan" terlalu panjang'
   updateUser:
     currentPasswordMissing: 'Kata sandi saat ini belum diisi'
     currentPasswordWrong: 'Kata sandi saat ini salah'
@@ -577,6 +596,7 @@ admin:
     removableObjects: Benda yang bisa dilepas
 recommender:
   moreFromThisUser: Lainnya dari %username%
+  similarProjects: Proyek serupa
 codeview:
   title: 'Tampilan kode'
 codeView:
@@ -668,6 +688,7 @@ catro-notifications:
   noProjects: 'Sepertinya kamu tidak punya notifikasi proyek.'
   studio-deletion-warning:
     message: 'Studiomu "%studio_name%" tidak punya proyek dan tidak ada aktivitas selama 90 hari. Studio ini akan dihapus dalam %days% hari kecuali kamu menambahkan proyek.'
+    requester: 'Studio "%studio_name%" yang ingin kamu ikuti tidak punya proyek dan tidak ada aktivitas selama 90 hari. Studio ini akan dihapus dalam %days% hari, bersama permintaanmu.'
   project-files-lost:
     message: 'Kesalahan server menghilangkan file dari %count% proyekmu: %projects%. Proyek-proyek itu disembunyikan sampai kamu mengunggahnya lagi dari Pocket Code. Proyek yang tidak diunggah lagi dalam 14 hari akan dihapus.'
     more: 'dan %count% lainnya'
@@ -676,6 +697,33 @@ catro-notifications:
     deletion: 'Konten yang disembunyikan akan dihapus %days% hari setelah disembunyikan kecuali kamu memperbaikinya atau mengajukan banding.'
   moderation-hidden:
     message: 'Seorang moderator memeriksa laporan tentang kontenmu dan menyembunyikannya karena melanggar aturan komunitas kami.'
+  moderation-avatar-removed:
+    message: 'Foto profilmu dihapus karena tampak seperti konten dewasa. Kamu bisa mengunggah foto lain.'
+  report-result:
+    accepted:
+      project: 'Laporanmu tentang sebuah proyek telah diperiksa dan diterima.'
+      comment: 'Laporanmu tentang sebuah komentar telah diperiksa dan diterima.'
+      user: 'Laporanmu tentang seorang pengguna telah diperiksa dan diterima.'
+      studio: 'Laporanmu tentang sebuah studio telah diperiksa dan diterima.'
+    rejected:
+      project: 'Laporanmu tentang sebuah proyek telah diperiksa dan ditolak.'
+      comment: 'Laporanmu tentang sebuah komentar telah diperiksa dan ditolak.'
+      user: 'Laporanmu tentang seorang pengguna telah diperiksa dan ditolak.'
+      studio: 'Laporanmu tentang sebuah studio telah diperiksa dan ditolak.'
+  appeal-result:
+    approved:
+      project: 'Bandingmu untuk proyekmu "%name%" telah disetujui.'
+      comment: 'Bandingmu untuk komentarmu "%name%" telah disetujui.'
+      user: 'Bandingmu untuk profilmu "%name%" telah disetujui.'
+      studio: 'Bandingmu untuk studio "%name%" telah disetujui.'
+    rejected:
+      project: 'Bandingmu untuk proyekmu "%name%" telah ditolak.'
+      comment: 'Bandingmu untuk komentarmu "%name%" telah ditolak.'
+      user: 'Bandingmu untuk profilmu "%name%" telah ditolak.'
+      studio: 'Bandingmu untuk studio "%name%" telah ditolak.'
+    visible: 'Kontenmu sekarang terlihat kembali.'
+    suspended: 'Kontenmu akan terlihat kembali setelah akunmu tidak lagi ditangguhkan.'
+    note: 'Alasan: %note%'
   moderation-reason:
     image: '{1}Sebuah gambar (%names%) tampak seperti konten dewasa.|]1,Inf]Beberapa gambar (%names%) tampak seperti konten dewasa.'
     screenshot: 'Tangkapan layar tampak seperti konten dewasa.'
@@ -946,6 +994,8 @@ studio:
       studio_description: 'Keterangan'
       toggle_allow_comments: 'Komentar'
       toggle_privacy: 'Publik'
+      save_success: Pengaturan disimpan.
+      save_error: Gagal menyimpan pengaturan.
     banned: 'Kamu tidak bisa bergabung dengan studio ini.'
     invites:
       title: 'Kode undangan'
@@ -969,6 +1019,7 @@ studio:
     invalid: 'Kode ini tidak valid. Mungkin sudah kedaluwarsa atau dicabut.'
     banned: 'Kamu telah diblokir dari studio ini.'
     rate_limited: 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.'
+  checkout_this_studio: Lihat studio Catrobat ini
 media_library:
   file:
     size: 'Ukuran: %size%'
@@ -983,6 +1034,7 @@ media_library:
   assets_count: 'aset'
   view_all: 'Lihat semua'
   back_to_app: 'Kembali ke aplikasi'
+  play_sound: 'Putar %name%'
 snackbar:
   project_not_found: 'Proyek yang diminta tidak tersedia'
   project_not_for_kids: 'Proyek ini ditandai tidak aman untuk anak-anak!'
@@ -994,8 +1046,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Informasi tambahan: additionalInfo'
     feature_1: 'Fitur featureName tidak tersedia dari maintenanceStart sampai maintenanceEnd'
-    feature_2: 'Fitur'
-    feature_3: 'Fitur'
+    feature_2: 'Fitur featureName saat ini tidak tersedia'
 MarkNotForKids: 'Tandai sebagai tidak aman untuk anak-anak'
 MarkSafeForKids: 'Tandai sebagai aman untuk anak-anak'
 notForKids:
@@ -1005,7 +1056,26 @@ notForKids:
   confirmYes: 'Ya, lanjutkan!'
 moderation:
   report:
-    title: 'Laporkan %content_type% ini'
+    title_project: "Laporkan proyek ini"
+    title_comment: "Laporkan komentar ini"
+    title_user: "Laporkan pengguna ini"
+    title_studio: "Laporkan studio ini"
+    note_label: "Detail tambahan"
+    select_category: "Pilih satu kategori"
+    category:
+      copyright: "Hak cipta"
+      sexual_content: "Konten seksual"
+      graphic_violence: "Kekerasan grafis"
+      hateful_content: "Konten kebencian"
+      improper_rating: "Peringkat tidak sesuai"
+      spam: "Spam"
+      other: "Lainnya"
+      inappropriate: "Tidak pantas"
+      harassment: "Pelecehan"
+      impersonation: "Peniruan identitas"
+      inappropriate_profile: "Profil tidak pantas"
+      spam_account: "Akun spam"
+      inappropriate_content: "Konten tidak pantas"
     reason_placeholder: 'Jelaskan kenapa kamu melaporkan ini...'
     submit: 'Kirim Laporan'
     success: 'Laporanmu telah dikirim. Terima kasih.'
@@ -1015,10 +1085,27 @@ moderation:
     unverified: 'Pastikan kamu sudah masuk dan email akunmu sudah diverifikasi.'
     rate_limited: 'Kamu mengirim laporan terlalu cepat. Tunggu sebentar lalu coba lagi.'
     suspended: 'Akunmu ditangguhkan.'
+  my_reports:
+    title: "Laporan saya"
+    all: "Semua"
+    pending: "Menunggu"
+    accepted: "Diterima"
+    rejected: "Ditolak"
+    empty_all: "Kamu belum mengirim laporan apa pun."
+    empty_pending: "Tidak ada laporan yang menunggu."
+    empty_accepted: "Tidak ada laporan yang diterima."
+    empty_rejected: "Tidak ada laporan yang ditolak."
+    report_project: "Laporan proyek"
+    report_comment: "Laporan komentar"
+    report_user: "Laporan pengguna"
+    report_studio: "Laporan studio"
+    category: "Kategori: %category%"
+    resolved: "Selesai: %date%"
   appeal:
     button: 'Ajukan banding'
     title: 'Ajukan banding atas keputusan ini'
     placeholder: 'Jelaskan kenapa konten ini tidak seharusnya disembunyikan...'
+    reason_required: 'Tuliskan alasan bandingmu.'
     submit: 'Kirim Banding'
     cancel: "Batalkan"
     success: 'Bandingmu telah dikirim untuk ditinjau.'
@@ -1043,6 +1130,11 @@ inactiveAccount:
   title: 'Kami merindukanmu!'
   content: 'Kamu belum masuk ke akun Catrobat-mu "%username%" selama dua tahun dan akun itu tidak punya proyek atau komentar. Supaya komunitas kami tetap hidup, kami akan menghapusnya dalam %days% hari. Kalau kamu ingin menyimpannya, cukup masuk sekali saja.'
   button: 'Masuk untuk menyimpan akunku'
+
+emailChanged:
+  subject: 'Alamat email akun Catrobat-mu telah diubah'
+  content: 'Alamat email akun Catrobat-mu "%username%" baru saja diubah. Mulai sekarang, kami akan mengirim email ke alamat yang baru.'
+  notYou: 'Kalau bukan kamu yang melakukan perubahan ini, segera kirim email ke %supportEmail% supaya kami bisa membantumu.'
 
 docs:
   play_example: "Mainkan contoh"
@@ -1071,6 +1163,8 @@ docs:
   video: "Putar video (dimuat dari YouTube)"
   comments: "Komentar dan tips"
   comments_empty: "Belum ada komentar. Ada yang kurang jelas, atau punya tips? Tulis di sini."
+  show_replies: "Tampilkan balasan (%count%)"
+  loading_replies: "Memuat balasan…"
   reference_jump:
     start: "Mulai"
     move: "Gerakkan"
@@ -1087,3 +1181,32 @@ docs:
     no_prose: "Belum ada yang menjelaskan balok ini. Kamu bisa menulis penjelasan pertama."
     setting: "Agar balok ini muncul di aplikasi, aktifkan “%setting%” di pengaturan."
     empty: "Referensi balok tidak tersedia saat ini."
+
+registration.rateLimited: 'Terlalu banyak percobaan pendaftaran. Tunggu sebentar lalu coba lagi.'
+resetPassword.rateLimited: 'Terlalu banyak percobaan reset kata sandi. Tunggu sebentar lalu coba lagi.'
+parent.portal.emailRequired: 'Masukkan alamat email kamu'
+parent.portal.sending: 'Mengirim...'
+parent.portal.rateLimited: 'Kamu hanya bisa meminta satu tautan pengelolaan per hari. Coba lagi besok.'
+errors.name.missing: 'Proyek harus punya nama.'
+errors.name.toolong: 'Nama proyek terlalu panjang.'
+errors.description.toolong: 'Deskripsi proyek terlalu panjang.'
+errors.notesAndCredits.toolong: 'Catatan dan kredit terlalu panjang.'
+errors.platform.unsupported: 'Platform ini tidak didukung.'
+errors.xml.header_missing: 'Kode proyek tidak punya header.'
+errors.file.malware: 'Proyek ditolak karena mungkin mengandung malware.'
+errors.file.too_many_files: 'Proyek berisi terlalu banyak berkas.'
+errors.file.too_large_unpacked: 'Proyek terlalu besar setelah diekstrak.'
+api.projectsPost.invalid_file_extension: 'Jenis berkas tidak valid. Unggah berkas .catrobat.'
+api.projectsPost.file_too_large: 'Berkas terlalu besar. Ukuran maksimum 100 MB.'
+api.registerUser.pictureNsfw: 'Foto profilmu terlihat seperti konten dewasa. Pilih foto lain.'
+studio.details.members_list.demote_confirm_title: 'Turunkan admin ini menjadi anggota?'
+studio.details.members_list.demote_confirm: 'Turunkan'
+studio.overview.admins_cannot_leave: 'Admin tidak bisa keluar dari studio'
+captcha.failed: 'Pemeriksaan CAPTCHA tidak lolos. Coba lagi!'
+a11y.back: 'Kembali ke halaman sebelumnya'
+a11y.open_sidebar: 'Buka menu navigasi samping'
+a11y.search: 'Cari'
+a11y.save: 'Simpan'
+a11y.slide_of: 'Slide %current% dari %total%'
+a11y.pause_slideshow: 'Jeda tayangan slide'
+a11y.play_slideshow: 'Putar tayangan slide'

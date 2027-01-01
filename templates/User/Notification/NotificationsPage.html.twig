@@ -120,6 +120,12 @@
     {% endfor %}
   </div>
 
+  <div class="text-center my-4">
+    <button id="notifications-show-more" type="button" class="btn btn-outline-primary rounded-pill" hidden>
+      {{ 'show-more'|trans({}, 'catroweb') }}
+    </button>
+  </div>
+
   <div class="js-notifications"
        data-base-url="{{ app.request.getBaseURL() }}"
        data-something-went-wrong-error="{{ 'somethingWentWrong'|trans({}, 'catroweb') }}"
@@ -128,6 +134,7 @@
        data-profile-path="{{ path('profile') }}"
        data-project-path="{{ path('project') }}"
        data-img-asset="{{ asset('images/default/avatar_default-thumb@1x.webp') }}"
+       data-unknown-user="{{ 'remixGraph.projectUnknownUser'|trans({}, 'catroweb') }}"
   ></div>
 {% endblock %}
 

@@ -136,6 +136,31 @@ class UserRequestValidatorDateOfBirthTest extends TestCase
     $this->assertTrue($result->hasError(), 'Parent email same as user email (case-insensitive) should fail');
   }
 
+  public function testParentEmailSameAsUserEmailIgnoresSurroundingSpaces(): void
+  {
+    $request = $this->createRegistrationRequest(self::minorDateOfBirth(), ' child@example.com');
+    $request->setEmail('child@example.com');
+    $result = $this->validator->validateRegistration($request, 'en');
+
+    $this->assertArrayHasKey('parent_email', $result->getErrors());
+  }
+
+  public function testAParentEmailOfTheLongestDeliverableLengthIsAllowed(): void
+  {
+    $request = $this->createRegistrationRequest(self::minorDateOfBirth(), self::emailOfLength(254));
+    $result = $this->validator->validateRegistration($request, 'en');
+
+    $this->assertArrayNotHasKey('parent_email', $result->getErrors());
+  }
+
+  public function testAParentEmailLongerThanThatIsInvalid(): void
+  {
+    $request = $this->createRegistrationRequest(self::minorDateOfBirth(), self::emailOfLength(255));
+    $result = $this->validator->validateRegistration($request, 'en');
+
+    $this->assertSame('api.registerUser.parentEmailInvalid', $result->getErrors()['parent_email'] ?? null);
+  }
+
   #[DataProvider('invalidDateOfBirthProvider')]
   public function testInvalidDateOfBirth(string $dob): void
   {
@@ -156,6 +181,36 @@ class UserRequestValidatorDateOfBirthTest extends TestCase
       'partial date' => ['2000-13-01'],
       'empty string' => [''],
     ];
+  }
+
+  #[DataProvider('unparsableDateOfBirthProvider')]
+  public function testParseDateOfBirthRejectsWhatIsNoPastDate(string $dob): void
+  {
+    $this->assertNull(UserRequestValidator::parseDateOfBirth($dob));
+  }
+
+  public static function unparsableDateOfBirthProvider(): array
+  {
+    $today = new \DateTimeImmutable('today');
+
+    return [
+      'tomorrow' => [$today->modify('+1 day')->format('Y-m-d')],
+      'twenty years ahead, which diff() would call 20 years old' => [$today->modify('+20 years')->format('Y-m-d')],
+      'day that does not exist' => ['2005-02-31'],
+      'month that does not exist' => ['2000-13-01'],
+      'not a date' => ['not-a-date'],
+      'day first' => ['26-01-2005'],
+      'empty' => [''],
+    ];
+  }
+
+  public function testParseDateOfBirthAcceptsTodayAndThePast(): void
+  {
+    $today = new \DateTimeImmutable('today');
+
+    $this->assertEquals($today, UserRequestValidator::parseDateOfBirth($today->format('Y-m-d')));
+    $this->assertSame('2005-01-26', UserRequestValidator::parseDateOfBirth('2005-01-26')?->format('Y-m-d'));
+    $this->assertSame('2004-02-29', UserRequestValidator::parseDateOfBirth('2004-02-29')?->format('Y-m-d'));
   }
 
   public function testMissingDateOfBirth(): void
@@ -180,6 +235,24 @@ class UserRequestValidatorDateOfBirthTest extends TestCase
     }
 
     return new \OpenAPI\Server\Model\RegisterRequest($data);
+  }
+
+  private static function minorDateOfBirth(): string
+  {
+    return (new \DateTimeImmutable('today'))->modify('-10 years')->format('Y-m-d');
+  }
+
+  /** A valid address: a 64 character local part and labels of at most 63 characters. */
+  private static function emailOfLength(int $length): string
+  {
+    $domain = '';
+    $remaining = $length - strlen(str_repeat('a', 64).'@.com');
+    while ($remaining > 61) {
+      $domain .= str_repeat('b', 60).'.';
+      $remaining -= 61;
+    }
+
+    return str_repeat('a', 64).'@'.$domain.str_repeat('c', $remaining).'.com';
   }
 
   private function getErrorMessages(ValidationWrapper $wrapper): array

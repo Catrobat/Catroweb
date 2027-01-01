@@ -86,6 +86,19 @@ class CodeTreeBuilderTest extends TestCase
     $this->assertSame('Member', $group['children'][0]['name']);
   }
 
+  public function testLooksAndSoundsOfScenesWithSpecialCharactersPointToTheEncodedFolder(): void
+  {
+    $export = self::EXPORT;
+    $export['scenes'][0]['name'] = 'Level 1: Start';
+
+    $tree = $this->builder($export)->buildCodeTree($this->project(), 'en');
+
+    $cat = $tree['scenes'][0]['objects'][0];
+    $this->assertSame('Level 1: Start', $tree['scenes'][0]['name']);
+    $this->assertSame('/project-files/p1/assets/Level%201%253A%20Start/images/cat%201.png', $cat['looks'][0]['url']);
+    $this->assertSame('/project-files/p1/assets/Level%201%253A%20Start/sounds/meow.mp3', $cat['sounds'][0]['url']);
+  }
+
   public function testProjectsWithoutSceneFoldersKeepFilesAtTheTop(): void
   {
     $tree = $this->builder(['files_in_scene_folders' => false] + self::EXPORT)->buildCodeTree($this->project(), 'en');

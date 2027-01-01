@@ -44,6 +44,7 @@ doesNotExist: 'A kért erőforrás nem létezik.'
 pleaseTryAgain: 'Kérlek, próbáld újra!'
 tryAgainButton: 'Próbáld újra'
 more: 'több'
+moreOptions: 'További lehetőségek'
 show-more: 'Több mutatása'
 more-information: 'További információ'
 less-information: 'Kevesebb információ'
@@ -153,11 +154,13 @@ project:
     Igen, töröld!
     Mégse
   my_projects: 'Megosztott projektjeim'
+  following: 'Újdonságok azoktól, akiket követsz'
   trending: 'Felkapott projektek'
   popular: 'Népszerű projektek'
   random: 'Véletlenszerű projektek'
   browse:
     explore: 'Projektek felfedezése'
+    sort: 'Felfedezhető projektek rendezése'
     no_projects: 'Még nem készítettél egyetlen projektet sem'
     no_explore: 'Nem található projekt'
     load_more: 'Továbbiak betöltése'
@@ -169,6 +172,8 @@ project:
     tooltip: 'A projekteket egy idő utáni inaktivitás esetén automatikusan eltávolítjuk. Gyűjts több letöltést, vagy jelentkezz be rendszeresen, hogy tovább megmaradjon.'
     tooltip_protected: 'Ez a projekt védett, és nem törlődik automatikusan.'
   downloads: '%downloads% letöltés'
+  recent_downloads: 'Az elmúlt 30 nap: %downloads%'
+  recent_downloads_scope: 'Csak bejelentkezett felhasználók'
   views: '%views% megtekintés'
   likes:
     likersTitle: 'Akik reagáltak erre a projektre'
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: 'Erősítsd meg az e-mail-címed'
   welcome: 'Üdv a Catrobaton!'
   greeting: 'Köszönjük, hogy regisztráltál! Az induláshoz erősítsd meg az e-mail-címed.'
-  message: 'Kattints az alábbi gombra az e-mail-címed megerősítéséhez. Ez a link %time%-ig érvényes, és csak egyszer használható.'
+  message: 'Kattints az alábbi gombra az e-mail-címed megerősítéséhez. Ez a link 24 óráig érvényes, és csak egyszer használható.'
   button: 'E-mail-cím megerősítése'
   ignore: 'Ha nem te hoztál létre Catrobat-fiókot, nyugodtan figyelmen kívül hagyhatod ezt az e-mailt.'
   autoDelete: 'A meg nem erősített fiókokat 30 nap után automatikusan töröljük.'
@@ -285,7 +290,7 @@ parent:
       text: 'Az uniós gyermekvédelmi előírások (GDPR) és a COPPA értelmében jogod van: megtekinteni a gyermekedről tárolt adatokat, másolatot kérni ezekről az adatokról, bármikor visszavonni a beleegyezésedet (ami korlátozza a fiókot), valamint kérni gyermeked fiókjának és minden kapcsolódó adatának végleges törlését.'
     minorRestrictions:
       title: 'Milyen korlátozások vonatkoznak a kiskorúak fiókjaira?'
-      text: 'A 16 év alatti felhasználók nem írhatnak és nem olvashatnak hozzászólásokat, nem követhetnek más felhasználókat, és nem láthatják a gyerekeknek nem megfelelőként megjelölt tartalmakat. Ettől függetlenül készíthetnek és feltölthetnek projekteket, böngészhetik a nyilvános projekteket, és reagálhatnak a projektekre. Ezek a korlátozások a biztonságos tanulási környezetet szolgálják.'
+      text: 'A 14 év alatti felhasználók nem írhatnak és nem olvashatnak hozzászólásokat, nem követhetnek más felhasználókat, és nem láthatják a gyerekeknek nem megfelelőként megjelölt tartalmakat. Ettől függetlenül készíthetnek és feltölthetnek projekteket, böngészhetik a nyilvános projekteket, és reagálhatnak a projektekre. Ezek a korlátozások a biztonságos tanulási környezetet szolgálják.'
     manageButton: 'Gyermeked fiókjának kezelése'
   portal:
     title: 'Szülői portál'
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: 'Médiatár'
   studio: 'Stúdiók'
   language: Nyelv
+  noLanguageOptionsAvailable: Nincs elérhető nyelv
 login:
   login: Bejelentkezés
+  commentsHint: Jelentkezz be a hozzászólások olvasásához és írásához
   button:
     loginNow: 'Bejelentkezés'
     createAccount: 'Fiók létrehozása'
@@ -440,6 +447,7 @@ login:
     or: "vagy"
   passOrUser: 'A jelszó vagy a felhasználónév helytelen.'
   accountSuspended: 'A fiókodat felfüggesztettük. Ha úgy gondolod, hogy ez tévedés, fordulj az ügyfélszolgálathoz.'
+  tooManyAttempts: 'Túl sok próbálkozás. Várj néhány percet, és próbáld újra.'
   recoverPassSend: 'Küldtünk egy e-mailt az e-mail-címedre. Nézd meg a postafiókodat.'
   alreadyReset: 'Ennek a felhasználónak a jelszavát az elmúlt 24 órában már kérték.'
   username: Felhasználónév
@@ -465,6 +473,10 @@ registration:
     helpTitle: 'Nem kaptad meg az e-mailt?'
     hint: 'Nézd meg a spam mappát. A link 24 óráig érvényes.'
     resendButton: 'Megerősítő e-mail újraküldése'
+    wrongEmail: 'Rossz e-mail-címet adtál meg?'
+    changeButton: 'E-mail-cím módosítása'
+    changed: 'Kész! Új megerősítő e-mailt küldtünk a javított címre.'
+    rateLimited: 'Ma túl sokszor módosítottad az e-mail-címedet. Próbáld újra holnap.'
   consentPending:
     title: 'Várakozás szülői beleegyezésre'
     message: 'Az e-mail-címed megerősítve! Mielőtt teljes mértékben használhatnád a platformot, egy szülőnek vagy gondviselőnek bele kell egyeznie.'
@@ -473,6 +485,9 @@ registration:
     hint: 'Kérd meg a szülődet, hogy nézze meg a spam mappáját. A link 24 óráig érvényes.'
     resendButton: 'Beleegyezési e-mail újraküldése'
     wrongEmail: 'Rossz szülői e-mail-címet adtál meg?'
+    newEmailPlaceholder: A szülő új e-mail-címe
+    changeButton: E-mail-cím módosítása
+    afterConsent: "A szülőd már hozzájárult? Nem küldünk külön e-mailt. Csak töltsd újra ezt az oldalt a folytatáshoz."
   consentRevoked:
     title: 'A szülői beleegyezést visszavonták'
     message: 'A szülőd vagy gondviselőd visszavonta a fiókodra vonatkozó beleegyezést. A fiókod csak korlátozottan használható, amíg a beleegyezést újra meg nem adják.'
@@ -532,6 +547,8 @@ user:
     this_week: 'A hét legjobb alkotói'
     points: 'pont'
 api:
+  comment:
+    messageTooLong: 'A hozzászólás túl hosszú'
   registerUser:
     emailMissing: 'Hiányzik az e-mail-cím'
     emailEmpty: 'Az e-mail-cím nem lehet üres'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: '14 év alatti felhasználóknak kötelező megadni a szülő e-mail-címét'
     parentEmailInvalid: 'A szülő e-mail-címe érvénytelen'
     parentEmailSameAsUser: 'A szülő e-mail-címe nem egyezhet meg a saját e-mail-címeddel'
+    aboutTooLong: 'A „Rólam” szöveg túl hosszú'
+    currentlyWorkingOnTooLong: 'A „Jelenleg ezen dolgozom” szöveg túl hosszú'
   updateUser:
     currentPasswordMissing: 'Hiányzik a jelenlegi jelszó'
     currentPasswordWrong: 'A jelenlegi jelszó helytelen'
@@ -597,6 +616,7 @@ admin:
     removableObjects: 'Eltávolítható objektumok'
 recommender:
   moreFromThisUser: 'Továbbiak tőle: %username%'
+  similarProjects: Hasonló projektek
 codeview:
   title: 'Kódnézet'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: 'Úgy tűnik, nincsenek projektekkel kapcsolatos értesítéseid.'
   studio-deletion-warning:
     message: 'A(z) "%studio_name%" stúdiódban nincsenek projektek, és 90 napja nem történt benne semmi. %days% nap múlva törlődik, hacsak nem adsz hozzá egy projektet.'
+    requester: 'A(z) "%studio_name%" stúdióban, amelyhez csatlakozni szeretnél, nincsenek projektek, és 90 napja nem történt benne semmi. %days% nap múlva törlődik, a kérelmeddel együtt.'
   project-files-lost:
     message: 'Egy szerverhiba miatt elvesztek %count% projekted fájljai: %projects%. Rejtve maradnak, amíg újra fel nem töltöd őket a Pocket Code-ból. Azokat a projekteket, amelyeket 14 napon belül nem töltesz fel újra, töröljük.'
     more: 'és még %count%'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'A rejtett tartalom az elrejtése után %days% nappal törlődik, hacsak nem javítod ki vagy nem fellebbezel.'
   moderation-hidden:
     message: 'Egy moderátor megvizsgált egy bejelentést a tartalmadról, és elrejtette, mert megsérti a közösségi szabályainkat.'
+  moderation-avatar-removed:
+    message: 'A profilképedet eltávolítottuk, mert felnőtt tartalomnak tűnt. Feltölthetsz egy másikat.'
+  report-result:
+    accepted:
+      project: 'Egy projektről tett bejelentésedet megvizsgáltuk és elfogadtuk.'
+      comment: 'Egy hozzászólásról tett bejelentésedet megvizsgáltuk és elfogadtuk.'
+      user: 'Egy felhasználóról tett bejelentésedet megvizsgáltuk és elfogadtuk.'
+      studio: 'Egy stúdióról tett bejelentésedet megvizsgáltuk és elfogadtuk.'
+    rejected:
+      project: 'Egy projektről tett bejelentésedet megvizsgáltuk és elutasítottuk.'
+      comment: 'Egy hozzászólásról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
+      user: 'Egy felhasználóról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
+      studio: 'Egy stúdióról tett bejelentésedet megvizsgáltuk és elutasítottuk.'
+  appeal-result:
+    approved:
+      project: 'A(z) „%name%” projekteddel kapcsolatos fellebbezésedet elfogadtuk.'
+      comment: 'A(z) „%name%” hozzászólásoddal kapcsolatos fellebbezésedet elfogadtuk.'
+      user: 'A(z) „%name%” profiloddal kapcsolatos fellebbezésedet elfogadtuk.'
+      studio: 'A(z) „%name%” stúdióval kapcsolatos fellebbezésedet elfogadtuk.'
+    rejected:
+      project: 'A(z) „%name%” projekteddel kapcsolatos fellebbezésedet elutasítottuk.'
+      comment: 'A(z) „%name%” hozzászólásoddal kapcsolatos fellebbezésedet elutasítottuk.'
+      user: 'A(z) „%name%” profiloddal kapcsolatos fellebbezésedet elutasítottuk.'
+      studio: 'A(z) „%name%” stúdióval kapcsolatos fellebbezésedet elutasítottuk.'
+    visible: 'A tartalmad újra látható.'
+    suspended: 'A tartalmad akkor lesz újra látható, amikor a fiókod már nem lesz felfüggesztve.'
+    note: 'Indoklás: %note%'
   moderation-reason:
     image: '{1}Egy kép (%names%) felnőtt tartalomnak tűnt.|]1,Inf]Néhány kép (%names%) felnőtt tartalomnak tűnt.'
     screenshot: 'A képernyőkép felnőtt tartalomnak tűnt.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Leírás'
       toggle_allow_comments: 'Hozzászólások'
       toggle_privacy: 'Nyilvános'
+      save_success: Beállítások mentve.
+      save_error: A beállítások mentése sikertelen.
     banned: 'Nem csatlakozhatsz ehhez a stúdióhoz.'
     invites:
       title: 'Meghívókódok'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Ez a kód nem érvényes. Lehet, hogy lejárt vagy visszavonták.'
     banned: 'Ki vagy tiltva ebből a stúdióból.'
     rate_limited: 'Túl sok próbálkozás. Várj néhány percet, és próbáld újra.'
+  checkout_this_studio: Nézd meg ezt a Catrobat stúdiót
 media_library:
   file:
     size: 'Méret: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'elem'
   view_all: 'Összes megtekintése'
   back_to_app: 'Vissza az alkalmazásba'
+  play_sound: '%name% lejátszása'
 snackbar:
   project_not_found: 'A kért projekt nem érhető el'
   project_not_for_kids: 'A projektet gyerekeknek nem valóként jelölték meg!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'További információ: additionalInfo'
     feature_1: 'A(z) featureName funkció maintenanceStart és maintenanceEnd között nem érhető el'
-    feature_2: 'A funkció'
-    feature_3: 'A funkció'
+    feature_2: 'A(z) featureName funkció jelenleg nem érhető el'
 MarkNotForKids: 'Megjelölés gyerekeknek nem valóként'
 MarkSafeForKids: 'Megjelölés gyerekeknek biztonságosként'
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Igen, folytatom!'
 moderation:
   report:
-    title: '%content_type% jelentése'
+    title_project: "Projekt jelentése"
+    title_comment: "Hozzászólás jelentése"
+    title_user: "Felhasználó jelentése"
+    title_studio: "Stúdió jelentése"
+    note_label: "További részletek"
+    select_category: "Válassz egy kategóriát"
+    category:
+      copyright: "Szerzői jog"
+      sexual_content: "Szexuális tartalom"
+      graphic_violence: "Brutális erőszak"
+      hateful_content: "Gyűlöletkeltő tartalom"
+      improper_rating: "Helytelen besorolás"
+      spam: "Spam"
+      other: "Egyéb"
+      inappropriate: "Nem megfelelő"
+      harassment: "Zaklatás"
+      impersonation: "Megszemélyesítés"
+      inappropriate_profile: "Nem megfelelő profil"
+      spam_account: "Spam fiók"
+      inappropriate_content: "Nem megfelelő tartalom"
     reason_placeholder: 'Írd le, miért jelented ezt...'
     submit: 'Jelentés beküldése'
     success: 'A jelentésedet beküldtük. Köszönjük!'
@@ -1035,10 +1105,27 @@ moderation:
     unverified: 'Győződj meg róla, hogy be vagy jelentkezve, és a fiókod e-mail-címe meg van erősítve.'
     rate_limited: 'Túl gyorsan küldöd a jelentéseket. Várj egy kicsit, és próbáld újra.'
     suspended: 'A fiókod fel van függesztve.'
+  my_reports:
+    title: "Jelentéseim"
+    all: "Mind"
+    pending: "Függőben"
+    accepted: "Elfogadva"
+    rejected: "Elutasítva"
+    empty_all: "Még nem küldtél be jelentést."
+    empty_pending: "Nincs függőben lévő jelentés."
+    empty_accepted: "Nincs elfogadott jelentés."
+    empty_rejected: "Nincs elutasított jelentés."
+    report_project: "Projektjelentés"
+    report_comment: "Hozzászólás-jelentés"
+    report_user: "Felhasználójelentés"
+    report_studio: "Stúdiójelentés"
+    category: "Kategória: %category%"
+    resolved: "Elbírálva: %date%"
   appeal:
     button: 'Fellebbezés'
     title: 'Fellebbezés a döntés ellen'
     placeholder: 'Magyarázd el, miért nem kellene elrejteni ezt a tartalmat...'
+    reason_required: 'Add meg a fellebbezés indokát.'
     submit: 'Fellebbezés beküldése'
     cancel: "Mégse"
     success: 'A fellebbezésedet beküldtük felülvizsgálatra.'
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Hiányzol nekünk!'
   content: 'Két éve nem jelentkeztél be a(z) "%username%" Catrobat-fiókodba, és nincsenek benne projektek vagy hozzászólások. Hogy a közösségünk élénk maradjon, %days% nap múlva töröljük. Ha meg szeretnéd tartani, csak jelentkezz be egyszer.'
   button: 'Bejelentkezés a fiókom megtartásához'
+
+emailChanged:
+  subject: 'Megváltozott a Catrobat-fiókod e-mail-címe'
+  content: 'A(z) "%username%" Catrobat-fiókod e-mail-címe az imént megváltozott. Mostantól az új címre küldjük az e-mailjeinket.'
+  notYou: 'Ha nem te változtattad meg, azonnal írj nekünk a(z) %supportEmail% címre, hogy segíthessünk.'
 
 docs:
   play_example: "Játssz egy példával"
@@ -1091,6 +1183,8 @@ docs:
   video: "Videó lejátszása (a YouTube-ról töltődik be)"
   comments: "Hozzászólások és tippek"
   comments_empty: "Még nincs hozzászólás. Valami nem világos, vagy van egy tipped? Írd ide."
+  show_replies: "Válaszok megjelenítése (%count%)"
+  loading_replies: "Válaszok betöltése…"
   reference_jump:
     start: "Indítás"
     move: "Mozgás"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Ezt a blokkot még senki sem magyarázta el. Megírhatod az első magyarázatot."
     setting: "Hogy lásd ezt a blokkot az alkalmazásban, kapcsold be a beállításokban: „%setting%”."
     empty: "A blokkleírás most nem érhető el."
+
+registration.rateLimited: 'Túl sok regisztrációs kísérlet. Várj egy kicsit, és próbáld újra.'
+resetPassword.rateLimited: 'Túl sok jelszó-visszaállítási kísérlet. Várj egy kicsit, és próbáld újra.'
+parent.portal.emailRequired: 'Add meg az e-mail-címedet'
+parent.portal.sending: 'Küldés...'
+parent.portal.rateLimited: 'Naponta csak egy kezelési hivatkozást kérhetsz. Próbáld újra holnap.'
+errors.name.missing: 'A projektnek névre van szüksége.'
+errors.name.toolong: 'A projekt neve túl hosszú.'
+errors.description.toolong: 'A projekt leírása túl hosszú.'
+errors.notesAndCredits.toolong: 'A jegyzetek és a köszönetnyilvánítások túl hosszúak.'
+errors.platform.unsupported: 'Ez a platform nem támogatott.'
+errors.xml.header_missing: 'A projekt kódjának nincs fejléce.'
+errors.file.malware: 'A projektet elutasítottuk, mert kártevőt tartalmazhat.'
+errors.file.too_many_files: 'A projekt túl sok fájlt tartalmaz.'
+errors.file.too_large_unpacked: 'A projekt kicsomagolva túl nagy.'
+api.projectsPost.invalid_file_extension: 'Érvénytelen fájltípus. Tölts fel egy .catrobat fájlt.'
+api.projectsPost.file_too_large: 'A fájl túl nagy. A maximális méret 100 MB.'
+api.registerUser.pictureNsfw: 'A profilképed felnőtt tartalomnak tűnik. Válassz másikat.'
+studio.details.members_list.demote_confirm_title: 'Visszaminősíted ezt az adminisztrátort taggá?'
+studio.details.members_list.demote_confirm: 'Visszaminősítés'
+studio.overview.admins_cannot_leave: 'Az adminisztrátorok nem hagyhatják el a stúdiót'
+captcha.failed: 'A CAPTCHA-ellenőrzés nem sikerült. Próbáld újra!'
+a11y.back: 'Vissza az előző oldalra'
+a11y.open_sidebar: 'Oldalsó navigációs menü megnyitása'
+a11y.search: 'Keresés'
+a11y.save: 'Mentés'
+a11y.slide_of: '%current%. dia, összesen %total%'
+a11y.pause_slideshow: 'Diavetítés szüneteltetése'
+a11y.play_slideshow: 'Diavetítés lejátszása'

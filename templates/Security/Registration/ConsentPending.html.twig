@@ -1,5 +1,9 @@
 {% extends 'Layout/Base.html.twig' %}
 
+{% block head %}
+  {{ vite_entry_link_tags('request_to_reset_password_page') }}
+{% endblock %}
+
 {% block body %}
 
 <div class="content-card">
@@ -33,6 +37,10 @@
         <p class="mb-4" style="font-size: 1.1rem;">
           <strong>{{ 'registration.consentPending.sentTo'|trans({'%email%': parent_email}, 'catroweb') }}</strong>
         </p>
+      {% endif %}
+
+      {% if not is_revoked %}
+        <p class="mb-0">{{ 'registration.consentPending.afterConsent'|trans({}, 'catroweb') }}</p>
       {% endif %}
 
       <hr class="my-4">

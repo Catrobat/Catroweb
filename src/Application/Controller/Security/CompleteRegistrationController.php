@@ -50,16 +50,15 @@ class CompleteRegistrationController extends AbstractController
       return $this->redirectToRoute('complete_registration');
     }
 
-    $dobString = $request->request->getString('date_of_birth');
-    $dobImmutable = \DateTimeImmutable::createFromFormat('Y-m-d|', $dobString);
-    if (false === $dobImmutable) {
+    $dobImmutable = UserRequestValidator::parseDateOfBirth($request->request->getString('date_of_birth'));
+    if (!$dobImmutable instanceof \DateTimeImmutable) {
       $this->addFlash('error', 'Please enter a valid date of birth.');
 
       return $this->redirectToRoute('complete_registration');
     }
 
     $age = $dobImmutable->diff(new \DateTimeImmutable('today'))->y;
-    if ($age < 3) {
+    if ($age < UserRequestValidator::MINIMUM_AGE) {
       $this->addFlash('error', 'Please enter a valid date of birth.');
 
       return $this->redirectToRoute('complete_registration');
@@ -67,7 +66,7 @@ class CompleteRegistrationController extends AbstractController
 
     $dob = \DateTime::createFromImmutable($dobImmutable);
     $user->setDateOfBirth($dob);
-    $user->setMinor($age < 16);
+    $user->setMinor($age < UserRequestValidator::MINOR_AGE);
 
     $needsConsent = $age < UserRequestValidator::PARENTAL_CONSENT_AGE;
 
@@ -79,8 +78,7 @@ class CompleteRegistrationController extends AbstractController
         return $this->redirectToRoute('complete_registration');
       }
 
-      $userEmail = $user->getEmail();
-      if (null !== $userEmail && mb_strtolower($parentEmail) === mb_strtolower($userEmail)) {
+      if (UserRequestValidator::isSameEmail($parentEmail, $user->getEmail())) {
         $this->addFlash('error', 'Parent email must be different from your own email address.');
 
         return $this->redirectToRoute('complete_registration');

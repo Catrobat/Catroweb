@@ -3,6 +3,10 @@ import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
+
+// The API takes at most this many projects in one request (StudioBatchAddProjectsRequest).
+const BATCH_ADD_LIMIT = 50
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -13,13 +17,15 @@ export default class extends Controller {
     batchAddProjectsUrl: String,
     removeProjectUrl: String,
     userRole: String,
-    isLoggedIn: Boolean,
+    userId: String,
   }
 
   static targets = ['container', 'loadMore', 'noProjects', 'description']
 
   cursor = null
   hasMore = false
+  loading = false
+  generation = 0
 
   connect() {
     this._boundContainerClick = this._handleContainerClick.bind(this)
@@ -36,9 +42,9 @@ export default class extends Controller {
   // When userRole value is updated dynamically (e.g., from StudioDetailPage.js after API),
   // show/hide pre-rendered remove buttons
   userRoleValueChanged() {
-    const show = this._canRemove()
     this.containerTarget.querySelectorAll('.js-remove-action').forEach((el) => {
-      el.style.display = show ? '' : 'none'
+      const { authorId } = el.closest('.projects-list-item-wrapper').dataset
+      el.style.display = this._canRemove(authorId) ? '' : 'none'
     })
   }
 
@@ -47,7 +53,26 @@ export default class extends Controller {
     document.removeEventListener('click', this._boundOutsideClick)
   }
 
+  reloadProjects() {
+    ++this.generation
+    this.containerTarget.innerHTML = ''
+    this.cursor = null
+    this.loading = false
+    return this.loadProjects()
+  }
+
   async loadProjects() {
+    if (this.loading) {
+      return
+    }
+
+    this.loading = true
+    const generation = this.generation
+    const loadMoreButton = this.loadMoreTarget.querySelector('button')
+    if (loadMoreButton) {
+      loadMoreButton.disabled = true
+    }
+
     const url = new URL(this.projectsUrlValue, window.location.origin)
     url.searchParams.set('limit', '20')
     if (this.cursor) {
@@ -56,15 +81,16 @@ export default class extends Controller {
 
     try {
       const response = await fetch(url, { credentials: 'same-origin' })
-      if (!response.ok) {
+      if (generation !== this.generation || !response.ok) {
         return
       }
 
       const data = await response.json()
+      if (generation !== this.generation) {
+        return
+      }
       this.hasMore = data.has_more
       this.cursor = data.next_cursor
-
-      this._clearSkeletons()
 
       if (data.data && data.data.length > 0) {
         this.noProjectsTarget.style.display = 'none'
@@ -77,19 +103,27 @@ export default class extends Controller {
 
       this.loadMoreTarget.style.display = this.hasMore ? 'block' : 'none'
     } catch (e) {
-      this._clearSkeletons()
-      console.error('Failed to load projects:', e)
+      if (generation === this.generation) {
+        console.error('Failed to load projects:', e)
+      }
+    } finally {
+      if (generation === this.generation) {
+        this.loading = false
+        if (loadMoreButton) {
+          loadMoreButton.disabled = false
+        }
+        this._clearSkeletons()
+      }
     }
   }
 
-  _canRemove() {
-    return (
-      this.userRoleValue === 'admin' || (this.isLoggedInValue && this.userRoleValue === 'member')
-    )
+  // Same rule as the API: studio admins, and the owner of the project (member or not)
+  _canRemove(authorId) {
+    return this.userRoleValue === 'admin' || (!!authorId && authorId === this.userIdValue)
   }
 
   renderProject(project) {
-    const canRemove = this._canRemove()
+    const canRemove = this._canRemove(project.author_id)
     const id = escapeAttr(String(project.id))
     const name = escapeHtml(project.name || '')
     const author = escapeHtml(project.author || project.added_by || '')
@@ -176,6 +210,7 @@ export default class extends Controller {
     const wrapper = document.createElement('div')
     wrapper.className = 'projects-list-item-wrapper'
     wrapper.dataset.projectId = project.id
+    wrapper.dataset.authorId = project.author_id || ''
     wrapper.innerHTML =
       '<a href="' +
       projectUrl +
@@ -322,13 +357,20 @@ export default class extends Controller {
   }
 
   async openAddProjectModal() {
-    const { default: Swal } = await import('sweetalert2')
+    if (this._openingAddProjectModal) return
+    this._openingAddProjectModal = true
     try {
+      const { default: Swal } = await import('sweetalert2')
       // Derive base from projectsUrl (e.g., "/index_test.php/api/studios/1/projects" -> "/index_test.php/api/studios/1")
       const studioBase = this.projectsUrlValue.replace(/\/projects$/, '')
       const url = `${studioBase}/user-projects`
       const response = await fetch(url, { credentials: 'same-origin' })
       if (!response.ok) {
+        showSnackbar(
+          '#share-snackbar',
+          this.element.dataset.transAddError || 'Failed to add projects.',
+          SnackbarDuration.error,
+        )
         return
       }
 
@@ -361,7 +403,7 @@ export default class extends Controller {
         '<div class="studio-add-project-list" style="max-height: 400px; overflow-y: auto;">'
       available.forEach((p) => {
         html += `<label class="studio-add-project-item" for="add-project-${escapeAttr(String(p.id))}"
-          style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin: 0; cursor: pointer; border-bottom: 1px solid #eee; transition: background-color 0.15s;">
+          style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin: 0; cursor: pointer; transition: background-color 0.15s;">
           <input class="form-check-input mt-0" type="checkbox" value="${escapeAttr(String(p.id))}" id="add-project-${escapeAttr(String(p.id))}"
             style="flex-shrink: 0;">
           ${buildPictureHTML(p.screenshot, 'card', defaultScreenshot, 'alt="" width="40" height="40" style="border-radius: 4px; object-fit: cover; flex-shrink: 0;"')}
@@ -391,9 +433,7 @@ export default class extends Controller {
             container.addEventListener('change', (e) => {
               if (e.target.matches('.form-check-input')) {
                 const item = e.target.closest('.studio-add-project-item')
-                if (item) {
-                  item.style.backgroundColor = e.target.checked ? '#e0f2f1' : ''
-                }
+                item?.classList.toggle('studio-add-project-item--selected', e.target.checked)
               }
             })
           }
@@ -406,34 +446,55 @@ export default class extends Controller {
 
       if (result.isConfirmed && result.value.length > 0) {
         await this.batchAddProjects(result.value)
-        this.containerTarget.innerHTML = ''
-        this.cursor = null
-        this.loadProjects()
+        this.reloadProjects()
       }
     } catch (e) {
       console.error('Failed to open add project modal:', e)
+      showSnackbar(
+        '#share-snackbar',
+        this.element.dataset.transAddError || 'Failed to add projects.',
+        SnackbarDuration.error,
+      )
+    } finally {
+      this._openingAddProjectModal = false
     }
   }
 
   async batchAddProjects(projectIds) {
     const url = this.batchAddProjectsUrlValue
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ project_ids: projectIds }),
-      })
-      if (!response.ok) {
-        showSnackbar(
-          '#share-snackbar',
-          this.element.dataset.transAddError || 'Failed to add projects.',
-          SnackbarDuration.error,
-        )
-        return
+      for (let start = 0; start < projectIds.length; start += BATCH_ADD_LIMIT) {
+        const response = await fetch(url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ project_ids: projectIds.slice(start, start + BATCH_ADD_LIMIT) }),
+        })
+        if (response.status === 403) {
+          await handleStudio403(
+            response,
+            this.element.dataset.transAddError || 'Failed to add projects.',
+          )
+          return
+        }
+        if (!response.ok) {
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transAddError || 'Failed to add projects.',
+            SnackbarDuration.error,
+          )
+          return
+        }
+        const data = await response.json()
+        this.updateCount(data.added.length)
+        if (Array.isArray(data.failed) && data.failed.length > 0) {
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transAddError || 'Failed to add projects.',
+            SnackbarDuration.error,
+          )
+        }
       }
-      const data = await response.json()
-      this.updateCount(data.added.length)
     } catch (e) {
       console.error('Failed to batch add projects:', e)
       showSnackbar(
@@ -447,7 +508,7 @@ export default class extends Controller {
   async removeProject(projectId) {
     if (this._isRemoving) return
     this._isRemoving = true
-    const url = this.removeProjectUrlValue.replace('__PROJECT_ID__', projectId)
+    const url = this.removeProjectUrlValue.replace('__PROJECT_ID__', encodeURIComponent(projectId))
     try {
       const response = await fetch(url, {
         method: 'DELETE',
@@ -461,6 +522,18 @@ export default class extends Controller {
           card.remove()
         }
         this.updateCount(-1)
+        if (
+          this.hasNoProjectsTarget &&
+          this.containerTarget.children.length === 0 &&
+          !this.hasMore
+        ) {
+          this.noProjectsTarget.style.display = 'block'
+        }
+      } else if (response.status === 403) {
+        await handleStudio403(
+          response,
+          this.element.dataset.transRemoveError || 'Failed to remove project.',
+        )
       } else {
         showSnackbar(
           '#share-snackbar',
@@ -485,7 +558,7 @@ export default class extends Controller {
     const count = document.getElementById('projects-count')
     if (count) {
       const current = parseInt(count.textContent.replace(/[()]/g, ''), 10) || 0
-      count.textContent = `(${current + delta})`
+      count.textContent = `(${Math.max(0, current + delta)})`
     }
   }
 }

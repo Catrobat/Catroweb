@@ -44,6 +44,7 @@ doesNotExist: 'گهربل وسيلو موجود ناهي.'
 pleaseTryAgain: 'ٻيهر ڪوشش ڪر!'
 tryAgainButton: 'ٻيهر ڪوشش ڪر'
 more: 'وڌيڪ'
+moreOptions: 'وڌيڪ اختيار'
 show-more: 'وڌيڪ معلومات'
 more-information: 'وڌيڪ معلومات'
 less-information: 'گهٽ معلومات'
@@ -153,11 +154,13 @@ project:
     ها، ان کي ڊليٽ ڪر!
     رد ڪر
   my_projects: 'منهنجا شيئر ڪيل پروجيڪٽ'
+  following: 'انھن ماڻھن کان نوان جيڪي توھان فالو ڪريو ٿا'
   trending: 'ٽرينڊنگ پروجيڪٽ'
   popular: 'مشهور پروجيڪٽ'
   random: 'بي ترتيب پروجيڪٽ'
   browse:
     explore: 'پروجيڪٽ ڳول'
+    sort: 'ڳوليل پروجيڪٽس ترتيب ڏيو'
     no_projects: 'تو اڃا تائين ڪو به پروجيڪٽ نه ٺاهيو آهي'
     no_explore: 'ڪو به پروجيڪٽ نه مليو'
     load_more: 'وڌيڪ لوڊ ڪر'
@@ -169,6 +172,8 @@ project:
     tooltip: 'پروجيڪٽ ڪجهه عرصي جي غير سرگرمي کانپوءِ پاڻمرادو هٽايا ويندا آهن. مدت وڌائڻ لاءِ وڌيڪ ڊائونلوڊ حاصل ڪر يا باقاعدگي سان لاگ اِن ٿيندو رهه.'
     tooltip_protected: 'هي پروجيڪٽ محفوظ آهي ۽ پاڻمرادو ڊليٽ نه ٿيندو.'
   downloads: '%downloads% ڊائونلوڊ'
+  recent_downloads: 'گذريل 30 ڏينهن: %downloads%'
+  recent_downloads_scope: 'صرف اهي استعمال ڪندڙ جن سائن ان ڪيو آهي'
   views: '%views% ڏيک'
   likes:
     likersTitle: 'ماڻهو جن هن پروجيڪٽ تي ردعمل ڏنو'
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: 'پنهنجي اي ميل ايڊريس جي تصديق ڪر'
   welcome: 'Catrobat ۾ ڀليڪار!'
   greeting: 'سائن اپ ڪرڻ جو شڪريو! شروع ڪرڻ لاءِ مهرباني ڪري پنهنجي اي ميل ايڊريس جي تصديق ڪر.'
-  message: 'پنهنجي اي ميل جي تصديق لاءِ هيٺ ڏنل بٽڻ تي ڪلڪ ڪر. هي لنڪ %time% تائين صحيح آهي ۽ صرف هڪ ڀيرو استعمال ٿي سگهي ٿي.'
+  message: 'پنهنجي اي ميل جي تصديق لاءِ هيٺ ڏنل بٽڻ تي ڪلڪ ڪر. هي لنڪ 24 ڪلاڪن لاءِ صحيح آهي ۽ صرف هڪ ڀيرو استعمال ٿي سگهي ٿي.'
   button: 'اي ميل ايڊريس جي تصديق ڪر'
   ignore: 'جيڪڏهن تو Catrobat کاتو نه ٺاهيو آهي ته تون هن اي ميل کي بنا ڪنهن خطري جي نظرانداز ڪري سگهين ٿو.'
   autoDelete: 'غير تصديق ٿيل کاتا 30 ڏينهن کانپوءِ پاڻمرادو ڊليٽ ٿي ويندا آهن.'
@@ -285,7 +290,7 @@ parent:
       text: 'EU جي ٻارن جي تحفظ جي ضابطن (GDPR) ۽ COPPA تحت، توکي حق آهي ته: تنهنجي ٻار بابت اسان وٽ موجود ڊيٽا ڏسين، ان ڊيٽا جي ڪاپي گهرين، ڪنهن به وقت پنهنجي رضامندي واپس وٺين (جنهن سان کاتو محدود ٿي ويندو)، ۽ پنهنجي ٻار جي کاتي ۽ ان سان لاڳاپيل سڄي ڊيٽا کي هميشه لاءِ ڊليٽ ڪرڻ جي درخواست ڪرين.'
     minorRestrictions:
       title: 'نابالغ کاتن تي ڪهڙيون پابنديون لاڳو آهن؟'
-      text: '16 سالن کان گهٽ يوزر تبصرا لکي يا پڙهي نٿا سگهن، ٻين يوزرن کي فالو نٿا ڪري سگهن، ۽ ٻارن لاءِ نامناسب نشان لڳل مواد نٿا ڏسي سگهن. اهي پوءِ به پروجيڪٽ ٺاهي ۽ اپلوڊ ڪري سگهن ٿا، پبلڪ پروجيڪٽ ڏسي سگهن ٿا، ۽ لائيڪس سان پروجيڪٽن تي ردعمل ڏئي سگهن ٿا. اهي پابنديون محفوظ سکيا جو ماحول فراهم ڪرڻ لاءِ آهن.'
+      text: '14 سالن کان گهٽ يوزر تبصرا لکي يا پڙهي نٿا سگهن، ٻين يوزرن کي فالو نٿا ڪري سگهن، ۽ ٻارن لاءِ نامناسب نشان لڳل مواد نٿا ڏسي سگهن. اهي پوءِ به پروجيڪٽ ٺاهي ۽ اپلوڊ ڪري سگهن ٿا، پبلڪ پروجيڪٽ ڏسي سگهن ٿا، ۽ لائيڪس سان پروجيڪٽن تي ردعمل ڏئي سگهن ٿا. اهي پابنديون محفوظ سکيا جو ماحول فراهم ڪرڻ لاءِ آهن.'
     manageButton: 'پنهنجي ٻار جو کاتو سنڀال'
   portal:
     title: 'والدين پورٽل'
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: 'ميڊيا لائبريري'
   studio: 'اسٽوڊيوز'
   language: 'ٻولي'
+  noLanguageOptionsAvailable: ڪي ٻوليون دستياب ناهن
 login:
   login: لاگ ان
+  commentsHint: رايا پڙهڻ ۽ لکڻ لاءِ لاگ اِن ٿيءُ
   button:
     loginNow: 'هاڻي لاگ اِن ٿيءُ'
     createAccount: 'کاتو ٺاهه'
@@ -440,6 +447,7 @@ login:
     or: "يا"
   passOrUser: 'تنهنجو پاسورڊ يا يوزرنيم غلط هو.'
   accountSuspended: 'تنهنجو کاتو معطل ڪيو ويو آهي. جيڪڏهن توکي لڳي ٿو ته هي غلطي آهي ته مهرباني ڪري سپورٽ سان رابطو ڪر.'
+  tooManyAttempts: 'تمام گهڻيون ڪوششون. مهرباني ڪري ڪجهه منٽ انتظار ڪر ۽ ٻيهر ڪوشش ڪر.'
   recoverPassSend: 'تنهنجي اي ميل ايڊريس تي هڪ اي ميل موڪلي وئي آهي. مهرباني ڪري پنهنجو انباڪس ڏس.'
   alreadyReset: 'هن يوزر لاءِ پاسورڊ گذريل 24 ڪلاڪن اندر اڳ ۾ ئي گهريو ويو آهي.'
   username: يُوزرنانءُ
@@ -465,6 +473,10 @@ registration:
     helpTitle: 'اي ميل نه ملي؟'
     hint: 'پنهنجو اسپام فولڊر ڏس. لنڪ 24 ڪلاڪن لاءِ صحيح آهي.'
     resendButton: 'تصديق جي اي ميل ٻيهر موڪل'
+    wrongEmail: 'غلط اي ميل ايڊريس داخل ڪيو؟'
+    changeButton: 'اي ميل ايڊريس تبديل ڪريو'
+    changed: 'ٿي ويو! اسان درست ڪيل ايڊريس تي نئين تصديقي اي ميل موڪلي آهي.'
+    rateLimited: 'توهان اڄ پنهنجو اي ميل ايڊريس گهڻو ڀيرا تبديل ڪيو آهي. مهرباني ڪري سڀاڻي ٻيهر ڪوشش ڪريو.'
   consentPending:
     title: 'والدين جي رضامندي جو انتظار'
     message: 'تنهنجي اي ميل جي تصديق ٿي وئي! پليٽ فارم کي مڪمل طور استعمال ڪرڻ کان اڳ، والدين يا سرپرست کي رضامندي ڏيڻي پوندي.'
@@ -473,6 +485,9 @@ registration:
     hint: 'پنهنجي والدين کي چؤ ته اهي پنهنجو اسپام فولڊر ڏسن. لنڪ 24 ڪلاڪن لاءِ صحيح آهي.'
     resendButton: 'رضامندي جي اي ميل ٻيهر موڪل'
     wrongEmail: 'والدين جي غلط اي ميل لکي ڇڏي؟'
+    newEmailPlaceholder: والدين جي نئين اي ميل
+    changeButton: اي ميل تبديل ڪريو
+    afterConsent: "ڇا تنهنجي والدين اڳ ۾ ئي رضامندي ڏئي ڇڏي آهي؟ ڪا اضافي اي ميل نه موڪلي ويندي آهي. جاري رکڻ لاءِ بس هي صفحو ٻيهر لوڊ ڪر."
   consentRevoked:
     title: 'والدين جي رضامندي واپس ورتي وئي'
     message: 'تنهنجي والدين يا سرپرست تنهنجي کاتي لاءِ رضامندي واپس ورتي آهي. جيستائين رضامندي ٻيهر نه ملي، تنهنجي کاتي جي ڪارڪردگي محدود رهندي.'
@@ -532,6 +547,8 @@ user:
     this_week: 'هن هفتي جا بهترين تخليقڪار'
     points: 'پوائنٽ'
 api:
+  comment:
+    messageTooLong: 'تبصرو تمام ڊگهو آهي'
   registerUser:
     emailMissing: 'اي ميل موجود ناهي'
     emailEmpty: 'اي ميل خالي نٿي ٿي سگهي'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: '14 سالن کان گهٽ يوزرن لاءِ والدين جي اي ميل ضروري آهي'
     parentEmailInvalid: 'والدين جي اي ميل غلط آهي'
     parentEmailSameAsUser: 'والدين جي اي ميل تنهنجي پنهنجي اي ميل ايڊريس کان مختلف هجڻ گهرجي'
+    aboutTooLong: '"منهنجي باري ۾" جو متن تمام ڊگهو آهي'
+    currentlyWorkingOnTooLong: '"هن وقت ڪم ڪري رهيو آهيان" جو متن تمام ڊگهو آهي'
   updateUser:
     currentPasswordMissing: 'موجوده پاسورڊ موجود ناهي'
     currentPasswordWrong: 'موجوده پاسورڊ غلط آهي'
@@ -597,6 +616,7 @@ admin:
     removableObjects: 'هٽائڻ لائق شيون'
 recommender:
   moreFromThisUser: '%username% جا وڌيڪ پروجيڪٽ'
+  similarProjects: ساڳيا پروجيڪٽ
 codeview:
   title: 'ڪوڊ ڏيک'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: 'لڳي ٿو تو وٽ پروجيڪٽ جو ڪو نوٽيفڪيشن ناهي.'
   studio-deletion-warning:
     message: 'تنهنجي اسٽوڊيو "%studio_name%" ۾ ڪو به پروجيڪٽ ناهي ۽ 90 ڏينهن کان ان ۾ ڪجهه به نه ٿيو آهي. جيستائين تون ڪو پروجيڪٽ شامل نه ڪندين، اها %days% ڏينهن ۾ ڊليٽ ٿي ويندي.'
+    requester: 'جنهن اسٽوڊيو "%studio_name%" ۾ شامل ٿيڻ جي تو درخواست ڪئي آهي، ان ۾ ڪو به پروجيڪٽ ناهي ۽ 90 ڏينهن کان ان ۾ ڪجهه به نه ٿيو آهي. اها %days% ڏينهن ۾ تنهنجي درخواست سميت ڊليٽ ٿي ويندي.'
   project-files-lost:
     message: 'سرور جي هڪ خرابي سبب تنهنجي %count% پروجيڪٽن جون فائلون گم ٿي ويون: %projects%. اهي تيستائين لڪيل رهندا جيستائين تون انهن کي Pocket Code مان ٻيهر اپلوڊ نه ڪندين. جيڪي پروجيڪٽ 14 ڏينهن اندر ٻيهر اپلوڊ نه ٿيندا، اهي ڊليٽ ڪيا ويندا.'
     more: '۽ %count% ٻيا'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'لڪيل مواد لڪائڻ کان %days% ڏينهن پوءِ ڊليٽ ڪيو ويندو، جيستائين تون ان کي درست نه ڪرين يا اپيل نه ڪرين.'
   moderation-hidden:
     message: 'هڪ موڊريٽر تنهنجي مواد بابت هڪ رپورٽ جو جائزو ورتو ۽ ان کي لڪائي ڇڏيو ڇاڪاڻ ته اهو اسان جي ڪميونٽي جي قاعدن جي ڀڃڪڙي ٿو ڪري.'
+  moderation-avatar-removed:
+    message: 'تنهنجي پروفائل تصوير هٽائي وئي، ڇاڪاڻ ته اها وڏن لاءِ مواد جهڙي لڳي. تون ٻي تصوير اپلوڊ ڪري سگهين ٿو.'
+  report-result:
+    accepted:
+      project: 'هڪ پروجيڪٽ بابت تنهنجي رپورٽ جو جائزو وٺي ان کي قبول ڪيو ويو آهي.'
+      comment: 'هڪ تبصري بابت تنهنجي رپورٽ جو جائزو وٺي ان کي قبول ڪيو ويو آهي.'
+      user: 'هڪ استعمال ڪندڙ بابت تنهنجي رپورٽ جو جائزو وٺي ان کي قبول ڪيو ويو آهي.'
+      studio: 'هڪ اسٽوڊيو بابت تنهنجي رپورٽ جو جائزو وٺي ان کي قبول ڪيو ويو آهي.'
+    rejected:
+      project: 'هڪ پروجيڪٽ بابت تنهنجي رپورٽ جو جائزو وٺي ان کي رد ڪيو ويو آهي.'
+      comment: 'هڪ تبصري بابت تنهنجي رپورٽ جو جائزو وٺي ان کي رد ڪيو ويو آهي.'
+      user: 'هڪ استعمال ڪندڙ بابت تنهنجي رپورٽ جو جائزو وٺي ان کي رد ڪيو ويو آهي.'
+      studio: 'هڪ اسٽوڊيو بابت تنهنجي رپورٽ جو جائزو وٺي ان کي رد ڪيو ويو آهي.'
+  appeal-result:
+    approved:
+      project: 'تنهنجي پروجيڪٽ "%name%" بابت تنهنجي اپيل منظور ڪئي وئي آهي.'
+      comment: 'تنهنجي تبصري "%name%" بابت تنهنجي اپيل منظور ڪئي وئي آهي.'
+      user: 'تنهنجي پروفائيل "%name%" بابت تنهنجي اپيل منظور ڪئي وئي آهي.'
+      studio: 'اسٽوڊيو "%name%" بابت تنهنجي اپيل منظور ڪئي وئي آهي.'
+    rejected:
+      project: 'تنهنجي پروجيڪٽ "%name%" بابت تنهنجي اپيل رد ڪئي وئي آهي.'
+      comment: 'تنهنجي تبصري "%name%" بابت تنهنجي اپيل رد ڪئي وئي آهي.'
+      user: 'تنهنجي پروفائيل "%name%" بابت تنهنجي اپيل رد ڪئي وئي آهي.'
+      studio: 'اسٽوڊيو "%name%" بابت تنهنجي اپيل رد ڪئي وئي آهي.'
+    visible: 'تنهنجو مواد هاڻي ٻيهر نظر اچي ٿو.'
+    suspended: 'جڏهن تنهنجو کاتو معطل نه رهندو ته تنهنجو مواد ٻيهر نظر ايندو.'
+    note: 'سبب: %note%'
   moderation-reason:
     image: '{1}هڪ تصوير (%names%) وڏن لاءِ مواد جهڙي لڳي.|]1,Inf]ڪجهه تصويرون (%names%) وڏن لاءِ مواد جهڙيون لڳيون.'
     screenshot: 'اسڪرين شاٽ وڏن لاءِ مواد جهڙو لڳو.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'تشريح'
       toggle_allow_comments: 'رايا'
       toggle_privacy: 'پبلڪ'
+      save_success: سيٽنگون محفوظ ٿي ويون.
+      save_error: سيٽنگون محفوظ ڪرڻ ۾ ناڪامي.
     banned: 'تون هن اسٽوڊيو ۾ شامل نٿو ٿي سگهين.'
     invites:
       title: 'دعوت جا ڪوڊ'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'هي ڪوڊ صحيح ناهي. ٿي سگهي ٿو ان جي مدت ختم ٿي وئي هجي يا اهو منسوخ ڪيو ويو هجي.'
     banned: 'توتي هن اسٽوڊيو ۾ پابندي لڳايل آهي.'
     rate_limited: 'تمام گهڻيون ڪوششون. مهرباني ڪري ڪجهه منٽ انتظار ڪر ۽ ٻيهر ڪوشش ڪر.'
+  checkout_this_studio: هي ڪيٽروبيٽ اسٽوڊيو ڏسو
 media_library:
   file:
     size: 'سائيز: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'اثاثا'
   view_all: 'سڀ ڏس'
   back_to_app: 'ايپ ڏانهن واپس'
+  play_sound: '%name% هلايو'
 snackbar:
   project_not_found: 'گهربل پروجيڪٽ موجود ناهي'
   project_not_for_kids: 'پروجيڪٽ کي ٻارن لاءِ غير محفوظ طور نشان لڳايو ويو!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'اضافي معلومات: additionalInfo'
     feature_1: 'خاصيت featureName maintenanceStart کان maintenanceEnd تائين موجود ناهي'
-    feature_2: 'خاصيت'
-    feature_3: 'خاصيت'
+    feature_2: 'featureName فيچر هن وقت دستياب ناهي'
 MarkNotForKids: 'ٻارن لاءِ غير محفوظ طور نشان لڳاءِ'
 MarkSafeForKids: 'ٻارن لاءِ محفوظ طور نشان لڳاءِ'
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'ها، اڳتي وڌ!'
 moderation:
   report:
-    title: 'هن %content_type% جي رپورٽ ڪر'
+    title_project: "هن پروجيڪٽ جي رپورٽ ڪر"
+    title_comment: "هن تبصري جي رپورٽ ڪر"
+    title_user: "هن استعمال ڪندڙ جي رپورٽ ڪر"
+    title_studio: "هن اسٽوڊيو جي رپورٽ ڪر"
+    note_label: "اضافي تفصيل"
+    select_category: "مهرباني ڪري هڪ ڀاڱو چونڊ"
+    category:
+      copyright: "ڪاپي رائيٽ"
+      sexual_content: "جنسي مواد"
+      graphic_violence: "سخت تشدد"
+      hateful_content: "نفرت وارو مواد"
+      improper_rating: "غلط درجه بندي"
+      spam: "اسپام"
+      other: "ٻيو"
+      inappropriate: "نامناسب"
+      harassment: "ستائڻ"
+      impersonation: "جعلسازي"
+      inappropriate_profile: "نامناسب پروفائل"
+      spam_account: "اسپام اڪائونٽ"
+      inappropriate_content: "نامناسب مواد"
     reason_placeholder: 'مهرباني ڪري بيان ڪر ته تون هن جي رپورٽ ڇو ڪري رهيو آهين...'
     submit: 'رپورٽ جمع ڪراءِ'
     success: 'تنهنجي رپورٽ جمع ٿي وئي آهي. شڪريو.'
@@ -1035,10 +1105,27 @@ moderation:
     unverified: 'مهرباني ڪري پڪ ڪر ته تون لاگ اِن آهين ۽ تنهنجي کاتي جي اي ميل تصديق ٿيل آهي.'
     rate_limited: 'تون تمام تيزيءَ سان رپورٽون جمع ڪرائي رهيو آهين. مهرباني ڪري ترس ۽ ٻيهر ڪوشش ڪر.'
     suspended: 'تنهنجو کاتو معطل آهي.'
+  my_reports:
+    title: "منهنجون رپورٽون"
+    all: "سڀ"
+    pending: "التوا ۾"
+    accepted: "منظور ٿيل"
+    rejected: "رد ٿيل"
+    empty_all: "توهان اڃا ڪا رپورٽ جمع نه ڪرائي آهي."
+    empty_pending: "ڪا به التوا ۾ رپورٽ ناهي."
+    empty_accepted: "ڪا به منظور ٿيل رپورٽ ناهي."
+    empty_rejected: "ڪا به رد ٿيل رپورٽ ناهي."
+    report_project: "پروجيڪٽ رپورٽ"
+    report_comment: "تبصري جي رپورٽ"
+    report_user: "استعمال ڪندڙ جي رپورٽ"
+    report_studio: "اسٽوڊيو رپورٽ"
+    category: "ڀاڱو: %category%"
+    resolved: "حل ٿيل: %date%"
   appeal:
     button: 'اپيل'
     title: 'هن فيصلي خلاف اپيل ڪر'
     placeholder: 'وضاحت ڪر ته هي مواد ڇو لڪايو نه وڃي...'
+    reason_required: 'پنهنجي اپيل جو سبب لک.'
     submit: 'اپيل جمع ڪراءِ'
     cancel: 'رد ڪر'
     success: 'تنهنجي اپيل جائزي لاءِ جمع ٿي وئي آهي.'
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'اسان توکي ياد ڪريون ٿا!'
   content: 'تو ٻن سالن کان پنهنجي Catrobat کاتي "%username%" ۾ لاگ ان نه ڪيو آهي ۽ ان ۾ ڪي به پروجيڪٽ يا تبصرا ناهن. پنهنجي ڪميونٽي کي سرگرم رکڻ لاءِ، اسان ان کي %days% ڏينهن ۾ ڊليٽ ڪنداسين. جيڪڏهن تون ان کي رکڻ چاهين ٿو، ته بس هڪ ڀيرو لاگ ان ڪر.'
   button: 'منهنجو کاتو رکڻ لاءِ لاگ ان ڪر'
+
+emailChanged:
+  subject: 'تنهنجي Catrobat کاتي جي اي ميل ايڊريس تبديل ٿي وئي آهي'
+  content: 'تنهنجي Catrobat کاتي "%username%" جي اي ميل ايڊريس اڃا هاڻي تبديل ڪئي وئي آهي. هاڻي کان اسين پنهنجيون اي ميلون نئين ايڊريس تي موڪلينداسين.'
+  notYou: 'جيڪڏهن هي تبديلي تو نه ڪئي آهي، ته فوري طور اسان کي %supportEmail% تي لک ته جيئن اسين تنهنجي مدد ڪري سگهون.'
 
 docs:
   play_example: "هڪ مثال هلايو"
@@ -1091,6 +1183,8 @@ docs:
   video: "وڊيو هلايو (YouTube تان لوڊ ٿئي ٿي)"
   comments: "رايا ۽ صلاحون"
   comments_empty: "اڃا ڪا راءِ ناهي. ڪجهه واضح ناهي، يا توهان وٽ ڪا صلاح آهي؟ هتي لکو."
+  show_replies: "جواب ڏيکاريو (%count%)"
+  loading_replies: "جواب لوڊ ٿي رهيا آهن…"
   reference_jump:
     start: "شروع ڪر"
     move: "چور"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "اڃا ڪنهن به هن بلاڪ جي وضاحت نه ڪئي آهي. تون پهرين وضاحت لکي سگهين ٿو."
     setting: "ايپ ۾ هي بلاڪ ڏسڻ لاءِ سيٽنگن ۾ «%setting%» چالو ڪر."
     empty: "بلاڪن جو حوالو هن وقت موجود ناهي."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

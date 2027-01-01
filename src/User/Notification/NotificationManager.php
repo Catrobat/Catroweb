@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\User\Notification;
 
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Entity\User\Notifications\CommentNotification;
+use App\DB\Entity\User\Notifications\DocCommentNotification;
+use App\DB\Entity\User\Notifications\StudioCommentNotification;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 
@@ -41,6 +45,20 @@ class NotificationManager
   {
     $this->em->remove($notification);
     $this->em->flush();
+  }
+
+  /** Deleting a comment only marks its row as deleted, so no cascade removes the notifications about it. */
+  public function removeCommentNotifications(UserComment $comment): void
+  {
+    foreach ([CommentNotification::class, DocCommentNotification::class, StudioCommentNotification::class] as $notification_class) {
+      $this->em->createQueryBuilder()
+        ->delete($notification_class, 'n')
+        ->where('n.comment = :comment')
+        ->setParameter('comment', $comment)
+        ->getQuery()
+        ->execute()
+      ;
+    }
   }
 
   public function markSeen(mixed $notifications): void

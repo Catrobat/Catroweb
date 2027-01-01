@@ -27,62 +27,13 @@
       <code><![CDATA[getId]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/Admin/System/FeatureFlag/FeatureFlagController.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$object->getName()]]></code>
-      <code><![CDATA[$object->getName()]]></code>
-      <code><![CDATA[$object->getValue()]]></code>
-      <code><![CDATA[$object->getValue()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Api/MediaLibraryApi.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$media_asset_update_request->getCategoryId()]]></code>
-      <code><![CDATA[$media_asset_update_request->getFlavors()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Api/ModerationApi.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$action]]></code>
-      <code><![CDATA[$action]]></code>
-      <code><![CDATA[$action]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Api/Services/MediaLibrary/MediaLibraryResponseManager.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$category->getDescription()]]></code>
-      <code><![CDATA[$category->getDescription()]]></code>
-      <code><![CDATA[$category->getDescription()]]></code>
-      <code><![CDATA[$category->getDescription()]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getId]]></code>
-      <code><![CDATA[getName]]></code>
-    </PossiblyNullReference>
-  </file>
-  <file src="src/Api/Services/Moderation/ModerationApiLoader.php">
-    <PossiblyUndefinedArrayOffset>
-      <code><![CDATA[$id_raw]]></code>
-    </PossiblyUndefinedArrayOffset>
-  </file>
   <file src="src/Api/Services/OverwriteController.php">
     <PossiblyNullArgument>
       <code><![CDATA[$responseHeaders]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/Services/Projects/ProjectsApiLoader.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$project_user_id]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getClientIp]]></code>
-      <code><![CDATA[getId]]></code>
-      <code><![CDATA[isExample]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/Api/Services/Projects/ProjectsApiProcessor.php">
     <PossiblyNullArgument>
-      <code><![CDATA[$project->getId()]]></code>
       <code><![CDATA[$project->getId()]]></code>
       <code><![CDATA[$request->getScreenshot()]]></code>
       <code><![CDATA[$request->isPrivate()]]></code>
@@ -99,12 +50,7 @@
   <file src="src/Api/Services/Projects/ProjectsResponseManager.php">
     <PossiblyNullArgument>
       <code><![CDATA[$featured_project->getId()]]></code>
-      <code><![CDATA[$featured_project->getProject()]]></code>
-      <code><![CDATA[$project->getProject()]]></code>
     </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="src/Api/Services/User/UserRequestValidator.php">
     <PossiblyNullArgument>
@@ -115,38 +61,14 @@
       <code><![CDATA[$username]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Api/StudiosApi.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$user]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Api/UsersApi.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$reset_password_request->getEmail()]]></code>
-      <code><![CDATA[$this->facade->getAuthenticationManager()->getAuthenticatedUser()]]></code>
-      <code><![CDATA[$this->facade->getAuthenticationManager()->getAuthenticatedUser()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Application/Controller/User/ProfileController.php">
     <PossiblyNullArgument>
       <code><![CDATA[$user->getId()]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Application/Twig/TwigExtension.php">
-    <PossiblyNullReference>
-      <code><![CDATA[getLocale]]></code>
-      <code><![CDATA[getLocale]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/DB/Entity/Project/Project.php">
     <PossiblyNullReference>
       <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
-  </file>
-  <file src="src/DB/Entity/Project/Special/SpecialProject.php">
-    <PossiblyNullReference>
-      <code><![CDATA[getName]]></code>
-      <code><![CDATA[getUser]]></code>
     </PossiblyNullReference>
   </file>
   <file src="src/DB/Entity/Studio/Studio.php">
@@ -171,14 +93,6 @@
       <code><![CDATA[$_ENV['APP_ENV']]]></code>
     </PossiblyUndefinedArrayOffset>
   </file>
-  <file src="src/Moderation/AppealProcessor.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$appeal->getAppellant()]]></code>
-      <code><![CDATA[$appellant->getId()]]></code>
-      <code><![CDATA[$appellant->getId()]]></code>
-      <code><![CDATA[$report->getReporter()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Moderation/ReportProcessor.php">
     <PossiblyNullArgument>
       <code><![CDATA[$related->getReporter()]]></code>
@@ -186,28 +100,11 @@
       <code><![CDATA[$reporter->getId()]]></code>
     </PossiblyNullArgument>
   </file>
-  <file src="src/Moderation/TrustScoreCalculator.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$user->getId()]]></code>
-      <code><![CDATA[$user->getId()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Project/CatrobatFile/LicenseUpdaterEventListener.php">
     <PossiblyNullPropertyAssignment>
       <code><![CDATA[$project_xml_properties->header]]></code>
       <code><![CDATA[$project_xml_properties->header]]></code>
     </PossiblyNullPropertyAssignment>
-  </file>
-  <file src="src/Project/EntityListener/ProjectPostPersistEntityListener.php">
-    <PossiblyNullReference>
-      <code><![CDATA[addProject]]></code>
-    </PossiblyNullReference>
-  </file>
-  <file src="src/Project/EntityListener/ProjectPostUpdateEntityListener.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$coding_jam_09_2021_tag]]></code>
-      <code><![CDATA[$user]]></code>
-    </PossiblyNullArgument>
   </file>
   <file src="src/Project/ProjectManager.php">
     <PossiblyNullArgument>
@@ -249,19 +146,6 @@
       <code><![CDATA[getUsername]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/Security/Authentication/FormLoginSuccessHandler.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$refresh_token->getRefreshToken()]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
-  </file>
-  <file src="src/Security/Authentication/JwtRefresh/RefreshTokenService.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$refresh_token->getUsername()]]></code>
-    </PossiblyNullArgument>
-  </file>
   <file src="src/Security/Authentication/ResetPasswordEmail.php">
     <PossiblyNullArgument>
       <code><![CDATA[$this->user->getEmail()]]></code>
@@ -272,31 +156,6 @@
       <code><![CDATA[$this->user->getEmail()]]></code>
       <code><![CDATA[$user->getEmail()]]></code>
       <code><![CDATA[$user->getId()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Security/OAuth/HwiOauthUserProvider.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$response->getEmail()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/Security/OAuth/OAuthSuccessHandler.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$refreshToken->getRefreshToken()]]></code>
-    </PossiblyNullArgument>
-    <PossiblyNullReference>
-      <code><![CDATA[getUserIdentifier]]></code>
-    </PossiblyNullReference>
-  </file>
-  <file src="src/Storage/FileHelper.php">
-    <PossiblyFalseIterator>
-      <code><![CDATA[$files]]></code>
-    </PossiblyFalseIterator>
-  </file>
-  <file src="src/Studio/StudioManager.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$studio]]></code>
-      <code><![CDATA[$user->getId()]]></code>
-      <code><![CDATA[$user->getUsername()]]></code>
     </PossiblyNullArgument>
   </file>
   <file src="src/System/Commands/Create/CreateExampleProjectCommand.php">
@@ -323,11 +182,6 @@
       <code><![CDATA[getUsername]]></code>
     </PossiblyNullReference>
   </file>
-  <file src="src/System/Commands/DBUpdater/CronJobs/UpdateRandomProjectCategoryCommand.php">
-    <PossiblyNullReference>
-      <code><![CDATA[setRand]]></code>
-    </PossiblyNullReference>
-  </file>
   <file src="src/System/Commands/Helpers/CommandHelper.php">
     <PossiblyUndefinedArrayOffset>
       <code><![CDATA[$_ENV['APP_ENV']]]></code>
@@ -342,21 +196,6 @@
     <PossiblyNullPropertyFetch>
       <code><![CDATA[$program_xml_properties->header->catrobatLanguageVersion]]></code>
     </PossiblyNullPropertyFetch>
-  </file>
-  <file src="src/System/Commands/ImportProjects/ImportProjectsFromShare.php">
-    <PossiblyNullArgument>
-      <code><![CDATA[$this->getApplication()]]></code>
-    </PossiblyNullArgument>
-  </file>
-  <file src="src/System/Commands/ImportProjects/ProjectImportCommand.php">
-    <PossiblyNullReference>
-      <code><![CDATA[setViews]]></code>
-    </PossiblyNullReference>
-  </file>
-  <file src="src/System/Commands/MigrateRemixGraphsCommand.php">
-    <PossiblyNullReference>
-      <code><![CDATA[unlock]]></code>
-    </PossiblyNullReference>
   </file>
   <file src="src/System/Commands/Reset/ResetCommand.php">
     <PossiblyNullArgument>
@@ -416,8 +255,6 @@
     <PossiblyNullReference>
       <code><![CDATA[click]]></code>
       <code><![CDATA[click]]></code>
-      <code><![CDATA[click]]></code>
-      <code><![CDATA[click]]></code>
     </PossiblyNullReference>
   </file>
   <file src="src/System/Testing/Behat/Context/CatrowebBrowserContext.php">
@@ -465,9 +302,6 @@
       <code><![CDATA[click]]></code>
       <code><![CDATA[click]]></code>
       <code><![CDATA[click]]></code>
-      <code><![CDATA[click]]></code>
-      <code><![CDATA[find]]></code>
-      <code><![CDATA[findAll]]></code>
       <code><![CDATA[isVisible]]></code>
       <code><![CDATA[isVisible]]></code>
       <code><![CDATA[isVisible]]></code>
@@ -477,7 +311,6 @@
   <file src="src/System/Testing/Behat/Context/DataFixturesContext.php">
     <PossiblyNullArgument>
       <code><![CDATA[$achievement]]></code>
-      <code><![CDATA[$followUser]]></code>
       <code><![CDATA[$followUser]]></code>
       <code><![CDATA[$follow_user]]></code>
       <code><![CDATA[$project]]></code>
@@ -498,7 +331,6 @@
       <code><![CDATA[$user]]></code>
     </PossiblyNullArgument>
     <PossiblyNullReference>
-      <code><![CDATA[addFollowing]]></code>
       <code><![CDATA[addFollowing]]></code>
       <code><![CDATA[addFollowing]]></code>
       <code><![CDATA[findAchievementByInternalTitle]]></code>

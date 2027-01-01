@@ -183,6 +183,21 @@ class AchievementsApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testUserIdAchievementsGetOfAHiddenProfile(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->user_manager->method('find')->willReturn($this->createStub(User::class));
+    $this->user_manager->method('canAccessProfile')->willReturn(false);
+
+    $response = $this->object->usersIdAchievementsGet('hidden-id', 'en', $response_code, $response_headers);
+
+    $this->assertEquals(Response::HTTP_NOT_FOUND, $response_code);
+    $this->assertNull($response);
+  }
+
+  #[Group('unit')]
   public function testUserIdAchievementsGetSuccess(): void
   {
     $response_code = 200;
@@ -190,6 +205,7 @@ class AchievementsApiTest extends TestCase
 
     $user = $this->createStub(User::class);
     $this->user_manager->method('find')->willReturn($user);
+    $this->user_manager->method('canAccessProfile')->willReturn(true);
 
     $loader = $this->createStub(AchievementsApiLoader::class);
     $loader->method('getUnlockedAchievements')->willReturn([]);

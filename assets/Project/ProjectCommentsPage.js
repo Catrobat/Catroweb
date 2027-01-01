@@ -1,3 +1,4 @@
+import '@material/web/fab/fab.js'
 import { TranslateComments } from '../Translate/TranslateComments'
 import { ProjectComments } from './ProjectComments'
 

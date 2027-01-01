@@ -1,5 +1,7 @@
 /* global globalConfiguration */
 
+import { escapeHtml } from './HtmlEscape.js'
+
 // biome-ignore lint/complexity/noStaticOnlyClass: intentional namespace for dialog helpers
 export default class MessageDialogs {
   static async showErrorMessage(message, retryCallback = null) {
@@ -36,11 +38,13 @@ export default class MessageDialogs {
     if (!Array.isArray(errors)) {
       errors = Object.values(errors)
     }
+    if (errors.length === 0) return
 
+    const items = errors.map((error) => `<li>${escapeHtml(error)}</li>`).join('')
     const { default: Swal } = await import('sweetalert2')
     return Swal.fire({
       title: globalConfiguration.messages.errorTitle,
-      html: `<ul class="text-start"><li>${errors.join('</li><li>')}</li></ul>`,
+      html: `<ul class="text-start">${items}</ul>`,
       icon: 'warning',
       customClass: {
         confirmButton: 'btn btn-primary',

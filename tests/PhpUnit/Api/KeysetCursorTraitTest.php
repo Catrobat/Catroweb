@@ -6,6 +6,8 @@ namespace Tests\PhpUnit\Api;
 
 use App\Api\Traits\KeysetCursorTrait;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /** @internal */
@@ -72,6 +74,55 @@ class KeysetCursorTraitTest extends TestCase
     $this->assertNull($this->decodeDateKeysetCursor(base64_encode('notadate|id')));
   }
 
+  #[Group('unit')]
+  public function testDecodeDateKeysetCursorRejectsNullByte(): void
+  {
+    $this->assertNull($this->decodeDateKeysetCursor(base64_encode("2026-02-28T03:04:05.000000+00:00\0|42")));
+  }
+
+  #[Group('unit')]
+  #[DataProvider('impossibleDateKeysetCursors')]
+  public function testDecodeDateKeysetCursorRejectsImpossibleDates(string $cursor): void
+  {
+    $this->assertNull($this->decodeDateKeysetCursor($cursor));
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function impossibleDateKeysetCursors(): iterable
+  {
+    yield 'with microseconds' => [base64_encode('2026-02-30T03:04:05.000000+00:00|42')];
+    yield 'without microseconds' => [base64_encode('2026-02-30T03:04:05+00:00|42')];
+    yield 'non-leap year feb 29' => [base64_encode('2026-02-29T03:04:05.000000+00:00|42')];
+  }
+
+  #[Group('unit')]
+  #[DataProvider('validLeapYearDateKeysetCursors')]
+  public function testDecodeDateKeysetCursorAcceptsValidLeapYearDates(string $cursor, string $expected_utc): void
+  {
+    $result = $this->decodeDateKeysetCursor($cursor);
+
+    $this->assertNotNull($result);
+    $this->assertSame('42', $result['id']);
+    $this->assertSame($expected_utc, $result['date']->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.uP'));
+  }
+
+  /**
+   * @return iterable<string, array{string, string}>
+   */
+  public static function validLeapYearDateKeysetCursors(): iterable
+  {
+    yield 'with microseconds and utc offset' => [
+      base64_encode('2024-02-29T03:04:05.123456+00:00|42'),
+      '2024-02-29T03:04:05.123456+00:00',
+    ];
+    yield 'without microseconds and non-utc offset' => [
+      base64_encode('2024-02-29T03:04:05+02:00|42'),
+      '2024-02-29T01:04:05.000000+00:00',
+    ];
+  }
+
   public function testDecodeDateKeysetCursorValid(): void
   {
     $date = new \DateTimeImmutable('2024-06-15T10:30:00.000000+00:00');
@@ -133,5 +184,46 @@ class KeysetCursorTraitTest extends TestCase
     $this->assertNotNull($result);
     $this->assertSame('value', $result['value']);
     $this->assertSame('id|with|pipes', $result['id']);
+  }
+
+  #[Group('unit')]
+  public function testDecodeScoreKeysetCursorNullAndMalformed(): void
+  {
+    $this->assertNull($this->decodeScoreKeysetCursor(null));
+    $this->assertNull($this->decodeScoreKeysetCursor(''));
+    $this->assertNull($this->decodeScoreKeysetCursor('!!!'));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('nopipes')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('12|5')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('abc|5|id-1')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('12|xyz|id-1')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('-1|5|id-1')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('12|-1|id-1')));
+    $this->assertNull($this->decodeScoreKeysetCursor(base64_encode('12|5|')));
+  }
+
+  #[Group('unit')]
+  public function testEncodeAndDecodeScoreKeysetCursorRoundtrip(): void
+  {
+    $cursor = $this->encodeScoreKeysetCursor(20, 42, 'proj-123');
+    $decoded = $this->decodeScoreKeysetCursor($cursor);
+
+    $this->assertSame([
+      'score' => 20,
+      'downloads' => 42,
+      'id' => 'proj-123',
+    ], $decoded);
+  }
+
+  #[Group('unit')]
+  public function testDecodeScoreKeysetCursorPreservesZeroValuesAndPipesInId(): void
+  {
+    $cursor = $this->encodeScoreKeysetCursor(0, 0, 'id|with|pipes');
+    $decoded = $this->decodeScoreKeysetCursor($cursor);
+
+    $this->assertSame([
+      'score' => 0,
+      'downloads' => 0,
+      'id' => 'id|with|pipes',
+    ], $decoded);
   }
 }

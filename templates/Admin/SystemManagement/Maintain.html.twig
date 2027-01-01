@@ -76,9 +76,11 @@
               {% for RemovableObject in RemovableObjects %}
                 <div class="box">
                   <div class="box-header">
-                    <a class="btn btn-sm btn-default" style="min-width:20%;"
-                         href="{{ RemovableObject.command_link }}"><i
-                            class="glyphicon glyphicon-trash"></i> {{ RemovableObject.command_name }}</a>
+                    <form method="post" action="{{ RemovableObject.command_link }}" style="display: contents;">
+                      <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
+                      <button type="submit" class="btn btn-sm btn-default" style="min-width:20%;"><i
+                            class="glyphicon glyphicon-trash"></i> {{ RemovableObject.command_name }}</button>
+                    </form>
                     <span style="margin-left: 5%;">
                                   {{ RemovableObject.name }} ({{ RemovableObject.size }})
                                   </span>

@@ -1,6 +1,8 @@
 import 'external-svg-loader'
 import { ApiFetch } from '../Api/ApiHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { clearSidebarBadge } from '../Layout/BadgeCache'
+import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { achievementBadgeHtml } from './AchievementBadge'
 
 import '../Components/TabBar'
@@ -27,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     xOutOfY: container.dataset.transXOutOfY,
     unlockedEmpty: container.dataset.transUnlockedEmpty,
     lockedEmpty: container.dataset.transLockedEmpty,
+    somethingWentWrong: container.dataset.transSomethingWentWrong,
   }
 
   fetchAchievements()
@@ -49,6 +52,7 @@ function fetchAchievements() {
     .catch((error) => {
       removeSkeletons()
       console.error('Failed to load achievements:', error)
+      showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
     })
 }
 
@@ -191,7 +195,6 @@ async function showNewAchievementAnimation(achievement) {
   }).then((result) => {
     if (result.value) {
       markAchievementsAsRead()
-      hideAchievementsSidebarBadge()
     }
   })
 }
@@ -214,15 +217,11 @@ function getNewAchievementAnimationHtml(achievement) {
   )
 }
 
-function hideAchievementsSidebarBadge() {
-  const badge = document.getElementById('sidebar_badge--unseen-achievements')
-  if (badge) {
-    badge.style.display = 'none'
-  }
-}
-
 function markAchievementsAsRead() {
-  new ApiFetch(`${baseUrl}/api/achievements/read`, 'PUT').run().catch((error) => {
-    console.error('Failed to mark achievements as read:', error)
-  })
+  new ApiFetch(`${baseUrl}/api/achievements/read`, 'PUT')
+    .run()
+    .then(() => clearSidebarBadge('sidebar_badge--unseen-achievements'))
+    .catch((error) => {
+      console.error('Failed to mark achievements as read:', error)
+    })
 }

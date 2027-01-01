@@ -147,8 +147,8 @@
 .cv-toolbar__btn--pending,
 .cv-toolbar__btn--pending:hover {
   color: #fff;
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary-bg, var(--primary));
+  border-color: var(--primary-bg, var(--primary));
 }
 .cv-toolbar__btn--label {
   gap: 0.35rem;
@@ -308,6 +308,12 @@
 }
 .cv-tab-panel.cv-tab-panel--active {
   display: block;
+}
+
+.cv-tab:focus-visible,
+.cv-tab-panel:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .cv-block {
@@ -737,8 +743,4 @@
 }
 .cv-decl-chip.cv-decl-chip--hidden {
   display: none;
-}
-/* LegacyBase.css hides every placeholder with !important */
-.cv-decl-filter::placeholder {
-  color: light-dark(#6c757d, #999) !important;
 }

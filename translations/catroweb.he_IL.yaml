@@ -44,6 +44,7 @@ doesNotExist: "המשאב המבוקש לא קיים."
 pleaseTryAgain: 'אנא נסה שנית!'
 tryAgainButton: "נסה שוב"
 more: 'יותר'
+moreOptions: 'אפשרויות נוספות'
 show-more: "הצג עוד"
 more-information: "מידע נוסף"
 less-information: "פחות מידע"
@@ -153,11 +154,13 @@ project:
     כן, מחק את זה!
     ביטול
   my_projects: "הפרויקטים ששיתפתי"
+  following: 'חדש מאנשים שאתם עוקבים אחריהם'
   trending: "פרויקטים חמים"
   popular: "פרויקטים פופולריים"
   random: "פרויקטים אקראיים"
   browse:
     explore: "גלה פרויקטים"
+    sort: 'מיין פרויקטים לגילוי'
     no_projects: "עדיין לא יצרת פרויקטים"
     no_explore: "לא נמצאו פרויקטים"
     load_more: "טען עוד"
@@ -169,6 +172,8 @@ project:
     tooltip: "פרויקטים מוסרים אוטומטית לאחר תקופה של חוסר פעילות. השג יותר הורדות או התחבר באופן קבוע כדי להאריך את השמירה."
     tooltip_protected: "פרויקט זה מוגן ולא יימחק אוטומטית."
   downloads: "%downloads% הורדות"
+  recent_downloads: '30 הימים האחרונים: %downloads%'
+  recent_downloads_scope: 'משתמשים מחוברים בלבד'
   views: "%views% צפיות"
   likes:
     likersTitle: "אנשים שהגיבו לפרויקט הזה"
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: "אמת את כתובת הדוא\"ל שלך"
   welcome: "ברוך הבא ל-Catrobat!"
   greeting: "תודה שנרשמת! אמת את כתובת הדוא\"ל שלך כדי להתחיל."
-  message: "לחץ על הכפתור למטה כדי לאשר את הדוא\"ל שלך. הקישור תקף עד %time% ואפשר להשתמש בו פעם אחת בלבד."
+  message: "לחץ על הכפתור למטה כדי לאשר את הדוא\"ל שלך. הקישור תקף ל-24 שעות ואפשר להשתמש בו פעם אחת בלבד."
   button: "אמת כתובת דוא\"ל"
   ignore: "אם לא יצרת חשבון Catrobat, אפשר להתעלם מהודעה זו בבטחה."
   autoDelete: "חשבונות שלא אומתו נמחקים אוטומטית לאחר 30 יום."
@@ -285,7 +290,7 @@ parent:
       text: "לפי תקנות הגנת הילד של האיחוד האירופי (GDPR) ו-COPPA, יש לך זכות: לעיין בנתונים שאנחנו מחזיקים על ילדך, לבקש עותק של נתונים אלה, לבטל את הסכמתך בכל עת (מה שמגביל את החשבון), ולבקש מחיקה לצמיתות של החשבון של ילדך ושל כל הנתונים הקשורים אליו."
     minorRestrictions:
       title: "אילו הגבלות חלות על חשבונות של קטינים?"
-      text: "משתמשים מתחת לגיל 16 לא יכולים לפרסם או לקרוא תגובות, לעקוב אחרי משתמשים אחרים או לצפות בתוכן שסומן כלא מתאים לילדים. הם עדיין יכולים ליצור ולהעלות פרויקטים, לעיין בפרויקטים ציבוריים ולהגיב לפרויקטים עם לייקים. ההגבלות האלה נועדו לספק סביבת למידה בטוחה."
+      text: "משתמשים מתחת לגיל 14 לא יכולים לפרסם או לקרוא תגובות, לעקוב אחרי משתמשים אחרים או לצפות בתוכן שסומן כלא מתאים לילדים. הם עדיין יכולים ליצור ולהעלות פרויקטים, לעיין בפרויקטים ציבוריים ולהגיב לפרויקטים עם לייקים. ההגבלות האלה נועדו לספק סביבת למידה בטוחה."
     manageButton: "נהל את החשבון של ילדך"
   portal:
     title: "פורטל ההורים"
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: "ספריית מדיה"
   studio: "סטודיו"
   language: שפה
+  noLanguageOptionsAvailable: אין שפות זמינות
 login:
   login: התחברות
+  commentsHint: התחברו כדי לקרוא ולכתוב תגובות
   button:
     loginNow: "התחבר עכשיו"
     createAccount: "צור חשבון"
@@ -440,6 +447,7 @@ login:
     or: "או"
   passOrUser: שם המשתמש או הסיסמה שלך שגויים.
   accountSuspended: "החשבון שלך הושעה. אם אתה חושב שזו טעות, פנה לתמיכה."
+  tooManyAttempts: 'יותר מדי ניסיונות. חכה כמה דקות ונסה שוב.'
   recoverPassSend: דואר אלקטרוני נשלח לכתובת הדוא ל שלך. אנא בדוק את תיבת הדואר הנכנס שלך.
   alreadyReset: "הסיסמה למשתמש הזה כבר התבקשה ב-24 השעות האחרונות."
   username: שם משתמש
@@ -465,6 +473,10 @@ registration:
     helpTitle: "לא קיבלת את הדוא\"ל?"
     hint: "בדוק את תיקיית הספאם. הקישור תקף ל-24 שעות."
     resendButton: "שלח שוב דוא\"ל אימות"
+    wrongEmail: 'הזנת כתובת דוא"ל שגויה?'
+    changeButton: 'שנה כתובת דוא"ל'
+    changed: 'מוכן! שלחנו דוא"ל אימות חדש לכתובת המתוקנת.'
+    rateLimited: 'שינית את כתובת הדוא"ל שלך יותר מדי פעמים היום. נסה שוב מחר.'
   consentPending:
     title: "ממתין להסכמת הורים"
     message: "הדוא\"ל שלך אומת! לפני שתוכל להשתמש בפלטפורמה במלואה, הורה או אפוטרופוס צריך לתת הסכמה."
@@ -473,6 +485,9 @@ registration:
     hint: "בקש מההורה שלך לבדוק את תיקיית הספאם. הקישור תקף ל-24 שעות."
     resendButton: "שלח שוב דוא\"ל הסכמה"
     wrongEmail: "הזנת דוא\"ל שגוי של הורה?"
+    newEmailPlaceholder: אימייל חדש של ההורה
+    changeButton: שינוי אימייל
+    afterConsent: "ההורה שלך כבר נתן הסכמה? לא נשלח דוא״ל נוסף. פשוט טען מחדש את הדף כדי להמשיך."
   consentRevoked:
     title: "הסכמת ההורים בוטלה"
     message: "ההורה או האפוטרופוס שלך ביטל את ההסכמה לחשבון שלך. לחשבון שלך תהיה פונקציונליות מוגבלת עד שההסכמה תינתן שוב."
@@ -532,6 +547,8 @@ user:
     this_week: 'היוצרים המובילים השבוע'
     points: 'נקודות'
 api:
+  comment:
+    messageTooLong: 'התגובה ארוכה מדי'
   registerUser:
     emailMissing: "חסר דוא\"ל"
     emailEmpty: "הדוא\"ל לא יכול להיות ריק"
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: "נדרש דוא\"ל של הורה למשתמשים מתחת לגיל 14"
     parentEmailInvalid: "הדוא\"ל של ההורה לא חוקי"
     parentEmailSameAsUser: "הדוא\"ל של ההורה חייב להיות שונה מכתובת הדוא\"ל שלך"
+    aboutTooLong: 'הטקסט "עליי" ארוך מדי'
+    currentlyWorkingOnTooLong: 'הטקסט "עובד כרגע על" ארוך מדי'
   updateUser:
     currentPasswordMissing: "חסרה הסיסמה הנוכחית"
     currentPasswordWrong: "הסיסמה הנוכחית שגויה"
@@ -597,6 +616,7 @@ admin:
     removableObjects: "אובייקטים להסרה"
 recommender:
   moreFromThisUser: "עוד מאת %username%"
+  similarProjects: פרויקטים דומים
 codeview:
   title: "תצוגת קוד"
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: "נראה שאין לך התראות על פרויקטים."
   studio-deletion-warning:
     message: 'בסטודיו שלך "%studio_name%" אין פרויקטים ולא קרה בו כלום במשך 90 יום. הוא יימחק בעוד %days% ימים אלא אם תוסיף פרויקט.'
+    requester: 'בסטודיו "%studio_name%" שביקשת להצטרף אליו אין פרויקטים ולא קרה בו כלום במשך 90 יום. הוא יימחק בעוד %days% ימים, והבקשה שלך תימחק איתו.'
   project-files-lost:
     message: 'שגיאת שרת גרמה לאובדן הקבצים של %count% מהפרויקטים שלך: %projects%. הם מוסתרים עד שתעלה אותם שוב מ-Pocket Code. פרויקטים שלא יועלו שוב תוך 14 יום יימחקו.'
     more: 'ועוד %count%'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'התוכן המוסתר יימחק %days% ימים אחרי שהוסתר, אלא אם תתקן אותו או תגיש ערעור.'
   moderation-hidden:
     message: 'מנהל בדק דיווח על התוכן שלך והסתיר אותו כי הוא מפר את כללי הקהילה שלנו.'
+  moderation-avatar-removed:
+    message: 'תמונת הפרופיל שלך הוסרה כי היא נראתה כמו תוכן למבוגרים. אפשר להעלות תמונה אחרת.'
+  report-result:
+    accepted:
+      project: 'הדיווח שלך על פרויקט נבדק ואושר.'
+      comment: 'הדיווח שלך על תגובה נבדק ואושר.'
+      user: 'הדיווח שלך על משתמש נבדק ואושר.'
+      studio: 'הדיווח שלך על סטודיו נבדק ואושר.'
+    rejected:
+      project: 'הדיווח שלך על פרויקט נבדק ונדחה.'
+      comment: 'הדיווח שלך על תגובה נבדק ונדחה.'
+      user: 'הדיווח שלך על משתמש נבדק ונדחה.'
+      studio: 'הדיווח שלך על סטודיו נבדק ונדחה.'
+  appeal-result:
+    approved:
+      project: 'הערעור שלך על הפרויקט שלך "%name%" התקבל.'
+      comment: 'הערעור שלך על התגובה שלך "%name%" התקבל.'
+      user: 'הערעור שלך על הפרופיל שלך "%name%" התקבל.'
+      studio: 'הערעור שלך על הסטודיו "%name%" התקבל.'
+    rejected:
+      project: 'הערעור שלך על הפרויקט שלך "%name%" נדחה.'
+      comment: 'הערעור שלך על התגובה שלך "%name%" נדחה.'
+      user: 'הערעור שלך על הפרופיל שלך "%name%" נדחה.'
+      studio: 'הערעור שלך על הסטודיו "%name%" נדחה.'
+    visible: 'התוכן שלך גלוי שוב.'
+    suspended: 'התוכן שלך יהיה גלוי שוב כשהחשבון שלך כבר לא יהיה מושעה.'
+    note: 'סיבה: %note%'
   moderation-reason:
     image: '{1}תמונה (%names%) נראתה כמו תוכן למבוגרים.|]1,Inf]כמה תמונות (%names%) נראו כמו תוכן למבוגרים.'
     screenshot: 'צילום המסך נראה כמו תוכן למבוגרים.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'תאור'
       toggle_allow_comments: 'תגובות'
       toggle_privacy: "ציבורי"
+      save_success: ההגדרות נשמרו.
+      save_error: שמירת ההגדרות נכשלה.
     banned: 'אינך יכול להצטרף לסטודיו הזה.'
     invites:
       title: 'קודי הזמנה'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'הקוד הזה לא תקף. ייתכן שפג תוקפו או שבוטל.'
     banned: 'נחסמת מהסטודיו הזה.'
     rate_limited: 'יותר מדי ניסיונות. חכה כמה דקות ונסה שוב.'
+  checkout_this_studio: כדאי לראות את הסטודיו הזה ב-Catrobat
 media_library:
   file:
     size: "גודל: %size%"
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: "פריטים"
   view_all: "הצג הכול"
   back_to_app: "חזרה לאפליקציה"
+  play_sound: 'נגן את %name%'
 snackbar:
   project_not_found: "הפרויקט המבוקש לא זמין"
   project_not_for_kids: "הפרויקט סומן כלא מתאים לילדים!"
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "מידע נוסף: additionalInfo"
     feature_1: "התכונה featureName לא זמינה מ-maintenanceStart עד maintenanceEnd"
-    feature_2: "התכונה"
-    feature_3: "התכונה"
+    feature_2: 'התכונה featureName אינה זמינה כעת'
 MarkNotForKids: "סמן כלא מתאים לילדים"
 MarkSafeForKids: "סמן כמתאים לילדים"
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: "כן, המשך!"
 moderation:
   report:
-    title: "דווח על %content_type% זה"
+    title_project: "דווח על הפרויקט הזה"
+    title_comment: "דווח על התגובה הזו"
+    title_user: "דווח על המשתמש הזה"
+    title_studio: "דווח על הסטודיו הזה"
+    note_label: "פרטים נוספים"
+    select_category: "בחר קטגוריה"
+    category:
+      copyright: "זכויות יוצרים"
+      sexual_content: "תוכן מיני"
+      graphic_violence: "אלימות גרפית"
+      hateful_content: "תוכן שנאה"
+      improper_rating: "דירוג לא הולם"
+      spam: "ספאם"
+      other: "אחר"
+      inappropriate: "לא הולם"
+      harassment: "הטרדה"
+      impersonation: "התחזות"
+      inappropriate_profile: "פרופיל לא הולם"
+      spam_account: "חשבון ספאם"
+      inappropriate_content: "תוכן לא הולם"
     reason_placeholder: "תאר למה אתה מדווח על זה..."
     submit: "שלח דיווח"
     success: "הדיווח שלך נשלח. תודה."
@@ -1035,10 +1105,27 @@ moderation:
     unverified: "ודא שאתה מחובר ושכתובת הדוא\"ל של החשבון שלך אומתה."
     rate_limited: "אתה שולח דיווחים מהר מדי. המתן ונסה שוב."
     suspended: "החשבון שלך מושעה."
+  my_reports:
+    title: "הדיווחים שלי"
+    all: "הכול"
+    pending: "ממתינים"
+    accepted: "אושרו"
+    rejected: "נדחו"
+    empty_all: "עדיין לא שלחת דיווחים."
+    empty_pending: "אין דיווחים ממתינים."
+    empty_accepted: "אין דיווחים שאושרו."
+    empty_rejected: "אין דיווחים שנדחו."
+    report_project: "דיווח על פרויקט"
+    report_comment: "דיווח על תגובה"
+    report_user: "דיווח על משתמש"
+    report_studio: "דיווח על סטודיו"
+    category: "קטגוריה: %category%"
+    resolved: "טופל ב: %date%"
   appeal:
     button: "ערער"
     title: "ערער על ההחלטה הזו"
     placeholder: "הסבר למה התוכן הזה לא צריך להיות מוסתר..."
+    reason_required: 'כתוב את סיבת הערעור.'
     submit: "שלח ערעור"
     cancel: "בטל"
     success: "הערעור שלך נשלח לבדיקה."
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'התגעגענו אליך!'
   content: 'לא התחברת לחשבון ה-Catrobat שלך "%username%" במשך שנתיים, ואין בו פרויקטים או תגובות. כדי לשמור על הקהילה שלנו פעילה, נמחק אותו בעוד %days% ימים. אם אתה רוצה לשמור אותו, פשוט התחבר פעם אחת.'
   button: 'התחבר כדי לשמור את החשבון שלי'
+
+emailChanged:
+  subject: 'כתובת האימייל של חשבון ה-Catrobat שלך שונתה'
+  content: 'כתובת האימייל של חשבון ה-Catrobat שלך "%username%" שונתה זה עתה. מעכשיו נשלח את ההודעות שלנו לכתובת החדשה.'
+  notYou: 'אם לא אתה ביצעת את השינוי הזה, כתוב לנו מיד לכתובת %supportEmail% כדי שנוכל לעזור לך.'
 
 docs:
   play_example: "לשחק בדוגמה"
@@ -1091,6 +1183,8 @@ docs:
   video: "הפעל וידאו (נטען מ-YouTube)"
   comments: "תגובות וטיפים"
   comments_empty: "עדיין אין תגובות. משהו לא ברור, או שיש לך טיפ? כתבו אותו כאן."
+  show_replies: "הצגת תשובות (%count%)"
+  loading_replies: "טוען תשובות…"
   reference_jump:
     start: "להתחיל"
     move: "לזוז"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "עוד אף אחד לא הסביר את הלבנה הזאת. אפשר לכתוב את ההסבר הראשון."
     setting: "כדי לראות את הלבנה הזאת באפליקציה, יש להפעיל את „%setting%” בהגדרות."
     empty: "מדריך הלבנים לא זמין כרגע."
+
+registration.rateLimited: 'יותר מדי ניסיונות הרשמה. המתן קצת ונסה שוב.'
+resetPassword.rateLimited: 'יותר מדי ניסיונות לאפס את הסיסמה. המתן קצת ונסה שוב.'
+parent.portal.emailRequired: 'נא להזין את כתובת האימייל שלך'
+parent.portal.sending: 'שולח...'
+parent.portal.rateLimited: 'אפשר לבקש רק קישור ניהול אחד ביום. נסה שוב מחר.'
+errors.name.missing: 'לפרויקט דרוש שם.'
+errors.name.toolong: 'שם הפרויקט ארוך מדי.'
+errors.description.toolong: 'תיאור הפרויקט ארוך מדי.'
+errors.notesAndCredits.toolong: 'ההערות וההוקרות ארוכות מדי.'
+errors.platform.unsupported: 'פלטפורמה זו אינה נתמכת.'
+errors.xml.header_missing: 'לקוד הפרויקט אין כותרת.'
+errors.file.malware: 'הפרויקט נדחה כי ייתכן שהוא מכיל נוזקה.'
+errors.file.too_many_files: 'הפרויקט מכיל יותר מדי קבצים.'
+errors.file.too_large_unpacked: 'הפרויקט גדול מדי לאחר הפריסה.'
+api.projectsPost.invalid_file_extension: 'סוג הקובץ אינו תקין. נא להעלות קובץ .catrobat.'
+api.projectsPost.file_too_large: 'הקובץ גדול מדי. הגודל המרבי הוא 100 MB.'
+api.registerUser.pictureNsfw: 'תמונת הפרופיל שלך נראית כמו תוכן למבוגרים. נא לבחור תמונה אחרת.'
+studio.details.members_list.demote_confirm_title: 'להוריד מנהל זה לחבר?'
+studio.details.members_list.demote_confirm: 'הורד'
+studio.overview.admins_cannot_leave: 'מנהלים לא יכולים לעזוב את הסטודיו'
+captcha.failed: 'בדיקת CAPTCHA נכשלה. נסה שוב!'
+a11y.back: 'חזרה לעמוד הקודם'
+a11y.open_sidebar: 'פתיחת תפריט הניווט הצדדי'
+a11y.search: 'חיפוש'
+a11y.save: 'שמירה'
+a11y.slide_of: 'שקופית %current% מתוך %total%'
+a11y.pause_slideshow: 'השהיית מצגת'
+a11y.play_slideshow: 'הפעלת מצגת'

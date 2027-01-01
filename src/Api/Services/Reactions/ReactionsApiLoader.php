@@ -19,26 +19,33 @@ class ReactionsApiLoader extends AbstractApiLoader
   ) {
   }
 
-  public function findProjectIfVisibleToCurrentUser(string $id, ?User $user): ?Project
+  /**
+   * To read the reactions: whoever may open the project page, the owner and admins.
+   */
+  public function findProjectIfReadableByCurrentUser(string $id): ?Project
   {
-    $project = $this->project_manager->find($id);
+    return $this->project_manager->findProjectIfReadableByCurrentUser($id);
+  }
 
-    if (!$project instanceof Project || $this->project_manager->isHiddenFromCurrentMinor($project)
-      || $this->project_manager->isHiddenBecauseFilesAreMissing($project)) {
-      return null;
+  /**
+   * To react: whoever may open the project page, like for a comment.
+   */
+  public function findProjectIfVisibleToCurrentUser(string $id): ?Project
+  {
+    return $this->project_manager->findProjectIfVisibleToCurrentUser($id);
+  }
+
+  /**
+   * To take a reaction back: possible for hidden projects too, like deleting a comment, but only for those who reacted.
+   * For everybody else a hidden project looks like one that doesn't exist.
+   */
+  public function findProjectToRemoveReaction(string $id, User $user): ?Project
+  {
+    if ([] !== $this->getUserReactions($id, $user)) {
+      return $this->project_manager->find($id);
     }
 
-    // Admin-hidden projects are only visible to their owner
-    if (!$project->isVisible()) {
-      if ($user instanceof User && $project->getUser() === $user) {
-        return $project;
-      }
-
-      return null;
-    }
-
-    // Visible projects (including private ones) are accessible via direct link
-    return $project;
+    return $this->findProjectIfVisibleToCurrentUser($id);
   }
 
   /**
@@ -88,21 +95,6 @@ class ReactionsApiLoader extends AbstractApiLoader
       static fn (ProjectLike $like): string => ProjectLike::$TYPE_NAMES[$like->getType()] ?? '',
       $likes
     );
-  }
-
-  /**
-   * Check if a user has a specific reaction on a project.
-   */
-  public function hasReaction(string $project_id, User $user, int $type): bool
-  {
-    $user_id = $user->getId();
-    if (null === $user_id) {
-      return false;
-    }
-
-    $likes = $this->project_like_service->findUserLikes($project_id, $user_id);
-
-    return array_any($likes, fn ($like): bool => $like->getType() === $type);
   }
 
   /**

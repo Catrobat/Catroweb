@@ -32,7 +32,7 @@ class SpecialUpdaterAdmin extends AbstractAdmin
       ->remove('acl')
       ->remove('delete')
       ->remove('create')
-      ->add('update_special')
+      ->add('update_special', methods: ['POST'])
     ;
   }
 }

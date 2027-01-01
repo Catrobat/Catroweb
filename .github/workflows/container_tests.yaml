@@ -28,7 +28,8 @@ on:
   workflow_dispatch: # player-catroid-pin.yaml runs it on its bump PRs, which GITHUB_TOKEN opens without PR events
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  # A dispatched run (scheduled_release.yaml, player-catroid-pin.yaml) gets its own group: nothing cancels it, it cancels nothing
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -73,6 +74,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2 # the merge commit and its base, to see whether docker/nsfw-scanner changed
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
@@ -90,12 +93,21 @@ jobs:
 
       # Same registry flakiness as in the dynamic analysis workflow: pulls from
       # registry-1.docker.io time out and take the whole job down. Retry with backoff.
+      # The NSFW scanner's build downloads its model (~4 min) and nothing below uses it: it is built only when a pull
+      # request changes it.
       - name: Build and start all containers (Docker Compose)
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           cd docker
+          services=""
+          if [ "$EVENT" = pull_request ] && git diff --quiet HEAD^1 HEAD -- nsfw-scanner; then
+            services=$(docker compose -f docker-compose.dev.yaml config --services | grep -vx nsfw-scanner | tr '\n' ' ')
+          fi
           attempt=1
           max_attempts=3
-          until docker compose -f docker-compose.dev.yaml up -d; do
+          # shellcheck disable=SC2086 # $services is a list
+          until docker compose -f docker-compose.dev.yaml up -d $services; do
             if [ "$attempt" -ge "$max_attempts" ]; then
               echo "docker compose up failed after $max_attempts attempts"
               exit 1
@@ -130,23 +142,17 @@ jobs:
           fi
 
       - name: Test shared volumes, by expecting a crash with invalid changes to the test file
-        id: shared-test-run-must-fail
-        continue-on-error: true
         run: |
           echo "INVALID" > tests/BehatFeatures/web/general/homepage.feature
-          docker exec app.catroweb bin/behat -s web-general tests/BehatFeatures/web/general/homepage.feature
-          TEST_RUN_EXIT_CODE=$?
-          echo "test-run-exit-code=$TEST_RUN_EXIT_CODE" > $GITHUB_ENV
-          ( exit $TEST_RUN_EXIT_CODE )
-      - name: Assert shared volumes are working as expected
-        if: env.shared-test-run-must-fail.test-run-exit-code != '0'
-        run: |
-          exit -1
+          if docker exec app.catroweb bin/behat -s web-general tests/BehatFeatures/web/general/homepage.feature; then
+            echo "Expected Behat to fail on invalid feature file, but it succeeded (shared volumes may not be working)"
+            exit 1
+          fi
 
       - name: Test response of the website running in the container
         run: |
           sudo apt-get update
-          sudo apt-get install apache2 wget
+          sudo apt-get install wget
           sudo sh -c "echo '\n127.0.0.1 catroweb' >> /etc/hosts"
           wget --spider -S "http://catroweb:8080" 2>&1 | awk '/HTTP\// {print $2}' | grep 200
 

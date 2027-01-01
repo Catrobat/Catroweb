@@ -8,9 +8,11 @@ Catroweb is a platform for children. Content is hidden from everyone but its own
 | Adults-only text signal | "18+", "+18", "nsfw", "Ab 18", "solo adultos", "только для взрослых", … in a saved text | `AgeSignalDetector` → `AutoModerationService::flagAgeSignal`        |
 | NSFW image              | Images at or above `CONTENT_SAFETY_CONTENT_THRESHOLD` (see [Image scans](#image-scans)) | `ScanContentImagesHandler` → `AutoModerationService::flagForReview` |
 
+The screenshot and thumbnail of a hidden project are not public either, see [Images of hidden projects](Protected-Project-Files.md#images-of-hidden-projects).
+
 Community reports never hide an account, nor content of an admin or moderator: when their score passes the threshold the reports stay queued and admins are notified once (`review_requested`, `AutoModerationService::requestReview`).
 
-Profanity is a separate concern: `TextSanitizer` censors words from `config/moderation/wordlists/`. Age signals are not censored; the text is saved as written so the reviewer sees it.
+Profanity is a separate concern: `TextSanitizer` censors words from `config/moderation/wordlists/`, also when spelled in leetspeak (`a$$`), but never reads a plain number (`455`, `+17`) as one. Age signals are not censored; the text is saved as written so the reviewer sees it.
 
 ## Automatic flags
 
@@ -27,7 +29,7 @@ Where it runs:
 - `PUT /api/projects/{id}/translation/{field}/{language}`: the custom translation, censored and length-checked like the field itself.
 - `POST` / `PATCH /api/studios`: name and description; a new cover is scanned.
 - Registration and `PATCH /api/users/me`: username, about and "currently working on" (queued only, see above).
-- Avatars are scanned synchronously by `UserRequestValidator` and rejected with 422 instead.
+- Avatars are scanned synchronously by `UserRequestValidator` and rejected with 422 instead. A scan that could not run is made up for later.
 
 ### Age signals
 
@@ -35,12 +37,16 @@ Where it runs:
 
 ### Image scans
 
-`ScanContentImages` (queue `default`) sends the site screenshot, the project's own screenshots and then its largest look images to the scanner: at most 20 images between 2 KB and 10 MB. Studios: the cover's `card` WebP variant. All of them are scanned; every image at or above `CONTENT_SAFETY_CONTENT_THRESHOLD` (0.97) is flagged:
+`ScanContentImages` (queue `default`) sends the site screenshot, the project's own screenshots and then its largest look images to the scanner: at most 20 images between 2 KB and 10 MB. Studios: the cover's `card` WebP variant. All of them are scanned; every image at or above `CONTENT_SAFETY_CONTENT_THRESHOLD` (0.97) that the scanner's second model confirms (`exposed_score` at or above `CONTENT_SAFETY_CONFIRM_THRESHOLD`, 0.25; see [Second opinion](./NSFW-Content-Scanning.md#second-opinion-nudenet)) is flagged; one it does not confirm is only logged:
 
 - one flagged image queues the content for review and leaves it visible;
 - `CONTENT_SAFETY_HIDE_MIN_IMAGES` (2) flagged looks, or one image at or above `CONTENT_SAFETY_HIDE_THRESHOLD` (0.995), hide it until review.
 
-Only looks count towards the two (the same look in two scenes once): the screenshots show the looks, so a flagged look and the screenshot showing it are one image. Why: drawn and anime game art (Friday Night Funkin', Dragon Ball, Sakura School Simulator) scored 0.988–0.993 in production, and all four hides by a single image were false positives. An image the scanner refuses (4xx, e.g. a format it can't read) is skipped and logged. If the scanner is down (timeout, connection error, 5xx) or disabled the scan stops, logs a warning and acts only on what it flagged before; the job does not retry. With `CONTENT_SAFETY_ENABLED=false` (tests) nothing is queued.
+Only looks count towards the two (the same look in two scenes once): the screenshots show the looks, so a flagged look and the screenshot showing it are one image. Why: drawn and anime game art (Friday Night Funkin', Dragon Ball, Sakura School Simulator) scored 0.988–0.993 in production, and all four hides by a single image were false positives. An image the scanner refuses (4xx, e.g. a format it can't read) or fails on (500) is skipped and logged. If the scanner is down (timeout, connection error, 502–504) or disabled the scan stops, logs a warning and acts only on what it flagged before. With `CONTENT_SAFETY_ENABLED=false` (tests) nothing is queued.
+
+#### Scanner down
+
+A scan the scanner could not finish and that flagged nothing so far is queued again (`ScanContentImages`, queue `default`) after 30 minutes, 1, 2 and 4 hours and then every 6 hours, for about a week; then it moves to the `failed` queue, where "Retry" starts it again. An avatar that the upload would have rejected (`CONTENT_SAFETY_THRESHOLD`) is removed by the later scan, without a notification. `catro:moderation:flag-adult-content --images` does not retry, run it again after an outage. Set `CONTENT_SAFETY_ENABLED=false` on installations without a scanner, or every scan is put off for a week and then fails. After a rollback, scan messages queued by the newer release end in the `failed` queue and can be retried there once that release is live again.
 
 ## Backfill
 
@@ -59,7 +65,7 @@ Content hidden by a moderator is not kept as free storage. `catro:moderation:pur
 - a project, studio or comment that is hidden (`auto_hidden`, `auto_hidden_at` at least 14 days old) and that a moderator decided to hide at least 14 days ago: a `content_moderation_action` row `admin_confirmed` (`accept`) or `admin_hide_warned` (`hide_warn`) on it with no `admin_reversed` or `appeal_approved` row after it. A plain `warn` (`admin_warned`) leaves visibility alone and is not a hide decision;
 - everything of an account an admin banned at least 14 days ago (`fos_user.profile_hidden_at`, plus an `admin_confirmed` or `admin_banned` row on the user not reversed since): its projects, its comments and the studios it is the only active admin of. The account row stays (banned, `profile_hidden = 1`) so the ban holds and the name and e-mail stay taken. An account hidden only by community reports is never purged.
 
-It never deletes content that has a pending report (state new: auto-flagged or community-hidden content nobody reviewed), a pending or approved appeal, or an evidence hold; a project or studio whose deletion would take a held comment, or a comment by a held user, along; and nothing of an account with a pending report, a pending appeal or an evidence hold. Restored content is no longer `auto_hidden`, so it is never selected.
+It never deletes content that has a pending report (state new: auto-flagged or community-hidden content nobody reviewed), a pending or approved appeal, or an evidence hold; a project or studio whose deletion would take a held comment, or a comment by a held user, along; and nothing of an account with a pending report, a pending appeal or an evidence hold. Restored content is no longer `auto_hidden`, so it is never selected. `catrobat:storage:lifecycle` keeps projects with a pending appeal (their own or their owner's) too.
 
 `accept` on a project, studio or comment writes an `admin_banned` row on its owner, even when the community had hidden the account already. Ops scripts that ban with raw SQL must write the same row:
 
@@ -71,7 +77,7 @@ INSERT INTO content_moderation_action (content_type, content_id, action, note, c
 
 and, when they lift a ban, an `admin_reversed` row the same way (otherwise a later community hide of the account would count as the old admin ban).
 
-Projects go through `StorageLifecycleService::hardDeleteProject()`, studios through a Doctrine remove and `StudioManager::deleteCoverImage()`, comments through a Doctrine remove (their notifications cascade). The database row is deleted first, in the flush's transaction; files (zip, extracted files, screenshots, studio covers) only after it. A file that cannot be deleted is logged and stays as an orphan: `catrobat:clean:extracts` and `catrobat:clean:compressed` sweep extracts and zips, screenshots and covers are not swept. Replies by other users to a deleted comment are not deleted; they stay without their parent. Every deletion is logged (`Moderation purge: deleted {type} {id} of {owner_id}`) and printed.
+Projects go through `StorageLifecycleService::hardDeleteProject()`, studios through a Doctrine remove (`StudioCoverRemovalListener` deletes the cover after the flush), comments through a Doctrine remove (their notifications cascade). The database row is deleted first, in the flush's transaction; files (zip, extracted files, screenshots, studio covers) only after it. A file that cannot be deleted is logged and stays as an orphan: `catrobat:clean:extracts` and `catrobat:clean:compressed` sweep extracts and zips, screenshots and covers are not swept. Replies by other users to a deleted comment are not deleted; they stay without their parent. Every deletion is logged (`Moderation purge: deleted {type} {id} of {owner_id}`) and printed.
 
 ```bash
 bin/console catro:moderation:purge-hidden               # dry run: lists what is due
@@ -88,8 +94,18 @@ bin/console catro:moderation:hold <project|studio|comment|user> <id> --note="cas
 bin/console catro:moderation:hold <type> <id> --release
 ```
 
-A hold is an `evidence_hold` row in `content_moderation_action` (a later `evidence_released` row lifts it). A hold on a user keeps all their content.
+A hold is an `evidence_hold` row in `content_moderation_action` (a later `evidence_released` row lifts it). A hold on a user keeps all their content. Besides this command, `catrobat:storage:lifecycle` skips held projects too (no deletion and no expiry warning), even when their owner deleted them. Nothing else checks holds: held content still goes when its owner deletes the account, when an admin deletes it for good, or, for a studio without projects, with `catrobat:clean:empty-studios`.
 
 The owner warning of `hide_warn` (`moderation_action = 'admin_hide_warning'`) says the content will be deleted 14 days after it was hidden unless fixed or appealed: the notifications API appends `catro-notifications.moderation-warning.deletion` while the content is still hidden. A plain `warn` (`admin_warning`) never does.
 
 The migration that added these columns relabels earlier `hide_warn` audit rows (`admin_warned` with the note `… resolved via admin: hide_warn`) as `admin_hide_warned`, and adds an `admin_banned` row, dated the migration, for each currently banned owner of a project or comment with an `admin_confirmed` row. Bans made earlier by raw SQL have no such row and are not purged until one is added.
+
+## Code rules
+
+Non-obvious rules for code in `src/Moderation/`.
+
+- `ContentVisibilityManager` does NOT flush; callers own the transaction.
+- Resolving one report resolves all pending reports for the same content; rejected reports don't whitelist content.
+- `auto_hidden` (community) and `visible` (admin) are independent flags.
+- Polymorphic content uses `content_type` + `content_id` (VARCHAR) instead of Doctrine STI: UUIDs for projects/users/studios, int-as-string for comments.
+- Usernames must not contain links (`LinkDetector`, OAuth-derived names too).

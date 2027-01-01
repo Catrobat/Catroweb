@@ -32,11 +32,6 @@ class UserAchievementRepository extends ServiceEntityRepository
     return $this->count(['user' => $user, 'seen_at' => null]);
   }
 
-  public function findMostRecentUserAchievement(User $user): ?UserAchievement
-  {
-    return $this->findOneBy(['user' => $user], ['unlocked_at' => 'DESC']);
-  }
-
   public function readAllUnseenAchievements(User $user): void
   {
     $user_achievements = $this->findUserAchievements($user);

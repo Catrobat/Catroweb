@@ -58,9 +58,9 @@
               <td>{{ job.failed_at ? job.failed_at|date('Y-m-d H:i') : '—' }}</td>
               <td>
                 {% if job.retryable %}
-                  <a class="btn btn-sm btn-primary btn-retry-failed-job" href="{{ admin.generateUrl('retry_failed_job', {id: job.id}) }}">Retry</a>
+                  <form method="post" action="{{ admin.generateUrl('retry_failed_job', {id: job.id}) }}" style="display: inline-block;"><input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}"><button type="submit" class="btn btn-sm btn-primary btn-retry-failed-job">Retry</button></form>
                 {% endif %}
-                <a class="btn btn-sm btn-danger btn-remove-failed-job" href="{{ admin.generateUrl('remove_failed_job', {id: job.id}) }}">Delete</a>
+                <form method="post" action="{{ admin.generateUrl('remove_failed_job', {id: job.id}) }}" style="display: inline-block;"><input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}"><button type="submit" class="btn btn-sm btn-danger btn-remove-failed-job">Delete</button></form>
               </td>
             </tr>
           {% endfor %}
@@ -84,7 +84,7 @@
             <td>{{ row.next_run_at ? row.next_run_at|date('Y-m-d H:i') : (row.job and row.job.state == 'run' ? 'running' : 'next tick') }}</td>
             <td>
               {% if row.job and row.job.state != 'run' %}
-                <a class="btn btn-sm btn-primary btn-reset-cron-job" href="{{ admin.generateUrl('reset_cron_job', {id: row.task.name}) }}">Run at next tick</a>
+                <form method="post" action="{{ admin.generateUrl('reset_cron_job', {id: row.task.name}) }}" style="display: inline-block;"><input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}"><button type="submit" class="btn btn-sm btn-primary btn-reset-cron-job">Run at next tick</button></form>
               {% endif %}
             </td>
           </tr>
@@ -93,7 +93,7 @@
           <tr class="text-muted">
             <td>{{ job.name }}</td>
             <td colspan="7">No longer a task</td>
-            <td><a class="btn btn-sm btn-danger btn-reset-cron-job" href="{{ admin.generateUrl('reset_cron_job', {id: job.name}) }}">Remove</a></td>
+            <td><form method="post" action="{{ admin.generateUrl('reset_cron_job', {id: job.name}) }}" style="display: inline-block;"><input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}"><button type="submit" class="btn btn-sm btn-danger btn-reset-cron-job">Remove</button></form></td>
           </tr>
         {% endfor %}
       </tbody>

@@ -1,4 +1,5 @@
 import { ApiFetch } from '../Api/ApiHelper'
+import { BadgeCache } from './BadgeCache'
 
 import './Sidebar.css'
 
@@ -7,34 +8,7 @@ const sidebarJs = document.querySelector('.js-sidebar')
 
 const sidebarToggleBtn = document.getElementById('top-app-bar__btn-sidebar-toggle')
 
-const BADGE_CACHE_TTL = 60000 // 60 seconds
 const BADGE_ERROR_RETRY = 60000 // 60 seconds
-
-const BadgeCache = {
-  get(badgeID) {
-    try {
-      const raw = localStorage.getItem(`badge_cache_${badgeID}`)
-      if (!raw) return null
-      const cached = JSON.parse(raw)
-      if (Date.now() - cached.timestamp < BADGE_CACHE_TTL) {
-        return cached.count
-      }
-    } catch {
-      // Corrupted cache entry; ignore
-    }
-    return null
-  },
-  set(badgeID, count) {
-    try {
-      localStorage.setItem(
-        `badge_cache_${badgeID}`,
-        JSON.stringify({ count, timestamp: Date.now() }),
-      )
-    } catch {
-      // localStorage full or unavailable; ignore
-    }
-  },
-}
 
 document.addEventListener('DOMContentLoaded', () => {
   initSidebarBadges()
@@ -80,6 +54,7 @@ function updateBadge(
     return
   }
 
+  const acknowledgment = BadgeCache.getAcknowledgment(badgeID)
   const cachedCount = BadgeCache.get(badgeID)
   if (cachedCount !== null) {
     displayBadge(badge, cachedCount, maxAmountToFetch)
@@ -94,8 +69,23 @@ function updateBadge(
       return response.json()
     })
     .then((data) => {
+      // Discard responses that started before a mark-as-read, even after the cache expires.
+      if (acknowledgment !== BadgeCache.getAcknowledgment(badgeID)) {
+        const latestCount = BadgeCache.get(badgeID)
+        displayBadge(badge, latestCount ?? 0, maxAmountToFetch)
+        setTimeout(
+          updateBadge,
+          latestCount === null ? 0 : refreshRate,
+          url,
+          badgeID,
+          countField,
+          maxAmountToFetch,
+          refreshRate,
+        )
+        return
+      }
       const count = data[countField]
-      BadgeCache.set(badgeID, count)
+      BadgeCache.set(badgeID, count, acknowledgment)
       displayBadge(badge, count, maxAmountToFetch)
       setTimeout(updateBadge, refreshRate, url, badgeID, countField, maxAmountToFetch, refreshRate)
     })
@@ -146,6 +136,10 @@ const fnOpenSidebarDesktop = () => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    // Escape belongs to what is open above the sidebar: a menu or picker that handled the key, or a dialog or
+    // modal. A closing Bootstrap modal has lost its `show` class by now, so ask where the key came from.
+    if (e.defaultPrevented || e.target.closest?.('.modal')) return
+    if (document.querySelector('dialog[open]')) return
     if (window.innerWidth < 768 && sidebar.classList.contains('active')) {
       fnCloseSidebar()
     } else if (window.innerWidth >= 768 && !sidebar.classList.contains('inactive')) {
@@ -195,11 +189,16 @@ function initSidebarSwipe() {
   let desktop = false
 
   const touchThreshold = 25 // area where touch is possible
+  const isRtl = document.documentElement.dir === 'rtl'
+  // Distance of a touch from the edge the sidebar slides in from (the left, or the right in right-to-left languages)
+  const edgeX = (touch) => (isRtl ? window.innerWidth - touch.pageX : touch.pageX)
 
   function refreshSidebar() {
     const left = curX >= sidebarWidth ? 0 : curX - sidebarWidth
     sidebar.style.transition = 'none'
-    sidebar.style.left = `${left}px`
+    sidebar.style.insetInlineStart = `${left}px`
+    // A dragged sidebar must be visible while it is still closed (visibility: hidden in the CSS)
+    sidebar.style.visibility = 'visible'
     if (!desktop) {
       const opacity = curX >= sidebarWidth ? 1 : curX / sidebarWidth
       sidebarOverlay.style.transition = 'all 10ms ease-in-out'
@@ -222,15 +221,15 @@ function initSidebarSwipe() {
         (desktop && !sidebar.classList.contains('inactive')) ||
         (!desktop && sidebar.classList.contains('active'))
       if (sidebarOpened) {
-        curX = touch.pageX
-        startX = touch.pageX
+        curX = edgeX(touch)
+        startX = edgeX(touch)
         startY = touch.pageY
         startTime = Date.now()
         closing = true
       } else {
-        if (touch.pageX < touchThreshold) {
-          curX = touch.pageX
-          startX = touch.pageX
+        if (edgeX(touch) < touchThreshold) {
+          curX = edgeX(touch)
+          startX = edgeX(touch)
           startY = touch.pageY
           startTime = Date.now()
           opening = true
@@ -242,7 +241,7 @@ function initSidebarSwipe() {
 
   document.addEventListener('touchmove', (e) => {
     if (e.touches.length === 1 && (closing || opening) && curX) {
-      curX = e.touches[0].pageX
+      curX = edgeX(e.touches[0])
 
       if (closing) {
         const touchY = e.touches[0].pageY
@@ -262,7 +261,7 @@ function initSidebarSwipe() {
 
   document.addEventListener('touchend', (e) => {
     if (e.changedTouches.length === 1 && (closing || opening) && curX && startTime) {
-      const touchX = e.changedTouches[0].pageX
+      const touchX = edgeX(e.changedTouches[0])
       const touchY = e.changedTouches[0].pageY
       const timeDiff = Date.now() - startTime
       const slow = timeDiff > 100 // 100 ms
@@ -302,7 +301,8 @@ function initSidebarSwipe() {
   })
 
   function reset() {
-    sidebar.style.left = ''
+    sidebar.style.insetInlineStart = ''
+    sidebar.style.visibility = ''
     sidebar.style.transition = ''
     sidebarOverlay.style.display = ''
     sidebarOverlay.style.opacity = ''
@@ -325,17 +325,14 @@ document.addEventListener('DOMContentLoaded', () => {
     return
   }
   const languageMenu = document.querySelector('.language-body')
-  const languageMenuOverlay = document.querySelector('.language-body-overlay')
+  if (!languageMenu) {
+    return
+  }
 
   languageButton.addEventListener('click', () => {
-    if (languageMenu.style.display === 'none' || languageMenu.style.display === '') {
-      languageMenu.style.display = 'block'
-      languageMenuOverlay.style.display = 'block'
+    if (!languageMenu.open) {
+      languageMenu.showModal()
       document.body.style.overflow = 'hidden'
-    } else {
-      languageMenu.style.display = 'none'
-      languageMenuOverlay.style.display = 'none'
-      document.body.style.overflow = 'auto'
     }
   })
 })

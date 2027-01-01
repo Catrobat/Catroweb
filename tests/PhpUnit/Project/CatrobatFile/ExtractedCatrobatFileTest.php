@@ -115,6 +115,28 @@ class ExtractedCatrobatFileTest extends TestCase
     $this->assertSame($new_credits, (string) $xml->header->notesAndCredits);
   }
 
+  public function testAFailedSaveLeavesCodeXmlUnchanged(): void
+  {
+    $target_dir = BootstrapExtension::$CACHE_DIR.'base_failed_save/';
+    $filesystem = new Filesystem();
+    $filesystem->mirror(BootstrapExtension::$GENERATED_FIXTURES_DIR.'base/', $target_dir);
+    $before = file_get_contents($target_dir.'code.xml');
+
+    $this->extracted_catrobat_file = new ExtractedCatrobatFile($target_dir, '/webpath', 'hash');
+    // U+FFFE is not allowed in XML: it can be written, but not read back
+    $this->extracted_catrobat_file->setDescription("new\u{FFFE}description");
+
+    try {
+      $this->extracted_catrobat_file->saveProjectXmlProperties();
+      $this->fail('Expected the save to be refused');
+    } catch (\Exception $e) {
+      $this->assertSame("Can't serialize code.xml file", $e->getMessage());
+    }
+
+    $this->assertSame($before, file_get_contents($target_dir.'code.xml'));
+    $filesystem->remove($target_dir);
+  }
+
   public function testGetsTheLanguageVersionFromXml(): void
   {
     $this->assertSame('0.92', $this->extracted_catrobat_file->getLanguageVersion());
@@ -460,6 +482,46 @@ class ExtractedCatrobatFileTest extends TestCase
   {
     $this->extracted_catrobat_file = new ExtractedCatrobatFile(BootstrapExtension::$GENERATED_FIXTURES_DIR.'program_with_screenshot/', '/webpath', 'hash');
     $this->assertSame(BootstrapExtension::$GENERATED_FIXTURES_DIR.'program_with_screenshot/screenshot.png', $this->extracted_catrobat_file->getScreenshotPath());
+  }
+
+  /**
+   * @param list<string> $screenshots
+   */
+  #[DataProvider('provideScreenshotsOfProjectsWithScenes')]
+  public function testChoosesTheSameScreenshotAsTheApp(?string $expected, array $screenshots): void
+  {
+    $project_dir = sys_get_temp_dir().'/catroweb_screenshots_'.uniqid().'/';
+    $filesystem = new Filesystem();
+    $filesystem->copy(BootstrapExtension::$GENERATED_FIXTURES_DIR.'base/code.xml', $project_dir.'code.xml');
+    foreach ($screenshots as $screenshot) {
+      $filesystem->dumpFile($project_dir.$screenshot, 'png');
+    }
+
+    try {
+      $path = new ExtractedCatrobatFile($project_dir, '/webpath/', 'hash')->getScreenshotPath();
+      $this->assertSame(null === $expected ? null : realpath($project_dir.$expected), null === $path ? null : realpath($path));
+    } finally {
+      $filesystem->remove($project_dir);
+    }
+  }
+
+  /**
+   * @return iterable<string, array{?string, list<string>}>
+   */
+  public static function provideScreenshotsOfProjectsWithScenes(): iterable
+  {
+    $manual = 'manual_screenshot.png';
+    $automatic = 'automatic_screenshot.png';
+
+    yield 'no screenshot' => [null, []];
+    yield 'taken by hand in the first scene' => ['Menu/'.$manual, ['Menu/'.$manual, 'Menu/'.$automatic, 'World/'.$automatic]];
+    yield 'taken by hand in the last scene' => ['World/'.$manual, ['Menu/'.$automatic, 'World/'.$automatic, 'World/'.$manual]];
+    yield 'only automatic ones' => ['Scene 2/'.$automatic, ['Scene 10/'.$automatic, 'Scene 2/'.$automatic]];
+    yield 'set on the website, scene sorted after it' => [$manual, [$manual, 'Сцена 1/'.$manual, 'Сцена 1/'.$automatic]];
+    yield 'set on the website, scene sorted before it' => [$manual, [$manual, 'Scene 1/'.$manual]];
+    yield 'old screenshot.png only without another one' => ['Scene 1/'.$automatic, ['screenshot.png', 'Scene 1/'.$automatic]];
+    yield 'a look with that name' => ['Scene 1/'.$automatic, ['Scene 1/images/'.$manual, 'Scene 1/'.$automatic]];
+    yield 'a look with that name, no scenes' => [$automatic, ['images/'.$manual, $automatic]];
   }
 
   public function testAProjectWithScenesButNoSoundsHasNoSoundPaths(): void

@@ -57,6 +57,18 @@ class RestoreProjectFilesCommandTest extends TestCase
     self::assertStringContainsString('1 restored, 1 skipped, 0 failed.', $tester->getDisplay());
   }
 
+  public function testLooksTheNameUpWithItsSpaces(): void
+  {
+    $this->archive('c.catrobat', 'Spaced ');
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project = $this->createStub(Project::class);
+    $project_manager->method('findOneByNameAndUser')->willReturnCallback(static fn (string $name): ?Project => 'Spaced ' === $name ? $project : null);
+
+    $tester = $this->runCommand($project_manager, ['--dry-run' => true]);
+
+    self::assertStringContainsString('1 restored, 2 skipped, 0 failed.', $tester->getDisplay());
+  }
+
   public function testDryRunUploadsNothing(): void
   {
     $project_manager = $this->createMock(ProjectManager::class);

@@ -7,7 +7,7 @@
 
 {% block list_table %}
 
-  <div class="send-mail-page">
+  <div class="send-mail-page" data-csrf-token="{{ csrf_token('admin_action') }}">
     <div class="send-mail-card">
 
       <h3 class="send-mail-heading">Send Email</h3>

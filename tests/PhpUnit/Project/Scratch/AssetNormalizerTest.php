@@ -6,7 +6,9 @@ namespace Tests\PhpUnit\Project\Scratch;
 
 use App\Project\Scratch\Converter\AssetNormalizer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
@@ -15,6 +17,50 @@ use Symfony\Component\Process\Process;
 #[CoversClass(AssetNormalizer::class)]
 final class AssetNormalizerTest extends TestCase
 {
+  public function testSvgDimensionsIgnoreHyphenatedAttributes(): void
+  {
+    $method = new \ReflectionMethod(AssetNormalizer::class, 'svgSize');
+
+    $this->assertSame([24, 32], $method->invoke(null, '<svg width="24" height="32" stroke-width="2" line-height="3"></svg>'));
+    $this->assertSame([40, 60], $method->invoke(null, '<svg viewBox="0 0 40 60" stroke-width="2" line-height="3"></svg>'));
+    $this->assertSame([24, 32], $method->invoke(null, "<svg\nwidth='24px'\theight='32px'></svg>"));
+  }
+
+  /** A costume is just as wide as its text, so a wider font would cut off the last letters. */
+  #[DataProvider('scratchFonts')]
+  public function testTextsAreAsWideAsInScratch(string $font, int $width, bool $scratch2 = false): void
+  {
+    if (null === (new ExecutableFinder())->find('rsvg-convert')) {
+      $this->markTestSkipped('rsvg-convert is not installed (it is in the app image).');
+    }
+
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="160"><g transform="translate(10 50)"><text '.$font.' font-size="40">Play again</text></g></svg>';
+    $costume = ['dataFormat' => 'svg', 'scratch2' => $scratch2, 'rotationCenterX' => 200, 'rotationCenterY' => 80];
+    $image = new \Imagick();
+    $image->readImageBlob((new AssetNormalizer())->costumeToPng($svg, $costume, microtime(true) + 30.0));
+    $image->trimImage(0);
+
+    // DejaVu Sans, which the server used instead, needs 201 pixels.
+    $this->assertEqualsWithDelta($width, $image->getImageWidth(), 3.0);
+  }
+
+  /** @return iterable<string, array{0: string, 1: int, 2?: bool}> font attribute, width of "Play again" in Scratch */
+  public static function scratchFonts(): iterable
+  {
+    yield 'Sans Serif' => ['font-family="Sans Serif"', 191];
+    yield 'Serif' => ['font-family="Serif"', 168];
+    yield 'Handwriting' => ['font-family="Handwriting"', 161];
+    yield 'Marker' => ['font-family="Marker"', 207];
+    yield 'Curly' => ['font-family="Curly"', 176];
+    yield 'Pixel' => ['font-family="Pixel"', 207];
+    yield 'Scratch' => ['font-family="Scratch"', 157];
+    yield 'Scratch 2, no font' => ['', 191, true];
+    yield 'Scratch 2, Helvetica' => ['font-family="Helvetica"', 191, true];
+    yield 'Scratch 2, Donegal' => ['font-family="Donegal"', 168, true];
+    yield 'Scratch 2, Gloria' => ['font-family="Gloria"', 161, true];
+    yield 'Scratch 2, Mystery' => ['font-family="Mystery"', 176, true];
+  }
+
   public function testLongSoundsBecomeMp3AndShortOnesStayWav(): void
   {
     $sox = new Process(['sox', '-h']);

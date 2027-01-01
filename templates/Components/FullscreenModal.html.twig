@@ -35,7 +35,7 @@ Wrapper template for a simple usage of fullscreen bootstrap modal
 {% endblock %}
 #}
 
-<div class="modal fade modal-full" id="{{ modal.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade modal-full" id="{{ modal.id }}" tabindex="-1" role="dialog" aria-labelledby="{{ modal.id }}-title" aria-hidden="true">
     <div class="modal-dialog full-modal-dialog" role="document">
         <div class="modal-content full-modal-content">
             <div class="modal-header modal-header-full mdc-top-app-bar__row">
@@ -48,7 +48,7 @@ Wrapper template for a simple usage of fullscreen bootstrap modal
                         {{ modal.left_action.icon|default('arrow_back') }}
                     </button>
                     {% endif %}
-                    <span class="mdc-top-app-bar__title">{{ modal.title }}</span>
+                    <span id="{{ modal.id }}-title" class="mdc-top-app-bar__title">{{ modal.title }}</span>
                 </section>
                 {% if modal.right_action|default() %}
                     <section class="mdc-top-app-bar__section mdc-top-app-bar__section--align-end">

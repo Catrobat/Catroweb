@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\System\Commands;
 
 use App\Moderation\LinkDetector;
+use App\User\ReindexUserProjects;
 use App\User\UserManager;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -13,6 +14,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * Usernames with links are rejected since the link check exists; this renames the accounts
@@ -30,6 +32,7 @@ class RenameLinkUsernamesCommand extends Command
     private readonly LinkDetector $link_detector,
     private readonly UserManager $user_manager,
     private readonly Connection $connection,
+    private readonly MessageBusInterface $bus,
   ) {
     parent::__construct();
   }
@@ -77,6 +80,7 @@ class RenameLinkUsernamesCommand extends Command
         }
         $user->setUsername($new_username);
         $this->user_manager->updateUser($user);
+        $this->bus->dispatch(new ReindexUserProjects($row['id']));
       }
     } while (self::BATCH_SIZE === count($rows));
 

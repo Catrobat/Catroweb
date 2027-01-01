@@ -38,6 +38,7 @@ use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\Notifications\NewProjectNotification;
 use App\DB\Entity\User\Notifications\RemixNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\MediaLibrary\MediaAssetRepository;
 use App\DB\Enum\AppealState;
 use App\DB\Enum\ReportState;
 use App\DB\Generator\MyUuidGenerator;
@@ -46,6 +47,7 @@ use App\Docs\Search\DocsSearchIndexer;
 use App\Moderation\ReportProcessor;
 use App\Project\CodeStatistics\CodeStatisticsParser;
 use App\Storage\FileHelper;
+use App\Storage\ScreenshotRepository;
 use App\System\Commands\DBUpdater\UpdateAchievementsCommand;
 use App\System\Commands\Helpers\CommandHelper;
 use App\System\Testing\Behat\ContextTrait;
@@ -91,8 +93,6 @@ class DataFixturesContext implements Context
   private array $projects = [];
 
   private array $featured_projects = [];
-
-  private array $media_files = [];
 
   private array $users = [];
 
@@ -246,21 +246,6 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
-  #[\Behat\Step\When('/^User "([^"]*)" is followed by "([^"]*)"$/')]
-  public function userIsFollowed(string $user_id, string $follow_ids_as_string): void
-  {
-    /** @var User|null $user */
-    $user = $this->getUserManager()->find($user_id);
-
-    $ids = explode(',', $follow_ids_as_string);
-    foreach ($ids as $id) {
-      /** @var User|null $followUser */
-      $followUser = $this->getUserManager()->find($id);
-      $user->addFollowing($followUser);
-      $this->getUserManager()->updateUser($user);
-    }
-  }
-
   #[\Behat\Step\When('/^User "([^"]*)" is followed by user "([^"]*)"$/')]
   public function userIsFollowedByUser(string $user_id, string $follow_id): void
   {
@@ -352,6 +337,9 @@ class DataFixturesContext implements Context
       $joinRequest->setUser($user);
       $joinRequest->setStudio($studio);
       $joinRequest->setStatus($joinRequestConfig['Status']);
+      if (isset($joinRequestConfig['created_at'])) {
+        $joinRequest->setCreatedAt(new \DateTime($joinRequestConfig['created_at'], new \DateTimeZone('UTC')));
+      }
       if (isset($joinRequestConfig['id'])) {
         MyUuidGenerator::setNextValue($joinRequestConfig['id']);
       }
@@ -408,7 +396,7 @@ class DataFixturesContext implements Context
       $maintenanceInformation->setLtmAdditionalInformation($maintenanceinformation_config['Additional Information']);
       $maintenanceInformation->setLtmCode('maintenanceinformations.maintenance_information.feature_'.$maintenanceinformation_config['Id']);
       $maintenanceInformation->setIcon($maintenanceinformation_config['Icon']);
-      $maintenanceInformation->setActive((bool) $maintenanceinformation_config['Active']);
+      $maintenanceInformation->setActive('true' === $maintenanceinformation_config['Active']);
       $maintenanceInformation->setInternalTitle($maintenanceinformation_config['Title']);
       $em->persist($maintenanceInformation);
     }
@@ -523,27 +511,28 @@ class DataFixturesContext implements Context
     }
   }
 
+  #[\Behat\Step\Given('/^project "([^"]*)" has a screenshot$/')]
+  public function projectHasAScreenshot(string $project_id): void
+  {
+    $this->service(ScreenshotRepository::class)->saveProjectAssets($this->FIXTURES_DIR.'AvatarImages/logo.png', $project_id);
+  }
+
+  #[\Behat\Step\Then('/^the images of project "([^"]*)" should( not)? be in the public folders$/')]
+  public function theImagesOfProjectShouldBeInThePublicFolders(string $project_id, string $not = ''): void
+  {
+    foreach (['catrobat.screenshot.dir', 'catrobat.thumbnail.dir'] as $dir) {
+      $images = glob($this->getSymfonyParameterAsString($dir).'screen_'.$project_id.'[-.]*');
+      Assert::assertIsArray($images);
+      Assert::assertSame('' === $not, [] !== $images, implode(', ', $images));
+    }
+  }
+
   #[\Behat\Step\Then('/^the following projects exist in the database:$/')]
   public function theFollowingProjectsExistInTheDatabase(TableNode $table): void
   {
     foreach ($table->getHash() as $config) {
       $this->assertProject($config);
     }
-  }
-
-  /**
-   * @throws \Exception
-   */
-  #[\Behat\Step\Given('/^there are "([^"]*)" similar projects$/')]
-  public function thereAreNumberOfSimilarProjects(string $num_of_projects): void
-  {
-    for ($project = 1; $project <= $num_of_projects; ++$project) {
-      $project_info = ['name' => 'basic '.$project];
-      $inserted_project = $this->insertProject($project_info, false);
-      $this->projects[] = $inserted_project;
-    }
-
-    $this->getManager()->flush();
   }
 
   public function getProjects(): array
@@ -554,11 +543,6 @@ class DataFixturesContext implements Context
   public function getFeaturedProjects(): array
   {
     return $this->featured_projects;
-  }
-
-  public function getMediaFiles(): array
-  {
-    return $this->media_files;
   }
 
   public function getUsers(): array
@@ -643,23 +627,6 @@ class DataFixturesContext implements Context
     }
 
     $this->getManager()->flush();
-  }
-
-  /**
-   * @throws \Exception
-   */
-  #[\Behat\Step\Given('/^I have a project "([^"]*)" with id "([^"]*)"$/')]
-  public function iHaveAProjectWithId(string $name, string $id): void
-  {
-    $config = [
-      'id' => $id,
-      'name' => $name,
-    ];
-    $this->insertProject($config);
-    $this->getFileRepository()->saveProjectZipFile(
-      new File($this->FIXTURES_DIR.'test.catrobat'),
-      $id
-    );
   }
 
   #[\Behat\Step\Given('/^project "([^"]*)" is not visible$/')]
@@ -850,7 +817,20 @@ class DataFixturesContext implements Context
 
       $em->persist($asset);
       $em->flush();
+
+      if (!empty($row['file'])) {
+        $this->service(MediaAssetRepository::class)->saveFile(new File($this->FIXTURES_DIR.$row['file']), $asset->getId(), $asset->getExtension());
+      }
     }
+  }
+
+  #[\Behat\Step\Then('the media asset :id should have :downloads downloads')]
+  public function theMediaAssetShouldHaveDownloads(string $id, string $downloads): void
+  {
+    $asset = $this->service(MediaAssetRepository::class)->find($id);
+    Assert::assertNotNull($asset, 'Media asset not found: '.$id);
+    $this->getManager()->refresh($asset);
+    Assert::assertEquals($downloads, $asset->getDownloads());
   }
 
   #[\Behat\Step\Given('/^there are flavors:$/')]
@@ -1334,6 +1314,50 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
+  /**
+   * Creates users Member1 … MemberN, who joined the studio one minute apart in that order.
+   */
+  #[\Behat\Step\Given('/^there are (\d+) members in the studio "([^"]*)"$/')]
+  public function thereAreMembersInTheStudio(string $count, string $studio_name): void
+  {
+    $users = [['name']];
+    $members = [['studio_name', 'user', 'created_on']];
+    $joined_after = new \DateTimeImmutable('2014-01-01 12:00');
+    for ($i = 1; $i <= (int) $count; ++$i) {
+      $users[] = ['Member'.$i];
+      $members[] = [$studio_name, 'Member'.$i, $joined_after->modify(sprintf('+%d minutes', $i))->format('Y-m-d H:i:s')];
+    }
+
+    $this->thereAreUsers(new TableNode($users));
+    /** @var list<list<string>> $member_rows */
+    $member_rows = $members;
+    $this->thereAreStudioUsers(new TableNode($member_rows));
+  }
+
+  /**
+   * Creates users Requester1 … RequesterN with pending join requests for the studio.
+   */
+  #[\Behat\Step\Given('/^there are (\d+) pending join requests for the studio "([^"]*)"$/')]
+  public function thereArePendingJoinRequestsForTheStudio(string $count, string $studio_name): void
+  {
+    $users = [['name']];
+    $requests = [['User', 'Studio', 'Status', 'created_at', 'id']];
+    $requested_at = new \DateTimeImmutable('2026-01-01 12:00', new \DateTimeZone('UTC'));
+    for ($i = 1; $i <= (int) $count; ++$i) {
+      $users[] = ['Requester'.$i];
+      $requests[] = [
+        'Requester'.$i,
+        $studio_name,
+        StudioJoinRequest::STATUS_PENDING,
+        $requested_at->modify(sprintf('+%d minutes', $i))->format('Y-m-d H:i:s'),
+        sprintf('00000000-0000-4000-8000-%012d', $i),
+      ];
+    }
+
+    $this->thereAreUsers(new TableNode($users));
+    $this->thereAreStudioJoinRequests(new TableNode($requests));
+  }
+
   #[\Behat\Step\Given('/^there are studio projects:$/')]
   public function thereAreStudioProjects(TableNode $table): void
   {
@@ -1356,6 +1380,9 @@ class DataFixturesContext implements Context
       $user = $this->getUserManager()->findUserByUsername($config['user']);
 
       $studio_project = $studioManager->addProjectToStudio($user, $studio, $project);
+      if (isset($config['created_on']) && '' !== $config['created_on']) {
+        $studio_project?->setCreatedOn(new \DateTime($config['created_on'], new \DateTimeZone('UTC')));
+      }
       $this->getManager()->persist($studio_project);
     }
 
@@ -1388,7 +1415,7 @@ class DataFixturesContext implements Context
         $comment->setStudio($studio);
         $comment->setText($config['comment']);
         $comment->setUser($user);
-        $comment->setUploadDate(new \DateTime());
+        $comment->setUploadDate(new \DateTime($config['upload_date'] ?? 'now'));
         $comment->setUsername($user->getUsername() ?? $config['user']);
         $this->getManager()->persist($comment);
       } else {
@@ -1575,7 +1602,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddBronzeUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:bronze_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'bronze_user'],
       [],
       'Updating user achievements'
     );
@@ -1585,7 +1612,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddSilverUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:silver_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'silver_user'],
       [],
       'Updating user achievements'
     );
@@ -1595,7 +1622,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddGoldUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:gold_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'gold_user'],
       [],
       'Updating user achievements'
     );
@@ -1605,7 +1632,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddDiamondUserAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:diamond_user'],
+      ['bin/console', 'catrobat:workflow:achievement', 'diamond_user'],
       [],
       'Updating user achievements'
     );
@@ -1635,7 +1662,7 @@ class DataFixturesContext implements Context
   public function iRunTheAddPerfectProfileAchievementsCommand(): void
   {
     CommandHelper::executeShellCommand(
-      ['bin/console', 'catrobat:workflow:achievement:perfect_profile'],
+      ['bin/console', 'catrobat:workflow:achievement', 'perfect_profile'],
       [],
       'Updating user achievements'
     );
@@ -1914,6 +1941,15 @@ class DataFixturesContext implements Context
     $this->getManager()->flush();
   }
 
+  #[\Behat\Step\Then('/^the project "([^"]*)" should( not)? be approved$/')]
+  public function theProjectShouldBeApproved(string $project_name, string $not = ''): void
+  {
+    $this->getManager()->clear(); // the request changed the row through another entity manager
+    $project = $this->getProjectManager()->findOneByName($project_name);
+    Assert::assertNotNull($project, sprintf('Project "%s" not found', $project_name));
+    Assert::assertSame('' === $not, $project->getApproved());
+  }
+
   #[\Behat\Step\Given('/^the comment "([^"]*)" is auto-hidden$/')]
   public function theCommentIsAutoHidden(string $comment_id): void
   {
@@ -2071,6 +2107,7 @@ class DataFixturesContext implements Context
   #[\Behat\Step\Then('/^moderation appeal "([^"]*)" should have state "([^"]*)"$/')]
   public function moderationAppealShouldHaveState(string $appeal_id, string $expected_state): void
   {
+    $this->getManager()->clear(); // the browser request changed the row in another process
     $appeal = $this->getManager()->find(ContentAppeal::class, $appeal_id);
     Assert::assertNotNull($appeal, sprintf('Appeal %s not found', $appeal_id));
     Assert::assertSame($this->parseAppealState($expected_state), $appeal->getState());
@@ -2091,21 +2128,6 @@ class DataFixturesContext implements Context
     }
   }
 
-  #[\Behat\Step\Then('/^moderation appeals for "([^"]*)" "([^"]*)" should all have state "([^"]*)"$/')]
-  public function moderationAppealsForContentShouldHaveState(string $content_type, string $content_id, string $expected_state): void
-  {
-    $appeals = $this->getManager()->getRepository(ContentAppeal::class)->findBy([
-      'content_type' => strtolower($content_type),
-      'content_id' => $content_id,
-    ]);
-    Assert::assertNotEmpty($appeals, sprintf('No appeals found for %s %s', $content_type, $content_id));
-
-    $expected = $this->parseAppealState($expected_state);
-    foreach ($appeals as $appeal) {
-      Assert::assertSame($expected, $appeal->getState());
-    }
-  }
-
   #[\Behat\Step\Then('/^the project "([^"]*)" should be (hidden|visible)$/')]
   public function theProjectShouldBeHiddenOrVisible(string $project_identifier, string $visibility): void
   {
@@ -2116,6 +2138,15 @@ class DataFixturesContext implements Context
 
     Assert::assertNotNull($project, sprintf('Project "%s" not found', $project_identifier));
     Assert::assertSame('hidden' === $visibility, $project->getAutoHidden());
+  }
+
+  #[\Behat\Step\Then('the project :id should have not_for_kids :value')]
+  public function theProjectShouldHaveNotForKids(string $id, string $value): void
+  {
+    $this->getManager()->clear(); // the browser request changed the row in another process
+    $project = $this->getProjectManager()->find($id);
+    Assert::assertNotNull($project, sprintf('Project "%s" not found', $id));
+    Assert::assertSame((int) $value, $project->getNotForKids());
   }
 
   #[\Behat\Step\Then('/^the comment "([^"]*)" should be (hidden|visible)$/')]

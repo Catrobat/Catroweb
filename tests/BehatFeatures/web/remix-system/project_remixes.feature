@@ -116,3 +116,23 @@ Feature: As a visitor I want to see the full remix graph inline on the program p
     And I wait 2500 milliseconds
     Then I should see a node with id "catrobat_7" having name "project 7" and username "Superman"
     And I should see an edge from "catrobat_5" to "catrobat_7"
+
+  Scenario: Opening the remix graph leaves the keyboard to the rest of the page
+    Given I am on "/app/project/1"
+    And I wait for the page to be loaded
+    When I click "#remix-graph-toggle"
+    And I wait for the element "#remix-graph-network canvas" to be visible
+    Then the remix graph keys pressed in "body" should not be blocked
+    And the remix graph keys pressed in "#remix-graph-network .vis-network" should be blocked
+
+  Scenario: The remix graph takes the focus on click, not when the mouse moves over it
+    Given I log in as "Gangster"
+    And I am on "/app/project/1"
+    And I wait for the page to be loaded
+    When I click "#remix-graph-toggle"
+    And I wait for the element "#remix-graph-network canvas" to be visible
+    And I click "#add-comment-button"
+    And I move the mouse over "#remix-graph-network canvas"
+    Then the element "#comment-message" should have focus
+    When I click "#remix-graph-network canvas"
+    Then the element "#remix-graph-network .vis-network" should have focus

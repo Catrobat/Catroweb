@@ -124,6 +124,11 @@
   background-color: #fff3cd;
   border: 1px solid #ffc107;
 }
+.studios-list-item--heading .studios-list-item--pill-declined {
+  color: #842029;
+  background-color: #f8d7da;
+  border: 1px solid #f1aeb5;
+}
 
 .studios-list-item--icons {
   display: flex;
@@ -163,8 +168,8 @@
 
 .studios-fab {
   position: fixed;
-  bottom: 2.5rem;
-  right: 1.5rem;
+  bottom: calc(2.5rem + env(safe-area-inset-bottom));
+  inset-inline-end: 1.5rem;
   z-index: 100;
   display: flex;
   align-items: center;
@@ -172,7 +177,7 @@
   padding: 0 1.25rem;
   height: 48px;
   border-radius: 24px;
-  background: var(--primary, #00acc1);
+  background: var(--primary-bg, var(--primary, #00acc1));
   color: var(--on-primary, #fff);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   text-decoration: none;

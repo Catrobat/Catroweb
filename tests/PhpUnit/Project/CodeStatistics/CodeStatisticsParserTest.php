@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Project\CodeStatistics;
 
 use App\Project\CodeStatistics\CodeStatisticsParser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -246,5 +247,41 @@ class CodeStatisticsParserTest extends TestCase
     $stats = $this->parser->parse($this->fixtures_path.'if_then_project.xml');
 
     self::assertSame(1, $stats->getScoreLogicalThinking());
+  }
+
+  #[DataProvider('provideEmbroideryBricks')]
+  public function testEmbroideryBricksAwardTheExtensionBonus(string $brick_type): void
+  {
+    $stats = $this->parser->parseXml('<program><brick type="'.$brick_type.'"/></program>');
+
+    self::assertSame(1, $stats->getScoreBonus());
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function provideEmbroideryBricks(): iterable
+  {
+    foreach (['StitchBrick', 'RunningStitchBrick', 'StopRunningStitchBrick', 'ZigZagStitchBrick', 'TripleStitchBrick', 'SewUpBrick', 'SetThreadColorBrick', 'WriteEmbroideryToFileBrick'] as $brick_type) {
+      yield $brick_type => [$brick_type];
+    }
+  }
+
+  #[DataProvider('provideFacePositionSensors')]
+  public function testFacePositionSensorsReachTheAdvancedInteractivityLevel(string $sensor): void
+  {
+    $stats = $this->parser->parseXml('<program><formula><type>SENSOR</type><value>'.$sensor.'</value></formula></program>');
+
+    self::assertSame(3, $stats->getScoreUserInteractivity());
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function provideFacePositionSensors(): iterable
+  {
+    foreach (['FACE_X', 'FACE_Y', 'FACE_X_POSITION', 'FACE_Y_POSITION'] as $sensor) {
+      yield $sensor => [$sensor];
+    }
   }
 }

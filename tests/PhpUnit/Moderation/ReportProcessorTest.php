@@ -6,8 +6,10 @@ namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
+use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\DB\EntityRepository\Moderation\ContentReportRepository;
 use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportState;
@@ -18,6 +20,7 @@ use App\Moderation\ReportProcessor;
 use App\Moderation\TrustScoreCalculator;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\RateLimiter\LimiterInterface;
@@ -38,9 +41,11 @@ final class ReportProcessorTest extends TestCase
     ?EntityManagerInterface $entity_manager = null,
     ?RateLimiterFactoryInterface $burst_limiter = null,
     ?RateLimiterFactoryInterface $daily_limiter = null,
+    ?ContentModerationActionRepository $action_repository = null,
   ): ReportProcessor {
     return new ReportProcessor(
       $report_repository ?? $this->createStub(ContentReportRepository::class),
+      $action_repository ?? $this->createStub(ContentModerationActionRepository::class),
       $trust_calculator ?? $this->createStub(TrustScoreCalculator::class),
       $auto_moderation ?? $this->createStub(AutoModerationService::class),
       $visibility_manager ?? $this->createStub(ContentVisibilityManager::class),
@@ -926,6 +931,158 @@ final class ReportProcessorTest extends TestCase
     $this->assertFalse($reported_user->getProfileHidden());
     $this->assertSame(ReportState::Accepted->value, $related->getState());
     $this->assertOwnerWarned($persisted, $reported_user, 'user', 'Warned');
+  }
+
+  /**
+   * @param ContentType $content_type    type of the hidden content
+   * @param bool        $hidden_by_admin whether an admin's hide or ban stands
+   * @param string      $audit_action    the expected audit row
+   */
+  #[Group('unit')]
+  #[DataProvider('provideRejectedReportsOnHiddenContent')]
+  public function testRejectLiftsACommunityHideButNotAnAdminsDecision(ContentType $content_type, bool $hidden_by_admin, string $audit_action): void
+  {
+    // The community needs several reports to hide something, so another one is still pending.
+    [$report, $related] = $this->createPendingReports($content_type->value, 'content-id');
+
+    $visibility = $this->createMock(ContentVisibilityManager::class);
+    $visibility->method('isContentHidden')->willReturn(true);
+    $visibility->expects($hidden_by_admin ? $this->never() : $this->once())->method('showContent')->with($content_type, 'content-id');
+
+    $report_repo = $this->createStub(ContentReportRepository::class);
+    $report_repo->method('findReportsForContent')->willReturn([$report, $related]);
+    $action_repo = $this->createStub(ContentModerationActionRepository::class);
+    $action_repo->method('isHiddenByAdmin')->willReturn($hidden_by_admin);
+
+    $persisted = [];
+    $processor = $this->buildProcessor(
+      report_repository: $report_repo,
+      visibility_manager: $visibility,
+      entity_manager: $this->createRecordingEntityManager($persisted, new User()),
+      action_repository: $action_repo,
+    );
+
+    $processor->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT);
+
+    $this->assertSame(ReportState::Rejected->value, $report->getState());
+    $this->assertSame(ReportState::Rejected->value, $related->getState());
+    $audits = array_values(array_filter($persisted, static fn (object $e): bool => $e instanceof ContentModerationAction));
+    $this->assertCount(1, $audits);
+    $this->assertSame($audit_action, $audits[0]->getAction());
+  }
+
+  /**
+   * @return \Generator<string, array{ContentType, bool, string}>
+   */
+  public static function provideRejectedReportsOnHiddenContent(): \Generator
+  {
+    yield 'project hidden by the community' => [ContentType::Project, false, ContentModerationAction::ACTION_ADMIN_REVERSED];
+    yield 'project hidden by an admin' => [ContentType::Project, true, ContentModerationAction::ACTION_REPORT_REJECTED];
+    yield 'account hidden by the community' => [ContentType::User, false, ContentModerationAction::ACTION_ADMIN_REVERSED];
+    yield 'account banned by an admin' => [ContentType::User, true, ContentModerationAction::ACTION_REPORT_REJECTED];
+  }
+
+  #[Group('unit')]
+  public function testOnlyTheReportersOfResolvedReportsAreNotified(): void
+  {
+    [$report, $related] = $this->createPendingReports('project', 'project-123');
+    $report->setReporter($this->createUserStub('reporter-1'));
+    $related->setReporter($this->createUserStub('reporter-2'));
+    // Accepted long ago, its reporter was told so then.
+    [$earlier] = $this->createPendingReports('project', 'project-123');
+    $earlier->setId('report-0');
+    $earlier->setReporter($this->createUserStub('reporter-0'));
+    $earlier->setState(ReportState::Accepted->value);
+
+    $report_repo = $this->createStub(ContentReportRepository::class);
+    $report_repo->method('findReportsForContent')->willReturn([$earlier, $report, $related]);
+
+    $persisted = [];
+    $processor = $this->buildProcessor(
+      report_repository: $report_repo,
+      entity_manager: $this->createRecordingEntityManager($persisted, null),
+    );
+
+    $processor->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT);
+
+    $notified = [];
+    foreach ($persisted as $entity) {
+      if ($entity instanceof ModerationNotification) {
+        $notified[(string) $entity->getUser()->getId()] = $entity->getModerationAction();
+      }
+    }
+    $this->assertSame(['reporter-1' => 'report_rejected', 'reporter-2' => 'report_rejected'], $notified);
+    $this->assertSame(ReportState::Accepted->value, $earlier->getState());
+  }
+
+  /**
+   * @param bool   $hidden_by_admin whether an admin's hide stands, so the project stays hidden
+   * @param string $reject_audit    the audit row of the reject itself
+   */
+  #[Group('unit')]
+  #[DataProvider('provideRejectNotForKids')]
+  public function testRejectNotForKidsRejectsLikeRejectAndMarksTheProject(bool $hidden_by_admin, string $reject_audit): void
+  {
+    [$report, $related] = $this->createPendingReports('project', 'project-123');
+    $report->setReporter($this->createUserStub('reporter-1'));
+    $related->setReporter($this->createUserStub('reporter-2'));
+    $project = new Project();
+
+    $visibility = $this->createMock(ContentVisibilityManager::class);
+    $visibility->method('isContentHidden')->willReturn(true);
+    $visibility->method('getContentOwnerId')->willReturn('owner-id');
+    $visibility->expects($hidden_by_admin ? $this->never() : $this->once())->method('showContent')->with(ContentType::Project, 'project-123');
+
+    $report_repo = $this->createStub(ContentReportRepository::class);
+    $report_repo->method('findReportsForContent')->willReturn([$report, $related]);
+    $action_repo = $this->createStub(ContentModerationActionRepository::class);
+    $action_repo->method('isHiddenByAdmin')->willReturn($hidden_by_admin);
+
+    $persisted = [];
+    $em = $this->createStub(EntityManagerInterface::class);
+    $owner = $this->createUserStub('owner-id');
+    $em->method('find')->willReturnCallback(static fn (string $class): object => Project::class === $class ? $project : $owner);
+    $em->method('persist')->willReturnCallback(static function (object $entity) use (&$persisted): void {
+      $persisted[] = $entity;
+    });
+
+    $processor = $this->buildProcessor(report_repository: $report_repo, visibility_manager: $visibility, entity_manager: $em, action_repository: $action_repo);
+    $processor->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
+
+    $this->assertSame(Project::NOT_FOR_KIDS_MODERATOR, $project->getNotForKids());
+    $this->assertSame(ReportState::Rejected->value, $report->getState());
+    $this->assertSame(ReportState::Rejected->value, $related->getState());
+    $audits = array_map(static fn (ContentModerationAction $a): string => $a->getAction(), array_values(array_filter($persisted, static fn (object $e): bool => $e instanceof ContentModerationAction)));
+    $this->assertSame([$reject_audit, ContentModerationAction::ACTION_ADMIN_NOT_FOR_KIDS], $audits);
+    $notified = [];
+    foreach ($persisted as $entity) {
+      if ($entity instanceof ModerationNotification) {
+        $notified[(string) $entity->getUser()->getId()] = $entity->getModerationAction();
+      }
+    }
+    $this->assertSame(['reporter-1' => 'report_rejected', 'reporter-2' => 'report_rejected'], $notified, 'the reporters are told, the owner is not');
+  }
+
+  /**
+   * @return \Generator<string, array{bool, string}>
+   */
+  public static function provideRejectNotForKids(): \Generator
+  {
+    yield 'hidden by the community' => [false, ContentModerationAction::ACTION_ADMIN_REVERSED];
+    yield 'hidden by an admin' => [true, ContentModerationAction::ACTION_REPORT_REJECTED];
+  }
+
+  #[Group('unit')]
+  public function testRejectNotForKidsRefusesOtherContent(): void
+  {
+    [$report] = $this->createPendingReports('comment', '42');
+
+    try {
+      $this->buildProcessor()->resolveReport($report, $this->createUserStub('admin-id'), ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS);
+      $this->fail('Expected an InvalidArgumentException');
+    } catch (\InvalidArgumentException) {
+      $this->assertSame(ReportState::New->value, $report->getState());
+    }
   }
 
   #[Group('unit')]

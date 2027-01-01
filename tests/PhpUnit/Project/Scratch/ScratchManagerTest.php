@@ -7,6 +7,7 @@ namespace Tests\PhpUnit\Project\Scratch;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\System\BackgroundJobRepository;
+use App\Moderation\TextSanitizer;
 use App\Project\ProjectManager;
 use App\Project\Scratch\Converter\ScratchConversionException;
 use App\Project\Scratch\Converter\ScratchFetcher;
@@ -45,7 +46,8 @@ final class ScratchManagerTest extends TestCase
 
     $manager = new ScratchManager($project_manager, $this->createStub(UserManager::class), $fetcher,
       $this->createStub(ScratchToCatrobatConverter::class), new NullLogger(), $this->createStub(Connection::class),
-      $this->createStub(EntityManagerInterface::class), $this->createStub(BackgroundJobRepository::class), $this->createStub(MessageBusInterface::class));
+      $this->createStub(EntityManagerInterface::class), $this->createStub(BackgroundJobRepository::class), $this->createStub(MessageBusInterface::class),
+      $this->createStub(TextSanitizer::class));
 
     try {
       $this->assertSame($existing, $manager->importProject(7, static function (): void {}, null));
@@ -60,5 +62,44 @@ final class ScratchManagerTest extends TestCase
     yield 'made by the first converter, before versions were stored' => [null, true];
     yield 'made by an older converter' => [ScratchToCatrobatConverter::VERSION - 1, true];
     yield 'made by the current converter' => [ScratchToCatrobatConverter::VERSION, false];
+  }
+
+  #[DataProvider('titlesStoredUnderATakenName')]
+  public function testATitleStoredUnderATakenNameGetsTheScratchId(string $title, string $stored): void
+  {
+    $author = new User();
+    $namesake = new Project();
+    $namesake->setName($stored);
+    $namesake->setScratchId(6);
+    $project_manager = $this->createStub(ProjectManager::class);
+    // Names match exactly, as in the real lookup.
+    $project_manager->method('findOneByNameAndUser')->willReturnCallback(
+      static fn (string $name): ?Project => $namesake->getName() === $name ? $namesake : null
+    );
+    $user_manager = $this->createStub(UserManager::class);
+    $user_manager->method('createUserFromScratch')->willReturn($author);
+    $sanitizer = $this->createStub(TextSanitizer::class);
+    $sanitizer->method('sanitize')->willReturnCallback(static fn (string $text): string => str_replace("\u{200B}", '', $text));
+
+    $fetcher = $this->createMock(ScratchFetcher::class);
+    $fetcher->method('fetchMetadata')->willReturn(['title' => $title, 'author' => []]);
+    $fetcher->expects($this->once())->method('fetchProject')
+      ->with(7, $this->callback(static fn (array $metadata): bool => 'Foo (7)' === $metadata['title']))
+      ->willThrowException(new ScratchConversionException('stop'))
+    ;
+
+    $manager = new ScratchManager($project_manager, $user_manager, $fetcher,
+      $this->createStub(ScratchToCatrobatConverter::class), new NullLogger(), $this->createStub(Connection::class),
+      $this->createStub(EntityManagerInterface::class), $this->createStub(BackgroundJobRepository::class), $this->createStub(MessageBusInterface::class), $sanitizer);
+
+    $this->expectExceptionMessage('stop');
+    $manager->importProject(7, static function (): void {}, null);
+  }
+
+  /** @return iterable<string, array{string, string}> */
+  public static function titlesStoredUnderATakenName(): iterable
+  {
+    yield 'with a space at the end, which is stored too' => ['Foo ', 'Foo '];
+    yield 'with an invisible character, which is not stored' => ["Foo\u{200B}", 'Foo'];
   }
 }

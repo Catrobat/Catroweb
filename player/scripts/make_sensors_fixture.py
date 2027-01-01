@@ -3,13 +3,13 @@ Usage: python3 make_sensors_fixture.py <testSetTransparency.catrobat> <out.catro
 
 Before the first script's finish brick: vibrate for 0.3 s, wait until the readings are in, then assert that the rounded sensor values,
 joined by spaces, are those of the phone scripts/sensors_check.py emulates (inclination x and y, compass direction,
-acceleration x, y and z, latitude, longitude), and that the loudness is above 0."""
+acceleration x, y and z, latitude, longitude, day, hour), and that the loudness is above 0."""
 import sys
 import zipfile
 
 SENSORS = ["X_INCLINATION", "Y_INCLINATION", "COMPASS_DIRECTION", "X_ACCELERATION", "Y_ACCELERATION",
-           "Z_ACCELERATION", "LATITUDE", "LONGITUDE"]
-EXPECTED = "30 20 90 1 2 3 47 15"
+           "Z_ACCELERATION", "LATITUDE", "LONGITUDE", "DATE_DAY", "TIME_HOUR"]
+EXPECTED = "30 20 90 1 2 3 47 15 2 1"
 
 
 def node(type_, value, left="", right=""):

@@ -6,21 +6,24 @@ namespace Tests\PhpUnit\Project;
 
 use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\Project\Special\ExampleProject;
 use App\DB\Entity\User\User;
-use App\DB\EntityRepository\Project\ExtensionRepository;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\EntityRepository\Project\Special\ExampleRepository;
 use App\DB\EntityRepository\Project\Special\FeaturedRepository;
 use App\DB\EntityRepository\Project\TagRepository;
 use App\Project\AddProjectRequest;
+use App\Project\CatrobatFile\CatrobatFileCompressor;
 use App\Project\CatrobatFile\CatrobatFileExtractor;
 use App\Project\CatrobatFile\CatrobatFileSanitizer;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
 use App\Project\CatrobatFile\ProjectFileRepository;
+use App\Project\CatrobatFile\ProjectZipReconstructor;
 use App\Project\Event\ProjectAfterInsertEvent;
 use App\Project\Event\ProjectBeforeInsertEvent;
 use App\Project\Event\ProjectBeforePersistEvent;
+use App\Project\Event\ProjectFilesStoredEvent;
 use App\Project\ProjectDeduplicationService;
 use App\Project\ProjectManager;
 use App\Security\Malware\MalwareScanner;
@@ -40,7 +43,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\HttpFoundation\File\File;
+use Symfony\Component\Lock\Key;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 /**
  * @internal
@@ -78,7 +85,6 @@ class ProjectManagerTest extends TestCase
     $this->createStub(ExampleRepository::class);
     $this->createStub(LoggerInterface::class);
     $this->createStub(RequestHelper::class);
-    $this->createStub(ExtensionRepository::class);
     $this->createStub(CatrobatFileSanitizer::class);
     $this->createStub(NotificationManager::class);
     $this->createStub(Security::class);
@@ -130,19 +136,21 @@ class ProjectManagerTest extends TestCase
     ?NotificationManager $notification_service = null,
     ?ProjectDeduplicationService $deduplication_service = null,
     string $extract_dir = '',
+    ?Security $security = null,
+    ?LockFactory $locks = null,
+    ?ExampleRepository $example_repository = null,
   ): ProjectManager {
     $file_extractor = $this->createStub(CatrobatFileExtractor::class);
     $file_extractor->method('getExtractDir')->willReturn($extract_dir);
     $program_repository ??= $this->createStub(ProjectRepository::class);
     $tag_repository = $this->createStub(TagRepository::class);
     $featured_repository = $this->createStub(FeaturedRepository::class);
-    $example_repository = $this->createStub(ExampleRepository::class);
+    $example_repository ??= $this->createStub(ExampleRepository::class);
     $logger = $this->createStub(LoggerInterface::class);
     $app_request = $this->createStub(RequestHelper::class);
-    $extension_repository = $this->createStub(ExtensionRepository::class);
     $catrobat_file_sanitizer = $this->createStub(CatrobatFileSanitizer::class);
     $notification_service ??= $this->createStub(NotificationManager::class);
-    $security = $this->createStub(Security::class);
+    $security ??= $this->createStub(Security::class);
 
     if (null === $malware_scanner) {
       $malware_scanner = $this->createStub(MalwareScanner::class);
@@ -168,14 +176,129 @@ class ProjectManagerTest extends TestCase
       $event_dispatcher ?? $this->event_dispatcher,
       $logger,
       $app_request,
-      $extension_repository,
       $catrobat_file_sanitizer,
       $notification_service,
       $security,
       $malware_scanner,
       $deduplication_service ?? $this->createStub(ProjectDeduplicationService::class),
       $this->createStub(\App\Storage\Images\ImageVariantUrlBuilder::class),
+      $locks ?? new LockFactory(new InMemoryStore()),
     );
+  }
+
+  public function testTheMaxVersionOfTheExampleCategoryIsNotPassedAsThePlatform(): void
+  {
+    $example = new ExampleProject();
+
+    $example_repository = $this->createMock(ExampleRepository::class);
+    $example_repository->expects($this->once())
+      ->method('getExampleProjects')
+      ->with(false, 'pocketcode', 10, 5, null, '0.999', null)
+      ->willReturn([$example])
+    ;
+
+    $manager = $this->createProjectManagerWithMocks(example_repository: $example_repository);
+
+    $this->assertSame([$example], $manager->getProjects('example', '0.999', 10, 5, 'pocketcode'));
+  }
+
+  public function testTheExampleListAndCountLeaveOutNotForKidsProjectsOfOthersForAMinor(): void
+  {
+    $minor = $this->createStub(User::class);
+    $minor->method('isMinor')->willReturn(true);
+    $minor->method('getId')->willReturn('minor-1');
+    $security = $this->createStub(Security::class);
+    $security->method('getUser')->willReturn($minor);
+
+    $example_repository = $this->createMock(ExampleRepository::class);
+    $example_repository->expects($this->once())
+      ->method('getExampleProjects')
+      ->with(false, 'pocketcode', 10, 0, null, '0.999', 'minor-1')
+      ->willReturn([])
+    ;
+    $example_repository->expects($this->once())
+      ->method('getExampleProjectsCount')
+      ->with(false, 'pocketcode', '0.999', 'minor-1')
+      ->willReturn(3)
+    ;
+
+    $manager = $this->createProjectManagerWithMocks(security: $security, example_repository: $example_repository);
+
+    $this->assertSame([], $manager->getProjects('example', '0.999', 10, 0, 'pocketcode'));
+    $this->assertSame(3, $manager->getProjectsCount('example', '0.999', 'pocketcode'));
+  }
+
+  public function testTheMinorFilterKeepsExampleProjectsAndHidesNotForKidsProjects(): void
+  {
+    $minor = $this->createStub(User::class);
+    $minor->method('isMinor')->willReturn(true);
+    $security = $this->createStub(Security::class);
+    $security->method('getUser')->willReturn($minor);
+
+    $example = new ExampleProject();
+    $kids_project = new Project();
+    $not_for_kids_project = (new Project())->setNotForKids(1);
+
+    $manager = $this->createProjectManagerWithMocks(security: $security);
+
+    $this->assertSame(
+      [$example, $kids_project],
+      $manager->filterNotSafeForMinors([$example, $kids_project, $not_for_kids_project])
+    );
+  }
+
+  #[DataProvider('provideViewersOfProjects')]
+  public function testWhatBelongsToAHiddenProjectIsOnlyForItsOwnerAndAdmins(string $viewer, bool $visible, bool $auto_hidden, bool $readable, bool $images_visible): void
+  {
+    $owner = new User();
+    $project = new Project();
+    $project->setUser($owner);
+    $project->setVisible($visible);
+    $project->setAutoHidden($auto_hidden);
+
+    $repository = $this->createStub(ProjectRepository::class);
+    $repository->method('find')->willReturnMap([['1', null, null, $project]]);
+    $security = $this->createStub(Security::class);
+    $security->method('getUser')->willReturn(match ($viewer) {
+      'guest' => null,
+      'owner' => $owner,
+      default => new User(),
+    });
+    $security->method('isGranted')->willReturnCallback(static fn (string $role): bool => match ($viewer) {
+      'admin' => 'ROLE_ADMIN' === $role,
+      'approval admin' => 'ROLE_ADMIN_BLOCK_PROJECTS_APPROVE_ALL' === $role,
+      'projects admin' => 'ROLE_ADMIN_BLOCK_PROJECTS_OVERVIEW_ALL' === $role,
+      'featured admin' => 'ROLE_ADMIN_BLOCK_FEATURED_BANNERS_ALL' === $role,
+      default => false,
+    });
+    $project_manager = $this->createProjectManagerWithMocks(program_repository: $repository, security: $security);
+
+    $this->assertSame($readable ? $project : null, $project_manager->findProjectIfReadableByCurrentUser('1'));
+    $this->assertSame($images_visible, $project_manager->areImagesVisibleToCurrentUser('1'));
+    $this->assertNull($project_manager->findProjectIfReadableByCurrentUser('2'), 'no such project');
+    $this->assertFalse($project_manager->areImagesVisibleToCurrentUser('2'), 'no such project');
+  }
+
+  /**
+   * @return iterable<string, array{string, bool, bool, bool, bool}>
+   */
+  public static function provideViewersOfProjects(): iterable
+  {
+    // Viewer => may read what belongs to a hidden project, may see its images
+    $viewers = [
+      'guest' => [false, false],
+      'other user' => [false, false],
+      'featured admin' => [false, false],
+      'approval admin' => [false, true],
+      'projects admin' => [false, true],
+      'owner' => [true, true],
+      'admin' => [true, true],
+    ];
+    foreach ($viewers as $viewer => [$readable, $images_visible]) {
+      yield $viewer.', deleted project' => [$viewer, false, false, $readable, $images_visible];
+      yield $viewer.', hidden by moderation' => [$viewer, true, true, $readable, $images_visible];
+      yield $viewer.', visible project' => [$viewer, true, false, true, true];
+    }
   }
 
   /**
@@ -262,6 +385,53 @@ class ProjectManagerTest extends TestCase
     }
   }
 
+  #[DataProvider('provideNewUploadAndUpdate')]
+  public function testAnUploadWhoseZipCannotBeStoredChangesNothing(bool $is_update): void
+  {
+    $old_project = new Project();
+    $old_project->setId('1');
+    $old_project->setName('TestProject');
+    $old_project->setDescription('old description');
+    $repository = $this->createStub(ProjectRepository::class);
+    $repository->method('findBy')->willReturn($is_update ? [$old_project] : []);
+    $committed = false;
+    $entity_manager = $this->createStub(EntityManager::class);
+    $entity_manager->method('persist')->willReturnCallback(static fn (Project $project) => $project->setId('1'));
+    $entity_manager->method('commit')->willReturnCallback(static function () use (&$committed): void {
+      $committed = true;
+    });
+    $event_dispatcher = $this->createStub(EventDispatcherInterface::class);
+    $event_dispatcher->method('dispatch')->willReturn($this->programBeforeInsertEvent);
+
+    $zip_dir = sys_get_temp_dir().'/catroweb_no_zip_'.uniqid();
+    mkdir($zip_dir);
+    $file_repository = new ProjectFileRepository($zip_dir.'/', $zip_dir.'/', new CatrobatFileCompressor());
+    // A file in place of the directory: nothing can be stored there.
+    rmdir($zip_dir);
+    touch($zip_dir);
+
+    try {
+      $this->createProjectManagerWithMocks(
+        file_repository: $file_repository,
+        entity_manager: $entity_manager,
+        event_dispatcher: $event_dispatcher,
+        program_repository: $repository,
+      )->addProject($this->request);
+      $this->fail('The upload was accepted');
+    } catch (IOException) {
+      $this->assertFalse($committed, 'The project was saved without its files');
+      $this->assertSame('old description', $old_project->getDescription());
+    } finally {
+      unlink($zip_dir);
+    }
+  }
+
+  public static function provideNewUploadAndUpdate(): \Generator
+  {
+    yield 'new upload' => [false];
+    yield 'update' => [true];
+  }
+
   public function testARejectedUploadLeavesNoExtractionBehind(): void
   {
     $private = sys_get_temp_dir().'/catroweb_rejected_'.uniqid().'/';
@@ -306,7 +476,8 @@ class ProjectManagerTest extends TestCase
   {
     $existing = $update ? (new Project())->setUploadIp('192.0.2.1') : null;
     $repository = $this->createStub(ProjectRepository::class);
-    $repository->method('findOneBy')->willReturn($existing);
+    $existing?->setName('TestProject');
+    $repository->method('findBy')->willReturn(null === $existing ? [] : [$existing]);
     $entity_manager = $this->createStub(EntityManager::class);
     $entity_manager->method('persist')->willReturnCallback(static function (Project $project): void {
       $project->setId('1');
@@ -339,7 +510,8 @@ class ProjectManagerTest extends TestCase
     $owner->addFollower(new User());
     $existing = (new Project())->setUser($owner)->setUploadedAt(new \DateTime('2025-12-22 10:58:18'));
     $repository = $this->createStub(ProjectRepository::class);
-    $repository->method('findOneBy')->willReturn($existing);
+    $existing->setName('TestProject');
+    $repository->method('findBy')->willReturn([$existing]);
     $entity_manager = $this->createStub(EntityManager::class);
     $entity_manager->method('persist')->willReturnCallback(static function (Project $project): void {
       $project->setId('1');
@@ -382,7 +554,8 @@ class ProjectManagerTest extends TestCase
 
     $file_repository = $this->createMock(ProjectFileRepository::class);
     $file_repository->zip_dir = sys_get_temp_dir().'/catroweb_test_zips/';
-    $file_repository->expects($this->atLeastOnce())->method('saveProjectZipFile')->with($file, 1);
+    $file_repository->expects($this->once())->method('stageProjectZipFile')->with($file)->willReturn('/tmp/staged-zip');
+    $file_repository->expects($this->once())->method('publishStagedZipFile')->with('/tmp/staged-zip', '1');
 
     $event_dispatcher = $this->createMock(EventDispatcherInterface::class);
     $event_dispatcher->expects($this->atLeastOnce())->method('dispatch')->willReturn($this->programBeforeInsertEvent);
@@ -461,8 +634,9 @@ class ProjectManagerTest extends TestCase
 
     $old_project = new Project();
     $old_project->setId('1');
+    $old_project->setName('TestProject');
     $program_repository = $this->createStub(ProjectRepository::class);
-    $program_repository->method('findOneBy')->willReturn($is_update ? $old_project : null);
+    $program_repository->method('findBy')->willReturn($is_update ? [$old_project] : []);
 
     $entity_manager = $this->createMock(EntityManager::class);
     $entity_manager->method('persist')->willReturnCallback(static fn (Project $project) => $project->setId('1'));
@@ -484,7 +658,9 @@ class ProjectManagerTest extends TestCase
     $event_dispatcher->method('dispatch')->willReturn($this->programBeforeInsertEvent);
 
     $file_repository = $this->createMock(ProjectFileRepository::class);
-    $file_repository->expects($this->never())->method('saveProjectZipFile');
+    $staged_zip = (string) tempnam(sys_get_temp_dir(), 'staged');
+    $file_repository->expects($this->once())->method('stageProjectZipFile')->willReturn($staged_zip);
+    $file_repository->expects($this->never())->method('publishStagedZipFile');
 
     $result = $this->createProjectManagerWithMocks(
       file_repository: $file_repository,
@@ -496,6 +672,7 @@ class ProjectManagerTest extends TestCase
     )->addProject($this->request);
 
     $this->assertNull($result);
+    $this->assertFileDoesNotExist($staged_zip);
   }
 
   public static function provideScreenshotFailures(): \Generator
@@ -657,9 +834,13 @@ class ProjectManagerTest extends TestCase
     ;
 
     $event_dispatcher = $this->createMock(EventDispatcherInterface::class);
-    $event_dispatcher->expects($this->atLeastOnce())->method('dispatch')->willReturn($this->programBeforeInsertEvent);
     $event_dispatcher->expects($this->atLeastOnce())->method('dispatch')
-      ->willReturn($this->programBeforeInsertEvent, $this->createStub(ProjectBeforePersistEvent::class), $this->programAfterInsertEvent)
+      ->willReturn(
+        $this->programBeforeInsertEvent,
+        $this->createStub(ProjectBeforePersistEvent::class),
+        $this->programAfterInsertEvent,
+        $this->createStub(ProjectFilesStoredEvent::class),
+      )
     ;
 
     $program_manager = $this->createProjectManagerWithMocks(
@@ -668,5 +849,129 @@ class ProjectManagerTest extends TestCase
     );
 
     $this->assertInstanceOf(Project::class, $program_manager->addProject($this->request));
+  }
+
+  public function testDispatchesProjectFilesStoredEventAfterExtractedFilesAreMoved(): void
+  {
+    $base_dir = sys_get_temp_dir().'/pm-files-stored-'.bin2hex(random_bytes(4));
+    $extract_dir = $base_dir.'/extract/';
+    $upload_dir = $base_dir.'/upload/';
+    mkdir($extract_dir, 0o777, true);
+    mkdir($upload_dir, 0o777, true);
+    file_put_contents($upload_dir.'code.xml', '<program><header><programName>New</programName></header></program>');
+
+    try {
+      $extracted_file = $this->createStub(ExtractedCatrobatFile::class);
+      $extracted_file->method('getName')->willReturn('New');
+      $extracted_file->method('getDescription')->willReturn('');
+      $extracted_file->method('getPath')->willReturn($upload_dir);
+      $extracted_file->method('getLanguageVersion')->willReturn('1.0');
+      $extracted_file->method('getApplicationVersion')->willReturn('1.0');
+
+      $query = $this->createStub(\Doctrine\ORM\Query::class);
+      $qb = $this->createStub(\Doctrine\ORM\QueryBuilder::class);
+      $qb->method('update')->willReturnSelf();
+      $qb->method('set')->willReturnSelf();
+      $qb->method('where')->willReturnSelf();
+      $qb->method('setParameter')->willReturnSelf();
+      $qb->method('getQuery')->willReturn($query);
+
+      $entity_manager = $this->createStub(EntityManager::class);
+      $entity_manager->method('persist')->willReturnCallback(static function (Project $project): void {
+        $project->setId('proj-1');
+      });
+      $entity_manager->method('createQueryBuilder')->willReturn($qb);
+
+      $saw_code_xml = false;
+      $event_dispatcher = $this->createMock(EventDispatcherInterface::class);
+      $event_dispatcher->expects($this->atLeastOnce())
+        ->method('dispatch')
+        ->willReturnCallback(static function (object $event) use ($extract_dir, &$saw_code_xml): object {
+          if ($event instanceof ProjectFilesStoredEvent) {
+            $saw_code_xml = is_file($extract_dir.'proj-1/code.xml');
+          }
+
+          return $event;
+        })
+      ;
+
+      $program_manager = $this->createProjectManagerWithMocks(
+        entity_manager: $entity_manager,
+        event_dispatcher: $event_dispatcher,
+        extracted_file: $extracted_file,
+        extract_dir: $extract_dir,
+      );
+
+      $program_manager->addProject($this->request);
+
+      $this->assertTrue($saw_code_xml, 'code.xml must already be in the extracted project dir when ProjectFilesStoredEvent is dispatched');
+    } finally {
+      (new \Symfony\Component\Filesystem\Filesystem())->remove($base_dir);
+    }
+  }
+
+  public function testAddProjectAcquiresSharedProjectZipLockAroundZipReplacement(): void
+  {
+    /** @var \ArrayObject<int, string> $events */
+    $events = new \ArrayObject();
+    $locks = new LockFactory(new class($events) extends InMemoryStore {
+      /** @param \ArrayObject<int, string> $events */
+      public function __construct(private readonly \ArrayObject $events)
+      {
+      }
+
+      #[\Override]
+      public function save(Key $key): void
+      {
+        $this->events->append('lock:'.(string) $key);
+        parent::save($key);
+      }
+
+      #[\Override]
+      public function delete(Key $key): void
+      {
+        $this->events->append('unlock:'.(string) $key);
+        parent::delete($key);
+      }
+    });
+
+    $entity_manager = $this->createStub(EntityManager::class);
+    $entity_manager->method('persist')->willReturnCallback(static function (Project $project): void {
+      $project->setId('1');
+    });
+
+    $file_repository = $this->createMock(ProjectFileRepository::class);
+    $file_repository->zip_dir = sys_get_temp_dir().'/';
+    $file_repository->expects($this->once())
+      ->method('stageProjectZipFile')
+      ->willReturnCallback(static function () use ($events): string {
+        $events->append('stage_zip');
+
+        return '/tmp/staged-zip';
+      })
+    ;
+    $file_repository->expects($this->once())
+      ->method('publishStagedZipFile')
+      ->with('/tmp/staged-zip', '1')
+      ->willReturnCallback(static function () use ($events): void {
+        $events->append('publish_zip');
+      })
+    ;
+
+    $event_dispatcher = $this->createStub(EventDispatcherInterface::class);
+    $event_dispatcher->method('dispatch')->willReturnCallback(
+      fn (object $event): object => $event instanceof ProjectBeforeInsertEvent ? $this->programBeforeInsertEvent : $event
+    );
+
+    $program_manager = $this->createProjectManagerWithMocks(
+      file_repository: $file_repository,
+      entity_manager: $entity_manager,
+      event_dispatcher: $event_dispatcher,
+      locks: $locks,
+    );
+
+    $this->assertInstanceOf(Project::class, $program_manager->addProject($this->request));
+    $lock_name = ProjectZipReconstructor::lockName('1');
+    $this->assertSame(['stage_zip', 'lock:'.$lock_name, 'publish_zip', 'unlock:'.$lock_name], $events->getArrayCopy());
   }
 }

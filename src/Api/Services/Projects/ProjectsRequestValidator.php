@@ -18,8 +18,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ProjectsRequestValidator extends AbstractRequestValidator
 {
-  final public const int MIN_NAME_LENGTH = 1;
-
   final public const int MAX_NAME_LENGTH = 255;
 
   final public const int MAX_DESCRIPTION_LENGTH = 10_000;
@@ -48,11 +46,11 @@ class ProjectsRequestValidator extends AbstractRequestValidator
     parent::__construct($validator, $translator);
   }
 
-  public function validateUserExists(string $user_id): bool
+  public function validateProfileAccess(string $user_id, ?User $viewer): bool
   {
-    return '' !== trim($user_id)
-        && !ctype_space($user_id)
-        && $this->user_manager->findOneBy(['id' => $user_id]) instanceof User;
+    $user = $this->user_manager->find($user_id);
+
+    return $user instanceof User && $this->user_manager->canAccessProfile($user, $viewer);
   }
 
   public function validateUploadFile(string $checksum, UploadedFile $file, string $locale): ValidationWrapper
@@ -118,9 +116,9 @@ class ProjectsRequestValidator extends AbstractRequestValidator
   {
     $KEY = 'name';
 
-    if (strlen($name) < self::MIN_NAME_LENGTH) {
+    if ('' === mb_trim($name)) {
       $this->getValidationWrapper()->addError($this->__('api.project.nameEmpty', [], $locale), $KEY);
-    } elseif (strlen($name) > self::MAX_NAME_LENGTH) {
+    } elseif (self::textLength($name) > self::MAX_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.project.nameTooLong', [], $locale), $KEY);
     }
   }
@@ -129,7 +127,7 @@ class ProjectsRequestValidator extends AbstractRequestValidator
   {
     $KEY = 'description';
 
-    if (strlen($description) > self::MAX_DESCRIPTION_LENGTH) {
+    if (self::textLength($description) > self::MAX_DESCRIPTION_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.project.descriptionTooLong', [], $locale), $KEY);
     }
   }
@@ -138,7 +136,7 @@ class ProjectsRequestValidator extends AbstractRequestValidator
   {
     $KEY = 'credits';
 
-    if (strlen($credits) > self::MAX_CREDITS_LENGTH) {
+    if (self::textLength($credits) > self::MAX_CREDITS_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.project.creditsTooLong', [], $locale), $KEY);
     }
   }

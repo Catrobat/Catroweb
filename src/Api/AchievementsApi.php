@@ -52,7 +52,6 @@ class AchievementsApi extends AbstractApiController implements AchievementsApiIn
       $page_data['most_recent'],
       $page_data['total_count'],
       $page_data['unlocked_count'],
-      $accept_language,
     );
 
     $responseCode = Response::HTTP_OK;
@@ -108,14 +107,15 @@ class AchievementsApi extends AbstractApiController implements AchievementsApiIn
   public function usersIdAchievementsGet(string $id, string $accept_language, int &$responseCode, array &$responseHeaders): ?AchievementsDataResponse
   {
     $user = $this->user_manager->find($id);
-    if (!$user instanceof \App\DB\Entity\User\User) {
+    $viewer = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof \App\DB\Entity\User\User || !$this->user_manager->canAccessProfile($user, $viewer)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
     }
 
     $unlocked = $this->facade->getLoader()->getUnlockedAchievements($user);
-    $responses = $this->facade->getResponseManager()->createAchievementResponseList($unlocked, $accept_language);
+    $responses = $this->facade->getResponseManager()->createAchievementResponseList($unlocked);
 
     $responseCode = Response::HTTP_OK;
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);

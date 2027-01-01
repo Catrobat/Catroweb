@@ -44,6 +44,7 @@ doesNotExist: 'De gevraagde bron bestaat niet.'
 pleaseTryAgain: 'Probeer het opnieuw!'
 tryAgainButton: 'Probeer opnieuw'
 more: 'meer'
+moreOptions: 'Meer opties'
 show-more: 'More information'
 more-information: 'Meer informatie'
 less-information: 'Minder informatie'
@@ -153,11 +154,13 @@ project:
     Ja, verwijderen!
     Annuleren
   my_projects: 'Mijn gedeelde projecten'
+  following: 'Nieuw van mensen die je volgt'
   trending: 'Populaire projecten van dit moment'
   popular: 'Populaire projecten'
   random: 'Willekeurige projecten'
   browse:
     explore: 'Projecten ontdekken'
+    sort: 'Ontdekprojecten sorteren'
     no_projects: 'Je hebt nog geen projecten gemaakt'
     no_explore: 'Geen projecten gevonden'
     load_more: 'Meer laden'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Projecten worden na een periode van inactiviteit automatisch verwijderd. Zorg voor meer downloads of log regelmatig in om ze langer te bewaren.'
     tooltip_protected: 'Dit project is beschermd en wordt niet automatisch verwijderd.'
   downloads: '%downloads% downloads'
+  recent_downloads: 'Afgelopen 30 dagen: %downloads%'
+  recent_downloads_scope: 'Alleen ingelogde gebruikers'
   views: '%views% keer bekeken'
   likes:
     likersTitle: 'Mensen die op dit project hebben gereageerd'
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: 'Bevestig je e-mailadres'
   welcome: 'Welkom bij Catrobat!'
   greeting: 'Bedankt voor je aanmelding! Bevestig je e-mailadres om te beginnen.'
-  message: 'Klik op de knop hieronder om je e-mailadres te bevestigen. Deze link is geldig tot %time% en kan maar één keer worden gebruikt.'
+  message: 'Klik op de knop hieronder om je e-mailadres te bevestigen. Deze link is 24 uur geldig en kan maar één keer worden gebruikt.'
   button: 'E-mailadres bevestigen'
   ignore: 'Als je geen Catrobat-account hebt aangemaakt, kun je deze e-mail gewoon negeren.'
   autoDelete: 'Niet-bevestigde accounts worden na 30 dagen automatisch verwijderd.'
@@ -285,7 +290,7 @@ parent:
       text: 'Volgens de EU-regels voor kinderbescherming (AVG/GDPR) en COPPA heb je het recht om: de gegevens die we over je kind hebben in te zien, een kopie van die gegevens aan te vragen, je toestemming op elk moment in te trekken (waardoor het account wordt beperkt) en het account van je kind en alle bijbehorende gegevens definitief te laten verwijderen.'
     minorRestrictions:
       title: 'Welke beperkingen gelden voor accounts van minderjarigen?'
-      text: 'Gebruikers jonger dan 16 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
+      text: 'Gebruikers jonger dan 14 kunnen geen reacties plaatsen of lezen, geen andere gebruikers volgen en geen inhoud bekijken die als niet geschikt voor kinderen is gemarkeerd. Ze kunnen wel projecten maken en uploaden, openbare projecten bekijken en op projecten reageren met likes. Deze beperkingen zorgen voor een veilige leeromgeving.'
     manageButton: 'Account van je kind beheren'
   portal:
     title: 'Ouderportaal'
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: 'Mediabibliotheek'
   studio: 'Studio''s'
   language: 'Taal'
+  noLanguageOptionsAvailable: Geen talen beschikbaar
 login:
   login: Inloggen
+  commentsHint: Log in om reacties te lezen en te schrijven
   button:
     loginNow: 'Nu inloggen'
     createAccount: Account aanmaken
@@ -440,6 +447,7 @@ login:
     or: "of"
   passOrUser: 'Je wachtwoord of gebruikersnaam is onjuist.'
   accountSuspended: 'Je account is geschorst. Als je denkt dat dit een fout is, neem dan contact op met de ondersteuning.'
+  tooManyAttempts: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.'
   recoverPassSend: 'Er is een e-mail naar je e-mailadres gestuurd. Kijk in je inbox.'
   alreadyReset: 'Het wachtwoord voor deze gebruiker is in de afgelopen 24 uur al aangevraagd.'
   username: Gebruikersnaam
@@ -465,6 +473,10 @@ registration:
     helpTitle: 'Geen e-mail ontvangen?'
     hint: 'Kijk in je spammap. De link is 24 uur geldig.'
     resendButton: 'Bevestigingsmail opnieuw versturen'
+    wrongEmail: 'Een verkeerd e-mailadres ingevoerd?'
+    changeButton: 'E-mailadres wijzigen'
+    changed: 'Klaar! We hebben een nieuwe bevestigingsmail naar het gecorrigeerde adres gestuurd.'
+    rateLimited: 'Je hebt je e-mailadres vandaag te vaak gewijzigd. Probeer het morgen opnieuw.'
   consentPending:
     title: 'Wachten op toestemming van ouders'
     message: 'Je e-mailadres is bevestigd! Voordat je het platform volledig kunt gebruiken, moet een ouder of voogd toestemming geven.'
@@ -473,6 +485,9 @@ registration:
     hint: 'Vraag je ouder om in de spammap te kijken. De link is 24 uur geldig.'
     resendButton: 'Toestemmingsmail opnieuw versturen'
     wrongEmail: 'Verkeerd e-mailadres van je ouder ingevuld?'
+    newEmailPlaceholder: Nieuw e-mailadres van de ouder
+    changeButton: E-mailadres wijzigen
+    afterConsent: "Heeft je ouder al toestemming gegeven? Er wordt geen extra e-mail verstuurd. Laad deze pagina gewoon opnieuw om verder te gaan."
   consentRevoked:
     title: 'Toestemming van ouders is ingetrokken'
     message: 'Je ouder of voogd heeft de toestemming voor je account ingetrokken. Je account heeft beperkte functies totdat er opnieuw toestemming wordt gegeven.'
@@ -532,6 +547,8 @@ user:
     this_week: 'Topmakers van deze week'
     points: 'punten'
 api:
+  comment:
+    messageTooLong: 'Reactie te lang'
   registerUser:
     emailMissing: 'E-mailadres ontbreekt'
     emailEmpty: 'E-mailadres mag niet leeg zijn'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: 'E-mailadres van een ouder is verplicht voor gebruikers jonger dan 14'
     parentEmailInvalid: 'E-mailadres van ouder is ongeldig'
     parentEmailSameAsUser: 'Het e-mailadres van je ouder moet anders zijn dan je eigen e-mailadres'
+    aboutTooLong: 'De tekst "Over mij" is te lang'
+    currentlyWorkingOnTooLong: 'De tekst "Momenteel bezig met" is te lang'
   updateUser:
     currentPasswordMissing: 'Huidig wachtwoord ontbreekt'
     currentPasswordWrong: 'Huidig wachtwoord is onjuist'
@@ -597,6 +616,7 @@ admin:
     removableObjects: 'Verwijderbare objecten'
 recommender:
   moreFromThisUser: 'Meer van %username%'
+  similarProjects: Vergelijkbare projecten
 codeview:
   title: 'Codeweergave'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: 'Het lijkt erop dat je geen meldingen over projecten hebt.'
   studio-deletion-warning:
     message: 'Je studio "%studio_name%" heeft geen projecten en er is 90 dagen niets in gebeurd. Hij wordt over %days% dagen verwijderd, tenzij je een project toevoegt.'
+    requester: 'De studio "%studio_name%" waarvan je lid wilt worden heeft geen projecten en er is 90 dagen niets in gebeurd. Hij wordt over %days% dagen verwijderd, samen met je verzoek.'
   project-files-lost:
     message: 'Door een serverfout zijn de bestanden van %count% van je projecten verloren gegaan: %projects%. Ze zijn verborgen tot je ze opnieuw uploadt vanuit Pocket Code. Projecten die niet binnen 14 dagen opnieuw worden geüpload, worden verwijderd.'
     more: 'en nog %count%'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'De verborgen inhoud wordt %days% dagen nadat hij verborgen is verwijderd, tenzij je het oplost of bezwaar maakt.'
   moderation-hidden:
     message: 'Een moderator heeft een melding over je inhoud bekeken en hem verborgen omdat hij onze communityregels overtreedt.'
+  moderation-avatar-removed:
+    message: 'Je profielfoto is verwijderd omdat die op inhoud voor volwassenen leek. Je kunt een andere uploaden.'
+  report-result:
+    accepted:
+      project: 'Je melding over een project is bekeken en geaccepteerd.'
+      comment: 'Je melding over een reactie is bekeken en geaccepteerd.'
+      user: 'Je melding over een gebruiker is bekeken en geaccepteerd.'
+      studio: 'Je melding over een studio is bekeken en geaccepteerd.'
+    rejected:
+      project: 'Je melding over een project is bekeken en afgewezen.'
+      comment: 'Je melding over een reactie is bekeken en afgewezen.'
+      user: 'Je melding over een gebruiker is bekeken en afgewezen.'
+      studio: 'Je melding over een studio is bekeken en afgewezen.'
+  appeal-result:
+    approved:
+      project: 'Je bezwaar over je project "%name%" is toegekend.'
+      comment: 'Je bezwaar over je reactie "%name%" is toegekend.'
+      user: 'Je bezwaar over je profiel "%name%" is toegekend.'
+      studio: 'Je bezwaar over de studio "%name%" is toegekend.'
+    rejected:
+      project: 'Je bezwaar over je project "%name%" is afgewezen.'
+      comment: 'Je bezwaar over je reactie "%name%" is afgewezen.'
+      user: 'Je bezwaar over je profiel "%name%" is afgewezen.'
+      studio: 'Je bezwaar over de studio "%name%" is afgewezen.'
+    visible: 'Je inhoud is nu weer zichtbaar.'
+    suspended: 'Je inhoud wordt weer zichtbaar wanneer je account niet meer geschorst is.'
+    note: 'Reden: %note%'
   moderation-reason:
     image: '{1}Een afbeelding (%names%) leek inhoud voor volwassenen.|]1,Inf]Enkele afbeeldingen (%names%) leken inhoud voor volwassenen.'
     screenshot: 'De schermafbeelding leek inhoud voor volwassenen.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Beschrijving'
       toggle_allow_comments: 'Reacties'
       toggle_privacy: 'Openbaar'
+      save_success: Instellingen opgeslagen.
+      save_error: Instellingen opslaan mislukt.
     banned: 'Je kunt geen lid worden van deze studio.'
     invites:
       title: 'Uitnodigingscodes'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Deze code is niet geldig. Hij is misschien verlopen of ingetrokken.'
     banned: 'Je bent verbannen uit deze studio.'
     rate_limited: 'Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.'
+  checkout_this_studio: Bekijk deze Catrobat-studio
 media_library:
   file:
     size: 'Grootte: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'bestanden'
   view_all: 'Alles bekijken'
   back_to_app: 'Terug naar app'
+  play_sound: '%name% afspelen'
 snackbar:
   project_not_found: 'Het gevraagde project is niet beschikbaar'
   project_not_for_kids: 'Het project is gemarkeerd als niet geschikt voor kinderen!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Aanvullende informatie: additionalInfo'
     feature_1: 'De functie featureName is niet beschikbaar van maintenanceStart tot maintenanceEnd'
-    feature_2: 'De functie'
-    feature_3: 'De functie'
+    feature_2: 'De functie featureName is momenteel niet beschikbaar'
 MarkNotForKids: 'Markeren als niet geschikt voor kinderen'
 MarkSafeForKids: 'Markeren als geschikt voor kinderen'
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Ja, doorgaan!'
 moderation:
   report:
-    title: 'Deze %content_type% rapporteren'
+    title_project: "Dit project rapporteren"
+    title_comment: "Deze reactie rapporteren"
+    title_user: "Deze gebruiker rapporteren"
+    title_studio: "Deze studio rapporteren"
+    note_label: "Extra details"
+    select_category: "Kies een categorie"
+    category:
+      copyright: "Auteursrecht"
+      sexual_content: "Seksuele inhoud"
+      graphic_violence: "Grof geweld"
+      hateful_content: "Haatdragende inhoud"
+      improper_rating: "Onjuiste beoordeling"
+      spam: "Spam"
+      other: "Anders"
+      inappropriate: "Ongepast"
+      harassment: "Pesterijen"
+      impersonation: "Zich voordoen als iemand anders"
+      inappropriate_profile: "Ongepast profiel"
+      spam_account: "Spamaccount"
+      inappropriate_content: "Ongepaste inhoud"
     reason_placeholder: 'Beschrijf waarom je dit rapporteert...'
     submit: 'Melding versturen'
     success: 'Je melding is verstuurd. Bedankt.'
@@ -1035,10 +1105,27 @@ moderation:
     unverified: 'Zorg ervoor dat je bent ingelogd en dat het e-mailadres van je account is geverifieerd.'
     rate_limited: 'Je verstuurt te snel meldingen. Wacht even en probeer het opnieuw.'
     suspended: 'Je account is geschorst.'
+  my_reports:
+    title: "Mijn meldingen"
+    all: "Alle"
+    pending: "In behandeling"
+    accepted: "Geaccepteerd"
+    rejected: "Afgewezen"
+    empty_all: "Je hebt nog geen meldingen gedaan."
+    empty_pending: "Geen meldingen in behandeling."
+    empty_accepted: "Geen geaccepteerde meldingen."
+    empty_rejected: "Geen afgewezen meldingen."
+    report_project: "Projectmelding"
+    report_comment: "Reactiemelding"
+    report_user: "Gebruikersmelding"
+    report_studio: "Studiomelding"
+    category: "Categorie: %category%"
+    resolved: "Afgehandeld op: %date%"
   appeal:
     button: 'Bezwaar maken'
     title: 'Bezwaar maken tegen deze beslissing'
     placeholder: 'Leg uit waarom deze inhoud niet verborgen moet worden...'
+    reason_required: 'Geef een reden voor je bezwaar.'
     submit: 'Bezwaar versturen'
     cancel: "Annuleren"
     success: 'Je bezwaar is ter beoordeling verstuurd.'
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'We missen je!'
   content: 'Je bent al twee jaar niet ingelogd op je Catrobat-account "%username%" en het heeft geen projecten of reacties. Om onze community levendig te houden, verwijderen we het over %days% dagen. Wil je het houden? Log dan gewoon één keer in.'
   button: 'Inloggen om mijn account te houden'
+
+emailChanged:
+  subject: 'Het e-mailadres van je Catrobat-account is gewijzigd'
+  content: 'Het e-mailadres van je Catrobat-account "%username%" is zojuist gewijzigd. Vanaf nu sturen we onze e-mails naar het nieuwe adres.'
+  notYou: 'Heb je dit niet zelf gedaan? Mail ons dan meteen op %supportEmail%, zodat we je kunnen helpen.'
 
 docs:
   play_example: "Speel een voorbeeld"
@@ -1091,6 +1183,8 @@ docs:
   video: "Video afspelen (laadt van YouTube)"
   comments: "Reacties en tips"
   comments_empty: "Nog geen reacties. Is iets onduidelijk, of heb je een tip? Schrijf het hier."
+  show_replies: "Antwoorden tonen (%count%)"
+  loading_replies: "Antwoorden laden…"
   reference_jump:
     start: "Start"
     move: "Beweeg"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Niemand heeft dit blok nog uitgelegd. Jij kunt de eerste uitleg schrijven."
     setting: "Zet “%setting%” aan in de instellingen om dit blok in de app te zien."
     empty: "Het blokkenoverzicht is nu niet beschikbaar."
+
+registration.rateLimited: 'Te veel registratiepogingen. Wacht even en probeer het opnieuw.'
+resetPassword.rateLimited: 'Te veel pogingen om het wachtwoord te herstellen. Wacht even en probeer het opnieuw.'
+parent.portal.emailRequired: 'Vul je e-mailadres in'
+parent.portal.sending: 'Verzenden...'
+parent.portal.rateLimited: 'Je kunt maar één beheerlink per dag aanvragen. Probeer het morgen opnieuw.'
+errors.name.missing: 'Het project heeft een naam nodig.'
+errors.name.toolong: 'De projectnaam is te lang.'
+errors.description.toolong: 'De projectbeschrijving is te lang.'
+errors.notesAndCredits.toolong: 'De notities en vermeldingen zijn te lang.'
+errors.platform.unsupported: 'Dit platform wordt niet ondersteund.'
+errors.xml.header_missing: 'De projectcode heeft geen header.'
+errors.file.malware: 'Het project is geweigerd omdat het mogelijk malware bevat.'
+errors.file.too_many_files: 'Het project bevat te veel bestanden.'
+errors.file.too_large_unpacked: 'Het project is uitgepakt te groot.'
+api.projectsPost.invalid_file_extension: 'Ongeldig bestandstype. Upload een .catrobat-bestand.'
+api.projectsPost.file_too_large: 'Het bestand is te groot. De maximale grootte is 100 MB.'
+api.registerUser.pictureNsfw: 'Je profielfoto lijkt op inhoud voor volwassenen. Kies een andere.'
+studio.details.members_list.demote_confirm_title: 'Deze beheerder terugzetten naar lid?'
+studio.details.members_list.demote_confirm: 'Terugzetten'
+studio.overview.admins_cannot_leave: 'Beheerders kunnen de studio niet verlaten'
+captcha.failed: 'De CAPTCHA-controle is niet geslaagd. Probeer het opnieuw!'
+a11y.back: 'Terug naar de vorige pagina'
+a11y.open_sidebar: 'Open het navigatiemenu in de zijbalk'
+a11y.search: 'Zoeken'
+a11y.save: 'Opslaan'
+a11y.slide_of: 'Dia %current% van %total%'
+a11y.pause_slideshow: 'Diavoorstelling pauzeren'
+a11y.play_slideshow: 'Diavoorstelling afspelen'

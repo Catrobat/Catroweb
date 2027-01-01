@@ -64,8 +64,34 @@ Feature: Media library overview
     Given I am on "/app/media-library"
     And I wait for the page to be loaded
     And I scroll horizontal on "categories-container" "media-assets-row" using a value of "2000"
-    And I wait 500 milliseconds
-    Then I should see "Animals Asset 10"
+    Then I wait for the element "#categories-container" to contain "Animals Asset 10"
+
+  Scenario: A row with hidden files shows its arrow without scrolling first
+    Given there are media assets:
+      | id                                   | name    | extension | file_type | category                             | flavors    | downloads | author |
+      | 650e8400-e29b-41d4-a716-446655440021 | Comet   | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 | pocketcode | 1         |        |
+      | 650e8400-e29b-41d4-a716-446655440022 | Moon    | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 | pocketcode | 1         |        |
+      | 650e8400-e29b-41d4-a716-446655440023 | Planet  | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 | pocketcode | 1         |        |
+      | 650e8400-e29b-41d4-a716-446655440024 | Rocket  | png       | IMAGE     | 550e8400-e29b-41d4-a716-446655440003 | pocketcode | 1         |        |
+    And I use a 800 x 900 viewport
+    And I am on "/app/media-library"
+    And I wait for the page to be loaded
+    Then the element ".media-assets-chevron--right" should be visible
+
+  Scenario: A right-to-left overview scrolls with its arrow and loads more assets towards the left
+    Given I use a 1280 x 900 viewport
+    And I am on "/app/media-library"
+    And I wait for the page to be loaded
+    When I switch the language to "Arabic"
+    And I wait for the page to be loaded
+    Then the element ".media-assets-chevron--left" should be visible
+    And the element ".media-assets-chevron--right" should not be visible
+    When I click ".media-assets-chevron--left"
+    And I wait 1000 milliseconds
+    Then the element ".media-assets-chevron--right" should be visible
+    When I scroll horizontal on "categories-container" "media-assets-row" using a value of "-2000"
+    Then I wait for the element "#categories-container" to contain "Animals Asset 10"
+    When I switch the language to "English"
 
   Scenario: Searching the overview filters categories
     Given I am on "/app/media-library"
@@ -77,6 +103,19 @@ Feature: Media library overview
     Then I should see "Animals"
     And I should see "Dog Image"
     And I should not see "Sounds"
+
+  Scenario: View all after searching for a category name shows the files of the category
+    Given I am on "/app/media-library"
+    And I wait for the page to be loaded
+    And I click the currently visible search icon
+    And I enter "Animals" into visible "#top-app-bar__search-input"
+    And I click "#top-app-bar__search-form__submit"
+    And I wait for the page to be loaded
+    Then I should see "View all Animals"
+    When I click "a[href*='/media-library/550e8400-e29b-41d4-a716-446655440001']"
+    And I wait for the page to be loaded
+    Then I should see "Dog Image"
+    And I should see "Animals Asset 01"
 
   Scenario: Searching the overview with no results
     Given I am on "/app/media-library"
@@ -97,10 +136,20 @@ Feature: Media library overview
     Given I am on "/app/media-library?file_type=SOUND"
     And I wait for the page to be loaded
     Then I should see "Meow"
-    And I should not see "Dog Image"
+    And I should not see "Animals Asset 12"
 
   Scenario: Opened for images, the overview offers only image assets
     Given I am on "/app/media-library?file_type=IMAGE"
     And I wait for the page to be loaded
-    Then I should see "Dog Image"
+    Then I should see "Animals Asset 12"
     And I should not see "Meow"
+
+  Scenario: A failed request for more categories shows an error instead of an empty library
+    Given I am on "/app/media-library"
+    And I wait for the page to be loaded
+    And fetch requests to "/api/media/library" answer with status 429
+    When I scroll to the bottom of the page
+    And I wait 1000 milliseconds
+    Then the element "#load-error" should be visible
+    And the element "#load-error-retry" should be visible
+    And the element "#no-categories" should not be visible

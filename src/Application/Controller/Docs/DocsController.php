@@ -65,7 +65,9 @@ class DocsController extends AbstractController
     $ui_locale = $this->library->shareLocale($locale);
     // Also with the language in the path, as the import's redirects name a translation (de_DE/bricks/looks).
     if (1 === preg_match('#^(?:([a-z]{2,3}(?:_[A-Za-z0-9]{2,8})?)/)?bricks(?:/([a-z]+))?(?:/|$)#', $path, $m)) {
-      return $this->oldBrickPage($m[2] ?? '', $explicit ? $locale : ('' === ($m[1] ?? '') ? null : $m[1]));
+      $path_locale = $m[1] ?? '';
+
+      return $this->oldBrickPage($m[2] ?? '', $explicit ? $locale : ('' === $path_locale ? null : $path_locale));
     }
 
     $page = $this->library->page($path, $locale);
@@ -227,9 +229,12 @@ class DocsController extends AbstractController
   /** An old brick section page: the reference, at the category when it was a category page (`#category_looks`). */
   private function oldBrickPage(string $category, ?string $locale): Response
   {
-    $url = $this->generateUrl('docs_reference', null === $locale ? [] : ['locale' => $locale]);
+    $query = null === $locale ? [] : ['locale' => $locale];
+    if ('' !== $category) {
+      $query['_fragment'] = 'category_'.(self::OLD_BRICK_CATEGORIES[$category] ?? $category);
+    }
 
-    return $this->redirect('' === $category ? $url : $url.'#category_'.(self::OLD_BRICK_CATEGORIES[$category] ?? $category), Response::HTTP_MOVED_PERMANENTLY);
+    return $this->redirectToRoute('docs_reference', $query, Response::HTTP_MOVED_PERMANENTLY);
   }
 
   /**
@@ -399,7 +404,6 @@ class DocsController extends AbstractController
   {
     return $this->locale_switcher->runWithLocale($ui_locale, fn (): Response => $this->render($template, [
       'docs_ui_locale' => $ui_locale,
-      'docs_ui_direction' => \in_array(substr($ui_locale, 0, 2), ['ar', 'fa', 'he', 'ps', 'sd', 'ur'], true) ? 'rtl' : 'ltr',
     ] + $parameters));
   }
 

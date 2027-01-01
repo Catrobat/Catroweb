@@ -123,29 +123,6 @@ class ContentReportRepository extends ServiceEntityRepository
   }
 
   /**
-   * Checks whether other reports (excluding the given report) exist for the same content
-   * that are still pending (New) or have been accepted.
-   */
-  public function hasOtherActiveReports(string $content_type, string $content_id, string $exclude_report_id): bool
-  {
-    $qb = $this->createQueryBuilder('r');
-
-    return (int) $qb
-      ->select('COUNT(r.id)')
-      ->where('r.content_type = :content_type')
-      ->andWhere('r.content_id = :content_id')
-      ->andWhere('r.id != :exclude_id')
-      ->andWhere('r.state IN (:states)')
-      ->setParameter('content_type', $content_type)
-      ->setParameter('content_id', $content_id)
-      ->setParameter('exclude_id', $exclude_report_id)
-      ->setParameter('states', [ReportState::New->value, ReportState::Accepted->value])
-      ->getQuery()
-      ->getSingleScalarResult() > 0
-    ;
-  }
-
-  /**
    * @return ContentReport[]
    */
   public function findPendingReports(

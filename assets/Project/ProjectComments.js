@@ -1,4 +1,7 @@
+import { getPageLocales } from '../Components/PageLocale'
+import { withDisabledButton } from '../Components/PendingButton'
 import { createPictureElement } from '../Layout/ImageVariants'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 
 export function ProjectComments(config) {
   const {
@@ -25,6 +28,8 @@ export function ProjectComments(config) {
   const parentCommentContainer = document.querySelector('.js-project-parentComment')
   const repliesParentId = parentCommentContainer?.dataset.parentCommentId
   const isRepliesPage = Boolean(parentCommentContainer && repliesParentId)
+  // One draft per project and per replied-to comment, so it is never restored into another thread.
+  const draftKey = `temp_project_comment:${projectComments?.dataset.projectId ?? ''}:${isRepliesPage ? repliesParentId : ''}`
   const isLoggedIn = projectComments?.dataset.isLoggedIn === 'true'
   const isAdmin = projectComments?.dataset.isAdmin === 'true'
   const currentUserId = projectComments?.dataset.currentUserId || ''
@@ -44,12 +49,13 @@ export function ProjectComments(config) {
   const commentUploadDates = document.getElementsByClassName('comment-upload-date')
   for (const element of commentUploadDates) {
     const commentUploadDate = new Date(element.textContent)
-    element.textContent = commentUploadDate.toLocaleString('en-GB')
+    element.textContent = commentUploadDate.toLocaleString(getPageLocales())
   }
 
   loadMoreComments()
 
-  document.querySelector('#comment-post-button')?.addEventListener('click', postComment)
+  const postButton = document.querySelector('#comment-post-button')
+  postButton?.addEventListener('click', () => withDisabledButton(postButton, postComment))
 
   // Attach to document so clicks on comment detail pages (parent-comment-container)
   // are also captured. We narrow handling by checking closest('.single-comment, .single-reply').
@@ -63,12 +69,8 @@ export function ProjectComments(config) {
       event.stopPropagation()
       const parentCommentContainer = document.querySelector('.js-project-parentComment')
       if (parentCommentContainer) {
-        const targetCommentId =
-          singleComment.dataset.commentId ||
-          (singleComment.id ? singleComment.id.replace(/^comment-/, '') : null)
-        if (targetCommentId) {
-          parentCommentContainer.dataset.parentCommentId = targetCommentId
-        }
+        if (parentCommentContainer.dataset.canReply === 'false') return
+        // The page lists only replies to its own comment, so that comment stays the parent.
         showAndFocusCommentInput()
       } else {
         const path = singleComment.dataset.pathProjectComment
@@ -79,18 +81,21 @@ export function ProjectComments(config) {
       return
     }
 
-    // If it's an action, don't trigger the click on the whole comment
+    // If it's an action or a link, don't trigger the click on the whole comment
     if (
+      event.target.closest('a') ||
       event.target.closest('.comment-report-button') ||
       event.target.closest('.comment-delete-button') ||
       event.target.closest('.comment-translation-actions') ||
       event.target.closest('.remove-comment-translation-button') ||
       event.target.closest('.translation-credit-wrapper') ||
-      event.target.tagName === 'A' ||
       event.target.tagName === 'I'
     ) {
       return
     }
+
+    // Dragging to select text ends in a click: stay, so the text can be copied
+    if (window.getSelection()?.toString()) return
 
     const path = singleComment.dataset.pathProjectComment
     if (path == null) return
@@ -103,7 +108,7 @@ export function ProjectComments(config) {
     const reportButton = event.target.closest('.comment-report-button')
     if (reportButton) {
       event.stopPropagation()
-      import('../Moderation/ReportDialog').then(({ showReportDialog }) => {
+      import('../Moderation/ReportDialog').then(({ showReportDialog, reportDialogTexts }) => {
         showReportDialog({
           contentType: reportButton.dataset.contentType || 'comment',
           contentId: reportButton.dataset.contentId,
@@ -122,6 +127,7 @@ export function ProjectComments(config) {
             suspended: projectComments?.dataset.transReportSuspended,
             rateLimited: projectComments?.dataset.transReportRateLimited,
             notePlaceholder: projectComments?.dataset.transReportPlaceholder,
+            ...reportDialogTexts(projectComments?.dataset ?? {}),
           },
         })
       })
@@ -146,7 +152,7 @@ export function ProjectComments(config) {
     })
 
     commentMessage.addEventListener('input', () => {
-      sessionStorage.setItem('temp_project_comment', commentMessage.value)
+      sessionStorage.setItem(draftKey, commentMessage.value)
     })
 
     // Hide buttons if focused out and empty
@@ -175,7 +181,7 @@ export function ProjectComments(config) {
   if (commentCancelButton) {
     commentCancelButton.addEventListener('click', () => {
       commentMessage.value = ''
-      sessionStorage.setItem('temp_project_comment', '')
+      sessionStorage.removeItem(draftKey)
       commentButtonsContainer.style.display = 'none'
       commentMessage.style.height = '40px'
       if (document.querySelector('#add-comment-button')) {
@@ -216,13 +222,9 @@ export function ProjectComments(config) {
     })
   })
 
-  if (
-    sessionStorage.getItem('temp_project_comment') != null &&
-    sessionStorage.getItem('temp_project_comment') !== ''
-  ) {
-    document.querySelector('#comment-message').value =
-      sessionStorage.getItem('temp_project_comment')
-    const commentButtonsContainer = document.querySelector('#comment-buttons-container')
+  const draft = sessionStorage.getItem(draftKey)
+  if (commentMessage && draft) {
+    commentMessage.value = draft
     const userCommentWrapper = document.querySelector('#user-comment-wrapper')
     if (userCommentWrapper) {
       userCommentWrapper.style.display = 'flex'
@@ -236,7 +238,7 @@ export function ProjectComments(config) {
     }
   }
 
-  function postComment() {
+  async function postComment() {
     const msg = document.querySelector('#comment-message').value
     if (msg.length === 0) {
       return
@@ -248,17 +250,17 @@ export function ProjectComments(config) {
       return
     }
     const parentCommentId =
-      document.querySelector('.js-project-parentComment')?.dataset?.parentCommentId ?? 0
+      document.querySelector('.js-project-parentComment')?.dataset?.parentCommentId ?? ''
 
     const payload = {
       message: msg,
     }
 
-    if (parentCommentId > 0) {
-      payload.parent_id = Number(parentCommentId)
+    if (parentCommentId) {
+      payload.parent_id = parentCommentId
     }
 
-    fetch(postCommentUrl, {
+    await fetch(postCommentUrl, {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -306,22 +308,24 @@ export function ProjectComments(config) {
 
         const commentsWrapper = document.querySelector('#comments-wrapper')
         if (commentsWrapper) {
-          const newComment = buildCommentElement(data, parentCommentId > 0)
+          const newComment = buildCommentElement(data, Boolean(parentCommentId))
 
-          if (parentCommentId > 0) {
-            commentsWrapper.appendChild(newComment)
+          // Comments and replies are both listed newest first.
+          commentsWrapper.prepend(newComment)
+          if (parentCommentId) {
             try {
               updateReplyCount(parentCommentId, 1)
             } catch (e) {
               console.warn('Failed to update reply count in UI', e)
             }
-          } else {
-            commentsWrapper.prepend(newComment)
           }
         }
 
+        // Text typed while the comment was posting is the next draft: keep it
+        if (document.querySelector('#comment-message').value !== msg) return
+
         document.querySelector('#comment-message').value = ''
-        sessionStorage.setItem('temp_project_comment', '')
+        sessionStorage.removeItem(draftKey)
         document.querySelector('#comment-cancel-button').click()
       })
       .catch(() => {
@@ -364,6 +368,7 @@ export function ProjectComments(config) {
         const fragment = document.createDocumentFragment()
         comments.forEach((comment) => {
           if (!comment) return
+          if (comment.id != null && document.getElementById(`comment-${comment.id}`)) return
           fragment.appendChild(buildCommentElement(comment, isRepliesPage))
         })
         commentsWrapper.appendChild(fragment)
@@ -442,7 +447,7 @@ export function ProjectComments(config) {
     metaDiv.appendChild(materialIcon('access_time_filled'))
     const dateSpan = document.createElement('span')
     dateSpan.className = 'comment-upload-date'
-    dateSpan.textContent = new Date(createdAt).toLocaleString('en-GB')
+    dateSpan.textContent = new Date(createdAt).toLocaleString(getPageLocales())
     metaDiv.appendChild(dateSpan)
     userInfo.appendChild(metaDiv)
 
@@ -452,16 +457,15 @@ export function ProjectComments(config) {
     const actions = document.createElement('div')
     actions.className = 'comment-actions d-flex align-items-center gap-2'
 
-    // Reply button
-    const replyAction = document.createElement('div')
-    replyAction.className = 'comment-reply-action'
-    const replyBtn = document.createElement('span')
-    replyBtn.className = 'comment-reply-button catro-icon-button'
-    replyBtn.dataset.bsToggle = 'tooltip'
-    replyBtn.title = transReply
-    replyBtn.appendChild(materialIcon('reply'))
-    replyAction.appendChild(replyBtn)
-    actions.appendChild(replyAction)
+    // Reply button (not for deleted comments or replies under an unreplyable parent)
+    if (!isDeleted && (!isReply || parentCommentContainer?.dataset.canReply !== 'false')) {
+      const replyAction = document.createElement('div')
+      replyAction.className = 'comment-reply-action'
+      const replyBtn = actionButton('comment-reply-button catro-icon-button', transReply)
+      replyBtn.appendChild(materialIcon('reply'))
+      replyAction.appendChild(replyBtn)
+      actions.appendChild(replyAction)
+    }
 
     // Reply count (always show for top-level comments, even when 0)
     if (!isReply) {
@@ -479,11 +483,11 @@ export function ProjectComments(config) {
       const translationActions = document.createElement('div')
       translationActions.className = 'comment-translation-actions'
 
-      const translateBtn = document.createElement('span')
+      const translateBtn = actionButton(
+        'comment-translation-button catro-icon-button',
+        transShowTranslation,
+      )
       translateBtn.id = `comment-translation-button-${commentId}`
-      translateBtn.className = 'comment-translation-button catro-icon-button'
-      translateBtn.dataset.bsToggle = 'tooltip'
-      translateBtn.title = transShowTranslation
       translateBtn.appendChild(materialIcon('translate'))
       translationActions.appendChild(translateBtn)
 
@@ -494,12 +498,12 @@ export function ProjectComments(config) {
       spinner.appendChild(spinnerTemplate.cloneNode(true))
       translationActions.appendChild(spinner)
 
-      const removeTranslateBtn = document.createElement('span')
+      const removeTranslateBtn = actionButton(
+        'remove-comment-translation-button catro-icon-button',
+        transHideTranslation,
+      )
       removeTranslateBtn.id = `remove-comment-translation-button-${commentId}`
-      removeTranslateBtn.className = 'remove-comment-translation-button catro-icon-button'
       removeTranslateBtn.style.display = 'none'
-      removeTranslateBtn.dataset.bsToggle = 'tooltip'
-      removeTranslateBtn.title = transHideTranslation
       removeTranslateBtn.appendChild(materialIcon('close'))
       translationActions.appendChild(removeTranslateBtn)
 
@@ -510,25 +514,19 @@ export function ProjectComments(config) {
     const showReport =
       (isAdmin || !isLoggedIn || !isOwnComment) && !isDeleted && !userApproved && !isMinor
     if (showReport) {
-      const reportBtn = document.createElement('a')
+      const reportBtn = actionButton('comment-report-button', transReport)
       reportBtn.id = `comment-report-button-${commentId}`
-      reportBtn.className = 'comment-report-button'
       reportBtn.dataset.contentType = 'comment'
       reportBtn.dataset.contentId = String(commentId)
       reportBtn.dataset.reportUrl = `${commentsBaseUrl}/${commentId}/report`
-      reportBtn.dataset.bsToggle = 'tooltip'
-      reportBtn.title = transReport
       reportBtn.appendChild(materialIcon('report'))
       actions.appendChild(reportBtn)
     }
 
     // Delete button
     if ((isAdmin || isOwnComment) && !isDeleted) {
-      const deleteBtn = document.createElement('a')
+      const deleteBtn = actionButton('comment-delete-button', transDelete)
       deleteBtn.id = `comment-delete-button-${commentId}`
-      deleteBtn.className = 'comment-delete-button'
-      deleteBtn.dataset.bsToggle = 'tooltip'
-      deleteBtn.title = transDelete
       const deleteIcon = materialIcon('delete')
       deleteIcon.classList.add('text-danger')
       deleteBtn.appendChild(deleteIcon)
@@ -610,8 +608,20 @@ export function ProjectComments(config) {
   function materialIcon(name) {
     const i = document.createElement('i')
     i.className = 'material-icons'
+    i.setAttribute('aria-hidden', 'true')
     i.textContent = name
     return i
+  }
+
+  // A real button, so keyboard users can reach and use it; the label names it for screen readers
+  function actionButton(className, label) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = className
+    button.dataset.bsToggle = 'tooltip'
+    button.title = label
+    button.setAttribute('aria-label', label)
+    return button
   }
 
   function buildSmallSpinner() {
@@ -682,21 +692,28 @@ export function ProjectComments(config) {
     })
   }
 
+  const deletingComments = new Set()
+
   function deleteComment(commentId) {
     if (!commentsBaseUrl) {
       showErrorPopUp(defaultErrorMessage)
       return
     }
+    if (deletingComments.has(commentId)) {
+      return
+    }
+    deletingComments.add(commentId)
 
-    fetch(`${commentsBaseUrl}/${commentId}`, {
+    fetch(`${commentsBaseUrl}/${encodeURIComponent(commentId)}`, {
       method: 'DELETE',
       credentials: 'same-origin',
     })
       .then((response) => {
         if (response.ok) {
-          const commentElement = document.querySelector(`#comment-${commentId}`)
+          const escapedId = CSS.escape(commentId)
+          const commentElement = document.querySelector(`#comment-${escapedId}`)
           if (commentElement) {
-            const textWrapper = commentElement.querySelector(`#comment-text-wrapper-${commentId}`)
+            const textWrapper = commentElement.querySelector(`#comment-text-wrapper-${escapedId}`)
             if (textWrapper) {
               textWrapper.replaceChildren()
               const p = document.createElement('p')
@@ -710,11 +727,22 @@ export function ProjectComments(config) {
             const actions = commentElement.querySelector('.comment-actions')
             if (actions) {
               Array.from(actions.children).forEach((child) => {
-                const keep =
-                  child.classList.contains('comment-reply-action') ||
-                  child.classList.contains('comment-replies-count')
-                if (!keep) child.remove()
+                if (!child.classList.contains('comment-replies-count')) child.remove()
               })
+            }
+
+            if (commentElement.closest?.('#parent-comment-container')) {
+              if (parentCommentContainer) {
+                parentCommentContainer.dataset.canReply = 'false'
+              }
+              document.querySelector('.add-reply-button')?.remove()
+              document.querySelectorAll('#comments-wrapper .comment-reply-action').forEach((el) => {
+                el.remove()
+              })
+              const userCommentWrapper = document.querySelector('#user-comment-wrapper')
+              if (userCommentWrapper) {
+                userCommentWrapper.style.display = 'none'
+              }
             }
 
             commentElement.classList.add('deleted-comment-wrapper')
@@ -723,13 +751,23 @@ export function ProjectComments(config) {
         } else if (response.status === 401) {
           redirectToLogin()
         } else if (response.status === 403) {
-          showErrorPopUp(noAdminRightsMessage)
+          return handleAccountState403(
+            response,
+            {
+              unverified: projectComments?.dataset.transAccountNotVerified,
+              suspended: projectComments?.dataset.transAccountSuspended,
+            },
+            noAdminRightsMessage,
+          )
         } else {
           throw new Error('Network response was not ok')
         }
       })
       .catch(() => {
         showErrorPopUp(defaultErrorMessage)
+      })
+      .finally(() => {
+        deletingComments.delete(commentId)
       })
   }
 

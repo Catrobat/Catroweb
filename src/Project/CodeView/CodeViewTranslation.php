@@ -6,6 +6,7 @@ namespace App\Project\CodeView;
 
 use App\Project\ProjectManager;
 use App\Translation\LibreTranslateApi;
+use App\Translation\TextSplitter;
 use App\Translation\TranslationBudgetExceededException;
 use App\Translation\UnsupportedLanguageException;
 use Psr\Cache\CacheItemPoolInterface;
@@ -242,17 +243,7 @@ final readonly class CodeViewTranslation
   /** @return \Generator<int, array{string, string}> Text pieces and their original separators */
   private function split(string $text): \Generator
   {
-    $offset = 0;
-    $length = strlen($text);
-    while ($length - $offset > self::MAX_BATCH_CHARACTERS) {
-      $window = mb_strcut($text, $offset, self::MAX_BATCH_CHARACTERS, 'UTF-8');
-      [$piece, $separator] = preg_match('/^(.*\S)(\s+)\S*$/su', $window, $match) ? [$match[1], $match[2]] : [$window, ''];
-      yield [$piece, $separator];
-      $offset += strlen($piece) + strlen($separator);
-    }
-    if ($offset < $length) {
-      yield [substr($text, $offset), ''];
-    }
+    return TextSplitter::split($text, self::MAX_BATCH_CHARACTERS);
   }
 
   /** @param array<string, string> $texts */

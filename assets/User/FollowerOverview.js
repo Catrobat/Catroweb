@@ -1,6 +1,7 @@
 import '../Components/TabBar'
 import './Profile.css'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { withDisabledButton } from '../Components/PendingButton'
 import { buildPictureHTML } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 
@@ -13,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const theme = container.dataset.theme || 'pocketcode'
   const loginUrl = container.dataset.loginUrl
   const userRole = container.dataset.userRole || 'guest'
+  const viewerId = container.dataset.viewerId
 
   const trans = {
     somethingWentWrong: container.dataset.somethingWentWrongError,
@@ -53,7 +55,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let buttonHtml = ''
-    if (userRole !== 'guest') {
+    // Nobody can follow themselves, so the viewer's own card gets no button
+    if (userRole !== 'guest' && user.id !== viewerId) {
       if (user.is_following) {
         buttonHtml = `
           <button class="btn btn-outline-primary btn-block unfollow-btn mt-0"
@@ -107,80 +110,117 @@ document.addEventListener('DOMContentLoaded', () => {
     })
   }
 
-  function renderList(cardsContainer, emptyContainer, users, showFollowsMe, itemClassPrefix) {
-    removeSkeletons(cardsContainer)
-    if (users.length === 0) {
-      emptyContainer.classList.remove('d-none')
-      emptyContainer.classList.add('d-block')
-    } else {
-      emptyContainer.classList.remove('d-block')
-      emptyContainer.classList.add('d-none')
-      users.forEach((user) => {
-        cardsContainer.insertAdjacentHTML(
-          'beforeend',
-          renderFollowerCard(user, showFollowsMe, itemClassPrefix),
-        )
-      })
+  function createFollowList(endpoint, prefix) {
+    const cards = document.getElementById(`${prefix}-cards`)
+    const empty = document.getElementById(`no-${endpoint}`)
+    if (!cards || !empty) return
+
+    const loadMore = document.createElement('button')
+    loadMore.id = `${endpoint}-load-more`
+    loadMore.type = 'button'
+    loadMore.className = 'btn btn-outline-primary mb-5'
+    loadMore.hidden = true
+    loadMore.textContent = container.dataset.loadMore
+    loadMore.setAttribute('aria-controls', cards.id)
+    const actions = document.createElement('div')
+    actions.className = 'text-center'
+    actions.append(loadMore)
+    cards.after(actions)
+
+    let request
+    let nextCursor = null
+    const displayedIds = new Set()
+
+    async function load(append = false) {
+      if (append && (request || !nextCursor)) return
+
+      request?.abort()
+      const current = new AbortController()
+      request = current
+      loadMore.disabled = true
+      // A refresh (after follow/unfollow) reloads as many users as "Load more" already showed.
+      const shownCount = append ? 0 : displayedIds.size
+      let cursor = append ? nextCursor : null
+      const users = []
+
+      try {
+        let page
+        do {
+          const params = cursor ? `?${new URLSearchParams({ cursor })}` : ''
+          const response = await fetch(`${baseUrl}/api/users/${userId}/${endpoint}${params}`, {
+            credentials: 'same-origin',
+            signal: current.signal,
+          })
+          if (!response.ok) throw new Error(`HTTP ${response.status}`)
+          page = await response.json()
+          if (current.signal.aborted) return
+          users.push(...page.data)
+          cursor = page.has_more ? page.next_cursor : null
+        } while (cursor && users.length < shownCount)
+
+        if (!append) {
+          cards.replaceChildren()
+          displayedIds.clear()
+          empty.classList.toggle('d-none', users.length > 0)
+        }
+        for (const user of users) {
+          if (displayedIds.has(user.id)) continue
+          cards.insertAdjacentHTML('beforeend', renderFollowerCard(user, false, `${prefix}-item`))
+          displayedIds.add(user.id)
+        }
+
+        updateTabCounts(page.total_followers, page.total_following)
+        nextCursor = cursor
+        loadMore.hidden = !nextCursor
+      } catch (error) {
+        if (current.signal.aborted) return
+        console.error('Failed to load follower data:', error)
+        removeSkeletons(cards)
+        showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
+      } finally {
+        if (request === current) {
+          request = null
+          loadMore.disabled = false
+        }
+      }
     }
+
+    loadMore.addEventListener('click', () => load(true))
+    return load
   }
+
+  const loadFollowers = createFollowList('followers', 'follower')
+  const loadFollowing = createFollowList('following', 'following')
 
   function loadFollowData() {
-    const followerCards = document.getElementById('follower-cards')
-    const followingCards = document.getElementById('following-cards')
-    const noFollowers = document.getElementById('no-followers')
-    const noFollowing = document.getElementById('no-following')
-
-    if (!followerCards || !followingCards) return
-
-    const followersUrl = `${baseUrl}/api/users/${userId}/followers`
-    const followingUrl = `${baseUrl}/api/users/${userId}/following`
-
-    Promise.all([
-      fetch(followersUrl, { credentials: 'same-origin' }).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      }),
-      fetch(followingUrl, { credentials: 'same-origin' }).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      }),
-    ])
-      .then(([followersData, followingData]) => {
-        updateTabCounts(followersData.total_followers, followersData.total_following)
-        renderList(followerCards, noFollowers, followersData.data || [], false, 'follower-item')
-        renderList(followingCards, noFollowing, followingData.data || [], false, 'following-item')
-      })
-      .catch((error) => {
-        console.error('Failed to load follower data:', error)
-        removeSkeletons(followerCards)
-        removeSkeletons(followingCards)
-        showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
-      })
+    return Promise.all([loadFollowers?.(), loadFollowing?.()])
   }
 
-  function updateProfileHeaderButtons(isFollowing) {
+  function updateProfileHeaderButtons(targetUserId, isFollowing) {
+    if (targetUserId !== userId) return
     const followBtn = document.querySelector('.profile-follow')
     const followsBtn = document.querySelector('.profile-follows')
     if (followBtn) followBtn.style.display = isFollowing ? 'none' : 'block'
     if (followsBtn) followsBtn.style.display = isFollowing ? 'block' : 'none'
   }
 
-  function handleFollow(targetUserId) {
+  async function handleFollow(targetUserId) {
     if (userRole === 'guest') {
       window.location.href = loginUrl
       return
     }
 
     const url = `${baseUrl}/api/users/${targetUserId}/follow`
-    fetch(url, {
+    await fetch(url, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     })
       .then((response) => {
         if (response.ok) {
-          updateProfileHeaderButtons(true)
-          loadFollowData()
+          updateProfileHeaderButtons(targetUserId, true)
+          // The button stays disabled until the lists show the new state
+          return loadFollowData()
         } else if (response.status === 401) {
           window.location.href = loginUrl
         } else if (response.status === 429) {
@@ -225,77 +265,95 @@ document.addEventListener('DOMContentLoaded', () => {
       })
   }
 
-  async function handleUnfollow(targetUserId, username) {
-    const { default: Swal } = await import('sweetalert2')
-    Swal.fire({
-      title: trans.unfollowQuestion,
-      icon: 'question',
-      showCancelButton: true,
-      allowOutsideClick: false,
-      confirmButtonText: trans.unfollowButton.replace('%username%', username),
-      cancelButtonText: trans.cancelButton,
-      customClass: {
-        confirmButton: 'btn btn-primary',
-        cancelButton: 'btn btn-outline-primary',
-      },
-      buttonsStyling: false,
-    }).then((result) => {
-      if (result.value) {
-        const url = `${baseUrl}/api/users/${targetUserId}/unfollow`
-        fetch(url, {
-          method: 'DELETE',
-          credentials: 'same-origin',
-          headers: { Accept: 'application/json' },
-        })
-          .then((response) => {
-            if (response.ok || response.status === 204) {
-              updateProfileHeaderButtons(false)
-              loadFollowData()
-            } else if (response.status === 401) {
-              window.location.href = loginUrl
-            } else if (response.status === 429) {
+  async function handleUnfollow(button) {
+    let dialogClosed = false
+    let dismissed = false
+    const restoreFocus = () => {
+      if (dialogClosed && dismissed && !button.disabled && button.isConnected) button.focus()
+    }
+
+    await withDisabledButton(button, async () => {
+      const { userId, userName } = button.dataset
+      const { default: Swal } = await import('sweetalert2')
+      const result = await Swal.fire({
+        title: trans.unfollowQuestion,
+        icon: 'question',
+        showCancelButton: true,
+        allowOutsideClick: false,
+        returnFocus: false,
+        didClose: () => {
+          dialogClosed = true
+          restoreFocus()
+        },
+        confirmButtonText: trans.unfollowButton.replace('%username%', () => escapeHtml(userName)),
+        cancelButtonText: trans.cancelButton,
+        customClass: {
+          confirmButton: 'btn btn-primary',
+          cancelButton: 'btn btn-outline-primary',
+        },
+        buttonsStyling: false,
+      })
+      dismissed = result.isDismissed
+      if (result.value) await requestUnfollow(userId)
+    })
+
+    // The close callback and the button guard can finish in either order.
+    restoreFocus()
+  }
+
+  function requestUnfollow(targetUserId) {
+    const url = `${baseUrl}/api/users/${targetUserId}/unfollow`
+    return fetch(url, {
+      method: 'DELETE',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    })
+      .then((response) => {
+        if (response.ok || response.status === 204) {
+          updateProfileHeaderButtons(targetUserId, false)
+          return loadFollowData()
+        } else if (response.status === 401) {
+          window.location.href = loginUrl
+        } else if (response.status === 429) {
+          showSnackbar(
+            '#share-snackbar',
+            trans.rateLimited || "You're following/unfollowing too quickly. Please wait a moment.",
+          )
+        } else if (response.status === 403) {
+          return response
+            .json()
+            .then((body) => {
+              if (body?.error?.message === 'Email verification required.') {
+                showVerificationAlert(trans.accountNotVerified)
+              } else if (body?.error?.message === 'Your account has been suspended.') {
+                showVerificationAlert(trans.accountSuspended)
+              } else {
+                showSnackbar(
+                  '#share-snackbar',
+                  trans.somethingWentWrong + trans.unfollowError,
+                  SnackbarDuration.error,
+                )
+              }
+            })
+            .catch(() =>
               showSnackbar(
                 '#share-snackbar',
-                trans.rateLimited ||
-                  "You're following/unfollowing too quickly. Please wait a moment.",
-              )
-            } else if (response.status === 403) {
-              return response
-                .json()
-                .then((body) => {
-                  if (body?.error?.message === 'Email verification required.') {
-                    showVerificationAlert(trans.accountNotVerified)
-                  } else if (body?.error?.message === 'Your account has been suspended.') {
-                    showVerificationAlert(trans.accountSuspended)
-                  } else {
-                    showSnackbar(
-                      '#share-snackbar',
-                      trans.somethingWentWrong + trans.unfollowError,
-                      SnackbarDuration.error,
-                    )
-                  }
-                })
-                .catch(() =>
-                  showSnackbar(
-                    '#share-snackbar',
-                    trans.somethingWentWrong + trans.unfollowError,
-                    SnackbarDuration.error,
-                  ),
-                )
-            } else {
-              throw new Error(`Request failed with status:${response.status}`)
-            }
-          })
-          .catch((error) => {
-            showSnackbar(
-              '#share-snackbar',
-              trans.somethingWentWrong + trans.unfollowError,
-              SnackbarDuration.error,
+                trans.somethingWentWrong + trans.unfollowError,
+                SnackbarDuration.error,
+              ),
             )
-            console.error('Unfollow failed:', error)
-          })
-      }
-    })
+        } else {
+          throw new Error(`Request failed with status:${response.status}`)
+        }
+      })
+      .catch((error) => {
+        showSnackbar(
+          '#share-snackbar',
+          trans.somethingWentWrong + trans.unfollowError,
+          SnackbarDuration.error,
+        )
+        console.error('Unfollow failed:', error)
+      })
   }
 
   // Event delegation for follow/unfollow buttons
@@ -304,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (followBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      handleFollow(followBtn.dataset.userId)
+      withDisabledButton(followBtn, () => handleFollow(followBtn.dataset.userId))
       return
     }
 
@@ -312,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unfollowBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      handleUnfollow(unfollowBtn.dataset.userId, unfollowBtn.dataset.userName)
+      handleUnfollow(unfollowBtn)
     }
   })
 
@@ -323,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (followBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      handleFollow(followBtn.dataset.userId)
+      withDisabledButton(followBtn, () => handleFollow(followBtn.dataset.userId))
       return
     }
 
@@ -331,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unfollowBtn) {
       e.preventDefault()
       e.stopImmediatePropagation()
-      handleUnfollow(unfollowBtn.dataset.userId, unfollowBtn.dataset.userName)
+      handleUnfollow(unfollowBtn)
     }
   })
 

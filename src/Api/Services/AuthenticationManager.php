@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api\Services;
 
 use App\DB\Entity\User\User;
+use App\Security\Authentication\JwtRefresh\RefreshTokenService;
 use App\Utils\RequestHelper;
 use App\Utils\TimeUtils;
 use Gesdinet\JWTRefreshTokenBundle\Generator\RefreshTokenGeneratorInterface;
@@ -39,13 +40,18 @@ class AuthenticationManager
     return $this->jwt_manager->create($user);
   }
 
+  /** Ends the session of this client: used by the API logout and the web logout. */
   public function deleteRefreshToken(string $x_refresh): bool
   {
+    // The request listener may have renewed the bearer cookie for this request; it must not reach the client.
+    $request = $this->request_helper->getCurrentRequest();
+    $request?->attributes->remove(RefreshTokenService::REFRESHED_BEARER_COOKIE_ATTRIBUTE);
+
     $refreshToken = $this->refresh_manager->get($x_refresh);
     if (null === $refreshToken) {
       // The web logout flow sends the sentinel value "cookie" in X-Refresh and lets the
       // server resolve the actual refresh token from the HttpOnly cookie.
-      $refresh_token_cookie = $this->request_helper->getCurrentRequest()?->cookies->get('REFRESH_TOKEN');
+      $refresh_token_cookie = $request?->cookies->get('REFRESH_TOKEN');
       if (\is_string($refresh_token_cookie) && '' !== $refresh_token_cookie) {
         $refreshToken = $this->refresh_manager->get($refresh_token_cookie);
       }

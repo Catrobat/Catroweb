@@ -78,6 +78,28 @@ class UserDataExportResponseCommentsInner
   protected ?string $parent_id = null;
 
   /**
+   * The project the comment is on, if any.
+   *
+   * @SerializedName("project_id")
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $project_id = null;
+
+  /**
+   * The studio the comment is on, if any.
+   *
+   * @SerializedName("studio_id")
+   *
+   * @Assert\Type("string")
+   *
+   * @Type("string")
+   */
+  protected ?string $studio_id = null;
+
+  /**
    * Constructor.
    *
    * @param array|null $data Associated array of property values initializing the model
@@ -89,6 +111,8 @@ class UserDataExportResponseCommentsInner
       $this->text = array_key_exists('text', $data) ? $data['text'] : $this->text;
       $this->posted_at = array_key_exists('posted_at', $data) ? $data['posted_at'] : $this->posted_at;
       $this->parent_id = array_key_exists('parent_id', $data) ? $data['parent_id'] : $this->parent_id;
+      $this->project_id = array_key_exists('project_id', $data) ? $data['project_id'] : $this->project_id;
+      $this->studio_id = array_key_exists('studio_id', $data) ? $data['studio_id'] : $this->studio_id;
     }
   }
 
@@ -168,6 +192,50 @@ class UserDataExportResponseCommentsInner
   public function setParentId(?string $parent_id = null): self
   {
     $this->parent_id = $parent_id;
+
+    return $this;
+  }
+
+  /**
+   * Gets project_id.
+   */
+  public function getProjectId(): ?string
+  {
+    return $this->project_id;
+  }
+
+  /**
+   * Sets project_id.
+   *
+   * @param string|null $project_id The project the comment is on, if any
+   *
+   * @return $this
+   */
+  public function setProjectId(?string $project_id = null): self
+  {
+    $this->project_id = $project_id;
+
+    return $this;
+  }
+
+  /**
+   * Gets studio_id.
+   */
+  public function getStudioId(): ?string
+  {
+    return $this->studio_id;
+  }
+
+  /**
+   * Sets studio_id.
+   *
+   * @param string|null $studio_id The studio the comment is on, if any
+   *
+   * @return $this
+   */
+  public function setStudioId(?string $studio_id = null): self
+  {
+    $this->studio_id = $studio_id;
 
     return $this;
   }

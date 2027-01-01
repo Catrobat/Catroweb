@@ -144,9 +144,7 @@
       line = `${text('status_downloading', 'Downloading files…')} ${state.done}/${state.total} (${megabytes(state.bytes)})`
       progress = state.done / state.total
     } else if (state.phase === 'files') {
-      line = state.clicked
-        ? text('please_wait', 'Starting…')
-        : text('main_menu_play', 'Ready to play')
+      line = state.clicked ? text('loading', 'Starting…') : text('main_menu_play', 'Ready to play')
       progress = state.clicked ? null : 1
     } else {
       line = {
@@ -155,7 +153,7 @@
           `${text('status_downloading', 'Downloading the project…')}${state.xmlBytes ? ` ${megabytes(state.xmlBytes)}` : ''}`,
         preparing: () => text('loading', 'Reading the project…'),
         sounds: () => text('loading', 'Preparing the sounds…'),
-        starting: () => text('please_wait', 'Starting…'),
+        starting: () => text('loading', 'Starting…'),
       }[state.phase]()
     }
     if (status.textContent !== line) {
@@ -347,7 +345,7 @@
       button.onclick = () => {
         button.onclick = null
         button.classList.add('clicked')
-        button.setAttribute('aria-label', text('please_wait', 'Starting'))
+        button.setAttribute('aria-label', text('loading', 'Starting'))
         state.clicked = true
         render()
         // iPhones send motion and orientation only after asking, which a page may do only inside a click.

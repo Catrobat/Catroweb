@@ -110,3 +110,52 @@ Feature: Update project
     """
     And I request "PATCH" "/api/projects/1"
     Then the response status code should be "204"
+
+  Scenario: The owner can fix a project hidden by moderation, and it stays hidden
+    Given the project "Project One" is auto-hidden
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "name": "Fixed name",
+        "description": "Fixed description"
+      }
+    """
+    When I request "PATCH" "/api/projects/1"
+    Then the response status code should be "204"
+    And the following projects exist in the database:
+      | id | name       | description       | credits | private |
+      | 1  | Fixed name | Fixed description |         | true    |
+    Given I use an empty JWT Bearer token
+    When I request "GET" "/api/projects/1"
+    Then the response status code should be "404"
+
+  Scenario Outline: Nobody else can change a project hidden by moderation
+    Given there are users:
+      | name  |
+      | User1 |
+    And there are admins:
+      | name  |
+      | Admin |
+    And the project "Project One" is auto-hidden
+    And I use a valid JWT Bearer token for "<user>"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+    """
+      {
+        "name": "Changed by someone else"
+      }
+    """
+    When I request "PATCH" "/api/projects/1"
+    Then the response status code should be "<status>"
+    And the following projects exist in the database:
+      | id | name        | description   | credits | private |
+      | 1  | Project One | First project |         | true    |
+
+    Examples:
+      | user  | status |
+      | Admin | 403    |
+      | User1 | 404    |

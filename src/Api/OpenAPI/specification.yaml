@@ -197,6 +197,259 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
 
   ##############################################
+  # Restore Credentials (Android silent sign-in after device transfer or cloud restore)
+  ###
+  /restore-credentials/registration/options:
+    post:
+      operationId: restoreCredentialsRegistrationOptionsPost
+      security:
+        - BearerAuth: []
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: creation options'
+      description: >
+        WebAuthn creation options for Android's `CreateRestoreCredentialRequest`, as the top-level object. Send `{}` or no body.
+        The challenge is single-use, bound to the signed-in account and expires after 5 minutes.
+      responses:
+        '200':
+          description: 'PublicKeyCredentialCreationOptionsJSON'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAuthnOptions'
+              example:
+                challenge: 'q7nV2JmM6jZcR0YyX7e8Gm1oQ0J0b3pQ5m1Hc3Y4x9Y'
+                rp:
+                  name: 'Catrobat'
+                  id: 'share.catrobat.org'
+                user:
+                  id: 'vW9kq3tVnF2dQx8mY4pLzA'
+                  name: 'catroweb'
+                  displayName: 'catroweb'
+                pubKeyCredParams:
+                  - type: 'public-key'
+                    alg: -7
+                authenticatorSelection:
+                  requireResidentKey: true
+                  residentKey: 'required'
+                  userVerification: 'preferred'
+                attestation: 'none'
+                timeout: 300000
+                excludeCredentials: []
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /restore-credentials/registration/verify:
+    post:
+      operationId: restoreCredentialsRegistrationVerifyPost
+      security:
+        - BearerAuth: []
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: verify and store'
+      description: >
+        Body: Android's `CreateRestoreCredentialResponse.responseJson` as a JSON object (not a JSON string).
+        Stores the key for the signed-in account. Answers 201 only after the key is stored; keep the id for revocation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebAuthnCredential'
+            example:
+              id: 'Kq1yD3mVv0kz7mI9w6zG0g'
+              rawId: 'Kq1yD3mVv0kz7mI9w6zG0g'
+              type: 'public-key'
+              response:
+                clientDataJSON: 'eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoi...'
+                attestationObject: 'o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVi...'
+                transports: ['internal']
+              clientExtensionResults: {}
+      responses:
+        '201':
+          description: 'The restore key is stored'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestoreCredentialResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /restore-credentials/sign-in/options:
+    post:
+      operationId: restoreCredentialsSignInOptionsPost
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: request options (anonymous)'
+      description: >
+        WebAuthn request options for Android's `GetRestoreCredentialOption`. Anonymous, rate limited per IP.
+        Send `{}` or no body. The challenge is single-use and expires after 5 minutes.
+      responses:
+        '200':
+          description: 'PublicKeyCredentialRequestOptionsJSON'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebAuthnOptions'
+              example:
+                challenge: 'Xb0k3oQ4m8nTq1Z2wY6pR7sV9uA5cD0eF3gH4iJ6kL8'
+                rpId: 'share.catrobat.org'
+                allowCredentials: []
+                userVerification: 'discouraged'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /restore-credentials/sign-in/verify:
+    post:
+      operationId: restoreCredentialsSignInVerifyPost
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: sign in (anonymous)'
+      description: >
+        Body: Android's `RestoreCredential.authenticationResponseJson` as a JSON object (not a JSON string).
+        Answers a fresh, independent session. Every failure (unknown, revoked, suspended or deleted account, bad signature,
+        used or expired challenge) is the same 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebAuthnCredential'
+            example:
+              id: 'Kq1yD3mVv0kz7mI9w6zG0g'
+              rawId: 'Kq1yD3mVv0kz7mI9w6zG0g'
+              type: 'public-key'
+              response:
+                clientDataJSON: 'eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoi...'
+                authenticatorData: 'SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MdAAAAAA'
+                signature: 'MEUCIQDr...'
+                userHandle: 'vW9kq3tVnF2dQx8mY4pLzA'
+              clientExtensionResults: {}
+      responses:
+        '200':
+          description: 'OK'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JWTResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /restore-credentials/revoke:
+    post:
+      operationId: restoreCredentialsRevokePost
+      security:
+        - BearerAuth: []
+      tags:
+        - 'Authentication'
+      summary: 'Restore key: revoke'
+      description: >
+        Call on sign-out or account switch, before discarding the session. Revokes the key only if it belongs to the
+        signed-in account. Always 204, also for unknown or foreign ids.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreCredentialRevokeRequest'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /restore-credentials/handoff:
+    post:
+      operationId: restoreCredentialsHandoffPost
+      tags:
+        - 'Authentication'
+      summary: 'WebView login: create a handoff code'
+      description: >
+        For the app's WebView: after a web login (BEARER cookie, no Authorization header) the page asks for a
+        single-use code bound to the app's PKCE `code_challenge` (base64url SHA-256 of the app's `code_verifier`).
+        The code lives 60 seconds and is useless without the verifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreCredentialHandoffRequest'
+      responses:
+        '201':
+          description: 'Created'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestoreCredentialHandoffResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /restore-credentials/handoff/exchange:
+    post:
+      operationId: restoreCredentialsHandoffExchangePost
+      tags:
+        - 'Authentication'
+      summary: 'WebView login: exchange a handoff code for a native session (anonymous)'
+      description: >
+        The app redeems the handoff code with its `code_verifier` and gets its own session, independent of the web
+        session's refresh token. Single use; every failure is the same 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestoreCredentialHandoffExchangeRequest'
+      responses:
+        '200':
+          description: 'OK'
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JWTResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  ##############################################
   # Utility
   ###
   /health:
@@ -279,6 +532,8 @@ paths:
               description: 'Locale-based ETag for cache validation'
               schema:
                 type: string
+            Vary:
+              $ref: '#/components/headers/VaryAcceptLanguage'
         '304':
           description: 'Not Modified — cached response is still valid'
 
@@ -380,6 +635,8 @@ paths:
         Or you can update multiple attributes at once. E.g. username + email.
         A password change revokes all refresh tokens; only a caller with a valid REFRESH_TOKEN cookie
         gets new auth cookies, everyone else must sign in again. A username change revokes the tokens of the old name.
+        An email change needs current_password (except for an account that signs in only with OAuth) and sends a
+        notice to the previous address if it was verified.
         '
       requestBody:
         required: true
@@ -441,7 +698,7 @@ paths:
         - 'Users'
       summary: 'Get users'
       description: '
-        Get all users with their corresponding data. When query is provided, filters by keyword. Uses cursor-based pagination.
+        Get all users with their corresponding data. When query is provided, filters by keyword (up to 200 characters and 20 whitespace-separated words). Uses cursor-based pagination.
 
         With order_by=rank (all-time) or order_by=rank_recent (last 7 days) the endpoint returns the leaderboard:
         only users with a positive score, highest first, ties broken by user id. Suspended and disabled users and
@@ -533,7 +790,7 @@ paths:
       tags:
         - 'Users'
       summary: 'Search for users'
-      description: 'Search for users associated by keywords. Uses cursor-based pagination.'
+      description: 'Search for users associated by keywords. Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query
@@ -640,6 +897,18 @@ paths:
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Attributes'
         - $ref: '#/components/parameters/Flavor'
+        - in: query
+          name: tag
+          required: false
+          description: 'Filter projects by tag internal title.'
+          schema:
+            type: string
+        - in: query
+          name: extension
+          required: false
+          description: 'Filter projects by extension internal title.'
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -925,7 +1194,7 @@ paths:
       tags:
         - 'Projects'
       summary: 'Search for projects associated with a keywords'
-      description: 'Uses cursor-based pagination.'
+      description: 'Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query
@@ -1036,6 +1305,8 @@ paths:
               $ref: '#/components/headers/X-Response-Hash'
             Content-Language:
               $ref: '#/components/headers/Content-Language'
+            Vary:
+              $ref: '#/components/headers/VaryAcceptLanguage'
           content:
             application/json:
               schema:
@@ -1058,6 +1329,8 @@ paths:
               $ref: '#/components/headers/X-Response-Hash'
             Content-Language:
               $ref: '#/components/headers/Content-Language'
+            Vary:
+              $ref: '#/components/headers/VaryAcceptLanguage'
           content:
             application/json:
               schema:
@@ -1195,6 +1468,7 @@ paths:
         Update one of your projects. All attributes are optional.
         For example you can update only the description.
         Or you can update multiple attributes at once.
+        The editor and API count UTF-16 code units. The limits are 255 for the name, 10000 for the description and 3000 for credits.
         '
       requestBody:
         required: true
@@ -2075,7 +2349,7 @@ paths:
       tags:
         - 'Translation'
       summary: 'Save a custom translation'
-      description: 'Creates or updates a custom translation for a project field. Only the project owner can do this.'
+      description: 'Creates or updates a custom translation for a project field. Only the project owner can do this. The same text limits apply as when updating the project.'
       requestBody:
         required: true
         content:
@@ -2388,7 +2662,7 @@ paths:
           required: false
           schema:
             type: string
-          description: 'Search query for assets and categories'
+          description: 'Search query for assets and categories (up to 200 characters and 20 whitespace-separated words)'
         - name: assets_per_category
           in: query
           required: false
@@ -2605,7 +2879,7 @@ paths:
           required: false
           schema:
             type: string
-          description: 'Search in name and description'
+          description: 'Search in name and description (up to 200 characters and 20 whitespace-separated words)'
         - name: sort_by
           in: query
           required: false
@@ -2797,7 +3071,7 @@ paths:
       tags:
         - Search
       summary: 'Search for projects, users,..'
-      description: 'The default is to search in all categories. Uses cursor-based pagination.'
+      description: 'The default is to search in all categories. Uses cursor-based pagination. Queries may contain up to 200 characters and 20 whitespace-separated words.'
       parameters:
         - name: query
           in: query
@@ -3643,8 +3917,11 @@ paths:
       tags:
         - 'Followers'
       summary: 'Get users following a user'
+      description: 'Returns visible users ordered by username, then by user ID.'
       parameters:
         - $ref: '#/components/parameters/Uuid'
+        - $ref: '#/components/parameters/FollowersLimit'
+        - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
           description: 'OK'
@@ -3652,16 +3929,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FollowersListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: 'Not found'
 
   '/users/{id}/following':
     get:
       tags:
         - 'Followers'
       summary: 'Get users a user is following'
+      description: 'Returns visible users ordered by username, then by user ID.'
       parameters:
         - $ref: '#/components/parameters/Uuid'
+        - $ref: '#/components/parameters/FollowersLimit'
+        - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
           description: 'OK'
@@ -3669,8 +3951,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FollowersListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: 'Not found'
 
   '/users/{id}/follow':
     post:
@@ -3679,6 +3963,7 @@ paths:
       tags:
         - 'Followers'
       summary: 'Follow a user'
+      description: 'Minors can neither follow nor be followed (403).'
       parameters:
         - $ref: '#/components/parameters/Uuid'
       responses:
@@ -3686,6 +3971,8 @@ paths:
           $ref: '#/components/responses/OK'
         '401':
           $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -4215,6 +4502,13 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
 
+    ServiceUnavailable:
+      description: 'Temporarily unavailable (for restore credentials: not configured on this server)'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
   ##############################################
   # Security Schemes
   ###
@@ -4310,6 +4604,16 @@ components:
       schema:
         type: string
 
+    FollowersLimit:
+      name: limit
+      in: query
+      description: 'Maximum number of users to return per page'
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+
     Attributes:
       name: attributes
       in: query
@@ -4373,6 +4677,7 @@ components:
         type: string
         enum:
           - 'recent'
+          - 'following'
           - 'random'
           - 'most_viewed'
           - 'most_downloaded'
@@ -4447,6 +4752,18 @@ components:
         type: string
         example: 'de_DE'
       description: 'Locale of the response content. Default: `en`'
+
+    VaryAcceptLanguage:
+      description: 'Request header used to select the language of display names'
+      schema:
+        type: string
+      example: Accept-Language
+
+    NoStore:
+      description: 'Never cache: the body holds a challenge or session tokens'
+      schema:
+        type: string
+        example: 'no-store'
 
   schemas:
     ##############################################
@@ -4615,6 +4932,10 @@ components:
           description: 'Preview of assets in this category'
           items:
             $ref: '#/components/schemas/MediaAssetResponse'
+        category_matched:
+          type: boolean
+          example: false
+          description: 'True if the search text matched the category name or description. The category then lists all its assets, so clients must not send the search text when they load more of them.'
 
     # Category Responses
     MediaCategoriesListResponse:
@@ -4870,6 +5191,119 @@ components:
           example: 'xxxxx.yyyyy.zzzzz'
 
     ##############################################
+    # Restore Credentials
+    ###
+    WebAuthnOptions:
+      type: object
+      description: 'WebAuthn options JSON (PublicKeyCredentialCreationOptionsJSON or PublicKeyCredentialRequestOptionsJSON), base64url without padding.'
+      additionalProperties: true
+
+    WebAuthnCredential:
+      type: object
+      description: >
+        A PublicKeyCredential as Android's Credential Manager serializes it (base64url without padding).
+        Fields not listed here, such as clientExtensionResults, are passed through to the WebAuthn verifier.
+      properties:
+        id:
+          type: string
+        rawId:
+          type: string
+        type:
+          type: string
+          example: 'public-key'
+        authenticatorAttachment:
+          type: string
+          nullable: true
+        response:
+          $ref: '#/components/schemas/WebAuthnCredentialResponse'
+
+    WebAuthnCredentialResponse:
+      type: object
+      description: 'attestationObject for registration; authenticatorData, signature and userHandle for sign-in'
+      properties:
+        clientDataJSON:
+          type: string
+        attestationObject:
+          type: string
+        authenticatorData:
+          type: string
+        signature:
+          type: string
+        userHandle:
+          type: string
+          nullable: true
+        publicKey:
+          type: string
+        publicKeyAlgorithm:
+          type: integer
+        transports:
+          type: array
+          items:
+            type: string
+
+    RestoreCredentialResponse:
+      type: object
+      required:
+        - credential_id
+      properties:
+        credential_id:
+          type: string
+          description: 'base64url credential id; keep it for revocation'
+          example: 'Kq1yD3mVv0kz7mI9w6zG0g'
+
+    RestoreCredentialRevokeRequest:
+      type: object
+      required:
+        - credential_id
+      properties:
+        credential_id:
+          type: string
+          maxLength: 255
+          example: 'Kq1yD3mVv0kz7mI9w6zG0g'
+
+    RestoreCredentialHandoffRequest:
+      type: object
+      required:
+        - code_challenge
+      properties:
+        code_challenge:
+          type: string
+          description: 'base64url (no padding) SHA-256 of the code_verifier'
+          minLength: 43
+          maxLength: 43
+          example: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
+
+    RestoreCredentialHandoffResponse:
+      type: object
+      required:
+        - handoff_code
+        - expires_in
+      properties:
+        handoff_code:
+          type: string
+          example: 'r1sT0kq2b9n6Vx3mZ8pL4aW7yC5dE0fG2hJ4kM6nP8Q'
+        expires_in:
+          type: integer
+          description: 'Seconds until the code expires'
+          example: 60
+
+    RestoreCredentialHandoffExchangeRequest:
+      type: object
+      required:
+        - handoff_code
+        - code_verifier
+      properties:
+        handoff_code:
+          type: string
+          maxLength: 128
+          example: 'r1sT0kq2b9n6Vx3mZ8pL4aW7yC5dE0fG2hJ4kM6nP8Q'
+        code_verifier:
+          type: string
+          minLength: 43
+          maxLength: 128
+          example: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'
+
+    ##############################################
     # UserSchemas
     ###
 
@@ -4947,7 +5381,7 @@ components:
               type: string
               format: password
               example: current password
-              description: 'The current password of the user. Required for changing the password.'
+              description: 'The current password of the user. Required for changing the password, and for changing the email unless the account signs in only with OAuth.'
 
     DryRun:
       type: object
@@ -5067,6 +5501,18 @@ components:
             created_at:
               type: string
               format: date-time
+            date_of_birth:
+              type: string
+              nullable: true
+              example: '2000-01-15'
+              description: 'Format: YYYY-MM-DD'
+            parent_email:
+              type: string
+              nullable: true
+              description: 'Email address of the parent or guardian, if there is one'
+            consent_status:
+              type: string
+              description: 'State of the parental consent'
         projects:
           type: array
           description: 'Projects uploaded by the user'
@@ -5105,6 +5551,14 @@ components:
               parent_id:
                 type: string
                 nullable: true
+              project_id:
+                type: string
+                nullable: true
+                description: 'The project the comment is on, if any'
+              studio_id:
+                type: string
+                nullable: true
+                description: 'The studio the comment is on, if any'
         reactions:
           type: array
           description: 'Reactions (likes) given by the user'
@@ -5139,6 +5593,69 @@ components:
                 type: string
               username:
                 type: string
+        reports:
+          type: array
+          description: 'Reports the user has sent'
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              content_type:
+                type: string
+              content_id:
+                type: string
+              category:
+                type: string
+              note:
+                type: string
+                nullable: true
+              state:
+                type: string
+                enum: ['new', 'accepted', 'rejected']
+              created_at:
+                type: string
+                format: date-time
+              resolved_at:
+                type: string
+                format: date-time
+                nullable: true
+        notifications:
+          type: array
+          description: 'Notifications the user has received'
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+              title:
+                type: string
+              message:
+                type: string
+              seen:
+                type: boolean
+              created_at:
+                type: string
+                format: date-time
+        studios:
+          type: array
+          description: 'Studios the user is a member of, has asked to join or is banned from'
+          items:
+            type: object
+            properties:
+              studio_id:
+                type: string
+              studio_name:
+                type: string
+              role:
+                type: string
+              status:
+                type: string
+              joined_at:
+                type: string
+                format: date-time
 
     BackgroundJobResponse:
       type: object
@@ -5562,7 +6079,7 @@ components:
           type: string
           format: date-time
           nullable: true
-          example: '2027-04-06T12:00:00+00:00'
+          example: '2027-04-06T00:00:00+00:00'
           description: 'ISO 8601 date when the project will be auto-deleted. Null for protected projects. Only returned when explicitly requested.'
 
     ExtensionsResponse:
@@ -5723,7 +6240,7 @@ components:
         url:
           type: string
           example: '/app/docs/tutorials/jump#comments'
-          description: 'Page the notification is about, when it is not a project, studio or user (a docs page)'
+          description: 'Page to open for the notification, such as a docs page or the studio of a moderation notification'
 
     ######################################################
     # Achievement Schemas
@@ -6140,7 +6657,7 @@ components:
                 type: string
               reason:
                 type: string
-                enum: [not_found, conflict]
+                enum: [not_found, conflict, forbidden, error]
           description: Project IDs that failed with reasons
 
     StudioCommentResponse:
@@ -6190,6 +6707,7 @@ components:
       properties:
         message:
           type: string
+          maxLength: 5000
           description: The comment text
         parent_id:
           type: string
@@ -6601,6 +7119,7 @@ components:
       properties:
         message:
           type: string
+          maxLength: 5000
           description: 'Comment text'
           example: 'Nice project!'
         parent_id:
@@ -6717,12 +7236,25 @@ components:
 
     FollowersListResponse:
       type: object
+      required:
+        - data
+        - next_cursor
+        - has_more
+        - total_followers
+        - total_following
       properties:
         data:
           type: array
-          description: 'Array of follower items'
+          description: 'Users on the current page'
           items:
             $ref: '#/components/schemas/FollowerResponse'
+        next_cursor:
+          type: string
+          nullable: true
+          description: 'Cursor for the next page, or null on the final page'
+        has_more:
+          type: boolean
+          description: 'Whether another page of users is available'
         total_followers:
           type: integer
           description: 'Total number of followers'

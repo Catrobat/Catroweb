@@ -2,6 +2,7 @@ import '@material/web/chips/chip-set.js'
 import '@material/web/chips/filter-chip.js'
 import { ApiFetch } from '../Api/ApiHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { clearSidebarBadge } from '../Layout/BadgeCache'
 import { buildPictureHTML } from '../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import './NotificationsPage.css'
@@ -56,21 +57,18 @@ document.addEventListener('DOMContentLoaded', () => {
     notificationsElement.dataset.profilePath,
     notificationsElement.dataset.projectPath,
     notificationsElement.dataset.imgAsset,
+    notificationsElement.dataset.unknownUser,
   )
 
   userNotifications.markAllRead()
 
   // Fetch initial "all" tab data via API
-  const allTab = TAB_CONFIG[0]
-  userNotifications.fetchMoreNotifications(
-    userNotifications.notificationsFetchCount,
-    allTab.type,
-    allTab.prefix,
-    userNotifications.containers[allTab.type],
-  )
+  userNotifications.fetchActiveTab()
 
   // Event delegation for click handling on API-rendered notifications
   document.querySelector('.tab-content').addEventListener('click', (event) => {
+    // The row's own link navigates natively (new tab, Ctrl+Enter, ...).
+    if (event.target.closest('.notification-open')) return
     const item = event.target.closest('.notification-item')
     if (item) {
       userNotifications.redirectUser(
@@ -90,6 +88,7 @@ class UserNotifications {
     profilePath,
     projectPath,
     imgAsset,
+    unknownUser,
   ) {
     this.activeTab = 'all'
     this.baseUrl = baseUrl
@@ -101,6 +100,10 @@ class UserNotifications {
     this.profilePath = profilePath
     this.projectPath = projectPath
     this.imgAsset = imgAsset
+    this.unknownUser = unknownUser
+    this.showMore = document.getElementById('notifications-show-more')
+    this.failedTabs = new Set()
+    this.settledTabs = new Set()
 
     this.cursors = {
       all: null,
@@ -109,6 +112,7 @@ class UserNotifications {
       reaction: null,
       remix: null,
       studio: null,
+      project: null,
     }
     this.hasMore = {
       all: true,
@@ -117,6 +121,7 @@ class UserNotifications {
       reaction: true,
       remix: true,
       studio: true,
+      project: true,
     }
     this.fetchActive = {
       all: false,
@@ -125,6 +130,7 @@ class UserNotifications {
       reaction: false,
       remix: false,
       studio: false,
+      project: false,
     }
 
     this.containers = {}
@@ -136,18 +142,14 @@ class UserNotifications {
   }
 
   _initListeners() {
+    this.showMore.addEventListener('click', () => this.fetchActiveTab())
     for (const tab of TAB_CONFIG) {
       document.getElementById(tab.chipId).addEventListener('click', () => {
         if (this.activeTab !== tab.type) {
           this.resetChips()
           this.selectChip(tab.chipId, tab.paneId)
           this.activeTab = tab.type
-          this.fetchMoreNotifications(
-            this.notificationsFetchCount,
-            tab.type,
-            tab.prefix,
-            this.containers[tab.type],
-          )
+          this.fetchActiveTab()
         }
       })
     }
@@ -160,29 +162,22 @@ class UserNotifications {
         const position = window.scrollY
         const bottom = document.documentElement.scrollHeight - window.innerHeight
         const pctVertical = position / bottom
-        if (pctVertical >= 0.7 && this.activeTab) {
-          const tab = TAB_CONFIG.find((t) => t.type === this.activeTab)
-          if (tab) {
-            this.fetchMoreNotifications(
-              this.notificationsFetchCount,
-              tab.type,
-              tab.prefix,
-              this.containers[tab.type],
-            )
-          }
-        }
+        if (pctVertical >= 0.7 && !this.failedTabs.has(this.activeTab)) this.fetchActiveTab()
         scrollTicking = false
       })
     })
   }
 
-  fetchMoreNotifications(limit, type, idPrefix, container) {
-    if (!this.hasMore[type] || this.fetchActive[type]) {
-      return
-    }
-    this.fetchActive[type] = true
+  fetchActiveTab() {
+    const { type, prefix } = TAB_CONFIG.find((tab) => tab.type === this.activeTab)
+    this.updateShowMore()
+    if (!this.hasMore[type] || this.fetchActive[type]) return
 
-    const params = new URLSearchParams({ limit, type })
+    const container = this.containers[type]
+    this.fetchActive[type] = true
+    this.updateShowMore()
+
+    const params = new URLSearchParams({ limit: this.notificationsFetchCount, type })
     if (this.cursors[type]) {
       params.set('cursor', this.cursors[type])
     }
@@ -192,30 +187,38 @@ class UserNotifications {
       .then((data) => {
         this._removeSkeletons(container)
         data.data.forEach((fetched) => {
-          this.generateNotificationBody(fetched, idPrefix, container)
+          this.generateNotificationBody(fetched, prefix, container)
         })
         this.cursors[type] = data.next_cursor
         this.hasMore[type] = data.has_more
-        this.updateNoNotificationsPlaceholder(type, data.data.length)
-        this.fetchActive[type] = false
+        this.updateNoNotificationsPlaceholder(type)
+        this.failedTabs.delete(type)
       })
       .catch((error) => {
+        this.failedTabs.add(type)
         this._removeSkeletons(container)
-        this.fetchActive[type] = false
         this.handleError(error)
+      })
+      .finally(() => {
+        this.fetchActive[type] = false
+        this.settledTabs.add(type)
+        this.updateShowMore()
       })
   }
 
-  updateNoNotificationsPlaceholder(type, fetchedAmount) {
+  updateShowMore() {
+    const type = this.activeTab
+    this.showMore.hidden = !this.settledTabs.has(type) || !this.hasMore[type]
+    this.showMore.disabled = this.fetchActive[type]
+  }
+
+  updateNoNotificationsPlaceholder(type) {
     const emptyElement = document.getElementById(`no-notif-${type}`)
     if (!emptyElement) return
-    if (fetchedAmount > 0) {
-      emptyElement.parentElement.classList.remove('d-block')
-      emptyElement.parentElement.classList.add('d-none')
-    } else if (!this.cursors[type]) {
-      emptyElement.parentElement.classList.remove('d-none')
-      emptyElement.parentElement.classList.add('d-block')
-    }
+    // A page can be empty after filtering even when an earlier page supplied cards.
+    const empty = !this.hasMore[type] && !this.containers[type].querySelector('.notification-item')
+    emptyElement.parentElement.classList.toggle('d-none', !empty)
+    emptyElement.parentElement.classList.toggle('d-block', empty)
   }
 
   generateNotificationBody(fetched, idPrefix, container) {
@@ -225,18 +228,44 @@ class UserNotifications {
     const unreadClass = !fetched.seen ? ' notification-unread' : ''
     const notificationDot = !fetched.seen ? '<span class="dot"></span>' : ''
     const instanceType = escapeAttr(this.getInstanceType(fetched))
-    const redirectTarget = escapeAttr(String(this.getRedirectTarget(fetched)))
+    const rawRedirectTarget = String(this.getRedirectTarget(fetched))
+    const redirectTarget = escapeAttr(rawRedirectTarget)
+    const openLink = this.generateOpenLink(fetched, rawRedirectTarget, imgLeft + msg)
 
     const notificationBody = `<div id="${notificationId}" class="notification-item"
           data-notification-instance="${instanceType}"
           data-notification-redirect="${redirectTarget}">
-        <div class="notification-card${unreadClass}">
+        <div class="notification-card${unreadClass}">${openLink}
           <div class="notification-avatar">${imgLeft}</div>
           <div class="notification-content">${msg}</div>
           <div class="notification-indicator">${notificationDot}</div>
         </div>
       </div>`
     container.insertAdjacentHTML('beforeend', notificationBody)
+  }
+
+  // A real link to what the row opens, for rows that have no link to it yet (a mouse click on the row already works).
+  generateOpenLink(fetched, redirectTarget, contentHtml) {
+    const url = this.getRedirectUrl(this.getInstanceType(fetched), redirectTarget)
+    if (url === null) return ''
+
+    const target = new URL(url, document.baseURI).href
+    const template = document.createElement('template')
+    template.innerHTML = contentHtml
+    const linksToTarget = Array.from(template.content.querySelectorAll('a[href]')).some(
+      (a) => new URL(a.getAttribute('href'), document.baseURI).href === target,
+    )
+    if (linksToTarget) return ''
+
+    return `<a class="notification-open" href="${escapeAttr(url)}" aria-label="${escapeAttr(this.getPlainMessage(fetched))}"></a>`
+  }
+
+  getPlainMessage(fetched) {
+    const message = String(fetched.message ?? '')
+      .replace('%user_link%', () => (fetched.from ? (fetched.from_name ?? '') : this.unknownUser))
+      .replace('%program_link%', () => fetched.project_name ?? '')
+      .replace('%remix_program_link%', () => fetched.remixed_project_name ?? '')
+    return fetched.prize ? `${message} ${fetched.prize}` : message
   }
 
   getInstanceType(fetched) {
@@ -259,12 +288,12 @@ class UserNotifications {
 
   generateNotificationImage(fetched) {
     if (fetched.type === 'moderation') {
-      return '<span class="material-icons notification-broadcast-icon">flag</span>'
+      return '<span class="material-icons notification-broadcast-icon" aria-hidden="true">flag</span>'
     }
     if (fetched.type === 'project' && !fetched.from) {
-      return '<span class="material-icons notification-broadcast-icon">auto_delete</span>'
+      return '<span class="material-icons notification-broadcast-icon" aria-hidden="true">auto_delete</span>'
     }
-    if (fetched.type !== 'other') {
+    if (fetched.from) {
       const safeFrom = encodeURIComponent(fetched.from)
       const safeName = escapeAttr(fetched.from_name || '')
       return `<a href="${this.profilePath}/${safeFrom}">
@@ -275,7 +304,7 @@ class UserNotifications {
       if (fetched.prize) {
         iconName = 'cake'
       }
-      return `<span class="material-icons notification-broadcast-icon">${iconName}</span>`
+      return `<span class="material-icons notification-broadcast-icon" aria-hidden="true">${iconName}</span>`
     }
   }
 
@@ -283,23 +312,26 @@ class UserNotifications {
     let msg = escapeHtml(fetched.message)
     if (msg.includes('%user_link%')) {
       const safeFrom = encodeURIComponent(fetched.from)
-      msg = msg.replace(
-        '%user_link%',
-        `<a href="${this.profilePath}/${safeFrom}">${escapeHtml(fetched.from_name)}</a>`,
+      msg = msg.replace('%user_link%', () =>
+        fetched.from
+          ? `<a href="${this.profilePath}/${safeFrom}">${escapeHtml(fetched.from_name)}</a>`
+          : escapeHtml(this.unknownUser),
       )
     }
     if (msg.includes('%program_link%')) {
       const safeProject = encodeURIComponent(fetched.project)
       msg = msg.replace(
         '%program_link%',
-        `<a href="${this.projectPath}/${safeProject}">${escapeHtml(fetched.project_name)}</a>`,
+        () =>
+          `<a href="${this.projectPath}/${safeProject}">${escapeHtml(fetched.project_name)}</a>`,
       )
     }
     if (msg.includes('%remix_program_link%')) {
       const safeRemixed = encodeURIComponent(fetched.remixed_project)
       msg = msg.replace(
         '%remix_program_link%',
-        `<a href="${this.projectPath}/${safeRemixed}">${escapeHtml(fetched.remixed_project_name)}</a>`,
+        () =>
+          `<a href="${this.projectPath}/${safeRemixed}">${escapeHtml(fetched.remixed_project_name)}</a>`,
       )
     }
     if (fetched.prize) {
@@ -326,29 +358,32 @@ class UserNotifications {
     document.getElementById(paneID).classList.add('show', 'active')
   }
 
-  redirectUser(type, id) {
+  getRedirectUrl(type, id) {
     // Admin notifications open the moderation queue, docs comments their page; only same-origin paths are followed.
     if (type === 'review') {
       const url = typeof id === 'string' ? new URL(id, window.location.origin) : null
-      if (url && url.origin === window.location.origin) {
-        window.location.assign(url.href)
-      }
-      return
+      return url && url.origin === window.location.origin ? url.href : null
     }
     if (type === 'follow') {
-      window.location.assign('follower')
-      return
+      return 'follower'
     }
     if (['comment', 'reaction', 'remix', 'program'].includes(type)) {
       const safeId =
         typeof id === 'string' ? encodeURIComponent(id.replace(/[^A-Za-z0-9_-]/g, '')) : ''
-      window.location.assign(`project/${safeId}`)
-      return
+      return `project/${safeId}`
     }
     if (type === 'studio' && id) {
       const safeId =
         typeof id === 'string' ? encodeURIComponent(id.replace(/[^A-Za-z0-9_-]/g, '')) : ''
-      window.location.assign(`studio/${safeId}`)
+      return `studio/${safeId}`
+    }
+    return null
+  }
+
+  redirectUser(type, id) {
+    const url = this.getRedirectUrl(type, id)
+    if (url) {
+      window.location.assign(url)
     }
   }
 
@@ -359,27 +394,14 @@ class UserNotifications {
       new ApiFetch(this.markAllSeenUrl, 'PUT')
         .run()
         .then(() => this.hideBadge())
-        .catch((error) => {
-          this.handleError(error)
+        .catch(() => {
+          // Leave the badge alone if this background request fails.
         })
     }, 2000)
   }
 
   hideBadge() {
-    const badgeID = 'sidebar_badge--unseen-notifications'
-    const badge = document.getElementById(badgeID)
-    if (badge) {
-      badge.style.display = 'none'
-    }
-    // Sidebar.js caches the count for a minute; without this the next page shows the old count again.
-    try {
-      localStorage.setItem(
-        `badge_cache_${badgeID}`,
-        JSON.stringify({ count: 0, timestamp: Date.now() }),
-      )
-    } catch {
-      // localStorage unavailable; the badge refreshes on its own
-    }
+    clearSidebarBadge('sidebar_badge--unseen-notifications')
   }
 
   _removeSkeletons(container) {
@@ -397,6 +419,8 @@ class UserNotifications {
     }
     if (status === 404) {
       showSnackbar('#share-snackbar', this.notificationsClearError, SnackbarDuration.error)
+      return
     }
+    showSnackbar('#share-snackbar', this.somethingWentWrongError, SnackbarDuration.error)
   }
 }

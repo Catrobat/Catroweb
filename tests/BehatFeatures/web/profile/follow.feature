@@ -15,6 +15,7 @@ Feature: Follow feature on profiles
 
   Scenario: Follow button and counter should show up on Profile
     Given I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/user/2"
     And I wait for the page to be loaded
     And the element ".button-container" should be visible
@@ -31,6 +32,7 @@ Feature: Follow feature on profiles
 
   Scenario: Follow user should follow and increase counter
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -45,6 +47,7 @@ Feature: Follow feature on profiles
 
   Scenario: Unfollow user should unfollow and decrease counter
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -72,6 +75,7 @@ Feature: Follow feature on profiles
       | Catrobat3 | Catrobat |
       | Catrobat  | Catrobat4 |
     And I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/follower"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -82,6 +86,7 @@ Feature: Follow feature on profiles
 
   Scenario: Follower page tabs should show 0 when user has no followers
     Given I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/follower"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -92,6 +97,7 @@ Feature: Follow feature on profiles
 
   Scenario: Following section should show appropriate information:
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -113,6 +119,7 @@ Feature: Follow feature on profiles
 
   Scenario: Follower section should show appropriate information:
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -129,6 +136,7 @@ Feature: Follow feature on profiles
     And I wait for AJAX to finish
     And I should see text matching "Catrobat"
     And I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/follower"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -144,6 +152,7 @@ Feature: Follow feature on profiles
 
   Scenario: Following other users should be possible directly from the Follower page:
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/1"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -163,6 +172,7 @@ Feature: Follow feature on profiles
     And the element ".following-item-1 .unfollow-btn" should be visible
     And I should see text matching "Catrobat"
     And I log in as "Catrobat"
+    And I should be logged in
     And I am on "/app/follower"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -186,6 +196,7 @@ Feature: Follow feature on profiles
 
   Scenario: Following sends a notification:
     Given I log in as "Catrobat2"
+    And I should be logged in
     And I am on "/app/user/3"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -195,6 +206,7 @@ Feature: Follow feature on profiles
     Then I should be on "/app/user/3"
     Then I should see "Following"
     Then I log in as "Catrobat3"
+    And I should be logged in
     And I am on "/app/notifications"
     And I wait for the page to be loaded
     And I wait for AJAX to finish
@@ -221,3 +233,64 @@ Feature: Follow feature on profiles
     When I click "#tab-followers"
     And I wait for the element ".follower-item__avatar img" to be visible
     Then the element ".follower-item__avatar img" should have a attribute "loading" with value "lazy"
+
+  Scenario: Following someone in another user's Followers tab leaves the profile header button unchanged
+    Given there are followers:
+      | name      | following |
+      | Catrobat3 | Catrobat2 |
+    And I log in as "Catrobat"
+    And I should be logged in
+    And I am on "/app/user/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And the element ".profile-follow" should be visible
+    And the element ".profile-follows" should not be visible
+    When I click "#tab-followers"
+    And I wait for the element ".follower-item-3 .follow-btn" to be visible
+    And I click ".follower-item-3 .follow-btn"
+    And I wait for AJAX to finish
+    Then I wait for the element ".follower-item-3 .unfollow-btn" to be visible
+    And the element ".profile-follow" should be visible
+    And the element ".profile-follows" should not be visible
+
+  Scenario: Unfollowing someone in another user's Followers tab leaves the profile header button unchanged
+    Given there are followers:
+      | name      | following |
+      | Catrobat  | Catrobat2 |
+      | Catrobat  | Catrobat3 |
+      | Catrobat3 | Catrobat2 |
+    And I log in as "Catrobat"
+    And I should be logged in
+    And I am on "/app/user/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    And the element ".profile-follows" should be visible
+    And the element ".profile-follow" should not be visible
+    When I click "#tab-followers"
+    And I wait for the element ".follower-item-3 .unfollow-btn" to be visible
+    And I click ".follower-item-3 .unfollow-btn"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then I wait for the element ".follower-item-3 .follow-btn" to be visible
+    And the element ".profile-follows" should be visible
+    And the element ".profile-follow" should not be visible
+
+  Scenario: Your own card in another user's follower lists has no follow button
+    Given there are followers:
+      | name      | following |
+      | Catrobat  | Catrobat2 |
+      | Catrobat3 | Catrobat2 |
+      | Catrobat2 | Catrobat  |
+    And I log in as "Catrobat"
+    And I should be logged in
+    And I am on "/app/user/2"
+    And I wait for the page to be loaded
+    And I wait for AJAX to finish
+    When I click "#tab-followers"
+    And I wait for the element ".follower-item-3 .follow-btn" to be visible
+    Then the element ".follower-item-1" should be visible
+    And the element ".follower-item-1 button" should not exist
+    When I click "#tab-following"
+    And I wait for the element ".following-item-1" to be visible
+    Then the element ".following-item-1 button" should not exist

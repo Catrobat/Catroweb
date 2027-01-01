@@ -44,6 +44,27 @@ Feature: Get remixed program from Scratch
       | program 8 |
       | program 5 |
 
+  Scenario: a remix of several Scratch projects does not end the list early
+    Given there are Scratch remix relations:
+      | scratch_parent_id | catrobat_child_id |
+      | 29495624          | 9                 |
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/projects?category=scratch&limit=2"
+    Then the response status code should be "200"
+    And the response should contain projects in the following order:
+      | Name      |
+      | program 9 |
+      | program 7 |
+    And the JSON response field "has_more" should be "true"
+    And I save the next_cursor from the response
+    When I request page 2 with the saved cursor at "/api/projects?category=scratch&limit=2"
+    Then the response status code should be "200"
+    And the response should contain projects in the following order:
+      | Name      |
+      | program 6 |
+      | program 8 |
+    And the JSON response field "has_more" should be "true"
+
   Scenario: program upload with parent-URL referring only to Scratch programs and
   Catrobat language version 0.999 should correctly add remix relations
     #-------------------------------------------------------------------------------------------------------------------

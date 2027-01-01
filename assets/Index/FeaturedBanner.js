@@ -1,4 +1,4 @@
-import AcceptLanguage from '../Api/AcceptLanguage'
+import { escapeHtml } from '../Components/HtmlEscape.js'
 import { createPictureElement } from '../Layout/ImageVariants'
 
 // Keep in sync with banner_mobile_media in templates/Index/IndexPage.html.twig,
@@ -20,10 +20,12 @@ export class FeaturedBanner {
     const params = flavor ? `?flavor=${encodeURIComponent(flavor)}` : ''
     const apiUrl = `${baseUrl}/api/featured-banners${params}`
 
+    const { visitorLocale } = document.getElementById('app-language').dataset
+
     // Bootstrap is imported here, not statically: a static import downloads alongside the SSR banner
     // image, the page's LCP element, and delays it on slow connections.
     Promise.all([
-      fetch(apiUrl, { headers: { 'Accept-Language': new AcceptLanguage().get() } }).then((r) => {
+      fetch(apiUrl, { headers: { 'Accept-Language': visitorLocale } }).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
         return r.json()
       }),
@@ -68,11 +70,11 @@ export class FeaturedBanner {
 
   renderCarousel(slides, Carousel) {
     const carouselId = 'feature-slider'
+    const { transSlideOf } = this.container.dataset
 
     const carouselDiv = document.createElement('div')
     carouselDiv.id = carouselId
     carouselDiv.className = 'carousel slide center mb-2 featured-banner'
-    carouselDiv.setAttribute('data-bs-ride', 'carousel')
 
     // Indicators
     const indicators = document.createElement('div')
@@ -82,7 +84,10 @@ export class FeaturedBanner {
       btn.type = 'button'
       btn.setAttribute('data-bs-target', `#${carouselId}`)
       btn.setAttribute('data-bs-slide-to', String(i))
-      btn.setAttribute('aria-label', `Slide ${i + 1} of ${slides.length}`)
+      btn.setAttribute(
+        'aria-label',
+        transSlideOf.replace('%current%', String(i + 1)).replace('%total%', String(slides.length)),
+      )
       if (i === 0) {
         btn.className = 'active'
         btn.setAttribute('aria-current', 'true')
@@ -148,61 +153,52 @@ export class FeaturedBanner {
     this.container.appendChild(carouselDiv)
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const carouselInstance = new Carousel(carouselDiv, {
-      interval: prefersReducedMotion ? false : 5000,
-      ride: prefersReducedMotion ? false : 'carousel',
+    this.carouselInstance = new Carousel(carouselDiv, {
+      interval: 5000,
+      // Let the Play/Pause control own autoplay, including after manual navigation.
+      ride: false,
       // Keep manual pause/play deterministic: Bootstrap's default `pause: 'hover'`
       // can restart cycling on mouseleave/touchend via `_maybeEnableCycle()`.
       pause: false,
     })
-    this.carouselInstance = carouselInstance
-
-    // Pause/play toggle button for auto-playing carousel (a11y)
-    if (slides.length > 1) {
-      const pauseBtn = document.createElement('button')
-      pauseBtn.type = 'button'
-      pauseBtn.className = 'featured-banner__pause-btn'
-      pauseBtn.setAttribute('aria-label', 'Pause slideshow')
-      pauseBtn.innerHTML =
-        '<span class="visually-hidden">Pause slideshow</span>' +
-        '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
-        '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>' +
-        '</svg>'
-
-      let isPaused = prefersReducedMotion
-      if (prefersReducedMotion) {
-        pauseBtn.setAttribute('aria-label', 'Play slideshow')
-        pauseBtn.innerHTML =
-          '<span class="visually-hidden">Play slideshow</span>' +
-          '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
-          '<path d="M4 2l10 6-10 6V2z"/>' +
-          '</svg>'
-      }
-
-      pauseBtn.addEventListener('click', () => {
-        if (isPaused) {
-          carouselInstance.cycle()
-          isPaused = false
-          pauseBtn.setAttribute('aria-label', 'Pause slideshow')
-          pauseBtn.innerHTML =
-            '<span class="visually-hidden">Pause slideshow</span>' +
-            '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
-            '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>' +
-            '</svg>'
-        } else {
-          carouselInstance.pause()
-          isPaused = true
-          pauseBtn.setAttribute('aria-label', 'Play slideshow')
-          pauseBtn.innerHTML =
-            '<span class="visually-hidden">Play slideshow</span>' +
-            '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">' +
-            '<path d="M4 2l10 6-10 6V2z"/>' +
-            '</svg>'
-        }
-      })
-
-      carouselDiv.appendChild(pauseBtn)
+    this.isPaused = prefersReducedMotion
+    if (!prefersReducedMotion) {
+      this.carouselInstance.cycle()
     }
+    this.pauseButton = null
+
+    if (slides.length > 1) {
+      this.pauseButton = document.createElement('button')
+      this.pauseButton.type = 'button'
+      this.pauseButton.className = 'featured-banner__pause-btn'
+      this.updatePauseButton()
+      this.pauseButton.addEventListener('click', () => this.setPaused(!this.isPaused))
+      carouselDiv.appendChild(this.pauseButton)
+    }
+  }
+
+  setPaused(isPaused) {
+    this.isPaused = isPaused
+    if (isPaused) {
+      this.carouselInstance?.pause()
+    } else {
+      this.carouselInstance?.cycle()
+    }
+    this.updatePauseButton()
+  }
+
+  updatePauseButton() {
+    if (!this.pauseButton) return
+
+    const { transPause, transPlay } = this.container.dataset
+    const label = this.isPaused ? transPlay : transPause
+    const icon = this.isPaused
+      ? '<path d="M4 2l10 6-10 6V2z"/>'
+      : '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>'
+    this.pauseButton.setAttribute('aria-label', label)
+    this.pauseButton.innerHTML =
+      `<span class="visually-hidden">${escapeHtml(label)}</span>` +
+      `<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">${icon}</svg>`
   }
 
   createSlideImage(slide, index) {
@@ -231,24 +227,38 @@ export class FeaturedBanner {
   }
 
   createVideoSlide(slide, index) {
-    const container = document.createElement('div')
+    const container = document.createElement('button')
+    container.type = 'button'
     container.className = 'featured-video-slide'
-    container.style.position = 'relative'
-    container.style.cursor = 'pointer'
+    const playLabel = this.container.dataset.transPlayVideo
+    container.setAttribute('aria-label', slide.title ? `${playLabel}: ${slide.title}` : playLabel)
 
     const img = this.createSlideImage(slide, index)
     container.appendChild(img)
 
     // Play button overlay
-    const playBtn = document.createElement('div')
+    const playBtn = document.createElement('span')
     playBtn.className = 'featured-video-slide__play'
+    playBtn.setAttribute('aria-hidden', 'true')
     playBtn.innerHTML =
       '<svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="red"/><path d="M45 24L27 14v20" fill="#fff"/></svg>'
     container.appendChild(playBtn)
 
     container.addEventListener('click', () => {
       const iframe = document.createElement('iframe')
-      iframe.src = `${slide.videoUrl}?autoplay=1&controls=1`
+      // The CSP frame-src allows only the no-cookie host, and YouTube refuses to play without a
+      // referrer (error 153), which the site's own Referrer-Policy header withholds.
+      const embedUrl = slide.videoUrl.replace(
+        /^https:\/\/(www\.)?youtube\.com\//,
+        'https://www.youtube-nocookie.com/',
+      )
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin'
+      // YouTube's "Embed" address brings its own query (?si=…, ?start=…): add to it, don't append a second "?".
+      const playerUrl = new URL(embedUrl, document.baseURI)
+      playerUrl.searchParams.set('autoplay', '1')
+      playerUrl.searchParams.set('controls', '1')
+      iframe.src = playerUrl.href
+      iframe.title = slide.title || playLabel
       iframe.className = 'carousel-item__image d-block w-100'
       iframe.style.aspectRatio = '1024 / 600'
       iframe.style.border = 'none'
@@ -256,9 +266,10 @@ export class FeaturedBanner {
       iframe.allowFullscreen = true
 
       container.replaceWith(iframe)
+      iframe.focus()
 
       // Pause carousel auto-rotation while video plays
-      this.carouselInstance?.pause()
+      this.setPaused(true)
     })
 
     return container

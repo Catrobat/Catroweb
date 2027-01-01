@@ -144,6 +144,6 @@ class ProjectRemixRelation implements ProjectRemixRelationInterface, ProjectCatr
   #[\Override]
   public function getUniqueKey(): string
   {
-    return sprintf('ProjectRemixRelation(%d,%d,%d)', $this->ancestor_id, $this->descendant_id, $this->depth);
+    return sprintf('ProjectRemixRelation(%s,%s,%d)', $this->ancestor_id, $this->descendant_id, $this->depth);
   }
 }

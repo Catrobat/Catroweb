@@ -21,11 +21,15 @@ class ContentModerationAction
   final public const string ACTION_AUTO_HIDDEN = 'auto_hidden';
   final public const string ACTION_ADMIN_CONFIRMED = 'admin_confirmed';
   final public const string ACTION_ADMIN_REVERSED = 'admin_reversed';
+  /** Reject on content an admin had hidden, or an account an admin had banned: it stays that way. */
+  final public const string ACTION_REPORT_REJECTED = 'report_rejected';
   final public const string ACTION_ADMIN_WARNED = 'admin_warned';
   /** hide_warn: hidden and owner warned, a hide decision (admin_warned is warn only: visibility unchanged). */
   final public const string ACTION_ADMIN_HIDE_WARNED = 'admin_hide_warned';
   /** On the user: an admin banned the account (accept on their content, or ops ban scripts). */
   final public const string ACTION_ADMIN_BANNED = 'admin_banned';
+  /** On a project: an admin marked it not for kids (rejecting a report on it, see ReportProcessor::ACTION_REJECT_NOT_FOR_KIDS). */
+  final public const string ACTION_ADMIN_NOT_FOR_KIDS = 'admin_not_for_kids';
   final public const string ACTION_APPEALED = 'appealed';
   final public const string ACTION_APPEAL_APPROVED = 'appeal_approved';
   final public const string ACTION_APPEAL_REJECTED = 'appeal_rejected';

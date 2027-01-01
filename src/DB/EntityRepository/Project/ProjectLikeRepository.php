@@ -7,6 +7,7 @@ namespace App\DB\EntityRepository\Project;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectLike;
 use App\DB\Entity\User\User;
+use App\User\UserManager;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
@@ -20,34 +21,6 @@ class ProjectLikeRepository extends ServiceEntityRepository
   public function __construct(ManagerRegistry $managerRegistry)
   {
     parent::__construct($managerRegistry, ProjectLike::class);
-  }
-
-  public function likeTypeCount(string $program_id, int $type): int
-  {
-    $qb = $this->createQueryBuilder('l');
-
-    return (int) $qb
-      ->select('COUNT(l)')
-      ->where($qb->expr()->eq('l.program_id', ':program_id'))
-      ->andWhere($qb->expr()->eq('l.type', ':type'))
-      ->setParameter(':program_id', $program_id)
-      ->setParameter(':type', $type)
-      ->getQuery()
-      ->getSingleScalarResult()
-    ;
-  }
-
-  public function totalLikeCount(string $program_id): int
-  {
-    $qb = $this->createQueryBuilder('l');
-
-    return (int) $qb
-      ->select('COUNT(l)')
-      ->where($qb->expr()->eq('l.program_id', ':program_id'))
-      ->setParameter(':program_id', $program_id)
-      ->getQuery()
-      ->getSingleScalarResult()
-    ;
   }
 
   /**
@@ -187,11 +160,17 @@ class ProjectLikeRepository extends ServiceEntityRepository
   {
     $qb = $this->createQueryBuilder('l');
 
+    // Like the other user lists, leaves out the accounts whose profile is not found for the public, see
+    // UserManager::canAccessProfile(). Filtered here, so the page size and has_more count listed users only.
     $qb
-      ->select('l, u')
+      ->select('DISTINCT l.user_id')
       ->join('l.user', 'u')
       ->where($qb->expr()->eq('l.program_id', ':project_id'))
+      ->andWhere('u.enabled = true')
+      ->andWhere('u.profile_hidden = false')
+      ->andWhere('u.consent_status NOT IN (:blocked_consent)')
       ->setParameter('project_id', $project_id)
+      ->setParameter('blocked_consent', UserManager::BLOCKED_CONSENT)
       ->orderBy('l.user_id', \SortDirection::Ascending)
     ;
 
@@ -209,15 +188,40 @@ class ProjectLikeRepository extends ServiceEntityRepository
       ;
     }
 
-    // Fetch one extra to check if more exist
+    // Page over users, not rows: a user has one row per reaction type. Fetch one extra to check if more exist.
     $qb->setMaxResults($limit + 1);
 
-    /** @var ProjectLike[] $results */
-    $results = $qb->getQuery()->getResult();
+    /** @var list<string> $user_ids */
+    $user_ids = $qb->getQuery()->getSingleColumnResult();
 
-    $has_more = count($results) > $limit;
+    $has_more = count($user_ids) > $limit;
     if ($has_more) {
-      array_pop($results);
+      array_pop($user_ids);
+    }
+
+    $results = [];
+    if ([] !== $user_ids) {
+      $likes_qb = $this->createQueryBuilder('l');
+      $likes_qb
+        ->select('l, u')
+        ->join('l.user', 'u')
+        ->where($likes_qb->expr()->eq('l.program_id', ':project_id'))
+        ->andWhere($likes_qb->expr()->in('l.user_id', ':user_ids'))
+        ->setParameter('project_id', $project_id)
+        ->setParameter('user_ids', $user_ids)
+        ->orderBy('l.user_id', \SortDirection::Ascending)
+        ->addOrderBy('l.type', \SortDirection::Ascending)
+      ;
+
+      if (null !== $type) {
+        $likes_qb
+          ->andWhere($likes_qb->expr()->eq('l.type', ':type'))
+          ->setParameter('type', $type)
+        ;
+      }
+
+      /** @var ProjectLike[] $results */
+      $results = $likes_qb->getQuery()->getResult();
     }
 
     // Group reactions by user

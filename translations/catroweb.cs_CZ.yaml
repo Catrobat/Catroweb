@@ -44,6 +44,7 @@ doesNotExist: 'Požadovaný zdroj neexistuje.'
 pleaseTryAgain: 'Prosím, zkuste to znovu!'
 tryAgainButton: 'Zkusit znovu'
 more: 'více'
+moreOptions: 'Další možnosti'
 show-more: 'More information'
 more-information: 'Více informací'
 less-information: 'Méně informací'
@@ -153,11 +154,13 @@ project:
     Ano, smazat!
     Zrušit
   my_projects: Moje sdílené projekty
+  following: 'Novinky od lidí, které sledujete'
   trending: Populární teď
   popular: Oblíbené projekty
   random: Náhodné projekty
   browse:
     explore: 'Prozkoumat projekty'
+    sort: 'Seřadit projekty k prozkoumání'
     no_projects: "Zatím jsi nevytvořil žádné projekty"
     no_explore: 'Nenašly se žádné projekty'
     load_more: 'Načíst další'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Projekty se po určité době nečinnosti automaticky odstraní. Získej víc stažení nebo se pravidelně přihlašuj, aby vydržely déle.'
     tooltip_protected: 'Tento projekt je chráněný a nebude automaticky smazán.'
   downloads: 'Stažení: %downloads%'
+  recent_downloads: 'Za posledních 30 dní: %downloads%'
+  recent_downloads_scope: 'Pouze přihlášení uživatelé'
   views: 'Zobrazení: %views%'
   likes:
     likersTitle: "Lidé, kteří na projekt reagovali"
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: "Ověř svou e-mailovou adresu"
   welcome: "Vítej na Catrobatu!"
   greeting: "Díky za registraci! Ověř prosím svou e-mailovou adresu, abys mohl začít."
-  message: "Kliknutím na tlačítko níže potvrdíš svůj e-mail. Odkaz platí do %time% a lze ho použít jen jednou."
+  message: "Kliknutím na tlačítko níže potvrdíš svůj e-mail. Odkaz platí 24 hodin a lze ho použít jen jednou."
   button: "Ověřit e-mailovou adresu"
   ignore: "Pokud sis účet Catrobat nevytvořil, můžeš tento e-mail klidně ignorovat."
   autoDelete: "Neověřené účty se po 30 dnech automaticky smažou."
@@ -285,7 +290,7 @@ parent:
       text: "Podle předpisů EU na ochranu dětí (GDPR) a COPPA máš právo: nahlédnout do dat, která o tvém dítěti uchováváme, požádat o kopii těchto dat, kdykoli odvolat svůj souhlas (čímž se účet omezí) a požádat o trvalé smazání účtu tvého dítěte a všech souvisejících dat."
     minorRestrictions:
       title: "Jaká omezení platí pro účty nezletilých?"
-      text: "Uživatelé mladší 16 let nemohou psát ani číst komentáře, sledovat jiné uživatele ani zobrazovat obsah označený jako nevhodný pro děti. Stále mohou vytvářet a nahrávat projekty, procházet veřejné projekty a reagovat na projekty lajky. Tato omezení zajišťují bezpečné prostředí pro učení."
+      text: "Uživatelé mladší 14 let nemohou psát ani číst komentáře, sledovat jiné uživatele ani zobrazovat obsah označený jako nevhodný pro děti. Stále mohou vytvářet a nahrávat projekty, procházet veřejné projekty a reagovat na projekty lajky. Tato omezení zajišťují bezpečné prostředí pro učení."
     manageButton: "Spravovat účet svého dítěte"
   portal:
     title: "Portál pro rodiče"
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: Knihovna médií
   studio: Studia
   language: Jazyk
+  noLanguageOptionsAvailable: Žádné jazyky nejsou k dispozici
 login:
   login: Přihlásit se
+  commentsHint: Přihlas se a můžeš číst i psát komentáře
   button:
     loginNow: Přihlásit se
     createAccount: Vytvořit účet
@@ -440,6 +447,7 @@ login:
     or: "nebo"
   passOrUser: Tvé heslo nebo uživatelské jméno bylo nesprávné.
   accountSuspended: 'Tvůj účet byl pozastaven. Pokud si myslíš, že jde o chybu, kontaktuj prosím podporu.'
+  tooManyAttempts: 'Příliš mnoho pokusů. Počkej pár minut a zkus to znovu.'
   recoverPassSend: Na tvou e-mailovou adresu byl odeslán e-mail. Zkontroluj prosím svou schránku.
   alreadyReset: Heslo pro tohoto uživatele už bylo během posledních 24 hodin vyžádáno.
   username: Uživatelské jméno
@@ -465,6 +473,10 @@ registration:
     helpTitle: "Nepřišel ti e-mail?"
     hint: "Zkontroluj složku se spamem. Odkaz platí 24 hodin."
     resendButton: "Znovu poslat ověřovací e-mail"
+    wrongEmail: 'Zadal jsi špatnou e-mailovou adresu?'
+    changeButton: 'Změnit e-mailovou adresu'
+    changed: 'Hotovo! Poslali jsme nový ověřovací e-mail na opravenou adresu.'
+    rateLimited: 'Dnes jsi svou e-mailovou adresu změnil příliš často. Zkus to znovu zítra.'
   consentPending:
     title: "Čeká se na souhlas rodiče"
     message: "Tvůj e-mail je ověřený! Než budeš moci platformu plně používat, musí rodič nebo opatrovník dát souhlas."
@@ -473,6 +485,9 @@ registration:
     hint: "Požádej rodiče, ať zkontroluje složku se spamem. Odkaz platí 24 hodin."
     resendButton: "Znovu poslat e-mail se souhlasem"
     wrongEmail: "Zadal jsi špatný e-mail rodiče?"
+    newEmailPlaceholder: Nový e-mail rodiče
+    changeButton: Změnit e-mail
+    afterConsent: "Už ti rodič dal souhlas? Žádný další e-mail se neposílá. Stačí znovu načíst tuto stránku a pokračovat."
   consentRevoked:
     title: "Souhlas rodiče byl odvolán"
     message: "Tvůj rodič nebo opatrovník odvolal souhlas pro tvůj účet. Dokud nebude souhlas znovu udělen, má tvůj účet omezené funkce."
@@ -532,6 +547,8 @@ user:
     this_week: 'Nejlepší tvůrci tohoto týdne'
     points: 'bodů'
 api:
+  comment:
+    messageTooLong: 'Komentář je příliš dlouhý'
   registerUser:
     emailMissing: 'Chybí e-mail'
     emailEmpty: 'E-mail nesmí být prázdný'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: "Pro uživatele mladší 14 let je e-mail rodiče povinný"
     parentEmailInvalid: "E-mail rodiče je neplatný"
     parentEmailSameAsUser: "E-mail rodiče se musí lišit od tvé vlastní e-mailové adresy"
+    aboutTooLong: 'Text „O mně“ je příliš dlouhý'
+    currentlyWorkingOnTooLong: 'Text „Momentálně pracuji na“ je příliš dlouhý'
   updateUser:
     currentPasswordMissing: "Chybí aktuální heslo"
     currentPasswordWrong: "Aktuální heslo je špatně"
@@ -597,6 +616,7 @@ admin:
     removableObjects: Odstranitelné objekty
 recommender:
   moreFromThisUser: Další od %username%
+  similarProjects: Podobné projekty
 codeview:
   title: 'Code View'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: "Vypadá to, že nemáš žádná oznámení o projektech."
   studio-deletion-warning:
     message: 'Tvé studio „%studio_name%“ nemá žádné projekty a 90 dní se v něm nic nedělo. Za %days% dní bude smazáno, pokud do něj nepřidáš projekt.'
+    requester: 'Studio „%studio_name%“, o vstup do kterého máš zažádáno, nemá žádné projekty a 90 dní se v něm nic nedělo. Za %days% dní bude smazáno i s tvou žádostí.'
   project-files-lost:
     message: 'Kvůli chybě serveru se ztratily soubory %count% tvých projektů: %projects%. Jsou skryté, dokud je znovu nenahraješ z Pocket Code. Projekty, které nebudou do 14 dní znovu nahrány, budou smazány.'
     more: 'a %count% dalších'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'Skrytý obsah bude smazán %days% dní po skrytí, pokud ho neopravíš nebo se neodvoláš.'
   moderation-hidden:
     message: 'Moderátor zkontroloval nahlášení tvého obsahu a skryl ho, protože porušuje pravidla naší komunity.'
+  moderation-avatar-removed:
+    message: 'Tvůj profilový obrázek byl odstraněn, protože vypadal jako obsah pro dospělé. Můžeš nahrát jiný.'
+  report-result:
+    accepted:
+      project: 'Tvé nahlášení projektu bylo zkontrolováno a přijato.'
+      comment: 'Tvé nahlášení komentáře bylo zkontrolováno a přijato.'
+      user: 'Tvé nahlášení uživatele bylo zkontrolováno a přijato.'
+      studio: 'Tvé nahlášení studia bylo zkontrolováno a přijato.'
+    rejected:
+      project: 'Tvé nahlášení projektu bylo zkontrolováno a zamítnuto.'
+      comment: 'Tvé nahlášení komentáře bylo zkontrolováno a zamítnuto.'
+      user: 'Tvé nahlášení uživatele bylo zkontrolováno a zamítnuto.'
+      studio: 'Tvé nahlášení studia bylo zkontrolováno a zamítnuto.'
+  appeal-result:
+    approved:
+      project: 'Tvé odvolání ohledně tvého projektu „%name%“ bylo schváleno.'
+      comment: 'Tvé odvolání ohledně tvého komentáře „%name%“ bylo schváleno.'
+      user: 'Tvé odvolání ohledně tvého profilu „%name%“ bylo schváleno.'
+      studio: 'Tvé odvolání ohledně studia „%name%“ bylo schváleno.'
+    rejected:
+      project: 'Tvé odvolání ohledně tvého projektu „%name%“ bylo zamítnuto.'
+      comment: 'Tvé odvolání ohledně tvého komentáře „%name%“ bylo zamítnuto.'
+      user: 'Tvé odvolání ohledně tvého profilu „%name%“ bylo zamítnuto.'
+      studio: 'Tvé odvolání ohledně studia „%name%“ bylo zamítnuto.'
+    visible: 'Tvůj obsah je teď opět viditelný.'
+    suspended: 'Tvůj obsah bude opět viditelný, až tvůj účet nebude pozastavený.'
+    note: 'Důvod: %note%'
   moderation-reason:
     image: '{1}Obrázek (%names%) vypadal jako obsah pro dospělé.|]1,Inf]Některé obrázky (%names%) vypadaly jako obsah pro dospělé.'
     screenshot: 'Snímek obrazovky vypadal jako obsah pro dospělé.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Popis'
       toggle_allow_comments: 'Komentáře'
       toggle_privacy: 'Veřejné'
+      save_success: Nastavení bylo uloženo.
+      save_error: Nastavení se nepodařilo uložit.
     banned: 'K tomuto studiu se nemůžeš přidat.'
     invites:
       title: 'Pozvánkové kódy'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Tento kód není platný. Možná vypršel nebo byl zrušen.'
     banned: 'Byl jsi z tohoto studia vykázán.'
     rate_limited: 'Příliš mnoho pokusů. Počkej pár minut a zkus to znovu.'
+  checkout_this_studio: Podívej se na toto studio Catrobat
 media_library:
   file:
     size: 'Velikost: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'položek'
   view_all: 'Zobrazit vše'
   back_to_app: 'Zpět do aplikace'
+  play_sound: 'Přehrát %name%'
 snackbar:
   project_not_found: 'Požadovaný projekt není dostupný'
   project_not_for_kids: 'Projekt byl označen jako nevhodný pro děti!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Další informace: additionalInfo'
     feature_1: 'Funkce featureName není dostupná od maintenanceStart do maintenanceEnd'
-    feature_2: 'Funkce'
-    feature_3: 'Funkce'
+    feature_2: 'Funkce featureName není momentálně dostupná'
 MarkNotForKids: Označit jako nevhodné pro děti
 MarkSafeForKids: Označit jako vhodné pro děti
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Ano, pokračovat!'
 moderation:
   report:
-    title: "Nahlásit: %content_type%"
+    title_project: "Nahlásit tento projekt"
+    title_comment: "Nahlásit tento komentář"
+    title_user: "Nahlásit tohoto uživatele"
+    title_studio: "Nahlásit toto studio"
+    note_label: "Další podrobnosti"
+    select_category: "Vyber kategorii"
+    category:
+      copyright: "Autorská práva"
+      sexual_content: "Sexuální obsah"
+      graphic_violence: "Explicitní násilí"
+      hateful_content: "Nenávistný obsah"
+      improper_rating: "Nesprávné hodnocení"
+      spam: "Spam"
+      other: "Jiné"
+      inappropriate: "Nevhodné"
+      harassment: "Obtěžování"
+      impersonation: "Vydávání se za někoho jiného"
+      inappropriate_profile: "Nevhodný profil"
+      spam_account: "Spamový účet"
+      inappropriate_content: "Nevhodný obsah"
     reason_placeholder: "Popiš prosím, proč to nahlašuješ..."
     submit: "Odeslat nahlášení"
     success: "Tvé nahlášení bylo odesláno. Děkujeme."
@@ -1035,10 +1105,27 @@ moderation:
     unverified: "Ujisti se, že jsi přihlášený a e-mail tvého účtu je ověřený."
     rate_limited: "Odesíláš nahlášení příliš rychle. Chvíli počkej a zkus to znovu."
     suspended: "Tvůj účet je pozastavený."
+  my_reports:
+    title: "Moje hlášení"
+    all: "Všechna"
+    pending: "Čekající"
+    accepted: "Přijatá"
+    rejected: "Zamítnutá"
+    empty_all: "Zatím jsi neodeslal(a) žádné hlášení."
+    empty_pending: "Žádná čekající hlášení."
+    empty_accepted: "Žádná přijatá hlášení."
+    empty_rejected: "Žádná zamítnutá hlášení."
+    report_project: "Hlášení projektu"
+    report_comment: "Hlášení komentáře"
+    report_user: "Hlášení uživatele"
+    report_studio: "Hlášení studia"
+    category: "Kategorie: %category%"
+    resolved: "Vyřešeno: %date%"
   appeal:
     button: "Odvolat se"
     title: "Odvolat se proti tomuto rozhodnutí"
     placeholder: "Vysvětli, proč by tento obsah neměl být skrytý..."
+    reason_required: 'Uveď důvod svého odvolání.'
     submit: "Odeslat odvolání"
     cancel: "Zrušit"
     success: "Tvé odvolání bylo odesláno k posouzení."
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Chybíš nám!'
   content: 'Už dva roky ses nepřihlásil ke svému účtu Catrobat „%username%“ a nemá žádné projekty ani komentáře. Aby naše komunita zůstala živá, za %days% dní ho smažeme. Pokud si ho chceš ponechat, stačí se jednou přihlásit.'
   button: 'Přihlásit se a ponechat si účet'
+
+emailChanged:
+  subject: 'E-mailová adresa tvého účtu Catrobat byla změněna'
+  content: 'E-mailová adresa tvého účtu Catrobat „%username%“ byla právě změněna. Od této chvíle budeme posílat e-maily na novou adresu.'
+  notYou: 'Pokud jsi tuto změnu neprovedl(a), ihned nám napiš na %supportEmail%, abychom ti mohli pomoct.'
 
 docs:
   play_example: "Spusť ukázku"
@@ -1091,6 +1183,8 @@ docs:
   video: "Přehrát video (načte se z YouTube)"
   comments: "Komentáře a tipy"
   comments_empty: "Zatím žádné komentáře. Je něco nejasné, nebo máš tip? Napiš ho sem."
+  show_replies: "Zobrazit odpovědi (%count%)"
+  loading_replies: "Načítání odpovědí…"
   reference_jump:
     start: "Začni"
     move: "Pohni"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Tento blok zatím nikdo nevysvětlil. Můžeš napsat první vysvětlení."
     setting: "Aby se ti tento blok v aplikaci zobrazil, zapni v nastavení „%setting%“."
     empty: "Přehled bloků teď není k dispozici."
+
+registration.rateLimited: 'Příliš mnoho pokusů o registraci. Chvíli počkej a zkus to znovu.'
+resetPassword.rateLimited: 'Příliš mnoho pokusů o obnovení hesla. Chvíli počkej a zkus to znovu.'
+parent.portal.emailRequired: 'Zadej prosím svou e-mailovou adresu'
+parent.portal.sending: 'Odesílá se...'
+parent.portal.rateLimited: 'Odkaz pro správu si můžeš vyžádat jen jednou denně. Zkus to prosím zítra.'
+errors.name.missing: 'Projekt potřebuje název.'
+errors.name.toolong: 'Název projektu je příliš dlouhý.'
+errors.description.toolong: 'Popis projektu je příliš dlouhý.'
+errors.notesAndCredits.toolong: 'Poznámky a poděkování jsou příliš dlouhé.'
+errors.platform.unsupported: 'Tato platforma není podporována.'
+errors.xml.header_missing: 'Kód projektu nemá hlavičku.'
+errors.file.malware: 'Projekt byl odmítnut, protože může obsahovat malware.'
+errors.file.too_many_files: 'Projekt obsahuje příliš mnoho souborů.'
+errors.file.too_large_unpacked: 'Projekt je po rozbalení příliš velký.'
+api.projectsPost.invalid_file_extension: 'Neplatný typ souboru. Nahraj prosím soubor .catrobat.'
+api.projectsPost.file_too_large: 'Soubor je příliš velký. Maximální velikost je 100 MB.'
+api.registerUser.pictureNsfw: 'Tvůj profilový obrázek vypadá jako obsah pro dospělé. Vyber prosím jiný.'
+studio.details.members_list.demote_confirm_title: 'Změnit tohoto správce na člena?'
+studio.details.members_list.demote_confirm: 'Změnit'
+studio.overview.admins_cannot_leave: 'Správci nemohou studio opustit'
+captcha.failed: 'Kontrola CAPTCHA se nezdařila. Zkus to prosím znovu!'
+a11y.back: 'Zpět na předchozí stránku'
+a11y.open_sidebar: 'Otevřít postranní navigační nabídku'
+a11y.search: 'Hledat'
+a11y.save: 'Uložit'
+a11y.slide_of: 'Snímek %current% z %total%'
+a11y.pause_slideshow: 'Pozastavit prezentaci'
+a11y.play_slideshow: 'Spustit prezentaci'

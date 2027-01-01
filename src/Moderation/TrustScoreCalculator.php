@@ -36,7 +36,7 @@ class TrustScoreCalculator
 
   public function calculate(User $user): float
   {
-    $user_id = $user->getId();
+    $user_id = $this->requireUserId($user);
     $cache_key = self::CACHE_PREFIX.$user_id;
 
     $item = $this->cache->getItem($cache_key);
@@ -44,7 +44,7 @@ class TrustScoreCalculator
       return (float) $item->get();
     }
 
-    $score = $this->computeScore($user);
+    $score = $this->computeScore($user, $user_id);
 
     $item->set($score);
     $item->expiresAfter(self::CACHE_TTL);
@@ -55,17 +55,27 @@ class TrustScoreCalculator
 
   public function invalidate(User $user): void
   {
-    $this->cache->deleteItem(self::CACHE_PREFIX.$user->getId());
+    $this->cache->deleteItem(self::CACHE_PREFIX.$this->requireUserId($user));
   }
 
-  private function computeScore(User $user): float
+  private function requireUserId(User $user): string
+  {
+    $user_id = $user->getId();
+    if (null === $user_id) {
+      throw new \LogicException('Cannot compute trust score for a user without an ID.');
+    }
+
+    return $user_id;
+  }
+
+  private function computeScore(User $user, string $user_id): float
   {
     $base = $this->computeBaseScore($user);
-    $activity = $this->computeActivityScore($user);
-    $accuracy = $this->computeAccuracyScore($user);
+    $activity = $this->computeActivityScore($user_id);
+    $accuracy = $this->computeAccuracyScore($user_id);
     $role_bonus = $this->computeRoleBonus($user);
     $verified_bonus = $this->computeVerifiedBonus($user);
-    $probation_penalty = $this->computeProbationPenalty($user);
+    $probation_penalty = $this->computeProbationPenalty($user_id);
 
     return max(0.0, $base + $activity + $accuracy + $role_bonus + $verified_bonus + $probation_penalty);
   }
@@ -87,10 +97,8 @@ class TrustScoreCalculator
     return min($age_days / 365.0, self::MAX_BASE_SCORE);
   }
 
-  private function computeActivityScore(User $user): float
+  private function computeActivityScore(string $user_id): float
   {
-    $user_id = $user->getId();
-
     /** @var array{project_count: int|string, comment_count: int|string, follower_count: int|string} $counts */
     $counts = $this->entity_manager->createQueryBuilder()
       ->select(
@@ -112,9 +120,9 @@ class TrustScoreCalculator
     return min($score, self::MAX_ACTIVITY_SCORE);
   }
 
-  private function computeAccuracyScore(User $user): float
+  private function computeAccuracyScore(string $user_id): float
   {
-    $counts = $this->report_repository->getWeightedReportAccuracy($user->getId());
+    $counts = $this->report_repository->getWeightedReportAccuracy($user_id);
 
     $score = ($counts['accepted'] * 1.5) - ($counts['rejected'] * 2.0);
 
@@ -135,10 +143,10 @@ class TrustScoreCalculator
     return $user->isVerified() ? self::VERIFIED_BONUS : 0.0;
   }
 
-  private function computeProbationPenalty(User $user): float
+  private function computeProbationPenalty(string $user_id): float
   {
     $count = $this->action_repository->countRecentAutoHidesForUser(
-      $user->getId(),
+      $user_id,
       self::PROBATION_WINDOW_DAYS
     );
 

@@ -44,6 +44,7 @@ doesNotExist: "Soʻralgan resurs mavjud emas."
 pleaseTryAgain: "Iltimos, qaytadan urinib koʻr!"
 tryAgainButton: "Qayta urinish"
 more: "koʻproq"
+moreOptions: 'Boshqa variantlar'
 show-more: "Batafsil maʼlumot"
 more-information: "Batafsil maʼlumot"
 less-information: "Qisqaroq maʼlumot"
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "Bu izohni oʻchirmoqchimisan?"
   deleteAccountConfirmation: "Hisobni oʻchirish?\nHisobingni oʻchirmoqchimisan? Bu yuklagan loyihalaring va izohlaringni ham oʻchiradi!\nBu amalni qaytarib boʻlmaydi!\nHa, oʻchir!\nBekor qilish\n"
   my_projects: "Men ulashgan loyihalar"
+  following: 'Siz kuzatayotgan odamlardan yangilar'
   trending: "Ommabop loyihalar"
   popular: "Mashhur loyihalar"
   random: "Tasodifiy loyihalar"
   browse:
     explore: "Loyihalarni kashf qilish"
+    sort: 'Kashf etish loyihalarini saralash'
     no_projects: "Hali hech qanday loyiha yaratmagansan"
     no_explore: "Loyihalar topilmadi"
     load_more: "Yana yuklash"
@@ -152,6 +155,8 @@ project:
     tooltip: "Loyihalar maʼlum muddat faolsizlikdan soʻng avtomatik oʻchiriladi. Saqlanish muddatini uzaytirish uchun koʻproq yuklab olinishlarga erish yoki muntazam tizimga kir."
     tooltip_protected: "Bu loyiha himoyalangan va avtomatik oʻchirilmaydi."
   downloads: "%downloads% marta yuklab olingan"
+  recent_downloads: 'Soʻnggi 30 kun: %downloads%'
+  recent_downloads_scope: 'Faqat hisobiga kirgan foydalanuvchilar'
   views: "%views% marta koʻrilgan"
   likes:
     likersTitle: "Bu loyihaga reaksiya bildirganlar"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "E-pochta manzilingni tasdiqla"
   welcome: "Catrobat'ga xush kelibsan!"
   greeting: "Roʻyxatdan oʻtganing uchun rahmat! Boshlash uchun e-pochta manzilingni tasdiqla."
-  message: "E-pochtangni tasdiqlash uchun quyidagi tugmani bos. Bu havola %time% gacha amal qiladi va faqat bir marta ishlatilishi mumkin."
+  message: "E-pochtangni tasdiqlash uchun quyidagi tugmani bos. Bu havola 24 soat amal qiladi va faqat bir marta ishlatilishi mumkin."
   button: "E-pochta manzilini tasdiqlash"
   ignore: "Agar Catrobat hisobini yaratmagan boʻlsang, bu xatga eʼtibor bermasang ham boʻladi."
   autoDelete: "Tasdiqlanmagan hisoblar 30 kundan soʻng avtomatik oʻchiriladi."
@@ -268,7 +273,7 @@ parent:
       text: "YeI bolalarni himoya qilish qoidalari (GDPR) va COPPA'ga koʻra, siz quyidagi huquqlarga egasiz: farzandingiz haqida saqlanayotgan maʼlumotlarni koʻrish, ularning nusxasini soʻrash, roziligingizni istalgan vaqtda qaytarib olish (bu hisobni cheklaydi) va farzandingiz hisobi hamda unga bogʻliq barcha maʼlumotlarni butunlay oʻchirishni soʻrash."
     minorRestrictions:
       title: "Voyaga yetmaganlar hisoblariga qanday cheklovlar qoʻllaniladi?"
-      text: "16 yoshgacha boʻlgan foydalanuvchilar izoh yoza olmaydi va oʻqiy olmaydi, boshqa foydalanuvchilarga obuna boʻla olmaydi yoki bolalar uchun mos emas deb belgilangan kontentni koʻra olmaydi. Ular baribir loyihalar yaratib yuklashi, ommaviy loyihalarni koʻrishi va loyihalarga layk bilan reaksiya bildirishi mumkin. Bu cheklovlar xavfsiz oʻquv muhitini taʼminlash uchun joriy qilingan."
+      text: "14 yoshgacha boʻlgan foydalanuvchilar izoh yoza olmaydi va oʻqiy olmaydi, boshqa foydalanuvchilarga obuna boʻla olmaydi yoki bolalar uchun mos emas deb belgilangan kontentni koʻra olmaydi. Ular baribir loyihalar yaratib yuklashi, ommaviy loyihalarni koʻrishi va loyihalarga layk bilan reaksiya bildirishi mumkin. Bu cheklovlar xavfsiz oʻquv muhitini taʼminlash uchun joriy qilingan."
     manageButton: "Farzandingiz hisobini boshqarish"
   portal:
     title: "Ota-onalar portali"
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: "Media kutubxonasi"
   studio: "Studiyalar"
   language: "Til"
+  noLanguageOptionsAvailable: Mavjud tillar yo'q
 login:
   login: "Kirish"
+  commentsHint: Izohlarni o‘qish va yozish uchun tizimga kir
   button:
     loginNow: "Hozir kirish"
     createAccount: "Hisob yaratish"
@@ -420,6 +427,7 @@ login:
     or: "yoki"
   passOrUser: "Paroling yoki foydalanuvchi noming notoʻgʻri."
   accountSuspended: "Hisobing toʻxtatildi. Agar bu xato deb hisoblasang, yordam xizmatiga murojaat qil."
+  tooManyAttempts: 'Juda koʻp urinish. Iltimos, bir necha daqiqa kutib, qayta urinib koʻr.'
   recoverPassSend: "E-pochta manzilingga xat yuborildi. Iltimos, pochta qutingni tekshir."
   alreadyReset: "Bu foydalanuvchi uchun parol oxirgi 24 soat ichida allaqachon soʻralgan."
   username: "Foydalanuvchi nomi"
@@ -445,6 +453,10 @@ registration:
     helpTitle: "Xat kelmadimi?"
     hint: "Spam jildingni tekshir. Havola 24 soat amal qiladi."
     resendButton: "Tasdiqlash xatini qayta yuborish"
+    wrongEmail: 'Elektron pochta manzilini xato kiritdingmi?'
+    changeButton: 'Elektron pochta manzilini o''zgartirish'
+    changed: 'Tayyor! Tuzatilgan manzilga yangi tasdiqlash xatini yubordik.'
+    rateLimited: 'Bugun elektron pochta manzilingni juda ko''p marta o''zgartirding. Iltimos, ertaga qayta urinib ko''r.'
   consentPending:
     title: "Ota-ona roziligi kutilmoqda"
     message: "E-pochtang tasdiqlandi! Platformadan toʻliq foydalanishdan oldin ota-onang yoki vasiying rozilik berishi kerak."
@@ -453,6 +465,9 @@ registration:
     hint: "Ota-onangdan spam jildini tekshirishni soʻra. Havola 24 soat amal qiladi."
     resendButton: "Rozilik xatini qayta yuborish"
     wrongEmail: "Ota-ona e-pochtasini notoʻgʻri kiritdingmi?"
+    newEmailPlaceholder: Ota-onaning yangi e-pochtasi
+    changeButton: E-pochtani o'zgartirish
+    afterConsent: "Ota-onang allaqachon rozilik berdimi? Qo‘shimcha xat yuborilmaydi. Davom etish uchun shunchaki bu sahifani qayta yukla."
   consentRevoked:
     title: "Ota-ona roziligi qaytarib olindi"
     message: "Ota-onang yoki vasiying hisobing uchun rozilikni qaytarib oldi. Rozilik qayta berilmaguncha hisobing cheklangan imkoniyatlarga ega."
@@ -510,6 +525,8 @@ user:
     this_week: 'Bu haftaning eng yaxshi ijodkorlari'
     points: 'ball'
 api:
+  comment:
+    messageTooLong: 'Izoh juda uzun'
   registerUser:
     emailMissing: "E-pochta koʻrsatilmagan"
     emailEmpty: "E-pochta boʻsh boʻlishi mumkin emas"
@@ -535,6 +552,8 @@ api:
     parentEmailMissing: "14 yoshgacha boʻlgan foydalanuvchilar uchun ota-ona e-pochtasi majburiy"
     parentEmailInvalid: "Ota-ona e-pochtasi yaroqsiz"
     parentEmailSameAsUser: "Ota-ona e-pochtasi oʻz e-pochta manzilingdan farq qilishi kerak"
+    aboutTooLong: '"Men haqimda" matni juda uzun'
+    currentlyWorkingOnTooLong: '"Hozir ustida ishlayotganim" matni juda uzun'
   updateUser:
     currentPasswordMissing: "Joriy parol kiritilmagan"
     currentPasswordWrong: "Joriy parol notoʻgʻri"
@@ -575,6 +594,7 @@ admin:
     removableObjects: "Oʻchiriladigan obyektlar"
 recommender:
   moreFromThisUser: "%username% dan yana"
+  similarProjects: 'O''xshash loyihalar'
 codeview:
   title: 'Code View'
 codeView:
@@ -666,6 +686,7 @@ catro-notifications:
   noProjects: "Koʻrinishidan, loyihalar haqida bildirishnomalaring yoʻq."
   studio-deletion-warning:
     message: '“%studio_name%” studiyangda loyihalar yoʻq va 90 kun davomida unda hech narsa sodir boʻlmadi. Agar loyiha qoʻshmasang, u %days% kundan keyin oʻchiriladi.'
+    requester: 'Qoʻshilishni soʻragan “%studio_name%” studiyasida loyihalar yoʻq va 90 kun davomida unda hech narsa sodir boʻlmadi. U %days% kundan keyin soʻroving bilan birga oʻchiriladi.'
   project-files-lost:
     message: 'Server xatosi tufayli %count% ta loyihangning fayllari yoʻqoldi: %projects%. Ularni Pocket Code''dan qayta yuklamaguningcha ular yashirin boʻladi. 14 kun ichida qayta yuklanmagan loyihalar oʻchiriladi.'
     more: 'va yana %count% ta'
@@ -674,6 +695,33 @@ catro-notifications:
     deletion: 'Yashirilgan kontent, agar uni tuzatmasang yoki eʼtiroz bildirmasang, yashirilganidan %days% kun oʻtib oʻchiriladi.'
   moderation-hidden:
     message: 'Moderator kontenting haqidagi shikoyatni koʻrib chiqdi va u hamjamiyat qoidalarimizni buzgani uchun uni yashirdi.'
+  moderation-avatar-removed:
+    message: 'Profil rasming olib tashlandi, chunki u kattalar uchun kontentga oʻxshardi. Boshqa rasm yuklashing mumkin.'
+  report-result:
+    accepted:
+      project: 'Loyiha haqidagi shikoyating koʻrib chiqildi va qabul qilindi.'
+      comment: 'Izoh haqidagi shikoyating koʻrib chiqildi va qabul qilindi.'
+      user: 'Foydalanuvchi haqidagi shikoyating koʻrib chiqildi va qabul qilindi.'
+      studio: 'Studiya haqidagi shikoyating koʻrib chiqildi va qabul qilindi.'
+    rejected:
+      project: 'Loyiha haqidagi shikoyating koʻrib chiqildi va rad etildi.'
+      comment: 'Izoh haqidagi shikoyating koʻrib chiqildi va rad etildi.'
+      user: 'Foydalanuvchi haqidagi shikoyating koʻrib chiqildi va rad etildi.'
+      studio: 'Studiya haqidagi shikoyating koʻrib chiqildi va rad etildi.'
+  appeal-result:
+    approved:
+      project: '“%name%” loyihang boʻyicha apellyatsiyang qabul qilindi.'
+      comment: '“%name%” izohing boʻyicha apellyatsiyang qabul qilindi.'
+      user: '“%name%” profiling boʻyicha apellyatsiyang qabul qilindi.'
+      studio: '“%name%” studiyasi boʻyicha apellyatsiyang qabul qilindi.'
+    rejected:
+      project: '“%name%” loyihang boʻyicha apellyatsiyang rad etildi.'
+      comment: '“%name%” izohing boʻyicha apellyatsiyang rad etildi.'
+      user: '“%name%” profiling boʻyicha apellyatsiyang rad etildi.'
+      studio: '“%name%” studiyasi boʻyicha apellyatsiyang rad etildi.'
+    visible: 'Kontenting yana koʻrinadi.'
+    suspended: 'Hisobing toʻxtatib qoʻyilishi bekor qilinganda kontenting yana koʻrinadi.'
+    note: 'Sabab: %note%'
   moderation-reason:
     image: '{1}Rasm (%names%) kattalar uchun kontentga oʻxshardi.|]1,Inf]Baʼzi rasmlar (%names%) kattalar uchun kontentga oʻxshardi.'
     screenshot: 'Skrinshot kattalar uchun kontentga oʻxshardi.'
@@ -944,6 +992,8 @@ studio:
       studio_description: "Tavsif"
       toggle_allow_comments: "Izohlar"
       toggle_privacy: "Ommaviy"
+      save_success: Sozlamalar saqlandi.
+      save_error: Sozlamalarni saqlab bo'lmadi.
     banned: 'Sen bu studiyaga qoʻshila olmaysan.'
     invites:
       title: 'Taklif kodlari'
@@ -967,6 +1017,7 @@ studio:
     invalid: 'Bu kod yaroqsiz. Uning muddati tugagan yoki u bekor qilingan boʻlishi mumkin.'
     banned: 'Sen bu studiyadan bloklangansan.'
     rate_limited: 'Juda koʻp urinish. Iltimos, bir necha daqiqa kutib, qayta urinib koʻr.'
+  checkout_this_studio: Ushbu Catrobat studiyasini ko'ring
 media_library:
   file:
     size: "Hajmi: %size%"
@@ -981,6 +1032,7 @@ media_library:
   assets_count: "resurslar"
   view_all: "Hammasini koʻrish"
   back_to_app: "Ilovaga qaytish"
+  play_sound: '%name% ijro etish'
 snackbar:
   project_not_found: "Soʻralgan loyiha mavjud emas"
   project_not_for_kids: "Loyiha bolalar uchun xavfsiz emas deb belgilandi!"
@@ -992,8 +1044,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Qoʻshimcha maʼlumot: additionalInfo"
     feature_1: "featureName funksiyasi maintenanceStart dan maintenanceEnd gacha mavjud emas"
-    feature_2: "Funksiya"
-    feature_3: "Funksiya"
+    feature_2: 'featureName funksiyasi hozircha mavjud emas'
 MarkNotForKids: "Bolalar uchun xavfsiz emas deb belgilash"
 MarkSafeForKids: "Bolalar uchun xavfsiz deb belgilash"
 notForKids:
@@ -1003,7 +1054,26 @@ notForKids:
   confirmYes: "Ha, davom et!"
 moderation:
   report:
-    title: "Bu %content_type% ustidan shikoyat qilish"
+    title_project: "Bu loyiha ustidan shikoyat qilish"
+    title_comment: "Bu izoh ustidan shikoyat qilish"
+    title_user: "Bu foydalanuvchi ustidan shikoyat qilish"
+    title_studio: "Bu studiya ustidan shikoyat qilish"
+    note_label: "Qo'shimcha ma'lumotlar"
+    select_category: "Iltimos, toifani tanlang"
+    category:
+      copyright: "Mualliflik huquqi"
+      sexual_content: "Jinsiy kontent"
+      graphic_violence: "Shafqatsiz zo'ravonlik"
+      hateful_content: "Nafratni targ'ib qiluvchi kontent"
+      improper_rating: "Noto'g'ri reyting"
+      spam: "Spam"
+      other: "Boshqa"
+      inappropriate: "Nomaqbul"
+      harassment: "Bezovta qilish"
+      impersonation: "Boshqa odam nomidan harakat qilish"
+      inappropriate_profile: "Nomaqbul profil"
+      spam_account: "Spam akkaunt"
+      inappropriate_content: "Nomaqbul kontent"
     reason_placeholder: "Iltimos, nega shikoyat qilayotganingni tushuntir..."
     submit: "Shikoyat yuborish"
     success: "Shikoyating yuborildi. Rahmat."
@@ -1013,10 +1083,27 @@ moderation:
     unverified: "Iltimos, tizimga kirganingga va hisobing e-pochtasi tasdiqlanganiga ishonch hosil qil."
     rate_limited: "Shikoyatlarni juda tez yuboryapsan. Iltimos, biroz kutib, qaytadan urinib koʻr."
     suspended: "Hisobing toʻxtatilgan."
+  my_reports:
+    title: "Mening shikoyatlarim"
+    all: "Hammasi"
+    pending: "Kutilmoqda"
+    accepted: "Qabul qilingan"
+    rejected: "Rad etilgan"
+    empty_all: "Siz hali birorta shikoyat yubormagansiz."
+    empty_pending: "Kutilayotgan shikoyatlar yo'q."
+    empty_accepted: "Qabul qilingan shikoyatlar yo'q."
+    empty_rejected: "Rad etilgan shikoyatlar yo'q."
+    report_project: "Loyiha shikoyati"
+    report_comment: "Izoh shikoyati"
+    report_user: "Foydalanuvchi shikoyati"
+    report_studio: "Studiya shikoyati"
+    category: "Toifa: %category%"
+    resolved: "Ko'rib chiqildi: %date%"
   appeal:
     button: "Eʼtiroz bildirish"
     title: "Bu qarorga eʼtiroz bildirish"
     placeholder: "Nega bu kontent yashirilmasligi kerakligini tushuntir..."
+    reason_required: 'Eʼtirozing sababini yoz.'
     submit: "Eʼtirozni yuborish"
     cancel: "Bekor qilish"
     success: "Eʼtirozing koʻrib chiqish uchun yuborildi."
@@ -1041,6 +1128,11 @@ inactiveAccount:
   title: 'Seni sogʻindik!'
   content: 'Sen ikki yildan beri “%username%” Catrobat hisobingga kirmading va unda hech qanday loyiha yoki izoh yoʻq. Hamjamiyatimiz faol boʻlib qolishi uchun uni %days% kundan keyin oʻchiramiz. Agar uni saqlab qolmoqchi boʻlsang, bir marta kirishing kifoya.'
   button: 'Hisobimni saqlash uchun kirish'
+
+emailChanged:
+  subject: 'Catrobat hisobingning elektron pochta manzili oʻzgartirildi'
+  content: '“%username%” Catrobat hisobingning elektron pochta manzili hozirgina oʻzgartirildi. Bundan buyon xatlarimizni yangi manzilga yuboramiz.'
+  notYou: 'Agar bu oʻzgarishni sen qilmagan boʻlsang, senga yordam bera olishimiz uchun darhol %supportEmail% manziliga yoz.'
 
 docs:
   play_example: "Namunani o‘yna"
@@ -1069,6 +1161,8 @@ docs:
   video: "Videoni ijro etish (YouTube'dan yuklanadi)"
   comments: "Izohlar va maslahatlar"
   comments_empty: "Hali izohlar yo‘q. Biror narsa tushunarsizmi yoki maslahatingiz bormi? Shu yerga yozing."
+  show_replies: "Javoblarni ko‘rsatish (%count%)"
+  loading_replies: "Javoblar yuklanmoqda…"
   reference_jump:
     start: "Boshla"
     move: "Harakatlantir"
@@ -1085,3 +1179,32 @@ docs:
     no_prose: "Bu blokni hali hech kim tushuntirmagan. Birinchi tushuntirishni sen yozishing mumkin."
     setting: "Bu blokni ilovada ko‘rish uchun sozlamalarda “%setting%”ni yoq."
     empty: "Bloklar maʼlumotnomasi hozir mavjud emas."
+
+registration.rateLimited: 'Ro''yxatdan o''tishga juda ko''p urinish bo''ldi. Biroz kut va qayta urinib ko''r.'
+resetPassword.rateLimited: 'Parolni tiklashga juda ko''p urinish bo''ldi. Biroz kut va qayta urinib ko''r.'
+parent.portal.emailRequired: 'Elektron pochta manzilingni kiriting'
+parent.portal.sending: 'Yuborilmoqda...'
+parent.portal.rateLimited: 'Boshqaruv havolasini kuniga faqat bir marta so''rash mumkin. Ertaga qayta urinib ko''r.'
+errors.name.missing: 'Loyihaga nom kerak.'
+errors.name.toolong: 'Loyiha nomi juda uzun.'
+errors.description.toolong: 'Loyiha tavsifi juda uzun.'
+errors.notesAndCredits.toolong: 'Izohlar va minnatdorchiliklar juda uzun.'
+errors.platform.unsupported: 'Bu platforma qo''llab-quvvatlanmaydi.'
+errors.xml.header_missing: 'Loyiha kodida sarlavha yo''q.'
+errors.file.malware: 'Loyiha zararli dastur bo''lishi mumkinligi sababli rad etildi.'
+errors.file.too_many_files: 'Loyihada fayllar juda ko''p.'
+errors.file.too_large_unpacked: 'Loyiha ochilgach juda katta bo''ladi.'
+api.projectsPost.invalid_file_extension: 'Fayl turi yaroqsiz. .catrobat faylini yukla.'
+api.projectsPost.file_too_large: 'Fayl juda katta. Eng katta hajm — 100 MB.'
+api.registerUser.pictureNsfw: 'Profil rasming kattalar uchun kontentga o''xshaydi. Boshqasini tanla.'
+studio.details.members_list.demote_confirm_title: 'Bu administratorni oddiy a''zoga tushiramizmi?'
+studio.details.members_list.demote_confirm: 'Tushirish'
+studio.overview.admins_cannot_leave: 'Administratorlar studiyani tark eta olmaydi'
+captcha.failed: 'CAPTCHA tekshiruvidan o''tilmadi. Qayta urinib ko''r!'
+a11y.back: 'Oldingi sahifaga qaytish'
+a11y.open_sidebar: 'Yon navigatsiya menyusini ochish'
+a11y.search: 'Qidirish'
+a11y.save: 'Saqlash'
+a11y.slide_of: 'Slayd %current% / %total%'
+a11y.pause_slideshow: 'Slayd-shouni to''xtatib turish'
+a11y.play_slideshow: 'Slayd-shouni boshlash'

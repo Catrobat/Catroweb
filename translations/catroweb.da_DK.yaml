@@ -44,6 +44,7 @@ doesNotExist: 'Den ønskede ressource findes ikke.'
 pleaseTryAgain: 'Prøv igen!'
 tryAgainButton: 'Prøv igen'
 more: 'mere'
+moreOptions: 'Flere muligheder'
 show-more: 'Flere oplysninger'
 more-information: 'Flere oplysninger'
 less-information: 'Færre oplysninger'
@@ -153,11 +154,13 @@ project:
     Ja, slet den!
     Annuller
   my_projects: Mine delte projekter
+  following: 'Nyt fra personer, du følger'
   trending: Populære projekter lige nu
   popular: Populære projekter
   random: Tilfældige projekter
   browse:
     explore: 'Udforsk projekter'
+    sort: 'Sorter udforskningsprojekter'
     no_projects: "Du har ikke lavet nogen projekter endnu"
     no_explore: 'Ingen projekter fundet'
     load_more: 'Indlæs flere'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Projekter fjernes automatisk efter en periode uden aktivitet. Få flere downloads eller log på regelmæssigt for at forlænge, hvor længe de bliver gemt.'
     tooltip_protected: 'Dette projekt er beskyttet og bliver ikke slettet automatisk.'
   downloads: '%downloads% downloads'
+  recent_downloads: 'Seneste 30 dage: %downloads%'
+  recent_downloads_scope: 'Kun brugere, der er logget ind'
   views: '%views% visninger'
   likes:
     likersTitle: "Personer, der har reageret på projektet"
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: "Bekræft din e-mailadresse"
   welcome: "Velkommen til Catrobat!"
   greeting: "Tak, fordi du har tilmeldt dig! Bekræft din e-mailadresse for at komme i gang."
-  message: "Klik på knappen nedenfor for at bekræfte din e-mail. Dette link er gyldigt indtil %time% og kan kun bruges én gang."
+  message: "Klik på knappen nedenfor for at bekræfte din e-mail. Dette link er gyldigt i 24 timer og kan kun bruges én gang."
   button: "Bekræft e-mailadresse"
   ignore: "Hvis du ikke har oprettet en Catrobat-konto, kan du roligt ignorere denne e-mail."
   autoDelete: "Ubekræftede konti slettes automatisk efter 30 dage."
@@ -285,7 +290,7 @@ parent:
       text: "Ifølge EU's regler om beskyttelse af børn (GDPR) og COPPA har du ret til at: se de data, vi har om dit barn, anmode om en kopi af disse data, trække dit samtykke tilbage når som helst (hvilket begrænser kontoen) og anmode om permanent sletning af dit barns konto og alle tilknyttede data."
     minorRestrictions:
       title: "Hvilke begrænsninger gælder for mindreåriges konti?"
-      text: "Brugere under 16 år kan ikke skrive eller læse kommentarer, følge andre brugere eller se indhold, der er markeret som uegnet for børn. De kan stadig lave og uploade projekter, gennemse offentlige projekter og reagere på projekter med likes. Disse begrænsninger findes for at give et trygt læringsmiljø."
+      text: "Brugere under 14 år kan ikke skrive eller læse kommentarer, følge andre brugere eller se indhold, der er markeret som uegnet for børn. De kan stadig lave og uploade projekter, gennemse offentlige projekter og reagere på projekter med likes. Disse begrænsninger findes for at give et trygt læringsmiljø."
     manageButton: "Administrer dit barns konto"
   portal:
     title: "Forældreportal"
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: Mediebibliotek
   studio: Studier
   language: Sprog
+  noLanguageOptionsAvailable: Ingen sprog tilgængelige
 login:
   login: Log på
+  commentsHint: Log på for at læse og skrive kommentarer
   button:
     loginNow: Log på nu
     createAccount: Opret konto
@@ -440,6 +447,7 @@ login:
     or: "eller"
   passOrUser: Din adgangskode eller dit brugernavn var forkert.
   accountSuspended: 'Din konto er blevet suspenderet. Hvis du mener, at det er en fejl, så kontakt support.'
+  tooManyAttempts: 'For mange forsøg. Vent et par minutter, og prøv igen.'
   recoverPassSend: Der er sendt en e-mail til din e-mailadresse. Tjek din indbakke.
   alreadyReset: Adgangskoden for denne bruger er allerede anmodet om inden for de sidste 24 timer.
   username: Brugernavn
@@ -465,6 +473,10 @@ registration:
     helpTitle: "Har du ikke fået e-mailen?"
     hint: "Tjek din spam-mappe. Linket er gyldigt i 24 timer."
     resendButton: "Send bekræftelsesmail igen"
+    wrongEmail: 'Indtastede du den forkerte e-mailadresse?'
+    changeButton: 'Skift e-mailadresse'
+    changed: 'Færdig! Vi har sendt en ny bekræftelsesmail til den rettede adresse.'
+    rateLimited: 'Du har skiftet din e-mailadresse for mange gange i dag. Prøv igen i morgen.'
   consentPending:
     title: "Venter på forældresamtykke"
     message: "Din e-mail er bekræftet! Før du kan bruge platformen fuldt ud, skal en forælder eller værge give samtykke."
@@ -473,6 +485,9 @@ registration:
     hint: "Bed din forælder om at tjekke sin spam-mappe. Linket er gyldigt i 24 timer."
     resendButton: "Send samtykkemail igen"
     wrongEmail: "Har du indtastet den forkerte forældre-e-mail?"
+    newEmailPlaceholder: Forældrenes nye e-mail
+    changeButton: Skift e-mail
+    afterConsent: "Har din forælder allerede givet samtykke? Der sendes ikke nogen ekstra e-mail. Genindlæs bare denne side for at fortsætte."
   consentRevoked:
     title: "Forældresamtykket blev trukket tilbage"
     message: "Din forælder eller værge har trukket samtykket til din konto tilbage. Din konto har begrænset funktionalitet, indtil der gives samtykke igen."
@@ -532,6 +547,8 @@ user:
     this_week: 'Ugens topskabere'
     points: 'point'
 api:
+  comment:
+    messageTooLong: 'Kommentaren er for lang'
   registerUser:
     emailMissing: 'E-mail mangler'
     emailEmpty: 'E-mail må ikke være tom'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: "Forældre-e-mail er påkrævet for brugere under 14 år"
     parentEmailInvalid: "Forældre-e-mailen er ugyldig"
     parentEmailSameAsUser: "Forældre-e-mailen skal være forskellig fra din egen e-mailadresse"
+    aboutTooLong: 'Teksten "Om mig" er for lang'
+    currentlyWorkingOnTooLong: 'Teksten "Arbejder i øjeblikket på" er for lang'
   updateUser:
     currentPasswordMissing: "Nuværende adgangskode mangler"
     currentPasswordWrong: "Nuværende adgangskode er forkert"
@@ -597,6 +616,7 @@ admin:
     removableObjects: Objekter, der kan fjernes
 recommender:
   moreFromThisUser: Mere fra %username%
+  similarProjects: Lignende projekter
 codeview:
   title: 'Kodevisning'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: "Det ser ud til, at du ikke har nogen notifikationer om projekter."
   studio-deletion-warning:
     message: 'Dit studie "%studio_name%" har ingen projekter, og der er ikke sket noget i det i 90 dage. Det bliver slettet om %days% dage, medmindre du tilføjer et projekt.'
+    requester: 'Studiet "%studio_name%", som du har anmodet om at blive medlem af, har ingen projekter, og der er ikke sket noget i det i 90 dage. Det bliver slettet om %days% dage sammen med din anmodning.'
   project-files-lost:
     message: 'En serverfejl har mistet filerne til %count% af dine projekter: %projects%. De er skjult, indtil du uploader dem igen fra Pocket Code. Projekter, der ikke bliver uploadet igen inden for 14 dage, bliver slettet.'
     more: 'og %count% mere'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'Det skjulte indhold bliver slettet %days% dage efter, at det blev skjult, medmindre du retter det eller klager.'
   moderation-hidden:
     message: 'En moderator har gennemgået en anmeldelse af dit indhold og skjult det, fordi det bryder vores fællesskabsregler.'
+  moderation-avatar-removed:
+    message: 'Dit profilbillede blev fjernet, fordi det lignede indhold for voksne. Du kan uploade et andet.'
+  report-result:
+    accepted:
+      project: 'Din anmeldelse af et projekt er blevet gennemgået og godkendt.'
+      comment: 'Din anmeldelse af en kommentar er blevet gennemgået og godkendt.'
+      user: 'Din anmeldelse af en bruger er blevet gennemgået og godkendt.'
+      studio: 'Din anmeldelse af et studie er blevet gennemgået og godkendt.'
+    rejected:
+      project: 'Din anmeldelse af et projekt er blevet gennemgået og afvist.'
+      comment: 'Din anmeldelse af en kommentar er blevet gennemgået og afvist.'
+      user: 'Din anmeldelse af en bruger er blevet gennemgået og afvist.'
+      studio: 'Din anmeldelse af et studie er blevet gennemgået og afvist.'
+  appeal-result:
+    approved:
+      project: 'Din klage over dit projekt "%name%" er blevet godkendt.'
+      comment: 'Din klage over din kommentar "%name%" er blevet godkendt.'
+      user: 'Din klage over din profil "%name%" er blevet godkendt.'
+      studio: 'Din klage over studiet "%name%" er blevet godkendt.'
+    rejected:
+      project: 'Din klage over dit projekt "%name%" er blevet afvist.'
+      comment: 'Din klage over din kommentar "%name%" er blevet afvist.'
+      user: 'Din klage over din profil "%name%" er blevet afvist.'
+      studio: 'Din klage over studiet "%name%" er blevet afvist.'
+    visible: 'Dit indhold er nu synligt igen.'
+    suspended: 'Dit indhold bliver synligt igen, når din konto ikke længere er suspenderet.'
+    note: 'Begrundelse: %note%'
   moderation-reason:
     image: '{1}Et billede (%names%) lignede indhold for voksne.|]1,Inf]Nogle billeder (%names%) lignede indhold for voksne.'
     screenshot: 'Skærmbilledet lignede indhold for voksne.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Beskrivelse'
       toggle_allow_comments: 'Kommentarer'
       toggle_privacy: 'Offentligt'
+      save_success: Indstillinger gemt.
+      save_error: Indstillingerne kunne ikke gemmes.
     banned: 'Du kan ikke blive medlem af dette studie.'
     invites:
       title: 'Invitationskoder'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Denne kode er ikke gyldig. Den kan være udløbet eller tilbagekaldt.'
     banned: 'Du er blevet udelukket fra dette studie.'
     rate_limited: 'For mange forsøg. Vent et par minutter, og prøv igen.'
+  checkout_this_studio: Se dette Catrobat-studio
 media_library:
   file:
     size: 'Størrelse: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'filer'
   view_all: 'Se alle'
   back_to_app: 'Tilbage til appen'
+  play_sound: 'Afspil %name%'
 snackbar:
   project_not_found: 'Det ønskede projekt er ikke tilgængeligt'
   project_not_for_kids: 'Projektet blev markeret som uegnet for børn!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Yderligere oplysninger: additionalInfo'
     feature_1: 'Funktionen featureName er ikke tilgængelig fra maintenanceStart til maintenanceEnd'
-    feature_2: 'Funktionen'
-    feature_3: 'Funktionen'
+    feature_2: 'Funktionen featureName er i øjeblikket ikke tilgængelig'
 MarkNotForKids: Markér som uegnet for børn
 MarkSafeForKids: Markér som egnet for børn
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Ja, fortsæt!'
 moderation:
   report:
-    title: "Anmeld dette %content_type%"
+    title_project: "Anmeld dette projekt"
+    title_comment: "Anmeld denne kommentar"
+    title_user: "Anmeld denne bruger"
+    title_studio: "Anmeld dette studie"
+    note_label: "Flere oplysninger"
+    select_category: "Vælg en kategori"
+    category:
+      copyright: "Ophavsret"
+      sexual_content: "Seksuelt indhold"
+      graphic_violence: "Grov vold"
+      hateful_content: "Hadefuldt indhold"
+      improper_rating: "Forkert vurdering"
+      spam: "Spam"
+      other: "Andet"
+      inappropriate: "Upassende"
+      harassment: "Chikane"
+      impersonation: "Udgiver sig for at være en anden"
+      inappropriate_profile: "Upassende profil"
+      spam_account: "Spam-konto"
+      inappropriate_content: "Upassende indhold"
     reason_placeholder: "Beskriv, hvorfor du anmelder dette..."
     submit: "Send anmeldelse"
     success: "Din anmeldelse er sendt. Tak."
@@ -1035,10 +1105,27 @@ moderation:
     unverified: "Sørg for, at du er logget på, og at din kontos e-mail er bekræftet."
     rate_limited: "Du sender anmeldelser for hurtigt. Vent lidt, og prøv igen."
     suspended: "Din konto er suspenderet."
+  my_reports:
+    title: "Mine anmeldelser"
+    all: "Alle"
+    pending: "Afventer"
+    accepted: "Godkendt"
+    rejected: "Afvist"
+    empty_all: "Du har ikke sendt nogen anmeldelser endnu."
+    empty_pending: "Ingen afventende anmeldelser."
+    empty_accepted: "Ingen godkendte anmeldelser."
+    empty_rejected: "Ingen afviste anmeldelser."
+    report_project: "Projektanmeldelse"
+    report_comment: "Kommentaranmeldelse"
+    report_user: "Brugeranmeldelse"
+    report_studio: "Studieanmeldelse"
+    category: "Kategori: %category%"
+    resolved: "Afgjort: %date%"
   appeal:
     button: "Klag"
     title: "Klag over denne afgørelse"
     placeholder: "Forklar, hvorfor dette indhold ikke skal skjules..."
+    reason_required: 'Angiv en begrundelse for din klage.'
     submit: "Send klage"
     cancel: "Annuller"
     success: "Din klage er sendt til gennemgang."
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Vi savner dig!'
   content: 'Du har ikke logget på din Catrobat-konto "%username%" i to år, og den har ingen projekter eller kommentarer. For at holde vores fællesskab levende sletter vi den om %days% dage. Hvis du vil beholde den, skal du bare logge på én gang.'
   button: 'Log på for at beholde min konto'
+
+emailChanged:
+  subject: 'E-mailadressen på din Catrobat-konto er blevet ændret'
+  content: 'E-mailadressen på din Catrobat-konto "%username%" er netop blevet ændret. Fra nu af sender vi vores e-mails til den nye adresse.'
+  notYou: 'Hvis det ikke var dig, der lavede ændringen, så skriv til os på %supportEmail% med det samme, så vi kan hjælpe dig.'
 
 docs:
   play_example: "Spil et eksempel"
@@ -1091,6 +1183,8 @@ docs:
   video: "Afspil video (indlæses fra YouTube)"
   comments: "Kommentarer og tips"
   comments_empty: "Ingen kommentarer endnu. Er noget uklart, eller har du et tip? Skriv det her."
+  show_replies: "Vis svar (%count%)"
+  loading_replies: "Indlæser svar…"
   reference_jump:
     start: "Start"
     move: "Flyt"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Ingen har forklaret denne klods endnu. Du kan skrive den første forklaring."
     setting: "For at se denne klods i appen skal du slå »%setting%« til i indstillingerne."
     empty: "Klodsoversigten er ikke tilgængelig lige nu."
+
+registration.rateLimited: 'For mange registreringsforsøg. Vent lidt og prøv igen.'
+resetPassword.rateLimited: 'For mange forsøg på at nulstille adgangskoden. Vent lidt og prøv igen.'
+parent.portal.emailRequired: 'Indtast din e-mailadresse'
+parent.portal.sending: 'Sender...'
+parent.portal.rateLimited: 'Du kan kun anmode om ét administrationslink om dagen. Prøv igen i morgen.'
+errors.name.missing: 'Projektet skal have et navn.'
+errors.name.toolong: 'Projektnavnet er for langt.'
+errors.description.toolong: 'Projektbeskrivelsen er for lang.'
+errors.notesAndCredits.toolong: 'Noterne og krediteringerne er for lange.'
+errors.platform.unsupported: 'Denne platform understøttes ikke.'
+errors.xml.header_missing: 'Projektkoden har ingen header.'
+errors.file.malware: 'Projektet blev afvist, fordi det muligvis indeholder malware.'
+errors.file.too_many_files: 'Projektet indeholder for mange filer.'
+errors.file.too_large_unpacked: 'Projektet er for stort, når det er pakket ud.'
+api.projectsPost.invalid_file_extension: 'Ugyldig filtype. Upload en .catrobat-fil.'
+api.projectsPost.file_too_large: 'Filen er for stor. Den maksimale størrelse er 100 MB.'
+api.registerUser.pictureNsfw: 'Dit profilbillede ligner indhold for voksne. Vælg et andet.'
+studio.details.members_list.demote_confirm_title: 'Nedgrader denne administrator til medlem?'
+studio.details.members_list.demote_confirm: 'Nedgrader'
+studio.overview.admins_cannot_leave: 'Administratorer kan ikke forlade studiet'
+captcha.failed: 'CAPTCHA-kontrollen blev ikke bestået. Prøv igen!'
+a11y.back: 'Tilbage til forrige side'
+a11y.open_sidebar: 'Åbn sidenavigationsmenuen'
+a11y.search: 'Søg'
+a11y.save: 'Gem'
+a11y.slide_of: 'Slide %current% af %total%'
+a11y.pause_slideshow: 'Sæt diasshowet på pause'
+a11y.play_slideshow: 'Afspil diasshowet'

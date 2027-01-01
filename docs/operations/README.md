@@ -10,10 +10,13 @@
 - [Email-Providers.md](./Email-Providers.md) — chaining free mail-provider tiers, daily limits per provider, AWS SES as capped paid overflow.
 - [Moderation-Actions.md](./Moderation-Actions.md) — Report resolutions (ban, hide + warn, warn, reject) in the admin queue, API and console.
 - [Machine-Translation.md](./Machine-Translation.md) — Self-hosted LibreTranslate behind the project and comment translate buttons; caching and supported languages.
+- [Media-Library.md](./Media-Library.md) — Media-library uploads: content checks, thumbnails and the sandbox CSP for SVGs.
 - [Malware-Scanning.md](./Malware-Scanning.md) — ClamAV-based scanning of uploaded `.catrobat` files before extraction.
 - [Content-Moderation.md](./Content-Moderation.md) — Reports, adults-only text signals and NSFW image scans that hide content for admin review; backfill command.
 - [NSFW-Content-Scanning.md](./NSFW-Content-Scanning.md) — Self-hosted NSFW scanning of profile pictures, project images and studio covers.
+- [Restore-Credentials.md](./Restore-Credentials.md) — Android silent sign-in after device transfer or cloud restore (WebAuthn restore keys), WebView handoff, signing-certificate config.
 - [Redis-Cache.md](./Redis-Cache.md) — Redis as the production application cache backend (Symfony, Doctrine, trust scores).
+- [Search-Index.md](./Search-Index.md) — The Elasticsearch indexes: search-only outage behaviour and rebuilding after an outage.
 - [Secret-Management.md](./Secret-Management.md) — Symfony `.env` hierarchy and how production overrides committed dev defaults.
 - [Storage-Architecture.md](./Storage-Architecture.md) — Symlink chain under `public/resources/` for user-generated content storage.
 - [User-Docs.md](./User-Docs.md) — The user docs in user-docs/: sync on deploy, rendering, embeds, media, API and pages.

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Admin\Statistics\Translation;
 
+use App\Admin\Projects\ProjectsAdmin;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Translation\ProjectCustomTranslation;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
+use Sonata\AdminBundle\Form\Type\ModelAutocompleteType;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 
 /**
  * @phpstan-extends AbstractAdmin<ProjectCustomTranslation>
@@ -68,7 +69,14 @@ class ProjectCustomTranslationAdmin extends AbstractAdmin
   protected function configureFormFields(FormMapper $form): void
   {
     $form
-      ->add('project', EntityType::class, ['class' => Project::class], [
+      ->add('project', ModelAutocompleteType::class, [
+        'property' => 'name',
+        'to_string_callback' => static fn (Project $project): string => (string) $project, // with the id: names repeat
+        'minimum_input_length' => 1,
+        'target_admin_access_action' => ProjectsAdmin::AUTOCOMPLETE,
+        'btn_add' => false,
+        'strict' => true,
+      ], [
         'admin_code' => 'admin.block.projects.overview',
       ])
       ->add('language')

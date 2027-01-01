@@ -16,7 +16,9 @@
         data-trans-compressing="{{ 'studio.cover_image_compressing'|trans({}, 'catroweb') }}"
         data-trans-file-too-large="{{ 'studio.cover_image_still_too_large'|trans({}, 'catroweb') }}"
         data-trans-compression-failed="{{ 'studio.cover_image_compression_failed'|trans({}, 'catroweb') }}"
-        data-trans-error="{{ 'somethingWentWrong'|trans({}, 'catroweb') }}">
+        data-trans-error="{{ 'somethingWentWrong'|trans({}, 'catroweb') }}"
+        data-trans-account-not-verified="{{ 'accountNotVerified'|trans({}, 'catroweb') }}"
+        data-trans-account-suspended="{{ 'accountSuspended'|trans({}, 'catroweb') }}">
 
     {{ include('Components/TextField.html.twig', {
       text_field:
@@ -60,7 +62,7 @@
       },
     }) }}
 
-    <button class="btn btn-secondary" style="position: relative;">
+    <button type="button" id="studio-upload-cover-button" class="btn btn-secondary" style="position: relative;">
       <span>{{ 'studio.cover_image'|trans({}, 'catroweb') }}</span>
       <input type="file" id="studio-file-input" name="studio-file-input" accept="image/jpeg,image/png,image/gif,image/webp">
     </button>
@@ -73,7 +75,7 @@
       {{ 'studio.cover_image_compressed'|trans({}, 'catroweb') }}
     </div>
     <div id="studio-image-preview">
-      <button id="studio-delete-button" aria-label="{{ 'studio.cover_image_remove'|trans({}, 'catroweb')|default('Remove image') }}"><span class="material-icons">close</span></button>
+      <button type="button" id="studio-delete-button" aria-label="{{ 'studio.cover_image_remove'|trans({}, 'catroweb')|default('Remove image') }}"><span class="material-icons">close</span></button>
       <img id="studio-preview-image" alt="{{ 'studio.cover_image_alt'|trans({}, 'catroweb') }}">
     </div>
 

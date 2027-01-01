@@ -8,6 +8,9 @@ use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\UserRepository;
 use App\Security\Captcha\CaptchaVerifier;
 use App\Security\ParentalConsent\ParentalConsentService;
+use App\User\UserDataExporter;
+use App\Utils\RateLimitKey;
+use OpenAPI\Server\Service\SerializerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -21,6 +24,12 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
 class ParentPortalController extends AbstractController
 {
+  /**
+   * The e-mail address a parent proved with the signed link and when the link expires, kept in the session by manage().
+   * The CSRF tokens only prove that a request comes from our form, so each action checks this against the child.
+   */
+  private const string VERIFIED_PARENT_SESSION_KEY = 'parent_portal_verified';
+
   public function __construct(
     private readonly ParentalConsentService $consent_service,
     private readonly VerifyEmailHelperInterface $verify_email_helper,
@@ -28,6 +37,9 @@ class ParentPortalController extends AbstractController
     private readonly CaptchaVerifier $captcha_verifier,
     private readonly LoggerInterface $logger,
     private readonly RateLimiterFactory $parentPortalDailyLimiter,
+    private readonly RateLimiterFactory $parentPortalIpDailyLimiter,
+    private readonly UserDataExporter $data_exporter,
+    private readonly SerializerInterface $serializer,
   ) {
   }
 
@@ -55,14 +67,19 @@ class ParentPortalController extends AbstractController
 
     $ip = $request->getClientIp() ?? 'unknown';
 
-    $limiter = $this->parentPortalDailyLimiter->create($ip);
-    if (!$limiter->consume()->isAccepted()) {
-      return new Response(null, Response::HTTP_TOO_MANY_REQUESTS);
-    }
-
     $captchaResult = $this->captcha_verifier->verify($data['captcha_token'] ?? '', $ip);
     if (!$captchaResult['success']) {
       return new Response(null, Response::HTTP_FORBIDDEN);
+    }
+
+    $ipKey = RateLimitKey::forIp($ip);
+    if (!$this->parentPortalIpDailyLimiter->create($ipKey)->consume()->isAccepted()) {
+      return new Response(null, Response::HTTP_TOO_MANY_REQUESTS);
+    }
+
+    $limiter = $this->parentPortalDailyLimiter->create($ipKey.'_'.hash('sha256', mb_strtolower($email)));
+    if (!$limiter->consume()->isAccepted()) {
+      return new Response(null, Response::HTTP_TOO_MANY_REQUESTS);
     }
 
     // Always return success to avoid email enumeration
@@ -87,6 +104,11 @@ class ParentPortalController extends AbstractController
     }
 
     $parent_email = $request->query->getString('email');
+    $request->getSession()->set(self::VERIFIED_PARENT_SESSION_KEY, [
+      'email' => $parent_email,
+      // Signed with the link, so the access never outlives the link itself.
+      'expires_at' => $request->query->getInt('expires'),
+    ]);
     $children = $this->consent_service->getChildrenByParentEmail($parent_email);
 
     if ([] === $children) {
@@ -113,6 +135,12 @@ class ParentPortalController extends AbstractController
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
       $this->addFlash('error', 'Account not found.');
+
+      return $this->redirectToRoute('parent_portal');
+    }
+
+    if (!$this->isVerifiedParentOf($request, $user)) {
+      $this->addFlash('error', 'Your session has expired. Please request a new link.');
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -144,6 +172,12 @@ class ParentPortalController extends AbstractController
       return $this->redirectToRoute('parent_portal');
     }
 
+    if (!$this->isVerifiedParentOf($request, $user)) {
+      $this->addFlash('error', 'Your session has expired. Please request a new link.');
+
+      return $this->redirectToRoute('parent_portal');
+    }
+
     $parentEmail = $user->getParentEmail() ?? '';
     $this->consent_service->confirmConsent($user, $request->getClientIp());
     $children = $this->consent_service->getChildrenByParentEmail($parentEmail);
@@ -167,6 +201,12 @@ class ParentPortalController extends AbstractController
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
       $this->addFlash('error', 'Account not found.');
+
+      return $this->redirectToRoute('parent_portal');
+    }
+
+    if (!$this->isVerifiedParentOf($request, $user)) {
+      $this->addFlash('error', 'Your session has expired. Please request a new link.');
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -199,26 +239,24 @@ class ParentPortalController extends AbstractController
       return $this->redirectToRoute('parent_portal');
     }
 
+    if (!$this->isVerifiedParentOf($request, $user)) {
+      $this->addFlash('error', 'Your session has expired. Please request a new link.');
+
+      return $this->redirectToRoute('parent_portal');
+    }
+
     $this->consent_service->logAction($user, 'data_export_requested', $user->getParentEmail() ?? '', $request->getClientIp());
 
-    $export = [
-      'exported_at' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
-      'profile' => [
-        'username' => $user->getUsername(),
-        'email' => $user->getEmail(),
-        'about' => $user->getAbout(),
-        'date_of_birth' => $user->getDateOfBirth()?->format('Y-m-d'),
-        'created_at' => $user->getCreatedAt()?->format(\DateTimeInterface::ATOM),
-        'is_minor' => $user->isMinor(),
-        'consent_status' => $user->getConsentStatus(),
-      ],
-      'projects' => array_map(static fn ($p) => [
-        'id' => $p->getId(),
-        'name' => $p->getName(),
-        'description' => $p->getDescription(),
-        'uploaded_at' => $p->getUploadedAt()?->format(\DateTimeInterface::ATOM),
-      ], $user->getProjects()->toArray()),
-    ];
+    // The same data the child can download, so the two exports cannot drift apart.
+    /** @var array{profile: array<string, mixed>, reports: list<mixed>} $export */
+    $export = json_decode(
+      $this->serializer->serialize($this->data_exporter->export($user), 'application/json'),
+      true,
+      flags: JSON_THROW_ON_ERROR,
+    );
+    $export['profile']['is_minor'] = $user->isMinor();
+    // A child may have written something confidential in a report, so only the child gets the reports.
+    unset($export['reports']);
 
     $response = new JsonResponse($export, Response::HTTP_OK, [
       'Content-Disposition' => HeaderUtils::makeDisposition(
@@ -230,6 +268,26 @@ class ParentPortalController extends AbstractController
     $response->setEncodingOptions(JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 
     return $response;
+  }
+
+  /**
+   * The verified e-mail address must still be the one of the child: a parent address changed after the link was
+   * opened (consent-pending "change parent email") ends the right to act.
+   */
+  private function isVerifiedParentOf(Request $request, User $user): bool
+  {
+    $verified = $request->getSession()->get(self::VERIFIED_PARENT_SESSION_KEY);
+    if (!is_array($verified) || !is_string($verified['email'] ?? null) || !is_int($verified['expires_at'] ?? null)) {
+      return false;
+    }
+
+    if (time() >= $verified['expires_at']) {
+      return false;
+    }
+
+    $parent_email = $user->getParentEmail() ?? '';
+
+    return '' !== $parent_email && mb_strtolower($verified['email']) === mb_strtolower($parent_email);
   }
 
   /**

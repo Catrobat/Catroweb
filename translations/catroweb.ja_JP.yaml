@@ -44,6 +44,7 @@ doesNotExist: "リクエストされたリソースは存在しません。"
 pleaseTryAgain: 'もう一度やり直してください。'
 tryAgainButton: "もう一度試す"
 more: '詳細'
+moreOptions: 'その他のオプション'
 show-more: '詳細を表示'
 more-information: '詳細情報'
 less-information: '情報を減らす'
@@ -143,11 +144,13 @@ project:
   deleteCommentConfirmation: "このコメントを削除してもよろしいですか？"
   deleteAccountConfirmation: "アカウントを削除しますか？\nアカウントを削除してもよろしいですか？アップロードしたプロジェクトとコメントもすべて削除されます！\nこの操作は元に戻せません！\nはい、削除します！\nキャンセル\n"
   my_projects: 私のプロジェクト
+  following: 'フォロー中のユーザーの新着'
   trending: "話題のプロジェクト"
   popular: "人気のプロジェクト"
   random: "ランダムなプロジェクト"
   browse:
     explore: "プロジェクトを探す"
+    sort: '探索プロジェクトを並べ替え'
     no_projects: "まだプロジェクトを作成していません"
     no_explore: "プロジェクトが見つかりません"
     load_more: "もっと読み込む"
@@ -159,6 +162,8 @@ project:
     tooltip: "プロジェクトは一定期間アクティビティがないと自動的に削除されます。ダウンロード数を増やすか、定期的にログインすると保存期間が延長されます。"
     tooltip_protected: "このプロジェクトは保護されているため、自動的に削除されることはありません。"
   downloads: "%downloads% 回ダウンロード"
+  recent_downloads: '過去30日間：%downloads%'
+  recent_downloads_scope: 'ログイン済みユーザーのみ'
   views: "%views% 回表示"
   likes:
     likersTitle: "このプロジェクトにリアクションした人"
@@ -239,7 +244,7 @@ newAccountConfirmation:
   subject: "メールアドレスを確認してください"
   welcome: "Catrobat へようこそ！"
   greeting: "ご登録ありがとうございます！始めるには、メールアドレスを確認してください。"
-  message: "下のボタンをクリックしてメールアドレスを確認してください。このリンクは %time% まで有効で、一度だけ使用できます。"
+  message: "下のボタンをクリックしてメールアドレスを確認してください。このリンクは 24 時間有効で、一度だけ使用できます。"
   button: "メールアドレスを確認"
   ignore: "Catrobat アカウントを作成していない場合は、このメールを無視してかまいません。"
   autoDelete: "確認されていないアカウントは 30 日後に自動的に削除されます。"
@@ -275,7 +280,7 @@ parent:
       text: "EU の児童保護規則（GDPR）および COPPA に基づき、保護者には次の権利があります：お子さまについて当社が保有するデータの確認、そのデータのコピーの請求、いつでも同意を取り消すこと（アカウントは制限されます）、そしてお子さまのアカウントとすべての関連データの完全な削除の請求です。"
     minorRestrictions:
       title: "未成年のアカウントにはどのような制限がありますか？"
-      text: "16 歳未満のユーザーは、コメントの投稿や閲覧、他のユーザーのフォロー、子ども向けではないとマークされたコンテンツの閲覧ができません。プロジェクトの作成やアップロード、公開プロジェクトの閲覧、「いいね」でのリアクションは引き続きできます。これらの制限は、安全な学習環境を提供するためのものです。"
+      text: "14 歳未満のユーザーは、コメントの投稿や閲覧、他のユーザーのフォロー、子ども向けではないとマークされたコンテンツの閲覧ができません。プロジェクトの作成やアップロード、公開プロジェクトの閲覧、「いいね」でのリアクションは引き続きできます。これらの制限は、安全な学習環境を提供するためのものです。"
     manageButton: "お子さまのアカウントを管理"
   portal:
     title: "保護者ポータル"
@@ -416,8 +421,10 @@ menu:
   mediaLibrary: メディア ライブラリー
   studio: "スタジオ"
   language: 言語
+  noLanguageOptionsAvailable: 利用できる言語がありません
 login:
   login: ログイン
+  commentsHint: ログインするとコメントを読んだり書いたりできます
   button:
     loginNow: "今すぐログイン"
     createAccount: アカウントを作成
@@ -427,6 +434,7 @@ login:
     or: "または"
   passOrUser: ユーザー名またはパスワードが正しくありません。
   accountSuspended: "あなたのアカウントは停止されています。誤りだと思われる場合は、サポートにお問い合わせください。"
+  tooManyAttempts: '試行回数が多すぎます。数分待ってからもう一度お試しください。'
   recoverPassSend: あなたのメール アドレスにメールが送信されました。受信トレイを確認してください。
   alreadyReset: このユーザーのパスワードは過去24時間以内に要求されています。
   username: ユーザー名
@@ -452,6 +460,10 @@ registration:
     helpTitle: "メールが届きませんか？"
     hint: "迷惑メールフォルダを確認してください。リンクの有効期限は 24 時間です。"
     resendButton: "確認メールを再送信"
+    wrongEmail: 'メールアドレスを間違えて入力した？'
+    changeButton: 'メールアドレスを変更'
+    changed: '完了！修正したアドレスに新しい確認メールを送信しました。'
+    rateLimited: '今日はメールアドレスを何度も変更しています。明日もう一度試してください。'
   consentPending:
     title: "保護者の同意を待っています"
     message: "メールアドレスが確認されました！プラットフォームを完全に利用するには、保護者の同意が必要です。"
@@ -460,6 +472,9 @@ registration:
     hint: "保護者の方に迷惑メールフォルダを確認してもらってください。リンクの有効期限は 24 時間です。"
     resendButton: "同意メールを再送信"
     wrongEmail: "保護者のメールアドレスを間違えて入力しましたか？"
+    newEmailPlaceholder: 保護者の新しいメールアドレス
+    changeButton: メールアドレスを変更
+    afterConsent: "保護者はもう同意しましたか？追加のメールは送信されません。このページを再読み込みするだけで続けられます。"
   consentRevoked:
     title: "保護者の同意が取り消されました"
     message: "保護者があなたのアカウントへの同意を取り消しました。再び同意されるまで、アカウントの機能は制限されます。"
@@ -519,6 +534,8 @@ user:
     this_week: '今週のトップクリエイター'
     points: 'ポイント'
 api:
+  comment:
+    messageTooLong: 'コメントが長すぎます'
   registerUser:
     emailMissing: 'メールアドレスがありません'
     emailEmpty: 'メールアドレスを空にすることはできません'
@@ -544,6 +561,8 @@ api:
     parentEmailMissing: "14 歳未満のユーザーは保護者のメールアドレスが必須です"
     parentEmailInvalid: "保護者のメールアドレスが無効です"
     parentEmailSameAsUser: "保護者のメールアドレスは、あなた自身のメールアドレスとは別のものにしてください"
+    aboutTooLong: '「自己紹介」が長すぎます'
+    currentlyWorkingOnTooLong: '「現在取り組んでいること」が長すぎます'
   updateUser:
     currentPasswordMissing: "現在のパスワードが入力されていません"
     currentPasswordWrong: "現在のパスワードが正しくありません"
@@ -584,6 +603,7 @@ admin:
     removableObjects: リムーバブルオブジェクト
 recommender:
   moreFromThisUser: '%username% からの詳細'
+  similarProjects: 類似のプロジェクト
 codeview:
   title: 'コードビュー'
 codeView:
@@ -675,6 +695,7 @@ catro-notifications:
   noProjects: "プロジェクトの通知はないようです。"
   studio-deletion-warning:
     message: 'あなたのスタジオ「%studio_name%」にはプロジェクトがなく、90日間何も動きがありません。プロジェクトを追加しない場合、%days% 日後に削除されます。'
+    requester: 'あなたが参加をリクエストしたスタジオ「%studio_name%」にはプロジェクトがなく、90日間何も動きがありません。%days% 日後に、あなたのリクエストとともに削除されます。'
   project-files-lost:
     message: 'サーバーエラーにより、あなたのプロジェクトのうち %count% 件のファイルが失われました: %projects%。Pocket Code からもう一度アップロードするまで非表示になります。14日以内に再アップロードされなかったプロジェクトは削除されます。'
     more: 'ほか %count% 件'
@@ -683,6 +704,33 @@ catro-notifications:
     deletion: '非表示にされたコンテンツは、修正するか異議を申し立てない限り、非表示になってから %days% 日後に削除されます。'
   moderation-hidden:
     message: 'モデレーターがあなたのコンテンツについての報告を確認し、コミュニティのルールに違反しているため非表示にしました。'
+  moderation-avatar-removed:
+    message: 'プロフィール画像は、成人向けコンテンツのように見えたため削除されました。別の画像をアップロードできます。'
+  report-result:
+    accepted:
+      project: 'プロジェクトについてのあなたの報告を確認し、承認しました。'
+      comment: 'コメントについてのあなたの報告を確認し、承認しました。'
+      user: 'ユーザーについてのあなたの報告を確認し、承認しました。'
+      studio: 'スタジオについてのあなたの報告を確認し、承認しました。'
+    rejected:
+      project: 'プロジェクトについてのあなたの報告を確認し、却下しました。'
+      comment: 'コメントについてのあなたの報告を確認し、却下しました。'
+      user: 'ユーザーについてのあなたの報告を確認し、却下しました。'
+      studio: 'スタジオについてのあなたの報告を確認し、却下しました。'
+  appeal-result:
+    approved:
+      project: 'あなたのプロジェクト「%name%」についての異議申し立てが認められました。'
+      comment: 'あなたのコメント「%name%」についての異議申し立てが認められました。'
+      user: 'あなたのプロフィール「%name%」についての異議申し立てが認められました。'
+      studio: 'スタジオ「%name%」についての異議申し立てが認められました。'
+    rejected:
+      project: 'あなたのプロジェクト「%name%」についての異議申し立ては却下されました。'
+      comment: 'あなたのコメント「%name%」についての異議申し立ては却下されました。'
+      user: 'あなたのプロフィール「%name%」についての異議申し立ては却下されました。'
+      studio: 'スタジオ「%name%」についての異議申し立ては却下されました。'
+    visible: 'あなたのコンテンツは再び表示されるようになりました。'
+    suspended: 'アカウントの利用停止が解除されると、あなたのコンテンツは再び表示されます。'
+    note: '理由: %note%'
   moderation-reason:
     image: '{1}画像 (%names%) が成人向けコンテンツのように見えました。|]1,Inf]いくつかの画像 (%names%) が成人向けコンテンツのように見えました。'
     screenshot: 'スクリーンショットが成人向けコンテンツのように見えました。'
@@ -953,6 +1001,8 @@ studio:
       studio_description: '説明'
       toggle_allow_comments: 'コメント'
       toggle_privacy: "公開"
+      save_success: 設定を保存しました。
+      save_error: 設定を保存できませんでした。
     banned: 'このスタジオには参加できません。'
     invites:
       title: '招待コード'
@@ -976,6 +1026,7 @@ studio:
     invalid: 'このコードは無効です。期限切れか、取り消された可能性があります。'
     banned: 'あなたはこのスタジオから追放されています。'
     rate_limited: '試行回数が多すぎます。数分待ってからもう一度お試しください。'
+  checkout_this_studio: このCatrobatスタジオをチェックしよう
 media_library:
   file:
     size: 'サイズ：%size%。'
@@ -990,6 +1041,7 @@ media_library:
   assets_count: "件の素材"
   view_all: "すべて表示"
   back_to_app: "アプリに戻る"
+  play_sound: '%name%を再生'
 snackbar:
   project_not_found: "リクエストされたプロジェクトは利用できません"
   project_not_for_kids: "このプロジェクトは子ども向けではないとマークされました！"
@@ -1001,8 +1053,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "追加情報：additionalInfo"
     feature_1: "機能 featureName は maintenanceStart から maintenanceEnd まで利用できません"
-    feature_2: "機能"
-    feature_3: "機能"
+    feature_2: '機能 featureName は現在利用できません'
 MarkNotForKids: "子ども向けではないとマーク"
 MarkSafeForKids: "子ども向けとしてマーク"
 notForKids:
@@ -1012,7 +1063,26 @@ notForKids:
   confirmYes: "はい、続けます！"
 moderation:
   report:
-    title: "この%content_type%を報告"
+    title_project: "このプロジェクトを報告"
+    title_comment: "このコメントを報告"
+    title_user: "このユーザーを報告"
+    title_studio: "このスタジオを報告"
+    note_label: "詳細（任意）"
+    select_category: "カテゴリーを選んでね"
+    category:
+      copyright: "著作権"
+      sexual_content: "性的なコンテンツ"
+      graphic_violence: "過度な暴力表現"
+      hateful_content: "ヘイトコンテンツ"
+      improper_rating: "不適切な評価"
+      spam: "スパム"
+      other: "その他"
+      inappropriate: "不適切"
+      harassment: "嫌がらせ"
+      impersonation: "なりすまし"
+      inappropriate_profile: "不適切なプロフィール"
+      spam_account: "スパムアカウント"
+      inappropriate_content: "不適切なコンテンツ"
     reason_placeholder: "報告する理由を説明してください..."
     submit: "報告を送信"
     success: "報告を送信しました。ありがとうございます。"
@@ -1022,10 +1092,27 @@ moderation:
     unverified: "ログインしていること、およびアカウントのメールアドレスが確認済みであることを確認してください。"
     rate_limited: "報告の送信が速すぎます。少し待ってからもう一度お試しください。"
     suspended: "あなたのアカウントは停止されています。"
+  my_reports:
+    title: "自分の報告"
+    all: "すべて"
+    pending: "保留中"
+    accepted: "承認"
+    rejected: "却下"
+    empty_all: "まだ報告をしていません。"
+    empty_pending: "保留中の報告はありません。"
+    empty_accepted: "承認された報告はありません。"
+    empty_rejected: "却下された報告はありません。"
+    report_project: "プロジェクトの報告"
+    report_comment: "コメントの報告"
+    report_user: "ユーザーの報告"
+    report_studio: "スタジオの報告"
+    category: "カテゴリー: %category%"
+    resolved: "対応日: %date%"
   appeal:
     button: "異議を申し立てる"
     title: "この決定に異議を申し立てる"
     placeholder: "このコンテンツを非表示にすべきでない理由を説明してください..."
+    reason_required: '異議申し立ての理由を入力してください。'
     submit: "異議申し立てを送信"
     cancel: "キャンセル"
     success: "異議申し立てを送信しました。審査をお待ちください。"
@@ -1050,6 +1137,11 @@ inactiveAccount:
   title: '会えなくてさみしいです!'
   content: 'Catrobat アカウント「%username%」に2年間ログインしておらず、プロジェクトやコメントもありません。コミュニティを活発に保つため、%days% 日後にこのアカウントを削除します。残したい場合は、一度ログインするだけで大丈夫です。'
   button: 'ログインしてアカウントを残す'
+
+emailChanged:
+  subject: 'Catrobat アカウントのメールアドレスが変更されました'
+  content: 'Catrobat アカウント「%username%」のメールアドレスが変更されました。今後のメールは新しいアドレスに送信します。'
+  notYou: 'この変更に心当たりがない場合は、すぐに %supportEmail% までご連絡ください。サポートします。'
 
 docs:
   play_example: "サンプルで遊ぶ"
@@ -1078,6 +1170,8 @@ docs:
   video: "動画を再生（YouTube から読み込みます）"
   comments: "コメントとヒント"
   comments_empty: "まだコメントはありません。わかりにくいところや、ヒントはありますか？ここに書いてください。"
+  show_replies: "返信を表示（%count%件）"
+  loading_replies: "返信を読み込み中…"
   reference_jump:
     start: "始める"
     move: "動かす"
@@ -1094,3 +1188,32 @@ docs:
     no_prose: "このブロックの説明はまだありません。最初の説明を書いてみよう。"
     setting: "アプリでこのブロックを表示するには、設定で「%setting%」をオンにしてください。"
     empty: "ブロックリファレンスは現在利用できません。"
+
+registration.rateLimited: '登録の試行回数が多すぎます。しばらく待ってからもう一度お試しください。'
+resetPassword.rateLimited: 'パスワードのリセットの試行回数が多すぎます。しばらく待ってからもう一度お試しください。'
+parent.portal.emailRequired: 'メールアドレスを入力してください'
+parent.portal.sending: '送信中...'
+parent.portal.rateLimited: '管理用リンクは1日に1回だけ申請できます。明日もう一度お試しください。'
+errors.name.missing: 'プロジェクトには名前が必要です。'
+errors.name.toolong: 'プロジェクト名が長すぎます。'
+errors.description.toolong: 'プロジェクトの説明が長すぎます。'
+errors.notesAndCredits.toolong: 'メモとクレジットが長すぎます。'
+errors.platform.unsupported: 'このプラットフォームには対応していません。'
+errors.xml.header_missing: 'プロジェクトのコードにヘッダーがありません。'
+errors.file.malware: 'マルウェアが含まれている可能性があるため、プロジェクトは拒否されました。'
+errors.file.too_many_files: 'プロジェクトのファイル数が多すぎます。'
+errors.file.too_large_unpacked: '展開するとプロジェクトが大きすぎます。'
+api.projectsPost.invalid_file_extension: 'ファイル形式が正しくありません。.catrobat ファイルをアップロードしてください。'
+api.projectsPost.file_too_large: 'ファイルが大きすぎます。最大サイズは100 MBです。'
+api.registerUser.pictureNsfw: 'プロフィール画像が成人向けの内容に見えます。別の画像を選んでください。'
+studio.details.members_list.demote_confirm_title: 'この管理者をメンバーに降格しますか？'
+studio.details.members_list.demote_confirm: '降格する'
+studio.overview.admins_cannot_leave: '管理者はスタジオを退出できません'
+captcha.failed: 'CAPTCHAの確認に失敗しました。もう一度お試しください！'
+a11y.back: '前のページに戻る'
+a11y.open_sidebar: 'サイドバーのナビゲーションメニューを開く'
+a11y.search: '検索'
+a11y.save: '保存'
+a11y.slide_of: 'スライド %current% / %total%'
+a11y.pause_slideshow: 'スライドショーを一時停止'
+a11y.play_slideshow: 'スライドショーを再生'

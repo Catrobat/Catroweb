@@ -9,6 +9,7 @@ use App\DB\EntityRepository\System\CronJobRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 
@@ -85,6 +86,9 @@ class CronTaskRunner
     } catch (ProcessTimedOutException) {
       $result_code = -1;
       $state = 'timeout';
+    } catch (ProcessSignaledException) {
+      $result_code = 128 + $process->getTermSignal(); // as a shell reports it: 137 for SIGKILL
+      $state = 'idle';
     }
 
     if (0 !== $result_code) {

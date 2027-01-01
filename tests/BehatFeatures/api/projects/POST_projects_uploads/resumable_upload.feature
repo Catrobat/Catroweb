@@ -13,6 +13,12 @@ Feature: Resumable project upload
     When I upload a valid Catrobat project in chunks
     Then the response status code should be "201"
     And the JSON response field "name" should be '"test"'
+    And the JSON response field "flavor" should be '"pocketcode"'
+
+  Scenario: Completing a resumable upload preserves the flavor saved in its session
+    When I upload a valid Catrobat project in chunks with flavor "luna"
+    Then the response status code should be "201"
+    And the JSON response field "flavor" should be '"luna"'
 
   Scenario: Completing an upload again answers with the project it created
     When I upload a valid Catrobat project in chunks
@@ -22,7 +28,7 @@ Feature: Resumable project upload
 
   Scenario: A completion that asks to be asynchronous queues the check, and its job leads to the project
     Given I have a request header "HTTP_PREFER" with value "respond-async"
-    When I upload a valid Catrobat project in chunks
+    When I upload a valid Catrobat project in chunks with flavor "luna"
     Then the response status code should be "202"
     And the JSON response field "type" should be '"project_upload"'
     # Tests run every job inside the request: the job is already finished when it is polled.
@@ -32,6 +38,7 @@ Feature: Resumable project upload
     When I complete the saved upload
     Then the response status code should be "201"
     And the JSON response field "name" should be '"test"'
+    And the JSON response field "flavor" should be '"luna"'
 
   Scenario: Starting an upload needs a login
     Given I have a request header "CONTENT_TYPE" with value "application/json"

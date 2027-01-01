@@ -2,13 +2,12 @@
   {{ vite_entry_link_tags('layout_language_menu') }}
 {% endblock stylesheets %}
 
-<div class="language-body-overlay"></div>
-<div class="language-body">
-    <div class="language-header">
-        <span class="language-header-icon">🌐</span>
+<dialog class="language-body" aria-labelledby="language-dialog-title">
+    <div class="language-header" id="language-dialog-title">
+        <span class="language-header-icon" aria-hidden="true">🌐</span>
         {{ 'languageSelection'|trans({}, 'catroweb') }}
     </div>
-    <div class="language-option-container" >
+    <div class="language-option-container" role="radiogroup" aria-labelledby="language-dialog-title">
         {% set languageOptionList = getLanguageOptions() %}
         {% set flagMap = {
             af_ZA: '🇿🇦', ar_SA: '🇸🇦', az_AZ: '🇦🇿',
@@ -40,8 +39,8 @@
             yo_NG: '🇳🇬', zh: '🇨🇳', zh_CN: '🇨🇳', zh_TW: '🇹🇼',
         } %}
         {% for languageOption in languageOptionList %}
-            <label for="{{ languageOption[0] }}" class="language-option{% if languageOption[2] %} language-option-selected{% endif %}" role="option">
-                <input class="language-option-radio" type="radio" id="{{ languageOption[0] }}" name="language_option" value="{{ languageOption[0] }}" {% if languageOption[2] %}checked{% endif %}>
+            <label for="{{ languageOption[0] }}" class="language-option{% if languageOption[2] %} language-option-selected{% endif %}">
+                <input class="language-option-radio" type="radio" id="{{ languageOption[0] }}" name="language_option" value="{{ languageOption[0] }}" {% if languageOption[2] %}checked autofocus{% endif %}>
                 <span class="language-flag">{{ flagMap[languageOption[0]] ?? '🏳️' }}</span>
                 <span class="language-name">{{ languageOption[1] }}</span>
                 {% if languageOption[2] %}
@@ -54,14 +53,14 @@
 
     </div>
     <div class="language-button-container">
-        <button class="language-button language-button-cancel" id="language_button_cancel">
+        <button type="button" class="language-button language-button-cancel" id="language_button_cancel">
             {{ 'cancel'|trans({}, 'catroweb') }}
         </button>
-        <button class="language-button language-button-ok" id="language_button_ok">
+        <button type="button" class="language-button language-button-ok" id="language_button_ok">
             {{ 'ok'|trans({}, 'catroweb') }}
         </button>
     </div>
 
-</div>
+</dialog>
 
 {{ vite_entry_script_tags('layout_language_menu') }}

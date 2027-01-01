@@ -5,6 +5,7 @@ Feature:
   Scenario: Register via the web should work
     Given I am on homepage
     And I wait for the page to be loaded
+    And I open the menu
     Then I should see an "#btn-login" element
     When I click "#btn-login"
     And I wait for the page to be loaded
@@ -20,6 +21,11 @@ Feature:
     And I wait for AJAX to finish
     And I wait 2000 milliseconds
     Then I should be on "/app/verify-pending"
+
+  Scenario: The date of birth field should use a native date input
+    Given I am on "/app/register"
+    And I wait for the page to be loaded
+    Then the element "#date-of-birth" should have type "date"
 
   Scenario: Trying to register with a too short password should fail
     Given I am on "/app/register"

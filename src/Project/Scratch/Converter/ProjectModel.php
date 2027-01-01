@@ -27,7 +27,7 @@ final class ProjectModel
   /** @var array<string, list<array{name: string, file: string}>> */
   private array $looks = [];
 
-  /** @var array<string, list<array{name: string, file: string}>> */
+  /** @var array<string, list<array{name: string, file: string, seconds?: float}>> */
   private array $sounds = [];
 
   /** @var array<string, string> variable/list key => device key UUID */
@@ -74,7 +74,7 @@ final class ProjectModel
     $this->looks[$key] = $looks;
   }
 
-  /** @param list<array{name: string, file: string}> $sounds */
+  /** @param list<array{name: string, file: string, seconds?: float}> $sounds */
   public function setSounds(string $key, array $sounds): void
   {
     $this->sounds[$key] = $sounds;
@@ -158,6 +158,13 @@ final class ProjectModel
     return $this->names[$key];
   }
 
+  public function spriteObjectName(string $scratch_name): ?string
+  {
+    $key = $this->keys_by_name[$scratch_name] ?? null;
+
+    return null === $key ? null : $this->objectName($key);
+  }
+
   // ---- looks and sounds ----
 
   public function lookElement(string $key, int $index): \DOMElement
@@ -222,6 +229,11 @@ final class ProjectModel
     $index = self::indexByName($this->sounds[$key] ?? [], $name);
 
     return null === $index ? null : $this->soundElement($key, $index);
+  }
+
+  public function soundSeconds(string $key, int $index): float
+  {
+    return $this->sounds[$key][$index]['seconds'] ?? 0.0;
   }
 
   // ---- variables and lists ----
@@ -403,7 +415,7 @@ final class ProjectModel
     return false;
   }
 
-  /** @param list<array{name: string, file: string}> $items */
+  /** @param list<array{name: string, file: string, ...}> $items */
   private static function indexByName(array $items, string $name): ?int
   {
     foreach ($items as $i => $item) {

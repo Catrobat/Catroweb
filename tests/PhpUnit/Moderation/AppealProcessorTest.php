@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Moderation\ContentAppeal;
 use App\DB\Entity\Moderation\ContentReport;
+use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentAppealRepository;
 use App\DB\EntityRepository\Moderation\ContentReportRepository;
@@ -19,6 +20,7 @@ use App\Moderation\TrustScoreCalculator;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -151,6 +153,30 @@ final class AppealProcessorTest extends TestCase
   }
 
   #[Group('unit')]
+  #[TestWith([ContentType::Project])]
+  #[TestWith([ContentType::Comment])]
+  #[TestWith([ContentType::User])]
+  public function testContentWithoutOwnerThrowsException(ContentType $content_type): void
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('contentExists')->willReturn(true);
+    $visibility->method('isContentHidden')->willReturn(true);
+    $visibility->method('getContentOwnerId')->willReturn(null);
+
+    $processor = $this->buildProcessor(visibility_manager: $visibility);
+
+    $this->expectException(AppealException::class);
+    $this->expectExceptionCode(AppealException::CODE_NOT_OWNER);
+
+    $processor->processAppeal(
+      $this->createUserStub(),
+      $content_type,
+      'content-id',
+      'This is my content',
+    );
+  }
+
+  #[Group('unit')]
   public function testPendingAppealExistsThrowsException(): void
   {
     $visibility = $this->createValidVisibility();
@@ -236,13 +262,45 @@ final class AppealProcessorTest extends TestCase
   }
 
   #[Group('unit')]
+  #[TestWith([false, 'Your content is now visible again.'])]
+  #[TestWith([true, 'Your content will be visible again when your account is no longer suspended.'])]
+  public function testTheNotificationSaysWhetherTheContentIsVisible(bool $still_hidden, string $expected): void
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('isContentHidden')->willReturn($still_hidden);
+    $notifications = [];
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('persist')->willReturnCallback(static function (object $entity) use (&$notifications): void {
+      if ($entity instanceof ModerationNotification) {
+        $notifications[] = $entity;
+      }
+    });
+
+    $appeal = new ContentAppeal();
+    $appeal->setContentType('project');
+    $appeal->setContentId('project-id');
+    $appeal->setAppellant($this->createUserStub());
+    $this->buildProcessor(visibility_manager: $visibility, entity_manager: $em)->approveAppeal($appeal, $this->createUserStub('admin-id'));
+
+    $this->assertCount(1, $notifications);
+    $this->assertStringContainsString($expected, $notifications[0]->getMessage());
+    $this->assertSame(['name' => null, 'note' => null, 'still_hidden' => $still_hidden], $notifications[0]->getModerationReason());
+  }
+
+  #[Group('unit')]
   public function testRejectAppealKeepsContentHidden(): void
   {
     $visibility = $this->createMock(ContentVisibilityManager::class);
     $visibility->expects($this->never())->method('showContent');
     $visibility->method('getContentName')->willReturn('Test Project');
 
+    $notifications = [];
     $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('persist')->willReturnCallback(static function (object $entity) use (&$notifications): void {
+      if ($entity instanceof ModerationNotification) {
+        $notifications[] = $entity;
+      }
+    });
 
     $processor = $this->buildProcessor(
       visibility_manager: $visibility,
@@ -258,6 +316,9 @@ final class AppealProcessorTest extends TestCase
 
     $this->assertSame(AppealState::Rejected->value, $appeal->getState());
     $this->assertSame('Violation confirmed', $appeal->getResolutionNote());
+    $this->assertCount(1, $notifications);
+    $this->assertSame('Your appeal for project "Test Project" has been rejected. Reason: Violation confirmed', $notifications[0]->getMessage());
+    $this->assertSame(['name' => 'Test Project', 'note' => 'Violation confirmed', 'still_hidden' => false], $notifications[0]->getModerationReason());
   }
 
   #[Group('unit')]
@@ -323,7 +384,16 @@ final class AppealProcessorTest extends TestCase
 
     self::assertNotEmpty($persisted);
     foreach ($persisted as $entity) {
-      self::assertNotInstanceOf(\App\DB\Entity\User\Notifications\ModerationNotification::class, $entity);
+      self::assertNotInstanceOf(ModerationNotification::class, $entity);
     }
+  }
+
+  #[Group('unit')]
+  public function testProcessAppealThrowsLogicExceptionWhenAppellantHasNoId(): void
+  {
+    $processor = $this->buildProcessor();
+
+    $this->expectException(\LogicException::class);
+    $processor->processAppeal(new User(), ContentType::Project, 'project-id', 'My appeal reason');
   }
 }

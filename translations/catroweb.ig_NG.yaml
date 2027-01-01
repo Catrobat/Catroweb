@@ -44,6 +44,7 @@ doesNotExist: 'Ihe a rịọrọ adịghị.'
 pleaseTryAgain: 'Biko nwaa ọzọ!'
 tryAgainButton: 'Nwaa ọzọ'
 more: 'ọzọ'
+moreOptions: 'Nhọrọ ndị ọzọ'
 show-more: 'More information'
 more-information: 'Ozi ndị ọzọ'
 less-information: 'Ozi dị obere'
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "Ị ji n'aka na ịchọrọ ihichapụ nkọwa a?"
   deleteAccountConfirmation: "Ihichapụ akaụntụ?\nỊ ji n'aka na ịchọrọ ihichapụ akaụntụ gị? Nke a ga-ehichapụkwa ọrụ na nkọwa i bulitere!\nỌ dịghị ụzọ isi weghachi ihe i mere!\nEe, hichapụ ya!\nKagbuo\n"
   my_projects: 'Ọrụ m kesara'
+  following: 'Ọhụrụ sitere naka ndị ị na-eso'
   trending: 'Ọrụ na-ewu ewu ugbu a'
   popular: 'Ọrụ a ma ama'
   random: 'Ọrụ na-enweghị usoro'
   browse:
     explore: 'Nyochaa ọrụ'
+    sort: 'Hazie ọrụ nyocha'
     no_projects: 'I mepụtabeghị ọrụ ọ bụla'
     no_explore: 'Ahụghị ọrụ ọ bụla'
     load_more: 'Bulite ndị ọzọ'
@@ -152,6 +155,8 @@ project:
     tooltip: 'A na-ewepụ ọrụ na-akpaghị aka mgbe oge enweghị ọrụ gachara. Nweta nbudata ndị ọzọ ma ọ bụ na-abanye mgbe niile iji gbatịa oge ọ ga-anọ.'
     tooltip_protected: 'E chebere ọrụ a, a gaghịkwa ehichapụ ya na-akpaghị aka.'
   downloads: 'Nbudata %downloads%'
+  recent_downloads: 'Ụbọchị 30 gara aga: %downloads%'
+  recent_downloads_scope: 'Naanị ndị ọrụ banyere na akaụntụ ha'
   views: 'Nleba anya %views%'
   likes:
     likersTitle: "Ndị meghachiri omume n'ọrụ ahụ"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: 'Nyochaa adreesị ozi-e gị'
   welcome: 'Nnọọ na Catrobat!'
   greeting: 'Daalụ maka ndebanye aha! Biko nyochaa adreesị ozi-e gị iji malite.'
-  message: "Pịa bọtịnụ dị n'okpuru iji kwado ozi-e gị. Njikọ a dị irè ruo %time%, ị nwekwara ike iji ya naanị otu ugboro."
+  message: "Pịa bọtịnụ dị n'okpuru iji kwado ozi-e gị. Njikọ a dị irè ruo awa 24, ị nwekwara ike iji ya naanị otu ugboro."
   button: 'Nyochaa adreesị ozi-e'
   ignore: 'Ọ bụrụ na i mepụtaghị akaụntụ Catrobat, ị nwere ike ileghara ozi-e a anya.'
   autoDelete: 'A na-ehichapụ akaụntụ a na-enyochaghị na-akpaghị aka mgbe ụbọchị 30 gachara.'
@@ -268,7 +273,7 @@ parent:
       text: "N'okpuru iwu nchekwa ụmụaka nke EU (GDPR) na COPPA, ị nwere ikike: ilele data anyị nwere gbasara nwa gị, ịrịọ maka otu nnomi data ahụ, ịkagbu nkwenye gị oge ọ bụla (nke na-egbochi akaụntụ ahụ), na ịrịọ ka e hichapụ akaụntụ nwa gị na data niile metụtara ya kpamkpam."
     minorRestrictions:
       title: 'Kedu mgbochi dị na akaụntụ ụmụaka?'
-      text: "Ndị ọrụ na-erubeghị afọ 16 enweghị ike ide ma ọ bụ ịgụ nkọwa, iso ndị ọrụ ọzọ, ma ọ bụ ilele ọdịnaya a kara dị ka nke na-adabaghị ụmụaka. Ha ka nwere ike ịmepụta ma bulite ọrụ, lelee ọrụ ọha, ma meghachi omume n'ọrụ site na ịkpọ ha asị. Mgbochi ndị a dị iji nye ebe mmụta dị nchebe."
+      text: "Ndị ọrụ na-erubeghị afọ 14 enweghị ike ide ma ọ bụ ịgụ nkọwa, iso ndị ọrụ ọzọ, ma ọ bụ ilele ọdịnaya a kara dị ka nke na-adabaghị ụmụaka. Ha ka nwere ike ịmepụta ma bulite ọrụ, lelee ọrụ ọha, ma meghachi omume n'ọrụ site na ịkpọ ha asị. Mgbochi ndị a dị iji nye ebe mmụta dị nchebe."
     manageButton: 'Jikwaa akaụntụ nwa gị'
   portal:
     title: 'Ọnụ ụzọ nne na nna'
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: 'Ọbá mgbasa ozi'
   studio: 'Studio'
   language: 'Asụsụ'
+  noLanguageOptionsAvailable: Enweghị asụsụ dị
 login:
   login: 'Banye'
+  commentsHint: Banye ka ị gụọ ma dee nkọwa
   button:
     loginNow: 'Banye ugbu a'
     createAccount: 'Mepụta akaụntụ'
@@ -420,6 +427,7 @@ login:
     or: "ma ọ bụ"
   passOrUser: 'Okwuntụghe ma ọ bụ aha njirimara gị ezighi ezi.'
   accountSuspended: 'E kwụsịtụla akaụntụ gị. Ọ bụrụ na i chere na nke a bụ njehie, biko kpọtụrụ ndị nkwado.'
+  tooManyAttempts: 'Ọtụtụ mgbalị karịrị akarị. Biko chere nkeji ole na ole ma nwaa ọzọ.'
   recoverPassSend: 'E zigara ozi-e na adreesị ozi-e gị. Biko lelee igbe ozi gị.'
   alreadyReset: "A rịọọlarị okwuntụghe maka onye ọrụ a n'ime awa 24 gara aga."
   username: 'Aha njirimara'
@@ -445,6 +453,10 @@ registration:
     helpTitle: 'Ị nataghị ozi-e ahụ?'
     hint: 'Lelee folda spam gị. Njikọ ahụ dị irè ruo awa 24.'
     resendButton: 'Zigharịa ozi-e nyocha'
+    wrongEmail: 'Ị tinyere adreesị imeèlì na-ezighị ezi?'
+    changeButton: 'Gbanwee adreesị imeèlì'
+    changed: 'Emechala! Anyị zigara imeèlì nkwenye ọhụrụ na adreesị ahụ edozịrị.'
+    rateLimited: 'Ị gbanwela adreesị imeèlì gị ugboro ugboro taa. Biko nwaa ọzọ echi.'
   consentPending:
     title: 'Na-echere nkwenye nne na nna'
     message: 'E nyochala ozi-e gị! Tupu i nwee ike iji ikpo okwu ahụ nke ọma, nne, nna ma ọ bụ onye nlekọta ga-enye nkwenye.'
@@ -453,6 +465,9 @@ registration:
     hint: 'Gwa nne ma ọ bụ nna gị ka ha lelee folda spam ha. Njikọ ahụ dị irè ruo awa 24.'
     resendButton: 'Zigharịa ozi-e nkwenye'
     wrongEmail: 'I tinyere ozi-e nne/nna ezighi ezi?'
+    newEmailPlaceholder: Email ọhụrụ nke nne ma ọ bụ nna
+    changeButton: Gbanwee email
+    afterConsent: "Nne ma ọ bụ nna gị ekwenyelarị? Anaghị ezipu ozi-e ọzọ. Naanị bugharịa ibe a ka ị gaa n'ihu."
   consentRevoked:
     title: 'A kagburu nkwenye nne na nna'
     message: 'Nne, nna ma ọ bụ onye nlekọta gị akagbuola nkwenye maka akaụntụ gị. Akaụntụ gị ga-enwe ọrụ ole na ole ruo mgbe e nyere nkwenye ọzọ.'
@@ -510,6 +525,8 @@ user:
     this_week: 'Ndị okike kacha mma n''izu a'
     points: 'akara'
 api:
+  comment:
+    messageTooLong: 'Nkwupụta dị ogologo nke ukwuu'
   registerUser:
     emailMissing: 'Ozi-e adịghị'
     emailEmpty: 'Ozi-e enweghị ike ịbụ ihe efu'
@@ -535,6 +552,8 @@ api:
     parentEmailMissing: 'A chọrọ ozi-e nne/nna maka ndị ọrụ na-erubeghị afọ 14'
     parentEmailInvalid: 'Ozi-e nne/nna adịghị irè'
     parentEmailSameAsUser: 'Ozi-e nne/nna ga-adị iche na adreesị ozi-e nke gị'
+    aboutTooLong: '"Gbasara m" dị ogologo nke ukwuu'
+    currentlyWorkingOnTooLong: '"Ihe m na-arụ ugbu a" dị ogologo nke ukwuu'
   updateUser:
     currentPasswordMissing: 'Okwuntụghe ugbu a adịghị'
     currentPasswordWrong: 'Okwuntụghe ugbu a ezighi ezi'
@@ -575,6 +594,7 @@ admin:
     removableObjects: 'Ihe a ga-ewepụ'
 recommender:
   moreFromThisUser: "Ndị ọzọ site n'aka %username%"
+  similarProjects: Ọrụ ndị yiri ya
 codeview:
   title: 'Code View'
 codeView:
@@ -666,6 +686,7 @@ catro-notifications:
   noProjects: 'Ọ dị ka ị nweghị ọkwa ọrụ.'
   studio-deletion-warning:
     message: 'Studio gị "%studio_name%" enweghị ọrụ ọ bụla, ọ dịghịkwa ihe mere na ya ụbọchị 90. A ga-ehichapụ ya n''ime ụbọchị %days% ma ọ bụrụ na ị tinyeghị ọrụ.'
+    requester: 'Studio "%studio_name%" ị rịọrọ isonye na ya enweghị ọrụ ọ bụla, ọ dịghịkwa ihe mere na ya ụbọchị 90. A ga-ehichapụ ya na arịrịọ gị n''ime ụbọchị %days%.'
   project-files-lost:
     message: 'Njehie sava mere ka faịlụ nke %count% n''ime ọrụ gị furu efu: %projects%. E zoro ha ruo mgbe ị bulitere ha ọzọ site na Pocket Code. A ga-ehichapụ ọrụ ndị a na-ebulitegharịghị n''ime ụbọchị 14.'
     more: 'na %count% ọzọ'
@@ -674,6 +695,33 @@ catro-notifications:
     deletion: 'A ga-ehichapụ ihe ezoro ezo ụbọchị %days% mgbe e zoro ya, ma ọ bụrụ na ị meziteghị ya ma ọ bụ rịọ ka e lebaghachi anya.'
   moderation-hidden:
     message: 'Onye nlekọta lebara anya n''akụkọ gbasara ihe gị ma zoo ya n''ihi na ọ na-emebi iwu obodo anyị.'
+  moderation-avatar-removed:
+    message: 'E wepụrụ foto profaịlụ gị n''ihi na o yiri ihe e mere maka ndị okenye. Ị nwere ike ibugo foto ọzọ.'
+  report-result:
+    accepted:
+      project: 'E lebara akụkọ gị banyere otu ọrụ anya ma nabata ya.'
+      comment: 'E lebara akụkọ gị banyere otu nkwupụta anya ma nabata ya.'
+      user: 'E lebara akụkọ gị banyere otu onye ọrụ anya ma nabata ya.'
+      studio: 'E lebara akụkọ gị banyere otu studio anya ma nabata ya.'
+    rejected:
+      project: 'E lebara akụkọ gị banyere otu ọrụ anya ma jụ ya.'
+      comment: 'E lebara akụkọ gị banyere otu nkwupụta anya ma jụ ya.'
+      user: 'E lebara akụkọ gị banyere otu onye ọrụ anya ma jụ ya.'
+      studio: 'E lebara akụkọ gị banyere otu studio anya ma jụ ya.'
+  appeal-result:
+    approved:
+      project: 'A nabatara arịrịọ mkpegharị gị banyere ọrụ gị "%name%".'
+      comment: 'A nabatara arịrịọ mkpegharị gị banyere nkwupụta gị "%name%".'
+      user: 'A nabatara arịrịọ mkpegharị gị banyere profaịlụ gị "%name%".'
+      studio: 'A nabatara arịrịọ mkpegharị gị banyere studio "%name%".'
+    rejected:
+      project: 'A jụrụ arịrịọ mkpegharị gị banyere ọrụ gị "%name%".'
+      comment: 'A jụrụ arịrịọ mkpegharị gị banyere nkwupụta gị "%name%".'
+      user: 'A jụrụ arịrịọ mkpegharị gị banyere profaịlụ gị "%name%".'
+      studio: 'A jụrụ arịrịọ mkpegharị gị banyere studio "%name%".'
+    visible: 'A na-ahụzi ọdịnaya gị ọzọ.'
+    suspended: 'A ga-ahụ ọdịnaya gị ọzọ mgbe a kwụsịrị nkwụsịtụ akaụntụ gị.'
+    note: 'Ihe kpatara ya: %note%'
   moderation-reason:
     image: '{1}Otu foto (%names%) yiri ihe e mere maka ndị okenye.|]1,Inf]Ụfọdụ foto (%names%) yiri ihe e mere maka ndị okenye.'
     screenshot: 'Foto ihuenyo ahụ yiri ihe e mere maka ndị okenye.'
@@ -944,6 +992,8 @@ studio:
       studio_description: 'Nkọwa'
       toggle_allow_comments: 'Nkọwa'
       toggle_privacy: 'Ọha'
+      save_success: Echekwala ntọala.
+      save_error: Enweghị ike ichekwa ntọala.
     banned: 'Ị nweghị ike isonye na studio a.'
     invites:
       title: 'Koodu òkù'
@@ -967,6 +1017,7 @@ studio:
     invalid: 'Koodu a adịghị mma. O nwere ike ịbụ na oge ya agafeela ma ọ bụ na e wepụrụ ya.'
     banned: 'A machibidola gị na studio a.'
     rate_limited: 'Ọtụtụ mgbalị karịrị akarị. Biko chere nkeji ole na ole ma nwaa ọzọ.'
+  checkout_this_studio: Lelee studio Catrobat a
 media_library:
   file:
     size: 'Nha: %size%'
@@ -981,6 +1032,7 @@ media_library:
   assets_count: 'akụrụngwa'
   view_all: 'Lelee ha niile'
   back_to_app: 'Laghachi na ngwa'
+  play_sound: 'Kpọọ %name%'
 snackbar:
   project_not_found: 'Ọrụ a rịọrọ adịghị'
   project_not_for_kids: 'A kara ọrụ ahụ dị ka nke na-adabaghị ụmụaka!'
@@ -992,8 +1044,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ozi mgbakwunye: additionalInfo'
     feature_1: 'Atụmatụ featureName agaghị adị site na maintenanceStart ruo maintenanceEnd'
-    feature_2: 'Atụmatụ ahụ'
-    feature_3: 'Atụmatụ ahụ'
+    feature_2: 'Njirimara featureName adịghị ugbu a'
 MarkNotForKids: 'Kaa dị ka nke na-adabaghị ụmụaka'
 MarkSafeForKids: 'Kaa dị ka nke dabara ụmụaka'
 notForKids:
@@ -1003,7 +1054,26 @@ notForKids:
   confirmYes: "Ee, gaa n'ihu!"
 moderation:
   report:
-    title: 'Kọọ %content_type% a'
+    title_project: "Kọọ ọrụ a"
+    title_comment: "Kọọ nkwupụta a"
+    title_user: "Kọọ onye ọrụ a"
+    title_studio: "Kọọ studio a"
+    note_label: "Ozi ndị ọzọ"
+    select_category: "Biko họrọ otu ụdị"
+    category:
+      copyright: "Ikike nwebisiinka"
+      sexual_content: "Ọdịnaya mmekọahụ"
+      graphic_violence: "Ime ihe ike dị egwu"
+      hateful_content: "Ọdịnaya ịkpọasị"
+      improper_rating: "Nkọwa ọkwa na-ezighi ezi"
+      spam: "Spam"
+      other: "Ndị ọzọ"
+      inappropriate: "Adịghị mma"
+      harassment: "Mkpagbu"
+      impersonation: "Ịmanye onwe gị dị ka onye ọzọ"
+      inappropriate_profile: "Profaịlụ adịghị mma"
+      spam_account: "Akaụntụ spam"
+      inappropriate_content: "Ọdịnaya adịghị mma"
     reason_placeholder: 'Biko kọwaa ihe kpatara i ji akọ nke a...'
     submit: 'Zipu akụkọ'
     success: 'E zipụla akụkọ gị. Daalụ.'
@@ -1013,10 +1083,27 @@ moderation:
     unverified: 'Biko hụ na i banyela nakwa na e nyochala ozi-e akaụntụ gị.'
     rate_limited: 'Ị na-ezipu akụkọ ngwa ngwa nke ukwuu. Biko chere ma nwaa ọzọ.'
     suspended: 'E kwụsịtụla akaụntụ gị.'
+  my_reports:
+    title: "Akụkọ m kọrọ"
+    all: "Ha niile"
+    pending: "Na-eche"
+    accepted: "A nabatara"
+    rejected: "A jụrụ"
+    empty_all: "Ị kọbeghị akụkọ ọ bụla."
+    empty_pending: "Enweghị akụkọ na-eche."
+    empty_accepted: "Enweghị akụkọ a nabatara."
+    empty_rejected: "Enweghị akụkọ a jụrụ."
+    report_project: "Akụkọ banyere ọrụ"
+    report_comment: "Akụkọ banyere nkwupụta"
+    report_user: "Akụkọ banyere onye ọrụ"
+    report_studio: "Akụkọ banyere studio"
+    category: "Ụdị: %category%"
+    resolved: "Edoziri: %date%"
   appeal:
     button: 'Rịọ ka e leghachi anya'
     title: 'Rịọ ka e leghachi anya na mkpebi a'
     placeholder: 'Kọwaa ihe kpatara na ekwesịghị izo ọdịnaya a...'
+    reason_required: 'Biko nye ihe kpatara arịrịọ gị.'
     submit: 'Zipu arịrịọ'
     cancel: 'Kagbuo'
     success: 'E zipụla arịrịọ gị maka nyocha.'
@@ -1041,6 +1128,11 @@ inactiveAccount:
   title: 'Agụụ gị na-agụ anyị!'
   content: 'Ị banyebeghị n''akaụntụ Catrobat gị "%username%" afọ abụọ, o nweghịkwa ọrụ ma ọ bụ nkọwa ọ bụla. Iji mee ka obodo anyị dịrị ndụ, anyị ga-ehichapụ ya n''ime ụbọchị %days%. Ọ bụrụ na ịchọrọ idebe ya, banye naanị otu ugboro.'
   button: 'Banye iji debe akaụntụ m'
+
+emailChanged:
+  subject: 'A gbanwela adreesị email nke akaụntụ Catrobat gị'
+  content: 'A gbanwechara adreesị email nke akaụntụ Catrobat gị "%username%" ugbu a. Site ugbu a gaa n''ihu, anyị ga-ezipu email anyị na adreesị ọhụrụ ahụ.'
+  notYou: 'Ọ bụrụ na ọ bụghị gị mere mgbanwe a, degara anyị ozugbo na %supportEmail% ka anyị nwee ike inyere gị aka.'
 
 docs:
   play_example: "Gwuo otu ihe atụ"
@@ -1069,6 +1161,8 @@ docs:
   video: "Kpọọ vidiyo (na-ebunye site na YouTube)"
   comments: "Nkọwa na ndụmọdụ"
   comments_empty: "Enweghị nkọwa ọ bụla ugbu a. Ọ dị ihe na-edoghị anya, ka ị nwere ndụmọdụ? Dee ya ebe a."
+  show_replies: "Gosi azịza (%count%)"
+  loading_replies: "Na-ebulite azịza…"
   reference_jump:
     start: "Malite"
     move: "Megharịa"
@@ -1085,3 +1179,32 @@ docs:
     no_prose: "Ọ dịbeghị onye kọwara blọọkụ a. Ị nwere ike ide nkọwa mbụ."
     setting: "Ka ịhụ blọọkụ a n’ime ngwa ahụ, gbanwuo “%setting%” na ntọala."
     empty: "Ntụaka blọọkụ adịghị ugbu a."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

@@ -44,6 +44,7 @@ doesNotExist: '请求的资源不存在。'
 pleaseTryAgain: '再试一次吧！'
 tryAgainButton: "重试"
 more: '更多'
+moreOptions: '更多选项'
 show-more: '显示更多'
 more-information: '详细信息'
 less-information: '隐藏'
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "您确定要删除这条评论吗？"
   deleteAccountConfirmation: "删除帐户？\n您确定要删除您的帐户吗？这也会删除您上传的项目和评论！\n此操作无法撤销！\n是的，删除！\n取消\n"
   my_projects: 我的项目
+  following: '来自你关注的人的新作品'
   trending: "热门趋势项目"
   popular: "热门项目"
   random: 随机项目
   browse:
     explore: "探索项目"
+    sort: '排序探索项目'
     no_projects: "你还没有创建任何项目"
     no_explore: '未找到项目'
     load_more: "加载更多"
@@ -152,6 +155,8 @@ project:
     tooltip: "项目在一段时间不活跃后会被自动删除。获得更多下载或定期登录即可延长保留时间。"
     tooltip_protected: "此项目受保护，不会被自动删除。"
   downloads: "%downloads% 次下载"
+  recent_downloads: '过去 30 天：%downloads%'
+  recent_downloads_scope: '仅统计已登录用户'
   views: "%views% 次浏览"
   likes:
     likersTitle: "对此项目做出反应的人"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "验证你的电子邮箱地址"
   welcome: "欢迎来到 Catrobat！"
   greeting: "感谢注册！请验证你的电子邮箱地址以开始使用。"
-  message: "点击下方按钮确认你的电子邮箱。此链接在 %time% 之前有效，且只能使用一次。"
+  message: "点击下方按钮确认你的电子邮箱。此链接24 小时内有效，且只能使用一次。"
   button: "验证电子邮箱地址"
   ignore: "如果你没有创建 Catrobat 帐户，可以放心忽略这封邮件。"
   autoDelete: "未验证的帐户将在 30 天后自动删除。"
@@ -268,7 +273,7 @@ parent:
       text: "根据欧盟儿童保护法规（GDPR）和 COPPA，您有权：查看我们持有的关于您孩子的数据、索取这些数据的副本、随时撤回您的同意（这会限制该帐户），以及要求永久删除您孩子的帐户和所有相关数据。"
     minorRestrictions:
       title: "未成年人帐户有哪些限制？"
-      text: "16 岁以下的用户不能发表或阅读评论、关注其他用户，也不能查看被标记为不适合儿童的内容。他们仍然可以创建和上传项目、浏览公开项目，并通过点赞对项目做出反应。这些限制是为了提供一个安全的学习环境。"
+      text: "14 岁以下的用户不能发表或阅读评论、关注其他用户，也不能查看被标记为不适合儿童的内容。他们仍然可以创建和上传项目、浏览公开项目，并通过点赞对项目做出反应。这些限制是为了提供一个安全的学习环境。"
     manageButton: "管理您孩子的帐户"
   portal:
     title: "家长门户"
@@ -412,8 +417,10 @@ menu:
   mediaLibrary: 媒体库
   studio: 工作室
   language: 语言
+  noLanguageOptionsAvailable: 没有可用的语言
 login:
   login: 登录
+  commentsHint: 登录后即可阅读和发表评论
   button:
     loginNow: 立即登录
     createAccount: 创造帐户
@@ -423,6 +430,7 @@ login:
     or: "或"
   passOrUser: 您的密码或用户名不正确。
   accountSuspended: "您的帐户已被暂停。如果您认为这是错误，请联系支持团队。"
+  tooManyAttempts: '尝试次数太多。请等几分钟后再试。'
   recoverPassSend: 一封电子邮件已发送到您的电子邮件地址。请检查您的收件箱。
   alreadyReset: 该用户的密码已经在过去24小时内被申请。
   username: 用户名
@@ -448,6 +456,10 @@ registration:
     helpTitle: "没有收到邮件？"
     hint: "请检查你的垃圾邮件文件夹。该链接 24 小时内有效。"
     resendButton: "重新发送验证邮件"
+    wrongEmail: '输错了电子邮箱地址？'
+    changeButton: '更改邮箱地址'
+    changed: '完成！我们已向更正后的地址发送了新的验证邮件。'
+    rateLimited: '你今天更改邮箱地址的次数太多了，请明天再试。'
   consentPending:
     title: "正在等待家长同意"
     message: "你的电子邮箱已验证！在你完全使用本平台之前，需要家长或监护人给予同意。"
@@ -456,6 +468,9 @@ registration:
     hint: "请让你的家长检查垃圾邮件文件夹。该链接 24 小时内有效。"
     resendButton: "重新发送同意邮件"
     wrongEmail: "家长电子邮箱填错了？"
+    newEmailPlaceholder: 家长的新邮箱
+    changeButton: 更改邮箱
+    afterConsent: "你的家长已经同意了吗？我们不会再发送额外的邮件。只需刷新此页面即可继续。"
   consentRevoked:
     title: "家长已撤回同意"
     message: "你的家长或监护人已撤回对你帐户的同意。在重新获得同意之前，你的帐户功能将受到限制。"
@@ -515,6 +530,8 @@ user:
     this_week: '本周顶尖创作者'
     points: '分'
 api:
+  comment:
+    messageTooLong: '评论太长'
   registerUser:
     emailMissing: '电子邮件丢失'
     emailEmpty: '电子邮件不能为空'
@@ -540,6 +557,8 @@ api:
     parentEmailMissing: "14 岁以下用户必须填写家长电子邮箱"
     parentEmailInvalid: "家长电子邮箱无效"
     parentEmailSameAsUser: "家长电子邮箱必须与你自己的电子邮箱地址不同"
+    aboutTooLong: '“个人简介”内容太长'
+    currentlyWorkingOnTooLong: '“目前工作”内容太长'
   updateUser:
     currentPasswordMissing: "当前密码为空"
     currentPasswordWrong: "当前密码错误"
@@ -580,6 +599,7 @@ admin:
     removableObjects: 可移动对象
 recommender:
   moreFromThisUser: 来自 %username% 的更多
+  similarProjects: 相似项目
 codeview:
   title: '代码视图'
 codeView:
@@ -671,6 +691,7 @@ catro-notifications:
   noProjects: "看起来你没有任何项目通知。"
   studio-deletion-warning:
     message: '你的工作室“%studio_name%”没有项目，并且 90 天内没有任何动态。除非你添加一个项目，否则它将在 %days% 天后被删除。'
+    requester: '你申请加入的工作室“%studio_name%”没有项目，并且 90 天内没有任何动态。它将在 %days% 天后被删除，你的请求也会一并删除。'
   project-files-lost:
     message: '一次服务器错误导致你的 %count% 个项目的文件丢失：%projects%。在你从 Pocket Code 重新上传之前，它们会被隐藏。14 天内没有重新上传的项目将被删除。'
     more: '以及另外 %count% 个'
@@ -679,6 +700,33 @@ catro-notifications:
     deletion: '被隐藏的内容将在隐藏 %days% 天后被删除，除非你修改它或提出申诉。'
   moderation-hidden:
     message: '一位版主审核了关于你内容的举报，因为它违反了我们的社区规则，已将其隐藏。'
+  moderation-avatar-removed:
+    message: '你的头像看起来是成人内容，因此已被移除。你可以上传其他图片。'
+  report-result:
+    accepted:
+      project: '你对某个项目的举报已经过审核并被受理。'
+      comment: '你对某条评论的举报已经过审核并被受理。'
+      user: '你对某位用户的举报已经过审核并被受理。'
+      studio: '你对某个工作室的举报已经过审核并被受理。'
+    rejected:
+      project: '你对某个项目的举报已经过审核，但被驳回。'
+      comment: '你对某条评论的举报已经过审核，但被驳回。'
+      user: '你对某位用户的举报已经过审核，但被驳回。'
+      studio: '你对某个工作室的举报已经过审核，但被驳回。'
+  appeal-result:
+    approved:
+      project: '你对你的项目“%name%”的申诉已通过。'
+      comment: '你对你的评论“%name%”的申诉已通过。'
+      user: '你对你的个人资料“%name%”的申诉已通过。'
+      studio: '你对工作室“%name%”的申诉已通过。'
+    rejected:
+      project: '你对你的项目“%name%”的申诉已被驳回。'
+      comment: '你对你的评论“%name%”的申诉已被驳回。'
+      user: '你对你的个人资料“%name%”的申诉已被驳回。'
+      studio: '你对工作室“%name%”的申诉已被驳回。'
+    visible: '你的内容现在已重新显示。'
+    suspended: '当你的账号解除封停后，你的内容将重新显示。'
+    note: '理由：%note%'
   moderation-reason:
     image: '{1}一张图片（%names%）看起来是成人内容。|]1,Inf]一些图片（%names%）看起来是成人内容。'
     screenshot: '截图看起来是成人内容。'
@@ -949,6 +997,8 @@ studio:
       studio_description: '描述'
       toggle_allow_comments: '评论'
       toggle_privacy: '公开'
+      save_success: 设置已保存。
+      save_error: 保存设置失败。
     banned: '你不能加入这个工作室。'
     invites:
       title: '邀请码'
@@ -972,6 +1022,7 @@ studio:
     invalid: '这个邀请码无效，可能已过期或被撤销。'
     banned: '你已被这个工作室封禁。'
     rate_limited: '尝试次数太多。请等几分钟后再试。'
+  checkout_this_studio: 快来看看这个 Catrobat 工作室
 media_library:
   file:
     size: '大小: %size%'
@@ -986,6 +1037,7 @@ media_library:
   assets_count: "个素材"
   view_all: "查看全部"
   back_to_app: "返回应用"
+  play_sound: '播放 %name%'
 snackbar:
   project_not_found: '请求的项目不可用'
   project_not_for_kids: '该项目被标记为对儿童不安全！'
@@ -997,8 +1049,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "附加信息：additionalInfo"
     feature_1: "功能 featureName 在 maintenanceStart 至 maintenanceEnd 期间不可用"
-    feature_2: "功能"
-    feature_3: "功能"
+    feature_2: '功能 featureName 当前不可用'
 MarkNotForKids: 标记为对儿童不安全
 MarkSafeForKids: 标记为对儿童是安全的
 notForKids:
@@ -1008,7 +1059,26 @@ notForKids:
   confirmYes: "是的，继续！"
 moderation:
   report:
-    title: "举报此%content_type%"
+    title_project: "举报此项目"
+    title_comment: "举报此评论"
+    title_user: "举报此用户"
+    title_studio: "举报此工作室"
+    note_label: "补充说明"
+    select_category: "请选择一个类别"
+    category:
+      copyright: "版权"
+      sexual_content: "色情内容"
+      graphic_violence: "血腥暴力"
+      hateful_content: "仇恨内容"
+      improper_rating: "分级不当"
+      spam: "垃圾信息"
+      other: "其他"
+      inappropriate: "不当内容"
+      harassment: "骚扰"
+      impersonation: "冒充他人"
+      inappropriate_profile: "不当个人资料"
+      spam_account: "垃圾账号"
+      inappropriate_content: "不当内容"
     reason_placeholder: "请描述你举报的原因……"
     submit: "提交举报"
     success: "你的举报已提交。谢谢。"
@@ -1018,10 +1088,27 @@ moderation:
     unverified: "请确保你已登录，并且帐户的电子邮箱已验证。"
     rate_limited: "你提交举报的速度太快了，请稍等后再试。"
     suspended: "你的帐户已被暂停。"
+  my_reports:
+    title: "我的举报"
+    all: "全部"
+    pending: "待处理"
+    accepted: "已受理"
+    rejected: "已驳回"
+    empty_all: "你还没有提交过任何举报。"
+    empty_pending: "没有待处理的举报。"
+    empty_accepted: "没有已受理的举报。"
+    empty_rejected: "没有已驳回的举报。"
+    report_project: "项目举报"
+    report_comment: "评论举报"
+    report_user: "用户举报"
+    report_studio: "工作室举报"
+    category: "类别：%category%"
+    resolved: "处理时间：%date%"
   appeal:
     button: "申诉"
     title: "对此决定提出申诉"
     placeholder: "请说明为什么此内容不应被隐藏……"
+    reason_required: '请填写申诉理由。'
     submit: "提交申诉"
     cancel: "取消"
     success: "你的申诉已提交审核。"
@@ -1046,6 +1133,11 @@ inactiveAccount:
   title: '我们想你了！'
   content: '你已经两年没有登录 Catrobat 帐户“%username%”了，而且它没有任何项目或评论。为了让社区保持活跃，我们将在 %days% 天后删除它。如果你想保留它，只需登录一次即可。'
   button: '登录以保留我的帐户'
+
+emailChanged:
+  subject: '你的 Catrobat 帐户邮箱地址已更改'
+  content: '你的 Catrobat 帐户“%username%”的邮箱地址刚刚被更改。今后我们会把邮件发送到新的地址。'
+  notYou: '如果这不是你本人操作的，请立即发邮件到 %supportEmail%，以便我们帮助你。'
 
 docs:
   play_example: "玩一个示例"
@@ -1074,6 +1166,8 @@ docs:
   video: "播放视频（从 YouTube 加载）"
   comments: "评论与技巧"
   comments_empty: "还没有评论。有不清楚的地方，或者有什么技巧吗？写在这里吧。"
+  show_replies: "查看回复（%count%）"
+  loading_replies: "正在加载回复…"
   reference_jump:
     start: "开始"
     move: "移动"
@@ -1090,3 +1184,32 @@ docs:
     no_prose: "还没有人解释过这个积木。你可以写第一个解释。"
     setting: "要在应用中看到这个积木，请在设置中打开“%setting%”。"
     empty: "积木参考暂时不可用。"
+
+registration.rateLimited: '注册尝试次数太多。请稍等一会儿再试。'
+resetPassword.rateLimited: '重置密码的尝试次数太多。请稍等一会儿再试。'
+parent.portal.emailRequired: '请输入你的邮箱地址'
+parent.portal.sending: '发送中...'
+parent.portal.rateLimited: '每天只能申请一次管理链接。请明天再试。'
+errors.name.missing: '项目需要一个名称。'
+errors.name.toolong: '项目名称太长。'
+errors.description.toolong: '项目描述太长。'
+errors.notesAndCredits.toolong: '备注和致谢太长。'
+errors.platform.unsupported: '不支持此平台。'
+errors.xml.header_missing: '项目代码没有头部信息。'
+errors.file.malware: '项目已被拒绝，因为它可能包含恶意软件。'
+errors.file.too_many_files: '项目包含的文件太多。'
+errors.file.too_large_unpacked: '项目解压后太大。'
+api.projectsPost.invalid_file_extension: '文件类型无效。请上传 .catrobat 文件。'
+api.projectsPost.file_too_large: '文件太大。最大大小为 100 MB。'
+api.registerUser.pictureNsfw: '你的头像看起来像成人内容。请换一张。'
+studio.details.members_list.demote_confirm_title: '要将这位管理员降级为成员吗？'
+studio.details.members_list.demote_confirm: '降级'
+studio.overview.admins_cannot_leave: '管理员不能离开工作室'
+captcha.failed: 'CAPTCHA 验证未通过。请重试！'
+a11y.back: '返回上一页'
+a11y.open_sidebar: '打开侧边栏导航菜单'
+a11y.search: '搜索'
+a11y.save: '保存'
+a11y.slide_of: '第 %current% 张幻灯片，共 %total% 张'
+a11y.pause_slideshow: '暂停幻灯片放映'
+a11y.play_slideshow: '播放幻灯片放映'

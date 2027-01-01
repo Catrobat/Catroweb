@@ -44,6 +44,7 @@ doesNotExist: "Rasilimali uliyoomba haipo."
 pleaseTryAgain: 'Tafadhali jaribu tena!'
 tryAgainButton: "Jaribu tena"
 more: 'zaidi'
+moreOptions: 'Chaguo zaidi'
 show-more: 'More information'
 more-information: "Maelezo zaidi"
 less-information: "Maelezo machache"
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "Una uhakika unataka kufuta maoni haya?"
   deleteAccountConfirmation: "Kufuta akaunti?\nUna uhakika unataka kufuta akaunti yako? Hii itafuta pia miradi na maoni uliyopakia!\nHakuna njia ya kurejesha vitendo vyako!\nNdiyo, ifute!\nSitisha\n"
   my_projects: "Miradi yangu niliyoshiriki"
+  following: 'Mpya kutoka kwa watu unaowafuata'
   trending: "Miradi inayovuma"
   popular: "Miradi maarufu"
   random: "Miradi ya nasibu"
   browse:
     explore: "Gundua Miradi"
+    sort: 'Panga miradi ya kuchunguza'
     no_projects: "Bado hujaunda mradi wowote"
     no_explore: "Hakuna miradi iliyopatikana"
     load_more: "Pakia Zaidi"
@@ -152,6 +155,8 @@ project:
     tooltip: "Miradi huondolewa kiotomatiki baada ya kipindi cha kutotumika. Pata vipakuliwa zaidi au ingia mara kwa mara ili kuongeza muda wa kuhifadhiwa."
     tooltip_protected: "Mradi huu umelindwa na hautafutwa kiotomatiki."
   downloads: "Vipakuliwa %downloads%"
+  recent_downloads: 'Siku 30 zilizopita: %downloads%'
+  recent_downloads_scope: 'Watumiaji walioingia katika akaunti zao pekee'
   views: "Mitazamo %views%"
   likes:
     likersTitle: "Watu walioitikia mradi huo"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "Thibitisha anwani yako ya barua pepe"
   welcome: "Karibu Catrobat!"
   greeting: "Asante kwa kujisajili! Tafadhali thibitisha anwani yako ya barua pepe ili kuanza."
-  message: "Bofya kitufe hapa chini kuthibitisha barua pepe yako. Kiungo hiki ni halali hadi %time% na kinaweza kutumika mara moja tu."
+  message: "Bofya kitufe hapa chini kuthibitisha barua pepe yako. Kiungo hiki ni halali kwa saa 24 na kinaweza kutumika mara moja tu."
   button: "Thibitisha Barua Pepe"
   ignore: "Kama hukufungua akaunti ya Catrobat, unaweza kupuuza barua pepe hii bila wasiwasi."
   autoDelete: "Akaunti ambazo hazijathibitishwa hufutwa kiotomatiki baada ya siku 30."
@@ -268,7 +273,7 @@ parent:
       text: "Chini ya kanuni za EU za ulinzi wa watoto (GDPR) na COPPA, una haki ya: kukagua data tuliyo nayo kuhusu mtoto wako, kuomba nakala ya data hiyo, kubatilisha idhini yako wakati wowote (jambo linalozuia akaunti), na kuomba kufutwa kwa kudumu kwa akaunti ya mtoto wako na data zote zinazohusiana."
     minorRestrictions:
       title: "Ni vikwazo gani vinavyotumika kwa akaunti za watoto?"
-      text: "Watumiaji walio chini ya miaka 16 hawawezi kuandika au kusoma maoni, kufuata watumiaji wengine, au kuona maudhui yaliyowekwa alama kuwa hayafai kwa watoto. Bado wanaweza kuunda na kupakia miradi, kuvinjari miradi ya umma, na kuitikia miradi kwa kupenda. Vikwazo hivi vipo ili kutoa mazingira salama ya kujifunza."
+      text: "Watumiaji walio chini ya miaka 14 hawawezi kuandika au kusoma maoni, kufuata watumiaji wengine, au kuona maudhui yaliyowekwa alama kuwa hayafai kwa watoto. Bado wanaweza kuunda na kupakia miradi, kuvinjari miradi ya umma, na kuitikia miradi kwa kupenda. Vikwazo hivi vipo ili kutoa mazingira salama ya kujifunza."
     manageButton: "Simamia Akaunti ya Mtoto Wako"
   portal:
     title: "Lango la Wazazi"
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: Maktaba ya midia
   studio: "Studio"
   language: Lugha
+  noLanguageOptionsAvailable: Hakuna lugha zinazopatikana
 login:
   login: Ingia
+  commentsHint: Ingia ili usome na uandike maoni
   button:
     loginNow: "Ingia sasa"
     createAccount: Unda akaunti
@@ -420,6 +427,7 @@ login:
     or: "au"
   passOrUser: Jina la mtumiji au nenosiri havikuwa sahihi.
   accountSuspended: "Akaunti yako imesimamishwa. Kama unaamini hii ni hitilafu, tafadhali wasiliana na msaada."
+  tooManyAttempts: 'Majaribio mengi mno. Tafadhali subiri dakika chache kisha ujaribu tena.'
   recoverPassSend: Barua pepe imetumwa kwenye anauani ya barua pepe yako. Tafadhali angalia akaunti yako.
   alreadyReset: "Nenosiri la mtumiaji huyu tayari limeombwa ndani ya saa 24 zilizopita."
   username: Jina la mtumiaji
@@ -445,6 +453,10 @@ registration:
     helpTitle: "Hukupata barua pepe?"
     hint: "Angalia folda yako ya barua taka. Kiungo ni halali kwa saa 24."
     resendButton: "Tuma tena barua pepe ya uthibitisho"
+    wrongEmail: 'Uliingiza anwani ya barua pepe isiyo sahihi?'
+    changeButton: 'Badilisha anwani ya barua pepe'
+    changed: 'Imekamilika! Tumetuma barua pepe mpya ya uthibitisho kwa anwani iliyorekebishwa.'
+    rateLimited: 'Umebadilisha anwani yako ya barua pepe mara nyingi mno leo. Tafadhali jaribu tena kesho.'
   consentPending:
     title: "Inasubiri idhini ya mzazi"
     message: "Barua pepe yako imethibitishwa! Kabla hujaweza kutumia jukwaa kikamilifu, mzazi au mlezi anahitaji kutoa idhini."
@@ -453,6 +465,9 @@ registration:
     hint: "Mwombe mzazi wako aangalie folda ya barua taka. Kiungo ni halali kwa saa 24."
     resendButton: "Tuma tena barua pepe ya idhini"
     wrongEmail: "Umeweka barua pepe ya mzazi isiyo sahihi?"
+    newEmailPlaceholder: Barua pepe mpya ya mzazi
+    changeButton: Badilisha barua pepe
+    afterConsent: "Je, mzazi wako tayari amekubali? Hakuna barua pepe ya ziada inayotumwa. Pakia upya ukurasa huu ili kuendelea."
   consentRevoked:
     title: "Idhini ya mzazi imebatilishwa"
     message: "Mzazi au mlezi wako amebatilisha idhini ya akaunti yako. Akaunti yako ina vipengele vichache hadi idhini itolewe tena."
@@ -510,6 +525,8 @@ user:
     this_week: 'Waundaji bora wiki hii'
     points: 'pointi'
 api:
+  comment:
+    messageTooLong: 'Maoni ni marefu mno'
   registerUser:
     emailMissing: "Barua pepe haipo"
     emailEmpty: "Barua pepe haiwezi kuwa tupu"
@@ -535,6 +552,8 @@ api:
     parentEmailMissing: "Barua pepe ya mzazi inahitajika kwa watumiaji walio chini ya miaka 14"
     parentEmailInvalid: "Barua pepe ya mzazi si sahihi"
     parentEmailSameAsUser: "Barua pepe ya mzazi lazima iwe tofauti na barua pepe yako"
+    aboutTooLong: 'Maandishi ya "Kuhusu mimi" ni marefu mno'
+    currentlyWorkingOnTooLong: 'Maandishi ya "Ninachofanyia kazi sasa" ni marefu mno'
   updateUser:
     currentPasswordMissing: "Nenosiri la sasa halipo"
     currentPasswordWrong: "Nenosiri la sasa si sahihi"
@@ -575,6 +594,7 @@ admin:
     removableObjects: "Vitu vinavyoweza kuondolewa"
 recommender:
   moreFromThisUser: "Zaidi kutoka kwa %username%"
+  similarProjects: Miradi inayofanana
 codeview:
   title: 'Code View'
 codeView:
@@ -666,6 +686,7 @@ catro-notifications:
   noProjects: "Inaonekana huna arifa zozote za miradi."
   studio-deletion-warning:
     message: 'Studio yako "%studio_name%" haina miradi na hakuna kilichotokea ndani yake kwa siku 90. Itafutwa baada ya siku %days% usipoongeza mradi.'
+    requester: 'Studio "%studio_name%" uliyoomba kujiunga nayo haina miradi na hakuna kilichotokea ndani yake kwa siku 90. Itafutwa baada ya siku %days%, pamoja na ombi lako.'
   project-files-lost:
     message: 'Hitilafu ya seva imepoteza faili za miradi yako %count%: %projects%. Imefichwa hadi uipakie tena kutoka Pocket Code. Miradi isiyopakiwa tena ndani ya siku 14 itafutwa.'
     more: 'na mingine %count%'
@@ -674,6 +695,33 @@ catro-notifications:
     deletion: 'Maudhui yaliyofichwa yatafutwa siku %days% baada ya kufichwa, usipoyarekebisha au kukata rufaa.'
   moderation-hidden:
     message: 'Msimamizi amekagua ripoti kuhusu maudhui yako na kuyaficha kwa sababu yanavunja sheria za jumuiya yetu.'
+  moderation-avatar-removed:
+    message: 'Picha yako ya wasifu iliondolewa kwa sababu ilionekana kuwa maudhui ya watu wazima. Unaweza kupakia nyingine.'
+  report-result:
+    accepted:
+      project: 'Ripoti yako kuhusu mradi imekaguliwa na kukubaliwa.'
+      comment: 'Ripoti yako kuhusu maoni imekaguliwa na kukubaliwa.'
+      user: 'Ripoti yako kuhusu mtumiaji imekaguliwa na kukubaliwa.'
+      studio: 'Ripoti yako kuhusu studio imekaguliwa na kukubaliwa.'
+    rejected:
+      project: 'Ripoti yako kuhusu mradi imekaguliwa na kukataliwa.'
+      comment: 'Ripoti yako kuhusu maoni imekaguliwa na kukataliwa.'
+      user: 'Ripoti yako kuhusu mtumiaji imekaguliwa na kukataliwa.'
+      studio: 'Ripoti yako kuhusu studio imekaguliwa na kukataliwa.'
+  appeal-result:
+    approved:
+      project: 'Rufaa yako kuhusu mradi wako "%name%" imekubaliwa.'
+      comment: 'Rufaa yako kuhusu maoni yako "%name%" imekubaliwa.'
+      user: 'Rufaa yako kuhusu wasifu wako "%name%" imekubaliwa.'
+      studio: 'Rufaa yako kuhusu studio "%name%" imekubaliwa.'
+    rejected:
+      project: 'Rufaa yako kuhusu mradi wako "%name%" imekataliwa.'
+      comment: 'Rufaa yako kuhusu maoni yako "%name%" imekataliwa.'
+      user: 'Rufaa yako kuhusu wasifu wako "%name%" imekataliwa.'
+      studio: 'Rufaa yako kuhusu studio "%name%" imekataliwa.'
+    visible: 'Maudhui yako yanaonekana tena.'
+    suspended: 'Maudhui yako yataonekana tena akaunti yako itakapoacha kusimamishwa.'
+    note: 'Sababu: %note%'
   moderation-reason:
     image: '{1}Picha (%names%) ilionekana kuwa maudhui ya watu wazima.|]1,Inf]Baadhi ya picha (%names%) zilionekana kuwa maudhui ya watu wazima.'
     screenshot: 'Picha ya skrini ilionekana kuwa maudhui ya watu wazima.'
@@ -944,6 +992,8 @@ studio:
       studio_description: 'Maelezo'
       toggle_allow_comments: 'Maoni'
       toggle_privacy: "Ya umma"
+      save_success: Mipangilio imehifadhiwa.
+      save_error: Imeshindwa kuhifadhi mipangilio.
     banned: 'Huwezi kujiunga na studio hii.'
     invites:
       title: 'Misimbo ya mwaliko'
@@ -967,6 +1017,7 @@ studio:
     invalid: 'Msimbo huu si sahihi. Huenda muda wake umeisha au umebatilishwa.'
     banned: 'Umepigwa marufuku kwenye studio hii.'
     rate_limited: 'Majaribio mengi mno. Tafadhali subiri dakika chache kisha ujaribu tena.'
+  checkout_this_studio: Angalia studio hii ya Catrobat
 media_library:
   file:
     size: "Ukubwa: %size%"
@@ -981,6 +1032,7 @@ media_library:
   assets_count: "faili"
   view_all: "Tazama zote"
   back_to_app: "Rudi kwenye programu"
+  play_sound: 'Cheza %name%'
 snackbar:
   project_not_found: "Mradi ulioombwa haupatikani"
   project_not_for_kids: "Mradi umewekwa alama kuwa si salama kwa watoto!"
@@ -992,8 +1044,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Maelezo zaidi: additionalInfo"
     feature_1: "Kipengele featureName hakipatikani kuanzia maintenanceStart hadi maintenanceEnd"
-    feature_2: "Kipengele"
-    feature_3: "Kipengele"
+    feature_2: 'Kipengele cha featureName hakipatikani kwa sasa'
 MarkNotForKids: "Weka alama si salama kwa watoto"
 MarkSafeForKids: "Weka alama salama kwa watoto"
 notForKids:
@@ -1003,7 +1054,26 @@ notForKids:
   confirmYes: "Ndiyo, endelea!"
 moderation:
   report:
-    title: "Ripoti %content_type% hii"
+    title_project: "Ripoti mradi huu"
+    title_comment: "Ripoti maoni haya"
+    title_user: "Ripoti mtumiaji huyu"
+    title_studio: "Ripoti studio hii"
+    note_label: "Maelezo ya ziada"
+    select_category: "Tafadhali chagua kategoria"
+    category:
+      copyright: "Hakimiliki"
+      sexual_content: "Maudhui ya ngono"
+      graphic_violence: "Vurugu za kutisha"
+      hateful_content: "Maudhui ya chuki"
+      improper_rating: "Ukadiriaji usiofaa"
+      spam: "Barua taka"
+      other: "Nyingine"
+      inappropriate: "Haifai"
+      harassment: "Unyanyasaji"
+      impersonation: "Kujifanya mtu mwingine"
+      inappropriate_profile: "Wasifu usiofaa"
+      spam_account: "Akaunti ya barua taka"
+      inappropriate_content: "Maudhui yasiyofaa"
     reason_placeholder: "Tafadhali eleza kwa nini unaripoti hili..."
     submit: "Tuma Ripoti"
     success: "Ripoti yako imetumwa. Asante."
@@ -1013,10 +1083,27 @@ moderation:
     unverified: "Tafadhali hakikisha umeingia na barua pepe ya akaunti yako imethibitishwa."
     rate_limited: "Unatuma ripoti haraka mno. Tafadhali subiri kisha ujaribu tena."
     suspended: "Akaunti yako imesimamishwa."
+  my_reports:
+    title: "Ripoti zangu"
+    all: "Zote"
+    pending: "Zinazosubiri"
+    accepted: "Zilizokubaliwa"
+    rejected: "Zilizokataliwa"
+    empty_all: "Bado hujawasilisha ripoti yoyote."
+    empty_pending: "Hakuna ripoti zinazosubiri."
+    empty_accepted: "Hakuna ripoti zilizokubaliwa."
+    empty_rejected: "Hakuna ripoti zilizokataliwa."
+    report_project: "Ripoti ya mradi"
+    report_comment: "Ripoti ya maoni"
+    report_user: "Ripoti ya mtumiaji"
+    report_studio: "Ripoti ya studio"
+    category: "Kategoria: %category%"
+    resolved: "Imeshughulikiwa: %date%"
   appeal:
     button: "Kata rufaa"
     title: "Kata rufaa dhidi ya uamuzi huu"
     placeholder: "Eleza kwa nini maudhui haya hayapaswi kufichwa..."
+    reason_required: 'Tafadhali toa sababu ya rufaa yako.'
     submit: "Tuma Rufaa"
     cancel: "Sitisha"
     success: "Rufaa yako imetumwa ili ikaguliwe."
@@ -1041,6 +1128,11 @@ inactiveAccount:
   title: 'Tunakukumbuka!'
   content: 'Hujaingia kwenye akaunti yako ya Catrobat "%username%" kwa miaka miwili na haina miradi wala maoni. Ili jumuiya yetu ibaki hai, tutaifuta baada ya siku %days%. Ukitaka kuiweka, ingia mara moja tu.'
   button: 'Ingia ili kuweka akaunti yangu'
+
+emailChanged:
+  subject: 'Anwani ya barua pepe ya akaunti yako ya Catrobat imebadilishwa'
+  content: 'Anwani ya barua pepe ya akaunti yako ya Catrobat "%username%" imebadilishwa sasa hivi. Kuanzia sasa tutatuma barua pepe zetu kwa anwani mpya.'
+  notYou: 'Kama si wewe uliyefanya badiliko hili, tuandikie mara moja kwa %supportEmail% ili tuweze kukusaidia.'
 
 docs:
   play_example: "Cheza mfano"
@@ -1069,6 +1161,8 @@ docs:
   video: "Cheza video (inapakiwa kutoka YouTube)"
   comments: "Maoni na vidokezo"
   comments_empty: "Bado hakuna maoni. Kuna kitu kisicho wazi, au una kidokezo? Kiandike hapa."
+  show_replies: "Onyesha majibu (%count%)"
+  loading_replies: "Inapakia majibu…"
   reference_jump:
     start: "Anza"
     move: "Sogeza"
@@ -1085,3 +1179,32 @@ docs:
     no_prose: "Bado hakuna aliyeeleza tofali hili. Unaweza kuandika maelezo ya kwanza."
     setting: "Ili kuona tofali hili kwenye programu, washa “%setting%” kwenye mipangilio."
     empty: "Marejeo ya matofali hayapatikani sasa hivi."
+
+registration.rateLimited: 'Majaribio mengi mno ya usajili. Subiri kidogo kisha ujaribu tena.'
+resetPassword.rateLimited: 'Majaribio mengi mno ya kuweka upya nenosiri. Subiri kidogo kisha ujaribu tena.'
+parent.portal.emailRequired: 'Tafadhali weka anwani yako ya barua pepe'
+parent.portal.sending: 'Inatuma...'
+parent.portal.rateLimited: 'Unaweza kuomba kiungo kimoja tu cha usimamizi kwa siku. Tafadhali jaribu tena kesho.'
+errors.name.missing: 'Mradi unahitaji jina.'
+errors.name.toolong: 'Jina la mradi ni refu mno.'
+errors.description.toolong: 'Maelezo ya mradi ni marefu mno.'
+errors.notesAndCredits.toolong: 'Maelezo ya ziada na shukrani ni marefu mno.'
+errors.platform.unsupported: 'Jukwaa hili halitumiki.'
+errors.xml.header_missing: 'Msimbo wa mradi hauna kichwa.'
+errors.file.malware: 'Mradi umekataliwa kwa sababu huenda una programu hasidi.'
+errors.file.too_many_files: 'Mradi una faili nyingi mno.'
+errors.file.too_large_unpacked: 'Mradi ni mkubwa mno ukifunguliwa.'
+api.projectsPost.invalid_file_extension: 'Aina ya faili si sahihi. Tafadhali pakia faili ya .catrobat.'
+api.projectsPost.file_too_large: 'Faili ni kubwa mno. Ukubwa wa juu ni MB 100.'
+api.registerUser.pictureNsfw: 'Picha yako ya wasifu inaonekana kama maudhui ya watu wazima. Tafadhali chagua nyingine.'
+studio.details.members_list.demote_confirm_title: 'Mshushe msimamizi huyu awe mwanachama?'
+studio.details.members_list.demote_confirm: 'Mshushe'
+studio.overview.admins_cannot_leave: 'Wasimamizi hawawezi kuondoka kwenye studio'
+captcha.failed: 'Ukaguzi wa CAPTCHA haukufaulu. Tafadhali jaribu tena!'
+a11y.back: 'Rudi kwenye ukurasa uliotangulia'
+a11y.open_sidebar: 'Fungua menyu ya urambazaji ya pembeni'
+a11y.search: 'Tafuta'
+a11y.save: 'Hifadhi'
+a11y.slide_of: 'Slaidi %current% kati ya %total%'
+a11y.pause_slideshow: 'Sitisha onyesho la slaidi'
+a11y.play_slideshow: 'Cheza onyesho la slaidi'

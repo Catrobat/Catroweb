@@ -29,6 +29,8 @@ class UserDataReportController extends CRUDController
    */
   public function retrieveAction(string $id): Response
   {
+    $this->admin->checkAccess('show');
+
     $user = $this->user_manager->find($id);
     if (!$user instanceof User) {
       throw new NotFoundHttpException(sprintf('Unable to find user with id: %s', $id));
@@ -51,7 +53,7 @@ class UserDataReportController extends CRUDController
 
   protected function getUserNotifications(string $user_id): array
   {
-    return $this->notification_repository->findBy(['user' => $user_id], ['id' => 'DESC']);
+    return $this->notification_repository->findBy(['user' => $user_id], ['created_at' => 'DESC', 'id' => 'DESC']);
   }
 
   protected function getReportedProjects(string $user_id): mixed

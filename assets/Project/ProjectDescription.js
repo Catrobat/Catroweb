@@ -1,3 +1,5 @@
+import { setMultilineText } from '../Components/MultilineText.js'
+
 export function ProjectDescription(
   programId,
   usersLanguage,
@@ -21,14 +23,10 @@ export function ProjectDescription(
   }
 
   if (!myProgram) {
-    customTranslationApi.getCustomTranslation(
-      programId,
-      usersLanguage.substring(0, 2),
-      setDescription,
-    )
+    customTranslationApi.getCustomTranslationForLocale(programId, usersLanguage, setDescription)
 
     function setDescription(value) {
-      description.textContent = value
+      setMultilineText(description, value)
     }
   }
 

@@ -44,6 +44,7 @@ doesNotExist: "Aɣbalu i d-yettwasutren ulac-it."
 pleaseTryAgain: 'Ttxilek ɛreḍ tikkelt nniḍen!'
 tryAgainButton: "Ɛreḍ tikkelt-nniḍen"
 more: 'ugar'
+moreOptions: 'Ugar n textiṛiyin'
 show-more: 'Zken ugar'
 more-information: "Ugar n talɣut"
 less-information: 'Qell n isallen'
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "Tetḥeqqeḍ tebɣiḍ ad tekkseḍ awennit-a?"
   deleteAccountConfirmation: "Tukksa n umiḍan?\nTetḥeqqeḍ tebɣiḍ ad tekkseḍ amiḍan-ik? Aya ad yekkes daɣen isenfaren d yiwenniten-ik!\nUlac abrid ad d-terreḍ tigawin-ik!\nIh, kkes-it!\nSefsex\n"
   my_projects: "Isenfaren-iw yettwabḍan"
+  following: 'Amaynut seg yimdanen i tḍefreḍ'
   trending: "Isenfaren n tura"
   popular: "Isenfaren yettwassnen"
   random: "Isenfaren igacuranen"
   browse:
     explore: "Snirem isenfaren"
+    sort: 'Smizzwer isenfaren n usnirem'
     no_projects: "Mazal ur d-tesnulfaḍ ara isenfaren"
     no_explore: "Ulac isenfaren yettwafen"
     load_more: "Sali-d ugar"
@@ -152,6 +155,8 @@ project:
     tooltip: "Isenfaren ttwakksen s wudem awurman deffir yiwet n tallit n warmud. Awi-d ugar n yisadaren neɣ qqen yal tikkelt akken ad yeqqim ugar."
     tooltip_protected: "Asenfar-a yettwaḥrez u ur yettwakkes ara s wudem awurman."
   downloads: "%downloads% n yisadaren"
+  recent_downloads: '30 n wussan ineggura: %downloads%'
+  recent_downloads_scope: 'Anagar iseqdacen i ikecmen ɣer umiḍan-nsen'
   views: "%views% n tmuɣliwin"
   likes:
     likersTitle: "Imdanen i yesserwen ɣef usenfar-a"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "Senqed tansa-ik imayl"
   welcome: "Ansuf ɣer Catrobat!"
   greeting: "Tanemmirt ɣef ujerred! Ttxil-k senqed tansa-ik imayl akken ad tebduḍ."
-  message: "Sit ɣef tqeffalt ddaw-a akken ad tsentmeḍ imayl-ik. Aseɣwen-a ameɣtu alamma %time% u yettwaseqdac yiwet n tikkelt kan."
+  message: "Sit ɣef tqeffalt ddaw-a akken ad tsentmeḍ imayl-ik. Aseɣwen-a ameɣtu i 24 n yisragen u yettwaseqdac yiwet n tikkelt kan."
   button: "Senqed tansa imayl"
   ignore: "Ma ur d-texleqḍ ara amiḍan n Catrobat, tzemreḍ ad tzegleḍ imayl-a war ugur."
   autoDelete: "Imiḍanen ur nettwasenqed ara ttwakksen s wudem awurman deffir 30 n wussan."
@@ -268,7 +273,7 @@ parent:
       text: "S ilugan n UE n tḥuḍa n yigerdan (GDPR) d COPPA, ɣur-k azref ad: twaliḍ isefka i nesɛa ɣef mmi-k/yelli-k, ad tessutreḍ anɣal n yisefka-a, ad tekkseḍ tasiregt-ik melmi i tebɣiḍ (ayen ara yeḥden amiḍan), u ad tessutreḍ tukksa i lebda n umiḍan d yisefka-s akk."
     minorRestrictions:
       title: "Anwi ilugan i yimiḍanen n yimecṭaḥ?"
-      text: "Iseqdacen ddaw 16 n yiseggasen ur zmiren ara ad aren neɣ ad ɣṛen iwenniten, ad ḍefren iseqdacen-nniḍen, neɣ ad walin agbur yettwacerḍen d win ur yelhin ara i yigerdan. Zemren kan ad d-snulfun u ad salin isenfaren, ad snirmen isenfaren izayzen u ad sedmiren ɣef yisenfaren. Ilugan-a llan akken ad d-fken tawennaḍt n ulmad taɣellsant."
+      text: "Iseqdacen ddaw 14 n yiseggasen ur zmiren ara ad aren neɣ ad ɣṛen iwenniten, ad ḍefren iseqdacen-nniḍen, neɣ ad walin agbur yettwacerḍen d win ur yelhin ara i yigerdan. Zemren kan ad d-snulfun u ad salin isenfaren, ad snirmen isenfaren izayzen u ad sedmiren ɣef yisenfaren. Ilugan-a llan akken ad d-fken tawennaḍt n ulmad taɣellsant."
     manageButton: "Sefrek amiḍan n mmi-k/yelli-k"
   portal:
     title: "Tawwurt n yimawlan"
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: "Tamkarḍit n yimidyaten"
   studio: "Isudyuten"
   language: "Tutlayt"
+  noLanguageOptionsAvailable: No languages available
 login:
   login: "Qqen"
+  commentsHint: Qqen akken ad teɣreḍ yerna ad taruḍ iwenniten
   button:
     loginNow: "Qqen tura"
     createAccount: "Rnu amiḍan"
@@ -420,6 +427,7 @@ login:
     or: "neɣ"
   passOrUser: "Awal-ik uffir neɣ isem-ik n useqdac d arameɣtu."
   accountSuspended: "Amiḍan-ik yettwaḥbes. Ma tɣileḍ d tuccḍa, ttxil-k nermes tallalt."
+  tooManyAttempts: 'Aṭas n yineɛruḍen. Ttxil-k rǧu kra n tesdatin syen ɛreḍ tikkelt-nniḍen.'
   recoverPassSend: "Yettwazen yimayl ɣer tansa-ik imayl. Ttxil-k senqed tanaka-ik."
   alreadyReset: "Awal uffir n useqdac-a yettwasuter yakan deg 24 n yisragen ineggura."
   username: "Isem n useqdac"
@@ -445,6 +453,10 @@ registration:
     helpTitle: "Ur d-teṭṭifeḍ ara imayl?"
     hint: "Senqed akaram n uspam. Aseɣwen ameɣtu i 24 n yisragen."
     resendButton: "Ales tuzna n yimayl n usenqed"
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: "Aṛaǧu n tesrigt n yimawlan"
     message: "Imayl-ik yettwasenqed! Send ad tesqedceḍ tiɣerɣert s lekmal, ilaq amawal neɣ ameḥraz ad yefk tasiregt."
@@ -453,6 +465,9 @@ registration:
     hint: "Steqsi amawal-ik ad yesenqed akaram-is n uspam. Aseɣwen ameɣtu i 24 n yisragen."
     resendButton: "Ales tuzna n yimayl n tesrigt"
     wrongEmail: "Tesekcmeḍ imayl n umawal armeɣtu?"
+    newEmailPlaceholder: New parent email
+    changeButton: Change email
+    afterConsent: "Ma yefka-d yakan umawal-ik tasiregt? Ulac imayl-nniḍen ara d-yettwaznen. Ales asali n usebter-a akken ad tkemmleḍ."
   consentRevoked:
     title: "Tasiregt n yimawlan tettwakkes"
     message: "Amawal-ik neɣ ameḥraz-ik yekkes tasiregt i umiḍan-ik. Amiḍan-ik ad yesɛu timahilin yettwaḥeddan alamma tettunefk tasiregt tikkelt-nniḍen."
@@ -510,6 +525,8 @@ user:
     this_week: 'Imeskar ifazen n yimalas-a'
     points: 'tinqiḍin'
 api:
+  comment:
+    messageTooLong: 'Awennit ɣezzif aṭas'
   registerUser:
     emailMissing: "Imayl ulac-it"
     emailEmpty: "Imayl ur yezmir ara ad yili d ilem"
@@ -535,6 +552,8 @@ api:
     parentEmailMissing: "Imayl n umawal yettwasra i yiseqdacen ddaw 14 n yiseggasen"
     parentEmailInvalid: "Imayl n umawal d arameɣtu"
     parentEmailSameAsUser: "Imayl n umawal ilaq ad yemgarad ɣef tansa-ik imayl"
+    aboutTooLong: '"Ɣef-i" ɣezzif aṭas'
+    currentlyWorkingOnTooLong: '"Akka tura xeddmeɣ ɣef" ɣezzif aṭas'
   updateUser:
     currentPasswordMissing: "Awal uffir amiran ulac-it"
     currentPasswordWrong: "Awal uffir amiran d armeɣtu"
@@ -575,6 +594,7 @@ admin:
     removableObjects: "Tiɣawsiwin ara yettwakksen"
 recommender:
   moreFromThisUser: "Ugar sɣur %username%"
+  similarProjects: Isenfaren yettemcabin
 codeview:
   title: "Timeẓriwt n tengalt"
 codeView:
@@ -666,6 +686,7 @@ catro-notifications:
   noProjects: "Yettban-d ulac ɣur-k ilɣa n yisenfaren."
   studio-deletion-warning:
     message: 'Asudyu-ik "%studio_name%" ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan ma yella ur ternuḍ ara asenfar.'
+    requester: 'Asudyu "%studio_name%" i tessutreḍ ad ternuḍ ɣer-s ulac deg-s isenfaren, ur yeḍri walu deg-s seg 90 n wussan. Ad yettwakkes deg %days% n wussan, akked usuter-ik.'
   project-files-lost:
     message: 'Tuccḍa n uqeddac tesṛuḥ ifuyla n %count% seg yisenfaren-ik: %projects%. Ffren alamma tessaliḍ-ten tikkelt-nniḍen seg Pocket Code. Isenfaren ur nettwasali ara tikkelt-nniḍen deg 14 n wussan ad ttwakksen.'
     more: 'd %count% nniḍen'
@@ -674,6 +695,33 @@ catro-notifications:
     deletion: 'Agbur yettwaffren ad yettwakkes %days% n wussan seld mi yettwaffer, ma yella ur t-tesseɣtiḍ ara neɣ ur tessutreḍ ara aɛiwed.'
   moderation-hidden:
     message: 'Ameɣyad yesenqed aneqqis ɣef ugbur-ik yerna yeffer-it acku yerreẓ ilugan n temɣiwant-nneɣ.'
+  moderation-avatar-removed:
+    message: 'Tettwakkes tugna n umaɣnu-ik acku tettban-d am ugbur n imeqqranen. Tzemreḍ ad tsaliḍ tayeḍ.'
+  report-result:
+    accepted:
+      project: 'Aneqqis-ik ɣef usenfar yettwasenqed yerna yettwaqbel.'
+      comment: 'Aneqqis-ik ɣef uwennit yettwasenqed yerna yettwaqbel.'
+      user: 'Aneqqis-ik ɣef useqdac yettwasenqed yerna yettwaqbel.'
+      studio: 'Aneqqis-ik ɣef usudyu yettwasenqed yerna yettwaqbel.'
+    rejected:
+      project: 'Aneqqis-ik ɣef usenfar yettwasenqed yerna yettwagi.'
+      comment: 'Aneqqis-ik ɣef uwennit yettwasenqed yerna yettwagi.'
+      user: 'Aneqqis-ik ɣef useqdac yettwasenqed yerna yettwagi.'
+      studio: 'Aneqqis-ik ɣef usudyu yettwasenqed yerna yettwagi.'
+  appeal-result:
+    approved:
+      project: 'Asuter-ik n uɛiwed ɣef usenfar-ik "%name%" yettwaqbel.'
+      comment: 'Asuter-ik n uɛiwed ɣef uwennit-ik "%name%" yettwaqbel.'
+      user: 'Asuter-ik n uɛiwed ɣef umaɣnu-ik "%name%" yettwaqbel.'
+      studio: 'Asuter-ik n uɛiwed ɣef usudyu "%name%" yettwaqbel.'
+    rejected:
+      project: 'Asuter-ik n uɛiwed ɣef usenfar-ik "%name%" yettwagi.'
+      comment: 'Asuter-ik n uɛiwed ɣef uwennit-ik "%name%" yettwagi.'
+      user: 'Asuter-ik n uɛiwed ɣef umaɣnu-ik "%name%" yettwagi.'
+      studio: 'Asuter-ik n uɛiwed ɣef usudyu "%name%" yettwagi.'
+    visible: 'Agbur-ik yuɣal yettban tura.'
+    suspended: 'Agbur-ik ad d-yuɣal ad d-iban mi ara yettwakkes uḥbas n umiḍan-ik.'
+    note: 'Taɣzint: %note%'
   moderation-reason:
     image: '{1}Tugna (%names%) tettban-d am ugbur n imeqqranen.|]1,Inf]Kra n tugniwin (%names%) ttbanent-d am ugbur n imeqqranen.'
     screenshot: 'Tuṭṭfa n wegdil tettban-d am ugbur n imeqqranen.'
@@ -944,6 +992,8 @@ studio:
       studio_description: "Aglam"
       toggle_allow_comments: 'Iwenniten'
       toggle_privacy: "Azayez"
+      save_success: Settings saved.
+      save_error: Failed to save settings.
     banned: 'Ur tezmireḍ ara ad ternuḍ ɣer usudyu-a.'
     invites:
       title: 'Tingalin n tinubga'
@@ -967,6 +1017,7 @@ studio:
     invalid: 'Tangalt-a ur temɣer ara. Yezmer d akken tfat neɣ tettwakkes.'
     banned: 'Tettwagedleḍ seg usudyu-a.'
     rate_limited: 'Aṭas n yineɛruḍen. Ttxil-k rǧu kra n tesdatin syen ɛreḍ tikkelt-nniḍen.'
+  checkout_this_studio: Check out this Catrobat studio
 media_library:
   file:
     size: "Teɣzi: %size%"
@@ -981,6 +1032,7 @@ media_library:
   assets_count: "iɣbula"
   view_all: "Wali akk"
   back_to_app: "Uɣal ɣer usnas"
+  play_sound: 'Urar %name%'
 snackbar:
   project_not_found: "Asenfar i d-yettwasutren ulac-it"
   project_not_for_kids: "Asenfar yettwacreḍ d win ur yelhin ara i yigerdan!"
@@ -992,8 +1044,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Talɣut-nniḍen: additionalInfo"
     feature_1: "Tamahilt featureName ulac-itt seg maintenanceStart alamma d maintenanceEnd"
-    feature_2: "Tamahilt"
-    feature_3: "Tamahilt"
+    feature_2: 'Tawuri featureName ur telli ara akka tura'
 MarkNotForKids: "Creḍ d win ur yelhin ara i yigerdan"
 MarkSafeForKids: "Creḍ d win yelhan i yigerdan"
 notForKids:
@@ -1003,7 +1054,26 @@ notForKids:
   confirmYes: "Ih, kemmel!"
 moderation:
   report:
-    title: "Mmel %content_type%-a"
+    title_project: "Mmel ambaɣ-a"
+    title_comment: "Mmel awennit-a"
+    title_user: "Mmel aseqdac-a"
+    title_studio: "Mmel asenfar-a"
+    note_label: "Talqayt-nniḍen"
+    select_category: "Fren taggayt"
+    category:
+      copyright: "Izerfan n umeskar"
+      sexual_content: "Agbur n tewtilt"
+      graphic_violence: "Tuccḍa tuẓẓiḍt"
+      hateful_content: "Agbur n kṛaha"
+      improper_rating: "Aktazal arameɣtu"
+      spam: "Spam"
+      other: "Nniḍen"
+      inappropriate: "Ur yelhi ara"
+      harassment: "Asḍunnu"
+      impersonation: "Tuɣal d wayeḍ"
+      inappropriate_profile: "Amaɣnu ur yelhi ara"
+      spam_account: "Amiḍan n spam"
+      inappropriate_content: "Agbur ur yelhi ara"
     reason_placeholder: "Ttxil-k glem acuɣer i tmmleḍ aya..."
     submit: "Azen aneqqis"
     success: "Aneqqis-ik yettwazen. Tanemmirt."
@@ -1013,10 +1083,27 @@ moderation:
     unverified: "Ttxil-k selken belli teqqneḍ u imayl n umiḍan-ik yettwasenqed."
     rate_limited: "Tettazneḍ ineqqisen s tazzla aṭas. Ttxil-k rǧu u ɛreḍ tikkelt-nniḍen."
     suspended: "Amiḍan-ik yettwaḥbes."
+  my_reports:
+    title: "Iznan-iw"
+    all: "Akk"
+    pending: "Deg uṛaǧu"
+    accepted: "Yettwaqbel"
+    rejected: "Yettwagi"
+    empty_all: "Ur ternuḍ ara iznan akka tura."
+    empty_pending: "Ulac iznan deg uṛaǧu."
+    empty_accepted: "Ulac iznan yettwaqblen."
+    empty_rejected: "Ulac iznan yettwagin."
+    report_project: "Askan n ubdar"
+    report_comment: "Askan n uwennit"
+    report_user: "Askan n useqdac"
+    report_studio: "Askan n usenfar"
+    category: "Taggayt: %category%"
+    resolved: "Yettwafru: %date%"
   appeal:
     button: "Ssuter aɛiwed"
     title: "Ssuter aɛiwed n tegzemt-a"
     placeholder: "Segzi acuɣer agbur-a ur ilaq ara ad yettwaffer..."
+    reason_required: 'Efk-d sebba n usuter-ik n uɛiwed.'
     submit: "Azen asuter n uɛiwed"
     cancel: "Sefsex"
     success: "Asuter-ik n uɛiwed yettwazen i usenqed."
@@ -1041,6 +1128,11 @@ inactiveAccount:
   title: 'Twaḥeššeḍ-aɣ!'
   content: 'Ur teqqineḍ ara ɣer umiḍan-ik Catrobat "%username%" seg sin iseggasen, ulac deg-s isenfaren neɣ iwenniten. Akken ad teqqim temɣiwant-nneɣ d tudrint, ad t-nekkes deg %days% n wussan. Ma tebɣiḍ ad t-teǧǧeḍ, qqen kan yiwet n tikkelt.'
   button: 'Qqen akken ad ḥerzeɣ amiḍan-iw'
+
+emailChanged:
+  subject: 'Tansa n yimayl n umiḍan-ik Catrobat tettwabeddel'
+  content: 'Tansa n yimayl n umiḍan-ik Catrobat "%username%" tettwabeddel tura kan. Seg tura ad nazen imaylen-nneɣ ɣer tansa tamaynut.'
+  notYou: 'Ma mačči d kečč i yeskren abeddel-a, aru-yaɣ-d tura ɣer %supportEmail% akken ad k-nɛiwen.'
 
 docs:
   play_example: "Urar s umedya"
@@ -1069,6 +1161,8 @@ docs:
   video: "Urar tavidyut (tettali-d seg YouTube)"
   comments: "Iwenniten d iwellihen"
   comments_empty: "Ulac iwenniten ar tura. Yella kra ur nban ara, neɣ tesɛiḍ awellih? Aru-t da."
+  show_replies: "Zken tiririyin (%count%)"
+  loading_replies: "Asali n tiririyin…"
   reference_jump:
     start: "Bdu"
     move: "Smutti"
@@ -1085,3 +1179,32 @@ docs:
     no_prose: "Ulac win yessegzan aḥedri-a ar tura. Tzemreḍ ad taruḍ asegzi amezwaru."
     setting: "Akken ad twaliḍ aḥedri-a deg usnas, rmed “%setting%” deg yiɣewwaren."
     empty: "Amuɣ n yiḥedren ulac-it tura."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

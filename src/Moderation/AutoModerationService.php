@@ -106,11 +106,12 @@ class AutoModerationService
   /**
    * Scans the content's images on the default worker (ScanContentImagesHandler), so uploads don't wait.
    * $delay_ms: an upload moves its extracted files into place only after its event listeners ran.
+   * $attempt: how often the scan was already put off because the scanner was unavailable.
    */
-  public function queueImageScan(ContentType $content_type, string $content_id, int $delay_ms = 0): void
+  public function queueImageScan(ContentType $content_type, string $content_id, int $delay_ms = 0, int $attempt = 0): void
   {
     if ($this->content_safety_scanner->isEnabled()) {
-      $this->message_bus->dispatch(new ScanContentImages($content_type->value, $content_id), $delay_ms > 0 ? [new DelayStamp($delay_ms)] : []);
+      $this->message_bus->dispatch(new ScanContentImages($content_type->value, $content_id, $attempt), $delay_ms > 0 ? [new DelayStamp($delay_ms)] : []);
     }
   }
 

@@ -87,6 +87,21 @@ class TextSanitizer
     }
   }
 
+  /**
+   * For a text whose length is checked after sanitizing, because redaction changes the length: one over twice its
+   * limit is left as it is and fails the length check anyway. Sanitizing costs more than linear time, so it must not
+   * run on arbitrarily large input.
+   */
+  public static function isTooLongToSanitize(string $text, int $max_length): bool
+  {
+    return mb_strlen($text, 'UTF-8') > 2 * $max_length;
+  }
+
+  /**
+   * Called with unrelated texts all over the app: Psalm has to follow each call on its own.
+   *
+   * @psalm-taint-specialize
+   */
   public function sanitize(?string $text): ?string
   {
     $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en';
@@ -94,6 +109,11 @@ class TextSanitizer
     return $this->sanitizeWithLocale($text, $locale);
   }
 
+  /**
+   * Called with unrelated texts all over the app: Psalm has to follow each call on its own.
+   *
+   * @psalm-taint-specialize
+   */
   public function sanitizeWithLocale(?string $text, string $locale = 'en'): ?string
   {
     if (!$this->enabled || null === $text || '' === $text) {
@@ -298,7 +318,8 @@ class TextSanitizer
     $result = $text;
     foreach ($replacements as [$char_offset, $match_char_len]) {
       $original_segment = mb_substr($result, $char_offset, $match_char_len);
-      if (!preg_match('/^\*+$/', $original_segment)) {
+      // Already censored, or a plain number: a score of 455 or "+17 coins" is not leetspeak.
+      if (!preg_match('/^(\*+|\+?\d+)$/', $original_segment)) {
         $replacement = str_repeat('*', mb_strlen($original_segment));
         $result = mb_substr($result, 0, $char_offset)
           .$replacement
@@ -326,7 +347,8 @@ class TextSanitizer
 
   private function normalizeText(string $text): string
   {
-    $text = mb_strtolower($text);
+    // Matches are mapped back by character position, and İ is the one letter that lowercases to two characters.
+    $text = mb_strtolower(str_replace('İ', 'i', $text));
     $text = strtr($text, self::HOMOGLYPH_MAP);
 
     return strtr($text, self::LEETSPEAK_MAP);

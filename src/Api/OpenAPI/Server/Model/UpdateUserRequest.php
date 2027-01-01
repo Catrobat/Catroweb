@@ -98,7 +98,7 @@ class UpdateUserRequest
   protected ?string $currently_working_on = null;
 
   /**
-   * The current password of the user. Required for changing the password.
+   * The current password of the user. Required for changing the password, and for changing the email unless the account signs in only with OAuth.
    */
   #[SerializedName('current_password')]
   #[Assert\Type('string')]
@@ -289,7 +289,7 @@ class UpdateUserRequest
   /**
    * Sets current_password.
    *
-   * @param string|null $current_password The current password of the user. Required for changing the password.
+   * @param string|null $current_password The current password of the user. Required for changing the password, and for changing the email unless the account signs in only with OAuth.
    *
    * @return $this
    */

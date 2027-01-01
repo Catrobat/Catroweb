@@ -3,7 +3,9 @@ import AcceptLanguage from '../../Api/AcceptLanguage'
 import { normalizeApiResponse } from '../../Api/ResponseHelper'
 import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
+import { replaceSnackbar, SnackbarDuration } from '../../Layout/Snackbar'
 import '../../Components/RetentionTooltip'
 
 /* stimulusFetch: 'lazy' */
@@ -15,37 +17,205 @@ export default class extends Controller {
     loginPath: String,
     isLoggedIn: Boolean,
     userId: String,
+    tag: String,
+    extension: String,
   }
 
   static targets = [
     'myProjects',
     'myProjectsHeader',
     'myProjectsEmpty',
+    'myProjectsLoadMore',
+    'myProjectsRetry',
     'exploreProjects',
     'exploreProjectsHeader',
+    'exploreProjectsRetry',
+    'sortContainer',
+    'sortButton',
+    'sortLabel',
+    'sortMenu',
     'loadMore',
   ]
 
   connect() {
+    this.myProjectsCursor = null
+    this.hasMoreMyProjects = false
+    this.myProjectsLoading = false
     this.exploreCursor = null
     this.hasMoreExplore = true
     this.exploreLoading = false
+    this.exploreGeneration = 0
+    this._exploreAbortController = null
     this.myProjectsLoaded = false
     this._projectsMap = {}
+    this._myProjectIds = new Set()
+
+    const hasFilter = Boolean(this.tagValue || this.extensionValue)
+    const allowedSorts = hasFilter
+      ? ['recent', 'most_downloaded', 'most_viewed']
+      : ['random', 'recent', 'most_downloaded', 'most_viewed']
+    const urlSort = new URLSearchParams(window.location.search).get('sort')
+    this.exploreCategory = allowedSorts.includes(urlSort)
+      ? urlSort
+      : hasFilter
+        ? 'recent'
+        : 'random'
+    this._syncSortUI()
+
+    this._onDocumentClick = () => this._closeDropdowns()
+    this._onDocumentKeydown = (e) => {
+      if (e.key === 'Escape') {
+        if (this.hasSortMenuTarget && !this.sortMenuTarget.hidden) {
+          e.preventDefault()
+        }
+        this._closeDropdowns()
+      }
+    }
+    document.addEventListener('click', this._onDocumentClick)
+    document.addEventListener('keydown', this._onDocumentKeydown)
 
     this._readTranslations()
 
-    if (this.isLoggedInValue) {
+    if (this.isLoggedInValue && !this.tagValue && !this.extensionValue) {
       this._fetchMyProjects()
     }
 
     this._fetchExploreProjects()
   }
 
+  disconnect() {
+    this._exploreAbortController?.abort()
+    document.removeEventListener('click', this._onDocumentClick)
+    document.removeEventListener('keydown', this._onDocumentKeydown)
+  }
+
+  _closeDropdowns() {
+    this.element.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
+      d.style.display = 'none'
+    })
+    this.element.querySelectorAll('.projects-list-item--menu-btn').forEach((b) => {
+      b.setAttribute('aria-expanded', 'false')
+    })
+    if (this.hasSortMenuTarget) {
+      const menuFocused = this.sortMenuTarget.contains?.(document.activeElement)
+      this.sortMenuTarget.hidden = true
+      if (menuFocused && this.hasSortButtonTarget) {
+        this.sortButtonTarget.focus?.()
+      }
+    }
+    if (this.hasSortButtonTarget) {
+      this.sortButtonTarget.setAttribute('aria-expanded', 'false')
+    }
+  }
+
+  _syncSortUI() {
+    if (this.hasSortMenuTarget) {
+      const options = this.sortMenuTarget.querySelectorAll('[data-sort]')
+      options.forEach((option) => {
+        const isSelected = option.dataset.sort === this.exploreCategory
+        option.setAttribute('aria-checked', String(isSelected))
+        if (isSelected && this.hasSortLabelTarget) {
+          const textEl = option.querySelector('.projects-sort__option-text')
+          if (textEl) {
+            this.sortLabelTarget.textContent = textEl.textContent.trim()
+          }
+        }
+      })
+    }
+    this._syncFilterChipLinks()
+  }
+
+  _syncFilterChipLinks() {
+    if (!this.element?.querySelectorAll) return
+    const chips = this.element.querySelectorAll('.projects-filter-chip')
+    chips.forEach((chip) => {
+      const href = chip.getAttribute?.('href')
+      if (!href) return
+      const url = new URL(href, window.location.origin || 'http://localhost')
+      if (this.exploreCategory && this.exploreCategory !== 'random') {
+        url.searchParams.set('sort', this.exploreCategory)
+      } else {
+        url.searchParams.delete('sort')
+      }
+      chip.setAttribute('href', `${url.pathname}${url.search}${url.hash}`)
+    })
+  }
+
+  toggleSortMenu(event) {
+    event?.stopPropagation()
+    if (!this.hasSortMenuTarget || !this.hasSortButtonTarget) return
+    const willOpen = this.sortMenuTarget.hidden
+    this._closeDropdowns()
+    this.sortMenuTarget.hidden = !willOpen
+    this.sortButtonTarget.setAttribute('aria-expanded', String(willOpen))
+    if (willOpen) {
+      const selectedOption = this.sortMenuTarget.querySelector?.('[data-sort][aria-checked="true"]')
+      const firstOption = this.sortMenuTarget.querySelector?.('[role="menuitemradio"]')
+      ;(selectedOption || firstOption)?.focus?.()
+    }
+  }
+
+  onSortMenuKeydown(event) {
+    if (!this.hasSortMenuTarget || this.sortMenuTarget.hidden) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      this._closeDropdowns()
+      return
+    }
+    const items = Array.from(this.sortMenuTarget.querySelectorAll('[role="menuitemradio"]'))
+    if (items.length === 0) return
+
+    const activeItem = items.includes(document.activeElement)
+      ? document.activeElement
+      : event.target?.closest?.('[role="menuitemradio"]')
+    const currentIndex = items.indexOf(activeItem)
+
+    let nextIndex = -1
+    if (event.key === 'ArrowDown') {
+      nextIndex = currentIndex >= 0 ? (currentIndex + 1) % items.length : 0
+    } else if (event.key === 'ArrowUp') {
+      nextIndex =
+        currentIndex >= 0 ? (currentIndex - 1 + items.length) % items.length : items.length - 1
+    } else if (event.key === 'Home') {
+      nextIndex = 0
+    } else if (event.key === 'End') {
+      nextIndex = items.length - 1
+    } else {
+      return
+    }
+
+    event.preventDefault()
+    items[nextIndex]?.focus?.()
+  }
+
+  async loadMoreMyProjects() {
+    if (this.myProjectsLoading || !this.hasMoreMyProjects || !this.myProjectsCursor) {
+      return
+    }
+
+    const button = this.hasMyProjectsLoadMoreTarget
+      ? this.myProjectsLoadMoreTarget.querySelector('button')
+      : null
+    if (button) button.disabled = true
+    try {
+      await this._fetchMyProjects(true)
+    } finally {
+      if (button) button.disabled = false
+    }
+  }
+
   async loadMore() {
     if (!this.exploreLoading && this.hasMoreExplore) {
       await this._fetchExploreProjects()
     }
+  }
+
+  retryMyProjects(event) {
+    return withDisabledButton(event.currentTarget, () => this._fetchMyProjects())
+  }
+
+  retryExploreProjects(event) {
+    return withDisabledButton(event.currentTarget, () => this._fetchExploreProjects())
   }
 
   _readTranslations() {
@@ -55,16 +225,29 @@ export default class extends Controller {
       noProjects: this.element.dataset.transNoProjects || "You haven't created any projects yet",
       loadMore: this.element.dataset.transLoadMore || 'Load More',
       noExplore: this.element.dataset.transNoExplore || 'No projects found',
+      loadError: this.element.dataset.transLoadError || 'Could not load projects.',
       downloads: this.element.dataset.transDownloads || '%downloads% downloads',
       views: this.element.dataset.transViews || '%views% views',
     }
   }
 
-  async _fetchMyProjects() {
-    const url =
-      this.apiBaseUrlValue +
-      '/projects/user' +
-      '?limit=50&attributes=id,name,project_url,screenshot,downloads,views,uploaded_string,retention_days,retention_expiry,private,not_for_kids'
+  async _fetchMyProjects(append = false) {
+    if (this.myProjectsLoading) {
+      return
+    }
+
+    this.myProjectsLoading = true
+
+    const params = new URLSearchParams({
+      limit: '50',
+      attributes:
+        'id,name,project_url,screenshot,downloads,views,uploaded_string,retention_days,retention_expiry,private,not_for_kids',
+    })
+    if (append && this.myProjectsCursor) {
+      params.set('cursor', this.myProjectsCursor)
+    }
+
+    const url = `${this.apiBaseUrlValue}/projects/user?${params.toString()}`
 
     try {
       const response = await fetch(url, {
@@ -76,19 +259,64 @@ export default class extends Controller {
         },
       })
 
-      if (!response.ok) {
-        console.error('Failed to fetch my projects:', response.status, await response.text())
-        this._removeMyProjectsSkeletons()
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const responseData = await response.json()
-      const projects = Array.isArray(responseData) ? responseData : responseData?.data || []
-      this._renderMyProjects(projects)
+      const envelope = normalizeApiResponse(responseData)
+      const projects = envelope.data || []
+
+      this.hasMoreMyProjects = Boolean(envelope.has_more && envelope.next_cursor)
+      this.myProjectsCursor = this.hasMoreMyProjects ? envelope.next_cursor : null
+
+      this._renderMyProjects(projects, append)
+      this._updateMyProjectsLoadMoreButton()
+      if (!append) this.myProjectsRetryTarget.hidden = true
     } catch (error) {
       console.error('Error fetching my projects:', error)
       this._removeMyProjectsSkeletons()
+      if (!append) this.myProjectsRetryTarget.hidden = false
+      replaceSnackbar('#share-snackbar', this.translations.loadError, SnackbarDuration.error)
+    } finally {
+      this.myProjectsLoading = false
     }
+  }
+
+  selectExploreSort(event) {
+    const nextSort = event?.currentTarget?.dataset?.sort
+    this._closeDropdowns()
+
+    const hasFilter = Boolean(this.tagValue || this.extensionValue)
+    const allowedSorts = hasFilter
+      ? ['recent', 'most_downloaded', 'most_viewed']
+      : ['random', 'recent', 'most_downloaded', 'most_viewed']
+    if (!allowedSorts.includes(nextSort) || nextSort === this.exploreCategory) {
+      return
+    }
+
+    this.exploreCategory = nextSort
+    this._syncSortUI()
+    this.exploreCursor = null
+    this.hasMoreExplore = true
+    this.exploreLoading = false
+    this.exploreGeneration = (this.exploreGeneration || 0) + 1
+    this._exploreAbortController?.abort()
+    this._exploreAbortController = null
+
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', nextSort)
+    window.history.replaceState({}, '', url.toString())
+
+    if (this.hasExploreProjectsTarget) {
+      this.exploreProjectsTarget.innerHTML = ''
+    }
+    if (this.hasExploreProjectsRetryTarget) {
+      this.exploreProjectsRetryTarget.hidden = true
+    }
+    if (this.hasLoadMoreTarget) {
+      this.loadMoreTarget.style.display = 'none'
+    }
+
+    this._fetchExploreProjects()
   }
 
   async _fetchExploreProjects() {
@@ -97,13 +325,26 @@ export default class extends Controller {
     }
 
     this.exploreLoading = true
+    const generation = this.exploreGeneration || 0
+    this._exploreAbortController?.abort()
+    const abortController = typeof AbortController === 'function' ? new AbortController() : null
+    this._exploreAbortController = abortController
 
+    const isFirstPage = !this.exploreCursor
+    const hasFilter = Boolean(this.tagValue || this.extensionValue)
+    const category = this.exploreCategory || (hasFilter ? 'recent' : 'random')
     const params = new URLSearchParams({
-      category: 'random',
+      category,
       limit: '20',
       attributes:
         'id,name,author,screenshot,downloads,views,uploaded_string,retention_days,retention_expiry,private,not_for_kids',
     })
+    if (this.tagValue) {
+      params.set('tag', this.tagValue)
+    }
+    if (this.extensionValue) {
+      params.set('extension', this.extensionValue)
+    }
     if (this.exploreCursor) {
       params.set('cursor', this.exploreCursor)
     }
@@ -114,62 +355,77 @@ export default class extends Controller {
       const response = await fetch(url, {
         method: 'GET',
         credentials: 'same-origin',
+        signal: abortController?.signal,
         headers: {
           Accept: 'application/json',
           'Accept-Language': new AcceptLanguage().get(),
         },
       })
 
-      if (!response.ok) {
-        console.error('Failed to fetch explore projects:', response.status)
-        this._removeExploreSkeletons()
-        this.exploreLoading = false
-        return
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
       const responseData = await response.json()
+      if (generation !== (this.exploreGeneration || 0)) {
+        return
+      }
       const envelope = normalizeApiResponse(responseData)
       const projects = envelope.data || []
 
-      if (envelope.has_more !== undefined) {
-        this.hasMoreExplore = envelope.has_more
-      } else {
-        this.hasMoreExplore = projects.length >= 20
-      }
+      const hasMore = envelope.has_more !== undefined ? envelope.has_more : projects.length >= 20
+      const nextCursor =
+        envelope.next_cursor || String(parseInt(this.exploreCursor || '0', 10) + projects.length)
 
-      if (envelope.next_cursor) {
-        this.exploreCursor = envelope.next_cursor
-      } else {
-        this.exploreCursor = String(parseInt(this.exploreCursor || '0', 10) + projects.length)
-      }
-
-      this._renderExploreProjects(projects)
+      this._renderExploreProjects(projects, isFirstPage)
+      this.hasMoreExplore = hasMore
+      this.exploreCursor = nextCursor
       this._updateLoadMoreButton()
+      if (isFirstPage) this.exploreProjectsRetryTarget.hidden = true
     } catch (error) {
+      if (error?.name === 'AbortError' || generation !== (this.exploreGeneration || 0)) {
+        return
+      }
       console.error('Error fetching explore projects:', error)
       this._removeExploreSkeletons()
+      if (isFirstPage) {
+        if (this.hasExploreProjectsTarget) this.exploreProjectsTarget.replaceChildren()
+        this.exploreProjectsRetryTarget.hidden = false
+      }
+      replaceSnackbar('#share-snackbar', this.translations.loadError, SnackbarDuration.error)
     } finally {
-      this.exploreLoading = false
+      if (this._exploreAbortController === abortController) {
+        this._exploreAbortController = null
+      }
+      if (generation === (this.exploreGeneration || 0)) {
+        this.exploreLoading = false
+      }
     }
   }
 
-  _renderMyProjects(projects) {
+  _renderMyProjects(projects, append = false) {
     if (this.hasMyProjectsHeaderTarget) {
       this.myProjectsHeaderTarget.textContent = this.translations.myProjects
     }
 
     const container = this.myProjectsTarget
+    this._removeMyProjectsSkeletons()
 
-    if (!projects || projects.length === 0) {
-      container.innerHTML =
-        '<p class="text-muted text-center py-4">' +
-        escapeHtml(this.translations.noProjects) +
-        '</p>'
-      return
+    if (!append) {
+      this._myProjectIds.clear()
+      if (!projects || projects.length === 0) {
+        container.innerHTML =
+          '<p class="text-muted text-center py-4">' +
+          escapeHtml(this.translations.noProjects) +
+          '</p>'
+        this.myProjectsLoaded = true
+        return
+      }
+
+      container.innerHTML = ''
     }
 
-    container.innerHTML = ''
     for (const project of projects) {
+      if (this._myProjectIds.has(project.id)) continue
+      this._myProjectIds.add(project.id)
       this._projectsMap[project.id] = project
       container.insertAdjacentHTML('beforeend', this._buildProjectCard(project, true))
     }
@@ -178,7 +434,7 @@ export default class extends Controller {
     this.myProjectsLoaded = true
   }
 
-  _renderExploreProjects(projects) {
+  _renderExploreProjects(projects, isFirstPage = false) {
     if (this.hasExploreProjectsHeaderTarget) {
       this.exploreProjectsHeaderTarget.textContent = this.translations.explore
     }
@@ -188,17 +444,17 @@ export default class extends Controller {
     // Remove skeleton placeholders on first render
     this._removeExploreSkeletons()
 
-    if (projects.length === 0 && !this.exploreCursor) {
+    if (projects.length === 0 && isFirstPage) {
       container.innerHTML = `<p class="text-muted text-center py-4">${escapeHtml(this.translations.noExplore)}</p>`
       return
     }
 
+    const cards = projects.map((project) => this._buildProjectCard(project, false)).join('')
+    container.insertAdjacentHTML('beforeend', cards)
+    this._bindCardEvents(container)
     for (const project of projects) {
       this._projectsMap[project.id] = project
-      container.insertAdjacentHTML('beforeend', this._buildProjectCard(project, false))
     }
-
-    this._bindCardEvents(container)
   }
 
   _buildProjectCard(project, isOwned) {
@@ -219,6 +475,7 @@ export default class extends Controller {
     const transShare = this.element.dataset.transShare || 'Share'
     const transDelete = this.element.dataset.transDelete || 'Delete'
     const transReport = this.element.dataset.transReport || 'Report'
+    const transMoreOptions = this.element.dataset.transMoreOptions || 'More options'
 
     // Compact one-line metadata with inline icons
     let meta =
@@ -319,10 +576,12 @@ export default class extends Controller {
 
     const menuHtml =
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-project-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(transMoreOptions) +
+      '" data-project-id="' +
       id +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +
@@ -372,11 +631,9 @@ export default class extends Controller {
         e.stopPropagation()
         const dropdown = btn.nextElementSibling
         const isOpen = dropdown.style.display !== 'none'
-        // Close all others first
-        container.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
-          d.style.display = 'none'
-        })
+        this._closeDropdowns()
         dropdown.style.display = isOpen ? 'none' : 'block'
+        btn.setAttribute('aria-expanded', String(!isOpen))
       })
     })
 
@@ -387,8 +644,8 @@ export default class extends Controller {
       btn.addEventListener('click', (e) => {
         e.preventDefault()
         e.stopPropagation()
-        const url = `${window.location.origin}/app/project/${btn.dataset.projectId}`
-        btn.closest('.projects-list-item--dropdown').style.display = 'none'
+        const url = `${window.location.origin}/app/project/${encodeURIComponent(btn.dataset.projectId)}`
+        this._closeDropdowns()
         shareOrCopy(url, () => {
           import('../../Layout/Snackbar').then(({ showSnackbar }) => {
             showSnackbar(
@@ -420,14 +677,51 @@ export default class extends Controller {
           buttonsStyling: false,
         })
         if (result.isConfirmed) {
-          await fetch(`${this.apiBaseUrlValue}/projects/${projectId}`, {
-            method: 'DELETE',
-            credentials: 'same-origin',
-          })
-          const wrapper = container.querySelector(
-            `.projects-list-item-wrapper[data-project-id="${CSS.escape(projectId)}"]`,
+          try {
+            const delResp = await fetch(
+              `${this.apiBaseUrlValue}/projects/${encodeURIComponent(projectId)}`,
+              {
+                method: 'DELETE',
+                credentials: 'same-origin',
+              },
+            )
+            if (delResp.ok) {
+              const wrapper = container.querySelector(
+                `.projects-list-item-wrapper[data-project-id="${CSS.escape(projectId)}"]`,
+              )
+              if (wrapper) wrapper.remove()
+              this._myProjectIds?.delete(projectId)
+              delete this._projectsMap?.[projectId]
+              if (
+                this.hasMyProjectsTarget &&
+                container === this.myProjectsTarget &&
+                container.children.length === 0 &&
+                !this.hasMoreMyProjects
+              ) {
+                container.innerHTML =
+                  '<p class="text-muted text-center py-4">' +
+                  escapeHtml(this.translations.noProjects) +
+                  '</p>'
+              }
+              return
+            }
+            if (delResp.status === 403) {
+              const { handleAccountState403 } = await import(
+                '../../Security/AccountStateErrorHandler'
+              )
+              await handleAccountState403(delResp, {}, this.element.dataset.transDeleteError)
+              return
+            }
+          } catch (error) {
+            console.error('Failed to delete project:', error)
+          }
+
+          const { showSnackbar, SnackbarDuration } = await import('../../Layout/Snackbar')
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transDeleteError || 'Failed to delete project.',
+            SnackbarDuration.error,
           )
-          if (wrapper) wrapper.remove()
         }
       })
     })
@@ -442,11 +736,13 @@ export default class extends Controller {
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
 
-        const { showReportDialog } = await import('../../Moderation/ReportDialog')
+        const { showReportDialog, reportDialogTexts } = await import(
+          '../../Moderation/ReportDialog'
+        )
         showReportDialog({
           contentType: 'project',
           contentId: projectId,
-          apiUrl: `/api/projects/${projectId}/report`,
+          apiUrl: `${this.apiBaseUrlValue}/projects/${encodeURIComponent(projectId)}/report`,
           loginUrl: this.loginPathValue,
           isLoggedIn: this.isLoggedInValue,
           translations: {
@@ -462,6 +758,7 @@ export default class extends Controller {
             rateLimited: this.element.dataset.transReportRateLimited || 'Too many reports',
             notePlaceholder:
               this.element.dataset.transReportPlaceholder || 'Please describe the issue...',
+            ...reportDialogTexts(this.element.dataset),
           },
         })
       })
@@ -511,7 +808,10 @@ export default class extends Controller {
                 : this.element.dataset.transSetPrivate || 'Set private'
             }
             // Update lock badge
-            const lockBadge = wrapper?.querySelector('.projects-list-item--lock-badge')
+            // The not-for-kids badge shares the lock badge's class
+            const lockBadge = wrapper?.querySelector(
+              '.projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)',
+            )
             if (!currentlyPrivate) {
               if (!lockBadge) {
                 const imgWrap = wrapper?.querySelector('.projects-list-item--image-wrap')
@@ -542,6 +842,16 @@ export default class extends Controller {
         const projectId = btn.dataset.projectId
         const project = this._findProject(projectId)
         const currentNfk = project?.not_for_kids || 0
+        if (currentNfk === 2) {
+          // A moderator's mark: the API ignores the change, so don't pretend it worked.
+          const { showSnackbar, SnackbarDuration } = await import('../../Layout/Snackbar')
+          showSnackbar(
+            '#share-snackbar',
+            this.element.dataset.transNfkModeratorLocked || 'Locked by moderator',
+            SnackbarDuration.error,
+          )
+          return
+        }
         const newValue = currentNfk === 0
         const transConfirm = this.element.dataset.transConfirm || 'Confirm'
         const transCancel = this.element.dataset.transCancel || 'Cancel'
@@ -593,12 +903,15 @@ export default class extends Controller {
       })
     })
 
-    // Close dropdown on outside click
-    document.addEventListener('click', () => {
-      container.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
-        d.style.display = 'none'
+    // Close dropdown on outside click (bind once per container)
+    if (!container.dataset.outsideClickBound) {
+      container.dataset.outsideClickBound = 'true'
+      document.addEventListener('click', () => {
+        container.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
+          d.style.display = 'none'
+        })
       })
-    })
+    }
   }
 
   _removeMyProjectsSkeletons() {
@@ -625,6 +938,12 @@ export default class extends Controller {
   _updateLoadMoreButton() {
     if (this.hasLoadMoreTarget) {
       this.loadMoreTarget.style.display = this.hasMoreExplore ? '' : 'none'
+    }
+  }
+
+  _updateMyProjectsLoadMoreButton() {
+    if (this.hasMyProjectsLoadMoreTarget) {
+      this.myProjectsLoadMoreTarget.style.display = this.hasMoreMyProjects ? '' : 'none'
     }
   }
 

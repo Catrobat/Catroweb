@@ -11,6 +11,7 @@ Feature: Comment translation should be cached
     And there are comments:
       | id                                   | project_id | user_id | text |
       | 00000000-0000-0000-0000-000000000001 | 1          | 1       | c1   |
+    And I use a valid JWT Bearer token for "Catrobat"
 
   Scenario: Comment translation should include etag
     Given I request "GET" "/api/comments/00000000-0000-0000-0000-000000000001/translation?target_language=fr"

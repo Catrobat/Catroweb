@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Security\OAuth;
 
+use App\Api\Services\User\UserRequestValidator;
 use App\DB\Entity\User\User;
 use App\Moderation\LinkDetector;
 use App\Security\PasswordGenerator;
+use App\Security\SuspendedUserChecker;
 use App\User\Achievements\AchievementManager;
 use App\User\UserManager;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
@@ -56,14 +58,23 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
         throw new CustomUserMessageAccountStatusException('The sign-in provider has not verified this email address.');
       }
 
-      $user = $this->user_manager->findUserByEmail($response->getEmail());
+      $email = $response->getEmail();
+      if (null === $email || '' === trim($email)) {
+        throw new CustomUserMessageAccountStatusException('The sign-in provider did not provide an email address.');
+      }
+
+      $user = $this->user_manager->findUserByEmail($email);
       // if user with the given email doesnt exists create a new user
       $isNewUser = false;
       if (!$user instanceof User) {
+        if ($this->user_manager->isEmailSuspended($email)) {
+          throw new CustomUserMessageAccountStatusException(SuspendedUserChecker::MESSAGE_KEY);
+        }
+
         $user = $this->user_manager->create();
         // generate random username for example user12345678, needs to be discussed
         $user->setUsername($this->createRandomUsername($response));
-        $user->setEmail($response->getEmail());
+        $user->setEmail($email);
         $user->setEnabled(true);
         $user->setPassword(PasswordGenerator::generateRandomPassword());
         $user->setOauthUser(true);
@@ -92,11 +103,9 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
 
   private function createRandomUsername(UserResponseInterface $response): string
   {
-    $first_name = $response->getFirstName();
-    $last_name = $response->getLastName();
-    $username_base = $first_name.$last_name;
-    // The provider's display name is user-chosen, so it can carry an advertising link
-    if ('' === $username_base || '0' === $username_base || $this->link_detector->containsLink($username_base)) {
+    // The provider's display name is user-chosen, so it must meet the same rules as a name typed at registration
+    $username_base = trim($response->getFirstName().$response->getLastName());
+    if (null !== UserRequestValidator::findUsernameViolation($username_base, $this->link_detector)) {
       $username_base = 'user';
     }
 

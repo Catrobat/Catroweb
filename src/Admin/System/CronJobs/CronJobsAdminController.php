@@ -44,6 +44,8 @@ class CronJobsAdminController extends CRUDController
   #[\Override]
   public function listAction(Request $request): Response
   {
+    $this->admin->checkAccess('list');
+
     $tasks = [];
     foreach (CronTasks::all() as $task) {
       $job = $this->cron_job_repository->findByName($task->name);
@@ -66,6 +68,7 @@ class CronJobsAdminController extends CRUDController
   public function resetCronJobAction(Request $request): RedirectResponse
   {
     $this->denyUnlessAllowed();
+    $this->validateCsrfToken($request, 'admin_action');
     $job = $this->cron_job_repository->findByName((string) $request->query->get('id'));
     if (null === $job || 'run' === $job->getState()) {
       $this->addFlash('sonata_flash_error', null === $job ? 'No such task' : 'The task is running right now');
@@ -112,6 +115,7 @@ class CronJobsAdminController extends CRUDController
   private function withFailedJob(Request $request, callable $action): RedirectResponse
   {
     $this->denyUnlessAllowed();
+    $this->validateCsrfToken($request, 'admin_action');
     $envelope = $this->failed_transport instanceof ListableReceiverInterface ? $this->failed_transport->find((string) $request->query->get('id')) : null;
     if (null === $envelope) {
       $this->addFlash('sonata_flash_error', 'No such job');

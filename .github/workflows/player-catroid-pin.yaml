@@ -1,6 +1,7 @@
 # Keeps the player on Catroid's develop (player/catroid.commit). Nightly, when develop's HEAD differs from the pin, it
 # runs the Player workflow's own build and checks (player.yaml, called) at HEAD; if they pass, it opens or updates one
-# pull request from bot/catroid-pin. If they fail, the failed run is the signal and an open bump PR stays as it is.
+# pull request from bot/catroid-pin. If they fail, the failed run is the signal and an open bump PR stays as it is; the
+# run's summary then lists the Catroid methods newly stubbed at HEAD (newly-stubbed), the first suspects.
 #
 # Required checks: a PR that GITHUB_TOKEN pushes starts no pull_request workflows, so main's required checks would never
 # report on it. workflow_dispatch is the one event GITHUB_TOKEN may trigger, so after creating or updating the PR the job
@@ -69,6 +70,53 @@ jobs:
     uses: ./.github/workflows/player.yaml
     with:
       catroid-commit: ${{ needs.resolve.outputs.new }}
+
+  # When the player fails at the new commit, the methods it newly stubs are the first suspects: a stubbed method throws
+  # "Not available on the web" when it runs (smoke.sh prints the page's console when the stage stays empty).
+  newly-stubbed:
+    needs: [resolve, player]
+    if: failure() && needs.player.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read # the stub report of main's last successful Player run
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NEW: ${{ needs.resolve.outputs.new }}
+    steps:
+      - name: Download the player built at the new commit
+        id: download
+        continue-on-error: true # the build may have failed before it had one
+        uses: actions/download-artifact@v8
+        with:
+          name: player
+          path: build
+
+      - name: Write the newly stubbed methods to the summary
+        env:
+          DOWNLOADED: ${{ steps.download.outcome }}
+        run: |
+          # build.sh rewrites the stub report in every round, so it is complete only once the player is built (app.js).
+          built() { [ "$DOWNLOADED" = success ] && [ -f build/dist/js/webapp/app.js ] && [ -f build/web/stub-report.tsv ]; }
+          if built; then # a failed lookup leaves no report from main, which the summary says
+            last=$(gh run list --workflow player.yaml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId') \
+              && gh run download "$last" -n player -D last > /dev/null || true
+          fi
+          {
+            echo "### Newly stubbed at Catroid ${NEW:0:10} (not available on the web)"
+            echo
+            if ! built; then
+              echo "Unknown: this run has no complete stub report (the player was not built, or its artifact did not download)."
+              echo "The player job's log says why."
+            elif [ ! -s last/web/stub-report.tsv ]; then
+              echo "No stub report from main to compare with (run ${last:-not found})."
+            else
+              echo "Compared with main's [last successful Player run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$last)."
+              echo
+              awk -F'\t' 'NR == FNR {seen[$1]; next} !($1 in seen) {print "- `" $1 "`: " $2}' last/web/stub-report.tsv build/web/stub-report.tsv \
+                | sort | awk 'NR <= 200 {print} END {if (!NR) print "None."}'
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   pull-request:
     needs: [resolve, player]

@@ -8,7 +8,9 @@ use App\DB\EntityRepository\Project\ProjectRepository;
 use App\Project\Remix\RemixData;
 use App\Project\Remix\RemixUrlIndicator;
 use App\Project\Remix\RemixUrlParsingState;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Finder\SplFileInfo;
 
 class ExtractedCatrobatFile
 {
@@ -187,26 +189,25 @@ class ExtractedCatrobatFile
    */
   public function getScreenshotPath(): ?string
   {
-    $finder = new Finder();
-    $screenshots = iterator_to_array($finder->in($this->path)
-      ->files()
-      ->name(['manual_screenshot.png', 'automatic_screenshot.png'])
-      ->sortByName()
-      ->reverseSorting() // Priority: manual - automatic - screenshot
+    $screenshots = iterator_to_array(
+      new Finder()->files()->in($this->path)
+        ->depth('< 2') // the project or one of its scenes, but no look that happens to have such a name
+        ->notPath('~^images/~')
+        ->name(['manual_screenshot.png', 'automatic_screenshot.png', 'screenshot.png'])
+        ->sortByName(true),
+      false
     );
 
-    if (!$finder->hasResults()) {
-      // Legacy screenshot.png support
-      $screenshots = iterator_to_array($finder->in($this->path)->files()->name('screenshot.png'));
-    }
+    // The same choice as in the app: the project's own screenshot, then a scene's, and of these one taken by hand first.
+    // screenshot.png is only used by old projects.
+    $rank = static fn (SplFileInfo $file): array => [
+      'screenshot.png' === $file->getFilename(),
+      '' !== $file->getRelativePath(),
+      'manual_screenshot.png' !== $file->getFilename(),
+    ];
+    usort($screenshots, static fn (SplFileInfo $a, SplFileInfo $b): int => $rank($a) <=> $rank($b));
 
-    if (!$finder->hasResults()) {
-      return null;
-    }
-
-    $first = reset($screenshots);
-
-    return false !== $first ? $first->getPathname() : null;
+    return ($screenshots[0] ?? null)?->getPathname();
   }
 
   public function getApplicationVersion(): string
@@ -217,11 +218,6 @@ class ExtractedCatrobatFile
   public function getRemixUrlsString(): string
   {
     return trim((string) $this->getHeader()->url);
-  }
-
-  public function getRemixMigrationUrlsString(): string
-  {
-    return trim((string) $this->getHeader()->remixOf);
   }
 
   public function getPath(): string
@@ -240,37 +236,46 @@ class ExtractedCatrobatFile
   }
 
   /**
+   * The code.xml as a string, checked to be readable again. A character that XML does not allow (e.g. U+FFFE in
+   * a description) is not rejected when it is set, only when the file is read.
+   *
+   * @throws \Exception
+   */
+  public function serializeProjectXml(): string
+  {
+    $xml_string = $this->project_xml_properties->asXML();
+    if (!is_string($xml_string) || '' === $xml_string
+      || false === @simplexml_load_string($xml_string, \SimpleXMLElement::class, LIBXML_NONET)) {
+      throw new \Exception("Can't serialize code.xml file");
+    }
+
+    return $xml_string;
+  }
+
+  /**
+   * Replaces code.xml in one step: when this throws, the file is unchanged.
+   *
    * @throws \Exception
    */
   public function saveProjectXmlProperties(): void
   {
-    $file_overwritten = $this->project_xml_properties->asXML($this->path.'code.xml');
-    if (!$file_overwritten) {
-      throw new \Exception("Can't overwrite code.xml file");
-    }
-
-    $xml_string = file_get_contents($this->path.'code.xml');
-    if (false === $xml_string) {
-      return;
-    }
+    $xml_string = $this->serializeProjectXml();
 
     $xml_string = preg_replace('#<receivedMessage>(.*)&lt;-&gt;ANYTHING</receivedMessage>#',
-      '<receivedMessage>$1&lt;&#x0;-&#x0;&gt;&#x0;ANYTHING&#x0;</receivedMessage>', $xml_string);
+      '<receivedMessage>$1&lt;&#x0;-&#x0;&gt;&#x0;ANYTHING&#x0;</receivedMessage>', $xml_string) ?? $xml_string;
 
     $xml_string = preg_replace('#<receivedMessage>(.*)&lt;-&gt;(.*)</receivedMessage>#',
-      '<receivedMessage>$1&lt;&#x0;-&#x0;&gt;$2</receivedMessage>', (string) $xml_string);
+      '<receivedMessage>$1&lt;&#x0;-&#x0;&gt;$2</receivedMessage>', $xml_string) ?? $xml_string;
 
-    if (null != $xml_string) {
-      file_put_contents($this->path.'code.xml', $xml_string);
-    }
+    new Filesystem()->dumpFile($this->path.'code.xml', $xml_string);
   }
 
   /**
    * based on: http://stackoverflow.com/a/27295688.
    */
-  public function getRemixesData(string $project_id, bool $is_initial_version, ProjectRepository $project_repository, bool $migration_mode = false): array
+  public function getRemixesData(string $project_id, bool $is_initial_version, ProjectRepository $project_repository): array
   {
-    $remixes_string = $migration_mode ? $this->getRemixMigrationUrlsString() : $this->getRemixUrlsString();
+    $remixes_string = $this->getRemixUrlsString();
     $state = RemixUrlParsingState::STARTING;
     $extracted_remixes = [];
     $temp = '';
@@ -358,7 +363,7 @@ class ExtractedCatrobatFile
   {
     $header = $this->project_xml_properties->header;
     if (null === $header) {
-      throw new InvalidCatrobatFileException('errors.xml.missing.header', 509);
+      throw new InvalidCatrobatFileException('errors.xml.header_missing', 509);
     }
 
     return $header;

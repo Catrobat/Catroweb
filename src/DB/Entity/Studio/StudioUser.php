@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'studio_user')]
 #[ORM\Index(name: 'idx_studio_user_status', columns: ['studio', 'status'])]
+#[ORM\UniqueConstraint(name: 'unique_studio_user', columns: ['studio', 'user'])]
 #[ORM\Entity(repositoryClass: StudioUserRepository::class)]
 class StudioUser
 {
@@ -42,9 +43,12 @@ class StudioUser
   #[ORM\ManyToOne(targetEntity: Studio::class, cascade: ['persist'])]
   protected Studio $studio;
 
-  #[ORM\JoinColumn(name: 'activity', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+  /**
+   * Belongs to the member; older rows belong to the admin who let them in. It is deleted with its user's account, and the member stays.
+   */
+  #[ORM\JoinColumn(name: 'activity', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
   #[ORM\OneToOne(targetEntity: StudioActivity::class, cascade: ['persist'])]
-  protected StudioActivity $activity;
+  protected ?StudioActivity $activity = null;
 
   #[ORM\JoinColumn(name: 'user', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
   #[ORM\ManyToOne(targetEntity: User::class, cascade: ['persist'])]
@@ -86,12 +90,12 @@ class StudioUser
     return $this;
   }
 
-  public function getActivity(): StudioActivity
+  public function getActivity(): ?StudioActivity
   {
     return $this->activity;
   }
 
-  public function setActivity(StudioActivity $activity): StudioUser
+  public function setActivity(?StudioActivity $activity): StudioUser
   {
     $this->activity = $activity;
 

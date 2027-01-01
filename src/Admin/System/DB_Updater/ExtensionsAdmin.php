@@ -34,7 +34,7 @@ class ExtensionsAdmin extends AbstractAdmin
       ->remove('acl')
       ->remove('delete')
       ->remove('create')
-      ->add('update_extensions')
+      ->add('update_extensions', methods: ['POST'])
     ;
   }
 

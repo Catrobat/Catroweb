@@ -32,7 +32,7 @@ class VersionValidatorEventListener
   {
     $header = $xml->header;
     if (null === $header) {
-      throw new InvalidCatrobatFileException('errors.xml.missing.header', 509);
+      throw new InvalidCatrobatFileException('errors.xml.header_missing', 509);
     }
 
     if (version_compare((string) $header->catrobatLanguageVersion, self::MIN_LANGUAGE_VERSION, '<')) {
@@ -63,7 +63,7 @@ class VersionValidatorEventListener
 
         break;
       default:
-        throw new InvalidCatrobatFileException('unsupported platform', Response::HTTP_INTERNAL_SERVER_ERROR);
+        throw new InvalidCatrobatFileException('errors.platform.unsupported', Response::HTTP_INTERNAL_SERVER_ERROR);
     }
   }
 }

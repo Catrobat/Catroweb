@@ -44,6 +44,7 @@ doesNotExist: 'İstənilən resurs mövcud deyil.'
 pleaseTryAgain: 'Yenidən cəhd et!'
 tryAgainButton: 'Yenidən cəhd et'
 more: 'daha çox'
+moreOptions: 'Daha çox seçim'
 show-more: 'Daha çox göstər'
 more-information: 'Daha çox məlumat'
 less-information: 'Daha az məlumat'
@@ -153,11 +154,13 @@ project:
     Bəli, sil!
     İmtina et
   my_projects: Layihələrim
+  following: 'İzlədiyiniz şəxslərdən yenilər'
   trending: 'Trend layihələr'
   popular: 'Populyar layihələr'
   random: 'Təsadüfi layihələr'
   browse:
     explore: 'Layihələri kəşf et'
+    sort: 'Kəşf layihələrini sırala'
     no_projects: 'Hələ heç bir layihə yaratmamısan'
     no_explore: 'Layihə tapılmadı'
     load_more: 'Daha çox yüklə'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Layihələr müəyyən müddət aktivlik olmadıqda avtomatik silinir. Saxlanma müddətini uzatmaq üçün daha çox endirmə topla və ya mütəmadi daxil ol.'
     tooltip_protected: 'Bu layihə qorunur və avtomatik silinməyəcək.'
   downloads: '%downloads% endirmə'
+  recent_downloads: 'Son 30 gün: %downloads%'
+  recent_downloads_scope: 'Yalnız hesabına daxil olmuş istifadəçilər'
   views: '%views% baxış'
   likes:
     likersTitle: 'Bu layihəyə reaksiya verənlər'
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: 'E-poçt ünvanını təsdiqlə'
   welcome: 'Catrobat-a xoş gəldin!'
   greeting: 'Qeydiyyatdan keçdiyin üçün təşəkkürlər! Başlamaq üçün e-poçt ünvanını təsdiqlə.'
-  message: 'E-poçtunu təsdiqləmək üçün aşağıdakı düyməyə klik et. Bu link %time% tarixinədək etibarlıdır və yalnız bir dəfə istifadə oluna bilər.'
+  message: 'E-poçtunu təsdiqləmək üçün aşağıdakı düyməyə klik et. Bu link 24 saat etibarlıdır və yalnız bir dəfə istifadə oluna bilər.'
   button: 'E-poçt ünvanını təsdiqlə'
   ignore: 'Əgər Catrobat hesabı yaratmamısansa, bu e-poçtu nəzərə almaya bilərsən.'
   autoDelete: 'Təsdiqlənməmiş hesablar 30 gündən sonra avtomatik silinir.'
@@ -285,7 +290,7 @@ parent:
       text: 'Aİ-nin uşaqların müdafiəsi qaydalarına (GDPR) və COPPA-ya görə sənin bu hüquqların var: uşağın haqqında saxladığımız məlumatlara baxmaq, həmin məlumatların surətini istəmək, razılığını istənilən vaxt geri götürmək (bu, hesabı məhdudlaşdırır) və uşağının hesabının və bütün əlaqəli məlumatların birdəfəlik silinməsini tələb etmək.'
     minorRestrictions:
       title: 'Azyaşlı hesablarına hansı məhdudiyyətlər tətbiq olunur?'
-      text: '16 yaşdan kiçik istifadəçilər rəy yaza və oxuya, digər istifadəçiləri izləyə və ya uşaqlar üçün uyğun olmayan kimi işarələnmiş məzmuna baxa bilməz. Onlar yenə də layihələr yarada və yükləyə, açıq layihələrə baxa və layihələrə bəyənmə ilə reaksiya verə bilərlər. Bu məhdudiyyətlər təhlükəsiz öyrənmə mühiti yaratmaq üçündür.'
+      text: '14 yaşdan kiçik istifadəçilər rəy yaza və oxuya, digər istifadəçiləri izləyə və ya uşaqlar üçün uyğun olmayan kimi işarələnmiş məzmuna baxa bilməz. Onlar yenə də layihələr yarada və yükləyə, açıq layihələrə baxa və layihələrə bəyənmə ilə reaksiya verə bilərlər. Bu məhdudiyyətlər təhlükəsiz öyrənmə mühiti yaratmaq üçündür.'
     manageButton: 'Uşağının hesabını idarə et'
   portal:
     title: 'Valideyn Portalı'
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: 'Media kitabxanası'
   studio: 'Studiyalar'
   language: 'Dil'
+  noLanguageOptionsAvailable: Mövcud dil yoxdur
 login:
   login: Giriş
+  commentsHint: Rəyləri oxumaq və yazmaq üçün daxil ol
   button:
     loginNow: 'İndi daxil ol'
     createAccount: 'Hesab yarat'
@@ -440,6 +447,7 @@ login:
     or: "və ya"
   passOrUser: 'Şifrən və ya istifadəçi adın yanlışdır.'
   accountSuspended: 'Hesabın dayandırılıb. Bunun səhv olduğunu düşünürsənsə, dəstək xidməti ilə əlaqə saxla.'
+  tooManyAttempts: 'Çox sayda cəhd. Bir neçə dəqiqə gözlə və yenidən cəhd et.'
   recoverPassSend: 'Sənə e-poçt göndərildi. Gələnlər qutunu yoxla.'
   alreadyReset: 'Bu istifadəçi üçün şifrə son 24 saat ərzində artıq istənilib.'
   username: İstifadəçi adı
@@ -465,6 +473,10 @@ registration:
     helpTitle: 'E-poçt gəlmədi?'
     hint: 'Spam qovluğunu yoxla. Link 24 saat etibarlıdır.'
     resendButton: 'Təsdiq e-poçtunu yenidən göndər'
+    wrongEmail: 'Səhv e-poçt ünvanı daxil etdin?'
+    changeButton: 'E-poçt ünvanını dəyiş'
+    changed: 'Hazırdır! Düzəltdiyin ünvana yeni təsdiq e-poçtu göndərdik.'
+    rateLimited: 'Bu gün e-poçt ünvanını çox dəfə dəyişdin. Sabah yenidən yoxla.'
   consentPending:
     title: 'Valideyn razılığı gözlənilir'
     message: 'E-poçtun təsdiqləndi! Platformadan tam istifadə etməzdən əvvəl valideynin və ya qəyyumun razılıq verməlidir.'
@@ -473,6 +485,9 @@ registration:
     hint: 'Valideynindən spam qovluğunu yoxlamasını xahiş et. Link 24 saat etibarlıdır.'
     resendButton: 'Razılıq e-poçtunu yenidən göndər'
     wrongEmail: 'Valideynin e-poçtunu səhv yazmısan?'
+    newEmailPlaceholder: Valideynin yeni e-poçtu
+    changeButton: E-poçtu dəyiş
+    afterConsent: "Valideynin artıq razılıq verib? Əlavə e-poçt göndərilmir. Davam etmək üçün sadəcə bu səhifəni yenilə."
   consentRevoked:
     title: 'Valideyn razılığı geri götürüldü'
     message: 'Valideynin və ya qəyyumun hesabın üçün razılığı geri götürüb. Razılıq yenidən verilənədək hesabının funksiyaları məhdud olacaq.'
@@ -532,6 +547,8 @@ user:
     this_week: 'Bu həftənin ən yaxşı yaradıcıları'
     points: 'xal'
 api:
+  comment:
+    messageTooLong: 'Şərh çox uzundur'
   registerUser:
     emailMissing: 'E-poçt yoxdur'
     emailEmpty: 'E-poçt boş ola bilməz'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: '14 yaşdan kiçik istifadəçilər üçün valideyn e-poçtu tələb olunur'
     parentEmailInvalid: 'Valideyn e-poçtu etibarsızdır'
     parentEmailSameAsUser: 'Valideyn e-poçtu sənin öz e-poçt ünvanından fərqli olmalıdır'
+    aboutTooLong: '"Haqqımda" mətni çox uzundur'
+    currentlyWorkingOnTooLong: '"Hazırda üzərində işlədiyim" mətni çox uzundur'
   updateUser:
     currentPasswordMissing: 'Cari şifrə yoxdur'
     currentPasswordWrong: 'Cari şifrə yanlışdır'
@@ -597,6 +616,7 @@ admin:
     removableObjects: 'Silinə bilən obyektlər'
 recommender:
   moreFromThisUser: '%username% istifadəçisindən daha çox'
+  similarProjects: Oxşar layihələr
 codeview:
   title: 'Kod görünüşü'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: 'Deyəsən layihə bildirişin yoxdur.'
   studio-deletion-warning:
     message: '"%studio_name%" studiyanda heç bir layihə yoxdur və 90 gündür orada heç nə baş verməyib. Layihə əlavə etməsən, %days% gün sonra silinəcək.'
+    requester: 'Qoşulmaq üçün sorğu göndərdiyin "%studio_name%" studiyasında heç bir layihə yoxdur və 90 gündür orada heç nə baş verməyib. Studiya %days% gün sonra sorğunla birlikdə silinəcək.'
   project-files-lost:
     message: 'Server xətası səbəbindən %count% layihənin faylları itdi: %projects%. Onları Pocket Code-dan yenidən yükləyənə qədər gizli qalacaqlar. 14 gün ərzində yenidən yüklənməyən layihələr silinəcək.'
     more: 'və daha %count%'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'Gizlədilmiş məzmun, onu düzəltməsən və ya etiraz etməsən, gizlədildikdən %days% gün sonra silinəcək.'
   moderation-hidden:
     message: 'Moderator sənin məzmunun haqqında şikayəti yoxladı və cəmiyyət qaydalarımızı pozduğu üçün onu gizlətdi.'
+  moderation-avatar-removed:
+    message: 'Profil şəklin silindi, çünki böyüklər üçün məzmuna bənzəyirdi. Başqa bir şəkil yükləyə bilərsən.'
+  report-result:
+    accepted:
+      project: 'Bir layihə haqqında şikayətin yoxlanıldı və qəbul edildi.'
+      comment: 'Bir şərh haqqında şikayətin yoxlanıldı və qəbul edildi.'
+      user: 'Bir istifadəçi haqqında şikayətin yoxlanıldı və qəbul edildi.'
+      studio: 'Bir studiya haqqında şikayətin yoxlanıldı və qəbul edildi.'
+    rejected:
+      project: 'Bir layihə haqqında şikayətin yoxlanıldı və rədd edildi.'
+      comment: 'Bir şərh haqqında şikayətin yoxlanıldı və rədd edildi.'
+      user: 'Bir istifadəçi haqqında şikayətin yoxlanıldı və rədd edildi.'
+      studio: 'Bir studiya haqqında şikayətin yoxlanıldı və rədd edildi.'
+  appeal-result:
+    approved:
+      project: '"%name%" layihən ilə bağlı etirazın təsdiq edildi.'
+      comment: '"%name%" şərhin ilə bağlı etirazın təsdiq edildi.'
+      user: '"%name%" profilin ilə bağlı etirazın təsdiq edildi.'
+      studio: '"%name%" studiyası ilə bağlı etirazın təsdiq edildi.'
+    rejected:
+      project: '"%name%" layihən ilə bağlı etirazın rədd edildi.'
+      comment: '"%name%" şərhin ilə bağlı etirazın rədd edildi.'
+      user: '"%name%" profilin ilə bağlı etirazın rədd edildi.'
+      studio: '"%name%" studiyası ilə bağlı etirazın rədd edildi.'
+    visible: 'Məzmunun yenidən görünür.'
+    suspended: 'Hesabın artıq dayandırılmış olmadıqda məzmunun yenidən görünəcək.'
+    note: 'Səbəb: %note%'
   moderation-reason:
     image: '{1}Bir şəkil (%names%) böyüklər üçün məzmuna bənzəyirdi.|]1,Inf]Bəzi şəkillər (%names%) böyüklər üçün məzmuna bənzəyirdi.'
     screenshot: 'Ekran görüntüsü böyüklər üçün məzmuna bənzəyirdi.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Açıqlama'
       toggle_allow_comments: 'Rəylər'
       toggle_privacy: 'Açıq'
+      save_success: Parametrlər saxlanıldı.
+      save_error: Parametrləri saxlamaq alınmadı.
     banned: 'Bu studiyaya qoşula bilməzsən.'
     invites:
       title: 'Dəvət kodları'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Bu kod etibarlı deyil. Onun müddəti bitmiş və ya ləğv edilmiş ola bilər.'
     banned: 'Bu studiyadan qadağan edilmisən.'
     rate_limited: 'Çox sayda cəhd. Bir neçə dəqiqə gözlə və yenidən cəhd et.'
+  checkout_this_studio: Bu Catrobat studiyasına baxın
 media_library:
   file:
     size: 'Ölçü: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'resurs'
   view_all: 'Hamısına bax'
   back_to_app: 'Tətbiqə qayıt'
+  play_sound: '%name% səsləndir'
 snackbar:
   project_not_found: 'İstənilən layihə mövcud deyil'
   project_not_for_kids: 'Layihə uşaqlar üçün təhlükəsiz olmayan kimi işarələndi!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Əlavə məlumat: additionalInfo'
     feature_1: 'featureName funksiyası maintenanceStart - maintenanceEnd arasında mövcud deyil'
-    feature_2: 'Funksiya'
-    feature_3: 'Funksiya'
+    feature_2: 'featureName funksiyası hazırda mövcud deyil'
 MarkNotForKids: 'Uşaqlar üçün təhlükəsiz deyil kimi işarələ'
 MarkSafeForKids: 'Uşaqlar üçün təhlükəsiz kimi işarələ'
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Bəli, davam et!'
 moderation:
   report:
-    title: 'Bu %content_type% barədə şikayət et'
+    title_project: "Bu layihə barədə şikayət et"
+    title_comment: "Bu şərh barədə şikayət et"
+    title_user: "Bu istifadəçi barədə şikayət et"
+    title_studio: "Bu studiya barədə şikayət et"
+    note_label: "Əlavə təfərrüatlar"
+    select_category: "Zəhmət olmasa, kateqoriya seç"
+    category:
+      copyright: "Müəllif hüququ"
+      sexual_content: "Cinsi məzmun"
+      graphic_violence: "Qrafik zorakılıq"
+      hateful_content: "Nifrət məzmunu"
+      improper_rating: "Yanlış reytinq"
+      spam: "Spam"
+      other: "Digər"
+      inappropriate: "Uyğunsuz"
+      harassment: "Təqib"
+      impersonation: "Başqasının adından çıxış etmə"
+      inappropriate_profile: "Uyğunsuz profil"
+      spam_account: "Spam hesab"
+      inappropriate_content: "Uyğunsuz məzmun"
     reason_placeholder: 'Niyə şikayət etdiyini izah et...'
     submit: 'Şikayəti göndər'
     success: 'Şikayətin göndərildi. Təşəkkürlər.'
@@ -1035,10 +1105,27 @@ moderation:
     unverified: 'Daxil olduğuna və hesabının e-poçtunun təsdiqləndiyinə əmin ol.'
     rate_limited: 'Şikayətləri çox tez göndərirsən. Bir az gözlə və yenidən cəhd et.'
     suspended: 'Hesabın dayandırılıb.'
+  my_reports:
+    title: "Şikayətlərim"
+    all: "Hamısı"
+    pending: "Gözləyir"
+    accepted: "Qəbul edilib"
+    rejected: "Rədd edilib"
+    empty_all: "Hələ heç bir şikayət göndərməmisən."
+    empty_pending: "Gözləyən şikayət yoxdur."
+    empty_accepted: "Qəbul edilmiş şikayət yoxdur."
+    empty_rejected: "Rədd edilmiş şikayət yoxdur."
+    report_project: "Layihə şikayəti"
+    report_comment: "Şərh şikayəti"
+    report_user: "İstifadəçi şikayəti"
+    report_studio: "Studiya şikayəti"
+    category: "Kateqoriya: %category%"
+    resolved: "Həll edilib: %date%"
   appeal:
     button: 'Etiraz et'
     title: 'Bu qərara etiraz et'
     placeholder: 'Bu məzmunun niyə gizlədilməməli olduğunu izah et...'
+    reason_required: 'Etirazının səbəbini yaz.'
     submit: 'Etirazı göndər'
     cancel: "İmtina et"
     success: 'Etirazın baxılmaq üçün göndərildi.'
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Biz səni darıxırıq!'
   content: 'İki ildir ki, "%username%" Catrobat hesabına daxil olmamısan və orada heç bir layihə və ya rəy yoxdur. Cəmiyyətimizi canlı saxlamaq üçün onu %days% gün sonra siləcəyik. Hesabını saxlamaq istəyirsənsə, sadəcə bir dəfə daxil ol.'
   button: 'Hesabımı saxlamaq üçün daxil ol'
+
+emailChanged:
+  subject: 'Catrobat hesabının e-poçt ünvanı dəyişdirildi'
+  content: '"%username%" Catrobat hesabının e-poçt ünvanı indicə dəyişdirildi. Bundan sonra e-poçtlarımızı yeni ünvana göndərəcəyik.'
+  notYou: 'Bu dəyişikliyi sən etməmisənsə, sənə kömək edə bilməyimiz üçün dərhal %supportEmail% ünvanına yaz.'
 
 docs:
   play_example: "Nümunəni oynat"
@@ -1091,6 +1183,8 @@ docs:
   video: "Videonu oynat (YouTube-dan yüklənir)"
   comments: "Şərhlər və məsləhətlər"
   comments_empty: "Hələ şərh yoxdur. Nəsə aydın deyil, yoxsa məsləhətin var? Buraya yaz."
+  show_replies: "Cavabları göstər (%count%)"
+  loading_replies: "Cavablar yüklənir…"
   reference_jump:
     start: "Başla"
     move: "Hərəkət et"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Bu bloku hələ heç kim izah etməyib. İlk izahı sən yaza bilərsən."
     setting: "Bu bloku tətbiqdə görmək üçün ayarlarda “%setting%” seçimini aç."
     empty: "Blok sorğu kitabçası hazırda əlçatan deyil."
+
+registration.rateLimited: 'Çox sayda qeydiyyat cəhdi. Bir az gözləyin və yenidən cəhd edin.'
+resetPassword.rateLimited: 'Şifrə sıfırlama üçün çox sayda cəhd. Bir az gözləyin və yenidən cəhd edin.'
+parent.portal.emailRequired: 'Zəhmət olmasa e-poçt ünvanınızı daxil edin'
+parent.portal.sending: 'Göndərilir...'
+parent.portal.rateLimited: 'Gündə yalnız bir idarəetmə linki istəyə bilərsiniz. Sabah yenidən cəhd edin.'
+errors.name.missing: 'Layihənin adı olmalıdır.'
+errors.name.toolong: 'Layihənin adı çox uzundur.'
+errors.description.toolong: 'Layihənin təsviri çox uzundur.'
+errors.notesAndCredits.toolong: 'Qeydlər və təşəkkürlər çox uzundur.'
+errors.platform.unsupported: 'Bu platforma dəstəklənmir.'
+errors.xml.header_missing: 'Layihə kodunun başlığı yoxdur.'
+errors.file.malware: 'Layihə zərərli proqram ola biləcəyi üçün rədd edildi.'
+errors.file.too_many_files: 'Layihədə çox fayl var.'
+errors.file.too_large_unpacked: 'Layihə açıldıqdan sonra çox böyükdür.'
+api.projectsPost.invalid_file_extension: 'Yanlış fayl növü. Zəhmət olmasa .catrobat faylı yükləyin.'
+api.projectsPost.file_too_large: 'Fayl çox böyükdür. Maksimum ölçü 100 MB-dır.'
+api.registerUser.pictureNsfw: 'Profil şəkliniz yetkinlər üçün məzmuna bənzəyir. Zəhmət olmasa başqa şəkil seçin.'
+studio.details.members_list.demote_confirm_title: 'Bu admin üzv səviyyəsinə endirilsin?'
+studio.details.members_list.demote_confirm: 'Endir'
+studio.overview.admins_cannot_leave: 'Adminlər studiyanı tərk edə bilməz'
+captcha.failed: 'CAPTCHA yoxlaması keçmədi. Yenidən cəhd edin!'
+a11y.back: 'Əvvəlki səhifəyə qayıt'
+a11y.open_sidebar: 'Yan naviqasiya menyusunu aç'
+a11y.search: 'Axtar'
+a11y.save: 'Yadda saxla'
+a11y.slide_of: 'Slayd %current% / %total%'
+a11y.pause_slideshow: 'Slayd şousunu dayandır'
+a11y.play_slideshow: 'Slayd şousunu oxut'

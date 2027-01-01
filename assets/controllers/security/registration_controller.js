@@ -2,6 +2,7 @@ import { extractFieldErrors } from '../../Api/ResponseHelper'
 import { AjaxController } from '../../Components/AjaxController'
 import { showValidationMessage } from '../../Components/TextField'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { ageFromDateOfBirth } from '../../Security/Age.js'
 import { initCaptchaWidget } from '../../Security/CaptchaWidget'
 import { LoginTokenHandler } from '../../Security/LoginTokenHandler'
 
@@ -11,9 +12,13 @@ export default class extends AjaxController {
     baseUrl: String,
     apiPath: String,
     captchaEndpoint: String,
+    rateLimitedMessage: String,
+    captchaFailedMessage: String,
+    errorMessage: String,
   }
 
   captchaWidget = null
+  cleanupBirthDateListeners = null
 
   connect() {
     if (this.captchaEndpointValue) {
@@ -25,20 +30,33 @@ export default class extends AjaxController {
     const dobInput = document.getElementById('date-of-birth')
     const parentSection = document.getElementById('parent-email-section')
     if (dobInput && parentSection) {
-      dobInput.addEventListener('change', () => {
+      const updateParentSection = () => {
         const dob = dobInput.value
-        if (!dob) {
-          parentSection.style.display = 'none'
-          return
+        parentSection.style.display = dob && ageFromDateOfBirth(dob) < 14 ? '' : 'none'
+      }
+      const handleChange = () => {
+        dobInput.setAttribute('aria-invalid', 'false')
+
+        const errorElement = document.getElementById('date-of-birth-error')
+        if (errorElement) {
+          errorElement.textContent = ''
+          errorElement.hidden = true
         }
-        const msPerYear = 365.25 * 24 * 60 * 60 * 1000
-        const age = Math.floor((Date.now() - new Date(dob)) / msPerYear)
-        parentSection.style.display = age < 14 ? '' : 'none'
-      })
+        updateParentSection()
+      }
+      dobInput.addEventListener('change', handleChange)
+      window.addEventListener('pageshow', updateParentSection)
+      this.cleanupBirthDateListeners = () => {
+        dobInput.removeEventListener('change', handleChange)
+        window.removeEventListener('pageshow', updateParentSection)
+      }
+      updateParentSection()
     }
   }
 
   disconnect() {
+    this.cleanupBirthDateListeners?.()
+    this.cleanupBirthDateListeners = null
     this.captchaWidget?.destroy()
     this.captchaWidget = null
   }
@@ -46,16 +64,17 @@ export default class extends AjaxController {
   /**
    * Handle user registration
    *
-   * data-action="click->security--registration#register"
+   * data-action="submit->security--registration#register"
    *
    * @returns {Promise<void>}
    */
-  async register() {
+  async register(event) {
+    event?.preventDefault()
     this.initRegistrationButton()
     this.spinRegistrationButton()
 
     const data = {
-      username: document.getElementById('username').value,
+      username: document.getElementById('username').value.trim(),
       email: document.getElementById('email').value,
       password: document.getElementById('password').value,
       captcha_token: this.captchaWidget?.getToken() ?? '',
@@ -63,24 +82,31 @@ export default class extends AjaxController {
       parent_email: document.getElementById('parent-email').value || undefined,
     }
 
-    const response = await this.fetchPost(this.apiPathValue, data)
-    this.resetRegistrationButton()
+    let response
+    try {
+      response = await this.fetchPost(this.apiPathValue, data)
+    } catch (error) {
+      console.error('Registration request failed:', error)
+      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
+      // The server may have used up the CAPTCHA token before the connection dropped
+      this.captchaWidget?.reset()
+      return
+    } finally {
+      this.resetRegistrationButton()
+    }
+
+    // A CAPTCHA token works only once. Invalid input (422) is rejected before the server uses it.
+    if (![201, 422].includes(response.status)) {
+      this.captchaWidget?.reset()
+    }
 
     if (response.status === 429) {
-      showSnackbar(
-        '#share-snackbar',
-        'Too many registration attempts. Please wait a while and try again.',
-        SnackbarDuration.error,
-      )
+      showSnackbar('#share-snackbar', this.rateLimitedMessageValue, SnackbarDuration.error)
       return
     }
 
     if (response.status === 403) {
-      showSnackbar(
-        '#share-snackbar',
-        'CAPTCHA check did not pass. Please try again!',
-        SnackbarDuration.error,
-      )
+      showSnackbar('#share-snackbar', this.captchaFailedMessageValue, SnackbarDuration.error)
       return
     }
 
@@ -91,20 +117,14 @@ export default class extends AjaxController {
     }
 
     if (response.status === 422) {
-      response.text().then((text) => {
-        this.handleValidationError(text)
-      })
+      this.handleValidationError(await response.text().catch(() => ''))
       return
     }
 
     response.text().then((text) => {
       console.error(`Registration error: ${response.status}${text}`)
     })
-    showSnackbar(
-      '#share-snackbar',
-      'Oops, that did not work. Please try again!',
-      SnackbarDuration.error,
-    )
+    showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
   }
 
   registrationButton = null
@@ -130,12 +150,17 @@ export default class extends AjaxController {
   }
 
   handleValidationError(responseText) {
-    const responseObj = JSON.parse(responseText)
-    const byField = extractFieldErrors(responseObj)
-    showValidationMessage(byField.username, 'username')
-    showValidationMessage(byField.email, 'email')
-    showValidationMessage(byField.password, 'password')
-    showValidationMessage(byField.date_of_birth, 'date-of-birth')
-    showValidationMessage(byField.parent_email, 'parent-email')
+    try {
+      const responseObj = JSON.parse(responseText)
+      const byField = extractFieldErrors(responseObj)
+      showValidationMessage(byField.username, 'username')
+      showValidationMessage(byField.email, 'email')
+      showValidationMessage(byField.password, 'password')
+      showValidationMessage(byField.date_of_birth, 'date-of-birth')
+      showValidationMessage(byField.parent_email, 'parent-email')
+    } catch (error) {
+      console.error('Invalid registration validation response:', error)
+      showSnackbar('#share-snackbar', this.errorMessageValue, SnackbarDuration.error)
+    }
   }
 }

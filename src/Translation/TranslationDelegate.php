@@ -20,10 +20,14 @@ class TranslationDelegate
   private const string JOB_UNSUPPORTED = 'unsupported';
   // Per LibreTranslate call: a 1,300-character description took 42 s on the production container.
   private const int JOB_CALL_TIMEOUT = 120;
-  // A queued job older than this is presumed lost and queued again: longer than a job's three calls can take.
-  private const int JOB_QUEUED_TTL = 3 * self::JOB_CALL_TIMEOUT + 60;
+  // A queued job older than this is presumed lost and queued again: long descriptions/credits split into multiple calls.
+  private const int JOB_QUEUED_TTL = 10 * self::JOB_CALL_TIMEOUT + 60;
   // A failure is reported to the next request within this time.
   private const int JOB_FAILED_TTL = 180;
+  // Finished pieces of a project translation stay cached so a retry only translates missing pieces.
+  private const int PIECE_CACHE_TTL = 86_400;
+  // Comment translations are cached for 30 days.
+  private const int COMMENT_CACHE_TTL = 2_592_000;
 
   public function __construct(
     private readonly ProjectCustomTranslationRepository $project_custom_translation_repository,
@@ -238,13 +242,12 @@ class TranslationDelegate
         continue;
       }
 
-      // LibreTranslateApi logs the failure.
-      $result = $this->api->translate($text, $source, $target_language, self::JOB_CALL_TIMEOUT);
-      if (!$result instanceof TranslationResult) {
+      $field_translation = $this->translateField($text, $source, $target_language);
+      if (null === $field_translation) {
         return false;
       }
 
-      $translated[$field] = $result->translation;
+      $translated[$field] = $field_translation;
     }
 
     $name = $translated['name'] ?? null;
@@ -257,7 +260,39 @@ class TranslationDelegate
     return true;
   }
 
+  private function translateField(string $text, string $source, string $target_language): ?string
+  {
+    $assembled = '';
+    foreach (TextSplitter::split($text) as [$piece, $separator]) {
+      if ('' === trim($piece)) {
+        $assembled .= $piece.$separator;
+        continue;
+      }
+
+      $piece_key = 'project_translation_piece.'.hash('sha256', $source."\0".$target_language."\0".$piece);
+      $item = $this->cache->getItem($piece_key);
+      $cached = $item->get();
+      if ($item->isHit() && is_string($cached)) {
+        $assembled .= $cached.$separator;
+        continue;
+      }
+
+      // LibreTranslateApi logs the failure.
+      $result = $this->api->translate($piece, $source, $target_language, self::JOB_CALL_TIMEOUT);
+      if (!$result instanceof TranslationResult) {
+        return null;
+      }
+
+      $this->cache->save($item->set($result->translation)->expiresAfter(self::PIECE_CACHE_TTL));
+      $assembled .= $result->translation.$separator;
+    }
+
+    return $assembled;
+  }
+
   /**
+   * @phpstan-impure
+   *
    * @throws \InvalidArgumentException
    * @throws UnsupportedLanguageException
    */
@@ -265,7 +300,31 @@ class TranslationDelegate
   {
     [$source_language, $target_language] = $this->machineLanguages($source_language, $target_language);
 
-    return $this->api->translate($text, $source_language, $target_language);
+    $key = 'comment_translation.'.hash('sha256', ($source_language ?? 'auto')."\0".$target_language."\0".$text);
+    $item = $this->cache->getItem($key);
+    $cached = $item->get();
+    if ($item->isHit() && is_array($cached) && is_string($cached['translation'] ?? null)) {
+      $result = new TranslationResult();
+      $result->translation = $cached['translation'];
+      $result->detected_source_language = is_string($cached['detected_source_language'] ?? null) ? $cached['detected_source_language'] : null;
+      $result->cache = LibreTranslateApi::PROVIDER;
+
+      return $result;
+    }
+
+    $result = $this->api->translate($text, $source_language, $target_language);
+    if (!$result instanceof TranslationResult) {
+      return null;
+    }
+
+    if (isset($result->translation) && '' !== trim($result->translation)) {
+      $this->cache->save($item->set([
+        'translation' => $result->translation,
+        'detected_source_language' => $result->detected_source_language,
+      ])->expiresAfter(self::COMMENT_CACHE_TTL));
+    }
+
+    return $result;
   }
 
   /**

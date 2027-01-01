@@ -63,6 +63,29 @@ Feature: Creating a new studio
       }
     """
 
+  Scenario: The name length is counted in characters, not bytes
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have the POST parameters:
+      | name        | value |
+      | name        | 熊猫  |
+      | description | -     |
+    And I request "POST" "/api/studios"
+    Then the response status code should be "422"
+    And the client response should contain "Name too short"
+
+  Scenario: A name of 180 Cyrillic letters is not too long
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have the POST parameters:
+      | name        | value |
+      | name        | яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя |
+      | description | -     |
+    And I request "POST" "/api/studios"
+    Then the response status code should be "201"
+
   Scenario: Creating a studio with a name and description that are too long should result in an error
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
@@ -169,6 +192,25 @@ Feature: Creating a new studio
         "comments_count": 0
       }
     """
+
+  Scenario Outline: A valid cover image is accepted whatever its file extension is
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have the POST parameters:
+      | name        | value            |
+      | name        | New Studio       |
+      | description | with description |
+    And I add the file "galaxy.jpg" from path "Studio" as "image_file" with the client name "<client_name>"
+    And I request "POST" "/api/studios"
+    Then the response status code should be "201"
+    And the client response should contain "-thumb@1x.webp"
+
+    Examples:
+      | client_name |
+      | photo.jfif  |
+      | photo.jpe   |
+      | photo       |
 
   Scenario: Only allow valid images as file upload
     Given I use a valid JWT Bearer token for "Catrobat"

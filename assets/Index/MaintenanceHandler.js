@@ -46,19 +46,19 @@ export class MaintenanceHandler {
     if (featureName) {
       message = message.replace(
         'featureName',
-        `<span class="maintenance-feature-name bold-text">${featureName}</span>`,
+        () => `<span class="maintenance-feature-name bold-text">${featureName}</span>`,
       )
     }
     if (startDate) {
       message = message.replace(
         'maintenanceStart',
-        `<span class="maintenanceStart-start-date bold-text">${escapeHtml(startDate)}</span>`,
+        () => `<span class="maintenanceStart-start-date bold-text">${escapeHtml(startDate)}</span>`,
       )
     }
     if (endDate) {
       message = message.replace(
         'maintenanceEnd',
-        `<span class="maintenanceStart-end-date bold-text">${escapeHtml(endDate)}</span>`,
+        () => `<span class="maintenanceStart-end-date bold-text">${escapeHtml(endDate)}</span>`,
       )
     }
 
@@ -74,7 +74,7 @@ export class MaintenanceHandler {
         '<div class="additional-info-section" id="additional-info-' +
         item.id +
         '" style="display:none;">' +
-        '<span>Additional information: ' +
+        '<span>' +
         escapeHtml(additionalInfo) +
         '</span></div>'
     }
@@ -101,7 +101,7 @@ export class MaintenanceHandler {
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
         el.style.display = 'none'
-        this.sendCloseEvent(item.id, closeUrl)
+        this.sendCloseEvent(item.id, closeUrl, el)
       })
     }
 
@@ -120,11 +120,19 @@ export class MaintenanceHandler {
     this.container.appendChild(el)
   }
 
-  sendCloseEvent(viewId, url) {
+  sendCloseEvent(viewId, url, el) {
     const formData = new FormData()
     formData.append('viewId', viewId)
-    fetch(url, { method: 'POST', credentials: 'same-origin', body: formData }).catch((e) =>
-      console.error('Failed to close maintenance banner:', e),
-    )
+
+    const showAgain = (error) => {
+      el.style.display = ''
+      console.error('Failed to close maintenance banner:', error)
+    }
+
+    fetch(url, { method: 'POST', credentials: 'same-origin', body: formData })
+      .then((response) => {
+        if (!response.ok) showAgain(response.status)
+      })
+      .catch(showAgain)
   }
 }

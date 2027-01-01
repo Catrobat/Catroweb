@@ -2,8 +2,10 @@ import { Controller } from '@hotwired/stimulus'
 import AcceptLanguage from '../../Api/AcceptLanguage'
 import { shareOrCopy } from '../../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
+import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
-import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { replaceSnackbar, SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { handleAccountState403 } from '../../Security/AccountStateErrorHandler'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -24,16 +26,20 @@ export default class extends Controller {
     'exploreStudiosHeader',
     'loadMore',
     'loadMoreMy',
+    'myStudiosRetry',
+    'exploreStudiosRetry',
   ]
 
   connect() {
     this.exploreCursor = null
     this.hasMoreExplore = true
     this.exploreLoading = false
+    this.exploreGeneration = 0
 
     this.myCursor = null
     this.hasMoreMy = true
     this.myLoading = false
+    this.myGeneration = 0
 
     this._readTranslations()
 
@@ -66,6 +72,14 @@ export default class extends Controller {
     }
   }
 
+  retryMyStudios(event) {
+    return withDisabledButton(event.currentTarget, () => this._fetchMyStudios())
+  }
+
+  retryExploreStudios(event) {
+    return withDisabledButton(event.currentTarget, () => this._fetchExploreStudios())
+  }
+
   _readTranslations() {
     this.translations = {
       publicStudios: this.element.dataset.transPublicStudios || 'Public studios',
@@ -82,14 +96,21 @@ export default class extends Controller {
       noJoined: this.element.dataset.transNoJoined || "You haven't joined any studios yet",
       joined: this.element.dataset.transJoined || 'Joined',
       open: this.element.dataset.transOpen || 'Open',
+      moreOptions: this.element.dataset.transMoreOptions || 'More options',
       share: this.element.dataset.transShare || 'Share',
       shareSuccess: this.element.dataset.transShareSuccess || 'Link copied to clipboard!',
       leaveConfirmTitle: this.element.dataset.transLeaveConfirmTitle || 'Leave this studio?',
       cancel: this.element.dataset.transCancel || 'Cancel',
+      adminsCannotLeave:
+        this.element.dataset.transAdminsCannotLeave || 'Admins cannot leave the studio',
       cancelRequest: this.element.dataset.transCancelRequest || 'Cancel Request',
       cancelRequestConfirmTitle:
         this.element.dataset.transCancelRequestConfirmTitle || 'Cancel join request?',
       admin: this.element.dataset.transAdmin || 'Admin',
+      banned: this.element.dataset.transBanned || 'You have been banned from this studio.',
+      error: this.element.dataset.transError || 'Oops, something did not work. Please try again!',
+      unverified: this.element.dataset.transAccountNotVerified,
+      suspended: this.element.dataset.transAccountSuspended,
     }
   }
 
@@ -105,11 +126,20 @@ export default class extends Controller {
     return `<p class="text-muted text-center py-4 studios-empty-message">${escapeHtml(message)}</p>`
   }
 
-  async _fetchMyStudios() {
-    if (this.myLoading || !this.hasMoreMy) {
+  async _fetchMyStudios({ reset = false } = {}) {
+    if (reset) {
+      ++this.myGeneration
+      this.myCursor = null
+      this.hasMoreMy = true
+      if (this.hasMyStudiosTarget) {
+        this.myStudiosTarget.innerHTML = ''
+      }
+    } else if (this.myLoading || !this.hasMoreMy) {
       return
     }
 
+    const generation = this.myGeneration
+    const firstPage = !this.myCursor
     this.myLoading = true
 
     const params = new URLSearchParams({ limit: '20' })
@@ -131,13 +161,16 @@ export default class extends Controller {
         headers: this._buildHeaders(),
       })
 
-      if (!response.ok) {
-        console.error('Failed to fetch my studios:', response.status)
-        this.myLoading = false
+      if (generation !== this.myGeneration) {
+        return
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+      const json = await response.json()
+      if (generation !== this.myGeneration) {
         return
       }
 
-      const json = await response.json()
       const studios = json.data || []
       this.hasMoreMy = json.has_more || false
       this.myCursor = json.next_cursor || null
@@ -145,19 +178,43 @@ export default class extends Controller {
       this._removeSkeletons(this.myStudiosTarget)
       this._appendToSection(this.myStudiosTarget, studios, this.translations.noJoined, true)
       this._updateLoadMoreMyButton()
+      if (firstPage && this.hasMyStudiosRetryTarget) this.myStudiosRetryTarget.hidden = true
     } catch (error) {
-      console.error('Error fetching my studios:', error)
-      this._removeSkeletons(this.myStudiosTarget)
+      if (generation === this.myGeneration) {
+        console.error('Error fetching my studios:', error)
+        if (firstPage) {
+          this.myCursor = null
+          this.hasMoreMy = true
+          this.myStudiosTarget.innerHTML = ''
+          if (this.hasLoadMoreMyTarget) this.loadMoreMyTarget.style.display = 'none'
+          if (this.hasMyStudiosRetryTarget) this.myStudiosRetryTarget.hidden = false
+        }
+        this._showLoadError()
+      }
     } finally {
-      this.myLoading = false
+      if (generation === this.myGeneration) {
+        this.myLoading = false
+        this._removeSkeletons(this.myStudiosTarget)
+      }
     }
   }
 
-  async _fetchExploreStudios() {
-    if (this.exploreLoading || !this.hasMoreExplore) {
+  async _fetchExploreStudios({ reset = false } = {}) {
+    const container = this.isLoggedInValue ? this.exploreStudiosTarget : this.studiosListTarget
+
+    if (reset) {
+      ++this.exploreGeneration
+      this.exploreCursor = null
+      this.hasMoreExplore = true
+      if (container) {
+        container.innerHTML = ''
+      }
+    } else if (this.exploreLoading || !this.hasMoreExplore) {
       return
     }
 
+    const generation = this.exploreGeneration
+    const firstPage = !this.exploreCursor
     this.exploreLoading = true
 
     const params = new URLSearchParams({ limit: '20' })
@@ -165,7 +222,6 @@ export default class extends Controller {
       params.set('cursor', this.exploreCursor)
     }
 
-    const container = this.isLoggedInValue ? this.exploreStudiosTarget : this.studiosListTarget
     const url = `${this.apiBaseUrlValue}/studios?${params.toString()}`
 
     try {
@@ -175,30 +231,53 @@ export default class extends Controller {
         headers: this._buildHeaders(),
       })
 
-      if (!response.ok) {
-        console.error('Failed to fetch studios:', response.status)
-        this.exploreLoading = false
+      if (generation !== this.exploreGeneration) {
+        return
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+      const json = await response.json()
+      if (generation !== this.exploreGeneration) {
         return
       }
 
-      const json = await response.json()
       let studios = json.data || []
       this.hasMoreExplore = json.has_more || false
       this.exploreCursor = json.next_cursor || null
 
       if (this.isLoggedInValue) {
-        studios = studios.filter((s) => s.is_member !== true && s.join_request_status !== 'pending')
+        // Studios with a pending request stay here: My Studios only lists active memberships.
+        studios = studios.filter((s) => s.is_member !== true)
       }
 
       this._removeSkeletons(container)
       this._appendToSection(container, studios, this.translations.noStudios, false)
       this._updateLoadMoreButton()
+      if (firstPage && this.hasExploreStudiosRetryTarget)
+        this.exploreStudiosRetryTarget.hidden = true
     } catch (error) {
-      console.error('Error fetching studios:', error)
-      this._removeSkeletons(container)
+      if (generation === this.exploreGeneration) {
+        console.error('Error fetching studios:', error)
+        if (firstPage) {
+          this.exploreCursor = null
+          this.hasMoreExplore = true
+          container.innerHTML = ''
+          if (this.hasLoadMoreTarget) this.loadMoreTarget.style.display = 'none'
+          if (this.hasExploreStudiosRetryTarget) this.exploreStudiosRetryTarget.hidden = false
+        }
+        this._showLoadError()
+      }
     } finally {
-      this.exploreLoading = false
+      if (generation === this.exploreGeneration) {
+        this.exploreLoading = false
+        this._removeSkeletons(container)
+      }
     }
+  }
+
+  // Replaces instead of queueing: both lists load at once and usually fail together.
+  _showLoadError() {
+    replaceSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
   }
 
   _removeSkeletons(container) {
@@ -239,7 +318,8 @@ export default class extends Controller {
     const isPublic = studio.is_public !== false
     const isMember = studio.is_member === true
     const userRole = studio.user_role || null
-    const joinRequestStatus = studio.join_request_status || null
+    // Join requests only apply to private studios; a leftover one on a public studio is ignored.
+    const joinRequestStatus = isPublic ? null : studio.join_request_status || null
     const isBanned = studio.is_banned === true
 
     const detailUrl = this.studioDetailsPathValue.replace('__ID__', id)
@@ -255,6 +335,12 @@ export default class extends Controller {
       pills +=
         '<span class="studios-list-item--pill studios-list-item--pill-pending">' +
         escapeHtml(this.translations.pending) +
+        '</span>'
+    }
+    if (joinRequestStatus === 'declined') {
+      pills +=
+        '<span class="studios-list-item--pill studios-list-item--pill-declined">' +
+        escapeHtml(this.translations.declined) +
         '</span>'
     }
 
@@ -340,12 +426,16 @@ export default class extends Controller {
       escapeHtml(this.translations.share) +
       '</button>'
 
+    const disabledAttr = this.pendingMembershipActions?.has(studioId) ? ' disabled' : ''
+
     if (this.isLoggedInValue && isMyStudios && isMember && userRole !== 'admin') {
       menuItems +=
         '<div class="projects-list-item--dropdown-divider"></div>' +
         '<button class="projects-list-item--dropdown-item text-danger" data-action="leave" data-studio-id="' +
         escapeAttr(studioId) +
-        '">' +
+        '"' +
+        disabledAttr +
+        '>' +
         '<i class="material-icons">logout</i>' +
         escapeHtml(this.translations.leave) +
         '</button>'
@@ -356,7 +446,9 @@ export default class extends Controller {
         '<div class="projects-list-item--dropdown-divider"></div>' +
         '<button class="projects-list-item--dropdown-item text-danger" data-action="cancel-request" data-studio-id="' +
         escapeAttr(studioId) +
-        '">' +
+        '"' +
+        disabledAttr +
+        '>' +
         '<i class="material-icons">close</i>' +
         escapeHtml(this.translations.cancelRequest) +
         '</button>'
@@ -367,13 +459,16 @@ export default class extends Controller {
       !isMyStudios &&
       !isMember &&
       !isBanned &&
-      joinRequestStatus !== 'pending'
+      joinRequestStatus !== 'pending' &&
+      joinRequestStatus !== 'declined'
     ) {
       menuItems +=
         '<div class="projects-list-item--dropdown-divider"></div>' +
         '<button class="projects-list-item--dropdown-item fw-medium" style="color: var(--primary);" data-action="join" data-studio-id="' +
         escapeAttr(studioId) +
-        '">' +
+        '"' +
+        disabledAttr +
+        '>' +
         '<i class="material-icons" style="color: var(--primary);">group_add</i>' +
         escapeHtml(this.translations.join) +
         '</button>'
@@ -382,10 +477,12 @@ export default class extends Controller {
     return (
       '<div class="studios-list-item--buttons">' +
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-studio-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(this.translations.moreOptions) +
+      '" data-studio-id="' +
       escapeAttr(studioId) +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +
@@ -480,7 +577,22 @@ export default class extends Controller {
     }
   }
 
+  _setMembershipControlsDisabled(studioId, disabled) {
+    this.element
+      ?.querySelectorAll?.(
+        `[data-studio-id="${CSS.escape(studioId)}"][data-action="join"],` +
+          `[data-studio-id="${CSS.escape(studioId)}"][data-action="leave"],` +
+          `[data-studio-id="${CSS.escape(studioId)}"][data-action="cancel-request"]`,
+      )
+      ?.forEach((btn) => {
+        btn.disabled = disabled
+      })
+  }
+
   async _confirmAndLeaveStudio(studioId) {
+    if (this.pendingMembershipActions?.has(studioId)) {
+      return
+    }
     const { default: Swal } = await import('sweetalert2')
     const result = await Swal.fire({
       title: this.translations.leaveConfirmTitle,
@@ -497,6 +609,9 @@ export default class extends Controller {
   }
 
   async _confirmAndCancelRequest(studioId) {
+    if (this.pendingMembershipActions?.has(studioId)) {
+      return
+    }
     const { default: Swal } = await import('sweetalert2')
     const result = await Swal.fire({
       title: this.translations.cancelRequestConfirmTitle,
@@ -517,6 +632,13 @@ export default class extends Controller {
       window.location.href = this.loginPathValue
       return
     }
+
+    this.pendingMembershipActions ??= new Set()
+    if (this.pendingMembershipActions.has(studioId)) {
+      return
+    }
+    this.pendingMembershipActions.add(studioId)
+    this._setMembershipControlsDisabled(studioId, true)
 
     try {
       const response = await fetch(
@@ -544,21 +666,23 @@ export default class extends Controller {
         }
 
         // Re-fetch to get the card with correct user_role and membership state
-        this.myCursor = null
-        this.hasMoreMy = true
-        if (this.hasMyStudiosTarget) {
-          this.myStudiosTarget.innerHTML = ''
-        }
-        await this._fetchMyStudios()
-
-        this._showEmptyExploreIfNeeded()
+        await this._fetchMyStudios({ reset: true })
+        // A private studio now has a pending request and belongs in Explore, not in My Studios
+        await this._resetAndRefetchExplore()
       } else if (response.status === 409) {
         // Already a member
+      } else if (response.status === 403) {
+        await handleAccountState403(response, this.translations, this.translations.banned)
       } else {
         console.error('Join failed:', response.status)
+        showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
       }
     } catch (error) {
       console.error('Join error:', error)
+      showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
+    } finally {
+      this.pendingMembershipActions.delete(studioId)
+      this._setMembershipControlsDisabled(studioId, false)
     }
   }
 
@@ -571,6 +695,13 @@ export default class extends Controller {
       window.location.href = this.loginPathValue
       return
     }
+
+    this.pendingMembershipActions ??= new Set()
+    if (this.pendingMembershipActions.has(studioId)) {
+      return
+    }
+    this.pendingMembershipActions.add(studioId)
+    this._setMembershipControlsDisabled(studioId, true)
 
     try {
       const response = await fetch(
@@ -586,12 +717,19 @@ export default class extends Controller {
         this._removeCardFromMyStudios(studioId)
         await this._resetAndRefetchExplore()
       } else if (isLeave && response.status === 422) {
-        showSnackbar('#share-snackbar', 'Admins cannot leave the studio', SnackbarDuration.error)
+        showSnackbar('#share-snackbar', this.translations.adminsCannotLeave, SnackbarDuration.error)
+      } else if (response.status === 403) {
+        await handleAccountState403(response, this.translations, this.translations.error)
       } else {
         console.error(isLeave ? 'Leave failed:' : 'Cancel request failed:', response.status)
+        showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
       }
     } catch (error) {
       console.error(isLeave ? 'Leave error:' : 'Cancel request error:', error)
+      showSnackbar('#share-snackbar', this.translations.error, SnackbarDuration.error)
+    } finally {
+      this.pendingMembershipActions.delete(studioId)
+      this._setMembershipControlsDisabled(studioId, false)
     }
   }
 
@@ -605,7 +743,10 @@ export default class extends Controller {
       wrapper.remove()
     }
 
-    if (this.myStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0) {
+    if (
+      this.myStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0 &&
+      !this.myStudiosTarget.querySelector('.studios-empty-message')
+    ) {
       this.myStudiosTarget.insertAdjacentHTML(
         'beforeend',
         this._emptyMessageHtml(this.translations.noJoined),
@@ -614,23 +755,7 @@ export default class extends Controller {
   }
 
   async _resetAndRefetchExplore() {
-    this.exploreCursor = null
-    this.hasMoreExplore = true
-    if (this.hasExploreStudiosTarget) {
-      this.exploreStudiosTarget.innerHTML = ''
-    }
-    await this._fetchExploreStudios()
-  }
-
-  _showEmptyExploreIfNeeded() {
-    if (!this.isLoggedInValue || !this.hasExploreStudiosTarget) return
-
-    if (this.exploreStudiosTarget.querySelectorAll('.studios-list-item-wrapper').length === 0) {
-      this.exploreStudiosTarget.insertAdjacentHTML(
-        'beforeend',
-        this._emptyMessageHtml(this.translations.noStudios),
-      )
-    }
+    await this._fetchExploreStudios({ reset: true })
   }
 
   _updateLoadMoreButton() {

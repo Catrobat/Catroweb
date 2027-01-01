@@ -26,6 +26,10 @@ readonly class IncompleteRegistrationListener
     'parental_consent_confirm',
     'request_registration_confirmation_route',
     'registration_confirmation_route',
+    // Password reset: an unverified user must be able to reach it, e.g. after a session ends on the pending page.
+    'app_forgot_password_request',
+    'app_check_email',
+    'app_reset_password',
     'logout',
     'parent_info',
     'parent_portal',

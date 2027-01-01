@@ -161,7 +161,10 @@ const SHARED_INTERACTION = {
   hoverConnectedEdges: false,
   keyboard: {
     enabled: true,
-    bindToWindow: true,
+    // vis-network blocks the default action of its keys (arrows, page keys, - = [ ]), so only while the graph has focus
+    bindToWindow: false,
+    // Otherwise every mouse move over the graph would take the focus away, e.g. from a text field
+    autoFocus: false,
     speed: { x: 24, y: 24, zoom: 0.08 },
   },
   multiselect: false,
@@ -603,10 +606,18 @@ function bindControls(state) {
     }
   })
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      closeActionMenu(state)
+  // Handle Escape before the sidebar's document listener.
+  document.body.addEventListener('keydown', (event) => {
+    if (
+      event.key !== 'Escape' ||
+      event.defaultPrevented ||
+      state.elements.menu.classList.contains('d-none')
+    ) {
+      return
     }
+
+    event.preventDefault()
+    closeActionMenu(state)
   })
 }
 

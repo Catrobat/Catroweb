@@ -8,6 +8,7 @@ export const jsEntries = {
   login_page: './assets/Security/LoginPage.js',
   registration_page: './assets/Security/RegistrationPage.js',
   complete_registration_page: './assets/Security/CompleteRegistrationPage.js',
+  verify_email_pending_page: './assets/Security/VerifyEmailPendingPage.js',
   password_reset_page: './assets/Security/PasswordResetPage.js',
   request_to_reset_password_page: './assets/Security/RequestPasswordResetPage.js',
 
@@ -47,6 +48,9 @@ export const jsEntries = {
 }
 
 export const cssEntries = {
+  // Bootstrap loads before base_layout; right-to-left locales get its mirrored build instead of the default one.
+  bootstrap_ltr: './assets/Layout/Bootstrap.css',
+  bootstrap_rtl: './assets/Layout/BootstrapRtl.css',
   layout_multi_column_article: './assets/Layout/MultiColumnArticle.css',
   twig_bundle_error: './assets/bundles/TwigBundle/Exception/error.css',
   admin_system_management_db_updater_achievements: './assets/User/Achievements.css',

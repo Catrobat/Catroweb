@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\System\Testing\Behat\Context;
 
 use App\System\Testing\Behat\ContextTrait;
-use App\Utils\TimeUtils;
 use Behat\Behat\Context\Context;
 use Behat\Behat\Hook\Scope\AfterStepScope;
 use Behat\Mink\Element\NodeElement;
@@ -217,7 +216,11 @@ class BrowserContext extends MinkContext implements Context
     }
     $this->getSession()->resizeWindow(412, 823);
     $this->getSession()->visit($this->getMinkParameter('base_url'));
-    $this->getSession()->executeScript("localStorage.removeItem('oauthSignIn')");
+    // The browser outlives the scenario: its storage (e.g. the sidebar badge counts kept for 60s in
+    // localStorage) and its HTTP cache (e.g. the per-user "private, max-age=60" notification count)
+    // would show the previous scenario's numbers. localStorage needs a loaded page, hence after visit().
+    $this->getSession()->executeScript('localStorage.clear(); sessionStorage.clear();');
+    $this->sendDevToolsCommand('Network.clearBrowserCache');
   }
 
   private bool $urls_blocked = false;
@@ -252,10 +255,18 @@ class BrowserContext extends MinkContext implements Context
    */
   private function setBlockedUrls(array $patterns): void
   {
+    $this->sendDevToolsCommand('Network.setBlockedURLs', ['urls' => $patterns]);
+  }
+
+  /**
+   * @param array<string, mixed> $params
+   */
+  private function sendDevToolsCommand(string $method, array $params = []): void
+  {
     $driver = $this->getSession()->getDriver();
     // chrome-mink-driver (2.11) has no API for this; its DevTools page connection is private.
     $page = new \ReflectionProperty($driver, 'page')->getValue($driver);
-    $page->send('Network.setBlockedURLs', ['urls' => $patterns]);
+    $page->send($method, $params);
   }
 
   #[\Behat\Step\Given('I start a new session')]
@@ -371,6 +382,16 @@ class BrowserContext extends MinkContext implements Context
     Assert::assertTrue($node->isVisible(), sprintf('Element "%s" is not visible.', $element));
   }
 
+  #[\Behat\Step\Then('/^the element "([^"]*)" should have focus$/')]
+  public function theElementShouldHaveFocus(string $selector): void
+  {
+    $has_focus = $this->getSession()->evaluateScript(sprintf(
+      'return document.activeElement?.matches(%s) ?? false;',
+      json_encode($selector, JSON_THROW_ON_ERROR)
+    ));
+    Assert::assertTrue($has_focus, sprintf('Element "%s" should have focus.', $selector));
+  }
+
   #[\Behat\Step\Given('/^one of the elements "([^"]*)" or "([^"]*)" should be visible$/')]
   public function oneOfTheElementsOrShouldBeVisible(string $firstLocator, string $secondLocator): void
   {
@@ -400,6 +421,33 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->getPage()->find('css', $arg1)->click();
   }
 
+  #[\Behat\Step\When('/^I move the mouse over "([^"]*)"$/')]
+  public function iMoveTheMouseOver(string $selector): void
+  {
+    $element = $this->assertSession()->elementExists('css', $selector);
+    // The driver reads the coordinates right after scrolling, so a smooth scroll would make the mouse miss
+    $this->getSession()->executeScript(sprintf(
+      'document.querySelector(%s).scrollIntoView({block: "center", behavior: "instant"})',
+      json_encode($selector, JSON_THROW_ON_ERROR)
+    ));
+    $element->mouseOver();
+  }
+
+  /**
+   * Two JS click events in one script run (no dblclick event, no visibility or hit test, like "I activate the button").
+   */
+  #[\Behat\Step\When('/^I click "([^"]*)" twice in a row$/')]
+  public function iClickTwiceInARow(string $arg1): void
+  {
+    $arg1 = trim($arg1);
+    $this->assertSession()->elementExists('css', $arg1);
+    // One script run, so the second click arrives before the first request can finish.
+    $this->getSession()->executeScript(sprintf(
+      'for (let i = 0; i < 2; ++i) { document.querySelector(%s).click() }',
+      json_encode($arg1, JSON_THROW_ON_ERROR)
+    ));
+  }
+
   #[\Behat\Step\When('/^I activate the button "([^"]*)"$/')]
   public function iActivateButton(string $selector): void
   {
@@ -407,6 +455,23 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->executeScript(sprintf(
       'document.querySelector(%s).click()',
       json_encode($selector, JSON_THROW_ON_ERROR)
+    ));
+  }
+
+  /**
+   * Replaces window.fetch on the current page: requests whose URL contains :path answer with :status
+   * (0 = network error, the promise rejects); everything else goes through.
+   */
+  #[\Behat\Step\Given('fetch requests to :path answer with status :status')]
+  public function fetchRequestsToAnswerWithStatus(string $path, int $status): void
+  {
+    $this->getSession()->executeScript(sprintf(
+      'const realFetch = window.fetch.bind(window); const path = %s; const status = %d;'
+      .' window.fetch = (url, ...rest) => String(url).includes(path)'
+      .' ? (status === 0 ? Promise.reject(new TypeError("Failed to fetch")) : Promise.resolve(new Response(null, { status })))'
+      .' : realFetch(url, ...rest)',
+      json_encode($path, JSON_THROW_ON_ERROR),
+      $status
     ));
   }
 
@@ -465,34 +530,6 @@ class BrowserContext extends MinkContext implements Context
     }
   }
 
-  #[\Behat\Step\Then('/^I select package "([^"]*)" for media package category$/')]
-  public function iSelectPackageForMediaPackageCategory(string $arg1): void
-  {
-    $this->getSession()->getPage()->find('css', '.select2-selection__rendered')->click();
-
-    $packages = $this->getSession()->getPage()->findAll('css', '.select2-results__options li');
-    foreach ($packages as $package) {
-      if ($package->getText() == $arg1) {
-        $package->click();
-        break;
-      }
-    }
-  }
-
-  #[\Behat\Step\Then('/^I select flavor "([^"]*)" for media package file$/')]
-  public function iSelectFlavorForMediaPackageFile(string $arg1): void
-  {
-    $this->getSession()->getPage()->findAll('css', '.select2-selection__rendered')[1]->click();
-
-    $flavors = $this->getSession()->getPage()->findAll('css', '.select2-results__options li');
-    foreach ($flavors as $flavor) {
-      if ($flavor->getText() == $arg1) {
-        $flavor->click();
-        break;
-      }
-    }
-  }
-
   #[\Behat\Step\Then('/^I select flavor "([^"]*)" for example project/')]
   public function iSelectFlavorForExampleProject(string $arg1): void
   {
@@ -505,34 +542,6 @@ class BrowserContext extends MinkContext implements Context
         break;
       }
     }
-  }
-
-  /**
-   * Checks whether the browser downloaded a file and stored it into the default download directory.
-   * The downloaded file gets deleted after the check.
-   *
-   * @param string $name The name of the file that should have been downloaded
-   *
-   * @throws \Exception when an error occurs during checking if the file has been downloaded
-   */
-  #[\Behat\Step\Then('I should have downloaded a file named ":name"')]
-  public function iShouldHaveDownloadedAFileNamed(string $name): void
-  {
-    $received = false;
-    $file_path = $this->getSymfonyParameterAsString('catrobat.tests.upld-dwnld-dir').'/'.$name;
-
-    $end_time = TimeUtils::getTimestamp() + 5; // Waiting for files to be downloaded times out after 5 seconds
-    while (TimeUtils::getTimestamp() < $end_time) {
-      if (file_exists($file_path)) {
-        $received = true;
-        unlink($file_path);
-        break;
-      }
-
-      usleep(125000);
-    }
-
-    Assert::assertEquals(true, $received, sprintf('File %s hasn\'t been found at location \'%s\'', $name, $file_path));
   }
 
   #[\Behat\Step\Then('/^one of the "(?P<selector>[^"]*)" elements should contain "(?P<value>(?:[^"]|\\\")*)"$/')]
@@ -582,6 +591,12 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->executeScript(
       'window.scrollTo(0, Math.max(document.body.scrollHeight, document.documentElement.scrollHeight));'
     );
+  }
+
+  #[\Behat\Step\When('I scroll to the top of the page')]
+  public function iScrollToTheTopOfThePage(): void
+  {
+    $this->getSession()->executeScript("window.scrollTo({ top: 0, behavior: 'instant' });");
   }
 
   #[\Behat\Step\When('I scroll vertical on :id using a value of :value')]
@@ -679,6 +694,7 @@ class BrowserContext extends MinkContext implements Context
       if (null === $element) {
         $element = $this->getSession()->getPage()->find('css', $locator);
         if (null === $element) {
+          usleep($delay);
           continue;
         }
       }
@@ -792,6 +808,17 @@ class BrowserContext extends MinkContext implements Context
     $this->getSession()->resizeWindow($width, $height);
   }
 
+  /**
+   * A real key press from the browser, so the page's own key handlers decide what it does.
+   */
+  #[\Behat\Step\When('I press escape in the element :selector')]
+  public function iPressEscapeInTheElement(string $selector): void
+  {
+    $element = $this->getSession()->getPage()->find('css', $selector);
+    Assert::assertNotNull($element, sprintf('Element "%s" not found.', $selector));
+    $element->keyDown(27);
+  }
+
   #[\Behat\Step\Then('I take a visual snapshot :name')]
   public function iTakeAVisualSnapshot(string $name): void
   {
@@ -817,22 +844,5 @@ class BrowserContext extends MinkContext implements Context
       mkdir($dir, 0o777, true);
     }
     file_put_contents($dir.'/'.$name.'.png', $this->getSession()->getScreenshot());
-  }
-
-  #[\Behat\Step\When('/^I get page content$/')]
-  public function iGetPageContent(): never
-  {
-    var_dump($this->getSession()->getPage()->getContent());
-    exit;
-  }
-
-  /**
-   * @throws ElementNotFoundException
-   */
-  #[\Behat\Step\Then('/^I click on xpath "([^"]*)"$/')]
-  public function iClickOnXpath(string $arg1): void
-  {
-    $this->assertSession()->elementExists('xpath', $arg1);
-    $this->getSession()->getPage()->find('xpath', $arg1)->click();
   }
 }

@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Table(name: 'studio_join_requests')]
 #[ORM\Index(name: 'idx_join_request_studio_status', columns: ['studio', 'status'])]
+#[ORM\UniqueConstraint(name: 'unique_studio_join_request', columns: ['studio', 'user'])]
 #[ORM\Entity(repositoryClass: StudioJoinRequestRepository::class)]
 class StudioJoinRequest
 {
@@ -40,6 +41,14 @@ class StudioJoinRequest
   #[ORM\Column(type: Types::STRING, length: 20)]
   protected ?string $status = null;
 
+  #[ORM\Column(name: 'created_at', type: 'utc_datetime')]
+  protected \DateTime $created_at;
+
+  public function __construct()
+  {
+    $this->created_at = new \DateTime('now', new \DateTimeZone('UTC'));
+  }
+
   public function getId(): ?string
   {
     return $this->id;
@@ -65,6 +74,18 @@ class StudioJoinRequest
   public function setStudio(Studio $studio): self
   {
     $this->studio = $studio;
+
+    return $this;
+  }
+
+  public function getCreatedAt(): \DateTime
+  {
+    return $this->created_at;
+  }
+
+  public function setCreatedAt(\DateTime $created_at): self
+  {
+    $this->created_at = $created_at;
 
     return $this;
   }

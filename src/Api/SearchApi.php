@@ -6,8 +6,10 @@ namespace App\Api;
 
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Search\SearchApiFacade;
+use App\Api\Services\Search\SearchQuery;
 use App\Api\Traits\CursorPaginationTrait;
 use OpenAPI\Server\Api\SearchApiInterface;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\SearchResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,7 +32,7 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
    * @throws \JsonException
    */
   #[\Override]
-  public function searchGet(string $query, string $type, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|SearchResponse
+  public function searchGet(string $query, string $type, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|ErrorResponse|SearchResponse
   {
     // Elasticsearch only supports offset-based pagination (from/size), not keyset cursors
     $offset = $this->decodeCursorToOffset($cursor);
@@ -43,10 +45,17 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
       return [];
     }
 
-    if ('' === $query || ctype_space($query)) {
+    $words = SearchQuery::words($query);
+    if (null === $words) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return SearchQuery::invalidQueryResponse();
+    }
+    if ([] === $words) {
       return [];
     }
 
+    $query = implode(' ', $words);
     switch ($type) {
       case 'projects':
         $result = $this->searchProjects($query, $limit, $offset);

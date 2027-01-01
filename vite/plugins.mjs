@@ -51,6 +51,9 @@ const PURGE_SAFELIST = [
   /^docs-/,
   /^search-docs__section$/,
   /^(table|thead|tbody|tr|th|td|pre|blockquote|img)$/,
+  // Assembled dynamically in ReportsPage.js and AchievementBadge.js
+  /^report-badge-(pending|accepted|rejected)$/,
+  /^achievement__badge__(coin|banner|banner__text)--popup$/,
 ]
 
 export function purgeCssPlugin({ rootDir }) {

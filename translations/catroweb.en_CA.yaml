@@ -44,6 +44,7 @@ doesNotExist: 'The requested resource does not exist.'
 pleaseTryAgain: 'Please try again!'
 tryAgainButton: 'Try again'
 more: 'more'
+moreOptions: 'More options'
 show-more: 'More information'
 more-information: 'More information'
 less-information: 'Less information'
@@ -153,11 +154,13 @@ project:
     Yes, delete it!
     Cancel
   my_projects: My shared projects
+  following: 'New from people you follow'
   trending: Trending projects
   popular: Popular projects
   random: Random projects
   browse:
     explore: 'Explore Projects'
+    sort: 'Sort explore projects'
     no_projects: "You haven't created any projects yet"
     no_explore: 'No projects found'
     load_more: 'Load More'
@@ -169,13 +172,15 @@ project:
     tooltip: 'Projects are automatically removed after a period of inactivity. Get more downloads or log in regularly to extend retention.'
     tooltip_protected: 'This project is protected and will not be automatically deleted.'
   downloads: '%downloads% downloads'
+  recent_downloads: '%downloads% in 30 days'
+  recent_downloads_scope: 'Signed-in users only'
   views: '%views% views'
   likes:
     likersTitle: "People who reacted to that project"
     all: "All"
   updateAppHeaderDownload: Download not possible
   updateAppTextDownload: Please update your app to the newest version. Be aware that not all Android features are already available on IOS.
-  checkout_this_project: Checkout this Catrobat project
+  checkout_this_project: Check out this Catrobat project
   comments: Comments
   send: Send
   delete: Delete
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: "Verify your email address"
   welcome: "Welcome to Catrobat!"
   greeting: "Thanks for signing up! Please verify your email address to get started."
-  message: "Click the button below to confirm your email. This link is valid until %time% and can only be used once."
+  message: "Click the button below to confirm your email. This link is valid for 24 hours and can only be used once."
   button: "Verify Email Address"
   ignore: "If you did not create a Catrobat account, you can safely ignore this email."
   autoDelete: "Unverified accounts are automatically deleted after 30 days."
@@ -285,7 +290,7 @@ parent:
       text: "Under EU child protection regulations (GDPR) and COPPA, you have the right to: review the data we hold about your child, request a copy of that data, revoke your consent at any time (which restricts the account), and request permanent deletion of your child's account and all associated data."
     minorRestrictions:
       title: "What restrictions apply to minor accounts?"
-      text: "Users under 16 cannot post or read comments, follow other users, or view content marked as not suitable for children. They can still create and upload projects, browse public projects, and react to projects with likes. These restrictions are in place to provide a safe learning environment."
+      text: "Users under 14 cannot post or read comments, follow other users, or view content marked as not suitable for children. They can still create and upload projects, browse public projects, and react to projects with likes. These restrictions are in place to provide a safe learning environment."
     manageButton: "Manage Your Child's Account"
   portal:
     title: "Parent Portal"
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: Media library
   studio: Studios
   language: Language
+  noLanguageOptionsAvailable: No languages available
 login:
   login: Login
+  commentsHint: Log in to read and write comments
   button:
     loginNow: Login now
     createAccount: Create account
@@ -440,6 +447,7 @@ login:
     or: "or"
   passOrUser: Your password or username was incorrect.
   accountSuspended: 'Your account has been suspended. If you believe this is an error, please contact support.'
+  tooManyAttempts: 'Too many attempts. Please wait a few minutes and try again.'
   recoverPassSend: An email was sent to your email address. Please check your inbox.
   alreadyReset: The password for this user has already been requested within the last 24 hours.
   username: Username
@@ -465,6 +473,10 @@ registration:
     helpTitle: "Didn't get the email?"
     hint: "Check your spam folder. The link is valid for 24 hours."
     resendButton: "Resend verification email"
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: "Waiting for parental consent"
     message: "Your email is verified! Before you can fully use the platform, a parent or guardian needs to give consent."
@@ -473,6 +485,9 @@ registration:
     hint: "Ask your parent to check their spam folder. The link is valid for 24 hours."
     resendButton: "Resend consent email"
     wrongEmail: "Entered the wrong parent email?"
+    newEmailPlaceholder: New parent email
+    changeButton: Change email
+    afterConsent: "Has your parent already agreed? No extra email is sent. Just reload this page to continue."
   consentRevoked:
     title: "Parental consent was revoked"
     message: "Your parent or guardian has revoked consent for your account. Your account has limited functionality until consent is granted again."
@@ -532,6 +547,8 @@ user:
     this_week: 'Top creators this week'
     points: 'points'
 api:
+  comment:
+    messageTooLong: 'Comment too long'
   registerUser:
     emailMissing: 'Email missing'
     emailEmpty: 'Email cannot be empty'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: "Parent email is required for users under 14"
     parentEmailInvalid: "Parent email is invalid"
     parentEmailSameAsUser: "Parent email must be different from your own email address"
+    aboutTooLong: '"About me" is too long'
+    currentlyWorkingOnTooLong: '"Currently working on" is too long'
   updateUser:
     currentPasswordMissing: "Current password is missing"
     currentPasswordWrong: "Current password is wrong"
@@ -597,6 +616,7 @@ admin:
     removableObjects: Removable objects
 recommender:
   moreFromThisUser: More from %username%
+  similarProjects: Similar projects
 codeview:
   title: 'Code View'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: "It looks like you don't have any project notifications."
   studio-deletion-warning:
     message: 'Your studio "%studio_name%" has no projects and nothing happened in it for 90 days. It will be deleted in %days% days unless you add a project.'
+    requester: 'The studio "%studio_name%" you asked to join has no projects and nothing happened in it for 90 days. It will be deleted in %days% days, and your request with it.'
   project-files-lost:
     message: 'A server error lost the files of %count% of your projects: %projects%. They are hidden until you upload them again from Pocket Code. Projects that are not uploaded again within 14 days will be deleted.'
     more: 'and %count% more'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'The hidden content will be deleted %days% days after it was hidden unless you fix it or appeal.'
   moderation-hidden:
     message: 'A moderator reviewed a report about your content and hid it because it breaks our community rules.'
+  moderation-avatar-removed:
+    message: 'Your profile picture was removed because it looked like adult content. You can upload a different one.'
+  report-result:
+    accepted:
+      project: 'Your report regarding a project has been reviewed and accepted.'
+      comment: 'Your report regarding a comment has been reviewed and accepted.'
+      user: 'Your report regarding a user has been reviewed and accepted.'
+      studio: 'Your report regarding a studio has been reviewed and accepted.'
+    rejected:
+      project: 'Your report regarding a project has been reviewed and rejected.'
+      comment: 'Your report regarding a comment has been reviewed and rejected.'
+      user: 'Your report regarding a user has been reviewed and rejected.'
+      studio: 'Your report regarding a studio has been reviewed and rejected.'
+  appeal-result:
+    approved:
+      project: 'Your appeal for your project "%name%" has been approved.'
+      comment: 'Your appeal for your comment "%name%" has been approved.'
+      user: 'Your appeal for your profile "%name%" has been approved.'
+      studio: 'Your appeal for the studio "%name%" has been approved.'
+    rejected:
+      project: 'Your appeal for your project "%name%" has been rejected.'
+      comment: 'Your appeal for your comment "%name%" has been rejected.'
+      user: 'Your appeal for your profile "%name%" has been rejected.'
+      studio: 'Your appeal for the studio "%name%" has been rejected.'
+    visible: 'Your content is now visible again.'
+    suspended: 'Your content will be visible again when your account is no longer suspended.'
+    note: 'Reason: %note%'
   moderation-reason:
     image: '{1}An image (%names%) looked like adult content.|]1,Inf]Some images (%names%) looked like adult content.'
     screenshot: 'The screenshot looked like adult content.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Description'
       toggle_allow_comments: 'Comments'
       toggle_privacy: 'Public'
+      save_success: Settings saved.
+      save_error: Failed to save settings.
     banned: 'You can''t join this studio.'
     invites:
       title: 'Invite codes'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'This code is not valid. It may have expired or been revoked.'
     banned: 'You have been banned from this studio.'
     rate_limited: 'Too many attempts. Please wait a few minutes and try again.'
+  checkout_this_studio: Check out this Catrobat studio
 media_library:
   file:
     size: 'Size: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'assets'
   view_all: 'View all'
   back_to_app: 'Back to app'
+  play_sound: 'Play %name%'
 snackbar:
   project_not_found: 'The requested project is not available'
   project_not_for_kids: 'The project was marked as not safe for kids!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Additional information: additionalInfo'
     feature_1: 'The Feature featureName is not available from maintenanceStart until maintenanceEnd'
-    feature_2: 'The Feature'
-    feature_3: 'The Feature'
+    feature_2: 'The Feature featureName is currently not available'
 MarkNotForKids: Mark as not safe for kids
 MarkSafeForKids: Mark as safe for kids
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Yes, proceed!'
 moderation:
   report:
-    title: "Report this %content_type%"
+    title_project: "Report this project"
+    title_comment: "Report this comment"
+    title_user: "Report this user"
+    title_studio: "Report this studio"
+    note_label: "Additional details"
+    select_category: "Please select a category"
+    category:
+      copyright: "Copyright"
+      sexual_content: "Sexual content"
+      graphic_violence: "Graphic violence"
+      hateful_content: "Hateful content"
+      improper_rating: "Improper rating"
+      spam: "Spam"
+      other: "Other"
+      inappropriate: "Inappropriate"
+      harassment: "Harassment"
+      impersonation: "Impersonation"
+      inappropriate_profile: "Inappropriate profile"
+      spam_account: "Spam account"
+      inappropriate_content: "Inappropriate content"
     reason_placeholder: "Please describe why you're reporting this..."
     submit: "Submit Report"
     success: "Your report has been submitted. Thank you."
@@ -1035,10 +1105,27 @@ moderation:
     unverified: "Please make sure you are logged in and your account's email is verified."
     rate_limited: "You're submitting reports too quickly. Please wait and try again."
     suspended: "Your account is suspended."
+  my_reports:
+    title: "My Reports"
+    all: "All"
+    pending: "Pending"
+    accepted: "Accepted"
+    rejected: "Rejected"
+    empty_all: "You haven't filed any reports yet."
+    empty_pending: "No pending reports."
+    empty_accepted: "No accepted reports."
+    empty_rejected: "No rejected reports."
+    report_project: "Project report"
+    report_comment: "Comment report"
+    report_user: "User report"
+    report_studio: "Studio report"
+    category: "Category: %category%"
+    resolved: "Resolved: %date%"
   appeal:
     button: "Appeal"
     title: "Appeal this decision"
     placeholder: "Explain why this content should not be hidden..."
+    reason_required: 'Please provide a reason for your appeal.'
     submit: "Submit Appeal"
     cancel: "Cancel"
     success: "Your appeal has been submitted for review."
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'We miss you!'
   content: 'You have not logged in to your Catrobat account "%username%" for two years and it has no projects or comments. To keep our community lively, we will delete it in %days% days. If you want to keep it, just log in once.'
   button: 'Log in to keep my account'
+
+emailChanged:
+  subject: 'The email address of your Catrobat account was changed'
+  content: 'The email address of your Catrobat account "%username%" was just changed. From now on, we will send our emails to the new address.'
+  notYou: 'If you did not make this change, write to us at %supportEmail% right away so we can help you.'
 
 docs:
   play_example: "Play an example"
@@ -1091,6 +1183,8 @@ docs:
   video: "Play video (loads from YouTube)"
   comments: "Comments and tips"
   comments_empty: "No comments yet. Is something unclear, or do you have a tip? Write it here."
+  show_replies: "Show replies (%count%)"
+  loading_replies: "Loading replies…"
   reference_jump:
     start: "Start"
     move: "Move"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Nobody has explained this brick yet. You can write the first explanation."
     setting: "To see this brick in the app, turn on “%setting%” in the settings."
     empty: "The brick reference is not available right now."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

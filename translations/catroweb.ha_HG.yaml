@@ -44,6 +44,7 @@ doesNotExist: "Abin da aka nema babu shi."
 pleaseTryAgain: "Don Allah sake gwadawa!"
 tryAgainButton: "Sake gwadawa"
 more: "ƙari"
+moreOptions: 'Ƙarin zaɓuka'
 show-more: 'More information'
 more-information: "Ƙarin bayani"
 less-information: "Ƙarancin bayani"
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "Ka tabbata kana son goge wannan sharhi?"
   deleteAccountConfirmation: "Goge asusu?\nKa tabbata kana son goge asusunka? Wannan zai goge ayyukan da ka ɗora da sharhinka ma!\nBabu hanyar dawo da abin da ka yi!\nEh, goge shi!\nSoke\n"
   my_projects: "Ayyukana da na raba"
+  following: 'Sabbi daga mutanen da kuke bi'
   trending: "Ayyuka masu tasowa"
   popular: "Shahararrun ayyuka"
   random: "Ayyukan bazuwar"
   browse:
     explore: "Bincika Ayyuka"
+    sort: 'Rarraba ayyukan bincike'
     no_projects: "Har yanzu ba ka ƙirƙiri wani aiki ba"
     no_explore: "Ba a sami ayyuka ba"
     load_more: "Loda Ƙari"
@@ -152,6 +155,8 @@ project:
     tooltip: "Ana cire ayyuka ta atomatik bayan wani lokaci na rashin aiki. Samu ƙarin saukewa ko shiga akai-akai don tsawaita adanawa."
     tooltip_protected: "An kare wannan aikin kuma ba za a goge shi ta atomatik ba."
   downloads: "Saukewa %downloads%"
+  recent_downloads: 'Kwanaki 30 da suka gabata: %downloads%'
+  recent_downloads_scope: 'Masu amfani da suka shiga asusunsu kawai'
   views: "Kallo %views%"
   likes:
     likersTitle: "Mutanen da suka yi martani ga wannan aikin"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "Tabbatar da adireshin imel ɗinka"
   welcome: "Barka da zuwa Catrobat!"
   greeting: "Na gode da yin rajista! Don Allah tabbatar da adireshin imel ɗinka don farawa."
-  message: "Danna maɓallin da ke ƙasa don tabbatar da imel ɗinka. Wannan hanyar haɗi tana aiki har zuwa %time% kuma za a iya amfani da ita sau ɗaya kawai."
+  message: "Danna maɓallin da ke ƙasa don tabbatar da imel ɗinka. Wannan hanyar haɗi tana aiki na awanni 24 kuma za a iya amfani da ita sau ɗaya kawai."
   button: "Tabbatar da Adireshin Imel"
   ignore: "Idan ba kai ka ƙirƙiri asusun Catrobat ba, za ka iya watsi da wannan imel."
   autoDelete: "Ana goge asusun da ba a tabbatar ba ta atomatik bayan kwanaki 30."
@@ -268,7 +273,7 @@ parent:
       text: "Ƙarƙashin dokokin kare yara na EU (GDPR) da COPPA, kana da haƙƙin: duba bayanan da muke riƙe game da ɗanka, neman kwafin waɗannan bayanai, janye izininka a kowane lokaci (wanda zai takaita asusun), da neman goge asusun ɗanka da duk bayanan da ke da alaƙa har abada."
     minorRestrictions:
       title: "Waɗanne iyakoki ne ke aiki ga asusun ƙananan yara?"
-      text: "Masu amfani ƙasa da shekara 16 ba za su iya rubuta ko karanta sharhi ba, bin wasu masu amfani, ko duba abubuwan da aka yiwa alamar ba su dace da yara ba. Har yanzu za su iya ƙirƙira da ɗora ayyuka, bincika ayyukan jama'a, da yin martani ga ayyuka. Waɗannan iyakoki suna nan don samar da yanayin koyo mai aminci."
+      text: "Masu amfani ƙasa da shekara 14 ba za su iya rubuta ko karanta sharhi ba, bin wasu masu amfani, ko duba abubuwan da aka yiwa alamar ba su dace da yara ba. Har yanzu za su iya ƙirƙira da ɗora ayyuka, bincika ayyukan jama'a, da yin martani ga ayyuka. Waɗannan iyakoki suna nan don samar da yanayin koyo mai aminci."
     manageButton: "Sarrafa Asusun Ɗanka"
   portal:
     title: "Shafin Iyaye"
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: "Ɗakin kafofin watsa labarai"
   studio: "Situdiyo"
   language: "Harshe"
+  noLanguageOptionsAvailable: Babu harsunan da ake da su
 login:
   login: "Shiga"
+  commentsHint: Shiga don karantawa da rubuta sharhi
   button:
     loginNow: "Shiga yanzu"
     createAccount: "Ƙirƙiri asusu"
@@ -420,6 +427,7 @@ login:
     or: "ko"
   passOrUser: "Kalmar sirrinka ko sunan mai amfani ba daidai ba ne."
   accountSuspended: "An dakatar da asusunka. Idan kana ganin kuskure ne, don Allah tuntuɓi tallafi."
+  tooManyAttempts: 'Ƙoƙari da yawa. Don Allah jira ''yan mintuna ka sake gwadawa.'
   recoverPassSend: "An aika imel zuwa adireshin imel ɗinka. Don Allah duba akwatin saƙonka."
   alreadyReset: "An riga an nemi kalmar sirri don wannan mai amfani a cikin awanni 24 da suka gabata."
   username: "Sunan mai amfani"
@@ -445,6 +453,10 @@ registration:
     helpTitle: "Ba ka sami imel ba?"
     hint: "Duba babban fayil na spam. Hanyar haɗin tana aiki na awanni 24."
     resendButton: "Sake aika imel na tabbatarwa"
+    wrongEmail: 'Ka shigar da adireshin imel mara kyau?'
+    changeButton: 'Canja adireshin imel'
+    changed: 'An gama! Mun aika sabon imel na tabbatarwa zuwa adireshin da aka gyara.'
+    rateLimited: 'Ka canja adireshin imel naka sau da yawa a yau. Don Allah sake gwadawa gobe.'
   consentPending:
     title: "Ana jiran izinin iyaye"
     message: "An tabbatar da imel ɗinka! Kafin ka iya amfani da dandalin gaba ɗaya, iyaye ko mai kula yana buƙatar ba da izini."
@@ -453,6 +465,9 @@ registration:
     hint: "Ka tambayi iyayenka su duba babban fayil na spam. Hanyar haɗin tana aiki na awanni 24."
     resendButton: "Sake aika imel na izini"
     wrongEmail: "Ka shigar da imel na iyaye ba daidai ba?"
+    newEmailPlaceholder: Sabon imel na iyaye
+    changeButton: Canja imel
+    afterConsent: "Iyayenka sun riga sun amince? Ba a aika wani ƙarin imel. Kawai sake loda wannan shafin don ci gaba."
   consentRevoked:
     title: "An janye izinin iyaye"
     message: "Iyayenka ko mai kula da kai ya janye izini don asusunka. Asusunka yana da iyakantaccen aiki har sai an sake ba da izini."
@@ -510,6 +525,8 @@ user:
     this_week: 'Manyan masu ƙirƙira na wannan makon'
     points: 'maki'
 api:
+  comment:
+    messageTooLong: 'Sharhi ya yi tsayi da yawa'
   registerUser:
     emailMissing: "Babu imel"
     emailEmpty: "Imel ba zai zama fanko ba"
@@ -535,6 +552,8 @@ api:
     parentEmailMissing: "Ana buƙatar imel na iyaye ga masu amfani ƙasa da shekara 14"
     parentEmailInvalid: "Imel na iyaye bai inganta ba"
     parentEmailSameAsUser: "Imel na iyaye dole ya bambanta da naka adireshin imel"
+    aboutTooLong: '"Game da ni" ya yi tsayi da yawa'
+    currentlyWorkingOnTooLong: '"Abin da nake aiki a kai yanzu" ya yi tsayi da yawa'
   updateUser:
     currentPasswordMissing: "Babu kalmar sirri ta yanzu"
     currentPasswordWrong: "Kalmar sirri ta yanzu ba daidai ba ce"
@@ -575,6 +594,7 @@ admin:
     removableObjects: "Abubuwan da za a iya cirewa"
 recommender:
   moreFromThisUser: "Ƙari daga %username%"
+  similarProjects: Ayyuka masu kama
 codeview:
   title: 'Code View'
 codeView:
@@ -666,6 +686,7 @@ catro-notifications:
   noProjects: "Da alama ba ka da sanarwar ayyuka."
   studio-deletion-warning:
     message: 'Situdiyonka "%studio_name%" ba shi da ayyuka kuma babu abin da ya faru a cikinsa tsawon kwanaki 90. Za a goge shi cikin kwanaki %days% sai dai idan ka ƙara aiki.'
+    requester: 'Situdiyon "%studio_name%" da ka nemi shiga ba shi da ayyuka kuma babu abin da ya faru a cikinsa tsawon kwanaki 90. Za a goge shi cikin kwanaki %days% tare da buƙatarka.'
   project-files-lost:
     message: 'Kuskuren sabar ya sa fayilolin %count% daga cikin ayyukanka sun ɓace: %projects%. An ɓoye su har sai ka sake ɗora su daga Pocket Code. Ayyukan da ba a sake ɗora su ba cikin kwanaki 14 za a goge su.'
     more: 'da ƙarin %count%'
@@ -674,6 +695,33 @@ catro-notifications:
     deletion: 'Za a goge abin da aka ɓoye kwanaki %days% bayan an ɓoye shi sai dai idan ka gyara shi ko ka ɗaukaka ƙara.'
   moderation-hidden:
     message: 'Mai daidaitawa ya duba rahoto game da abin da ka saka kuma ya ɓoye shi saboda ya karya dokokin al''ummarmu.'
+  moderation-avatar-removed:
+    message: 'An cire hoton bayanin martabarka saboda ya yi kama da abin manya. Kana iya ɗora wani.'
+  report-result:
+    accepted:
+      project: 'An duba rahotonka game da wani aiki kuma an karɓa.'
+      comment: 'An duba rahotonka game da wani sharhi kuma an karɓa.'
+      user: 'An duba rahotonka game da wani mai amfani kuma an karɓa.'
+      studio: 'An duba rahotonka game da wani studio kuma an karɓa.'
+    rejected:
+      project: 'An duba rahotonka game da wani aiki kuma an ƙi.'
+      comment: 'An duba rahotonka game da wani sharhi kuma an ƙi.'
+      user: 'An duba rahotonka game da wani mai amfani kuma an ƙi.'
+      studio: 'An duba rahotonka game da wani studio kuma an ƙi.'
+  appeal-result:
+    approved:
+      project: 'An amince da ɗaukaka ƙararka game da aikinka "%name%".'
+      comment: 'An amince da ɗaukaka ƙararka game da sharhinka "%name%".'
+      user: 'An amince da ɗaukaka ƙararka game da bayaninka "%name%".'
+      studio: 'An amince da ɗaukaka ƙararka game da studio "%name%".'
+    rejected:
+      project: 'An ƙi ɗaukaka ƙararka game da aikinka "%name%".'
+      comment: 'An ƙi ɗaukaka ƙararka game da sharhinka "%name%".'
+      user: 'An ƙi ɗaukaka ƙararka game da bayaninka "%name%".'
+      studio: 'An ƙi ɗaukaka ƙararka game da studio "%name%".'
+    visible: 'Yanzu ana iya ganin abin da ka wallafa kuma.'
+    suspended: 'Za a sake ganin abin da ka wallafa idan an daina dakatar da asusunka.'
+    note: 'Dalili: %note%'
   moderation-reason:
     image: '{1}Wani hoto (%names%) ya yi kama da abin manya.|]1,Inf]Wasu hotuna (%names%) sun yi kama da abin manya.'
     screenshot: 'Hoton allo ya yi kama da abin manya.'
@@ -944,6 +992,8 @@ studio:
       studio_description: "Bayani"
       toggle_allow_comments: "Sharhi"
       toggle_privacy: "Na jama'a"
+      save_success: An adana saitunan.
+      save_error: An kasa adana saitunan.
     banned: 'Ba za ka iya shiga wannan situdiyo ba.'
     invites:
       title: 'Lambobin gayyata'
@@ -967,6 +1017,7 @@ studio:
     invalid: 'Wannan lambar ba ta da inganci. Wataƙila wa''adinta ya ƙare ko an soke ta.'
     banned: 'An hana ka shiga wannan situdiyo.'
     rate_limited: 'Ƙoƙari da yawa. Don Allah jira ''yan mintuna ka sake gwadawa.'
+  checkout_this_studio: Duba wannan situdiyon Catrobat
 media_library:
   file:
     size: "Girma: %size%"
@@ -981,6 +1032,7 @@ media_library:
   assets_count: "kayayyaki"
   view_all: "Duba duka"
   back_to_app: "Koma manhaja"
+  play_sound: 'Kunna %name%'
 snackbar:
   project_not_found: "Aikin da aka nema baya samuwa"
   project_not_for_kids: "An yiwa aikin alamar bai dace da yara ba!"
@@ -992,8 +1044,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Ƙarin bayani: additionalInfo"
     feature_1: "Fasalin featureName baya samuwa daga maintenanceStart har zuwa maintenanceEnd"
-    feature_2: "Fasalin"
-    feature_3: "Fasalin"
+    feature_2: 'Siffar featureName ba ta samuwa a halin yanzu'
 MarkNotForKids: "Yiwa alamar bai dace da yara ba"
 MarkSafeForKids: "Yiwa alamar ya dace da yara"
 notForKids:
@@ -1003,7 +1054,26 @@ notForKids:
   confirmYes: "Eh, ci gaba!"
 moderation:
   report:
-    title: "Kai rahoton wannan %content_type%"
+    title_project: "Kai rahoton wannan aikin"
+    title_comment: "Kai rahoton wannan sharhi"
+    title_user: "Kai rahoton wannan mai amfani"
+    title_studio: "Kai rahoton wannan studio"
+    note_label: "Ƙarin bayani"
+    select_category: "Da fatan za a zaɓi rukuni"
+    category:
+      copyright: "Haƙƙin mallaka"
+      sexual_content: "Abun ciki na jima'i"
+      graphic_violence: "Tashin hankali mai tsanani"
+      hateful_content: "Abun ciki na ƙiyayya"
+      improper_rating: "Kima mara dacewa"
+      spam: "Spam"
+      other: "Wani"
+      inappropriate: "Bai dace ba"
+      harassment: "Cin zarafi"
+      impersonation: "Yin kama da wani"
+      inappropriate_profile: "Bayanan martaba mara dacewa"
+      spam_account: "Asusun spam"
+      inappropriate_content: "Abun ciki mara dacewa"
     reason_placeholder: "Don Allah bayyana dalilin da yasa kake kai rahoton wannan..."
     submit: "Aika Rahoto"
     success: "An aika rahotonka. Na gode."
@@ -1013,10 +1083,27 @@ moderation:
     unverified: "Don Allah tabbatar ka shiga kuma an tabbatar da imel na asusunka."
     rate_limited: "Kana aika rahotanni da sauri sosai. Don Allah jira ka sake gwadawa."
     suspended: "An dakatar da asusunka."
+  my_reports:
+    title: "Rahotannina"
+    all: "Duka"
+    pending: "Masu jira"
+    accepted: "An karɓa"
+    rejected: "An ƙi"
+    empty_all: "Har yanzu ba ka kai wani rahoto ba."
+    empty_pending: "Babu rahotanni masu jira."
+    empty_accepted: "Babu rahotannin da aka karɓa."
+    empty_rejected: "Babu rahotannin da aka ƙi."
+    report_project: "Rahoton aiki"
+    report_comment: "Rahoton sharhi"
+    report_user: "Rahoton mai amfani"
+    report_studio: "Rahoton studio"
+    category: "Rukuni: %category%"
+    resolved: "An warware: %date%"
   appeal:
     button: "Ɗaukaka ƙara"
     title: "Ɗaukaka ƙara kan wannan hukunci"
     placeholder: "Bayyana dalilin da yasa bai kamata a ɓoye wannan abun ba..."
+    reason_required: 'Ka bayar da dalilin ƙararka.'
     submit: "Aika Ƙara"
     cancel: "Soke"
     success: "An aika ƙararka don dubawa."
@@ -1041,6 +1128,11 @@ inactiveAccount:
   title: 'Muna kewar ka!'
   content: 'Ba ka shiga asusunka na Catrobat "%username%" ba tsawon shekaru biyu, kuma ba shi da ayyuka ko sharhi. Don al''ummarmu ta ci gaba da kasancewa mai rai, za mu goge shi cikin kwanaki %days%. Idan kana son ka riƙe shi, kawai ka shiga sau ɗaya.'
   button: 'Shiga don riƙe asusuna'
+
+emailChanged:
+  subject: 'An canza adireshin imel na asusunka na Catrobat'
+  content: 'An canza adireshin imel na asusunka na Catrobat "%username%" yanzu. Daga yanzu za mu aika imel ɗinmu zuwa sabon adireshin.'
+  notYou: 'Idan ba kai ka yi wannan canjin ba, ka rubuto mana nan take a %supportEmail% domin mu taimaka maka.'
 
 docs:
   play_example: "Kunna misali"
@@ -1069,6 +1161,8 @@ docs:
   video: "Kunna bidiyo (yana lodawa daga YouTube)"
   comments: "Sharhi da shawarwari"
   comments_empty: "Babu sharhi tukuna. Akwai abin da bai fito fili ba, ko kana da shawara? Rubuta shi a nan."
+  show_replies: "Nuna amsoshi (%count%)"
+  loading_replies: "Ana loda amsoshi…"
   reference_jump:
     start: "Fara"
     move: "Motsa"
@@ -1085,3 +1179,32 @@ docs:
     no_prose: "Babu wanda ya bayyana wannan bulo tukuna. Kai za ka iya rubuta bayani na farko."
     setting: "Don ganin wannan bulo a cikin manhaja, kunna “%setting%” a cikin saituna."
     empty: "Bayanin bulo-bulo ba ya samuwa yanzu."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

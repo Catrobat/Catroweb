@@ -6,7 +6,8 @@ function broadcastNotification() {
 
   const apiUrl = container.dataset.apiUrl
 
-  document.querySelectorAll('.btn').forEach((button) => {
+  // Only the send button: the admin layout has other .btn elements, e.g. the sidebar search
+  container.querySelectorAll('.btn').forEach((button) => {
     button.addEventListener('click', () => {
       const resultBox = document.querySelector('.resultBox')
       resultBox.innerHTML = ''
@@ -25,7 +26,7 @@ function broadcastNotification() {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, _token: container.dataset.csrfToken }),
       })
         .then((response) => response.json().then((data) => ({ ok: response.ok, data })))
         .then(({ ok, data }) => {

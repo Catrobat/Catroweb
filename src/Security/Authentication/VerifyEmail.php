@@ -10,7 +10,6 @@ use App\Utils\TimeUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
@@ -28,7 +27,6 @@ class VerifyEmail
     protected MailerAdapter $mailer,
     protected TranslatorInterface $translator,
     protected ParameterBagInterface $parameter_bag,
-    protected RouterInterface $router,
     protected EntityManagerInterface $entityManager,
     private readonly UrlGeneratorInterface $url_generator)
   {
@@ -62,9 +60,6 @@ class VerifyEmail
       'signedUrl' => $this->signature_components->getSignedUrl(),
       'deleteUrl' => $this->delete_url,
       'user' => $this->user,
-      'expire' => new \DateTime($this->signature_components->getExpiresAt()->format('Y-m-d H:i:s'))
-        ->setTimezone(new \DateTimeZone('Europe/Vienna'))
-        ->format('H:i'),
     ];
   }
 

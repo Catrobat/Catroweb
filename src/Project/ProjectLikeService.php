@@ -38,16 +38,6 @@ class ProjectLikeService
     }
   }
 
-  public function likeTypeCount(string $project_id, int $type): int
-  {
-    return $this->project_like_repository->likeTypeCount($project_id, $type);
-  }
-
-  public function totalLikeCount(string $project_id): int
-  {
-    return $this->project_like_repository->totalLikeCount($project_id);
-  }
-
   /**
    * @return array<int, int> map of type_id => count
    */

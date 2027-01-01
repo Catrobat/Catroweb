@@ -31,10 +31,15 @@ jobs:
         with:
           ref: main
 
+      # From the latest release, not .env: a scheduled release (scheduled_release.yaml) does not bump .env
       - name: Calculate new version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          current=$(grep -oP "(?<=APP_VERSION=')[0-9]+\.[0-9]+\.[0-9]+" .env)
+          current=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          current=${current#v}
           major=$(echo "$current" | cut -d. -f1)
           minor=$(echo "$current" | cut -d. -f2)
           patch=$(echo "$current" | cut -d. -f3)
@@ -43,8 +48,17 @@ jobs:
           if [[ "$major" -ne "$cy" || "$minor" -ne "$cm" ]]; then
             patch=-1
           fi
-          new="${cy}.${cm}.$((patch + 1))"
-          echo "new_version=$new" >> "$GITHUB_OUTPUT"
+          # A tag or release (drafts and scheduled prereleases included) already holding the version moves it on
+          for _ in $(seq 20); do
+            patch=$((patch + 1))
+            new="${cy}.${cm}.${patch}"
+            if ! gh release view "v$new" > /dev/null 2>&1 && ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$new" > /dev/null 2>&1; then
+              echo "new_version=$new" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::No free version after 20 tries"
+          exit 1
 
       - name: Bump version in .env
         run: |

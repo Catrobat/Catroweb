@@ -1,5 +1,6 @@
 :root {
-  --primary: #442a66;
+  --primary: light-dark(#442a66, #b79ae0);
+  --primary-bg: #442a66;
   --on-primary: #fff;
   --color-primary: hsl(266deg 42% 28%);
   --color-primary-h: 266;

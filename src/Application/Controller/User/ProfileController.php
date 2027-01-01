@@ -46,7 +46,9 @@ class ProfileController extends AbstractController
         return $this->redirectToRoute('index');
       }
 
-      if ($user->getProfileHidden() && !$this->isGranted('ROLE_ADMIN')) {
+      /** @var User|null $viewer */
+      $viewer = $this->getUser();
+      if (!$this->user_manager->canAccessProfile($user, $viewer)) {
         return $this->redirectToRoute('index');
       }
 

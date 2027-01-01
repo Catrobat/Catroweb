@@ -7,10 +7,12 @@ use Doctrine\DBAL\Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class InfoController extends AbstractController
 {
   #[Route(path: 'info/php', methods: ['GET'])]
+  #[IsGranted('ROLE_SUPER_ADMIN')]
   public function phpInfo(): void
   {
     phpinfo();

@@ -10,6 +10,7 @@ Feature:
   Scenario: Login and logout
     Given I am on homepage
     And I wait for the page to be loaded
+    And I open the menu
     Then I should see an "#btn-login" element
     When I click "#btn-login"
     And I wait for the page to be loaded
@@ -20,11 +21,22 @@ Feature:
     Then I press "Login"
     And I wait for the page to be loaded
     Then I should be logged in
-    And I should see "Catrobat"
+    When I open the menu
+    Then I should see "Catrobat"
     And I should see "Logout"
     When I click "#btn-logout"
     And I wait for the page to be loaded
     Then I should be logged out
+
+  Scenario: Pressing Enter in the password field should log in
+    Given I am on "/app/login"
+    And I wait for the page to be loaded
+    And I fill in "_username" with "Catrobat"
+    And I fill in "_password" with "123456"
+    When I press enter in the element "#password"
+    And I wait for the page to be loaded
+    Then I should be on "/app/"
+    And I should be logged in
 
   Scenario: Try to login with wrong username should fail
     Given I am on "/app/login"
@@ -38,6 +50,7 @@ Feature:
   Scenario: The referer should work even after one failed login
     Given I am on homepage
     And I wait for the page to be loaded
+    And I open the menu
     Then I should see an "#btn-login" element
     When I click "#btn-login"
     And I wait for the page to be loaded

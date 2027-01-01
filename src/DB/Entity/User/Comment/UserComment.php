@@ -26,6 +26,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: UserCommentRepository::class)]
 class UserComment implements \Stringable
 {
+  /** Longest message of a new comment (mirrors maxLength of the comment requests in the API spec). */
+  public const int MAX_TEXT_LENGTH = 5000;
+
   #[ORM\Id]
   #[ORM\GeneratedValue(strategy: 'CUSTOM')]
   #[ORM\CustomIdGenerator(class: MyUuidGenerator::class)]
@@ -173,9 +176,12 @@ class UserComment implements \Stringable
     return $this;
   }
 
+  /**
+   * The author's current name: the column keeps the name from when the comment was posted.
+   */
   public function getUsername(): ?string
   {
-    return $this->username;
+    return $this->user?->getUsername() ?? $this->username;
   }
 
   public function setUsername(string $username): UserComment

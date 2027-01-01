@@ -13,7 +13,7 @@ use App\Project\CodeView\CodeViewExportEventListener;
 use App\Project\CodeView\CodeViewExportStore;
 use App\Project\CodeView\ExportCodeView;
 use App\Project\CodeView\ExportCodeViewHandler;
-use App\Project\Event\ProjectAfterInsertEvent;
+use App\Project\Event\ProjectFilesStoredEvent;
 use App\Project\ProjectManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -183,10 +183,10 @@ class CodeViewExportStoreTest extends TestCase
     $runner->method('getVersion')->willReturn('v1');
     $runner->expects($this->once())->method('export')->willReturn(['scenes' => []]);
     $store = $this->store($runner);
-    $event = $this->createStub(ProjectAfterInsertEvent::class);
+    $event = $this->createStub(ProjectFilesStoredEvent::class);
     $event->method('getProjectEntity')->willReturn($this->project);
 
-    (new CodeViewExportEventListener($store))->onProjectAfterInsert($event);
+    (new CodeViewExportEventListener($store))->onProjectFilesStored($event);
     $this->assertFileDoesNotExist($this->dir.'store/a1b2c3.json', 'not during the upload');
     $this->runQueued($store);
     $this->assertFileExists($this->dir.'store/a1b2c3.json');

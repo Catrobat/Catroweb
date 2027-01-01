@@ -18,6 +18,23 @@ Feature: Users can choose between multiple languages. Text should be automatical
       | OtherUser | 1       | 4    | 01.01.2017 12:00 |
 
 
+  Scenario Outline: The document and alternate link preserve the selected language tag
+    Given I am on homepage
+    And I set the cookie "hl" to "<locale>"
+    When I am on homepage
+    And I wait for the page to be loaded
+    Then I should see an "html[lang='<tag>']" element
+    And I should see a "link[rel='alternate'][hreflang='<tag>']" element
+
+    Examples:
+      | locale  | tag     |
+      | pt_BR   | pt-BR   |
+      | zh_CN   | zh-CN   |
+      | zh_TW   | zh-TW   |
+      | sr_Latn | sr-Latn |
+      | chr_US  | chr-US  |
+      | kab_KAB | kab     |
+
   Scenario: user can choose their language from a dropdown menu in the footer
     Given I am on homepage
     Then the selected language should be "English"
@@ -55,6 +72,19 @@ Feature: Users can choose between multiple languages. Text should be automatical
     And I wait for AJAX to finish
     Then one of the ".project-list__title" elements should contain "Beliebte Projekte"
     And the element "#home-projects__popular" should be visible
+
+  Scenario: Right-to-left languages are laid out from right to left
+    Given I am on the homepage
+    And I wait for the page to be loaded
+    Then the element "html" should have a attribute "dir" with value "ltr"
+    When I switch the language to "Arabic"
+    And I wait for the page to be loaded
+    Then the element "html" should have a attribute "dir" with value "rtl"
+    And the element "html" should have a attribute "lang" with value "ar"
+    And the page should not scroll horizontally
+    When I switch the language to "English"
+    And I wait for the page to be loaded
+    Then the element "html" should have a attribute "dir" with value "ltr"
 
   Scenario: User with selected russian language see details on program page
     Given there are forward remix relations:

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Api;
 
+use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\AuthenticationManager;
 use App\Api\Services\Base\AbstractApiController;
+use App\Api\Services\Base\AbstractRequestValidator;
+use App\Api\Services\Base\TranslatorAwareTrait;
 use App\DB\Entity\Docs\DocPage;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
@@ -32,14 +35,17 @@ use OpenAPI\Server\Model\CommentListResponse;
 use OpenAPI\Server\Model\CommentResponse;
 use OpenAPI\Server\Model\CommentTranslationResponse;
 use OpenAPI\Server\Model\CommentUserInfo;
+use OpenAPI\Server\Model\ErrorResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CommentsApi extends AbstractApiController implements CommentsApiInterface
 {
   use RateLimitTrait;
+  use TranslatorAwareTrait;
 
   private const int DEFAULT_LIMIT = 20;
   private const int MAX_LIMIT = 50;
@@ -61,7 +67,9 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     private readonly DocsLibrary $docs_library,
     private readonly DocsCatalog $docs_catalog,
     private readonly StudioManager $studio_manager,
+    TranslatorInterface $translator,
   ) {
+    $this->initTranslator($translator);
   }
 
   #[\Override]
@@ -119,16 +127,18 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $comment = $this->createComment(
       $user,
       $comment_create_request,
+      $accept_language,
       static fn (UserComment $parent): bool => $parent->getProject()?->getId() === $project_id,
       static fn (UserComment $comment): UserComment => $comment->setProject($project),
       $responseCode,
     );
     if (!$comment instanceof UserComment) {
-      return null;
+      return $comment;
     }
 
     $project_owner = $project->getUser();
-    if ($project_owner instanceof User && $project_owner->getId() !== $user->getId()) {
+    // Minors don't get comments to read, so there is nothing to tell them about.
+    if ($project_owner instanceof User && !$project_owner->isMinor() && $project_owner->getId() !== $user->getId()) {
       $notification = new CommentNotification($project_owner, $comment);
       $comment->setNotification($notification);
       $this->notification_manager->addNotification($notification);
@@ -179,12 +189,13 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $comment = $this->createComment(
       $user,
       $comment_create_request,
+      $accept_language,
       static fn (UserComment $parent): bool => $parent->getDocPath() === $path,
       static fn (UserComment $comment): UserComment => $comment->setDocPath($path),
       $responseCode,
     );
     if (!$comment instanceof UserComment) {
-      return null;
+      return $comment;
     }
 
     // ponytail: every admin is a docs maintainer; a configurable list when admins want fewer notifications.
@@ -239,6 +250,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $comment->setIsDeleted(true);
     $this->entity_manager->persist($comment);
     $this->entity_manager->flush();
+    $this->notification_manager->removeCommentNotifications($comment);
     $responseCode = Response::HTTP_NO_CONTENT;
   }
 
@@ -301,7 +313,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       return null;
     }
 
-    if (!$this->isCommentTargetVisible($comment)) {
+    if (!$this->isCommentTargetVisible($comment) || $this->areCommentsHiddenFromViewer()) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -383,6 +395,10 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
   {
     $response = new CommentListResponse();
     $data = [];
+    if ($this->areCommentsHiddenFromViewer()) {
+      $comments = [];
+      $has_more = false;
+    }
 
     foreach ($comments as $comment_data) {
       $data[] = $this->createCommentResponse($comment_data, $project_id);
@@ -401,6 +417,14 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     return $response;
   }
 
+  /** Comments are only for logged-in users, and hidden from minors. */
+  private function areCommentsHiddenFromViewer(): bool
+  {
+    $viewer = $this->authentication_manager->getAuthenticatedUser();
+
+    return !$viewer instanceof User || $viewer->isMinor();
+  }
+
   private function createCommentResponse(array $comment_data, ?string $project_id): CommentResponse
   {
     $response = new CommentResponse();
@@ -417,7 +441,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     $user_info = new CommentUserInfo();
     $user_info->setId((string) $comment_data['user_id']);
     $user_info->setUsername((string) $comment_data['username']);
-    $user_info->setAvatar($this->user_avatar_service->getVariants($comment_data['user'] ?? null));
+    $user_info->setAvatar($this->user_avatar_service->getVariantsByKey($comment_data['user_avatar_key'] ?? null));
     $user_info->setApproved((bool) ($comment_data['user_approved'] ?? false));
     $response->setUser($user_info);
 
@@ -434,7 +458,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       'is_reported' => $comment->getAutoHidden(),
       'upload_date' => $comment->getUploadDate(),
       'user_id' => $comment->getUser()?->getId(),
-      'user' => $comment->getUser(),
+      'user_avatar_key' => $comment->getUser()?->getAvatarKey(),
       'user_approved' => $comment->getUser()?->isApproved() ?? false,
       'parent_id' => $comment->getParentId(),
       'number_of_replies' => $reply_count,
@@ -460,14 +484,6 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       return null;
     }
 
-    if (!$this->authorization_checker->isGranted('ROLE_ADMIN')
-      && (null === $this->checkUserRateLimit($user, $this->commentBurstLimiter)
-        || null === $this->checkUserRateLimit($user, $this->commentDailyLimiter))) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return null;
-    }
-
     return $user;
   }
 
@@ -477,26 +493,34 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
    * @param callable(UserComment): bool        $same_target whether a parent comment is on this target
    * @param callable(UserComment): UserComment $set_target  puts the new comment on the target
    */
-  private function createComment(User $user, CommentCreateRequest $request, callable $same_target, callable $set_target, int &$responseCode): ?UserComment
+  private function createComment(User $user, CommentCreateRequest $request, string $locale, callable $same_target, callable $set_target, int &$responseCode): UserComment|ErrorResponse|null
   {
-    $message = $this->textSanitizer->sanitize(trim((string) $request->getMessage())) ?? '';
+    $message = trim((string) $request->getMessage());
+    if (!TextSanitizer::isTooLongToSanitize($message, UserComment::MAX_TEXT_LENGTH)) {
+      $message = $this->textSanitizer->sanitize($message) ?? '';
+    }
     if ('' === $message) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
     }
 
+    // Checked on what gets stored: redaction can make a text longer than the request allows.
+    if (AbstractRequestValidator::textLength($message) > UserComment::MAX_TEXT_LENGTH) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return ApiErrorResponse::createValidationModel(['message' => $this->__('api.comment.messageTooLong', [], $locale)]);
+    }
+
     $parent_id = $request->getParentId();
+    if ('' === $parent_id) {
+      $parent_id = null;
+    }
+
     if (null !== $parent_id) {
       $parent_comment = $this->comment_repository->findOneBy(['id' => $parent_id]);
-      if (!$parent_comment instanceof UserComment) {
+      if (!$parent_comment instanceof UserComment || $parent_comment->getIsDeleted()) {
         $responseCode = Response::HTTP_NOT_FOUND;
-
-        return null;
-      }
-
-      if (!$same_target($parent_comment)) {
-        $responseCode = Response::HTTP_BAD_REQUEST;
 
         return null;
       }
@@ -506,6 +530,21 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
 
         return null;
       }
+
+      if (!$same_target($parent_comment) || null !== $parent_comment->getParentId()) {
+        $responseCode = Response::HTTP_BAD_REQUEST;
+
+        return null;
+      }
+    }
+
+    // Consume the token only once the request is valid, so rejected attempts do not use up the comment limit.
+    if (!$this->authorization_checker->isGranted('ROLE_ADMIN')
+      && (null === $this->checkUserRateLimit($user, $this->commentBurstLimiter)
+        || null === $this->checkUserRateLimit($user, $this->commentDailyLimiter))) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
     }
 
     $comment = new UserComment();

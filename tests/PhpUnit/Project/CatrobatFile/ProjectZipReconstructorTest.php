@@ -17,6 +17,9 @@ use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Lock\Key;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 /**
  * @internal
@@ -56,6 +59,7 @@ class ProjectZipReconstructorTest extends TestCase
       $this->createStub(LoggerInterface::class),
       $this->extract_dir,
       $this->zip_dir,
+      new LockFactory(new InMemoryStore()),
     );
   }
 
@@ -95,9 +99,72 @@ class ProjectZipReconstructorTest extends TestCase
   {
     $logger = $this->createMock(LoggerInterface::class);
     $logger->expects($this->never())->method($this->anything());
-    $reconstructor = new ProjectZipReconstructor($this->mapping_repository, $this->store, $logger, $this->extract_dir, $this->zip_dir);
+    $reconstructor = new ProjectZipReconstructor($this->mapping_repository, $this->store, $logger, $this->extract_dir, $this->zip_dir, new LockFactory(new InMemoryStore()));
 
     $this->assertNull($reconstructor->reconstruct('nonexistent-project'));
+  }
+
+  #[Group('unit')]
+  public function testReconstructReturnsNullIfCodeXmlIsMissing(): void
+  {
+    $project_id = 'missing-code-xml';
+    $this->filesystem->mkdir($this->extract_dir.$project_id);
+    $this->mapping_repository->method('findByProjectId')->willReturn([$this->createStub(ProjectAssetMapping::class)]);
+
+    $this->assertNull($this->reconstructor->reconstruct($project_id));
+    $this->assertFileDoesNotExist($this->zip_dir.$project_id.'.catrobat');
+  }
+
+  #[Group('unit')]
+  public function testReconstructReturnsNullIfCodeXmlIsEmpty(): void
+  {
+    $project_id = 'empty-code-xml';
+    $project_extract = $this->extract_dir.$project_id;
+    $this->filesystem->mkdir($project_extract);
+    file_put_contents($project_extract.'/code.xml', '');
+    $this->mapping_repository->method('findByProjectId')->willReturn([$this->createStub(ProjectAssetMapping::class)]);
+
+    $this->assertNull($this->reconstructor->reconstruct($project_id));
+    $this->assertFileDoesNotExist($this->zip_dir.$project_id.'.catrobat');
+  }
+
+  #[Group('unit')]
+  public function testReconstructAcquiresSharedLockAndReturnsZipCreatedWhileWaiting(): void
+  {
+    $project_id = 'locked-project';
+    $zip_path = $this->zip_dir.$project_id.'.catrobat';
+    $seen_lock_names = [];
+
+    $locks = new LockFactory(new class($zip_path, $seen_lock_names) extends InMemoryStore {
+      /** @param list<string> $seen_lock_names */
+      public function __construct(private readonly string $zip_path, private array &$seen_lock_names)
+      {
+      }
+
+      #[\Override]
+      public function save(Key $key): void
+      {
+        $this->seen_lock_names[] = (string) $key;
+        if (!file_exists($this->zip_path)) {
+          file_put_contents($this->zip_path, 'newer-upload-zip');
+        }
+        parent::save($key);
+      }
+    });
+
+    $reconstructor = new ProjectZipReconstructor(
+      $this->mapping_repository,
+      $this->store,
+      $this->createStub(LoggerInterface::class),
+      $this->extract_dir,
+      $this->zip_dir,
+      $locks,
+    );
+
+    $this->assertSame($zip_path, $reconstructor->reconstruct($project_id));
+    $this->assertSame('newer-upload-zip', file_get_contents($zip_path));
+    $this->assertSame([ProjectZipReconstructor::lockName($project_id)], $seen_lock_names);
+    $this->assertSame(strlen('project-zip-') + 2, strlen(ProjectZipReconstructor::lockName($project_id)));
   }
 
   #[Group('unit')]

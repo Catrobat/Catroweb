@@ -8,11 +8,14 @@ use App\Api\Services\Notifications\NotificationsResponseManager;
 use App\DB\Entity\User\Notifications\ModerationNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\Notification\NotificationRepository;
+use App\DB\Enum\ContentType;
 use App\Moderation\ContentVisibilityManager;
 use App\Moderation\ReportProcessor;
+use App\Moderation\ScanContentImagesHandler;
 use App\User\UserAvatarService;
 use OpenAPI\Server\Service\SerializerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -39,7 +42,77 @@ class ModerationWarningNotificationResponseTest extends TestCase
 
   public function testOtherModerationNotificationsAreNotDefaulted(): void
   {
-    self::assertSame('', $this->renderMessage('report_accepted', ''));
+    self::assertSame('', $this->renderMessage('appeal_approved', ''));
+  }
+
+  #[DataProvider('reportResults')]
+  public function testReportResultsAreTranslatedNotShownAsStored(string $action, string $content_type, string $expected): void
+  {
+    self::assertSame($expected, $this->renderMessage($action, 'Stored English text', content_type: $content_type));
+  }
+
+  /**
+   * @return iterable<string, array{string, string, string}>
+   */
+  public static function reportResults(): iterable
+  {
+    foreach (['accepted', 'rejected'] as $result) {
+      foreach (ContentType::cases() as $content_type) {
+        yield $result.' '.$content_type->value => [
+          'report_'.$result,
+          $content_type->value,
+          'catro-notifications.report-result.'.$result.'.'.$content_type->value,
+        ];
+      }
+    }
+  }
+
+  /**
+   * @param array{name?: string|null, note?: string|null, still_hidden?: bool} $appeal
+   */
+  #[DataProvider('appealResults')]
+  public function testAppealResultsAreTranslatedNotShownAsStored(string $action, string $content_type, array $appeal, string $expected): void
+  {
+    self::assertSame($expected, $this->renderMessage($action, 'Stored English text', reason: $appeal, content_type: $content_type));
+  }
+
+  /**
+   * @return iterable<string, array{string, string, array{name?: string|null, note?: string|null, still_hidden?: bool}, string}>
+   */
+  public static function appealResults(): iterable
+  {
+    foreach (ContentType::cases() as $content_type) {
+      yield 'approved '.$content_type->value => [
+        'appeal_approved',
+        $content_type->value,
+        ['name' => 'Game', 'note' => null, 'still_hidden' => false],
+        'catro-notifications.appeal-result.approved.'.$content_type->value.' Game catro-notifications.appeal-result.visible',
+      ];
+    }
+
+    yield 'approved, owner still suspended' => [
+      'appeal_approved',
+      'project',
+      ['name' => 'Game', 'note' => 'Ignored', 'still_hidden' => true],
+      'catro-notifications.appeal-result.approved.project Game catro-notifications.appeal-result.suspended',
+    ];
+    yield 'rejected with a note' => [
+      'appeal_rejected',
+      'comment',
+      ['name' => 'Hello', 'note' => 'Still rude', 'still_hidden' => true],
+      'catro-notifications.appeal-result.rejected.comment Hello catro-notifications.appeal-result.note Still rude',
+    ];
+    yield 'rejected without a note, content gone' => [
+      'appeal_rejected',
+      'studio',
+      ['name' => null, 'note' => null, 'still_hidden' => false],
+      'catro-notifications.appeal-result.rejected.studio …',
+    ];
+  }
+
+  public function testAnAppealResultStoredWithoutItsDataKeepsItsText(): void
+  {
+    self::assertSame('Stored English text', $this->renderMessage('appeal_rejected', 'Stored English text'));
   }
 
   public function testHideWarningOnHiddenContentAnnouncesTheDeletion(): void
@@ -78,6 +151,11 @@ class ModerationWarningNotificationResponseTest extends TestCase
     );
   }
 
+  public function testARemovedProfilePictureIsExplained(): void
+  {
+    self::assertSame('catro-notifications.moderation-avatar-removed.message', $this->renderMessage(ScanContentImagesHandler::NOTIFICATION_AVATAR_REMOVED, ''));
+  }
+
   public function testAnUnknownCategoryAddsNothing(): void
   {
     self::assertSame('Text', $this->renderMessage('auto_hidden', 'Text', reason: ['category' => 'made_up']));
@@ -103,9 +181,9 @@ class ModerationWarningNotificationResponseTest extends TestCase
   }
 
   /**
-   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>}|null $reason
+   * @param array{category?: string, screenshot?: bool, cover?: bool, images?: list<string>, fields?: list<string>, name?: string|null, note?: string|null, still_hidden?: bool}|null $reason
    */
-  private function renderMessage(string $moderation_action, string $message, bool $hidden = false, ?array $reason = null): string
+  private function renderMessage(string $moderation_action, string $message, bool $hidden = false, ?array $reason = null, string $content_type = 'studio'): string
   {
     $translator = $this->createStub(TranslatorInterface::class);
     $translator->method('trans')->willReturnCallback(static fn (string $id, array $parameters = []): string => trim($id.' '.implode(' ', $parameters)));
@@ -123,7 +201,7 @@ class ModerationWarningNotificationResponseTest extends TestCase
       $this->createStub(\App\Docs\DocsLibrary::class),
     );
 
-    $notification = new ModerationNotification(new User(), 'studio', 'studio-id', $moderation_action, $message);
+    $notification = new ModerationNotification(new User(), $content_type, 'content-id', $moderation_action, $message);
     $notification->setModerationReason($reason);
     $data = $manager->createNotificationListResponse([$notification], false, new User())->getData();
     self::assertNotNull($data);

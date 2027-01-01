@@ -10,7 +10,9 @@ for (const tabBar of document.querySelectorAll('md-tabs')) {
 
     if (!activePane) return
 
-    document.querySelector('.show.active')?.classList.remove('show', 'active')
+    for (const tab of tabs) {
+      document.getElementById(tab.getAttribute('aria-controls'))?.classList.remove('show', 'active')
+    }
     activePane.classList.add('show', 'active')
   })
 }

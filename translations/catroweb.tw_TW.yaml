@@ -44,6 +44,7 @@ doesNotExist: 'Adeɛ a wohwehwɛ no nni hɔ.'
 pleaseTryAgain: 'Mesrɛ wo, san bɔ mmɔden!'
 tryAgainButton: 'San bɔ mmɔden'
 more: 'pii'
+moreOptions: 'Nhyehyɛe afoforo'
 show-more: 'More information'
 more-information: 'Nsɛm pii'
 less-information: 'Nsɛm kakra'
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: 'Wo wɔ gyidie sɛ wopɛ sɛ woyi adwenkyerɛ yi fi hɔ?'
   deleteAccountConfirmation: "Yi akawnt fi hɔ?\nWo wɔ gyidie sɛ wopɛ sɛ woyi wo akawnt fi hɔ? Ɛbɛyi wo nnwuma ne w'adwenkyerɛ nyinaa nso afi hɔ!\nKwan biara nni hɔ a wobɛfa so asan de wo nneyɛeɛ aba!\nAane, yi fi hɔ!\nGyae\n"
   my_projects: 'Me nnwuma a mede akyɛ'
+  following: 'Foforo a efi wɔn a wudi wɔn akyi hɔ'
   trending: 'Nnwuma a ɛrekɔ so'
   popular: 'Nnwuma a agye din'
   random: 'Nnwuma biara'
   browse:
     explore: 'Hwehwɛ nnwuma'
+    sort: 'Hyehyɛ nhwehwɛmu nnwuma no'
     no_projects: 'Wonyɛɛ adwuma biara ɛ'
     no_explore: 'Yɛanhu adwuma biara'
     load_more: 'Fa pii bra'
@@ -152,6 +155,8 @@ project:
     tooltip: 'Sɛ wɔamfa nnwuma anyɛ hwee bere bi a, wɔyi fi hɔ. Ma nnipa ntwe pii anaa wura mu daa na ɛntena hɔ nkyɛ.'
     tooltip_protected: 'Wɔabɔ adwuma yi ho ban na wɔrenyi mfi hɔ.'
   downloads: 'Wɔatwe no mprɛ %downloads%'
+  recent_downloads: 'Nna 30 a atwam: %downloads%'
+  recent_downloads_scope: 'Wɔn a wɔakɔ wɔn akɔnte mu nko ara'
   views: 'Wɔahwɛ no mprɛ %views%'
   likes:
     likersTitle: 'Nnipa a wɔamua adwuma no'
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: 'Si wo e-mail address so dua'
   welcome: 'Akwaaba wɔ Catrobat!'
   greeting: 'Yɛda wo ase sɛ woaka yɛn ho! Mesrɛ wo, si wo e-mail address so dua na fi ase.'
-  message: 'Mia button a ɛwɔ aseɛ ha no na si wo e-mail so dua. Link yi bɛyɛ adwuma kɔsi %time% na wobɛtumi de adi dwuma prɛko pɛ.'
+  message: 'Mia button a ɛwɔ aseɛ ha no na si wo e-mail so dua. Link yi bɛyɛ adwuma nnɔnhwerew 24 na wobɛtumi de adi dwuma prɛko pɛ.'
   button: 'Si e-mail address so dua'
   ignore: 'Sɛ ɛnyɛ wo na wobuee Catrobat akawnt a, wobɛtumi apa e-mail yi ho.'
   autoDelete: 'Akawnt a wɔnsii so dua no, wɔyi fi hɔ nna 30 akyi.'
@@ -268,7 +273,7 @@ parent:
       text: 'EU mmofra bammɔ mmara (GDPR) ne COPPA ase no, wowɔ hokwan sɛ: wohwɛ nsɛm a yɛwɔ fa wo ba ho, wobisa saa nsɛm no bi, woyi wo kwan no berɛ biara (na ɛsiw akawnt no kwan), na wobisa sɛ yɛnyi wo ba akawnt ne nsɛm a ɛfa ho nyinaa mfi hɔ koraa.'
     minorRestrictions:
       title: 'Anohyeto bɛn na ɛfa mmofra akawnt ho?'
-      text: 'Wɔn a wɔnnii mfeɛ 16 rentumi nkyerɛw anaa nkenkan adwenkyerɛ, nni afoforɔ akyi, anaa nhwɛ nneɛma a wɔakyerɛ sɛ ɛnfata mmofra. Wɔbɛtumi ayɛ na de nnwuma ato so, ahwɛ badwam nnwuma, na de likes amua nnwuma. Saa anohyeto yi wɔ hɔ sɛnea ɛbɛma sua beaeɛ no ayɛ dwoodwoo.'
+      text: 'Wɔn a wɔnnii mfeɛ 14 rentumi nkyerɛw anaa nkenkan adwenkyerɛ, nni afoforɔ akyi, anaa nhwɛ nneɛma a wɔakyerɛ sɛ ɛnfata mmofra. Wɔbɛtumi ayɛ na de nnwuma ato so, ahwɛ badwam nnwuma, na de likes amua nnwuma. Saa anohyeto yi wɔ hɔ sɛnea ɛbɛma sua beaeɛ no ayɛ dwoodwoo.'
     manageButton: 'Hwɛ wo ba akawnt so'
   portal:
     title: 'Awofoɔ Portal'
@@ -409,14 +414,17 @@ menu:
   mediaLibrary: 'Media korabea'
   studio: 'Studios'
   language: 'Kasa'
+  noLanguageOptionsAvailable: No languages available
 login:
   login: 'Wura mu'
+  commentsHint: Wura mu na kenkan adwenkyerɛ na kyerɛw bi
   button:
     loginNow: 'Wura mu seesei'
     createAccount: 'Bue akawnt'
     forgetPassword: 'Wo werɛ afi ahintasɛm?'
   passOrUser: 'Wo ahintasɛm anaa wo din no nteɛ.'
   accountSuspended: 'Wɔasiw wo akawnt kwan. Sɛ wugye di sɛ ɛyɛ mfomsoɔ a, mesrɛ wo, frɛ support.'
+  tooManyAttempts: 'Woabɔ mmɔden mpɛn pii dodo. Mesrɛ wo, twɛn simma kakra na san bɔ mmɔden.'
   recoverPassSend: 'Yɛde e-mail akɔ wo e-mail address so. Mesrɛ wo, hwɛ wo inbox.'
   alreadyReset: 'Wɔabisa odwumanifoɔ yi ahintasɛm dada nnɔnhwerew 24 a atwam no mu.'
   username: 'Wo din'
@@ -445,6 +453,10 @@ registration:
     helpTitle: 'Wonnyaa e-mail no?'
     hint: 'Hwɛ wo spam folda. Link no bɛyɛ adwuma nnɔnhwerew 24.'
     resendButton: 'San soma e-mail a wode si so dua'
+    wrongEmail: 'Entered the wrong email address?'
+    changeButton: 'Change email address'
+    changed: 'Done! We sent a new verification email to the corrected address.'
+    rateLimited: 'You have changed your email address too often today. Please try again tomorrow.'
   consentPending:
     title: 'Ɛretwɛn awofoɔ kwan'
     message: 'Wɔasi wo e-mail so dua! Ansa na woatumi de beaeɛ no adi dwuma koraa no, ɛsɛ sɛ ɔwofoɔ anaa ɔhwɛfoɔ ma kwan.'
@@ -453,6 +465,9 @@ registration:
     hint: "Ka kyerɛ w'awofoɔ sɛ wɔnhwɛ wɔn spam folda. Link no bɛyɛ adwuma nnɔnhwerew 24."
     resendButton: 'San soma kwan e-mail'
     wrongEmail: 'Wokyerɛw ɔwofoɔ e-mail a ɛnteɛ?'
+    newEmailPlaceholder: New parent email
+    changeButton: Change email
+    afterConsent: "Wo awofoɔ apene so dada? Yɛmmfa e-mail foforɔ biara mmrɛ wo. San bue krataafa yi bio na kɔ so."
   consentRevoked:
     title: 'Wɔayi awofoɔ kwan'
     message: "W'awofoɔ anaa wo ɔhwɛfoɔ ayi kwan a ɔde maa wo akawnt. Wo akawnt rentumi nyɛ biribiara kɔsi sɛ wɔbɛsan ama kwan."
@@ -510,6 +525,8 @@ user:
     this_week: 'Abɔdeyɛfoɔ a wɔdi kan nnawɔtwe yi'
     points: 'nkyerɛnneɛ'
 api:
+  comment:
+    messageTooLong: 'Nsɛm a wɔaka no ware dodo'
   registerUser:
     emailMissing: 'E-mail nni hɔ'
     emailEmpty: 'Ɛnsɛ sɛ e-mail yɛ hunu'
@@ -535,6 +552,8 @@ api:
     parentEmailMissing: 'Ɔwofoɔ e-mail ho hia ma wɔn a wɔnnii mfeɛ 14'
     parentEmailInvalid: 'Ɔwofoɔ e-mail no nteɛ'
     parentEmailSameAsUser: 'Ɛsɛ sɛ ɔwofoɔ e-mail no nyɛ wo ankasa wo e-mail address'
+    aboutTooLong: '"Me ho nsɛm" ware dodo'
+    currentlyWorkingOnTooLong: '"Deɛ meyɛ seesei" ware dodo'
   updateUser:
     currentPasswordMissing: 'Ahintasɛm a ɛwɔ hɔ seesei no nni hɔ'
     currentPasswordWrong: 'Ahintasɛm a ɛwɔ hɔ seesei no nteɛ'
@@ -575,6 +594,7 @@ admin:
     removableObjects: 'Nneɛma a wobɛtumi ayi'
 recommender:
   moreFromThisUser: 'Pii fi %username% hɔ'
+  similarProjects: Ndwuma a ɛsɛ
 codeview:
   title: 'Code View'
 codeView:
@@ -666,6 +686,7 @@ catro-notifications:
   noProjects: 'Ɛte sɛ wonni adwuma nkaebɔ biara.'
   studio-deletion-warning:
     message: 'Wo studio "%studio_name%" nni adwuma biara, na biribiara nkɔɔ so wɔ mu nna 90. Gye sɛ wode adwuma bi bɛka ho, anyɛ saa a wɔbɛyi afi hɔ nna %days% mu.'
+    requester: 'Studio "%studio_name%" a wobisaa sɛ wobɛka ho no nni adwuma biara, na biribiara nkɔɔ so wɔ mu nna 90. Wɔbɛyi afi hɔ nna %days% mu, ne w''abisadeɛ no ka ho.'
   project-files-lost:
     message: 'Server mfomsoɔ bi ama wo nnwuma %count% fael ayera: %projects%. Wɔde besie kosi sɛ wobɛsan de afiri Pocket Code mu ato so. Nnwuma a wɔnsan mfa nto so nna 14 mu no, wɔbɛyi afi hɔ.'
     more: 'ne %count% bio'
@@ -674,6 +695,33 @@ catro-notifications:
     deletion: 'Wɔbɛyi nneɛma a wɔde asie no afi hɔ nna %days% akyi a wɔde siee no, gye sɛ wosiesie anaa wotwa gyinaeɛ no.'
   moderation-hidden:
     message: 'Ɔhwɛfoɔ bi hwɛɛ amaneɛbɔ bi a ɛfa wo nneɛma ho, na ɔde siee ɛfiri sɛ ɛbu yɛn mpɔtam mmara so.'
+  moderation-avatar-removed:
+    message: 'Wɔayi wo profaɛl mfonini no afi hɔ ɛfiri sɛ na ɛte sɛ mpanimfoɔ nneɛma. Wobɛtumi de foforɔ ato so.'
+  report-result:
+    accepted:
+      project: 'Wɔahwɛ amanneɛbɔ a wode faa adwuma bi ho no mu, na wɔagye atom.'
+      comment: 'Wɔahwɛ amanneɛbɔ a wode faa asɛm bi ho no mu, na wɔagye atom.'
+      user: 'Wɔahwɛ amanneɛbɔ a wode faa odwumayɛfoɔ bi ho no mu, na wɔagye atom.'
+      studio: 'Wɔahwɛ amanneɛbɔ a wode faa studio bi ho no mu, na wɔagye atom.'
+    rejected:
+      project: 'Wɔahwɛ amanneɛbɔ a wode faa adwuma bi ho no mu, na wɔapow.'
+      comment: 'Wɔahwɛ amanneɛbɔ a wode faa asɛm bi ho no mu, na wɔapow.'
+      user: 'Wɔahwɛ amanneɛbɔ a wode faa odwumayɛfoɔ bi ho no mu, na wɔapow.'
+      studio: 'Wɔahwɛ amanneɛbɔ a wode faa studio bi ho no mu, na wɔapow.'
+  appeal-result:
+    approved:
+      project: 'Wɔagye wo apiili a ɛfa wo adwuma "%name%" ho no atom.'
+      comment: 'Wɔagye wo apiili a ɛfa wo asɛm "%name%" ho no atom.'
+      user: 'Wɔagye wo apiili a ɛfa wo ho nsɛm "%name%" ho no atom.'
+      studio: 'Wɔagye wo apiili a ɛfa studio "%name%" ho no atom.'
+    rejected:
+      project: 'Wɔapo wo apiili a ɛfa wo adwuma "%name%" ho no.'
+      comment: 'Wɔapo wo apiili a ɛfa wo asɛm "%name%" ho no.'
+      user: 'Wɔapo wo apiili a ɛfa wo ho nsɛm "%name%" ho no.'
+      studio: 'Wɔapo wo apiili a ɛfa studio "%name%" ho no.'
+    visible: 'Seesei wɔsan hu wo nneɛma no bio.'
+    suspended: 'Sɛ wɔnsɛn wo akawnt no bio a, wɔbɛsan ahu wo nneɛma no.'
+    note: 'Nea enti: %note%'
   moderation-reason:
     image: '{1}Mfonini baako (%names%) te sɛ mpanimfoɔ nneɛma.|]1,Inf]Mfonini bi (%names%) te sɛ mpanimfoɔ nneɛma.'
     screenshot: 'Screenshot no te sɛ mpanimfoɔ nneɛma.'
@@ -944,6 +992,8 @@ studio:
       studio_description: 'Nkyerɛmu'
       toggle_allow_comments: 'Adwenkyerɛ'
       toggle_privacy: 'Badwam'
+      save_success: Settings saved.
+      save_error: Failed to save settings.
     banned: 'Wontumi nka saa studio yi ho.'
     invites:
       title: 'Nsɛfrɛ kood'
@@ -967,6 +1017,7 @@ studio:
     invalid: 'Saa kood yi nyɛ papa. Ebia ne berɛ atwam anaa wɔagye asan.'
     banned: 'Wɔapam wo afi saa studio yi mu.'
     rate_limited: 'Woabɔ mmɔden mpɛn pii dodo. Mesrɛ wo, twɛn simma kakra na san bɔ mmɔden.'
+  checkout_this_studio: Check out this Catrobat studio
 media_library:
   file:
     size: 'Kɛseɛ: %size%'
@@ -981,6 +1032,7 @@ media_library:
   assets_count: 'nneɛma'
   view_all: 'Hwɛ ne nyinaa'
   back_to_app: 'San kɔ app no mu'
+  play_sound: 'Bɔ %name%'
 snackbar:
   project_not_found: 'Adwuma a wohwehwɛ no nni hɔ'
   project_not_for_kids: 'Wɔakyerɛ sɛ adwuma no nfata mmofra!'
@@ -992,8 +1044,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Nsɛm foforɔ: additionalInfo'
     feature_1: 'Dwumadie featureName nni hɔ fi maintenanceStart kɔsi maintenanceEnd'
-    feature_2: 'Dwumadie no'
-    feature_3: 'Dwumadie no'
+    feature_2: 'featureName dwumadi no nni hɔ seesei'
 MarkNotForKids: 'Kyerɛ sɛ ɛnfata mmofra'
 MarkSafeForKids: 'Kyerɛ sɛ ɛfata mmofra'
 notForKids:
@@ -1003,7 +1054,26 @@ notForKids:
   confirmYes: 'Aane, kɔ so!'
 moderation:
   report:
-    title: 'Bɔ saa %content_type% yi ho amaneɛ'
+    title_project: "Bɔ adwuma yi ho amaneɛ"
+    title_comment: "Bɔ saa nsɛm yi ho amaneɛ"
+    title_user: "Bɔ saa odwumayɛfoɔ yi ho amaneɛ"
+    title_studio: "Bɔ saa studio yi ho amaneɛ"
+    note_label: "Nsɛm foforɔ"
+    select_category: "Yɛsrɛ wo paw nkyekyɛmu bi"
+    category:
+      copyright: "Kɔpiraeti"
+      sexual_content: "Nna ho nsɛm"
+      graphic_violence: "Basabasayɛ a emu yɛ den"
+      hateful_content: "Nsɛm a ɛde ɔtan ba"
+      improper_rating: "Nkyerɛaseɛ a ɛnteɛ"
+      spam: "Spam"
+      other: "Foforɔ"
+      inappropriate: "Enye"
+      harassment: "Ɔhyɛ"
+      impersonation: "Ɔdannan ne ho ma ɔfoforɔ"
+      inappropriate_profile: "Profile a enye"
+      spam_account: "Spam akawnt"
+      inappropriate_content: "Nsɛm a enye"
     reason_placeholder: 'Mesrɛ wo, kyerɛ deɛ enti a worebɔ ho amaneɛ...'
     submit: 'Fa amaneɛbɔ no kɔ'
     success: "Wɔde w'amaneɛbɔ akɔ. Yɛda wo ase."
@@ -1013,10 +1083,27 @@ moderation:
     unverified: 'Mesrɛ wo, hwɛ sɛ woawura mu na wɔasi wo akawnt e-mail so dua.'
     rate_limited: 'Worebɔ amaneɛ ntɛm dodo. Mesrɛ wo, twɛn na san bɔ mmɔden.'
     suspended: 'Wɔasiw wo akawnt kwan.'
+  my_reports:
+    title: "Me amanneɛbɔ"
+    all: "Nyinaa"
+    pending: "Ɛretwɛn"
+    accepted: "Wɔagye atom"
+    rejected: "Wɔapow"
+    empty_all: "Wonnya amanneɛ biara mmɔ da."
+    empty_pending: "Amanneɛbɔ biara nni hɔ a ɛretwɛn."
+    empty_accepted: "Amanneɛbɔ biara nni hɔ a wɔagye atom."
+    empty_rejected: "Amanneɛbɔ biara nni hɔ a wɔapow."
+    report_project: "Adwuma ho amanneɛbɔ"
+    report_comment: "Nsɛm ho amanneɛbɔ"
+    report_user: "Odwumayɛfoɔ ho amanneɛbɔ"
+    report_studio: "Studio ho amanneɛbɔ"
+    category: "Nkyekyɛmu: %category%"
+    resolved: "Wɔadi ho dwuma: %date%"
   appeal:
     button: 'Twa gyinaeɛ'
     title: 'Twa saa gyinaeɛ yi'
     placeholder: 'Kyerɛ deɛ enti a ɛnsɛ sɛ wɔde adeɛ yi sie...'
+    reason_required: 'Kyerɛ nea enti a wopɛ sɛ wɔsan hwɛ gyinaeɛ no.'
     submit: 'Fa gyinaeɛtwa no kɔ'
     cancel: 'Gyae'
     success: 'Wɔde wo gyinaeɛtwa akɔ sɛ wɔnhwɛ mu.'
@@ -1041,6 +1128,11 @@ inactiveAccount:
   title: 'Yɛfeɛ wo!'
   content: 'Wonwuraa wo Catrobat akawnt "%username%" mu mfeɛ mmienu ni, na adwuma anaa adwenkyerɛ biara nni mu. Sɛnea ɛbɛyɛ a yɛn mpɔtam bɛkɔ so ayɛ den no, yɛbɛyi afi hɔ nna %days% mu. Sɛ wopɛ sɛ wokora so a, wura mu prɛko pɛ.'
   button: 'Wura mu na kora m''akawnt so'
+
+emailChanged:
+  subject: 'Wɔasesa wo Catrobat akawnt no email address'
+  content: 'Wɔasesa wo Catrobat akawnt "%username%" no email address seesei ara. Efi saa bere yi, yɛde yɛn email bɛkɔ address foforo no so.'
+  notYou: 'Sɛ ɛnyɛ wo na woyɛɛ nsakrae yi a, kyerɛw brɛ yɛn ntɛm wɔ %supportEmail% na yɛatumi aboa wo.'
 
 docs:
   play_example: "Di nhwɛso bi"
@@ -1069,6 +1161,8 @@ docs:
   video: "Bɔ video no (efi YouTube)"
   comments: "留言與小技巧"
   comments_empty: "還沒有留言。有不清楚的地方，或是有小技巧嗎？寫在這裡吧。"
+  show_replies: "Kyerɛ mmuaeɛ (%count%)"
+  loading_replies: "Ɛde mmuaeɛ reba…"
   reference_jump:
     start: "Fi ase"
     move: "Fa kɔ baabi foforo"
@@ -1085,3 +1179,32 @@ docs:
     no_prose: "Obiara nnya nkyerɛkyerɛɛ blɔk yi mu. Wobɛtumi akyerɛw nkyerɛkyerɛmu a edi kan."
     setting: "Sɛ wopɛ sɛ wohu blɔk yi wɔ app no mu a, sɔ “%setting%” wɔ settings no mu."
     empty: "Blɔk ho nsɛm nni hɔ seesei."
+
+registration.rateLimited: 'Too many registration attempts. Please wait a while and try again.'
+resetPassword.rateLimited: 'Too many password reset attempts. Please wait a while and try again.'
+parent.portal.emailRequired: 'Please enter your email address'
+parent.portal.sending: 'Sending...'
+parent.portal.rateLimited: 'You can only request one management link per day. Please try again tomorrow.'
+errors.name.missing: 'The project needs a name.'
+errors.name.toolong: 'The project name is too long.'
+errors.description.toolong: 'The project description is too long.'
+errors.notesAndCredits.toolong: 'The notes and credits are too long.'
+errors.platform.unsupported: 'This platform is not supported.'
+errors.xml.header_missing: 'The project code has no header.'
+errors.file.malware: 'The project was rejected because it may contain malware.'
+errors.file.too_many_files: 'The project contains too many files.'
+errors.file.too_large_unpacked: 'The project is too large once unpacked.'
+api.projectsPost.invalid_file_extension: 'Invalid file type. Please upload a .catrobat file.'
+api.projectsPost.file_too_large: 'The file is too large. The maximum size is 100 MB.'
+api.registerUser.pictureNsfw: 'Your profile picture looks like adult content. Please choose another one.'
+studio.details.members_list.demote_confirm_title: 'Demote this admin to member?'
+studio.details.members_list.demote_confirm: 'Demote'
+studio.overview.admins_cannot_leave: 'Admins cannot leave the studio'
+captcha.failed: 'CAPTCHA check did not pass. Please try again!'
+a11y.back: 'Back to previous page'
+a11y.open_sidebar: 'Open sidebar navigation menu'
+a11y.search: 'Search'
+a11y.save: 'Save'
+a11y.slide_of: 'Slide %current% of %total%'
+a11y.pause_slideshow: 'Pause slideshow'
+a11y.play_slideshow: 'Play slideshow'

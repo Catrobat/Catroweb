@@ -1,0 +1,18 @@
+{% extends 'Email/email.html.twig' %}
+
+{% block head_title %}
+  {{ 'emailChanged.subject'|trans({}, 'catroweb') }}
+{% endblock %}
+
+{% block title %}
+  {{ 'emailChanged.subject'|trans({}, 'catroweb') }}
+{% endblock %}
+
+{% block body %}
+  <p style="margin: 0 0 16px 0;">
+    {{ 'emailChanged.content'|trans({'%username%': username}, 'catroweb') }}
+  </p>
+  <p style="margin: 0; font-size: 14px; color: #666666;">
+    {{ 'emailChanged.notYou'|trans({'%supportEmail%': 'support@catrobat.org'}, 'catroweb') }}
+  </p>
+{% endblock %}

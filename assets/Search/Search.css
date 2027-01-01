@@ -446,13 +446,13 @@
   font-size: 10px !important;
 }
 .projects-meta__item--protected {
-  color: light-dark(#8cb88e, #7dab7f);
+  color: light-dark(#2e6b32, #7dab7f);
 }
 .projects-meta__item--warning {
-  color: light-dark(#c9a070, #c9975a);
+  color: light-dark(#8a5a14, #c9975a);
 }
 .projects-meta__item--critical {
-  color: light-dark(#c08080, #c97070);
+  color: light-dark(#9b2c2c, #e08a8a);
 }
 
 .projects-list-item--actions {
@@ -527,7 +527,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.75rem;
-  color: light-dark(#999, #777);
+  color: light-dark(#5a6374, #a0aec0);
   line-height: 1;
 }
 .project-list__meta-secondary__item {
@@ -739,7 +739,8 @@ button.search-card {
   aspect-ratio: 1 / 1;
   padding: 0.25rem;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.85);
+  background: light-dark(rgba(255, 255, 255, 0.88), rgba(30, 30, 48, 0.88));
+  color: light-dark(#212529, #e2e8f0);
   font-size: 0.65rem;
   font-weight: 600;
   line-height: 1.2;
@@ -747,6 +748,7 @@ button.search-card {
 }
 .search-card__overlay md-circular-progress {
   --md-circular-progress-size: 28px;
+  --md-circular-progress-active-indicator-color: var(--primary);
 }
 .search-card:hover .search-card__image {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);

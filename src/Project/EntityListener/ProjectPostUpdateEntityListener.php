@@ -30,7 +30,9 @@ class ProjectPostUpdateEntityListener
   public function postUpdate(Project $project, PostUpdateEventArgs $args): void
   {
     $user = $project->getUser();
-    $this->addCodingJam092021Achievement($project, $user);
+    if ($user instanceof User) {
+      $this->addCodingJam092021Achievement($project, $user);
+    }
     $this->invalidateTranslationCacheIfNecessary($project);
   }
 
@@ -50,7 +52,7 @@ class ProjectPostUpdateEntityListener
 
     if (str_contains($project->getDescription() ?? '', '#catrobatfestival2021')) {
       $coding_jam_09_2021_tag = $this->tag_repository->findOneBy(['internal_title' => Tag::CODING_JAM_09_2021]);
-      if (!$project->getTags()->contains($coding_jam_09_2021_tag)) {
+      if ($coding_jam_09_2021_tag instanceof Tag && !$project->getTags()->contains($coding_jam_09_2021_tag)) {
         $project->addTag($coding_jam_09_2021_tag);
       }
 

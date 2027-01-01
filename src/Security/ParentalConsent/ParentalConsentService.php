@@ -27,11 +27,11 @@ class ParentalConsentService
   ) {
   }
 
-  public function sendConsentRequest(User $user): void
+  public function sendConsentRequest(User $user): bool
   {
     $parent_email = $user->getParentEmail();
     if (null === $parent_email || '' === $parent_email) {
-      return;
+      return false;
     }
 
     $theme = $this->parameter_bag->get('umbrellaTheme');
@@ -42,7 +42,7 @@ class ParentalConsentService
       ['theme' => $theme, 'id' => (string) $user->getId()]
     );
 
-    $this->mailer->send(
+    $sent = $this->mailer->send(
       $parent_email,
       $this->translator->trans('consent.email.subject', [], 'catroweb'),
       'Email/ParentalConsentEmail.html.twig',
@@ -51,13 +51,20 @@ class ParentalConsentService
         'username' => $user->getUsername(),
         'parentPortalUrl' => $this->url_generator->generate('parent_portal', [], UrlGeneratorInterface::ABSOLUTE_URL),
         'parentInfoUrl' => $this->url_generator->generate('parent_info', [], UrlGeneratorInterface::ABSOLUTE_URL),
-      ]
+      ],
+      'consent'
     );
 
+    if (!$sent) {
+      return false;
+    }
+
     $this->logAction($user, 'consent_requested', $parent_email);
+
+    return true;
   }
 
-  public function sendManagementLink(string $parent_email): void
+  public function sendManagementLink(string $parent_email): bool
   {
     $users = $this->entity_manager->createQueryBuilder()
       ->select('u')
@@ -69,7 +76,7 @@ class ParentalConsentService
     ;
 
     if ([] === $users) {
-      return;
+      return false;
     }
 
     $theme = $this->parameter_bag->get('umbrellaTheme');
@@ -82,7 +89,7 @@ class ParentalConsentService
 
     $usernames = array_map(static fn (User $u) => $u->getUsername(), $users);
 
-    $this->mailer->send(
+    return $this->mailer->send(
       $parent_email,
       $this->translator->trans('parent.management.email.subject', [], 'catroweb'),
       'Email/ParentManagementEmail.html.twig',
@@ -90,7 +97,8 @@ class ParentalConsentService
         'signedUrl' => $signature->getSignedUrl(),
         'childCount' => count($users),
         'usernames' => $usernames,
-      ]
+      ],
+      'management'
     );
   }
 

@@ -9,7 +9,6 @@ use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Notifications\StudioDeletionWarningNotification;
 use App\DB\Entity\User\User;
-use App\Studio\StudioManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -34,7 +33,6 @@ class CleanEmptyStudiosCommand extends Command
 
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
-    private readonly StudioManager $studio_manager,
     private readonly LoggerInterface $cleanupLogger,
   ) {
     parent::__construct();
@@ -67,31 +65,26 @@ class CleanEmptyStudiosCommand extends Command
       $studio->setDeletionWarnedAt(null);
     }
 
-    $covers = [];
     foreach ($this->studios($deleted) as $studio) {
-      $covers[] = $studio->getCoverAssetPath();
       $this->entity_manager->remove($studio);
     }
 
     $now = new \DateTime();
     $unwarnable = 0;
     foreach ($this->studios($warned) as $studio) {
-      $recipients = $this->recipients($studio);
-      if ([] === $recipients) {
+      $warnings = $this->warnings($studio);
+      if ([] === $warnings) {
         ++$unwarnable; // no one to tell: never warned, so never deleted
         continue;
       }
 
       $studio->setDeletionWarnedAt($now);
-      foreach ($recipients as $user) {
-        $this->entity_manager->persist(new StudioDeletionWarningNotification($user, $studio));
+      foreach ($warnings as $warning) {
+        $this->entity_manager->persist($warning);
       }
     }
 
-    $this->entity_manager->flush();
-    foreach ($covers as $cover) {
-      $this->studio_manager->deleteCoverImage($cover); // after the rows are gone, never before
-    }
+    $this->entity_manager->flush(); // the covers go with the rows, see StudioCoverRemovalListener
 
     $warned_count = count($warned) - $unwarnable;
     $this->cleanupLogger->info('cleanup_run', ['rule' => 'empty_studios', 'deleted' => count($deleted), 'warned' => $warned_count, 'kept' => count($kept), 'no_one_to_warn' => $unwarnable]);
@@ -108,6 +101,7 @@ class CleanEmptyStudiosCommand extends Command
   {
     return "(NOT EXISTS (SELECT 1 FROM studio_program sp WHERE sp.studio = s.id)
       AND NOT EXISTS (SELECT 1 FROM featured_studio f WHERE f.studio_id = s.id)
+      AND NOT EXISTS (SELECT 1 FROM featured_banner b WHERE b.studio_id = s.id)
       AND s.created_on < {$since} AND COALESCE(s.updated_on, s.created_on) < {$since}
       AND NOT EXISTS (SELECT 1 FROM studio_activity a WHERE a.studio = s.id AND a.created_on >= {$since}))";
   }
@@ -123,27 +117,27 @@ class CleanEmptyStudiosCommand extends Command
   }
 
   /**
-   * The active admins (a studio without one: all its active members), and whoever still waits for an answer to a
-   * join request: their request goes with the studio.
+   * One for each active admin (a studio without one: all its active members), and for whoever still waits for an answer
+   * to a join request: their request goes with the studio.
    *
-   * @return list<User>
+   * @return list<StudioDeletionWarningNotification>
    */
-  private function recipients(Studio $studio): array
+  private function warnings(Studio $studio): array
   {
     $members = $this->entity_manager->getRepository(StudioUser::class);
     $staff = $members->findBy(['studio' => $studio, 'role' => StudioUser::ROLE_ADMIN, 'status' => StudioUser::STATUS_ACTIVE])
       ?: $members->findBy(['studio' => $studio, 'status' => StudioUser::STATUS_ACTIVE]);
     $requests = $this->entity_manager->getRepository(StudioJoinRequest::class)->findBy(['studio' => $studio, 'status' => StudioJoinRequest::STATUS_PENDING]);
 
-    $recipients = [];
+    $warnings = [];
     foreach ([...$staff, ...$requests] as $link) {
       $user = $link->getUser();
       if ($user instanceof User) {
-        $recipients[(string) $user->getId()] = $user;
+        $warnings[(string) $user->getId()] ??= new StudioDeletionWarningNotification($user, $studio, $link instanceof StudioJoinRequest);
       }
     }
 
-    return array_values($recipients);
+    return array_values($warnings);
   }
 
   /**

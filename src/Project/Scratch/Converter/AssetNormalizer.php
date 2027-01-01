@@ -25,6 +25,8 @@ class AssetNormalizer
   private const int MP3_ABOVE_BYTES = 256 * 1024; // short effects stay WAV: MP3 pads them with silence
   private const int TOOL_TIMEOUT = 20;
   private const int TOOL_MISSING = 127;
+  /** Scratch 2's font names (none is Helvetica) and what Scratch 3 draws them with; see fonts/ for its fonts. */
+  private const array SCRATCH2_FONTS = ['' => 'Sans Serif', 'Helvetica' => 'Sans Serif', 'Donegal' => 'Serif', 'Gloria' => 'Handwriting', 'Mystery' => 'Curly'];
 
   /**
    * @param array<string, mixed> $costume  the costume entry from project.json
@@ -162,7 +164,7 @@ class AssetNormalizer
         return null;
       }
 
-      $size = (int) $unpacked_size[1];
+      $size = $unpacked_size[1];
       if ($size < 0 || $size > $length - $offset - 8) {
         return null;
       }
@@ -174,7 +176,7 @@ class AssetNormalizer
 
         $format = unpack('v', substr($bytes, $offset + 8, 2));
 
-        return false === $format ? null : (int) $format[1];
+        return false === $format ? null : $format[1];
       }
 
       $offset += 8 + $size + ($size & 1);
@@ -194,6 +196,8 @@ class AssetNormalizer
     foreach ($doc->getElementsByTagNameNS('http://www.w3.org/2000/svg', 'text') as $text) {
       $text->removeAttribute('x');
       $text->removeAttribute('y');
+      $font = $text->getAttribute('font-family');
+      $text->setAttribute('font-family', self::SCRATCH2_FONTS[$font] ?? $font);
       $text->setAttribute('alignment-baseline', 'text-before-edge');
       $text->setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
       if (!$text->hasAttribute('font-size')) {
@@ -236,7 +240,7 @@ class AssetNormalizer
   private static function svgSize(string $svg): ?array
   {
     $attribute = static function (string $name) use ($svg): ?float {
-      if (1 !== preg_match('/<svg\b[^>]*\b'.$name.'\s*=\s*["\']\s*([0-9.]+)\s*(px)?\s*["\']/i', $svg, $match)) {
+      if (1 !== preg_match('/<svg\b[^>]*\s'.$name.'\s*=\s*["\']\s*([0-9.]+)\s*(px)?\s*["\']/i', $svg, $match)) {
         return null;
       }
 
@@ -261,24 +265,27 @@ class AssetNormalizer
   private function rasterizeSvg(string $svg, array $size, float $deadline): string
   {
     // From stdin, rsvg-convert loads no external files or URLs. The explicit size bounds its memory.
-    $png = self::run(['rsvg-convert', '--format=png', '--width='.$size[0], '--height='.$size[1]], $svg, $deadline);
+    $command = ['rsvg-convert', '--format=png', '--width='.$size[0], '--height='.$size[1]];
+    // Pango on macOS ignores fontconfig unless told to use it.
+    $png = self::run($command, $svg, $deadline, env: ['FONTCONFIG_FILE' => __DIR__.'/fonts/fonts.conf', 'PANGOCAIRO_BACKEND' => 'fc']);
 
     return null === $png || '' === $png ? self::blank() : $png; // an unrenderable costume becomes invisible
   }
 
   /**
-   * @param list<string> $command
+   * @param list<string>          $command
+   * @param array<string, string> $env     added to the environment of this process
    *
    * @return string|null output, null if the tool failed on this input or an optional tool is missing
    */
-  private static function run(array $command, string $input, float $deadline, bool $required = true): ?string
+  private static function run(array $command, string $input, float $deadline, bool $required = true, array $env = []): ?string
   {
     $remaining = $deadline - microtime(true);
     if ($remaining <= 0) {
       throw new ScratchConversionException('The Scratch project takes too long to convert.');
     }
 
-    $process = new Process($command);
+    $process = new Process($command, env: $env);
     $process->setInput($input);
     $process->setTimeout(min(self::TOOL_TIMEOUT, $remaining));
     try {

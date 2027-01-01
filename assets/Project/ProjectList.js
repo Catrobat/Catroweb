@@ -1,5 +1,6 @@
 import { normalizeApiResponse } from '../Api/ResponseHelper'
 import { shareOrCopy } from '../Components/ClipboardHelper'
+import { getHorizontalScrollPosition } from '../Components/HorizontalScroll'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import { buildPictureHTML, createPictureElement } from '../Layout/ImageVariants'
 import { showCustomTopBarTitle, showDefaultTopBarTitle } from '../Layout/TopBar'
@@ -110,6 +111,7 @@ export class ProjectList {
         if (!Array.isArray(items)) {
           console.error(`Data received for ${this.category} is not an array!`)
           this.container.classList.remove('loading')
+          this.fetchActive = false
           return
         }
 
@@ -253,6 +255,7 @@ export class ProjectList {
     const transSetPublic = ds.transSetPublic || 'Set public'
     const transDelete = ds.transDelete || 'Delete'
     const transReport = ds.transReport || 'Report'
+    const transMoreOptions = ds.transMoreOptions || 'More options'
     const transMarkNotForKids = ds.transMarkNotForKids || 'Mark not for kids'
     const transMarkSafeForKids = ds.transMarkSafeForKids || 'Mark safe for kids'
     const isPrivate = data.private || false
@@ -381,10 +384,12 @@ export class ProjectList {
       '</div>' +
       '</a>' +
       '<div class="projects-list-item--actions">' +
-      '<button class="btn projects-list-item--menu-btn" data-project-id="' +
+      '<button class="btn projects-list-item--menu-btn" type="button" aria-label="' +
+      escapeAttr(transMoreOptions) +
+      '" data-project-id="' +
       id +
       '">' +
-      '<i class="material-icons">more_vert</i>' +
+      '<i class="material-icons" aria-hidden="true">more_vert</i>' +
       '</button>' +
       '<div class="projects-list-item--dropdown" style="display:none;">' +
       menuItems +
@@ -449,21 +454,43 @@ export class ProjectList {
         })
         if (result.isConfirmed) {
           const baseUrl = ds.baseUrl || ''
-          const delResp = await fetch(`${baseUrl}/api/projects/${projectId}`, {
-            method: 'DELETE',
-            credentials: 'same-origin',
-          })
-          if (delResp.ok) {
-            wrapper.remove()
-            this.observeEnd()
-          } else {
-            const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
-            showSnackbar(
-              '#share-snackbar',
-              ds.transDeleteError || 'Failed to delete project.',
-              SnackbarDuration.error,
+          try {
+            const delResp = await fetch(
+              `${baseUrl}/api/projects/${encodeURIComponent(projectId)}`,
+              {
+                method: 'DELETE',
+                credentials: 'same-origin',
+              },
             )
+            if (delResp.ok) {
+              wrapper.remove()
+              this.projectsLoaded = Math.max(0, this.projectsLoaded - 1)
+              // The tab counts all projects of the profile, not only the cards loaded so far.
+              const tabCount = document.getElementById('projects-count')
+              if (tabCount) {
+                tabCount.textContent = Math.max(0, parseInt(tabCount.textContent, 10) - 1)
+              }
+              if (this.projectsContainer.children.length === 0 && !this.hasMoreFromApi) {
+                this.empty = true
+                this.displayEmptyMessage()
+              }
+              this.observeEnd()
+              return
+            }
+            if (delResp.status === 403) {
+              const { handleAccountState403 } = await import('../Security/AccountStateErrorHandler')
+              await handleAccountState403(delResp, {}, ds.transDeleteError)
+              return
+            }
+          } catch (error) {
+            console.error('Failed to delete project:', error)
           }
+          const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
+          showSnackbar(
+            '#share-snackbar',
+            ds.transDeleteError || 'Failed to delete project.',
+            SnackbarDuration.error,
+          )
         }
       })
     })
@@ -476,11 +503,11 @@ export class ProjectList {
         btn.closest('.projects-list-item--dropdown').style.display = 'none'
         const projectId = btn.dataset.projectId
 
-        const { showReportDialog } = await import('../Moderation/ReportDialog')
+        const { showReportDialog, reportDialogTexts } = await import('../Moderation/ReportDialog')
         showReportDialog({
           contentType: 'project',
           contentId: projectId,
-          apiUrl: `/api/projects/${projectId}/report`,
+          apiUrl: `${ds.baseUrl || ''}/api/projects/${encodeURIComponent(projectId)}/report`,
           loginUrl: ds.loginUrl || '/app/login',
           isLoggedIn: this.isLoggedIn,
           translations: {
@@ -495,6 +522,7 @@ export class ProjectList {
             suspended: ds.transReportSuspended || 'Account suspended',
             rateLimited: ds.transReportRateLimited || 'Too many reports',
             notePlaceholder: ds.transReportPlaceholder || 'Please describe the issue...',
+            ...reportDialogTexts(ds),
           },
         })
       })
@@ -539,7 +567,10 @@ export class ProjectList {
                 : ds.transSetPrivate || 'Set private'
             }
             // Update lock badge on thumbnail
-            const lockBadge = wrapper.querySelector('.projects-list-item--lock-badge')
+            // The not-for-kids badge shares the lock badge's class
+            const lockBadge = wrapper.querySelector(
+              '.projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)',
+            )
             if (!currentlyPrivate) {
               // Now private — add badge if missing
               if (!lockBadge) {
@@ -604,6 +635,16 @@ export class ProjectList {
               text.textContent = newValue
                 ? ds.transMarkSafeForKids || 'Mark safe for kids'
                 : ds.transMarkNotForKids || 'Mark not for kids'
+            }
+            // Update not-for-kids badge on thumbnail
+            if (newValue) {
+              const badge = document.createElement('i')
+              badge.className =
+                'material-icons projects-list-item--lock-badge projects-list-item--nfk-badge'
+              badge.textContent = 'no_accounts'
+              wrapper.querySelector('.projects-list-item--image-wrap')?.appendChild(badge)
+            } else {
+              wrapper.querySelector('.projects-list-item--nfk-badge')?.remove()
             }
           })
         }
@@ -740,14 +781,14 @@ export class ProjectList {
     return propDiv
   }
 
+  // The chevrons stay on their physical side: each one shows while the list continues in its direction
   updateChevronVisibility() {
-    if (!this.$chevronRight) {
-      return
+    const { left, right } = getHorizontalScrollPosition(this.projectsContainer)
+    if (this.$chevronLeft) {
+      this.$chevronLeft.style.display = left <= 0 ? 'none' : 'block'
     }
-    if (this.projectsContainer.scrollWidth > this.projectsContainer.clientWidth) {
-      this.$chevronRight.style.display = 'block'
-    } else {
-      this.$chevronRight.style.display = 'none'
+    if (this.$chevronRight) {
+      this.$chevronRight.style.display = right <= 0 ? 'none' : 'block'
     }
   }
 
@@ -787,18 +828,10 @@ export class ProjectList {
   }
 
   handleHorizontalScroll() {
-    const pctHorizontal =
-      this.projectsContainer.scrollLeft /
-      (this.projectsContainer.scrollWidth - this.projectsContainer.clientWidth)
-    if (pctHorizontal >= 0.8) {
+    if (getHorizontalScrollPosition(this.projectsContainer).progress >= 0.8) {
       this.fetchMore()
     }
-    if (this.$chevronLeft) {
-      this.$chevronLeft.style.display = pctHorizontal === 0 ? 'none' : 'block'
-    }
-    if (this.$chevronRight) {
-      this.$chevronRight.style.display = pctHorizontal >= 1 ? 'none' : 'block'
-    }
+    this.updateChevronVisibility()
   }
 
   handleVerticalScroll() {

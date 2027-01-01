@@ -13,7 +13,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
@@ -134,7 +133,6 @@ final class VerifyEmailTest extends TestCase
       $mailer,
       $this->createStub(TranslatorInterface::class),
       new ParameterBag(['umbrellaTheme' => 'pocketcode']),
-      $this->createStub(RouterInterface::class),
       $entity_manager,
       $this->createStub(UrlGeneratorInterface::class),
     );

@@ -42,11 +42,6 @@ class AchievementManager
     return $this->achievement_repository->findAll();
   }
 
-  public function countAllEnabledAchievements(): int
-  {
-    return $this->achievement_repository->countAllEnabledAchievements();
-  }
-
   /**
    * @return UserAchievement[]
    */
@@ -105,11 +100,6 @@ class AchievementManager
     return $this->mapUserAchievementsToAchievements($this->findUserAchievements($user));
   }
 
-  public function findMostRecentUserAchievement(User $user): ?UserAchievement
-  {
-    return $this->user_achievement_repository->findMostRecentUserAchievement($user);
-  }
-
   /**
    * @throws \Exception
    */
@@ -152,7 +142,9 @@ class AchievementManager
    */
   public function unlockAchievementPerfectProfile(User $user): ?UserAchievement
   {
-    if (is_null($user->getAvatar())) {
+    $has_avatar_key = null !== $user->getAvatarKey() && '' !== $user->getAvatarKey();
+    $has_legacy_avatar = null !== $user->getAvatar() && '' !== $user->getAvatar();
+    if (!$has_avatar_key && !$has_legacy_avatar) {
       return null;
     }
 
@@ -249,7 +241,8 @@ class AchievementManager
    */
   public function unlockAchievementCustomTranslation(User $user): void
   {
-    $projects = $this->project_manager->getPublicUserProjects($user->getId());
+    // All of them: the default limit would skip translations of older projects.
+    $projects = $this->project_manager->getPublicUserProjects($user->getId(), null);
 
     $definedLanguages = $this->project_custom_translation_repository->countDefinedLanguages($projects);
     if ($definedLanguages >= 2) {

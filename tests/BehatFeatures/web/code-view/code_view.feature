@@ -352,6 +352,7 @@ Feature: As a visitor I want to see inline code view on the project page
     And the element "[data-cv-decl-key='name-25']" should not be visible
     When I activate the button ".cv-decl-more"
     Then the element "[data-cv-decl-key='name-25']" should be visible
+    And the element "[data-cv-decl-key='name-24']" should have focus
     When I enter "v26" into visible ".cv-decl-filter"
     Then the element "[data-cv-decl-key='name-0']" should not be visible
     And the element "[data-cv-decl-key='name-25']" should be visible

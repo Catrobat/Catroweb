@@ -10,8 +10,6 @@ use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\Notifications\CatroNotification;
 use App\DB\Entity\User\Notifications\FollowNotification;
 use App\DB\Entity\User\Notifications\LikeNotification;
-use App\DB\Entity\User\RecommenderSystem\UserLikeSimilarityRelation;
-use App\DB\Entity\User\RecommenderSystem\UserRemixSimilarityRelation;
 use App\DB\EntityRepository\User\UserRepository;
 use App\DB\Generator\MyUuidGenerator;
 use App\Utils\CanonicalFieldsUpdater;
@@ -41,6 +39,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   public const string ROLE_MEDIA_ADMIN = 'ROLE_MEDIA_ADMIN';
 
   public static string $SCRATCH_PREFIX = 'Scratch:';
+
+  public const int MAX_CURRENTLY_WORKING_ON_LENGTH = 255;
+
+  public const int MAX_ABOUT_LENGTH = 3000;
 
   #[ORM\Id]
   #[ORM\Column(name: 'id', type: Types::GUID)]
@@ -130,7 +132,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   /**
    * @var Collection<int, User>
    */
-  #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'followers')]
+  #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'followers', fetch: 'EXTRA_LAZY')]
   protected Collection $following;
 
   /**
@@ -138,30 +140,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
    */
   #[ORM\OneToMany(targetEntity: ProjectLike::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
   protected Collection $likes;
-
-  /**
-   * @var Collection<int, UserLikeSimilarityRelation>
-   */
-  #[ORM\OneToMany(targetEntity: UserLikeSimilarityRelation::class, mappedBy: 'first_user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-  protected Collection $relations_of_similar_users_based_on_likes;
-
-  /**
-   * @var Collection<int, UserLikeSimilarityRelation>
-   */
-  #[ORM\OneToMany(targetEntity: UserLikeSimilarityRelation::class, mappedBy: 'second_user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-  protected Collection $reverse_relations_of_similar_users_based_on_likes;
-
-  /**
-   * @var Collection<int, UserRemixSimilarityRelation>
-   */
-  #[ORM\OneToMany(targetEntity: UserRemixSimilarityRelation::class, mappedBy: 'first_user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-  protected Collection $relations_of_similar_users_based_on_remixes;
-
-  /**
-   * @var Collection<int, UserRemixSimilarityRelation>
-   */
-  #[ORM\OneToMany(targetEntity: UserRemixSimilarityRelation::class, mappedBy: 'second_user', cascade: ['persist', 'remove'], orphanRemoval: true)]
-  protected Collection $reverse_relations_of_similar_users_based_on_remixes;
 
   #[ORM\Column(type: Types::STRING, length: 300, nullable: true)]
   protected ?string $google_id = null;
@@ -211,7 +189,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   #[ORM\Column(type: Types::TEXT, length: 65535, nullable: true)]
   protected ?string $about = null;
 
-  #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
+  #[ORM\Column(type: Types::STRING, length: self::MAX_CURRENTLY_WORKING_ON_LENGTH, nullable: true)]
   protected ?string $currently_working_on = null;
 
   #[ORM\Column(type: Types::INTEGER, nullable: true)]
@@ -275,6 +253,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   #[ORM\Column(name: 'inactivity_warned_at', type: 'datetime', nullable: true)]
   protected ?\DateTimeInterface $inactivity_warned_at = null;
 
+  /** Set when a new email address made the account unverified again (catrobat:clean:unverified-users). */
+  #[ORM\Column(name: 'unverified_since', type: 'utc_datetime', nullable: true)]
+  protected ?\DateTimeInterface $unverified_since = null;
+
   #[ORM\Column(name: 'updated_at', type: 'datetime')]
   protected \DateTimeInterface $updatedAt;
 
@@ -292,10 +274,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
     $this->followers = new ArrayCollection();
     $this->following = new ArrayCollection();
     $this->likes = new ArrayCollection();
-    $this->relations_of_similar_users_based_on_likes = new ArrayCollection();
-    $this->reverse_relations_of_similar_users_based_on_likes = new ArrayCollection();
-    $this->relations_of_similar_users_based_on_remixes = new ArrayCollection();
-    $this->reverse_relations_of_similar_users_based_on_remixes = new ArrayCollection();
   }
 
   public function getAppleId(): ?string
@@ -493,6 +471,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   public function setOauthUser(bool $oauth_user): void
   {
     $this->oauth_user = $oauth_user;
+  }
+
+  /**
+   * An account made by an OAuth sign-in gets a random password nobody knows, until its owner sets one with a password reset.
+   */
+  public function hasOnlyOAuthSignIn(): bool
+  {
+    return $this->oauth_user && !$this->oauth_password_created;
   }
 
   public function getFacebookId(): ?string
@@ -883,6 +869,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
   public function setInactivityWarnedAt(?\DateTimeInterface $inactivity_warned_at): void
   {
     $this->inactivity_warned_at = $inactivity_warned_at;
+  }
+
+  public function getUnverifiedSince(): ?\DateTimeInterface
+  {
+    return $this->unverified_since;
+  }
+
+  public function setUnverifiedSince(?\DateTimeInterface $unverified_since): void
+  {
+    $this->unverified_since = $unverified_since;
   }
 
   public function setLastLogin(?\DateTimeInterface $time = null): void

@@ -47,7 +47,7 @@ class PurgeCommand extends Command
 
     $output->writeln('Deleting all catrobat data');
 
-    $progress = new ProgressBar($output, 9);
+    $progress = new ProgressBar($output, 10);
     $progress->start();
 
     $progress->setMessage('Deleting Screenshots');
@@ -59,6 +59,12 @@ class PurgeCommand extends Command
     $progress->setMessage('Deleting Thumbnails');
     /** @var string $dir */
     $dir = $this->parameter_bag->get('catrobat.thumbnail.dir');
+    FileHelper::emptyDirectory($dir);
+    $progress->advance();
+
+    $progress->setMessage('Deleting Images Of Hidden Projects');
+    /** @var string $dir */
+    $dir = $this->parameter_bag->get('catrobat.hidden_images.dir');
     FileHelper::emptyDirectory($dir);
     $progress->advance();
 

@@ -102,7 +102,7 @@ class UserCommentRepository extends ServiceEntityRepository
       ->innerJoin('c.project', 'cp')
       ->select(
         'c.id',
-        'c.username',
+        'cu.username AS username',
         'c.text',
         'c.is_deleted',
         'c.auto_hidden as is_reported',
@@ -139,13 +139,14 @@ class UserCommentRepository extends ServiceEntityRepository
     $qb->innerJoin('c.user', 'cu')
       ->select(
         'c.id',
-        'c.username',
+        'cu.username AS username',
         'c.text',
         'c.is_deleted',
         'c.auto_hidden as is_reported',
         'c.uploadDate as upload_date',
         'c.parent_id as parent_id',
         'cu.id as user_id',
+        'cu.avatar_key as user_avatar_key',
         'cu.approved as user_approved')
       ->where($condition)
       ->andWhere('c.auto_hidden = false')
@@ -199,6 +200,7 @@ class UserCommentRepository extends ServiceEntityRepository
     $replyCounts = $this->createQueryBuilder('r')
       ->select('r.parent_id AS parent_id, COUNT(r.id) AS cnt')
       ->where('r.parent_id IN (:ids)')
+      ->andWhere('r.auto_hidden = false')
       ->setParameter('ids', $commentIds)
       ->groupBy('r.parent_id')
       ->getQuery()

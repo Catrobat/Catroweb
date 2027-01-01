@@ -15,30 +15,30 @@
   <div class="profile__user-settings">
   <ul class="list-unstyled">
     <li class="nav-item">
-      <a class="nav-link" data-bs-toggle="modal" data-bs-target="#profile-settings-modal">
-        <span class="link-icon material-icons">person</span>
+      <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#profile-settings-modal">
+        <span class="link-icon material-icons" aria-hidden="true">person</span>
         <span class="link-text">{{ 'myprofile.profileSettings'|trans({}, 'catroweb') }}</span>
-      </a>
+      </button>
     </li>
     <li class="nav-item">
-      <a class="nav-link" data-bs-toggle="modal" data-bs-target="#security-settings-modal">
-        <span class="link-icon material-icons">lock</span>
+      <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#security-settings-modal">
+        <span class="link-icon material-icons" aria-hidden="true">lock</span>
         <span class="link-text">{{ 'myprofile.securitySettings'|trans({}, 'catroweb') }}</span>
-      </a>
+      </button>
     </li>
     {% if not profile.verified %}
     <li class="nav-item">
-      <a class="nav-link" data-bs-toggle="modal" data-bs-target="#verify-settings-modal">
-        <span class="link-icon material-icons">check_circle</span>
+      <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#verify-settings-modal">
+        <span class="link-icon material-icons" aria-hidden="true">check_circle</span>
         <span class="link-text">{{ 'myprofile.accountVerification'|trans({}, 'catroweb') }}</span>
-      </a>
+      </button>
     </li>
     {% endif %}
     <li class="nav-item">
-      <a class="nav-link" data-bs-toggle="modal" data-bs-target="#account-settings-modal">
-        <span class="link-icon material-icons">settings</span>
+      <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#account-settings-modal">
+        <span class="link-icon material-icons" aria-hidden="true">settings</span>
         <span class="link-text">{{ 'myprofile.accountSettings'|trans({}, 'catroweb') }}</span>
-      </a>
+      </button>
     </li>
   </ul>
   </div>

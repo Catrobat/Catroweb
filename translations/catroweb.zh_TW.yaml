@@ -44,6 +44,7 @@ doesNotExist: "要求的資源不存在。"
 pleaseTryAgain: '請再試一次！'
 tryAgainButton: "再試一次"
 more: '更多'
+moreOptions: '更多選項'
 show-more: 'More information'
 more-information: '更多資訊'
 less-information: '資訊少'
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "你確定要刪除這則留言嗎？"
   deleteAccountConfirmation: "刪除帳號？\n你確定要刪除你的帳號嗎？這也會刪除你上傳的專案和留言！\n此操作無法復原！\n是的，刪除它！\n取消\n"
   my_projects: 我的專案
+  following: '來自你追蹤的人的新作品'
   trending: "熱門趨勢專案"
   popular: "熱門專案"
   random: "隨機專案"
   browse:
     explore: "探索專案"
+    sort: '排序探索專案'
     no_projects: "你還沒有建立任何專案"
     no_explore: "找不到專案"
     load_more: "載入更多"
@@ -152,6 +155,8 @@ project:
     tooltip: "專案在一段時間沒有活動後會被自動移除。獲得更多下載或定期登入，就能延長保留時間。"
     tooltip_protected: "這個專案受到保護，不會被自動刪除。"
   downloads: "%downloads% 次下載"
+  recent_downloads: '過去 30 天：%downloads%'
+  recent_downloads_scope: '僅統計已登入的使用者'
   views: "%views% 次瀏覽"
   likes:
     likersTitle: "對這個專案做出反應的人"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "驗證你的電子郵件地址"
   welcome: "歡迎來到 Catrobat！"
   greeting: "感謝你註冊！請驗證你的電子郵件地址以開始使用。"
-  message: "點擊下方按鈕確認你的電子郵件。此連結在 %time% 之前有效，且只能使用一次。"
+  message: "點擊下方按鈕確認你的電子郵件。此連結24 小時內有效，且只能使用一次。"
   button: "驗證電子郵件地址"
   ignore: "如果你沒有建立 Catrobat 帳號，可以放心忽略這封郵件。"
   autoDelete: "未驗證的帳號會在 30 天後自動刪除。"
@@ -268,7 +273,7 @@ parent:
       text: "根據歐盟兒童保護法規（GDPR）和 COPPA，你有權：查看我們所持有關於你孩子的資料、索取這些資料的副本、隨時撤回你的同意（帳號功能將因此受限），以及要求永久刪除你孩子的帳號和所有相關資料。"
     minorRestrictions:
       title: "未成年帳號有哪些限制？"
-      text: "未滿 16 歲的使用者無法發表或閱讀留言、追蹤其他使用者，也無法查看被標記為不適合兒童的內容。他們仍然可以建立和上傳專案、瀏覽公開專案，並對專案按讚。這些限制是為了提供安全的學習環境。"
+      text: "未滿 14 歲的使用者無法發表或閱讀留言、追蹤其他使用者，也無法查看被標記為不適合兒童的內容。他們仍然可以建立和上傳專案、瀏覽公開專案，並對專案按讚。這些限制是為了提供安全的學習環境。"
     manageButton: "管理你孩子的帳號"
   portal:
     title: "家長專區"
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: 媒體庫
   studio: "工作室"
   language: 語言
+  noLanguageOptionsAvailable: 沒有可用的語言
 login:
   login: 登入
+  commentsHint: 登入後即可閱讀和撰寫留言
   button:
     loginNow: "立即登入"
     createAccount: 建立帳號
@@ -420,6 +427,7 @@ login:
     or: "或"
   passOrUser: 你的密碼或使用者名稱錯誤。
   accountSuspended: "你的帳號已被停權。如果你認為這是錯誤，請聯絡客服。"
+  tooManyAttempts: '嘗試次數太多。請等幾分鐘後再試一次。'
   recoverPassSend: 一封電子郵件已發送到你的電子郵件地址。請檢查你的收件匣。
   alreadyReset: 此使用者的密碼已在過去 24 小時內請求過。
   username: '&#x5EFA;&#x7ACB;&#x65B0;&#x5E33;&#x865F;'
@@ -445,6 +453,10 @@ registration:
     helpTitle: "沒收到郵件嗎？"
     hint: "請檢查你的垃圾郵件資料夾。連結在 24 小時內有效。"
     resendButton: "重新寄送驗證郵件"
+    wrongEmail: '輸入錯誤的電子郵件地址？'
+    changeButton: '變更電子郵件地址'
+    changed: '完成！我們已將新的驗證郵件寄到更正後的地址。'
+    rateLimited: '你今天變更電子郵件地址的次數太多了，請明天再試。'
   consentPending:
     title: "正在等待家長同意"
     message: "你的電子郵件已驗證！在你能完整使用平台之前，需要家長或監護人給予同意。"
@@ -453,6 +465,9 @@ registration:
     hint: "請你的家長檢查垃圾郵件資料夾。連結在 24 小時內有效。"
     resendButton: "重新寄送同意郵件"
     wrongEmail: "家長電子郵件填錯了嗎？"
+    newEmailPlaceholder: 家長的新電子郵件
+    changeButton: 變更電子郵件
+    afterConsent: "你的家長已經同意了嗎？我們不會再寄送額外的電子郵件。只要重新整理此頁面即可繼續。"
   consentRevoked:
     title: "家長已撤回同意"
     message: "你的家長或監護人已撤回對你帳號的同意。在重新獲得同意之前，你的帳號功能會受到限制。"
@@ -512,6 +527,8 @@ user:
     this_week: '本週頂尖創作者'
     points: '分'
 api:
+  comment:
+    messageTooLong: '留言太長'
   registerUser:
     emailMissing: '電子郵件丟失'
     emailEmpty: '電子郵件不能為空'
@@ -537,6 +554,8 @@ api:
     parentEmailMissing: "未滿 14 歲的使用者必須填寫家長電子郵件"
     parentEmailInvalid: "家長電子郵件無效"
     parentEmailSameAsUser: "家長電子郵件必須和你自己的電子郵件地址不同"
+    aboutTooLong: '「關於我」內容太長'
+    currentlyWorkingOnTooLong: '「目前正在製作」內容太長'
   updateUser:
     currentPasswordMissing: "缺少目前的密碼"
     currentPasswordWrong: "目前的密碼錯誤"
@@ -577,6 +596,7 @@ admin:
     removableObjects: 可移動物件
 recommender:
   moreFromThisUser: 更多來自 %username%
+  similarProjects: 相似專案
 codeview:
   title: 'Code View'
 codeView:
@@ -668,6 +688,7 @@ catro-notifications:
   noProjects: "看起來你沒有任何專案通知。"
   studio-deletion-warning:
     message: '你的工作室「%studio_name%」沒有專案，而且 90 天內沒有任何動態。除非你新增一個專案，否則它將在 %days% 天後被刪除。'
+    requester: '你申請加入的工作室「%studio_name%」沒有專案，而且 90 天內沒有任何動態。它將在 %days% 天後被刪除，你的請求也會一併刪除。'
   project-files-lost:
     message: '一次伺服器錯誤導致你 %count% 個專案的檔案遺失：%projects%。在你從 Pocket Code 重新上傳之前，它們會被隱藏。14 天內沒有重新上傳的專案將會被刪除。'
     more: '以及另外 %count% 個'
@@ -676,6 +697,33 @@ catro-notifications:
     deletion: '被隱藏的內容將在隱藏 %days% 天後被刪除，除非你修正它或提出申訴。'
   moderation-hidden:
     message: '一位管理員審查了關於你內容的檢舉，因為它違反了我們的社群規範，已將它隱藏。'
+  moderation-avatar-removed:
+    message: '你的頭像看起來是成人內容，因此已被移除。你可以上傳其他圖片。'
+  report-result:
+    accepted:
+      project: '你對某個專案的檢舉已經過審查並受理。'
+      comment: '你對某則留言的檢舉已經過審查並受理。'
+      user: '你對某位使用者的檢舉已經過審查並受理。'
+      studio: '你對某個工作室的檢舉已經過審查並受理。'
+    rejected:
+      project: '你對某個專案的檢舉已經過審查，但遭到駁回。'
+      comment: '你對某則留言的檢舉已經過審查，但遭到駁回。'
+      user: '你對某位使用者的檢舉已經過審查，但遭到駁回。'
+      studio: '你對某個工作室的檢舉已經過審查，但遭到駁回。'
+  appeal-result:
+    approved:
+      project: '你對你的專案「%name%」的申訴已通過。'
+      comment: '你對你的留言「%name%」的申訴已通過。'
+      user: '你對你的個人檔案「%name%」的申訴已通過。'
+      studio: '你對工作室「%name%」的申訴已通過。'
+    rejected:
+      project: '你對你的專案「%name%」的申訴已被駁回。'
+      comment: '你對你的留言「%name%」的申訴已被駁回。'
+      user: '你對你的個人檔案「%name%」的申訴已被駁回。'
+      studio: '你對工作室「%name%」的申訴已被駁回。'
+    visible: '你的內容現在已重新顯示。'
+    suspended: '當你的帳號解除停權後，你的內容將重新顯示。'
+    note: '理由：%note%'
   moderation-reason:
     image: '{1}一張圖片（%names%）看起來是成人內容。|]1,Inf]一些圖片（%names%）看起來是成人內容。'
     screenshot: '截圖看起來是成人內容。'
@@ -946,6 +994,8 @@ studio:
       studio_description: '描述'
       toggle_allow_comments: '註釋'
       toggle_privacy: "公開"
+      save_success: 設定已儲存。
+      save_error: 儲存設定失敗。
     banned: '你無法加入這個工作室。'
     invites:
       title: '邀請碼'
@@ -969,6 +1019,7 @@ studio:
     invalid: '這個邀請碼無效，可能已過期或被撤銷。'
     banned: '你已被這個工作室封鎖。'
     rate_limited: '嘗試次數太多。請等幾分鐘後再試一次。'
+  checkout_this_studio: 來看看這個 Catrobat 工作室
 media_library:
   file:
     size: '大小：%size%'
@@ -983,6 +1034,7 @@ media_library:
   assets_count: "個素材"
   view_all: "查看全部"
   back_to_app: "返回應用程式"
+  play_sound: '播放 %name%'
 snackbar:
   project_not_found: "要求的專案無法使用"
   project_not_for_kids: "這個專案已被標記為不適合兒童！"
@@ -994,8 +1046,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "其他資訊：additionalInfo"
     feature_1: "功能 featureName 從 maintenanceStart 到 maintenanceEnd 期間無法使用"
-    feature_2: "功能"
-    feature_3: "功能"
+    feature_2: '功能 featureName 目前無法使用'
 MarkNotForKids: "標記為不適合兒童"
 MarkSafeForKids: "標記為適合兒童"
 notForKids:
@@ -1005,7 +1056,26 @@ notForKids:
   confirmYes: "是的，繼續！"
 moderation:
   report:
-    title: "檢舉這個%content_type%"
+    title_project: "檢舉這個專案"
+    title_comment: "檢舉這則留言"
+    title_user: "檢舉這位使用者"
+    title_studio: "檢舉這個工作室"
+    note_label: "補充說明"
+    select_category: "請選擇一個類別"
+    category:
+      copyright: "版權"
+      sexual_content: "色情內容"
+      graphic_violence: "血腥暴力"
+      hateful_content: "仇恨內容"
+      improper_rating: "分級不當"
+      spam: "垃圾訊息"
+      other: "其他"
+      inappropriate: "不當內容"
+      harassment: "騷擾"
+      impersonation: "冒充他人"
+      inappropriate_profile: "不當個人檔案"
+      spam_account: "垃圾帳號"
+      inappropriate_content: "不當內容"
     reason_placeholder: "請說明你檢舉的原因……"
     submit: "送出檢舉"
     success: "你的檢舉已送出，謝謝你。"
@@ -1015,10 +1085,27 @@ moderation:
     unverified: "請確認你已登入，而且帳號的電子郵件已經驗證。"
     rate_limited: "你送出檢舉的速度太快了，請稍等一下再試。"
     suspended: "你的帳號已被停權。"
+  my_reports:
+    title: "我的檢舉"
+    all: "全部"
+    pending: "待處理"
+    accepted: "已受理"
+    rejected: "已駁回"
+    empty_all: "你還沒有提交過任何檢舉。"
+    empty_pending: "沒有待處理的檢舉。"
+    empty_accepted: "沒有已受理的檢舉。"
+    empty_rejected: "沒有已駁回的檢舉。"
+    report_project: "專案檢舉"
+    report_comment: "留言檢舉"
+    report_user: "使用者檢舉"
+    report_studio: "工作室檢舉"
+    category: "類別：%category%"
+    resolved: "處理時間：%date%"
   appeal:
     button: "申訴"
     title: "對這項決定提出申訴"
     placeholder: "說明為什麼這個內容不應該被隱藏……"
+    reason_required: '請填寫申訴理由。'
     submit: "送出申訴"
     cancel: "取消"
     success: "你的申訴已送出，等待審核。"
@@ -1043,6 +1130,11 @@ inactiveAccount:
   title: '我們想念你！'
   content: '你已經兩年沒有登入 Catrobat 帳號「%username%」了，而且它沒有任何專案或留言。為了讓社群保持活躍，我們將在 %days% 天後刪除它。如果你想保留帳號，只要登入一次就可以了。'
   button: '登入以保留我的帳號'
+
+emailChanged:
+  subject: '你的 Catrobat 帳號電子郵件地址已變更'
+  content: '你的 Catrobat 帳號「%username%」的電子郵件地址剛剛被變更。之後我們會把郵件寄到新的地址。'
+  notYou: '如果這不是你本人操作的，請立即寫信到 %supportEmail%，讓我們可以協助你。'
 
 docs:
   play_example: "玩一個範例"
@@ -1071,6 +1163,8 @@ docs:
   video: "播放影片（從 YouTube 載入）"
   comments: "留言與小技巧"
   comments_empty: "還沒有留言。有不清楚的地方，或是有小技巧嗎？寫在這裡吧。"
+  show_replies: "顯示回覆（%count%）"
+  loading_replies: "正在載入回覆…"
   reference_jump:
     start: "開始"
     move: "移動"
@@ -1087,3 +1181,32 @@ docs:
     no_prose: "還沒有人解釋過這個積木。你可以寫第一個解釋。"
     setting: "要在應用程式中看到這個積木，請在設定中開啟「%setting%」。"
     empty: "積木參考暫時無法使用。"
+
+registration.rateLimited: '註冊嘗試次數太多。請稍等一下再試。'
+resetPassword.rateLimited: '重設密碼的嘗試次數太多。請稍等一下再試。'
+parent.portal.emailRequired: '請輸入你的電子郵件地址'
+parent.portal.sending: '傳送中...'
+parent.portal.rateLimited: '每天只能申請一次管理連結。請明天再試。'
+errors.name.missing: '專案需要一個名稱。'
+errors.name.toolong: '專案名稱太長。'
+errors.description.toolong: '專案描述太長。'
+errors.notesAndCredits.toolong: '備註與致謝太長。'
+errors.platform.unsupported: '不支援此平台。'
+errors.xml.header_missing: '專案程式碼沒有標頭。'
+errors.file.malware: '專案已被拒絕，因為它可能含有惡意軟體。'
+errors.file.too_many_files: '專案包含的檔案太多。'
+errors.file.too_large_unpacked: '專案解壓縮後太大。'
+api.projectsPost.invalid_file_extension: '檔案類型無效。請上傳 .catrobat 檔案。'
+api.projectsPost.file_too_large: '檔案太大。大小上限為 100 MB。'
+api.registerUser.pictureNsfw: '你的大頭貼看起來像成人內容。請換一張。'
+studio.details.members_list.demote_confirm_title: '要將這位管理員降級為成員嗎？'
+studio.details.members_list.demote_confirm: '降級'
+studio.overview.admins_cannot_leave: '管理員無法離開工作室'
+captcha.failed: 'CAPTCHA 驗證未通過。請再試一次！'
+a11y.back: '返回上一頁'
+a11y.open_sidebar: '開啟側邊欄導覽選單'
+a11y.search: '搜尋'
+a11y.save: '儲存'
+a11y.slide_of: '第 %current% 張投影片，共 %total% 張'
+a11y.pause_slideshow: '暫停投影片播放'
+a11y.play_slideshow: '播放投影片播放'

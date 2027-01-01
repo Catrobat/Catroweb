@@ -74,6 +74,38 @@ Feature: Get notifications via API with cursor-based pagination
     And the client response should contain "remix"
 
   # ---------------------------------------------------------------------------
+  # GET /api/notifications — language of the messages
+  # ---------------------------------------------------------------------------
+
+  Scenario Outline: Messages are in the language of the client
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "HTTP_ACCEPT_LANGUAGE" with value "<language>"
+    And I request "GET" "/api/notifications?type=follow"
+    Then the response status code should be "200"
+    And the client response should contain "<message>"
+    And the client response should not contain "is now following you"
+
+    Examples:
+      | language                | message                    |
+      | de-DE,de;q=0.9,en;q=0.8 | folgt dir jetzt            |
+      | eu-ES                   | zu jarraitzen ari da orain |
+
+  Scenario: Report results are in the language of the client
+    Given there are catro notifications:
+      | user     | type       | content_type | action          | message                                                         |
+      | Catrobat | moderation | project      | report_accepted | Your report regarding a project has been reviewed and accepted. |
+      | Catrobat | moderation | studio       | report_rejected | Your report regarding a studio has been reviewed and rejected.  |
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a request header "HTTP_ACCEPT_LANGUAGE" with value "de-DE,de;q=0.9,en;q=0.8"
+    And I request "GET" "/api/notifications?type=all"
+    Then the response status code should be "200"
+    And the client response should contain "Deine Meldung zu einem Projekt"
+    And the client response should contain "Deine Meldung zu einem Studio"
+    And the client response should not contain "Your report regarding"
+
+  # ---------------------------------------------------------------------------
   # GET /api/notifications — cursor pagination
   # ---------------------------------------------------------------------------
 

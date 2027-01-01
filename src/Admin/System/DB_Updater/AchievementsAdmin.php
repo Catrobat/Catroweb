@@ -40,7 +40,7 @@ class AchievementsAdmin extends AbstractAdmin
       ->remove('acl')
       ->remove('delete')
       ->remove('create')
-      ->add('update_achievements')
+      ->add('update_achievements', methods: ['POST'])
     ;
   }
 

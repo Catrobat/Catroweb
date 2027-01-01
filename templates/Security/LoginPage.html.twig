@@ -24,12 +24,27 @@
         {{ include('Security/OauthRegistration.html.twig') }}
 
         <!-- Error Message -->
-        <div id="login-alert" class="alert alert-danger col-sm-12">
+        <div id="login-alert" class="alert alert-danger col-sm-12" role="alert">
           {{ 'login.passOrUser'|trans({}, 'catroweb') }}
         </div>
-        <div id="login-alert-suspended" class="alert alert-warning col-sm-12">
+        <div id="login-alert-suspended" class="alert alert-warning col-sm-12" role="alert">
           {{ 'login.accountSuspended'|trans({}, 'catroweb') }}
         </div>
+        <div id="login-alert-throttled" class="alert alert-warning col-sm-12" role="alert">
+          {{ 'login.tooManyAttempts'|trans({}, 'catroweb') }}
+        </div>
+        <div id="login-alert-error" class="alert alert-danger col-sm-12" role="alert">
+          {{ 'somethingWentWrong'|trans({}, 'catroweb') }}
+        </div>
+        {% if error is defined and error %}
+          <div id="login-auth-error" class="alert alert-danger col-sm-12">
+            {% if error.messageKey == constant('App\\Security\\SuspendedUserChecker::MESSAGE_KEY') %}
+              {{ 'login.accountSuspended'|trans({}, 'catroweb') }}
+            {% else %}
+              {{ error.messageKey|trans(error.messageData, 'security') }}
+            {% endif %}
+          </div>
+        {% endif %}
         {% if showResetError|default(false) %}
           <div class="alert alert-danger">
             {{ 'login.alreadyReset'|trans({}, 'catroweb') }}
@@ -87,7 +102,7 @@
             <input type="hidden" name="_target_path" value="index"/>
           {% endif %}
 
-          <button id="_submit" value="Login" class="btn btn-primary"
+          <button type="submit" id="_submit" value="Login" class="btn btn-primary"
                   name="_submit">{{ 'login.button.loginNow'|trans({}, 'catroweb') }}
           </button>
 

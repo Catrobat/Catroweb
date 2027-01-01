@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Admin\Studios;
 
+use App\Admin\AutocompleteAccessTrait;
 use App\DB\Entity\Studio\Studio;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
@@ -19,6 +20,8 @@ use Sonata\Form\Type\DateTimeRangePickerType;
  */
 class StudioAdmin extends AbstractAdmin
 {
+  use AutocompleteAccessTrait;
+
   #[\Override]
   protected function generateBaseRouteName(bool $isChildAdmin = false): string
   {

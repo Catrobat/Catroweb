@@ -8,12 +8,17 @@ use App\Api\Services\AuthenticationManager;
 use App\Api\Services\Studio\StudioApiFacade;
 use App\Api\Services\Studio\StudioApiLoader;
 use App\Api\Services\Studio\StudioApiProcessor;
+use App\Api\Services\Studio\StudioRequestValidator;
 use App\Api\Services\Studio\StudioResponseManager;
+use App\Api\Services\ValidationWrapper;
 use App\Api\StudiosApi;
 use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
 use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
 use OpenAPI\Server\Model\StudioCommentCreateRequest;
@@ -61,11 +66,23 @@ final class StudioApiTest extends TestCase
     $this->api = $this->createApi();
   }
 
-  private function createApi(?RateLimiterFactory $invite_redeem = null, ?RateLimiterFactory $project_add = null): StudiosApi
+  private function createApi(?RateLimiterFactory $invite_redeem = null, ?RateLimiterFactory $project_add = null, ?RateLimiterFactory $create_daily = null, ?RateLimiterFactory $comment_burst = null): StudiosApi
   {
     $no_limit = new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage());
 
-    return new StudiosApi($this->facade, $no_limit, $no_limit, $invite_redeem ?? $no_limit, $no_limit, $no_limit, $project_add ?? $no_limit);
+    return new StudiosApi($this->facade, $create_daily ?? $no_limit, $comment_burst ?? $no_limit, $invite_redeem ?? $no_limit, $no_limit, $no_limit, $project_add ?? $no_limit);
+  }
+
+  private function createApiWithLoader(StudioApiLoader $loader): StudiosApi
+  {
+    $facade = $this->createStub(StudioApiFacade::class);
+    $facade->method('getLoader')->willReturn($loader);
+    $facade->method('getProcessor')->willReturn($this->processor);
+    $facade->method('getResponseManager')->willReturn($this->response_manager);
+    $facade->method('getAuthenticationManager')->willReturn($this->auth_manager);
+    $no_limit = new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage());
+
+    return new StudiosApi($facade, $no_limit, $no_limit, $no_limit, $no_limit, $no_limit, $no_limit);
   }
 
   #[Group('unit')]
@@ -218,6 +235,44 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testJoinStudioLosingARaceReturnsConflict(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($this->createStub(Studio::class));
+    $this->loader->method('loadStudioUserAnyStatus')->willReturn(null);
+    $this->processor->method('joinStudio')->willThrowException($this->createStub(UniqueConstraintViolationException::class));
+
+    $this->api->studiosIdJoinPost('some-id', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_CONFLICT, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testAcceptJoinRequestLosingARaceReturnsOk(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getId')->willReturn('studio-1');
+    $join_request = $this->createStub(StudioJoinRequest::class);
+    $join_request->method('getStudio')->willReturn($studio);
+    $join_request->method('getStatus')->willReturn('pending');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+    $this->loader->method('loadStudioUser')->willReturn((new StudioUser())->setRole(StudioUser::ROLE_ADMIN)->setStatus(StudioUser::STATUS_ACTIVE));
+    $this->loader->method('loadJoinRequestById')->willReturn($join_request);
+    $this->processor->method('acceptJoinRequest')->willThrowException($this->createStub(UniqueConstraintViolationException::class));
+
+    $this->api->studiosIdJoinRequestsRequestIdAcceptPost('studio-1', 'request-1', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+  }
+
+  #[Group('unit')]
   public function testJoinStudioBannedReturnsForbidden(): void
   {
     $response_code = 200;
@@ -280,6 +335,90 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testStudioProjectsGetPassesDecodedKeysetCursor(): void
+  {
+    $expected_date = new \DateTimeImmutable('2026-01-02T03:04:05.000000+00:00');
+    $cursor = base64_encode('2026-01-02T03:04:05.000000+00:00|42');
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(true);
+
+    $loader = $this->createMock(StudioApiLoader::class);
+    $loader->method('loadVisibleStudio')->willReturn($studio);
+    $loader->expects($this->once())
+      ->method('loadProjectsPage')
+      ->with($studio, 20, $this->equalTo(['date' => $expected_date, 'id' => '42']), null)
+      ->willReturn(['projects' => [], 'has_more' => false])
+    ;
+    $this->response_manager->method('createProjectListResponse')
+      ->willReturn(new StudioProjectListResponse())
+    ;
+
+    $response_code = 200;
+    $response_headers = [];
+    $result = $this->createApiWithLoader($loader)->studiosIdProjectsGet('some-id', 'en', 20, $cursor, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertInstanceOf(StudioProjectListResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  public function testStudioProjectsGetTreatsEmptyCursorAsFirstPage(): void
+  {
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(true);
+
+    $loader = $this->createMock(StudioApiLoader::class);
+    $loader->method('loadVisibleStudio')->willReturn($studio);
+    $loader->expects($this->once())
+      ->method('loadProjectsPage')
+      ->with($studio, 20, null, null)
+      ->willReturn(['projects' => [], 'has_more' => false])
+    ;
+    $this->response_manager->method('createProjectListResponse')
+      ->willReturn(new StudioProjectListResponse())
+    ;
+
+    $response_code = 200;
+    $response_headers = [];
+    $result = $this->createApiWithLoader($loader)->studiosIdProjectsGet('some-id', 'en', 20, '', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertInstanceOf(StudioProjectListResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  #[DataProvider('invalidProjectCursors')]
+  public function testStudioProjectsGetBadCursorReturns400(string $cursor): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(true);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+
+    $result = $this->api->studiosIdProjectsGet('some-id', 'en', 20, $cursor, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+    $this->assertNull($result);
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function invalidProjectCursors(): iterable
+  {
+    yield 'malformed base64' => ['invalid!!!'];
+    yield 'legacy bare id' => [base64_encode('42')];
+    yield 'non-numeric id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|not-an-int')];
+    yield 'zero id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|0')];
+    yield 'negative id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|-1')];
+    yield 'overflow id' => [base64_encode('2026-01-02T03:04:05.000000+00:00|999999999999999999999999')];
+    yield 'null byte in date' => [base64_encode("2026-02-28T03:04:05.000000+00:00\0|42")];
+    yield 'impossible date' => [base64_encode('2026-02-30T03:04:05.000000+00:00|42')];
+    yield 'impossible date without microseconds' => [base64_encode('2026-02-30T03:04:05+00:00|42')];
+  }
+
+  #[Group('unit')]
   public function testAddProjectNotMemberReturnsForbidden(): void
   {
     $response_code = 200;
@@ -306,6 +445,8 @@ final class StudioApiTest extends TestCase
     $response_code = 200;
     $response_headers = [];
 
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+
     $studio = $this->createStub(Studio::class);
     $studio->method('isIsPublic')->willReturn(true);
     $this->loader->method('loadVisibleStudio')->willReturn($studio);
@@ -318,6 +459,85 @@ final class StudioApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(StudioCommentListResponse::class, $result);
+  }
+
+  #[Group('unit')]
+  public function testCreateValidatesTheSanitizedNameAndDescription(): void
+  {
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->processor->method('sanitizeText')->willReturnCallback(static fn (?string $text, int $max_length): ?string => null === $text ? null : 'sanitized '.$text);
+
+    $request_validator = $this->createMock(StudioRequestValidator::class);
+    $request_validator->expects($this->once())
+      ->method('validateCreate')
+      ->with('sanitized Name', 'sanitized Description', null, 'en')
+      ->willReturn((new ValidationWrapper())->addError('too long', 'name'))
+    ;
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $response_code = 200;
+    $response_headers = [];
+    $this->api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testCreateOnlyCountsValidAttemptsTowardsTheDailyLimit(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->processor->method('sanitizeText')->willReturnArgument(0);
+    $this->processor->method('create')->willReturn($this->createStub(Studio::class));
+
+    $invalid = (new ValidationWrapper())->addError('too long', 'name');
+    $request_validator = $this->createStub(StudioRequestValidator::class);
+    $request_validator->method('validateCreate')->willReturnOnConsecutiveCalls($invalid, $invalid, new ValidationWrapper(), new ValidationWrapper());
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $api = $this->createApi(create_daily: new RateLimiterFactory(['id' => 'create', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], new InMemoryStorage()));
+    $response_headers = [];
+
+    for ($attempt = 0; $attempt < 2; ++$attempt) {
+      $response_code = 200;
+      $api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+      $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+    }
+
+    $response_code = 200;
+    $api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+    $this->assertSame(Response::HTTP_CREATED, $response_code);
+
+    $response_code = 200;
+    $api->studiosPost('en', 'Name', 'Description', true, true, null, $response_code, $response_headers);
+    $this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testUpdateValidatesTheSanitizedNameAndDescription(): void
+  {
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $studio = $this->createStub(Studio::class);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+    $studio_user = $this->createStub(StudioUser::class);
+    $studio_user->method('isAdmin')->willReturn(true);
+    $this->loader->method('loadStudioUser')->willReturn($studio_user);
+    $this->processor->method('sanitizeText')->willReturnCallback(static fn (?string $text, int $max_length): ?string => null === $text ? null : 'sanitized '.$text);
+
+    $request_validator = $this->createMock(StudioRequestValidator::class);
+    $request_validator->expects($this->once())
+      ->method('validateUpdate')
+      ->with($studio, 'sanitized Name', null, null, 'en')
+      ->willReturn((new ValidationWrapper())->addError('too long', 'name'))
+    ;
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $response_code = 200;
+    $response_headers = [];
+    $this->api->studiosIdPatch('some-id', 'en', 'Name', null, null, null, null, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
   }
 
   #[Group('unit')]
@@ -348,6 +568,7 @@ final class StudioApiTest extends TestCase
   #[Group('unit')]
   public function testPostCommentSuccessReturnsCreated(): void
   {
+    $this->processor->method('sanitizeText')->willReturnArgument(0);
     $response_code = 200;
     $response_headers = [];
 
@@ -377,9 +598,58 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testPostCommentTooLongReturnsUnprocessableEntity(): void
+  {
+    $this->processor->method('sanitizeText')->willReturnArgument(0);
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn(new User());
+    $this->loader->method('loadVisibleStudio')->willReturn(new Studio()->setId('studio-1')->setAllowComments(true));
+    $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $request_validator = $this->createStub(StudioRequestValidator::class);
+    $request_validator->method('__')->willReturnArgument(0);
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+    $request = new StudioCommentCreateRequest(['message' => str_repeat('a', UserComment::MAX_TEXT_LENGTH + 1)]);
+    $code = 200;
+    $headers = [];
+
+    $result = $this->api->studiosIdCommentsPost('studio-1', $request, 'en', $code, $headers);
+
+    self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $code);
+    self::assertInstanceOf(ErrorResponse::class, $result);
+    $detail = $result->getError()?->getDetails()[0] ?? null;
+    self::assertSame('api.comment.messageTooLong', $detail?->getMessage());
+  }
+
+  #[Group('unit')]
+  public function testPostCommentDoesNotConsumeRateLimitWhenInputIsInvalid(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->loader->method('loadVisibleStudio')->willReturn(new Studio()->setId('studio-1')->setAllowComments(true));
+    $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $this->processor->method('sanitizeText')->willReturnCallback(static fn (?string $text): ?string => $text);
+    $this->processor->method('addComment')->willReturn(new UserComment());
+    $this->response_manager->method('createCommentResponse')->willReturn(new StudioCommentResponse());
+
+    $api = $this->createApi(
+      comment_burst: new RateLimiterFactory(['id' => 'comment-burst', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 minute'], new InMemoryStorage()),
+    );
+
+    $headers = [];
+    $code = 200;
+    $api->studiosIdCommentsPost('studio-1', new StudioCommentCreateRequest(['message' => '   ']), 'en', $code, $headers);
+    self::assertSame(Response::HTTP_BAD_REQUEST, $code);
+
+    $code = 200;
+    $api->studiosIdCommentsPost('studio-1', new StudioCommentCreateRequest(['message' => 'Valid comment']), 'en', $code, $headers);
+    self::assertSame(Response::HTTP_CREATED, $code);
+  }
+
+  #[Group('unit')]
   #[DataProvider('invalidParents')]
   public function testPostCommentRejectsInvalidParent(?UserComment $parent, int $expected_code): void
   {
+    $this->processor->method('sanitizeText')->willReturnArgument(0);
     $this->auth_manager->method('getAuthenticatedUser')->willReturn(new User());
     $this->loader->method('loadVisibleStudio')->willReturn(new Studio()->setId('studio-1')->setAllowComments(true));
     $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
@@ -453,7 +723,7 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
-  public function testDeleteProjectNotMemberReturnsForbidden(): void
+  public function testDeleteProjectForbiddenByProcessorReturnsForbidden(): void
   {
     $response_code = 200;
     $response_headers = [];
@@ -463,7 +733,8 @@ final class StudioApiTest extends TestCase
 
     $studio = $this->createStub(Studio::class);
     $this->loader->method('loadVisibleStudio')->willReturn($studio);
-    $this->loader->method('loadStudioUser')->willReturn(null);
+    // Membership is decided by the processor: the project's owner may remove it without being a member.
+    $this->processor->method('removeProject')->willReturn('forbidden');
 
     $this->api->studiosIdProjectsProjectIdDelete('some-id', 'project-1', 'en', $response_code, $response_headers);
 
@@ -554,5 +825,33 @@ final class StudioApiTest extends TestCase
     $this->api->studiosIdInvitesPost('studio', 'en', null, $code, $headers);
     self::assertSame(Response::HTTP_CREATED, $code);
     self::assertSame('private, no-store', $headers['Cache-Control']);
+  }
+
+  #[Group('unit')]
+  public function testStudiosIdDeleteReturnsUnauthorizedWhenUnauthenticated(): void
+  {
+    $studio = new Studio();
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn(null);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+
+    $code = 200;
+    $headers = [];
+    $this->api->studiosIdDelete('studio', 'en', $code, $headers);
+    self::assertSame(Response::HTTP_UNAUTHORIZED, $code);
+  }
+
+  #[Group('unit')]
+  public function testStudiosIdDeleteDeletesWhenAuthenticatedAdmin(): void
+  {
+    $user = new User();
+    $studio = new Studio();
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->loader->method('loadVisibleStudio')->willReturn($studio);
+    $this->loader->method('loadStudioUser')->willReturn((new StudioUser())->setRole(StudioUser::ROLE_ADMIN)->setStatus(StudioUser::STATUS_ACTIVE));
+
+    $code = 200;
+    $headers = [];
+    $this->api->studiosIdDelete('studio', 'en', $code, $headers);
+    self::assertSame(Response::HTTP_NO_CONTENT, $code);
   }
 }

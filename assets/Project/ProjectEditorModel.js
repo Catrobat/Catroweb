@@ -1,5 +1,8 @@
 import AcceptLanguage from '../Api/AcceptLanguage'
 import { CustomTranslationApi } from '../Api/CustomTranslationApi'
+import { extractFieldErrors } from '../Api/ResponseHelper'
+import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
+import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 
 export const DIALOG = {
   CLOSE_EDITOR: 'close_editor',
@@ -10,13 +13,16 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   this.programId = programId
   this.textFieldModels = textFieldModels
 
+  // The languages offered for a new translation: all of them minus the already defined ones.
   this.languages = {}
   this.definedLanguages = {}
   this.selectedLanguage = ''
+  let allLanguages = null
 
   this.routing = document.getElementById('js-api-routing')
   this.baseUrl = this.routing.dataset.baseUrl
-  this.theme = this.routing.dataset.index
+  // The index path already holds the base URL and the theme.
+  this.loginUrl = `${this.routing.dataset.index}login`
 
   this.customTranslationApi = new CustomTranslationApi('', this.baseUrl)
 
@@ -44,12 +50,47 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     this.onReload = onReload
   }
 
-  this.setOnUnauthorized = (onUnauthorized) => {
-    this.onUnauthorized = onUnauthorized
+  this.setOnTranslationsChanged = (onTranslationsChanged) => {
+    this.onTranslationsChanged = onTranslationsChanged
   }
 
   this.setOnMachineTranslationFailed = (onMachineTranslationFailed) => {
     this.onMachineTranslationFailed = onMachineTranslationFailed
+  }
+
+  this.translationPollDelay = 3000
+  // Picking a language, typing, closing or reopening the editor, or starting another prefill cancels a running one.
+  this.prefillRequest = 0
+  let editorSession = 0
+  let editorOpen = false
+  let reloadAfterClose = false
+  let pendingWrites = 0
+
+  const reloadClosedEditor = () => {
+    if (reloadAfterClose && !editorOpen && pendingWrites === 0) {
+      reloadAfterClose = false
+      this.onReload()
+    }
+  }
+
+  const trackWrite = (write) => {
+    pendingWrites++
+    return write.finally(() => {
+      pendingWrites--
+      reloadClosedEditor()
+    })
+  }
+
+  const invalidateSession = () => {
+    editorSession++
+    this.prefillRequest++
+  }
+
+  const close = () => {
+    invalidateSession()
+    editorOpen = false
+    this.onClose()
+    reloadClosedEditor()
   }
 
   // Starting point for a custom translation: the owner edits it and saves as usual.
@@ -58,13 +99,27 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     if (language === '' || language === 'default') return
 
     const params = new URLSearchParams({ target_language: language })
-    fetch(`${this.baseUrl}/api/projects/${this.programId}/translation?${params}`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Translation failed: ${response.status}`)
+    const url = `${this.baseUrl}/api/projects/${this.programId}/translation?${params}`
+    const request = ++this.prefillRequest
+    const isCurrent = () => request === this.prefillRequest
+    // 202: the server translates in the background (about 1 s per 30 characters); ask again until it is done.
+    const deadline = Date.now() + 120_000
+    const poll = () =>
+      fetch(url).then((response) => {
+        if (response.status === 202 && Date.now() < deadline && isCurrent()) {
+          return new Promise((resolve) => setTimeout(resolve, this.translationPollDelay)).then(
+            () => (isCurrent() ? poll() : null),
+          )
+        }
+        if (!response.ok || response.status === 202) {
+          throw new Error(`Translation failed: ${response.status}`)
+        }
         return response.json()
       })
+
+    return poll()
       .then((data) => {
-        if (language !== this.selectedLanguage) return
+        if (!isCurrent()) return
         const translations = {
           name: data.translated_title,
           description: data.translated_description,
@@ -76,18 +131,30 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
         }
         this.onButtonEnabled(!this.areChangesSaved())
       })
-      .catch(() => this.onMachineTranslationFailed?.())
+      .catch(() => {
+        if (isCurrent()) this.onMachineTranslationFailed?.()
+      })
   }
 
   this.setLanguage = (language) => {
+    if (language !== this.selectedLanguage) {
+      invalidateSession()
+      // Nothing is saved in a newly picked language, even if a partial save reached the previous one.
+      for (const textField of this.textFieldModels) {
+        if (textField.enabled) textField.lastSavedText = ''
+      }
+    }
     this.selectedLanguage = language
   }
 
   this.onInput = () => {
+    this.prefillRequest++
     this.onButtonEnabled(!this.areChangesSaved())
   }
 
   this.show = (language) => {
+    invalidateSession()
+    editorOpen = true
     if (language === null) {
       this.selectedLanguage = Object.keys(this.languages)[0]
       this.onLanguageSelected(0)
@@ -99,7 +166,7 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
 
   this.popStateHandler = () => {
     if (this.areChangesSaved()) {
-      this.onClose()
+      close()
     } else {
       this.onDialog(DIALOG.CLOSE_EDITOR)
     }
@@ -109,25 +176,73 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
     if (result.isConfirmed) {
       this.save()
     } else if (result.isDenied) {
-      this.onClose()
+      close()
     }
+  }
+
+  // A translation spans several requests. Report every failed field, including network failures.
+  const writeTranslation = async (writeField) => {
+    const session = editorSession
+    const isCurrent = () => session === editorSession
+    const results = await Promise.allSettled(
+      this.textFieldModels.map((field) => writeField(field, isCurrent)),
+    )
+    // Closing the editor refreshes the translation list. A late successful write needs another
+    // refresh if the editor is still closed, including when other fields in the batch failed.
+    const refreshClosedTranslations = () => {
+      if (
+        !editorOpen &&
+        results.some((result) => result.status === 'fulfilled' && result.value?.ok)
+      ) {
+        this.onTranslationsChanged?.()
+      }
+    }
+    if (!isCurrent()) {
+      refreshClosedTranslations()
+      return
+    }
+    let failed = false
+    for (const [index, result] of results.entries()) {
+      const field = this.textFieldModels[index]
+      // An unchanged or disabled field has no request.
+      if (result.status === 'rejected' || result.value?.ok === false) {
+        const message = await writeErrorMessage(result.value)
+        if (!isCurrent()) {
+          refreshClosedTranslations()
+          return
+        }
+        field.setError(message)
+        failed = true
+      } else {
+        field.clearError()
+      }
+    }
+    if (failed) {
+      this.onButtonEnabled?.(!this.areChangesSaved())
+    } else {
+      close()
+    }
+  }
+
+  const writeErrorMessage = async (response) => {
+    const fallback = document.getElementById('edit-text-ui').dataset.transError
+    if (response?.status !== 403) return fallback
+    const body = await response.json().catch(() => null)
+    const page = document.querySelector('.js-project')?.dataset ?? {}
+    if (body?.error?.message === 'Email verification required.') {
+      return page.transAccountNotVerified || fallback
+    }
+    if (body?.error?.message === 'Your account has been suspended.') {
+      return page.transAccountSuspended || fallback
+    }
+    return fallback
   }
 
   this.deleteTranslationResult = (result) => {
     if (result.isDenied) {
-      Promise.all(this.textFieldModels.map((textField) => textField.delete(this.selectedLanguage)))
-        .then((results) => {
-          if (results.length === this.textFieldModels.length) {
-            this.onClose()
-          }
-        })
-        .catch((reason) => {
-          for (const error of reason) {
-            if (error === 401) {
-              this.onUnauthorized()
-            }
-          }
-        })
+      return trackWrite(
+        writeTranslation((field, isCurrent) => field.delete(this.selectedLanguage, isCurrent)),
+      )
     }
   }
 
@@ -143,7 +258,8 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
         return
       }
 
-      fetch(`${this.baseUrl}/api/projects/${this.programId}`, {
+      const session = editorSession
+      const write = fetch(`${this.baseUrl}/api/projects/${this.programId}`, {
         method: 'PATCH',
         credentials: 'same-origin',
         headers: {
@@ -154,37 +270,53 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
         body: JSON.stringify(requestData),
       })
         .then((response) => {
-          if (response.ok) {
-            if (this.selectedLanguage === '' || this.selectedLanguage === 'default') {
-              this.onReload()
-            }
-          } else if (response.status === 401) {
-            window.location.href = `${this.baseUrl}/${this.theme}/login`
+          if (response.status === 401) {
+            window.location.href = this.loginUrl
           } else if (response.status === 403) {
-            window.location.href = `${this.baseUrl}/${this.theme}`
-          } else if (response.status === 422) {
-            response.json().then((json) => {
-              this.textFieldModels.forEach((textField) => {
-                if (json[textField.programSection]) {
-                  textField.setError(json[textField.programSection])
-                }
-              })
+            const page = document.querySelector('.js-project')?.dataset ?? {}
+            return handleAccountState403(response, {
+              unverified: page.transAccountNotVerified,
+              suspended: page.transAccountSuspended,
+              error: document.getElementById('edit-text-ui').dataset.transError,
             })
+          } else if (response.ok) {
+            if (session === editorSession) {
+              reloadAfterClose = false
+              this.onReload()
+            } else {
+              reloadAfterClose = true
+            }
+          } else if (session === editorSession && response.status === 422) {
+            return response.json().then((json) => {
+              if (session !== editorSession) return
+              const errors = extractFieldErrors(json)
+              for (const textField of this.textFieldModels) {
+                textField.setError(errors[textField.programSection] ?? '')
+              }
+            })
+          } else if (!response.ok) {
+            showSnackbar(
+              '#share-snackbar',
+              document.getElementById('edit-text-ui')?.dataset.transError,
+              SnackbarDuration.error,
+            )
           }
         })
         .catch((reason) => {
           console.error(`Unexpected error on updating project: ${reason}`)
+          showSnackbar(
+            '#share-snackbar',
+            document.getElementById('edit-text-ui')?.dataset.transError,
+            SnackbarDuration.error,
+          )
         })
+      return trackWrite(write)
     } else {
-      Promise.all(
-        this.textFieldModels.map((textFieldModel) =>
-          textFieldModel.handleTranslations(this.selectedLanguage),
+      return trackWrite(
+        writeTranslation((field, isCurrent) =>
+          field.handleTranslations(this.selectedLanguage, isCurrent),
         ),
       )
-        .catch((error) => {
-          console.error(error)
-        })
-        .finally(() => this.onClose())
     }
   }
 
@@ -198,14 +330,16 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   this.getLanguages = () => {
     const languagesPromise = preloadedLanguages
       ? preloadedLanguages
-      : fetch(this.routing ? this.routing.dataset.languages : '/languages').then((r) => r.json())
+      : fetch(this.routing ? this.routing.dataset.languages : '/languages', {
+          headers: { 'Accept-Language': new AcceptLanguage().get() },
+        }).then((r) => r.json())
     const definedLanguagesPromise = this.customTranslationApi.getCustomTranslationLanguages(
       this.programId,
     )
 
     Promise.all([languagesPromise, definedLanguagesPromise])
       .then((results) => {
-        this.languages = results[0]
+        allLanguages = results[0]
         this.definedLanguages = results[1]
         this.filterLanguages()
         this.onLanguageList(this.languages)
@@ -222,14 +356,25 @@ export function ProjectEditorModel(programId, textFieldModels, preloadedLanguage
   this.filterLanguages = () => {
     const specialLanguages = ['zh-CN', 'zh-TW', 'pt-BR', 'pt-PT']
 
-    for (const language in this.languages) {
-      if (
-        this.definedLanguages.includes(language) ||
-        (language.length !== 2 && !specialLanguages.includes(language))
-      ) {
-        delete this.languages[language]
-      }
-    }
+    this.languages = Object.fromEntries(
+      Object.entries(allLanguages).filter(
+        ([language]) =>
+          !this.definedLanguages.includes(language) &&
+          (language.length === 2 || specialLanguages.includes(language)),
+      ),
+    )
+  }
+
+  // Translations are added and deleted without a page load, so the offered languages have to follow.
+  this.setDefinedLanguages = (definedLanguages) => {
+    this.definedLanguages = definedLanguages
+    // Still loading: getLanguages() filters once it is done.
+    if (allLanguages === null) return
+
+    const offered = Object.keys(this.languages).join()
+    this.filterLanguages()
+    // Rebuilding the options resets the selection, so only do it when they changed.
+    if (Object.keys(this.languages).join() !== offered) this.onLanguageList(this.languages)
   }
 
   this.areChangesSaved = () => {

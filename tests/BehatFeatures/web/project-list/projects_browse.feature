@@ -45,3 +45,38 @@ Feature: Projects browse page shows user's projects and explore sections
     When I click ".floating-action-button"
     And I wait for the page to be loaded
     Then I should be on "/app/login"
+
+  Scenario: A not-for-kids mark set by a moderator stays, and the owner is told why
+    Given the not-for-kids status of project "1" is set to "2"
+    And I log in as "Catrobat"
+    And I am on "/app/projects"
+    And I wait for the page to be loaded
+    And I wait for the element "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn" to be visible
+    Then the element "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should be visible
+    When I click "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-nfk']"
+    And I wait for AJAX to finish
+    Then I should see "This setting has been locked by a moderator."
+    And the element ".swal2-shown" should not exist
+    And the element "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should be visible
+
+  Scenario: Setting a not-for-kids project private and public again changes only the lock badge
+    Given the not-for-kids status of project "1" is set to "1"
+    And I log in as "Catrobat"
+    And I am on "/app/projects"
+    And I wait for the page to be loaded
+    And I wait for the element "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn" to be visible
+    Then the element "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)" should not exist
+    When I click "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-visibility']"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)" should be visible
+    When I click "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--menu-btn"
+    And I click "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] [data-action='toggle-visibility']"
+    And I wait for the element ".swal2-shown" to be visible
+    And I click ".swal2-confirm"
+    And I wait for AJAX to finish
+    Then the element "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--lock-badge:not(.projects-list-item--nfk-badge)" should not exist
+    And the element "[data-project--browse-target='myProjects'] .projects-list-item-wrapper[data-project-id='1'] .projects-list-item--nfk-badge" should be visible

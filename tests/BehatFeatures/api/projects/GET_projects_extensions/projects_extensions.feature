@@ -26,6 +26,7 @@ Feature: Get project extensions
     And I have a request header "HTTP_ACCEPT" with value "application/json"
     And I request "GET" "/api/projects/extensions"
     Then the response status code should be "200"
+    And the response Header should contain the key "Vary" with the value 'Accept-Language'
     Then I should get the json object:
     """
     {

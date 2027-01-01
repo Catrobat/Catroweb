@@ -43,12 +43,21 @@
     </div>
   </div>
 
+  <div id="load-error" class="alert alert-danger mt-4" role="alert" style="display: none;">
+    <p class="mb-2">{{ 'somethingWentWrong'|trans({}, 'catroweb') }}</p>
+    <button type="button" id="load-error-retry" class="btn btn-primary btn-sm">
+      {{ 'tryAgainButton'|trans({}, 'catroweb') }}
+    </button>
+  </div>
+
   {%
     set translations = {
       elementsSingular: 'element'|trans({}, 'catroweb'),
       elementsPlural: 'elements'|trans({}, 'catroweb'),
       noResults: 'media_library.no_results'|trans({}, 'catroweb'),
       size: 'media_library.file.size'|trans({}, 'catroweb'),
+      playSound: 'media_library.play_sound'|trans({}, 'catroweb'),
+      loadError: 'somethingWentWrong'|trans({}, 'catroweb'),
       type: {
         catrobat: 'media_library.file.type_description.image'|trans({}, 'catroweb'),
         image: 'media_library.file.type_description.image'|trans({}, 'catroweb'),

@@ -35,7 +35,7 @@ Translation folders are named like share's translation files (`de_DE`, `pt_BR`, 
 
 ## Languages
 
-A visitor's language comes from the `hl` cookie or Accept-Language (`de`, `de_AT`, `zh_TW`), the API's from `?locale=` or Accept-Language. `DocsLibrary::locales()` tries, in order: the locale itself, its `_`/`-` forms, the bare language, share's own locale for that language (the mapping in `TranslatorAwareTrait`: `de` → `de_DE`, `pt` → `pt_BR`, `zh` → `zh_CN`), then English. `de_AT` thus finds `de_DE`. Navigation and pages use the same order; a page shown in English instead of the visitor's language says so.
+A visitor's language comes from the `hl` cookie or Accept-Language, mapped to a locale Share has a translation file for (`LocaleEventListener`: `de_AT` → `de_DE`, `zh_HK` → `zh_TW`, an unknown language → the next accepted one, then `en`), the API's from `?locale=` or Accept-Language. `DocsLibrary::locales()` tries, in order: the locale itself, its `_`/`-` forms, the bare language, share's own locale for that language (the mapping in `TranslatorAwareTrait`: `de` → `de_DE`, `pt` → `pt_BR`, `zh` → `zh_CN`), then English. `de_AT` thus finds `de_DE`. Navigation and pages use the same order; a page shown in English instead of the visitor's language says so.
 
 ## Rendering
 
@@ -105,7 +105,7 @@ The docs home search submits to the normal Search route with `context=docs&scope
 Readers can leave comments and tips below a page (`templates/Docs/Comments.html.twig`, Stimulus controller `docs--comments`); good tips go into the guides by a docs pull request.
 
 - A comment is a `user_comment` row with `doc_path` set to the page path (`tutorials/jump`), not a `doc_page` id: the rows are a per-language cache the sync replaces, and one page shares its comments across all languages.
-- `GET`/`POST /api/docs/pages/{path}/comments` list and create them (a reply has `parent_id`, on the same page); everything else is the generic comment API (`/api/comments/{id}/replies`, delete, report, translation). Writing follows the project comments: logged in, verified and not suspended (`AccountStateEventListener`), not a minor, the comment rate limits, `TextSanitizer`.
+- `GET`/`POST /api/docs/pages/{path}/comments` list and create them (a reply has `parent_id`, on the same page); everything else is the generic comment API (`/api/comments/{id}/replies`, delete, report, translation). Writing follows the project comments: logged in, verified and not suspended (`AccountStateEventListener`), not a minor, the comment rate limits, `TextSanitizer`. Minors don't read comments either: comment lists answer them empty, a comment translation 404.
 - Reports, the moderation queue, hiding and appeals treat them as any `comment`. The queue's link opens the docs page.
 - Every admin is a docs maintainer and gets a notification (`DocCommentNotification`) for each new comment.
 - A moderation notification about a docs comment (hidden, warned) links its author to the docs page (`url`).

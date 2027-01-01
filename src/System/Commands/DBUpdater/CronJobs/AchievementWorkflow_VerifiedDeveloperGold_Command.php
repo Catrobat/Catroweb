@@ -27,12 +27,12 @@ class AchievementWorkflow_VerifiedDeveloperGold_Command extends Command
   #[\Override]
   protected function execute(InputInterface $input, OutputInterface $output): int
   {
-    $this->addVerifiedDeveloperAchievementToEveryUser($output);
+    $this->addVerifiedDeveloperAchievementToVerifiedUsers($output);
 
     return 0;
   }
 
-  protected function addVerifiedDeveloperAchievementToEveryUser(OutputInterface $output): void
+  protected function addVerifiedDeveloperAchievementToVerifiedUsers(OutputInterface $output): void
   {
     $achievement = $this->achievement_manager->findAchievementByInternalTitle(Achievement::ACCOUNT_VERIFICATION);
     if (!$achievement instanceof Achievement) {
@@ -44,6 +44,7 @@ class AchievementWorkflow_VerifiedDeveloperGold_Command extends Command
     $qb = $this->user_repository->createQueryBuilder('u');
     $qb->leftJoin(UserAchievement::class, 'ua', 'ON', 'u.id = ua.user AND ua.achievement = :aID')
       ->where('ua.id IS NULL')
+      ->andWhere('u.verified = true')
       ->setParameter('aID', $achievement->getId())
       ->setMaxResults(500)
     ;

@@ -40,9 +40,10 @@ final readonly class PasswordLoginRateLimiter implements PeekableRequestRateLimi
     }
   }
 
+  /** Same normalised path as the router. */
   private function isPasswordLogin(Request $request): bool
   {
-    return self::PASSWORD_LOGIN_PATH === rtrim($request->getPathInfo(), '/');
+    return self::PASSWORD_LOGIN_PATH === rtrim(rawurldecode($request->getPathInfo()), '/');
   }
 
   private static function unlimited(): RateLimit

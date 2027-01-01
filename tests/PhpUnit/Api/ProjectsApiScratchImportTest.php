@@ -174,6 +174,17 @@ final class ProjectsApiScratchImportTest extends TestCase
     $this->assertSame(429, $this->import($api, 'respond-async')[0]);
   }
 
+  public function testACopyTheVisitorMayNotSeeAnswers404(): void
+  {
+    foreach ([null, 'respond-async'] as $prefer) {
+      [$code, $headers, $result] = $this->import($this->createApi(static fn (): Project => new Project(), current_copy: new Project(), visible: false), $prefer);
+
+      $this->assertSame(404, $code);
+      $this->assertInstanceOf(ErrorResponse::class, $result);
+      $this->assertArrayNotHasKey('Location', $headers);
+    }
+  }
+
   /**
    * @return array{int, array<string, string>, mixed}
    */
@@ -186,10 +197,11 @@ final class ProjectsApiScratchImportTest extends TestCase
     return [$code, $headers, $result];
   }
 
-  private function createApi(\Closure $import, int $open_limit = 100, int $convert_limit = 100, RequestStack $requests = new RequestStack(), ?Project $current_copy = null): ProjectsApi
+  private function createApi(\Closure $import, int $open_limit = 100, int $convert_limit = 100, RequestStack $requests = new RequestStack(), ?Project $current_copy = null, bool $visible = true): ProjectsApi
   {
     $loader = $this->createStub(ProjectsApiLoader::class);
     $loader->method('getClientIp')->willReturn('1.2.3.4');
+    $loader->method('findProjectIfVisibleToCurrentUser')->willReturn($visible ? new Project() : null);
     $response_manager = $this->createStub(ProjectsResponseManager::class);
     $response_manager->method('createProjectLocation')->willReturn('/app/project/converted');
     $response_manager->method('createProjectDataResponse')->willReturn(new ProjectResponse());

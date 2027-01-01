@@ -21,12 +21,23 @@ class TranslationApiProcessor extends AbstractApiProcessor
   }
 
   /**
-   * Moderated like the project's own texts (PATCH /api/projects/{id}): censored, and an adults-only signal hides the
-   * project for review.
+   * Censored like the project's own texts (PATCH /api/projects/{id}). Runs before validation: redaction can make a
+   * text longer, so the length limits are checked on what gets stored.
+   */
+  public function sanitizeText(string $text, int $max_length): string
+  {
+    if (TextSanitizer::isTooLongToSanitize($text, $max_length)) {
+      return $text;
+    }
+
+    return (string) $this->text_sanitizer->sanitize($text);
+  }
+
+  /**
+   * Expects a text from sanitizeText(). An adults-only signal hides the project for review.
    */
   public function saveCustomTranslation(Project $project, string $field, string $language, string $text): bool
   {
-    $text = (string) $this->text_sanitizer->sanitize($text);
     $saved = match ($field) {
       'name' => $this->translation_delegate->addProjectNameCustomTranslation($project, $language, $text),
       'description' => $this->translation_delegate->addProjectDescriptionCustomTranslation($project, $language, $text),

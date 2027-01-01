@@ -9,11 +9,11 @@ use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Projects\ProjectsApiFacade;
 use App\Api\Services\Reactions\ReactionsApiFacade;
 use App\Api\Services\Reactions\ReactionsApiProcessor;
+use App\Api\Services\Search\SearchQuery;
 use App\Api\Traits\CursorPaginationTrait;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Flavor;
 use App\DB\Entity\Project\Project;
-use App\DB\Entity\Project\ProjectDownloads;
 use App\DB\Entity\User\User;
 use App\Project\AddProjectRequest;
 use App\Project\CatrobatFile\InvalidCatrobatFileException;
@@ -29,6 +29,8 @@ use App\Project\Upload\ResumableUpload;
 use App\Project\Upload\ResumableUploadException;
 use App\Project\Upload\ResumableUploadStore;
 use App\Storage\ScreenshotRepository;
+use App\Utils\RateLimitKey;
+use App\Utils\RequestHelper;
 use OpenAPI\Server\Api\ProjectsApiInterface;
 use OpenAPI\Server\Model\CodeViewResponse;
 use OpenAPI\Server\Model\ErrorResponse;
@@ -86,7 +88,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   #[\Override]
   public function projectsIdGet(string $id, int &$responseCode, array &$responseHeaders): ?ProjectResponse
   {
-    $project = $this->facade->getLoader()->findProjectByID($id, true);
+    $project = $this->facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
     if (is_null($project)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
@@ -104,7 +106,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   #[\Override]
   public function projectsIdPatch(string $id, UpdateProjectRequest $update_project_request, string $accept_language, int &$responseCode, array &$responseHeaders): array|object|null
   {
-    $project = $this->facade->getLoader()->findProjectByID($id, true);
+    $project = $this->facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
     if (is_null($project)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
@@ -118,13 +120,14 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    if (!is_null($project->getUser()) && $project->getUser() !== $user) {
-      // project needs to be owned by the logged-in user
+    if ($project->getUser()?->getId() !== $user->getId()) {
+      // project needs to be owned by the logged-in user (a project without an owner is denied)
       $responseCode = Response::HTTP_FORBIDDEN;
 
       return null;
     }
 
+    $this->facade->getProcessor()->sanitizeUpdateRequest($update_project_request);
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdateRequest($update_project_request, $accept_language, $project);
 
     if ($validation_wrapper->hasError()) {
@@ -183,12 +186,15 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
    * @throws \Psr\Cache\InvalidArgumentException
    */
   #[\Override]
-  public function projectsGet(string $accept_language, ?string $category, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders): ProjectsListResponse
+  public function projectsGet(string $accept_language, ?string $category, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders, ?string $tag = null, ?string $extension = null): ProjectsListResponse
   {
     $category = $category ?? 'recent';
+    $tag = null !== $tag && '' !== trim($tag) ? trim($tag) : null;
+    $extension = null !== $extension && '' !== trim($extension) ? trim($extension) : null;
+    $has_tag_or_extension = null !== $tag || null !== $extension;
 
     // Categories that must stay offset-based (Elasticsearch, random, or no stable sort)
-    if (in_array($category, ['random', 'example', 'scratch', 'trending', 'popular'], true)) {
+    if (!$has_tag_or_extension && in_array($category, ['random', 'example', 'scratch', 'trending', 'popular'], true)) {
       $offset = $this->decodeCursorToOffset($cursor);
       $locale = $this->facade->getResponseManager()->sanitizeLocale($accept_language);
       $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%d_%s', $category, $locale, $flavor, $max_version, $limit, $offset, md5($attributes)), $flavor, $max_version);
@@ -248,9 +254,9 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       }
     }
 
-    // Cache most_viewed/most_downloaded but not recent (changes too frequently)
+    // Cache most_viewed/most_downloaded but not recent or per-user following
     $cache_id = null;
-    if ('recent' !== $category) {
+    if ('recent' !== $category && 'following' !== $category && !$has_tag_or_extension) {
       $locale = $this->facade->getResponseManager()->sanitizeLocale($accept_language);
       $cache_id = $this->sharedListCacheId(sprintf('projectsGet_%s_%s_%s_%s_%d_%s_%s', $category, $locale, $flavor, $max_version, $limit, $cursor ?? '', md5($attributes)), $flavor, $max_version);
     }
@@ -264,6 +270,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       }
     }
 
+    $user = 'following' === $category ? $this->facade->getAuthenticationManager()->getAuthenticatedUser() : null;
     $projects = $this->facade->getLoader()->getProjectsKeyset(
       $category,
       $max_version,
@@ -271,7 +278,10 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       $flavor,
       $cursor_date,
       $cursor_value,
-      $cursor_id
+      $cursor_id,
+      $user,
+      $tag,
+      $extension
     );
 
     $responseCode = Response::HTTP_OK;
@@ -333,6 +343,51 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
+    $response_manager = $this->facade->getResponseManager();
+    if ('similar' === $category) {
+      $cursor_data = null;
+      if (null !== $cursor && '' !== $cursor) {
+        $cursor_data = $this->decodeScoreKeysetCursor($cursor);
+        if (null === $cursor_data) {
+          $responseCode = Response::HTTP_BAD_REQUEST;
+
+          return new ProjectsListResponse(['data' => [], 'next_cursor' => null, 'has_more' => false]);
+        }
+      }
+
+      $locale = $response_manager->sanitizeLocale($accept_language);
+      $cache_id = !$project->getPrivate()
+        ? $this->sharedListCacheId(sprintf('projectSimilar_%s_%s_%s_%s_%d_%s_%s', $id, $locale, $flavor, $max_version, $limit, $cursor ?? '', md5($attributes)), $flavor, $max_version)
+        : null;
+      $cached = null === $cache_id ? null : $response_manager->getCachedResponse($cache_id);
+      if (null !== $cached) {
+        $responseCode = $cached['response_code'];
+        $responseHeaders = $cached['response_headers'];
+
+        return $cached['response'];
+      }
+
+      $similar = $this->facade->getLoader()->getSimilarProjectsKeyset(
+        $id,
+        $max_version,
+        $limit + 1,
+        $flavor,
+        $cursor_data['score'] ?? null,
+        $cursor_data['downloads'] ?? null,
+        $cursor_data['id'] ?? null,
+      );
+
+      $responseCode = Response::HTTP_OK;
+      $response = $response_manager->createSimilarProjectsKeysetResponse($similar['projects'], $similar['scores'], $limit, $attributes);
+      $response_manager->addResponseHashToHeaders($responseHeaders, $response);
+      $response_manager->addContentLanguageToHeaders($responseHeaders);
+      if (null !== $cache_id) {
+        $response_manager->cacheResponse($cache_id, $responseCode, $responseHeaders, $response);
+      }
+
+      return $response;
+    }
+
     $cursor_date = null;
     $cursor_id = null;
     if (null !== $cursor && '' !== $cursor) {
@@ -357,9 +412,9 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     );
 
     $responseCode = Response::HTTP_OK;
-    $response = $this->facade->getResponseManager()->createProjectsKeysetResponse($recommended_projects, $limit, 'uploaded_at', $attributes);
-    $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
-    $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
+    $response = $response_manager->createProjectsKeysetResponse($recommended_projects, $limit, 'uploaded_at', $attributes);
+    $response_manager->addResponseHashToHeaders($responseHeaders, $response);
+    $response_manager->addContentLanguageToHeaders($responseHeaders);
 
     return $response;
   }
@@ -419,8 +474,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       }
 
       $consume_conversion_quota = function () use ($ip, &$converted): void {
-        $burst = $this->scratchConvertBurstLimiter->create($ip)->consume();
-        $daily = $this->scratchConvertDailyLimiter->create($ip)->consume();
+        $burst = $this->scratchConvertBurstLimiter->create(RateLimitKey::forIp($ip))->consume();
+        $daily = $this->scratchConvertDailyLimiter->create(RateLimitKey::forIp($ip))->consume();
         if (!$burst->isAccepted() || !$daily->isAccepted()) {
           throw new ScratchConversionException('You converted many Scratch projects in a short time. Please try again later.', ScratchConversionException::RATE_LIMITED);
         }
@@ -440,6 +495,11 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
         }
       } else {
         $project = $this->scratch_manager->importProject($scratch_id, $consume_conversion_quota, $ip);
+      }
+
+      // Answers with a project only if the current user may open its page.
+      if (null === $this->facade->getLoader()->findProjectIfVisibleToCurrentUser((string) $project->getId())) {
+        throw new ScratchConversionException('This Scratch project is not available.', ScratchConversionException::NOT_FOUND);
       }
     } catch (ScratchConversionException $exception) {
       [$responseCode, $type] = match ($exception->getCode()) {
@@ -493,14 +553,21 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   }
 
   #[\Override]
-  public function projectsSearchGet(string $query, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders): ProjectsListResponse
+  public function projectsSearchGet(string $query, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders): ErrorResponse|ProjectsListResponse
   {
+    $words = SearchQuery::words($query);
+    if (null === $words) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return SearchQuery::invalidQueryResponse();
+    }
+
     // Elasticsearch only supports offset-based pagination (from/size), not keyset cursors
     $offset = $this->decodeCursorToOffset($cursor);
-    $projects = $this->facade->getLoader()->searchProjects($query, $limit + 1, $offset, $max_version, $flavor);
+    $page = $this->facade->getLoader()->searchProjectsPage(implode(' ', $words), $limit, $offset, $max_version, $flavor);
 
     $responseCode = Response::HTTP_OK;
-    $response = $this->facade->getResponseManager()->createProjectsListResponse($projects, $limit, $attributes, $offset);
+    $response = $this->facade->getResponseManager()->createProjectsListResponse($page['items'], $limit, $attributes, $offset, $page['has_more']);
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
 
@@ -613,7 +680,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   #[\Override]
   public function projectsUserIdGet(string $id, string $max_version, int $limit, ?string $cursor, string $attributes, string $flavor, int &$responseCode, array &$responseHeaders): ?ProjectsListResponse
   {
-    if (!$this->facade->getRequestValidator()->validateUserExists($id)) {
+    $viewer = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$this->facade->getRequestValidator()->validateProfileAccess($id, $viewer)) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
       return null;
@@ -672,6 +740,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
     $responseHeaders['Cache-Control'] = 'public, max-age=3600';
+    $responseHeaders['Vary'] = 'Accept-Language';
     $responseCode = Response::HTTP_OK;
 
     return $response;
@@ -692,6 +761,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
     $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
     $responseHeaders['Cache-Control'] = 'public, max-age=3600';
+    $responseHeaders['Vary'] = 'Accept-Language';
     $responseCode = Response::HTTP_OK;
 
     return $response;
@@ -750,7 +820,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     if (true !== $this->request_stack->getCurrentRequest()?->isMethod('HEAD')) {
       $this->facade->getEventDispatcher()->dispatch(
-        new ProjectDownloadEvent($user, $project, ProjectDownloads::TYPE_PROJECT)
+        new ProjectDownloadEvent($user, $project)
       );
     }
 
@@ -778,7 +848,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id, $user);
+    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
@@ -831,7 +901,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return;
     }
 
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id, $user);
+    $project = $this->reactions_facade->getLoader()->findProjectToRemoveReaction($id, $user);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
@@ -857,7 +927,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     array &$responseHeaders,
   ): array|object|null {
     $user = $this->reactions_facade->getAuthenticationManager()->getAuthenticatedUser();
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id, $user);
+    $project = $this->reactions_facade->getLoader()->findProjectIfReadableByCurrentUser($id);
 
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
@@ -885,8 +955,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     int &$responseCode,
     array &$responseHeaders,
   ): array|object|null {
-    $user = $this->reactions_facade->getAuthenticationManager()->getAuthenticatedUser();
-    $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id, $user);
+    $project = $this->reactions_facade->getLoader()->findProjectIfReadableByCurrentUser($id);
 
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
@@ -1035,7 +1104,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
   }
 
   /**
-   * Cached project lists are shared by every viewer, but a minor's lists drop not-for-kids projects
+   * Cached project lists are separated by build type, and a minor's lists drop not-for-kids projects
    * (except their own), so those lists are never read from or written to the shared cache. Neither are lists for
    * an unknown flavor or a malformed max_version: they are answered as before, but must not fill the cache.
    */
@@ -1048,14 +1117,25 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $known_flavor = '' === $flavor || \in_array($flavor, Flavor::ALL, true);
     $known_version = '' === $max_version || 1 === preg_match('/^\d{1,3}\.\d{1,6}$/', $max_version);
 
-    return $known_flavor && $known_version ? $cache_id : null;
+    if (!$known_flavor || !$known_version) {
+      return null;
+    }
+
+    $is_debug_build = (new RequestHelper($this->request_stack))->isDebugBuildRequest();
+    // Dates and tags are translated into the request's locale (`hl` cookie first), not into the Accept-Language
+    // parameter: without it, one visitor's language is served to others.
+    $request_locale = $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en';
+
+    // Both build types get new keys so neither can reuse a previously mixed cache entry.
+    return $cache_id.'_'.$request_locale.($is_debug_build ? '_debug' : '_release');
   }
 
   #[\Override]
   public function projectsUploadsPost(ProjectUploadSessionRequest $project_upload_session_request, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $started = microtime(true);
-    $flavor = $project_upload_session_request->getFlavor() ?? 'pocketcode';
+    $requestedFlavor = $project_upload_session_request->getFlavor();
+    $flavor = in_array($requestedFlavor, Flavor::ALL, true) ? $requestedFlavor : Flavor::POCKETCODE;
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     if (!$user instanceof User) {
       $responseCode = Response::HTTP_UNAUTHORIZED;
@@ -1234,7 +1314,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       set_time_limit(300);
 
       $rejected = false;
-      $response = $this->createProjectFromFile($user, $file, $accept_language, $upload->flavor, $upload->private, $upload->project_id, $started, $via, $responseCode, $responseHeaders, $rejected, $ip);
+      $response = $this->createProjectFromFile($user, $file, $accept_language, $upload->flavor, $upload->private, $upload->project_id, $started, $via, $responseCode, $responseHeaders, $rejected, $ip, preserve_flavor: true);
       if ($response instanceof ProjectResponse && Response::HTTP_CREATED === $responseCode) {
         $this->resumable_uploads->markCompleted($upload, (string) $response->getId());
       } elseif ($rejected && ($error = $response instanceof ErrorResponse ? $response->getError() : null) instanceof ErrorResponseError) {
@@ -1258,7 +1338,7 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
    * Shared by the single-request upload and the resumable upload's completion: the same checks, malware scan and
    * project creation either way. $rejected tells a verdict on the file apart from a server-side failure.
    */
-  private function createProjectFromFile(User $user, File $file, string $accept_language, string $flavor, bool $private, ?string $project_id, float $started, string $via, int &$responseCode, array &$responseHeaders, bool &$rejected = false, ?string $ip = null): ?object
+  private function createProjectFromFile(User $user, File $file, string $accept_language, string $flavor, bool $private, ?string $project_id, float $started, string $via, int &$responseCode, array &$responseHeaders, bool &$rejected = false, ?string $ip = null, bool $preserve_flavor = false): ?object
   {
     // Needed (for tests) to make sure everything is up to date (followers, ..)
     $this->facade->getProcessor()->refreshUser($user);
@@ -1272,6 +1352,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
           $accept_language,
           $flavor,
           $project_id,
+          private: $private,
+          preserve_flavor: $preserve_flavor,
         )
       );
     } catch (InvalidCatrobatFileException $e) {
@@ -1304,8 +1386,6 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    // Setting the project's attributes
-    $project->setPrivate($private);
     $this->facade->getProcessor()->saveProject($project);
 
     // Since we have come this far, the project upload is completed

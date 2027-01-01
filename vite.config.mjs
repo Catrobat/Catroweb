@@ -70,8 +70,7 @@ export default defineConfig(({ mode }) => {
       purgeCssPlugin({ rootDir }),
       // Twig references images via asset('images/...'); land them at
       // public/images/ (= one level up from build.outDir) so the URL resolves
-      // without bundler involvement. webp-on-demand.php writes generated
-      // variants alongside.
+      // without bundler involvement.
       staticCopy(
         [
           { src: 'assets/images', dest: '../images' },

@@ -1,3 +1,4 @@
+import AcceptLanguage from '../Api/AcceptLanguage.js'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 
 // Machine translation works per language, not per regional variant; these are the exceptions.
@@ -7,10 +8,10 @@ const EXACT_LANGUAGES = ['zh-CN', 'zh-TW', 'pt-BR']
 // The project and the comment translators of a page share one request.
 let supportedLanguagesRequest = null
 
-function fetchLanguageData(url) {
+function fetchLanguageData(url, headers = {}) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 10_000)
-  return fetch(url, { signal: controller.signal })
+  return fetch(url, { headers, signal: controller.signal })
     .then((response) => {
       if (!response.ok) throw new Error(`Languages failed: ${response.status}`)
       return response.json()
@@ -35,12 +36,12 @@ export class Translation {
 
   setTargetLanguage() {
     const appLanguageElement = document.getElementById('app-language')
-    const siteLanguage = appLanguageElement.dataset.appLanguage.replace('_', '-')
+    const visitorLanguage = appLanguageElement.dataset.visitorLocale.replace('_', '-')
     // The API takes "xx" or "xx-YY": "sr-Latn" becomes "sr", 3-letter languages (kab, chr) have no model.
-    const [language, region = ''] = siteLanguage.split('-')
-    let code = /^[A-Z]{2}$/.test(region) ? siteLanguage : language
+    const [language, region = ''] = visitorLanguage.split('-')
+    let code = /^[A-Z]{2}$/.test(region) ? visitorLanguage : language
     if (language.length !== 2) code = 'en'
-    // Without a model for the site language every attempt would fail; English is the closest useful default and
+    // Without a model for the visitor's language every attempt would fail; English is the closest useful default and
     // the dropdown still offers every supported language.
     this.targetLanguage = this.isSupported(code) ? code : 'en'
   }
@@ -70,7 +71,9 @@ export class Translation {
   setDisplayLanguageMap() {
     const routing = document.getElementById('js-api-routing')
     const languagesUrl = routing ? routing.dataset.languages : '/languages'
-    this.displayLanguagesLoaded = fetchLanguageData(languagesUrl)
+    this.displayLanguagesLoaded = fetchLanguageData(languagesUrl, {
+      'Accept-Language': new AcceptLanguage().get(),
+    })
       .then((data) => {
         this.displayLanguageMap = data
       })

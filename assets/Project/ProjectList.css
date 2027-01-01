@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   cursor: pointer;
-  margin-left: 2px;
+  margin-inline-start: 2px;
   vertical-align: middle;
 }
 
@@ -94,14 +94,30 @@
 .project-list__title__btn-toggle {
   display: flex;
   flex-direction: row;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+/* "Show more" points to where the list continues: left in right-to-left languages */
+[dir='rtl'] .project-list__title__btn-toggle__icon {
+  transform: scaleX(-1);
 }
 .project-list__title__btn-toggle__text {
-  padding-right: 0.5rem;
+  padding-inline-end: 0.5rem;
   font-size: 0.95rem;
 }
+/* Visually hidden, but still the button's accessible name */
 @media (max-width: 575.98px) {
   .project-list__title__btn-toggle__text {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 .project-list__project {
@@ -111,6 +127,11 @@
 .project-list__project:hover {
   text-decoration: none;
 }
+
+.project-list__project:hover .project-list__project__name {
+  color: var(--primary);
+}
+
 .project-list__project:hover .project-list__project__image {
   box-shadow: 3px 3px 20px 0 rgba(50, 50, 50, 0.35);
 }
@@ -147,7 +168,7 @@
   font-size: 1.25rem;
 }
 .project-list__project__property__value {
-  padding-left: 0.3rem;
+  padding-inline-start: 0.3rem;
   font-size: 0.9rem;
   color: light-dark(#5a6374, #a0aec0);
   overflow: hidden;
@@ -174,7 +195,7 @@
 }
 .project-list.project-list--full .project-list__project + .project-list__project,
 .project-list.horizontal .project-list__project + .project-list__project {
-  margin-left: 1.5rem;
+  margin-inline-start: 1.5rem;
 }
 .project-list.project-list--full .projects-container {
   flex-wrap: wrap;
@@ -228,6 +249,7 @@
 .project-list.vertical .projects-container {
   display: flex;
   flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 @media (min-width: 992px) {
   .project-list.vertical .projects-container {
@@ -269,6 +291,8 @@
   position: relative;
 }
 .project-list__chevrons {
+  /* The chevrons stay on the side their arrow points to, also in right-to-left languages */
+  direction: ltr;
   position: absolute;
   top: 1rem;
   right: 0;
@@ -446,13 +470,13 @@
   font-size: 10px !important;
 }
 .projects-meta__item--protected {
-  color: light-dark(#8cb88e, #7dab7f);
+  color: light-dark(#2e6b32, #7dab7f);
 }
 .projects-meta__item--warning {
-  color: light-dark(#c9a070, #c9975a);
+  color: light-dark(#8a5a14, #c9975a);
 }
 .projects-meta__item--critical {
-  color: light-dark(#c08080, #c97070);
+  color: light-dark(#9b2c2c, #e08a8a);
 }
 
 .projects-list-item--actions {
@@ -527,7 +551,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.75rem;
-  color: light-dark(#999, #777);
+  color: light-dark(#5a6374, #a0aec0);
   line-height: 1;
 }
 .project-list__meta-secondary__item {

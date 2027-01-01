@@ -36,7 +36,7 @@ Feature: GET /api/docs/search finds guides and bricks by their words and by thei
     Given I have a request header "HTTP_ACCEPT_LANGUAGE" with value "de-AT"
     When I request "GET" "/api/docs/search?q=Katze"
     Then the response status code should be "200"
-    And the JSON response field "locale" should be '"de_AT"'
+    And the JSON response field "locale" should be '"de_DE"'
     And the JSON response field "guides.0.locale" should be '"de_DE"'
     And the response Header should contain the key "Cache-Control" with the value 'max-age=300, private'
 

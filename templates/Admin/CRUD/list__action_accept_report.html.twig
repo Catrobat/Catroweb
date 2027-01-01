@@ -1,4 +1,7 @@
 {% if object.state == 1 %}
-  <a class="btn btn-sm btn-danger" href="{{ admin.generateObjectUrl('acceptReport', object) }}"
-     title="Hides the content and bans its owner"><i class="fa fa-ban"></i> Hide + ban owner </a>
+  <form method="post" action="{{ admin.generateObjectUrl('acceptReport', object) }}" style="display: inline-block;">
+    <input type="hidden" name="_sonata_csrf_token" value="{{ csrf_token('admin_action') }}">
+    <button type="submit" class="btn btn-sm btn-danger"
+            title="Hides the content and bans its owner"><i class="fa fa-ban"></i> Hide + ban owner </button>
+  </form>
 {% endif %}

@@ -28,6 +28,23 @@ updates:
       - dependency-name: 'node'
         versions: ['25.x', '27.x', '29.x', '31.x']
 
+  # Image tags in docker/docker-compose.*.yaml
+  - package-ecosystem: 'docker-compose'
+    directory: '/docker'
+    schedule:
+      interval: daily
+      time: '04:00'
+      timezone: 'Europe/Vienna'
+    open-pull-requests-limit: 99
+    cooldown:
+      default-days: 5
+    ignore:
+      # Same majors as production
+      - dependency-name: 'mariadb'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'docker.elastic.co/elasticsearch/elasticsearch'
+        update-types: ['version-update:semver-major']
+
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:

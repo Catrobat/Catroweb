@@ -8,11 +8,11 @@
 {# Whether the shown text is English standing in, an outdated or an automatic translation. #}
 {% macro translation_note(page, fallback, ui_locale) %}
   {% if fallback %}
-    <p class="docs-note" lang="{{ ui_locale|replace({_: '-'}) }}">{{ 'docs.fallback'|trans({}, 'catroweb') }}</p>
+    <p class="docs-note" lang="{{ ui_locale|language_tag }}">{{ 'docs.fallback'|trans({}, 'catroweb') }}</p>
   {% elseif page.translationState == 'stale' %}
-    <p class="docs-note" lang="{{ ui_locale|replace({_: '-'}) }}">{{ 'docs.stale'|trans({}, 'catroweb') }}</p>
+    <p class="docs-note" lang="{{ ui_locale|language_tag }}">{{ 'docs.stale'|trans({}, 'catroweb') }}</p>
   {% elseif page.translationState == 'current' and not page.reviewed %}
-    <p class="docs-note docs-note--quiet" lang="{{ ui_locale|replace({_: '-'}) }}">{{ 'docs.machine_translated'|trans({}, 'catroweb') }}</p>
+    <p class="docs-note docs-note--quiet" lang="{{ ui_locale|language_tag }}">{{ 'docs.machine_translated'|trans({}, 'catroweb') }}</p>
   {% endif %}
 {% endmacro %}
 
@@ -20,7 +20,7 @@
 
 {% block hreflang %}
   {% for alternate in alternates %}
-    <link rel="alternate" hreflang="{{ alternate.locale|replace({_: '-'}) }}" href="{{ alternate.url }}">
+    <link rel="alternate" hreflang="{{ alternate.locale|language_tag }}" href="{{ alternate.url }}">
   {% endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ x_default_url }}">
   {% if markdown_url is defined %}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Project\Scratch;
 
 use App\DB\EntityRepository\Project\ProjectRepository;
+use App\Utils\RateLimitKey;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -52,7 +53,7 @@ class ScratchSearch
       function (ItemInterface $item, bool &$save) use ($query, $limit, $offset, $ip): array {
         $item->expiresAfter(self::CACHE_TTL);
         // Only cache misses ask Scratch, so only they count against the limit.
-        $page = $this->scratchUpstreamSearchBurstLimiter->create($ip)->consume()->isAccepted()
+        $page = $this->scratchUpstreamSearchBurstLimiter->create(RateLimitKey::forIp($ip))->consume()->isAccepted()
           ? $this->fetch($query, $limit, $offset)
           : null;
         $save = null !== $page;

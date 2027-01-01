@@ -6,7 +6,10 @@ namespace App\Api;
 
 use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
+use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\Studio\StudioApiFacade;
+use App\Api\Services\Studio\StudioRequestValidator;
+use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioInvite;
 use App\DB\Entity\Studio\StudioJoinRequest;
@@ -14,6 +17,7 @@ use App\DB\Entity\Studio\StudioUser;
 use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\Studio\StudioManager;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use OpenAPI\Server\Api\StudiosApiInterface;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
 use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
@@ -28,6 +32,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFact
 
 class StudiosApi extends AbstractApiController implements StudiosApiInterface
 {
+  use KeysetCursorTrait;
   use RateLimitTrait;
 
   private const int DEFAULT_LIMIT = 20;
@@ -48,14 +53,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   public function studiosGet(string $accept_language, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $limit = $this->normalizeLimit($limit);
-    $offset = $this->decodeOffsetCursor($cursor);
-    if (null === $offset && null !== $cursor) {
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadStudiosPage($limit, $offset);
+    $page = $this->facade->getLoader()->loadStudiosPage($limit, $cursor_data);
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
 
     $responseCode = Response::HTTP_OK;
@@ -64,7 +69,6 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       $page['studios'],
       $page['has_more'],
       $user,
-      $offset,
     );
   }
 
@@ -92,12 +96,9 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   public function studiosPost(string $accept_language, ?string $name, ?string $description, bool $is_public, bool $enable_comments, ?UploadedFile $image_file, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
-    if ($user instanceof User && null === $this->checkUserRateLimit($user, $this->studioCreateDailyLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
-      return null;
-    }
-
+    $name = $this->facade->getProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH);
+    $description = $this->facade->getProcessor()->sanitizeText($description, StudioRequestValidator::MAX_DESCRIPTION_LENGTH);
     $validation_wrapper = $this->facade->getRequestValidator()->validateCreate(
       $name,
       $description,
@@ -116,6 +117,13 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
 
     if (!$user instanceof User) {
       $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return null;
+    }
+
+    // Consume the token only once the input is valid, so rejected attempts do not use up the daily limit.
+    if (null === $this->checkUserRateLimit($user, $this->studioCreateDailyLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
@@ -149,6 +157,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof User) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return null;
+    }
+
     $studioUser = $this->facade->getLoader()->loadStudioUser($user, $studio);
     if (!$studioUser instanceof StudioUser || !$studioUser->isAdmin()) {
       $responseCode = Response::HTTP_FORBIDDEN;
@@ -156,6 +170,8 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
+    $name = $this->facade->getProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH);
+    $description = $this->facade->getProcessor()->sanitizeText($description, StudioRequestValidator::MAX_DESCRIPTION_LENGTH);
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdate(
       $studio,
       $name,
@@ -201,6 +217,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$user instanceof User) {
+      $responseCode = Response::HTTP_UNAUTHORIZED;
+
+      return;
+    }
+
     $studioUser = $this->facade->getLoader()->loadStudioUser($user, $studio);
     if (!$studioUser instanceof StudioUser || !$studioUser->isAdmin()) {
       $responseCode = Response::HTTP_FORBIDDEN;
@@ -215,12 +237,19 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   #[\Override]
   public function studiosIdMembersGet(string $id, string $accept_language, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|object|null
   {
-    $result = $this->loadStudioForListing($id, $cursor, $responseCode);
+    $result = $this->loadStudioForListing($id, null, $responseCode);
     if (null === $result) {
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadMembersPage($result['studio'], $this->normalizeLimit($limit), $result['cursor_id']);
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor && '' !== $cursor) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return null;
+    }
+
+    $page = $this->facade->getLoader()->loadMembersPage($result['studio'], $this->normalizeLimit($limit), null, StudioUser::STATUS_ACTIVE, $cursor_data);
 
     $responseCode = Response::HTTP_OK;
 
@@ -260,7 +289,15 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
+    try {
+      $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the membership between the check above and the insert.
+      $responseCode = Response::HTTP_CONFLICT;
+
+      return;
+    }
+
     $responseCode = $joined ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY;
   }
 
@@ -302,15 +339,22 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   #[\Override]
   public function studiosIdProjectsGet(string $id, string $accept_language, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|object|null
   {
-    $result = $this->loadStudioForListing($id, $cursor, $responseCode);
+    $result = $this->loadStudioForListing($id, null, $responseCode);
     if (null === $result) {
+      return null;
+    }
+
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null !== $cursor && '' !== $cursor && (null === $cursor_data || false === filter_var($cursor_data['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]))) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
       return null;
     }
 
     $page = $this->facade->getLoader()->loadProjectsPage(
       $result['studio'],
       $this->normalizeLimit($limit),
-      $result['cursor_id'],
+      $cursor_data,
       $this->facade->getAuthenticationManager()->getAuthenticatedUser(),
     );
 
@@ -367,6 +411,11 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
     if ('conflict' === $result) {
       $responseCode = Response::HTTP_CONFLICT;
+
+      return;
+    }
+    if ('forbidden' === $result) {
+      $responseCode = Response::HTTP_FORBIDDEN;
 
       return;
     }
@@ -448,13 +497,6 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $studioUser = $this->facade->getLoader()->loadStudioUser($user, $studio);
-    if (!$studioUser instanceof StudioUser) {
-      $responseCode = Response::HTTP_FORBIDDEN;
-
-      return;
-    }
-
     $result = $this->facade->getProcessor()->removeProject($user, $studio, $project_id);
     if ('not_found' === $result) {
       $responseCode = Response::HTTP_NOT_FOUND;
@@ -521,9 +563,22 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadCommentsPage($result['studio'], $this->normalizeLimit($limit), $result['cursor_id']);
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor) {
+      $responseCode = Response::HTTP_BAD_REQUEST;
+
+      return null;
+    }
 
     $responseCode = Response::HTTP_OK;
+
+    // Comments are only for logged-in users, and hidden from minors.
+    $viewer = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
+    if (!$viewer instanceof User || $viewer->isMinor()) {
+      return $this->facade->getResponseManager()->createCommentListResponse([], false);
+    }
+
+    $page = $this->facade->getLoader()->loadCommentsPage($result['studio'], $this->normalizeLimit($limit), $cursor_data);
 
     return $this->facade->getResponseManager()->createCommentListResponse(
       $page['comments'],
@@ -537,13 +592,6 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     if (!$user instanceof User) {
       $responseCode = Response::HTTP_UNAUTHORIZED;
-
-      return null;
-    }
-
-    if (null === $this->checkUserRateLimit($user, $this->studioCommentBurstLimiter)
-      || null === $this->checkUserRateLimit($user, $this->studioCommentDailyLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
@@ -574,11 +622,20 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    $message = trim((string) $studio_comment_create_request->getMessage());
+    // Sanitized before the checks, as redaction can make a text longer or leave it empty.
+    $message = $this->facade->getProcessor()->sanitizeText(trim((string) $studio_comment_create_request->getMessage()), UserComment::MAX_TEXT_LENGTH) ?? '';
     if ('' === $message) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
+    }
+
+    if (AbstractRequestValidator::textLength($message) > UserComment::MAX_TEXT_LENGTH) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return ApiErrorResponse::createValidationModel([
+        'message' => $this->facade->getRequestValidator()->__('api.comment.messageTooLong', [], $accept_language),
+      ]);
     }
 
     // A reply goes under a visible top-level comment of this studio (replies are looked up by parent_id alone).
@@ -596,6 +653,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
 
         return null;
       }
+    }
+
+    // Consume the token only once the request is valid, so rejected attempts do not use up the comment limit.
+    if (null === $this->checkUserRateLimit($user, $this->studioCommentBurstLimiter)
+      || null === $this->checkUserRateLimit($user, $this->studioCommentDailyLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
     }
 
     $comment = $this->facade->getProcessor()->addComment($user, $studio, $message, $parent_id);
@@ -681,7 +746,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     $page = $this->facade->getLoader()->loadMembersPage($context['studio'], $this->normalizeLimit($limit), $cursor_id, StudioUser::STATUS_BANNED);
     $responseCode = Response::HTTP_OK;
 
-    return $this->facade->getResponseManager()->createMemberListResponse($page['members'], $page['has_more']);
+    return $this->facade->getResponseManager()->createMemberListResponse($page['members'], $page['has_more'], false);
   }
 
   #[\Override]
@@ -777,14 +842,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     $limit = $this->normalizeLimit($limit);
-    $cursor_id = $this->decodeIdCursor($cursor);
-    if (null === $cursor_id && null !== $cursor) {
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor && '' !== $cursor) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadPendingJoinRequestsPage($context['studio'], $limit, $cursor_id);
+    $page = $this->facade->getLoader()->loadPendingJoinRequestsPage($context['studio'], $limit, $cursor_data['date'] ?? null, $cursor_data['id'] ?? null);
 
     $responseCode = Response::HTTP_OK;
 
@@ -802,7 +867,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $this->facade->getProcessor()->acceptJoinRequest($result['user'], $result['studio'], $result['join_request']);
+    try {
+      $this->facade->getProcessor()->acceptJoinRequest($result['user'], $result['studio'], $result['join_request']);
+    } catch (UniqueConstraintViolationException) {
+      // A parallel request added the membership first: the user is in, which is what accepting asks for.
+    }
+
     $responseCode = Response::HTTP_OK;
   }
 
@@ -814,7 +884,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $this->facade->getProcessor()->declineJoinRequest($result['join_request']);
+    $this->facade->getProcessor()->declineJoinRequest($result['user'], $result['join_request']);
     $responseCode = Response::HTTP_OK;
   }
 
@@ -1055,19 +1125,12 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
    */
   private function loadMemberActionContext(string $studio_id, string $user_id, int &$responseCode): ?array
   {
-    $logged_in_user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
-    if (!$logged_in_user instanceof User) {
-      $responseCode = Response::HTTP_UNAUTHORIZED;
-
+    // The caller is checked first: a non-admin must not learn who the members are.
+    $context = $this->loadStudioAdminContext($studio_id, $responseCode);
+    if (null === $context) {
       return null;
     }
-
-    $studio = $this->facade->getLoader()->loadVisibleStudio($studio_id);
-    if (!$studio instanceof Studio) {
-      $responseCode = Response::HTTP_NOT_FOUND;
-
-      return null;
-    }
+    $studio = $context['studio'];
 
     $target_user = $this->facade->getLoader()->loadUserById($user_id);
     if (!$target_user instanceof User) {
@@ -1083,7 +1146,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    return ['logged_in_user' => $logged_in_user, 'studio' => $studio, 'target_user' => $target_user, 'studio_user' => $studio_user];
+    return ['logged_in_user' => $context['user'], 'studio' => $studio, 'target_user' => $target_user, 'studio_user' => $studio_user];
   }
 
   private function decodeIdCursor(?string $cursor): ?string
@@ -1098,19 +1161,5 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     return $decoded;
-  }
-
-  private function decodeOffsetCursor(?string $cursor): ?int
-  {
-    if (null === $cursor || '' === $cursor) {
-      return null;
-    }
-
-    $decoded = base64_decode($cursor, true);
-    if (false === $decoded || !ctype_digit($decoded)) {
-      return null;
-    }
-
-    return (int) $decoded;
   }
 }

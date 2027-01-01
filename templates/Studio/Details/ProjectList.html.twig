@@ -6,13 +6,14 @@
        batchAddProjectsUrl: app.request.getBaseURL() ~ '/api/studios/' ~ studio.id ~ '/batch-add-projects',
        removeProjectUrl: app.request.getBaseURL() ~ '/api/studios/' ~ studio.id ~ '/projects/__PROJECT_ID__',
        userRole: user_role|default(''),
-       isLoggedIn: user_name is defined and user_name ? true : false,
+       userId: app.user ? app.user.id : '',
      }) }}
      data-trans-are-you-sure="{{ 'studio.details.are_you_sure'|trans({}, 'catroweb')|default('Are you sure?') }}"
      data-trans-no-way-of-return="{{ 'studio.details.no_way_of_return'|trans({}, 'catroweb')|default('This cannot be undone.') }}"
      data-trans-delete-it="{{ 'studio.details.delete_it'|trans({}, 'catroweb')|default('Delete') }}"
      data-trans-cancel="{{ 'cancel'|trans({}, 'catroweb')|default('Cancel') }}"
      data-trans-remove-error="{{ 'studio.details.remove_project_error'|trans({}, 'catroweb')|default('Failed to remove project.') }}"
+     data-trans-add-error="{{ 'somethingWentWrong'|trans({}, 'catroweb') }}"
      data-trans-remove-from-studio-title="{{ 'studio.details.projects.remove_from_studio_title'|trans({}, 'catroweb')|default('Remove project from studio?') }}"
      data-trans-remove-from-studio-text="{{ 'studio.details.projects.remove_from_studio_text'|trans({}, 'catroweb')|default('You can add it again later if you change your mind.') }}"
      data-trans-add-project="{{ 'studio.details.projects.addProject'|trans({}, 'catroweb')|default('Add Projects') }}"

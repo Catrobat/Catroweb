@@ -44,6 +44,7 @@ doesNotExist: 'Den begärda resursen finns inte.'
 pleaseTryAgain: 'Försök igen!'
 tryAgainButton: 'Försök igen'
 more: 'mer'
+moreOptions: 'Fler alternativ'
 show-more: 'More information'
 more-information: 'Mer information'
 less-information: 'Mindre information'
@@ -153,11 +154,13 @@ project:
     Ja, ta bort det!
     Avbryt
   my_projects: Mina projekt
+  following: 'Nytt från personer du följer'
   trending: 'Trendande projekt'
   popular: 'Populära projekt'
   random: 'Slumpade projekt'
   browse:
     explore: 'Utforska projekt'
+    sort: 'Sortera utforskningsprojekt'
     no_projects: 'Du har inte skapat några projekt än'
     no_explore: 'Inga projekt hittades'
     load_more: 'Ladda fler'
@@ -169,6 +172,8 @@ project:
     tooltip: 'Projekt tas automatiskt bort efter en period av inaktivitet. Få fler nedladdningar eller logga in regelbundet för att förlänga hur länge de sparas.'
     tooltip_protected: 'Det här projektet är skyddat och tas inte bort automatiskt.'
   downloads: '%downloads% nedladdningar'
+  recent_downloads: 'Senaste 30 dagarna: %downloads%'
+  recent_downloads_scope: 'Endast inloggade användare'
   views: '%views% visningar'
   likes:
     likersTitle: 'Personer som reagerade på projektet'
@@ -249,7 +254,7 @@ newAccountConfirmation:
   subject: 'Verifiera din e-postadress'
   welcome: 'Välkommen till Catrobat!'
   greeting: 'Tack för att du registrerade dig! Verifiera din e-postadress för att komma igång.'
-  message: 'Klicka på knappen nedan för att bekräfta din e-postadress. Länken är giltig till %time% och kan bara användas en gång.'
+  message: 'Klicka på knappen nedan för att bekräfta din e-postadress. Länken är giltig i 24 timmar och kan bara användas en gång.'
   button: 'Verifiera e-postadress'
   ignore: 'Om du inte har skapat ett Catrobat-konto kan du lugnt ignorera det här mejlet.'
   autoDelete: 'Overifierade konton tas automatiskt bort efter 30 dagar.'
@@ -285,7 +290,7 @@ parent:
       text: 'Enligt EU:s regler om skydd av barn (GDPR) och COPPA har du rätt att: granska de uppgifter vi har om ditt barn, begära en kopia av uppgifterna, när som helst återkalla ditt samtycke (vilket begränsar kontot) och begära att ditt barns konto och alla tillhörande uppgifter tas bort permanent.'
     minorRestrictions:
       title: 'Vilka begränsningar gäller för minderårigas konton?'
-      text: 'Användare under 16 år kan inte skriva eller läsa kommentarer, följa andra användare eller se innehåll som markerats som olämpligt för barn. De kan fortfarande skapa och ladda upp projekt, bläddra bland offentliga projekt och reagera på projekt med gillningar. Begränsningarna finns för att ge en trygg lärmiljö.'
+      text: 'Användare under 14 år kan inte skriva eller läsa kommentarer, följa andra användare eller se innehåll som markerats som olämpligt för barn. De kan fortfarande skapa och ladda upp projekt, bläddra bland offentliga projekt och reagera på projekt med gillningar. Begränsningarna finns för att ge en trygg lärmiljö.'
     manageButton: 'Hantera ditt barns konto'
   portal:
     title: 'Föräldraportal'
@@ -429,8 +434,10 @@ menu:
   mediaLibrary: Mediabibliotek
   studio: 'Studior'
   language: Språk
+  noLanguageOptionsAvailable: Inga språk tillgängliga
 login:
   login: Logga in
+  commentsHint: Logga in för att läsa och skriva kommentarer
   button:
     loginNow: Logga in nu
     createAccount: Skapa konto
@@ -440,6 +447,7 @@ login:
     or: "eller"
   passOrUser: Ditt lösenord eller användarnamn var felaktigt.
   accountSuspended: 'Ditt konto har stängts av. Om du tror att det är ett misstag, kontakta supporten.'
+  tooManyAttempts: 'För många försök. Vänta några minuter och försök igen.'
   recoverPassSend: Ett e-postmeddelande skickades till din e-postadress. Vänligen kontrollera din inkorg.
   alreadyReset: 'Lösenordet för den här användaren har redan begärts under de senaste 24 timmarna.'
   username: Användarnamn
@@ -465,6 +473,10 @@ registration:
     helpTitle: 'Fick du inget mejl?'
     hint: 'Kolla din skräppostmapp. Länken är giltig i 24 timmar.'
     resendButton: 'Skicka verifieringsmejlet igen'
+    wrongEmail: 'Skrev du fel e-postadress?'
+    changeButton: 'Ändra e-postadress'
+    changed: 'Klart! Vi har skickat ett nytt verifieringsmejl till den rättade adressen.'
+    rateLimited: 'Du har ändrat din e-postadress för många gånger i dag. Försök igen i morgon.'
   consentPending:
     title: 'Väntar på föräldrars samtycke'
     message: 'Din e-postadress är verifierad! Innan du kan använda plattformen fullt ut behöver en förälder eller vårdnadshavare ge sitt samtycke.'
@@ -473,6 +485,9 @@ registration:
     hint: 'Be din förälder kolla sin skräppostmapp. Länken är giltig i 24 timmar.'
     resendButton: 'Skicka samtyckesmejlet igen'
     wrongEmail: 'Angav du fel e-postadress till din förälder?'
+    newEmailPlaceholder: Förälderns nya e-post
+    changeButton: Ändra e-post
+    afterConsent: "Har din förälder redan gett sitt samtycke? Inget extra mejl skickas. Ladda bara om den här sidan för att fortsätta."
   consentRevoked:
     title: 'Föräldrasamtycket har återkallats'
     message: 'Din förälder eller vårdnadshavare har återkallat samtycket för ditt konto. Ditt konto har begränsade funktioner tills samtycke ges igen.'
@@ -532,6 +547,8 @@ user:
     this_week: 'Veckans toppskapare'
     points: 'poäng'
 api:
+  comment:
+    messageTooLong: 'Kommentaren är för lång'
   registerUser:
     emailMissing: 'E-postadress saknas'
     emailEmpty: 'E-postadress kan inte vara tom'
@@ -557,6 +574,8 @@ api:
     parentEmailMissing: 'Förälderns e-postadress krävs för användare under 14 år'
     parentEmailInvalid: 'Förälderns e-postadress är ogiltig'
     parentEmailSameAsUser: 'Förälderns e-postadress måste skilja sig från din egen e-postadress'
+    aboutTooLong: 'Texten "Om mig" är för lång'
+    currentlyWorkingOnTooLong: 'Texten "Jobbar just nu med" är för lång'
   updateUser:
     currentPasswordMissing: 'Nuvarande lösenord saknas'
     currentPasswordWrong: 'Nuvarande lösenord är fel'
@@ -597,6 +616,7 @@ admin:
     removableObjects: 'Borttagbara objekt'
 recommender:
   moreFromThisUser: 'Mer från %username%'
+  similarProjects: Liknande projekt
 codeview:
   title: 'Kodvy'
 codeView:
@@ -688,6 +708,7 @@ catro-notifications:
   noProjects: 'Det verkar som att du inte har några aviseringar om projekt.'
   studio-deletion-warning:
     message: 'Din studio ”%studio_name%” har inga projekt och inget har hänt i den på 90 dagar. Den tas bort om %days% dagar om du inte lägger till ett projekt.'
+    requester: 'Studion ”%studio_name%” som du har bett att få gå med i har inga projekt och inget har hänt i den på 90 dagar. Den tas bort om %days% dagar, tillsammans med din förfrågan.'
   project-files-lost:
     message: 'Ett serverfel gjorde att filerna för %count% av dina projekt försvann: %projects%. De är dolda tills du laddar upp dem igen från Pocket Code. Projekt som inte laddas upp igen inom 14 dagar tas bort.'
     more: 'och %count% till'
@@ -696,6 +717,33 @@ catro-notifications:
     deletion: 'Det dolda innehållet tas bort %days% dagar efter att det dolts, om du inte rättar till det eller överklagar.'
   moderation-hidden:
     message: 'En moderator har granskat en rapport om ditt innehåll och dolt det eftersom det bryter mot communityns regler.'
+  moderation-avatar-removed:
+    message: 'Din profilbild togs bort eftersom den såg ut som innehåll för vuxna. Du kan ladda upp en annan.'
+  report-result:
+    accepted:
+      project: 'Din rapport om ett projekt har granskats och godkänts.'
+      comment: 'Din rapport om en kommentar har granskats och godkänts.'
+      user: 'Din rapport om en användare har granskats och godkänts.'
+      studio: 'Din rapport om en studio har granskats och godkänts.'
+    rejected:
+      project: 'Din rapport om ett projekt har granskats och avslagits.'
+      comment: 'Din rapport om en kommentar har granskats och avslagits.'
+      user: 'Din rapport om en användare har granskats och avslagits.'
+      studio: 'Din rapport om en studio har granskats och avslagits.'
+  appeal-result:
+    approved:
+      project: 'Din överklagan om ditt projekt ”%name%” har godkänts.'
+      comment: 'Din överklagan om din kommentar ”%name%” har godkänts.'
+      user: 'Din överklagan om din profil ”%name%” har godkänts.'
+      studio: 'Din överklagan om studion ”%name%” har godkänts.'
+    rejected:
+      project: 'Din överklagan om ditt projekt ”%name%” har avslagits.'
+      comment: 'Din överklagan om din kommentar ”%name%” har avslagits.'
+      user: 'Din överklagan om din profil ”%name%” har avslagits.'
+      studio: 'Din överklagan om studion ”%name%” har avslagits.'
+    visible: 'Ditt innehåll syns nu igen.'
+    suspended: 'Ditt innehåll syns igen när ditt konto inte längre är avstängt.'
+    note: 'Motivering: %note%'
   moderation-reason:
     image: '{1}En bild (%names%) såg ut som innehåll för vuxna.|]1,Inf]Några bilder (%names%) såg ut som innehåll för vuxna.'
     screenshot: 'Skärmbilden såg ut som innehåll för vuxna.'
@@ -966,6 +1014,8 @@ studio:
       studio_description: 'Beskrivning'
       toggle_allow_comments: 'Kommentarer'
       toggle_privacy: 'Offentlig'
+      save_success: Inställningarna har sparats.
+      save_error: Det gick inte att spara inställningarna.
     banned: 'Du kan inte gå med i den här studion.'
     invites:
       title: 'Inbjudningskoder'
@@ -989,6 +1039,7 @@ studio:
     invalid: 'Den här koden är inte giltig. Den kan ha gått ut eller återkallats.'
     banned: 'Du har stängts av från den här studion.'
     rate_limited: 'För många försök. Vänta några minuter och försök igen.'
+  checkout_this_studio: Kolla in den här Catrobat-studion
 media_library:
   file:
     size: 'Storlek: %size%'
@@ -1003,6 +1054,7 @@ media_library:
   assets_count: 'filer'
   view_all: 'Visa alla'
   back_to_app: 'Tillbaka till appen'
+  play_sound: 'Spela upp %name%'
 snackbar:
   project_not_found: 'Det begärda projektet är inte tillgängligt'
   project_not_for_kids: 'Projektet har markerats som olämpligt för barn!'
@@ -1014,8 +1066,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: 'Ytterligare information: additionalInfo'
     feature_1: 'Funktionen featureName är inte tillgänglig från maintenanceStart till maintenanceEnd'
-    feature_2: 'Funktionen'
-    feature_3: 'Funktionen'
+    feature_2: 'Funktionen featureName är för närvarande inte tillgänglig'
 MarkNotForKids: 'Markera som olämpligt för barn'
 MarkSafeForKids: 'Markera som lämpligt för barn'
 notForKids:
@@ -1025,7 +1076,26 @@ notForKids:
   confirmYes: 'Ja, fortsätt!'
 moderation:
   report:
-    title: 'Rapportera %content_type%'
+    title_project: "Rapportera det här projektet"
+    title_comment: "Rapportera den här kommentaren"
+    title_user: "Rapportera den här användaren"
+    title_studio: "Rapportera den här studion"
+    note_label: "Ytterligare information"
+    select_category: "Välj en kategori"
+    category:
+      copyright: "Upphovsrätt"
+      sexual_content: "Sexuellt innehåll"
+      graphic_violence: "Grovt våld"
+      hateful_content: "Hatfullt innehåll"
+      improper_rating: "Felaktigt betyg"
+      spam: "Spam"
+      other: "Annat"
+      inappropriate: "Olämpligt"
+      harassment: "Trakasserier"
+      impersonation: "Utger sig för att vara någon annan"
+      inappropriate_profile: "Olämplig profil"
+      spam_account: "Spamkonto"
+      inappropriate_content: "Olämpligt innehåll"
     reason_placeholder: 'Beskriv varför du rapporterar det här...'
     submit: 'Skicka rapport'
     success: 'Din rapport har skickats. Tack!'
@@ -1035,10 +1105,27 @@ moderation:
     unverified: 'Se till att du är inloggad och att ditt kontos e-postadress är verifierad.'
     rate_limited: 'Du skickar rapporter för snabbt. Vänta en stund och försök igen.'
     suspended: 'Ditt konto är avstängt.'
+  my_reports:
+    title: "Mina rapporter"
+    all: "Alla"
+    pending: "Väntande"
+    accepted: "Godkända"
+    rejected: "Avslagna"
+    empty_all: "Du har inte skickat några rapporter än."
+    empty_pending: "Inga väntande rapporter."
+    empty_accepted: "Inga godkända rapporter."
+    empty_rejected: "Inga avslagna rapporter."
+    report_project: "Projektrapport"
+    report_comment: "Kommentarsrapport"
+    report_user: "Användarrapport"
+    report_studio: "Studiorapport"
+    category: "Kategori: %category%"
+    resolved: "Avgjord: %date%"
   appeal:
     button: 'Överklaga'
     title: 'Överklaga beslutet'
     placeholder: 'Förklara varför innehållet inte ska döljas...'
+    reason_required: 'Ange ett skäl för överklagandet.'
     submit: 'Skicka överklagande'
     cancel: "Avbryt"
     success: 'Ditt överklagande har skickats för granskning.'
@@ -1063,6 +1150,11 @@ inactiveAccount:
   title: 'Vi saknar dig!'
   content: 'Du har inte loggat in på ditt Catrobat-konto ”%username%” på två år och det har inga projekt eller kommentarer. För att hålla vår community levande tar vi bort det om %days% dagar. Om du vill behålla det räcker det att du loggar in en gång.'
   button: 'Logga in för att behålla mitt konto'
+
+emailChanged:
+  subject: 'E-postadressen till ditt Catrobat-konto har ändrats'
+  content: 'E-postadressen till ditt Catrobat-konto ”%username%” har just ändrats. Från och med nu skickar vi våra mejl till den nya adressen.'
+  notYou: 'Om det inte var du som gjorde ändringen, skriv till oss på %supportEmail% direkt så att vi kan hjälpa dig.'
 
 docs:
   play_example: "Spela ett exempel"
@@ -1091,6 +1183,8 @@ docs:
   video: "Spela upp video (laddas från YouTube)"
   comments: "Kommentarer och tips"
   comments_empty: "Inga kommentarer än. Är något oklart, eller har du ett tips? Skriv det här."
+  show_replies: "Visa svar (%count%)"
+  loading_replies: "Läser in svar…"
   reference_jump:
     start: "Starta"
     move: "Flytta"
@@ -1107,3 +1201,32 @@ docs:
     no_prose: "Ingen har förklarat det här blocket än. Du kan skriva den första förklaringen."
     setting: "Slå på ”%setting%” i inställningarna för att se det här blocket i appen."
     empty: "Blocköversikten är inte tillgänglig just nu."
+
+registration.rateLimited: 'För många registreringsförsök. Vänta en stund och försök igen.'
+resetPassword.rateLimited: 'För många försök att återställa lösenordet. Vänta en stund och försök igen.'
+parent.portal.emailRequired: 'Ange din e-postadress'
+parent.portal.sending: 'Skickar...'
+parent.portal.rateLimited: 'Du kan bara begära en hanteringslänk per dag. Försök igen i morgon.'
+errors.name.missing: 'Projektet behöver ett namn.'
+errors.name.toolong: 'Projektnamnet är för långt.'
+errors.description.toolong: 'Projektbeskrivningen är för lång.'
+errors.notesAndCredits.toolong: 'Anteckningarna och krediterna är för långa.'
+errors.platform.unsupported: 'Den här plattformen stöds inte.'
+errors.xml.header_missing: 'Projektkoden saknar rubrik.'
+errors.file.malware: 'Projektet avvisades eftersom det kan innehålla skadlig kod.'
+errors.file.too_many_files: 'Projektet innehåller för många filer.'
+errors.file.too_large_unpacked: 'Projektet är för stort när det packas upp.'
+api.projectsPost.invalid_file_extension: 'Ogiltig filtyp. Ladda upp en .catrobat-fil.'
+api.projectsPost.file_too_large: 'Filen är för stor. Maxstorleken är 100 MB.'
+api.registerUser.pictureNsfw: 'Din profilbild ser ut som innehåll för vuxna. Välj en annan.'
+studio.details.members_list.demote_confirm_title: 'Degradera den här administratören till medlem?'
+studio.details.members_list.demote_confirm: 'Degradera'
+studio.overview.admins_cannot_leave: 'Administratörer kan inte lämna studion'
+captcha.failed: 'CAPTCHA-kontrollen godkändes inte. Försök igen!'
+a11y.back: 'Tillbaka till föregående sida'
+a11y.open_sidebar: 'Öppna sidonavigeringsmenyn'
+a11y.search: 'Sök'
+a11y.save: 'Spara'
+a11y.slide_of: 'Bild %current% av %total%'
+a11y.pause_slideshow: 'Pausa bildspelet'
+a11y.play_slideshow: 'Spela upp bildspelet'

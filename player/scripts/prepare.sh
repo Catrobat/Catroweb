@@ -8,7 +8,8 @@ SRC=build/catroid
 COMMIT=${CATROID_COMMIT:-$(cat catroid.commit)}
 
 [ -d $SRC/.git ] || git clone --filter=blob:none https://github.com/Catrobat/Catroid.git $SRC
-git -C $SRC fetch -q origin "$COMMIT" && git -C $SRC checkout -q "$COMMIT"
+git -C $SRC fetch -q origin "$COMMIT"
+git -C $SRC checkout -q "$COMMIT"
 
 mkdir -p $OUT
 (cd $SRC && ./gradlew -q :catroid:compileCatroidDebugKotlin :catroid:compileCatroidDebugJavaWithJavac \

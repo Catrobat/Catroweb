@@ -18,6 +18,8 @@ class AccountStateEventListener
   /** @var array<array{pattern: string, methods?: list<string>}> */
   private const array EXEMPT_RULES = [
     ['pattern' => '#^/api/authentication#'],
+    // Signing in, like the routes above; suspended accounts are refused by RestoreCredentialService itself.
+    ['pattern' => '#^/api/restore-credentials/#'],
     ['pattern' => '#^/api/users/?$#', 'methods' => ['POST']],
     ['pattern' => '#^/api/users/reset-password#'],
     ['pattern' => '#^/api/(projects|comments|users|studios)/[^/]+/appeal$#'],
@@ -31,7 +33,8 @@ class AccountStateEventListener
   public function __invoke(RequestEvent $event): void
   {
     $request = $event->getRequest();
-    $path = $request->getPathInfo();
+    // Same normalised path as the router.
+    $path = rawurldecode($request->getPathInfo());
 
     if (!str_starts_with($path, '/api/')) {
       return;

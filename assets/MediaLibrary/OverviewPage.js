@@ -1,5 +1,6 @@
 import './OverviewPage.css'
 
+import { getHorizontalScrollPosition, scrollTowardsEnd } from '../Components/HorizontalScroll'
 import { createPictureElement } from '../Layout/ImageVariants'
 import { showTopBarDefault, showTopBarDownload } from '../Layout/TopBar'
 import { getFileTypeFilter } from './FileTypeFilter'
@@ -17,6 +18,7 @@ if (overviewContainer) {
   let categoriesNextCursor = null
   let isLoadingCategories = false
   let categoriesHasMore = true
+  let categoriesLoadFailed = false
   const searchQuery = new URLSearchParams(window.location.search).get('search')
   const fileType = getFileTypeFilter()
 
@@ -26,6 +28,7 @@ if (overviewContainer) {
   const categoriesContainer = document.getElementById('categories-container')
   const paginationContainer = document.getElementById('pagination-container')
   const noCategoriesAlert = document.getElementById('no-categories')
+  const loadErrorAlert = document.getElementById('load-error')
 
   const categoryStates = new Map()
 
@@ -35,6 +38,7 @@ if (overviewContainer) {
 
   setupDownloadActions()
   setupInfiniteScroll()
+  setupRetry()
 
   const skeletonCategories = document.getElementById('skeleton-categories')
 
@@ -58,12 +62,22 @@ if (overviewContainer) {
     loadingSpinner.style.display = 'none'
   }
 
+  // An error answer (e.g. 429 or 500) is no empty page, even when it carries a JSON body
+  function readJson(response) {
+    if (!response.ok) {
+      throw new Error(`Unexpected response status ${response.status}`)
+    }
+    return response.json()
+  }
+
   function loadCategories(cursor = null, append = false) {
     if (isLoadingCategories) {
       return
     }
     isLoadingCategories = true
     showLoading(append)
+    categoriesLoadFailed = false
+    loadErrorAlert.style.display = 'none'
 
     let url = `${apiUrl}?limit=${limit}&assets_per_category=${assetsPerCategory}`
     if (cursor) {
@@ -77,15 +91,16 @@ if (overviewContainer) {
     }
 
     fetch(url)
-      .then((response) => response.json())
+      .then(readJson)
       .then((data) => {
         hideLoading()
         removeSkeletons()
 
         const categories = data.data || []
         if (categories.length > 0) {
-          renderCategories(categories, append)
+          // Visible first: rows are measured while rendering, and a hidden one is 0 wide
           categoriesContainer.style.display = 'block'
+          renderCategories(categories, append)
           categoriesNextCursor = data.next_cursor || null
           categoriesHasMore = data.has_more ?? categories.length === limit
         } else {
@@ -100,10 +115,8 @@ if (overviewContainer) {
         console.error('Error loading media library overview', error)
         hideLoading()
         removeSkeletons()
-        if (searchQuery) {
-          noCategoriesAlert.textContent = translations.no_results
-        }
-        noCategoriesAlert.style.display = 'block'
+        categoriesLoadFailed = true
+        loadErrorAlert.style.display = 'block'
       })
       .finally(() => {
         isLoadingCategories = false
@@ -120,6 +133,8 @@ if (overviewContainer) {
     categories.forEach((category) => {
       const categorySection = document.createElement('div')
       categorySection.classList.add('category-section', 'mb-5')
+      // In the page from the start, for the same reason
+      categoriesContainer.appendChild(categorySection)
 
       // Category header
       const header = document.createElement('div')
@@ -195,6 +210,8 @@ if (overviewContainer) {
         const state = {
           nextCursor: initialCursor,
           total: category.assets_count,
+          // The files of a category whose name or description matched are not filtered by the search text
+          searchQuery: category.category_matched ? null : searchQuery,
           isLoading: false,
           hasMore: category.assets_count > category.preview_assets.length,
         }
@@ -205,18 +222,17 @@ if (overviewContainer) {
         })
 
         assetsGrid.addEventListener('scroll', () => {
+          updateChevronVisibility(assetsGrid, leftChevron, rightChevron)
+
           const activeState = categoryStates.get(category.id)
           if (!activeState || activeState.isLoading || !activeState.hasMore) {
             return
           }
 
           const threshold = 120
-          const rightEdge = assetsGrid.scrollLeft + assetsGrid.clientWidth
-          if (rightEdge >= assetsGrid.scrollWidth - threshold) {
+          if (getHorizontalScrollPosition(assetsGrid).end <= threshold) {
             loadMoreAssets(category.id, assetsGrid)
           }
-
-          updateChevronVisibility(assetsGrid, leftChevron, rightChevron)
         })
 
         assetsGrid.addEventListener(
@@ -225,7 +241,7 @@ if (overviewContainer) {
             if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
               return
             }
-            assetsGrid.scrollLeft += event.deltaY
+            scrollTowardsEnd(assetsGrid, event.deltaY)
             event.preventDefault()
           },
           { passive: false },
@@ -254,7 +270,7 @@ if (overviewContainer) {
       // View all link
       const viewAllLink = document.createElement('a')
       const viewAllParams = new URLSearchParams()
-      if (searchQuery) {
+      if (searchQuery && !category.category_matched) {
         viewAllParams.set('search', searchQuery)
       }
       if (fileType) {
@@ -274,14 +290,13 @@ if (overviewContainer) {
         viewAllLink.textContent = `${translations.view_all} ${category.name}`
       }
       categorySection.appendChild(viewAllLink)
-
-      categoriesContainer.appendChild(categorySection)
     })
   }
 
   function setupInfiniteScroll() {
     window.addEventListener('scroll', () => {
-      if (isLoadingCategories || !categoriesHasMore) {
+      // Showing the error and hiding the spinner move the page, which fires this event again
+      if (isLoadingCategories || !categoriesHasMore || categoriesLoadFailed) {
         return
       }
 
@@ -291,6 +306,12 @@ if (overviewContainer) {
       if (scrollPosition >= pageHeight - threshold) {
         loadCategories(categoriesNextCursor, true)
       }
+    })
+  }
+
+  function setupRetry() {
+    document.getElementById('load-error-retry').addEventListener('click', () => {
+      loadCategories(categoriesNextCursor, true)
     })
   }
 
@@ -314,7 +335,7 @@ if (overviewContainer) {
         downloadList.forEach((file) => {
           const card = document.getElementById(`media-asset-card-${file.id}`)
           if (card) {
-            card.classList.remove('selected')
+            setCardSelected(card, false)
           }
         })
         downloadList.length = 0
@@ -341,9 +362,15 @@ if (overviewContainer) {
     downloadCountEl.innerText = elementsText
   }
 
+  // The class drives the styling, aria-pressed tells assistive technology about the state.
+  function setCardSelected(assetCard, selected) {
+    assetCard.classList.toggle('selected', selected)
+    assetCard.querySelector('.asset-select')?.setAttribute('aria-pressed', String(selected))
+  }
+
   function toggleSelection(assetCard, asset) {
-    assetCard.classList.toggle('selected')
     const index = downloadList.findIndex((item) => item.id === asset.id)
+    setCardSelected(assetCard, index === -1)
     if (index === -1) {
       downloadList.push(asset)
     } else {
@@ -368,6 +395,14 @@ if (overviewContainer) {
     assetCard.classList.add('card', 'h-100', 'asset-card')
     assetCard.id = `media-asset-card-${asset.id}`
     assetCard.addEventListener('click', () => toggleSelection(assetCard, asset))
+
+    // The button makes the selection reachable by keyboard; its click bubbles to the card.
+    const selectBtn = document.createElement('button')
+    selectBtn.type = 'button'
+    selectBtn.classList.add('asset-select')
+    selectBtn.setAttribute('aria-pressed', 'false')
+    selectBtn.setAttribute('aria-label', asset.name)
+    assetCard.appendChild(selectBtn)
 
     const checkCircle = document.createElement('i')
     checkCircle.classList.add('material-icons', 'asset-check')
@@ -431,15 +466,15 @@ if (overviewContainer) {
     if (state.nextCursor) {
       url.searchParams.set('cursor', state.nextCursor)
     }
-    if (searchQuery) {
-      url.searchParams.set('search', searchQuery)
+    if (state.searchQuery) {
+      url.searchParams.set('search', state.searchQuery)
     }
     if (fileType) {
       url.searchParams.set('file_type', fileType)
     }
 
     fetch(url.toString())
-      .then((response) => response.json())
+      .then(readJson)
       .then((data) => {
         const assets = data.data || []
         assets.forEach((asset) => {
@@ -465,22 +500,21 @@ if (overviewContainer) {
   }
 
   function updateChevronVisibility(assetsGrid, leftChevron, rightChevron) {
-    const scrollWidth = assetsGrid.scrollWidth
-    const clientWidth = assetsGrid.clientWidth
+    const { max, left, right } = getHorizontalScrollPosition(assetsGrid)
 
-    if (scrollWidth <= clientWidth + 1) {
+    if (max <= 1) {
       leftChevron.style.display = 'none'
       rightChevron.style.display = 'none'
       return
     }
 
-    if (assetsGrid.scrollLeft <= 0) {
+    if (left <= 0) {
       leftChevron.style.display = 'none'
     } else {
       leftChevron.style.display = 'inline-flex'
     }
 
-    if (assetsGrid.scrollLeft + clientWidth >= scrollWidth - 1) {
+    if (right <= 1) {
       rightChevron.style.display = 'none'
     } else {
       rightChevron.style.display = 'inline-flex'

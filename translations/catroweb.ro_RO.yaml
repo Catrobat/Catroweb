@@ -44,6 +44,7 @@ doesNotExist: "Resursa solicitată nu există."
 pleaseTryAgain: 'Încearcă din nou!'
 tryAgainButton: "Încearcă din nou"
 more: 'Mai mult'
+moreOptions: 'Mai multe opțiuni'
 show-more: "Mai multe informații"
 more-information: "Mai multe informații"
 less-information: "Mai puține informații"
@@ -136,11 +137,13 @@ project:
   deleteCommentConfirmation: "Ești sigur că vrei să ștergi acest comentariu?"
   deleteAccountConfirmation: "Ștergi contul?\nEști sigur că vrei să-ți ștergi contul? Asta va șterge și proiectele și comentariile tale încărcate!\nAcțiunile tale nu pot fi anulate!\nDa, șterge!\nAnulare\n"
   my_projects: "Proiectele mele distribuite"
+  following: 'Noutăți de la persoanele pe care le urmărești'
   trending: "Proiecte în tendințe"
   popular: "Proiecte populare"
   random: "Proiecte aleatorii"
   browse:
     explore: "Explorează proiecte"
+    sort: 'Sortează proiectele de explorat'
     no_projects: "Încă nu ai creat niciun proiect"
     no_explore: "Nu s-au găsit proiecte"
     load_more: "Încarcă mai multe"
@@ -152,6 +155,8 @@ project:
     tooltip: "Proiectele sunt șterse automat după o perioadă de inactivitate. Adună mai multe descărcări sau conectează-te regulat ca să prelungești păstrarea."
     tooltip_protected: "Acest proiect este protejat și nu va fi șters automat."
   downloads: "%downloads% descărcări"
+  recent_downloads: 'Ultimele 30 de zile: %downloads%'
+  recent_downloads_scope: 'Doar utilizatori autentificați'
   views: "%views% vizualizări"
   likes:
     likersTitle: "Persoane care au reacționat la acest proiect"
@@ -232,7 +237,7 @@ newAccountConfirmation:
   subject: "Verifică-ți adresa de e-mail"
   welcome: "Bine ai venit la Catrobat!"
   greeting: "Mulțumim că te-ai înscris! Verifică-ți adresa de e-mail ca să poți începe."
-  message: "Apasă butonul de mai jos pentru a-ți confirma e-mailul. Acest link este valabil până la %time% și poate fi folosit o singură dată."
+  message: "Apasă butonul de mai jos pentru a-ți confirma e-mailul. Acest link este valabil 24 de ore și poate fi folosit o singură dată."
   button: "Verifică adresa de e-mail"
   ignore: "Dacă nu ai creat un cont Catrobat, poți ignora liniștit acest e-mail."
   autoDelete: "Conturile neverificate sunt șterse automat după 30 de zile."
@@ -268,7 +273,7 @@ parent:
       text: "Conform reglementărilor UE privind protecția copiilor (GDPR) și COPPA, ai dreptul să: vezi datele pe care le deținem despre copilul tău, ceri o copie a acestor date, îți retragi oricând acordul (ceea ce restricționează contul) și ceri ștergerea definitivă a contului copilului tău și a tuturor datelor asociate."
     minorRestrictions:
       title: "Ce restricții se aplică conturilor minorilor?"
-      text: "Utilizatorii sub 16 ani nu pot posta sau citi comentarii, nu pot urmări alți utilizatori și nu pot vedea conținut marcat ca nepotrivit pentru copii. Pot totuși să creeze și să încarce proiecte, să răsfoiască proiecte publice și să reacționeze la proiecte cu aprecieri. Aceste restricții există pentru a oferi un mediu de învățare sigur."
+      text: "Utilizatorii sub 14 ani nu pot posta sau citi comentarii, nu pot urmări alți utilizatori și nu pot vedea conținut marcat ca nepotrivit pentru copii. Pot totuși să creeze și să încarce proiecte, să răsfoiască proiecte publice și să reacționeze la proiecte cu aprecieri. Aceste restricții există pentru a oferi un mediu de învățare sigur."
     manageButton: "Gestionează contul copilului tău"
   portal:
     title: "Portalul pentru părinți"
@@ -409,8 +414,10 @@ menu:
   mediaLibrary: "Biblioteca media"
   studio: "Studiouri"
   language: "Limbă"
+  noLanguageOptionsAvailable: Nicio limbă disponibilă
 login:
   login: Intrare
+  commentsHint: Conectează-te ca să citești și să scrii comentarii
   button:
     loginNow: "Conectează-te acum"
     createAccount: "Creează cont"
@@ -420,6 +427,7 @@ login:
     or: "sau"
   passOrUser: "Parola sau numele de utilizator au fost incorecte."
   accountSuspended: "Contul tău a fost suspendat. Dacă crezi că este o greșeală, contactează asistența."
+  tooManyAttempts: 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.'
   recoverPassSend: "Ți-am trimis un e-mail. Verifică-ți căsuța de e-mail."
   alreadyReset: "Parola pentru acest utilizator a fost deja solicitată în ultimele 24 de ore."
   username: nume de utilizator
@@ -445,6 +453,10 @@ registration:
     helpTitle: "Nu ai primit e-mailul?"
     hint: "Verifică dosarul de spam. Linkul este valabil 24 de ore."
     resendButton: "Retrimite e-mailul de verificare"
+    wrongEmail: 'Ai introdus o adresă de e-mail greșită?'
+    changeButton: 'Schimbă adresa de e-mail'
+    changed: 'Gata! Am trimis un nou e-mail de verificare la adresa corectată.'
+    rateLimited: 'Ți-ai schimbat adresa de e-mail de prea multe ori astăzi. Încearcă din nou mâine.'
   consentPending:
     title: "Se așteaptă acordul părintelui"
     message: "E-mailul tău este verificat! Înainte să poți folosi pe deplin platforma, un părinte sau tutore trebuie să-și dea acordul."
@@ -453,6 +465,9 @@ registration:
     hint: "Roagă-ți părintele să verifice dosarul de spam. Linkul este valabil 24 de ore."
     resendButton: "Retrimite e-mailul de acord"
     wrongEmail: "Ai introdus greșit e-mailul părintelui?"
+    newEmailPlaceholder: E-mailul nou al părintelui
+    changeButton: Schimbă e-mailul
+    afterConsent: "Părintele tău și-a dat deja acordul? Nu se trimite niciun e-mail suplimentar. Reîncarcă pur și simplu această pagină pentru a continua."
   consentRevoked:
     title: "Acordul părintelui a fost retras"
     message: "Părintele sau tutorele tău și-a retras acordul pentru contul tău. Contul tău are funcții limitate până când acordul este dat din nou."
@@ -510,6 +525,8 @@ user:
     this_week: 'Cei mai buni creatori ai săptămânii'
     points: 'puncte'
 api:
+  comment:
+    messageTooLong: 'Comentariul este prea lung'
   registerUser:
     emailMissing: "Lipsește e-mailul"
     emailEmpty: "E-mailul nu poate fi gol"
@@ -535,6 +552,8 @@ api:
     parentEmailMissing: "E-mailul părintelui este obligatoriu pentru utilizatorii sub 14 ani"
     parentEmailInvalid: "E-mailul părintelui nu este valid"
     parentEmailSameAsUser: "E-mailul părintelui trebuie să fie diferit de propria ta adresă de e-mail"
+    aboutTooLong: 'Textul „Despre mine” este prea lung'
+    currentlyWorkingOnTooLong: 'Textul „Lucrez acum la” este prea lung'
   updateUser:
     currentPasswordMissing: "Lipsește parola actuală"
     currentPasswordWrong: "Parola actuală este greșită"
@@ -575,6 +594,7 @@ admin:
     removableObjects: "Obiecte care pot fi eliminate"
 recommender:
   moreFromThisUser: "Mai multe de la %username%"
+  similarProjects: Proiecte similare
 codeview:
   title: "Vizualizare cod"
 codeView:
@@ -666,6 +686,7 @@ catro-notifications:
   noProjects: "Se pare că nu ai nicio notificare despre proiecte."
   studio-deletion-warning:
     message: 'Studioul tău „%studio_name%” nu are proiecte și nu s-a întâmplat nimic în el timp de 90 de zile. Va fi șters în %days% zile dacă nu adaugi un proiect.'
+    requester: 'Studioul „%studio_name%”, căruia ai cerut să te alături, nu are proiecte și nu s-a întâmplat nimic în el timp de 90 de zile. Va fi șters în %days% zile, împreună cu cererea ta.'
   project-files-lost:
     message: 'O eroare de server a pierdut fișierele a %count% dintre proiectele tale: %projects%. Sunt ascunse până când le încarci din nou din Pocket Code. Proiectele care nu sunt încărcate din nou în 14 zile vor fi șterse.'
     more: 'și încă %count%'
@@ -674,6 +695,33 @@ catro-notifications:
     deletion: 'Conținutul ascuns va fi șters la %days% zile după ce a fost ascuns, dacă nu îl corectezi sau nu faci contestație.'
   moderation-hidden:
     message: 'Un moderator a analizat o raportare despre conținutul tău și l-a ascuns pentru că încalcă regulile comunității noastre.'
+  moderation-avatar-removed:
+    message: 'Poza ta de profil a fost eliminată deoarece părea conținut pentru adulți. Poți încărca alta.'
+  report-result:
+    accepted:
+      project: 'Raportarea ta despre un proiect a fost analizată și acceptată.'
+      comment: 'Raportarea ta despre un comentariu a fost analizată și acceptată.'
+      user: 'Raportarea ta despre un utilizator a fost analizată și acceptată.'
+      studio: 'Raportarea ta despre un studio a fost analizată și acceptată.'
+    rejected:
+      project: 'Raportarea ta despre un proiect a fost analizată și respinsă.'
+      comment: 'Raportarea ta despre un comentariu a fost analizată și respinsă.'
+      user: 'Raportarea ta despre un utilizator a fost analizată și respinsă.'
+      studio: 'Raportarea ta despre un studio a fost analizată și respinsă.'
+  appeal-result:
+    approved:
+      project: 'Contestația ta privind proiectul tău „%name%” a fost aprobată.'
+      comment: 'Contestația ta privind comentariul tău „%name%” a fost aprobată.'
+      user: 'Contestația ta privind profilul tău „%name%” a fost aprobată.'
+      studio: 'Contestația ta privind studioul „%name%” a fost aprobată.'
+    rejected:
+      project: 'Contestația ta privind proiectul tău „%name%” a fost respinsă.'
+      comment: 'Contestația ta privind comentariul tău „%name%” a fost respinsă.'
+      user: 'Contestația ta privind profilul tău „%name%” a fost respinsă.'
+      studio: 'Contestația ta privind studioul „%name%” a fost respinsă.'
+    visible: 'Conținutul tău este din nou vizibil.'
+    suspended: 'Conținutul tău va fi din nou vizibil când contul tău nu va mai fi suspendat.'
+    note: 'Motiv: %note%'
   moderation-reason:
     image: '{1}O imagine (%names%) părea conținut pentru adulți.|]1,Inf]Câteva imagini (%names%) păreau conținut pentru adulți.'
     screenshot: 'Captura de ecran părea conținut pentru adulți.'
@@ -944,6 +992,8 @@ studio:
       studio_description: 'Descrierea'
       toggle_allow_comments: 'Comentarii'
       toggle_privacy: "Public"
+      save_success: Setările au fost salvate.
+      save_error: Salvarea setărilor a eșuat.
     banned: 'Nu te poți alătura acestui studio.'
     invites:
       title: 'Coduri de invitație'
@@ -967,6 +1017,7 @@ studio:
     invalid: 'Acest cod nu este valid. Poate a expirat sau a fost revocat.'
     banned: 'Ai fost interzis în acest studio.'
     rate_limited: 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.'
+  checkout_this_studio: Descoperă acest studio Catrobat
 media_library:
   file:
     size: "Mărime: %size%"
@@ -981,6 +1032,7 @@ media_library:
   assets_count: "resurse"
   view_all: "Vezi tot"
   back_to_app: "Înapoi la aplicație"
+  play_sound: 'Redă %name%'
 snackbar:
   project_not_found: "Proiectul solicitat nu este disponibil"
   project_not_for_kids: "Proiectul a fost marcat ca nepotrivit pentru copii!"
@@ -992,8 +1044,7 @@ maintenanceinformations:
   maintenance_information:
     additional_info: "Informații suplimentare: additionalInfo"
     feature_1: "Funcția featureName nu este disponibilă de la maintenanceStart până la maintenanceEnd"
-    feature_2: "Funcția"
-    feature_3: "Funcția"
+    feature_2: 'Funcția featureName nu este disponibilă momentan'
 MarkNotForKids: "Marchează ca nepotrivit pentru copii"
 MarkSafeForKids: "Marchează ca potrivit pentru copii"
 notForKids:
@@ -1003,7 +1054,26 @@ notForKids:
   confirmYes: "Da, continuă!"
 moderation:
   report:
-    title: "Raportează acest %content_type%"
+    title_project: "Raportează acest proiect"
+    title_comment: "Raportează acest comentariu"
+    title_user: "Raportează acest utilizator"
+    title_studio: "Raportează acest studio"
+    note_label: "Detalii suplimentare"
+    select_category: "Alege o categorie"
+    category:
+      copyright: "Drepturi de autor"
+      sexual_content: "Conținut sexual"
+      graphic_violence: "Violență explicită"
+      hateful_content: "Conținut care îndeamnă la ură"
+      improper_rating: "Evaluare necorespunzătoare"
+      spam: "Spam"
+      other: "Altele"
+      inappropriate: "Nepotrivit"
+      harassment: "Hărțuire"
+      impersonation: "Uzurpare de identitate"
+      inappropriate_profile: "Profil nepotrivit"
+      spam_account: "Cont de spam"
+      inappropriate_content: "Conținut nepotrivit"
     reason_placeholder: "Descrie de ce raportezi asta..."
     submit: "Trimite raportul"
     success: "Raportul tău a fost trimis. Mulțumim."
@@ -1013,10 +1083,27 @@ moderation:
     unverified: "Asigură-te că ești conectat și că adresa de e-mail a contului tău este verificată."
     rate_limited: "Trimiți rapoarte prea repede. Așteaptă puțin și încearcă din nou."
     suspended: "Contul tău este suspendat."
+  my_reports:
+    title: "Raportările mele"
+    all: "Toate"
+    pending: "În așteptare"
+    accepted: "Acceptate"
+    rejected: "Respinse"
+    empty_all: "Nu ai trimis încă nicio raportare."
+    empty_pending: "Nicio raportare în așteptare."
+    empty_accepted: "Nicio raportare acceptată."
+    empty_rejected: "Nicio raportare respinsă."
+    report_project: "Raportare de proiect"
+    report_comment: "Raportare de comentariu"
+    report_user: "Raportare de utilizator"
+    report_studio: "Raportare de studio"
+    category: "Categorie: %category%"
+    resolved: "Rezolvată la: %date%"
   appeal:
     button: "Contestă"
     title: "Contestă această decizie"
     placeholder: "Explică de ce acest conținut nu ar trebui ascuns..."
+    reason_required: 'Scrie motivul contestației.'
     submit: "Trimite contestația"
     cancel: "Anulare"
     success: "Contestația ta a fost trimisă spre verificare."
@@ -1041,6 +1128,11 @@ inactiveAccount:
   title: 'Ne este dor de tine!'
   content: 'Nu te-ai mai conectat la contul tău Catrobat „%username%” de doi ani și acesta nu are proiecte sau comentarii. Ca să păstrăm comunitatea noastră activă, îl vom șterge în %days% zile. Dacă vrei să-l păstrezi, conectează-te o singură dată.'
   button: 'Conectează-te ca să-ți păstrezi contul'
+
+emailChanged:
+  subject: 'Adresa de e-mail a contului tău Catrobat a fost schimbată'
+  content: 'Adresa de e-mail a contului tău Catrobat „%username%” tocmai a fost schimbată. De acum înainte, vom trimite e-mailurile noastre la noua adresă.'
+  notYou: 'Dacă nu tu ai făcut această schimbare, scrie-ne imediat la %supportEmail% ca să te putem ajuta.'
 
 docs:
   play_example: "Joacă un exemplu"
@@ -1069,6 +1161,8 @@ docs:
   video: "Redă videoclipul (se încarcă de pe YouTube)"
   comments: "Comentarii și sfaturi"
   comments_empty: "Încă nu există comentarii. E ceva neclar sau ai un sfat? Scrie-l aici."
+  show_replies: "Arată răspunsurile (%count%)"
+  loading_replies: "Se încarcă răspunsurile…"
   reference_jump:
     start: "Începe"
     move: "Mișcă"
@@ -1085,3 +1179,32 @@ docs:
     no_prose: "Nimeni nu a explicat încă acest bloc. Poți scrie prima explicație."
     setting: "Ca să vezi acest bloc în aplicație, activează „%setting%” în setări."
     empty: "Referința blocurilor nu este disponibilă acum."
+
+registration.rateLimited: 'Prea multe încercări de înregistrare. Așteaptă puțin și încearcă din nou.'
+resetPassword.rateLimited: 'Prea multe încercări de resetare a parolei. Așteaptă puțin și încearcă din nou.'
+parent.portal.emailRequired: 'Introdu adresa ta de e-mail'
+parent.portal.sending: 'Se trimite...'
+parent.portal.rateLimited: 'Poți cere un singur link de administrare pe zi. Încearcă din nou mâine.'
+errors.name.missing: 'Proiectul are nevoie de un nume.'
+errors.name.toolong: 'Numele proiectului este prea lung.'
+errors.description.toolong: 'Descrierea proiectului este prea lungă.'
+errors.notesAndCredits.toolong: 'Notele și mulțumirile sunt prea lungi.'
+errors.platform.unsupported: 'Această platformă nu este acceptată.'
+errors.xml.header_missing: 'Codul proiectului nu are antet.'
+errors.file.malware: 'Proiectul a fost respins deoarece ar putea conține programe malware.'
+errors.file.too_many_files: 'Proiectul conține prea multe fișiere.'
+errors.file.too_large_unpacked: 'Proiectul este prea mare după dezarhivare.'
+api.projectsPost.invalid_file_extension: 'Tip de fișier nevalid. Încarcă un fișier .catrobat.'
+api.projectsPost.file_too_large: 'Fișierul este prea mare. Dimensiunea maximă este de 100 MB.'
+api.registerUser.pictureNsfw: 'Poza ta de profil seamănă cu conținut pentru adulți. Alege alta.'
+studio.details.members_list.demote_confirm_title: 'Retrogradezi acest administrator la membru?'
+studio.details.members_list.demote_confirm: 'Retrogradează'
+studio.overview.admins_cannot_leave: 'Administratorii nu pot părăsi studioul'
+captcha.failed: 'Verificarea CAPTCHA nu a reușit. Încearcă din nou!'
+a11y.back: 'Înapoi la pagina anterioară'
+a11y.open_sidebar: 'Deschide meniul lateral de navigare'
+a11y.search: 'Caută'
+a11y.save: 'Salvează'
+a11y.slide_of: 'Diapozitivul %current% din %total%'
+a11y.pause_slideshow: 'Pune prezentarea pe pauză'
+a11y.play_slideshow: 'Redă prezentarea'

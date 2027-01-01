@@ -28,6 +28,10 @@ class BroadcastNotificationApiController extends AbstractController
   public function send(Request $request): JsonResponse
   {
     $data = $request->toArray();
+    if (!$this->isCsrfTokenValid('admin_action', (string) ($data['_token'] ?? ''))) {
+      return $this->json(['error' => 'Invalid CSRF token.'], Response::HTTP_FORBIDDEN);
+    }
+
     $message = trim((string) ($data['message'] ?? ''));
 
     if ('' === $message) {

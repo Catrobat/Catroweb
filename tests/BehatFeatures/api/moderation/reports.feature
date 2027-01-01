@@ -354,6 +354,7 @@ Feature: Moderation Reports API
       | id                                   |
       | 00000000-0000-0000-0000-000000000010 |
     And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I use a valid JWT Bearer token for "User2"
     When I request "GET" "/api/projects/1/comments?limit=10"
     Then the response status code should be "200"
     And the client response should contain "visible comment"

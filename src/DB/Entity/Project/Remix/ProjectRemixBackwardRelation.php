@@ -136,7 +136,7 @@ class ProjectRemixBackwardRelation implements ProjectRemixRelationInterface, Pro
   #[\Override]
   public function getUniqueKey(): string
   {
-    return sprintf('ProjectRemixBackwardRelation(%d,%d)', $this->parent_id, $this->child_id);
+    return sprintf('ProjectRemixBackwardRelation(%s,%s)', $this->parent_id, $this->child_id);
   }
 
   #[\Override]

@@ -51,6 +51,7 @@ use App\Api\AchievementsApi;
 use App\Api\AuthenticationApi;
 use App\Api\CommentsApi;
 use App\Api\FollowersApi;
+use App\Api\FollowersController;
 use App\Api\JobsApi;
 use App\Api\MediaLibraryApi;
 use App\Api\ModerationApi;
@@ -115,10 +116,17 @@ return static function (ContainerConfigurator $containerConfigurator): void {
   $parameters->set('catrobat.file.storage.dir', '%kernel.project_dir%/public/resources/programs/');
   $parameters->set('catrobat.file.storage.path', 'resources/programs/');
   $parameters->set('catrobat.file.assets.dir', '%kernel.project_dir%/public/resources/assets/');
+  // Screenshots and thumbnails of hidden projects (ScreenshotRepository::sync()), outside the web root.
+  $parameters->set('catrobat.hidden_images.dir', '%kernel.project_dir%/var/hidden-project-images/');
   $parameters->set('catrobat.media.dir', '%catrobat.pubdir%resources/media/');
   $parameters->set('catrobat.media.path', 'resources/media/');
   $parameters->set('catrobat.media.sample.dir', '%kernel.project_dir%/tests/TestData/DataFixtures/Media/SampleMedia/');
   $parameters->set('catrobat.media.sample.path', 'tests/TestData/DataFixtures/Media/SampleMedia/');
+  // One per translation file, read when the container is built.
+  $parameters->set('catrobat.ui_locales', array_map(
+    static fn (string $file): string => explode('.', basename($file))[1],
+    glob(dirname(__DIR__).'/translations/catroweb.*.yaml') ?: []
+  ));
   $parameters->set('catrobat.pubdir', '%kernel.project_dir%/public/');
   $parameters->set('catrobat.resources.dir', '%kernel.project_dir%/public/resources/');
   $parameters->set('catrobat.resources.path', '%catrobat.pubdir%resources/');
@@ -161,6 +169,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
 
   // Import OpenAPI service definitions from YAML
   $containerConfigurator->import(__DIR__.'/../src/Api/OpenAPI/Server/Resources/config/services.yaml');
+  $services->get('open_api_server.controller.followers')->class(FollowersController::class);
 
   // Register additional vendor classes as services
   $services->set(UuidGenerator::class);

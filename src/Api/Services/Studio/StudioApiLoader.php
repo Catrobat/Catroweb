@@ -61,9 +61,13 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Newest first; continues after $cursor, the last studio of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{studios: Studio[], has_more: bool}
    */
-  public function loadStudiosPage(int $limit, ?int $cursor_id): array
+  public function loadStudiosPage(int $limit, ?array $cursor): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('s')
@@ -75,9 +79,11 @@ class StudioApiLoader extends AbstractApiLoader
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      // Studios use UUID primary keys, so cursor is offset-based: base64(row_offset)
-      $qb->setFirstResult($cursor_id);
+    if (null !== $cursor) {
+      $qb->andWhere('s.created_on < :cursor_date OR (s.created_on = :cursor_date AND s.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var Studio[] $studios */
@@ -95,9 +101,14 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * The active list is ordered by (created_on, id) and continues after $cursor, the last member of the previous page;
+   * the banned list is ordered by id alone and continues after $cursor_id.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{members: StudioUser[], has_more: bool}
    */
-  public function loadMembersPage(Studio $studio, int $limit, ?string $cursor_id, string $status = StudioUser::STATUS_ACTIVE): array
+  public function loadMembersPage(Studio $studio, int $limit, ?string $cursor_id, string $status = StudioUser::STATUS_ACTIVE, ?array $cursor = null): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('su')
@@ -118,8 +129,12 @@ class StudioApiLoader extends AbstractApiLoader
       if (null !== $cursor_id) {
         $qb->andWhere('su.id > :cursor_id')->setParameter('cursor_id', $cursor_id);
       }
-    } elseif (null !== $cursor_id) {
-      $this->continueAfter($qb, 'su', StudioUser::class, 'created_on', $cursor_id, 'ASC');
+    } elseif (null !== $cursor) {
+      // The cursor carries the date, so it still works when that member has left since.
+      $qb->andWhere('su.created_on > :cursor_date OR (su.created_on = :cursor_date AND su.id > :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var StudioUser[] $members */
@@ -137,11 +152,14 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
-   * @param User|null $viewer sees their own hidden/private projects; minors only see not-for-kids projects they own
+   * Newest first; continues after $cursor, the last studio project of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   * @param User|null                                        $viewer sees their own hidden/private projects; minors only see not-for-kids projects they own
    *
    * @return array{projects: StudioProject[], has_more: bool}
    */
-  public function loadProjectsPage(Studio $studio, int $limit, ?string $cursor_id, ?User $viewer = null): array
+  public function loadProjectsPage(Studio $studio, int $limit, ?array $cursor, ?User $viewer = null): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('sp')
@@ -159,9 +177,11 @@ class StudioApiLoader extends AbstractApiLoader
 
     StudioProjectRepository::applyViewerVisibility($qb, $viewer);
 
-    if (null !== $cursor_id) {
-      $qb->andWhere('sp.id < :cursor_id')
-        ->setParameter('cursor_id', $cursor_id)
+    if (null !== $cursor) {
+      // The cursor carries the date, so it still works when that project has been removed since.
+      $qb->andWhere('sp.created_on < :cursor_date OR (sp.created_on = :cursor_date AND sp.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', (int) $cursor['id'])
       ;
     }
 
@@ -180,9 +200,13 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Last joined first; continues after $cursor, the membership of the last studio of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{studios: Studio[], total: int, has_more: bool}
    */
-  public function loadUserStudiosPage(User $user, int $limit, ?string $cursor_id, bool $include_private = false): array
+  public function loadUserStudiosPage(User $user, int $limit, ?array $cursor, bool $include_private = false): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('s')
@@ -205,8 +229,12 @@ class StudioApiLoader extends AbstractApiLoader
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      $this->continueAfter($qb, 'su', StudioUser::class, 'created_on', $cursor_id, 'DESC');
+    if (null !== $cursor) {
+      // The cursor carries the date, so it still works when the user has left that studio since.
+      $qb->andWhere('su.created_on < :cursor_date OR (su.created_on = :cursor_date AND su.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var Studio[] $studios */
@@ -240,28 +268,6 @@ class StudioApiLoader extends AbstractApiLoader
       'total' => $total,
       'has_more' => $has_more,
     ];
-  }
-
-  /**
-   * Returns the StudioUser ID for the last studio in the list (used for cursor pagination).
-   */
-  public function getStudioUserIdForCursor(User $user, Studio $studio): ?string
-  {
-    $qb = $this->entity_manager->createQueryBuilder();
-    $qb->select('su.id')
-      ->from(StudioUser::class, 'su')
-      ->where('su.user = :user')
-      ->andWhere('su.studio = :studio')
-      ->andWhere('su.status = :status')
-      ->setParameter('user', $user)
-      ->setParameter('studio', $studio)
-      ->setParameter('status', StudioUser::STATUS_ACTIVE)
-      ->setMaxResults(1)
-    ;
-
-    $result = $qb->getQuery()->getOneOrNullResult();
-
-    return $result ? (string) $result['id'] : null;
   }
 
   public function loadUserById(string $id): ?User
@@ -338,7 +344,7 @@ class StudioApiLoader extends AbstractApiLoader
   /**
    * @return array{join_requests: StudioJoinRequest[], has_more: bool}
    */
-  public function loadPendingJoinRequestsPage(Studio $studio, int $limit, ?string $cursor_id): array
+  public function loadPendingJoinRequestsPage(Studio $studio, int $limit, ?\DateTimeInterface $cursor_date, ?string $cursor_id): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('jr')
@@ -349,12 +355,15 @@ class StudioApiLoader extends AbstractApiLoader
       ->andWhere('jr.status = :status')
       ->setParameter('studio', $studio)
       ->setParameter('status', StudioJoinRequest::STATUS_PENDING)
-      ->orderBy('jr.id', \SortDirection::Ascending)
+      ->orderBy('jr.created_at', \SortDirection::Ascending)
+      ->addOrderBy('jr.id', \SortDirection::Ascending)
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      $qb->andWhere('jr.id > :cursor_id')
+    if (null !== $cursor_date && null !== $cursor_id) {
+      // created_at is stored in UTC (utc_datetime), whatever PHP's default timezone is.
+      $qb->andWhere('jr.created_at > :cursor_date OR (jr.created_at = :cursor_date AND jr.id > :cursor_id)')
+        ->setParameter('cursor_date', \DateTime::createFromInterface($cursor_date), 'utc_datetime')
         ->setParameter('cursor_id', $cursor_id)
       ;
     }
@@ -402,9 +411,13 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Newest first; continues after $cursor, the last comment of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{comments: UserComment[], has_more: bool}
    */
-  public function loadCommentsPage(Studio $studio, int $limit, ?string $cursor_id): array
+  public function loadCommentsPage(Studio $studio, int $limit, ?array $cursor): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('c')
@@ -423,8 +436,12 @@ class StudioApiLoader extends AbstractApiLoader
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      $this->continueAfter($qb, 'c', UserComment::class, 'uploadDate', $cursor_id, 'DESC');
+    if (null !== $cursor) {
+      // The cursor carries the date, so it still works when that comment has been deleted since.
+      $qb->andWhere('c.uploadDate < :cursor_date OR (c.uploadDate = :cursor_date AND c.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var UserComment[] $comments */

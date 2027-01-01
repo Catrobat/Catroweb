@@ -1,3 +1,4 @@
+import AcceptLanguage from '../Api/AcceptLanguage.js'
 import './ProjectUpload.css'
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -5,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!container) return
 
   const apiUrl = container.dataset.apiUrl
+  const flavor = container.dataset.flavor || 'pocketcode'
   const projectUrlTemplate = container.dataset.projectUrl
 
   const trans = {
@@ -26,6 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('upload-file-input')
   const fileInfo = document.getElementById('upload-file-info')
   const fileName = document.getElementById('upload-file-name')
+  const removeBtn = document.getElementById('upload-file-remove')
   const submitBtn = document.getElementById('upload-submit')
   const progressContainer = document.getElementById('upload-progress')
   const progressFill = document.getElementById('upload-progress-fill')
@@ -42,11 +45,12 @@ document.addEventListener('DOMContentLoaded', () => {
   submitBtn.textContent = trans.upload
 
   let selectedFile = null
+  let uploading = false
 
   // Drag and drop
   dropZone.addEventListener('dragover', (e) => {
     e.preventDefault()
-    dropZone.classList.add('drag-over')
+    if (!uploading) dropZone.classList.add('drag-over')
   })
 
   dropZone.addEventListener('dragleave', () => {
@@ -62,16 +66,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   })
 
-  dropZone.addEventListener('click', () => fileInput.click())
-
   fileInput.addEventListener('change', () => {
     if (fileInput.files.length > 0) {
       handleFile(fileInput.files[0])
     }
   })
 
+  removeBtn.addEventListener('click', () => {
+    clearFile()
+    hideError()
+    fileInput.focus()
+  })
+
+  function clearFile() {
+    selectedFile = null
+    fileInput.value = ''
+    fileInfo.style.display = 'none'
+    submitBtn.disabled = true
+    submitBtn.style.display = 'none'
+  }
+
   function handleFile(file) {
-    if (!file.name.endsWith('.catrobat')) {
+    if (uploading) return
+    if (!file.name.toLowerCase().endsWith('.catrobat')) {
+      clearFile()
       showError(trans.invalidFile)
       return
     }
@@ -85,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxFileSize = Number(container.dataset.maxFileSize) || Infinity
     submitBtn.disabled = file.size > maxFileSize
     if (submitBtn.disabled) {
+      fileInput.value = ''
       showError(`${trans.fileTooLarge}: ${formatSize(file.size)} > ${formatSize(maxFileSize)}`)
     } else {
       hideError()
@@ -92,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   submitBtn.addEventListener('click', () => {
-    if (selectedFile) {
+    if (selectedFile && !uploading) {
       uploadProject(selectedFile)
     }
   })
@@ -115,6 +134,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Resumable upload (/api/projects/uploads): any size up to the server's limit, sent in chunks that each fit
   // through Cloudflare's request limit; a dropped connection only costs the current chunk.
   async function uploadProject(file) {
+    uploading = true
+    fileInput.disabled = true
+    removeBtn.disabled = true
     hideError()
     submitBtn.disabled = true
     submitBtn.textContent = trans.uploading
@@ -125,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const upload = await requestJson('POST', `${apiUrl}/uploads`, {
         file_size: file.size,
-        flavor: 'pocketcode',
+        flavor,
         private: false,
       })
       uploadId = upload.id
@@ -144,6 +166,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (uploadId) requestJson('DELETE', `${apiUrl}/uploads/${uploadId}`).catch(() => {})
       showUploadError(error)
     } finally {
+      uploading = false
+      fileInput.value = ''
+      fileInput.disabled = false
+      removeBtn.disabled = false
       progressContainer.style.display = 'none'
     }
   }
@@ -160,6 +186,8 @@ document.addEventListener('DOMContentLoaded', () => {
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
+        // The server words its rejection reasons in this language, not in the browser's.
+        'Accept-Language': new AcceptLanguage().get(),
         ...(body ? { 'Content-Type': 'application/json' } : {}),
         ...extraHeaders,
       },
@@ -273,7 +301,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewBtn = document.getElementById('upload-view-project')
     const anotherBtn = document.getElementById('upload-another')
 
-    if (successText) successText.textContent = trans.uploadSuccess
     if (viewBtn) {
       viewBtn.href = projectUrl
       viewBtn.textContent = trans.viewProject
@@ -281,22 +308,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (anotherBtn) {
       anotherBtn.textContent = trans.uploadAnother
-      anotherBtn.addEventListener('click', () => {
-        successContainer.style.display = 'none'
-        fileInfo.style.display = 'none'
-        submitBtn.disabled = true
-        submitBtn.textContent = trans.upload
-        submitBtn.style.display = 'block'
-        dropZone.style.display = 'flex'
-        selectedFile = null
-        fileInput.value = ''
-      })
+      anotherBtn.addEventListener(
+        'click',
+        () => {
+          successContainer.style.display = 'none'
+          fileInfo.style.display = 'none'
+          submitBtn.disabled = true
+          submitBtn.textContent = trans.upload
+          submitBtn.style.display = 'block'
+          dropZone.style.display = 'flex'
+          selectedFile = null
+          fileInput.value = ''
+          // Re-arm the status message and keep keyboard focus from being lost with the hidden button.
+          if (successText) successText.textContent = ''
+          fileInput.focus()
+        },
+        { once: true },
+      )
     }
 
     successContainer.style.display = 'block'
     dropZone.style.display = 'none'
     fileInfo.style.display = 'none'
     submitBtn.style.display = 'none'
+    // Fill the status region once it is rendered, so screen readers announce the change.
+    if (successText) successText.textContent = trans.uploadSuccess
   }
 
   function showUploadError(error) {
