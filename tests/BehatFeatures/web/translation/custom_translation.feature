@@ -112,6 +112,10 @@ Feature: Projects should have an editor a custom translation can be defined
     Then the element "#edit-text-navigation" should be visible
     And the element "#edit-fr-button" should be visible
     And I should see "French"
+    And the element "button#edit-default-button[type='button'][aria-label]" should exist
+    And the element "button#edit-fr-button[type='button'][aria-label]" should exist
+    And the element "button#add-translation-button[type='button'][aria-label]" should exist
+    And the element "#edit-default-button" should have focus
     When I click "#edit-fr-button"
     And I wait for AJAX to finish
     Then the element "#edit-text-ui" should be visible
@@ -145,7 +149,8 @@ Feature: Projects should have an editor a custom translation can be defined
     When I click ".swal2-deny"
     And I wait for the element "#edit-text-ui" to appear and if so to disappear again
     And I wait for AJAX to finish
-    Then there should be project custom translations:
+    Then the element "#edit-default-button" should have focus
+    And there should be project custom translations:
       | project_id | language | name | description | credit |
 
   Scenario: A deleted custom translation can be added again without reloading the page

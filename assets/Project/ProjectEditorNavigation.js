@@ -26,17 +26,20 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
   this.editTranslationText = projectDescriptionCredits.dataset.transEditTranslation
   this.createTranslationText = projectDescriptionCredits.dataset.transCreateTranslation
 
+  let openerId
+
   document.getElementById('add-translation-button').addEventListener('click', () => {
+    openerId = 'add-translation-button'
     this.openEditor(null, true, false, this.createTranslationText)
   })
 
   this.renderDefaultButtonHtml = () => `
     <li>
-      <div id="edit-default-button" class="text-icon-aligned edit-defined-translation" data-value="default">
+      <button type="button" id="edit-default-button" class="text-icon-aligned edit-defined-translation" data-value="default" aria-label="${escapeAttr(this.editDefaultText)}">
         <span class="language-code"></span>
         <span class="language-name">${this.defaultText}</span>
-        <span data-bs-toggle="tooltip" title="${escapeAttr(this.editDefaultText)}" class="catro-icon-button material-icons trailing-icon" style="font-size: 1.75rem;">edit</span>
-      </div>
+        <span data-bs-toggle="tooltip" title="${escapeAttr(this.editDefaultText)}" class="catro-icon-button material-icons trailing-icon" style="font-size: 1.75rem;" aria-hidden="true">edit</span>
+      </button>
     </li>
   `
 
@@ -53,6 +56,7 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
   document.addEventListener('click', (event) => {
     const translationButton = event.target.closest('.edit-defined-translation')
     if (translationButton) {
+      openerId = translationButton.id
       const language = translationButton.dataset.value
       const languageName = translationButton.dataset.language
 
@@ -69,6 +73,12 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
     }
   })
 
+  // A row that is gone after a redraw (deleted language) falls back to the Default row
+  const focusRow = (id) => {
+    const row = document.getElementById(id) || document.getElementById('edit-default-button')
+    row.focus()
+  }
+
   this.show = () => {
     window.history.pushState(
       { type: 'ProjectEditorNavigation', id: programId, full: true },
@@ -83,6 +93,7 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
 
     this.body.classList.add('overflow-hidden')
     this.editTextNavigation.classList.remove('d-none')
+    focusRow('edit-default-button')
   }
 
   this.popStateHandler = () => {
@@ -95,10 +106,13 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
 
     this.body.classList.remove('overflow-hidden')
     this.editTextNavigation.classList.add('d-none')
+    document.getElementById('edit-project-button').focus()
   }
 
   this.openEditor = (language, showLanguageSelect, showDeleteButton, headerText) => {
     window.removeEventListener('popstate', this.popStateHandler)
+    // The rows take focus, so they must not stay reachable behind the editor
+    this.editTextNavigation.inert = true
 
     this.programEditor.show(
       this.reopenNavigation,
@@ -117,6 +131,9 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
     })
 
     this.editTextNavigation.classList.remove('d-none')
+    // An inert list cannot take focus
+    this.editTextNavigation.inert = false
+    focusRow(openerId)
 
     this.getTranslations()
   }
@@ -161,21 +178,26 @@ export function ProjectEditorNavigation(projectDescriptionCredits, programId, pr
   }
 
   this.showTranslations = (translationLanguages) => {
+    const focusedId = this.navigationLanguageList.contains(document.activeElement)
+      ? document.activeElement.id
+      : null
     let html = this.renderDefaultButtonHtml()
 
     translationLanguages.forEach((language) => {
       const langName = this.languages[language] || language
+      const editLabel = escapeAttr(this.editTranslationText.replace('%language%', langName))
       html += `
         <li>
-          <div id="edit-${escapeAttr(language)}-button" class="text-icon-aligned edit-defined-translation" data-value="${escapeAttr(language)}" data-language="${escapeAttr(langName)}">
+          <button type="button" id="edit-${escapeAttr(language)}-button" class="text-icon-aligned edit-defined-translation" data-value="${escapeAttr(language)}" data-language="${escapeAttr(langName)}" aria-label="${editLabel}">
             <span class="language-code">${escapeAttr(language)}</span>
             <span class="language-name">${escapeAttr(langName)}</span>
-            <span data-bs-toggle="tooltip" title="${escapeAttr(this.editTranslationText.replace('%language%', langName))}" class="catro-icon-button material-icons trailing-icon" style="font-size: 1.75rem;">edit</span>
-          </div>
+            <span data-bs-toggle="tooltip" title="${editLabel}" class="catro-icon-button material-icons trailing-icon" style="font-size: 1.75rem;" aria-hidden="true">edit</span>
+          </button>
         </li>
       `
     })
 
     this.navigationLanguageList.innerHTML = html
+    if (focusedId !== null) focusRow(focusedId)
   }
 }

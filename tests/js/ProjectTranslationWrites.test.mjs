@@ -361,7 +361,7 @@ test('a late default save waits until the reopened editor closes before reloadin
 
 test('the late-write refresh replaces the older translation-list response', async (t) => {
   const { editor, field } = makeEditor(t)
-  const list = { innerHTML: '' }
+  const list = { innerHTML: '', contains: () => false }
   const originalGetElementById = document.getElementById
   document.getElementById = (id) => {
     if (id === 'navigation-language-list') return list
