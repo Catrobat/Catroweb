@@ -477,7 +477,6 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
     container.innerHTML = `
       <div data-controller="studio--member-list"
            data-studio--member-list-members-url-value="${escapeHtml(membersUrl)}"
-           data-studio--member-list-studio-id-value="${escapeHtml(studioId)}"
            data-studio--member-list-list-element-id-value="${listId}"
            data-is-studio-admin="${isAdmin ? 'true' : 'false'}"
            data-trans-promote-member="${escapeHtml(header.dataset.transPromoteMember)}"
@@ -554,7 +553,6 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
     container.innerHTML = `
       <div data-controller="studio--activity-list"
            data-studio--activity-list-activities-url-value="${escapeHtml(activitiesUrl)}"
-           data-studio--activity-list-studio-id-value="${escapeHtml(studioId)}"
            data-studio--activity-list-list-element-id-value="${listId}"
            data-trans-join-studio="${escapeHtml(header.dataset.transJoinStudio)}"
            data-trans-add-project="${escapeHtml(header.dataset.transAddProject)}"
@@ -607,7 +605,6 @@ function renderJoinRequestsSection(header, studio, baseUrl, studioId) {
   container.innerHTML = `
     <div data-controller="studio--join-requests"
          data-studio--join-requests-join-requests-url-value="${escapeHtml(joinRequestsUrl)}"
-         data-studio--join-requests-studio-id-value="${escapeHtml(studioId)}"
          data-studio--join-requests-list-element-id-value="${listId}"
          data-trans-accept="${escapeHtml(header.dataset.transAccept)}"
          data-trans-decline="${escapeHtml(header.dataset.transDecline)}"
