@@ -67,8 +67,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Event delegation for click handling on API-rendered notifications
   document.querySelector('.tab-content').addEventListener('click', (event) => {
-    // The row's own link navigates natively (new tab, Ctrl+Enter, ...).
-    if (event.target.closest('.notification-open')) return
+    // Keep every link native, including sender and project links inside the message.
+    if (event.target.closest('a[href]')) return
     const item = event.target.closest('.notification-item')
     if (item) {
       userNotifications.redirectUser(

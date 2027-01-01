@@ -262,3 +262,45 @@ test('a failed background mark-as-read request stays silent when the feed loads'
   assert.equal(globalThis.notificationPages.length, 0)
   assert.equal(globalThis.notificationSnackbars.length, 0)
 })
+
+test('links inside notifications do not also navigate the current tab through the row', async (t) => {
+  let clickRow
+  const tabContent = {
+    addEventListener: (_type, handler) => {
+      clickRow = handler
+    },
+  }
+  t.mock.method(document, 'querySelector', (selector) =>
+    selector === '.tab-content' ? tabContent : element,
+  )
+  const assign = t.mock.fn()
+  const previousLocation = window.location
+  window.location = { origin: 'http://localhost', assign }
+  t.after(() => {
+    window.location = previousLocation
+  })
+  await render(t, { type: 'comment', project: '123', message: 'A comment' })
+  const row = {
+    getAttribute: (name) => (name === 'data-notification-instance' ? 'comment' : '123'),
+  }
+  for (const modifiers of [{}, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) {
+    const preventDefault = t.mock.fn()
+    clickRow({
+      ...modifiers,
+      preventDefault,
+      target: {
+        closest: (selector) =>
+          selector === 'a[href]'
+            ? { href: '/app/user/sender' }
+            : selector === '.notification-item'
+              ? row
+              : null,
+      },
+    })
+    assert.equal(assign.mock.callCount(), 0)
+    assert.equal(preventDefault.mock.callCount(), 0)
+  }
+  clickRow({ target: { closest: (selector) => (selector === 'a[href]' ? null : row) } })
+  assert.equal(assign.mock.callCount(), 1)
+  assert.equal(assign.mock.calls[0].arguments[0], 'project/123')
+})
