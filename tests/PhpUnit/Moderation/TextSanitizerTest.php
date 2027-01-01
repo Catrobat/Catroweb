@@ -338,6 +338,158 @@ class TextSanitizerTest extends TestCase
     $this->assertSame('********** this', $this->sanitizer->sanitizeWithLocale('f  u  c  k this'));
   }
 
+  // --- Unicode word boundaries (synthetic neutral fixture) ---
+
+  #[DataProvider('unicodeWordBoundaryProvider')]
+  public function testUnicodeWordBoundaries(string $input, string $expected): void
+  {
+    $words = [
+      'sample',
+      'café',
+      'über',
+      'привет',
+      'привіт',
+      'κόσμος',
+      'مرحبا',
+      'नमस्ते',
+      "\u{0915}\u{0916}\u{0917}",
+      "\u{0995}\u{0996}\u{09BE}",
+      "\u{0A97}\u{0A98}\u{0ABE}",
+      "\u{0C95}\u{0C96}\u{0CBE}",
+      "\u{0E01}\u{0E32}\u{0E49}",
+      'テスト',
+      '测试',
+      '테스트',
+      'onlystar*',
+      'suffix.',
+      '@prefix',
+    ];
+
+    $dir = sys_get_temp_dir().'/catroweb_text_sanitizer_'.bin2hex(random_bytes(8));
+    if (!mkdir($dir, 0o700) && !is_dir($dir)) {
+      $this->fail('Could not create temporary wordlist directory.');
+    }
+
+    $wordListFile = $dir.'/en.txt';
+    try {
+      if (false === file_put_contents($wordListFile, implode("\n", $words))) {
+        $this->fail('Could not write synthetic wordlist file.');
+      }
+
+      $sanitizer = new TextSanitizer($this->createStub(RequestStack::class), $dir);
+      $this->assertSame($expected, $sanitizer->sanitizeWithLocale($input, 'en'));
+    } finally {
+      if (is_file($wordListFile)) {
+        unlink($wordListFile);
+      }
+      if (is_dir($dir)) {
+        rmdir($dir);
+      }
+    }
+  }
+
+  /**
+   * @return array<string, array{string, string}>
+   */
+  public static function unicodeWordBoundaryProvider(): array
+  {
+    return [
+      'ascii standalone' => ['sample', '******'],
+      'ordinary punctuation exclamation' => ['Sample!', '******!'],
+      'ordinary punctuation parentheses' => ['(sample)', '(******)'],
+      'ordinary punctuation comma' => ['sample,', '******,'],
+      'hyphenated token' => ['sample-game', '******-game'],
+      'ascii suffix stays intact' => ['samples', 'samples'],
+      'ascii prefix stays intact' => ['resample', 'resample'],
+      'underscore connector stays intact' => ['sample_1', 'sample_1'],
+      'unicode connector stays intact' => ["sample\u{203F}1", "sample\u{203F}1"],
+      'trailing non-ascii letter stays intact' => ["sample\u{00E9}", "sample\u{00E9}"],
+      'leading non-ascii letter stays intact' => ["\u{00E9}sample", "\u{00E9}sample"],
+      'trailing non-spacing mark stays intact' => ["sample\u{0301}", "sample\u{0301}"],
+      'trailing devanagari spacing mark stays intact' => ["sample\u{093E}", "sample\u{093E}"],
+      'trailing bengali spacing mark stays intact' => ["sample\u{09BE}", "sample\u{09BE}"],
+      'trailing enclosing mark stays intact' => ["sample\u{20DD}", "sample\u{20DD}"],
+      'accented latin standalone' => ['café', '****'],
+      'accented latin uppercase' => ['CAFÉ', '****'],
+      'accented latin inside word stays intact' => ['caféine', 'caféine'],
+      'german umlaut standalone' => ['über', '****'],
+      'russian cyrillic standalone' => ['привет', '******'],
+      'russian cyrillic inflected stays intact' => ['привета', 'привета'],
+      'ukrainian cyrillic standalone' => ['привіт', '******'],
+      'greek standalone' => ['κόσμος', '******'],
+      'arabic standalone' => ['مرحبا', '*****'],
+      'devanagari standalone' => ['नमस्ते', '******'],
+      'devanagari followed by spacing mark stays intact' => ["नमस्ते\u{093E}", "नमस्ते\u{093E}"],
+      'bengali spacing-mark-ending standalone' => ["\u{0995}\u{0996}\u{09BE}", '***'],
+      'bengali spacing mark followed by non-spacing mark stays intact' => ["\u{0995}\u{0996}\u{09BE}\u{0981}", "\u{0995}\u{0996}\u{09BE}\u{0981}"],
+      'bengali spacing mark followed by letter stays intact' => ["\u{0995}\u{0996}\u{09BE}x", "\u{0995}\u{0996}\u{09BE}x"],
+      'gujarati spacing-mark-ending standalone' => ["\u{0A97}\u{0A98}\u{0ABE}", '***'],
+      'kannada spacing-mark-ending standalone' => ["\u{0C95}\u{0C96}\u{0CBE}", '***'],
+      'thai non-spacing-mark-ending standalone' => ["\u{0E01}\u{0E32}\u{0E49}", '***'],
+      'japanese standalone' => ['テスト', '***'],
+      'chinese standalone' => ['测试', '**'],
+      'korean standalone' => ['테스트', '***'],
+      'trailing-wildcard entry is skipped standalone' => ['onlystar*', 'onlystar*'],
+      'trailing-wildcard entry is skipped before letter' => ['onlystar*x', 'onlystar*x'],
+      'trailing-punctuation entry standalone' => ['suffix.', '*******'],
+      'trailing-punctuation entry before letter stays intact' => ['suffix.x', 'suffix.x'],
+      'leading-punctuation entry standalone' => ['@prefix', '*******'],
+      'leading-punctuation entry after letter stays intact' => ['x@prefix', 'x@prefix'],
+      'spaced devanagari standalone' => ["\u{0915} \u{0916} \u{0917}", '*****'],
+      'spaced devanagari followed by spacing mark stays intact' => ["\u{0915} \u{0916} \u{0917}\u{093E}", "\u{0915} \u{0916} \u{0917}\u{093E}"],
+    ];
+  }
+
+  // --- Trailing-wildcard wordlist entries (real en list) ---
+
+  #[DataProvider('realEnglishTrailingWildcardProvider')]
+  public function testSkipsTrailingWildcardEntriesWithEnglishWordList(string $input, string $expected): void
+  {
+    $this->assertSame($expected, $this->sanitizer->sanitizeWithLocale($input, 'en'));
+  }
+
+  /**
+   * @return array<string, array{string, string}>
+   */
+  public static function realEnglishTrailingWildcardProvider(): array
+  {
+    return [
+      'markdown italic play' => ['Press *play* to start', 'Press *play* to start'],
+      'markdown bold big' => ['**big** news', '**big** news'],
+      'trailing star love' => ['I love* it', 'I love* it'],
+      'trailing star for' => ['This is for* you', 'This is for* you'],
+      'spaced trailing star play' => ['Press p l a y * now', 'Press p l a y * now'],
+      'bare profanity still filtered' => ['What the fuck', 'What the ****'],
+      'parenthesized profanity preserves punctuation' => ['What the (fuck)', 'What the (****)'],
+      'bare slur added from trailing-star entry (dunecoon)' => ['dunecoon', '********'],
+      'bare slur added from trailing-star entry (chichiman)' => ['chichiman', '*********'],
+    ];
+  }
+
+  #[DataProvider('removedHarmlessWordProvider')]
+  public function testRemovedHarmlessWordsAreNotFiltered(string $input, string $locale): void
+  {
+    $this->assertSame($input, $this->sanitizer->sanitizeWithLocale($input, $locale));
+  }
+
+  /**
+   * @return array<string, array{string, string}>
+   */
+  public static function removedHarmlessWordProvider(): array
+  {
+    return [
+      'chinese age statement' => ['I am 13.', 'zh'],
+      'thai shrimp paste' => ['กะปิ', 'th'],
+      'gujarati sister-in-law' => ['સાલી', 'gu'],
+      'gujarati mother' => ['માડી', 'gu'],
+      'gujarati caps' => ['ટોપા', 'gu'],
+      'gujarati donkey' => ['ગધેડો', 'gu'],
+      'gujarati dog (masculine)' => ['કુત્તો', 'gu'],
+      'gujarati dog (feminine)' => ['કુતરી', 'gu'],
+      'gujarati old man' => ['બુઢ્ઢો', 'gu'],
+    ];
+  }
+
   // --- Multi-language ---
 
   public function testFiltersGermanProfanityWithDeLocale(): void
