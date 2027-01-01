@@ -195,10 +195,9 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('comments', $attributes_list, true)) {
-      $project_id = $extraced_project->getId();
-      $data['comments'] = (null !== $preloaded_counts && null !== $project_id)
-        ? ($preloaded_counts['comments'][$project_id] ?? 0)
-        : $extraced_project->getComments()->count();
+      $project_id = (string) $extraced_project->getId();
+      $comment_counts = $preloaded_counts['comments'] ?? $this->project_repository->getCommentCountsForProjects([$project_id]);
+      $data['comments'] = $comment_counts[$project_id] ?? 0;
     }
 
     if (in_array('private', $attributes_list, true)) {

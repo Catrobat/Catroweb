@@ -967,7 +967,8 @@ class ProjectRepository extends ServiceEntityRepository
   }
 
   /**
-   * Get comment counts for multiple projects in a single query.
+   * Get comment counts for multiple projects in a single query. Leaves out hidden and deleted comments, and the replies
+   * to a hidden comment: they can't be opened either. A deleted comment stays listed as a placeholder with its replies.
    *
    * @param string[] $project_ids
    *
@@ -986,7 +987,11 @@ class ProjectRepository extends ServiceEntityRepository
     $results = $qb
       ->select('IDENTITY(c.project) AS project_id, COUNT(c) AS cnt')
       ->from(UserComment::class, 'c')
+      ->leftJoin(UserComment::class, 'parent', Join::WITH, 'parent.id = c.parent_id')
       ->where($qb->expr()->in('c.project', ':ids'))
+      ->andWhere('c.auto_hidden = false')
+      ->andWhere('c.is_deleted = false')
+      ->andWhere('c.parent_id IS NULL OR parent.auto_hidden = false')
       ->setParameter('ids', $project_ids)
       ->groupBy('c.project')
       ->getQuery()
