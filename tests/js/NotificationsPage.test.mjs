@@ -304,3 +304,25 @@ test('links inside notifications do not also navigate the current tab through th
   assert.equal(assign.mock.callCount(), 1)
   assert.equal(assign.mock.calls[0].arguments[0], 'project/123')
 })
+
+test('page links from the API open in the current flavor', async (t) => {
+  const previous = { ...element.dataset }
+  const previousLocation = window.location
+  Object.assign(element.dataset, { baseUrl: '/index.php', theme: 'luna' })
+  window.location = { origin: 'http://localhost' }
+  t.after(() => {
+    element.dataset = previous
+    window.location = previousLocation
+  })
+
+  for (const [url, expected] of [
+    ['/index.php/app/studio/1', '/index.php/luna/studio/1'],
+    ['/index.php/app/docs/start#comments', '/index.php/luna/docs/start#comments'],
+    ['/index.php/admin/moderation/list', '/index.php/admin/moderation/list'],
+  ]) {
+    const row = await render(t, { type: 'moderation', url, message: 'A notice' })
+
+    assert.ok(row.includes(`data-notification-redirect="${expected}"`), row)
+    assert.ok(row.includes(`href="http://localhost${expected}"`), row)
+  }
+})
