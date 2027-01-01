@@ -453,7 +453,11 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    return $this->createProjectFromFile($user, $file, $accept_language, $flavor, $private, $project_id, $started, 'single', $responseCode, $responseHeaders);
+    // A known `flavor` field wins over the theme of the request; $flavor alone can't tell, it defaults to pocketcode.
+    $preserve_flavor = true === $this->request_stack->getCurrentRequest()?->request->has('flavor')
+      && in_array($flavor, Flavor::ALL, true);
+
+    return $this->createProjectFromFile($user, $file, $accept_language, $flavor, $private, $project_id, $started, 'single', $responseCode, $responseHeaders, preserve_flavor: $preserve_flavor);
   }
 
   #[\Override]
