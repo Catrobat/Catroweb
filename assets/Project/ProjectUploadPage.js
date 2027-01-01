@@ -45,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   submitBtn.textContent = trans.upload
 
   let selectedFile = null
+  let pendingCompletionId = null
   let uploading = false
 
   // Drag and drop
@@ -79,6 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
   })
 
   function clearFile() {
+    discardUpload()
     selectedFile = null
     fileInput.value = ''
     fileInfo.style.display = 'none'
@@ -93,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showError(trans.invalidFile)
       return
     }
+    discardUpload()
     selectedFile = file
     fileName.textContent = `${file.name} (${formatSize(file.size)})`
     fileInfo.style.display = 'flex'
@@ -143,27 +146,35 @@ document.addEventListener('DOMContentLoaded', () => {
     progressContainer.style.display = 'flex'
     setProgress(0)
 
-    let uploadId = null
+    let uploadId = pendingCompletionId
     try {
-      const upload = await requestJson('POST', `${apiUrl}/uploads`, {
-        file_size: file.size,
-        flavor,
-        private: false,
-      })
-      uploadId = upload.id
-      for (let index = 0; index < upload.total_chunks; index++) {
-        const offset = index * upload.chunk_size
-        const blob = file.slice(offset, Math.min(offset + upload.chunk_size, file.size))
-        const checksum = computeMd5Hex(new Uint8Array(await blob.arrayBuffer()))
-        await sendChunkWithRetry(upload.id, index, blob, checksum, (loaded) =>
-          setProgress((offset + loaded) / file.size),
-        )
+      if (!uploadId) {
+        const upload = await requestJson('POST', `${apiUrl}/uploads`, {
+          file_size: file.size,
+          flavor,
+          private: false,
+        })
+        uploadId = upload.id
+        for (let index = 0; index < upload.total_chunks; index++) {
+          const offset = index * upload.chunk_size
+          const blob = file.slice(offset, Math.min(offset + upload.chunk_size, file.size))
+          const checksum = computeMd5Hex(new Uint8Array(await blob.arrayBuffer()))
+          await sendChunkWithRetry(uploadId, index, blob, checksum, (loaded) =>
+            setProgress((offset + loaded) / file.size),
+          )
+        }
+        pendingCompletionId = uploadId
       }
       setProgress(1)
-      showSuccess(await completeUpload(upload.id))
+      const result = await completeUpload(uploadId)
+      pendingCompletionId = null
+      showSuccess(result)
     } catch (error) {
-      // Best effort: an abandoned upload would otherwise hold its chunks on the server for a day.
-      if (uploadId) requestJson('DELETE', `${apiUrl}/uploads/${uploadId}`).catch(() => {})
+      const status = error?.status
+      // The server keeps completed chunks after a connection or server failure.
+      if (!pendingCompletionId || (status && status !== 409 && status < 500)) {
+        discardUpload(uploadId)
+      }
       showUploadError(error)
     } finally {
       uploading = false
@@ -171,6 +182,14 @@ document.addEventListener('DOMContentLoaded', () => {
       fileInput.disabled = false
       removeBtn.disabled = false
       progressContainer.style.display = 'none'
+    }
+  }
+
+  function discardUpload(uploadId = pendingCompletionId) {
+    pendingCompletionId = null
+    if (uploadId) {
+      // Best effort: an abandoned upload would otherwise hold its chunks for a day.
+      requestJson('DELETE', `${apiUrl}/uploads/${uploadId}`).catch(() => {})
     }
   }
 

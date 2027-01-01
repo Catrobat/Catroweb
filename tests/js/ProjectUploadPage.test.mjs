@@ -206,3 +206,115 @@ test('the server is asked for its messages in the site language', async (t) => {
     { method: 'DELETE', language: 'de_DE' },
   ])
 })
+
+function mockUpload(t, completionStatuses) {
+  const requests = []
+  let uploads = 0
+  t.mock.method(globalThis, 'setTimeout', (callback) => setImmediate(callback))
+  const originalXhr = globalThis.XMLHttpRequest
+  globalThis.XMLHttpRequest = class {
+    upload = { addEventListener() {} }
+    status = 204
+
+    open(method, url) {
+      requests.push([method, url])
+    }
+
+    addEventListener(event, callback) {
+      if (event === 'load') this.onload = callback
+    }
+
+    setRequestHeader() {}
+
+    send() {
+      this.onload()
+    }
+  }
+  t.after(() => {
+    if (originalXhr === undefined) {
+      delete globalThis.XMLHttpRequest
+    } else {
+      globalThis.XMLHttpRequest = originalXhr
+    }
+  })
+
+  globalThis.fetch = async (url, { method }) => {
+    requests.push([method, url])
+    if (url.endsWith('/uploads')) {
+      return Response.json({ id: `upload-${++uploads}`, total_chunks: 1, chunk_size: 1 })
+    }
+    if (method === 'DELETE') return new Response(null, { status: 204 })
+    const status = completionStatuses.shift()
+    if (status === 201) return Response.json({ project_id: 'project-1' }, { status })
+    if (status === 404) return new Response(null, { status })
+    return Response.json({ error: { type: 'upload_failed' } }, { status })
+  }
+  return requests
+}
+
+test('retrying a temporary completion failure reuses the uploaded chunks', async (t) => {
+  const page = createPage(t)
+  const requests = mockUpload(t, [500, 500, 500, 201])
+  const complete = ['POST', '/api/projects/uploads/upload-1/complete']
+  page.choose('project.catrobat')
+  page.submit.fire('click')
+  for (let retry = 0; retry < 3; retry++) {
+    await new Promise((resolve) => setImmediate(resolve))
+  }
+
+  assert.equal(page.error.style.display, 'flex')
+  assert.equal(page.submit.disabled, false)
+  page.submit.fire('click')
+  await new Promise((resolve) => setImmediate(resolve))
+
+  assert.deepEqual(requests, [
+    ['POST', '/api/projects/uploads'],
+    ['POST', '/api/projects/uploads/upload-1/chunks/0'],
+    complete,
+    complete,
+    complete,
+    complete,
+  ])
+  assert.equal(page.error.style.display, 'none')
+})
+
+test('removing a file discards its retained upload session', async (t) => {
+  const page = createPage(t)
+  const requests = mockUpload(t, [500, 500, 500])
+  page.choose('project.catrobat')
+  page.submit.fire('click')
+  for (let retry = 0; retry < 3; retry++) {
+    await new Promise((resolve) => setImmediate(resolve))
+  }
+
+  assert.equal(
+    requests.some(([method]) => method === 'DELETE'),
+    false,
+  )
+  page.remove.fire('click')
+  assert.deepEqual(requests.at(-1), ['DELETE', '/api/projects/uploads/upload-1'])
+})
+
+test('an expired upload session allows a fresh upload on the next retry', async (t) => {
+  const page = createPage(t)
+  const requests = mockUpload(t, [500, 500, 500, 404, 201])
+  page.choose('project.catrobat')
+  page.submit.fire('click')
+  for (let retry = 0; retry < 3; retry++) {
+    await new Promise((resolve) => setImmediate(resolve))
+  }
+
+  page.submit.fire('click')
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(page.error.style.display, 'flex')
+  assert.equal(page.submit.disabled, false)
+
+  page.submit.fire('click')
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(requests.slice(-3), [
+    ['POST', '/api/projects/uploads'],
+    ['POST', '/api/projects/uploads/upload-2/chunks/0'],
+    ['POST', '/api/projects/uploads/upload-2/complete'],
+  ])
+  assert.equal(page.error.style.display, 'none')
+})
