@@ -561,7 +561,7 @@ user:
     points: 'point'
 api:
   comment:
-    messageTooLong: 'Kommentaren er for lang'
+    messageTooLong: 'Din kommentar er for lang. Højst %limit% tegn.'
   registerUser:
     emailMissing: 'E-mail mangler'
     emailEmpty: 'E-mail må ikke være tom'

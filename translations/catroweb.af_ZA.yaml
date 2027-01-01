@@ -562,7 +562,7 @@ user:
     points: 'punte'
 api:
   comment:
-    messageTooLong: 'Kommentaar te lank'
+    messageTooLong: 'Jou kommentaar is te lank. Hoogstens %limit% karakters.'
   registerUser:
     emailMissing: 'E-pos ontbreek'
     emailEmpty: 'E-pos mag nie leeg wees nie'

@@ -561,7 +561,7 @@ user:
     points: 'punten'
 api:
   comment:
-    messageTooLong: 'Reactie te lang'
+    messageTooLong: 'Je reactie is te lang. Hoogstens %limit% tekens.'
   registerUser:
     emailMissing: 'E-mailadres ontbreekt'
     emailEmpty: 'E-mailadres mag niet leeg zijn'

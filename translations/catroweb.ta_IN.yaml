@@ -541,7 +541,7 @@ user:
     points: 'புள்ளிகள்'
 api:
   comment:
-    messageTooLong: 'கருத்து மிக நீளம்'
+    messageTooLong: 'உன் கருத்து மிக நீளமாக உள்ளது. அதிகபட்சம் %limit% எழுத்துகள்.'
   registerUser:
     emailMissing: 'மின்னஞ்சல் காணவில்லை'
     emailEmpty: 'மின்னஞ்சல் காலியாக இருக்க முடியாது'

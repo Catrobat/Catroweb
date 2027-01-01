@@ -539,7 +539,7 @@ user:
     points: 'ქულა'
 api:
   comment:
-    messageTooLong: 'კომენტარი ძალიან გრძელია'
+    messageTooLong: 'შენი კომენტარი ძალიან გრძელია. მაქსიმუმ %limit% სიმბოლო.'
   registerUser:
     emailMissing: "ელფოსტა აკლია"
     emailEmpty: "ელფოსტა არ შეიძლება იყოს ცარიელი"

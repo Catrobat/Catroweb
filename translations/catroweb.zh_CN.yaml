@@ -544,7 +544,7 @@ user:
     points: '分'
 api:
   comment:
-    messageTooLong: '评论太长'
+    messageTooLong: '你的评论太长了。最多%limit%个字符。'
   registerUser:
     emailMissing: '电子邮件丢失'
     emailEmpty: '电子邮件不能为空'

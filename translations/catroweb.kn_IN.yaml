@@ -562,7 +562,7 @@ user:
     points: 'ಅಂಕಗಳು'
 api:
   comment:
-    messageTooLong: 'ಕಾಮೆಂಟ್ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ'
+    messageTooLong: 'ನಿನ್ನ ಕಾಮೆಂಟ್ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. ಗರಿಷ್ಠ %limit% ಅಕ್ಷರಗಳು.'
   registerUser:
     emailMissing: 'ಇಮೇಲ್ ಕಾಣೆಯಾಗಿದೆ'
     emailEmpty: 'ಇಮೇಲ್ ಖಾಲಿ ಇರಬಾರದು'

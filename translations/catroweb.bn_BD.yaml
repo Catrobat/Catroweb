@@ -561,7 +561,7 @@ user:
     points: 'পয়েন্ট'
 api:
   comment:
-    messageTooLong: 'মন্তব্যটি খুব লম্বা'
+    messageTooLong: 'তোমার মন্তব্যটি খুব লম্বা। সর্বোচ্চ %limit%টি অক্ষর।'
   registerUser:
     emailMissing: 'ইমেল অনুপস্থিত'
     emailEmpty: 'ইমেল খালি থাকতে পারে না'

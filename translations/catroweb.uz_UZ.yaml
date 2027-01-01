@@ -539,7 +539,7 @@ user:
     points: 'ball'
 api:
   comment:
-    messageTooLong: 'Izoh juda uzun'
+    messageTooLong: 'Izohing juda uzun. Ko''pi bilan %limit% ta belgi.'
   registerUser:
     emailMissing: "E-pochta koʻrsatilmagan"
     emailEmpty: "E-pochta boʻsh boʻlishi mumkin emas"

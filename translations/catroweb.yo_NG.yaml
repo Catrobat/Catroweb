@@ -539,7 +539,7 @@ user:
     points: 'àmì'
 api:
   comment:
-    messageTooLong: 'Ọ̀rọ̀ ìwòye gùn jù'
+    messageTooLong: 'Ọ̀rọ̀ ìwòye rẹ gùn jù. Àmì %limit% ló pọ̀ jù.'
   registerUser:
     emailMissing: "Ímeèlì kò sí"
     emailEmpty: "Ímeèlì kò lè ṣófo"

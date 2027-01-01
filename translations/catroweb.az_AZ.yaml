@@ -561,7 +561,7 @@ user:
     points: 'xal'
 api:
   comment:
-    messageTooLong: 'Şərh çox uzundur'
+    messageTooLong: 'Şərhin çox uzundur. Ən çox %limit% simvol.'
   registerUser:
     emailMissing: 'E-poçt yoxdur'
     emailEmpty: 'E-poçt boş ola bilməz'

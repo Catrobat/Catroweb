@@ -561,7 +561,7 @@ user:
     points: 'очки'
 api:
   comment:
-    messageTooLong: 'Комментарий слишком длинный'
+    messageTooLong: 'Твой комментарий слишком длинный. Не больше %limit% символов.'
   registerUser:
     emailMissing: 'E-mail не введен'
     emailEmpty: 'Эл. адрес не может быть пустым'

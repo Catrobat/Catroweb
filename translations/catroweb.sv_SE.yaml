@@ -561,7 +561,7 @@ user:
     points: 'poäng'
 api:
   comment:
-    messageTooLong: 'Kommentaren är för lång'
+    messageTooLong: 'Din kommentar är för lång. Högst %limit% tecken.'
   registerUser:
     emailMissing: 'E-postadress saknas'
     emailEmpty: 'E-postadress kan inte vara tom'

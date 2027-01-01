@@ -541,7 +541,7 @@ user:
     points: '점'
 api:
   comment:
-    messageTooLong: '댓글이 너무 길어요'
+    messageTooLong: '댓글이 너무 길어요. 최대 %limit%자까지 쓸 수 있어요.'
   registerUser:
     emailMissing: '이메일 주소 없음'
     emailEmpty: '이메일은 필수 정보입니다.'

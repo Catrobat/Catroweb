@@ -561,7 +561,7 @@ user:
     points: 'נקודות'
 api:
   comment:
-    messageTooLong: 'התגובה ארוכה מדי'
+    messageTooLong: 'התגובה שלך ארוכה מדי. %limit% תווים לכל היותר.'
   registerUser:
     emailMissing: "חסר דוא\"ל"
     emailEmpty: "הדוא\"ל לא יכול להיות ריק"

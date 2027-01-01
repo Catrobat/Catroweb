@@ -539,7 +539,7 @@ user:
     points: 'puncte'
 api:
   comment:
-    messageTooLong: 'Comentariul este prea lung'
+    messageTooLong: 'Comentariul tău este prea lung. Cel mult %limit% de caractere.'
   registerUser:
     emailMissing: "Lipsește e-mailul"
     emailEmpty: "E-mailul nu poate fi gol"

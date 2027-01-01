@@ -561,7 +561,7 @@ user:
     points: 'punts'
 api:
   comment:
-    messageTooLong: 'El comentari és massa llarg'
+    messageTooLong: 'El teu comentari és massa llarg. Com a màxim %limit% caràcters.'
   registerUser:
     emailMissing: 'Falta el correu electrònic'
     emailEmpty: 'El correu electrònic no pot estar buit'

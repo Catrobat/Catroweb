@@ -539,7 +539,7 @@ user:
     points: 'tinqiḍin'
 api:
   comment:
-    messageTooLong: 'Awennit ɣezzif aṭas'
+    messageTooLong: 'Awennit-ik ɣezzif aṭas. Afellay d %limit% n yisekkilen.'
   registerUser:
     emailMissing: "Imayl ulac-it"
     emailEmpty: "Imayl ur yezmir ara ad yili d ilem"

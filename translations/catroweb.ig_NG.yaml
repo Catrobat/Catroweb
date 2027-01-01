@@ -539,7 +539,7 @@ user:
     points: 'akara'
 api:
   comment:
-    messageTooLong: 'Nkwupụta dị ogologo nke ukwuu'
+    messageTooLong: 'Nkwupụta gị dị ogologo nke ukwuu. Mkpụrụedemede %limit% kacha.'
   registerUser:
     emailMissing: 'Ozi-e adịghị'
     emailEmpty: 'Ozi-e enweghị ike ịbụ ihe efu'

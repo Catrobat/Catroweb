@@ -561,7 +561,7 @@ user:
     points: 'คะแนน'
 api:
   comment:
-    messageTooLong: 'ความคิดเห็นยาวเกินไป'
+    messageTooLong: 'ความคิดเห็นของเธอยาวเกินไป ได้ไม่เกิน %limit% ตัวอักษร'
   registerUser:
     emailMissing: 'ไม่พบอีเมล'
     emailEmpty: 'จำเป็นต้องใส่อีเมล์'

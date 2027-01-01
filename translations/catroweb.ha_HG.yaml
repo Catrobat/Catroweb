@@ -539,7 +539,7 @@ user:
     points: 'maki'
 api:
   comment:
-    messageTooLong: 'Sharhi ya yi tsayi da yawa'
+    messageTooLong: 'Sharhinka ya yi tsayi da yawa. Kada ya wuce haruffa %limit%.'
   registerUser:
     emailMissing: "Babu imel"
     emailEmpty: "Imel ba zai zama fanko ba"

@@ -539,7 +539,7 @@ user:
     points: 'pointi'
 api:
   comment:
-    messageTooLong: 'Maoni ni marefu mno'
+    messageTooLong: 'Maoni yako ni marefu mno. Herufi zisizidi %limit%.'
   registerUser:
     emailMissing: "Barua pepe haipo"
     emailEmpty: "Barua pepe haiwezi kuwa tupu"

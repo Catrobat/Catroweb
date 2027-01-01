@@ -563,7 +563,7 @@ user:
     points: 'نمرې'
 api:
   comment:
-    messageTooLong: 'تبصره ډېره اوږده ده'
+    messageTooLong: 'ستا تبصره ډېره اوږده ده. تر ټولو زیات %limit% توري.'
   registerUser:
     emailMissing: 'بریښنالیک ورک دی'
     emailEmpty: 'بریښنالیک خالي نه وي'

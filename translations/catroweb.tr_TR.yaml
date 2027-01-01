@@ -560,7 +560,7 @@ user:
     points: 'puan'
 api:
   comment:
-    messageTooLong: 'Yorum çok uzun'
+    messageTooLong: 'Yorumun çok uzun. En fazla %limit% karakter.'
   registerUser:
     emailMissing: 'E-posta eksik'
     emailEmpty: 'E-posta boş olamaz'

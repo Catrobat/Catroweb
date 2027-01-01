@@ -561,7 +561,7 @@ user:
     points: 'puntos'
 api:
   comment:
-    messageTooLong: 'Masyadong mahaba ang komento'
+    messageTooLong: 'Masyadong mahaba ang komento mo. Hanggang %limit% karakter lang.'
   registerUser:
     emailMissing: 'Walang email'
     emailEmpty: 'Hindi maaaring walang laman ang email'
