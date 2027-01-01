@@ -269,8 +269,8 @@
   left: 0.5rem;
   display: none;
   padding: 0.5rem;
-  background-color: #fff;
-  border: 2px solid #b2b2b2;
+  background-color: light-dark(#fff, #2a2d32);
+  border: 2px solid light-dark(#b2b2b2, #555);
 }
 #project-like #project-like-detail .btn,
 #project-like #project-like-detail-small .btn,
@@ -299,6 +299,12 @@
   content: '';
   background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33.17 23.98"><defs><style>.a{fill:white}.b{fill:none;stroke:rgb(178,178,178);stroke-linecap:square;stroke-linejoin:round;stroke-width:2px;}</style></defs><polygon class="a" points="10.19 0 1 22.98 33.17 0 10.19 0"/><polyline class="b" points="9.28 2.27 1 22.98 30 2.27"/></svg>');
   background-repeat: no-repeat;
+}
+[data-bs-theme='dark'] #project-like #project-like-detail::after,
+[data-bs-theme='dark'] #project-like #project-like-detail-small::after,
+[data-bs-theme='dark'] #project-like-small #project-like-detail::after,
+[data-bs-theme='dark'] #project-like-small #project-like-detail-small::after {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33.17 23.98"><defs><style>.a{fill:%232a2d32}.b{fill:none;stroke:%23555;stroke-linecap:square;stroke-linejoin:round;stroke-width:2px;}</style></defs><polygon class="a" points="10.19 0 1 22.98 33.17 0 10.19 0"/><polyline class="b" points="9.28 2.27 1 22.98 30 2.27"/></svg>');
 }
 
 #project-like-modal .modal-body .nav-tabs .nav-link {
