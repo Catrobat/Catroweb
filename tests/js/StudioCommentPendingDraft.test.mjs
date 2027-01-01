@@ -14,6 +14,11 @@ for (const edited of [false, true]) {
       .replace('export default class', 'class Comments')
     const controller = runInNewContext(`${source}\nnew Comments()`, {
       Controller: class {},
+      AcceptLanguage: class {
+        get() {
+          return 'en'
+        }
+      },
       fetch: () => pending.promise,
     })
     controller.hasMessageInputTarget = true
