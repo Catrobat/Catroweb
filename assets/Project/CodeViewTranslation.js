@@ -124,7 +124,13 @@ export function bindCodeViewTranslation(container, panel, exportKey, reload) {
           trigger: 'hover focus click',
         })
         name.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape') tooltip.hide()
+          if (event.key !== 'Escape' || event.defaultPrevented) return
+
+          const tooltipId = name.getAttribute('aria-describedby')
+          if (tooltipId && document.getElementById(tooltipId)?.classList.contains('show')) {
+            event.preventDefault()
+            tooltip.hide()
+          }
         })
         segment.tooltip = tooltip
       }

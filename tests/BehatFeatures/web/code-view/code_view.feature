@@ -56,7 +56,8 @@ Feature: As a visitor I want to see inline code view on the project page
 
   @code_view_translation
   Scenario: Visitors can choose the source for a project with only variable names
-    Given project "1" has extracted code xml:
+    Given I use a 1280 x 800 viewport
+    And project "1" has extracted code xml:
       """
       <program><object name="Cat"><script type="StartScript">
         <brick type="SetVariableBrick" variable="puntos"/>
@@ -77,6 +78,12 @@ Feature: As a visitor I want to see inline code view on the project page
     And the element ".cv-field:not(.cv-field--choice) .cv-translation-name" should be visible
     When I click ".cv-field--choice .cv-translation-name"
     Then I wait for the element ".tooltip .tooltip-inner" to contain "puntos"
+    And the element "#sidebar:not(.inactive)" should be visible
+    When I press escape in the element ".cv-field--choice .cv-translation-name"
+    Then the element ".tooltip.show" should not exist
+    And the element "#sidebar:not(.inactive)" should be visible
+    When I press escape in the element ".cv-field--choice .cv-translation-name"
+    Then the element "#sidebar.inactive" should exist
     When I activate the button "[data-code-original]"
     Then I should not see "translated puntos"
 
