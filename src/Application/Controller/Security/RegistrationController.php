@@ -187,6 +187,8 @@ class RegistrationController extends AbstractController
     if ($this->parental_consent_service->sendConsentRequest($user)) {
       $this->addFlash('success', 'Consent email resent to '.$user->getParentEmail());
     } else {
+      // Nothing was sent: give the daily attempt back (the limit is 1), so "try again later" works.
+      $limiter->reset();
       $this->addFlash('error', 'Consent email could not be sent. Please try again later.');
     }
 
