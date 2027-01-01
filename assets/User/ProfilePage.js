@@ -3,6 +3,7 @@ import '../Components/TabBar'
 import './FollowerOverview'
 
 import { escapeHtml } from '../Components/HtmlEscape'
+import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { ProjectList } from '../Project/ProjectList'
 import { achievementBadgeHtml } from './AchievementBadge'
 import './Profile.css'
@@ -27,6 +28,9 @@ function initProfileHeader() {
   const followerContainer = document.querySelector('.js-follower-overview')
   const transFollow = followerContainer?.dataset.transFollow || ''
   const transFollows = followerContainer?.dataset.transFollows || ''
+  const transSomethingWentWrong =
+    followerContainer?.dataset.somethingWentWrongError ||
+    'Oops, something did not work. Please try again!'
 
   fetch(`${baseUrl}/api/users/${userId}`, {
     headers: { Accept: 'application/json' },
@@ -80,6 +84,7 @@ function initProfileHeader() {
     })
     .catch((error) => {
       console.error('Failed to load profile data:', error)
+      showSnackbar('#share-snackbar', transSomethingWentWrong, SnackbarDuration.error)
     })
     .finally(() => {
       document.querySelectorAll('.js-skeleton').forEach((el) => {
