@@ -249,7 +249,7 @@ function arrangeSections(container, sections, hasResults, query, trans, failed =
   summary.textContent = failed
     ? trans.error
     : query && !hasResults.some(Boolean)
-      ? trans.noResults.replace('%query%', query)
+      ? trans.noResults.replace('%query%', () => query)
       : empties.join(' · ')
   if (summary.textContent) container.appendChild(summary)
 }
@@ -589,7 +589,10 @@ function importScratchProject(card, name, scratchId, baseUrl, theme, trans) {
   card.classList.add('search-card--loading')
   overlay.classList.remove('d-none')
   label.textContent = trans.scratchConverting
-  showSnackbar('#share-snackbar', trans.scratchConvertingSnackbar.replace('%name%', name))
+  showSnackbar(
+    '#share-snackbar',
+    trans.scratchConvertingSnackbar.replace('%name%', () => name),
+  )
 
   // Converting runs on a background worker: the import answers 202 with a job, which is polled until it is done.
   fetch(`${baseUrl}/api/projects/scratch/${scratchId}`, {
