@@ -28,6 +28,27 @@ Feature: Delete project
     Then the response status code should be "404"
     Then there should be "4" projects in the database
 
+  Scenario: The owner deletes a project hidden by moderation
+    Given there are projects:
+      | id | name      | owned by | auto_hidden |
+      | 5  | project 5 | Catrobat | true        |
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "DELETE" "/api/projects/5"
+    Then the response status code should be "204"
+    Then the following projects exist in the database:
+      | id | name      | visible |
+      | 5  | project 5 | false   |
+
+  Scenario: trying to delete a project of another user that is hidden by moderation
+    Given there are projects:
+      | id | name      | owned by | auto_hidden |
+      | 5  | project 5 | User1    | true        |
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I request "DELETE" "/api/projects/5"
+    Then the response status code should be "404"
+
   Scenario: Delete project with invalid id
     Given I use a valid JWT Bearer token for "Catrobat"
     And I have a request header "HTTP_ACCEPT" with value "application/json"
