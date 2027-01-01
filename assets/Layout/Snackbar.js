@@ -67,6 +67,7 @@ export function replaceSnackbar(id, text = '', duration = SnackbarDuration.short
 }
 
 function hideSnackbar(snackbar) {
+  clearTimeout(snackbar._fadeTimer)
   if (snackbar._hideTimer) {
     clearTimeout(snackbar._hideTimer)
     snackbar._hideTimer = null
