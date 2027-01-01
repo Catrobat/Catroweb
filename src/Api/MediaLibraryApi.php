@@ -167,6 +167,12 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       return null;
     }
 
+    if ([] !== $this->facade->getRequestValidator()->validateCategoryName($name)) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return null;
+    }
+
     $description = $media_category_request->getDescription();
     $priority = $media_category_request->getPriority() ?? 0;
 
@@ -237,9 +243,17 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       return null;
     }
 
+    $name = $media_category_request->getName();
+    $name = null === $name ? null : trim($name);
+    if ([] !== $this->facade->getRequestValidator()->validateCategoryName($name)) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return null;
+    }
+
     $this->facade->getProcessor()->updateCategory(
       $category,
-      $media_category_request->getName(),
+      $name,
       $media_category_request->getDescription(),
       $media_category_request->getPriority()
     );
@@ -389,8 +403,12 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       return null;
     }
 
+    $name = trim($name);
     $file_mime_type = $file->getMimeType() ?? '';
-    $validation_errors = $this->facade->getRequestValidator()->validateFile($file, $file_mime_type);
+    $validation_errors = [
+      ...$this->facade->getRequestValidator()->validateAssetTexts($name, $author),
+      ...$this->facade->getRequestValidator()->validateFile($file, $file_mime_type),
+    ];
     $extension = MediaLibraryRequestValidator::EXTENSIONS[$file_mime_type] ?? null;
     if ([] !== $validation_errors || null === $extension) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
@@ -526,13 +544,22 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       }
     }
 
+    $name = $media_asset_update_request->getName();
+    $name = null === $name ? null : trim($name);
+    $author = $media_asset_update_request->getAuthor();
+    if ([] !== $this->facade->getRequestValidator()->validateAssetTexts($name, $author)) {
+      $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return null;
+    }
+
     $this->facade->getProcessor()->updateAsset(
       $asset,
-      $media_asset_update_request->getName(),
+      $name,
       $media_asset_update_request->getDescription(),
       $category,
       $flavors,
-      $media_asset_update_request->getAuthor(),
+      $author,
       $media_asset_update_request->isActive()
     );
 

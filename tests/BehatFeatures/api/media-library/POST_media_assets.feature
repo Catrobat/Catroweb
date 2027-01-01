@@ -28,6 +28,19 @@ Feature: Upload media assets
     Then the response status code should be "201"
     And the client response should contain "Dog Image"
 
+  Scenario: A media asset cannot be uploaded with a blank name
+    Given I use a valid JWT Bearer token for "Admin"
+    And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have the POST parameters:
+      | name        | value                                |
+      | name        |                                      |
+      | category_id | 550e8400-e29b-41d4-a716-446655440001 |
+      | flavors[0]  | pocketcode                           |
+    And I add the file "galaxy.jpg" from path "Studio" as "file"
+    And I request "POST" "/api/media/assets"
+    Then the response status code should be "422"
+
   Scenario: Upload a media asset without a file
     Given I use a valid JWT Bearer token for "Admin"
     And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
