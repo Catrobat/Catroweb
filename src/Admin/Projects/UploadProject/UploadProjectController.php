@@ -109,7 +109,7 @@ class UploadProjectController extends CRUDController
       $flavor = Flavor::POCKETCODE;
     }
 
-    $private = (bool) $request->request->get('private', false);
+    $private = $request->request->getBoolean('private');
 
     try {
       $add_request = new AddProjectRequest(
@@ -129,7 +129,6 @@ class UploadProjectController extends CRUDController
         return $this->redirectToRoute('admin_upload_project_list');
       }
 
-      $project->setPrivate($private);
       $this->project_manager->save($project);
 
       $this->addFlash('sonata_flash_success', sprintf(
