@@ -260,6 +260,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     return $this->facade->getResponseManager()->createMemberListResponse(
       $page['members'],
       $page['has_more'],
+      $this->facade->getAuthenticationManager()->getAuthenticatedUser(),
     );
   }
 
@@ -750,7 +751,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     $page = $this->facade->getLoader()->loadMembersPage($context['studio'], $this->normalizeLimit($limit), $cursor_id, StudioUser::STATUS_BANNED);
     $responseCode = Response::HTTP_OK;
 
-    return $this->facade->getResponseManager()->createMemberListResponse($page['members'], $page['has_more'], false);
+    return $this->facade->getResponseManager()->createMemberListResponse($page['members'], $page['has_more'], $context['user'], false);
   }
 
   #[\Override]

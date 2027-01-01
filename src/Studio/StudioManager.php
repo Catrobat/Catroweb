@@ -661,9 +661,9 @@ class StudioManager
     return $this->studio_project_repository->countStudioProjects($studio, $viewer);
   }
 
-  public function countStudioUserProjects(?Studio $studio, ?User $user): int
+  public function countStudioUserProjects(?Studio $studio, ?User $user, ?User $viewer): int
   {
-    return $this->studio_project_repository->countStudioUserProjects($studio, $user);
+    return $this->studio_project_repository->countStudioUserProjects($studio, $user, $viewer);
   }
 
   public function isUserInStudio(User $user, Studio $studio): bool
