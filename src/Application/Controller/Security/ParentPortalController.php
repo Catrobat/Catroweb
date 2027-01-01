@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface as RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -40,6 +41,7 @@ class ParentPortalController extends AbstractController
     private readonly RateLimiterFactory $parentPortalIpDailyLimiter,
     private readonly UserDataExporter $data_exporter,
     private readonly SerializerInterface $serializer,
+    private readonly TranslatorInterface $translator,
   ) {
   }
 
@@ -62,7 +64,7 @@ class ParentPortalController extends AbstractController
     $email = trim((string) ($data['email'] ?? ''));
 
     if ('' === $email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-      return $this->json(['email' => 'Please enter a valid email address.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+      return $this->json(['email' => $this->translator->trans('parent.flash.invalidEmail', [], 'catroweb')], Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     $ip = $request->getClientIp() ?? 'unknown';
@@ -98,7 +100,7 @@ class ParentPortalController extends AbstractController
       );
     } catch (VerifyEmailExceptionInterface $e) {
       $this->logger->warning('Parent management link verification failed: '.$e->getReason());
-      $this->addFlash('error', 'This link is invalid or has expired. Please request a new one.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.invalidLink', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -112,7 +114,7 @@ class ParentPortalController extends AbstractController
     $children = $this->consent_service->getChildrenByParentEmail($parent_email);
 
     if ([] === $children) {
-      $this->addFlash('error', 'No accounts found for this email address.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.noAccounts', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -127,20 +129,20 @@ class ParentPortalController extends AbstractController
   public function revokeConsent(Request $request, string $id): Response
   {
     if (!$this->isCsrfTokenValid('parent_revoke_'.$id, $request->request->getString('_csrf_token'))) {
-      $this->addFlash('error', 'Invalid request. Please try again.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.invalidRequest', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
 
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
-      $this->addFlash('error', 'Account not found.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.accountNotFound', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
 
     if (!$this->isVerifiedParentOf($request, $user)) {
-      $this->addFlash('error', 'Your session has expired. Please request a new link.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.sessionExpired', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -148,7 +150,7 @@ class ParentPortalController extends AbstractController
     $parentEmail = $user->getParentEmail() ?? '';
     $this->consent_service->revokeConsent($user, $request->getClientIp());
     $children = $this->consent_service->getChildrenByParentEmail($parentEmail);
-    $this->addFlash('success', 'Consent has been revoked for '.$user->getUsername().'. The account now has limited functionality.');
+    $this->addFlash('success', $this->translator->trans('parent.flash.consentRevoked', ['%username%' => $user->getUsername()], 'catroweb'));
 
     return $this->render('Security/ParentPortal/ManagePage.html.twig', [
       'children' => $children,
@@ -160,20 +162,20 @@ class ParentPortalController extends AbstractController
   public function grantConsent(Request $request, string $id): Response
   {
     if (!$this->isCsrfTokenValid('parent_grant_'.$id, $request->request->getString('_csrf_token'))) {
-      $this->addFlash('error', 'Invalid request. Please try again.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.invalidRequest', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
 
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
-      $this->addFlash('error', 'Account not found.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.accountNotFound', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
 
     if (!$this->isVerifiedParentOf($request, $user)) {
-      $this->addFlash('error', 'Your session has expired. Please request a new link.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.sessionExpired', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -181,7 +183,7 @@ class ParentPortalController extends AbstractController
     $parentEmail = $user->getParentEmail() ?? '';
     $this->consent_service->confirmConsent($user, $request->getClientIp());
     $children = $this->consent_service->getChildrenByParentEmail($parentEmail);
-    $this->addFlash('success', 'Consent has been granted for '.$user->getUsername().'.');
+    $this->addFlash('success', $this->translator->trans('parent.flash.consentGranted', ['%username%' => $user->getUsername()], 'catroweb'));
 
     return $this->render('Security/ParentPortal/ManagePage.html.twig', [
       'children' => $children,
@@ -193,20 +195,20 @@ class ParentPortalController extends AbstractController
   public function deleteAccount(Request $request, string $id): Response
   {
     if (!$this->isCsrfTokenValid('parent_delete_'.$id, $request->request->getString('_csrf_token'))) {
-      $this->addFlash('error', 'Invalid request. Please try again.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.invalidRequest', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
 
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
-      $this->addFlash('error', 'Account not found.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.accountNotFound', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
 
     if (!$this->isVerifiedParentOf($request, $user)) {
-      $this->addFlash('error', 'Your session has expired. Please request a new link.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.sessionExpired', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
@@ -215,7 +217,7 @@ class ParentPortalController extends AbstractController
     $parentEmail = $user->getParentEmail() ?? '';
     $this->consent_service->deleteChildAccount($user, $request->getClientIp());
     $children = $this->consent_service->getChildrenByParentEmail($parentEmail);
-    $this->addFlash('success', 'The account for '.$username.' has been permanently deleted.');
+    $this->addFlash('success', $this->translator->trans('parent.flash.accountDeleted', ['%username%' => $username], 'catroweb'));
 
     return $this->render('Security/ParentPortal/ManagePage.html.twig', [
       'children' => $children,
@@ -227,20 +229,20 @@ class ParentPortalController extends AbstractController
   public function requestExport(Request $request, string $id): Response
   {
     if (!$this->isCsrfTokenValid('parent_export_'.$id, $request->request->getString('_csrf_token'))) {
-      $this->addFlash('error', 'Invalid request. Please try again.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.invalidRequest', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
 
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
-      $this->addFlash('error', 'Account not found.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.accountNotFound', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }
 
     if (!$this->isVerifiedParentOf($request, $user)) {
-      $this->addFlash('error', 'Your session has expired. Please request a new link.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.sessionExpired', [], 'catroweb'));
 
       return $this->redirectToRoute('parent_portal');
     }

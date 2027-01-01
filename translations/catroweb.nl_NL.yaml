@@ -274,6 +274,19 @@ consent:
     message: 'Bedankt! Het account van %username% is nu volledig geactiveerd.'
     continueButton: 'Projecten ontdekken'
 parent:
+  flash:
+    invalidEmail: "Voer een geldig e-mailadres in."
+    invalidLink: "Deze link is ongeldig of verlopen. Vraag een nieuwe aan."
+    noAccounts: "Er zijn geen accounts gevonden voor dit e-mailadres."
+    invalidRequest: "Ongeldig verzoek. Probeer het opnieuw."
+    accountNotFound: "Account niet gevonden."
+    sessionExpired: "Je sessie is verlopen. Vraag een nieuwe link aan."
+    consentRevoked: "De toestemming voor %username% is ingetrokken. Het account heeft nu beperkte functies."
+    consentGranted: "De toestemming voor %username% is gegeven."
+    accountDeleted: "Het account van %username% is definitief verwijderd."
+    invalidConsentLink: "Ongeldige toestemmingslink."
+    userNotFound: "Gebruiker niet gevonden."
+    consentLinkExpired: "Deze toestemmingslink is ongeldig of verlopen. Vraag een nieuwe aan op de pagina die op toestemming wacht."
   footer:
     link: 'Ouders en voogden'
   info:

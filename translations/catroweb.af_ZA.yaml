@@ -275,6 +275,19 @@ consent:
     message: "Dankie! %username% se rekening is nou ten volle geaktiveer."
     continueButton: "Ontdek projekte"
 parent:
+  flash:
+    invalidEmail: "Voer asseblief ’n geldige e-posadres in."
+    invalidLink: "Hierdie skakel is ongeldig of het verval. Versoek asseblief ’n nuwe een."
+    noAccounts: "Geen rekeninge is vir hierdie e-posadres gevind nie."
+    invalidRequest: "Ongeldige versoek. Probeer asseblief weer."
+    accountNotFound: "Rekening nie gevind nie."
+    sessionExpired: "Jou sessie het verval. Versoek asseblief ’n nuwe skakel."
+    consentRevoked: "Toestemming vir %username% is teruggetrek. Die rekening se funksies is nou beperk."
+    consentGranted: "Toestemming vir %username% is gegee."
+    accountDeleted: "Die rekening van %username% is permanent uitgevee."
+    invalidConsentLink: "Ongeldige toestemmingskakel."
+    userNotFound: "Gebruiker nie gevind nie."
+    consentLinkExpired: "Hierdie toestemmingskakel is ongeldig of het verval. Versoek asseblief ’n nuwe een op die bladsy wat op toestemming wag."
   footer:
     link: "Ouers en voogde"
   info:

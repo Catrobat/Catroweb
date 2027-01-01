@@ -257,6 +257,19 @@ consent:
     message: "Mulțumim! Contul lui %username% este acum complet activat."
     continueButton: "Descoperă proiecte"
 parent:
+  flash:
+    invalidEmail: "Introdu o adresă de e-mail validă."
+    invalidLink: "Acest link nu este valid sau a expirat. Solicită unul nou."
+    noAccounts: "Nu s-au găsit conturi pentru această adresă de e-mail."
+    invalidRequest: "Cerere nevalidă. Încearcă din nou."
+    accountNotFound: "Contul nu a fost găsit."
+    sessionExpired: "Sesiunea ta a expirat. Solicită un link nou."
+    consentRevoked: "Consimțământul pentru %username% a fost retras. Contul are acum funcții limitate."
+    consentGranted: "Consimțământul pentru %username% a fost acordat."
+    accountDeleted: "Contul lui %username% a fost șters definitiv."
+    invalidConsentLink: "Link de consimțământ nevalid."
+    userNotFound: "Utilizatorul nu a fost găsit."
+    consentLinkExpired: "Acest link de consimțământ nu este valid sau a expirat. Solicită unul nou din pagina de așteptare a consimțământului."
   footer:
     link: "Părinți și tutori"
   info:

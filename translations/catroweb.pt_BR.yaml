@@ -274,6 +274,19 @@ consent:
     message: 'Obrigado! A conta de %username% agora está totalmente ativada.'
     continueButton: 'Descobrir projetos'
 parent:
+  flash:
+    invalidEmail: "Insira um endereço de e-mail válido."
+    invalidLink: "Este link é inválido ou expirou. Solicite um novo."
+    noAccounts: "Nenhuma conta encontrada para este endereço de e-mail."
+    invalidRequest: "Solicitação inválida. Tente novamente."
+    accountNotFound: "Conta não encontrada."
+    sessionExpired: "Sua sessão expirou. Solicite um novo link."
+    consentRevoked: "O consentimento para %username% foi revogado. A conta agora tem funcionalidades limitadas."
+    consentGranted: "O consentimento para %username% foi concedido."
+    accountDeleted: "A conta de %username% foi excluída permanentemente."
+    invalidConsentLink: "Link de consentimento inválido."
+    userNotFound: "Usuário não encontrado."
+    consentLinkExpired: "Este link de consentimento é inválido ou expirou. Solicite um novo na página de consentimento pendente."
   footer:
     link: 'Pais e responsáveis'
   info:

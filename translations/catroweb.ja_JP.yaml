@@ -264,6 +264,19 @@ consent:
     message: "ありがとうございます！%username% さんのアカウントが完全に有効になりました。"
     continueButton: "プロジェクトを探す"
 parent:
+  flash:
+    invalidEmail: "有効なメールアドレスを入力してください。"
+    invalidLink: "このリンクは無効か、有効期限が切れています。新しいリンクをリクエストしてください。"
+    noAccounts: "このメールアドレスのアカウントは見つかりませんでした。"
+    invalidRequest: "無効なリクエストです。もう一度お試しください。"
+    accountNotFound: "アカウントが見つかりません。"
+    sessionExpired: "セッションの有効期限が切れました。新しいリンクをリクエストしてください。"
+    consentRevoked: "%username% への同意を取り消しました。このアカウントは機能が制限されます。"
+    consentGranted: "%username% への同意を登録しました。"
+    accountDeleted: "%username% のアカウントを完全に削除しました。"
+    invalidConsentLink: "同意用リンクが無効です。"
+    userNotFound: "ユーザーが見つかりません。"
+    consentLinkExpired: "この同意用リンクは無効か、有効期限が切れています。同意待ちのページから新しいリンクをリクエストしてください。"
   footer:
     link: "保護者の方へ"
   info:

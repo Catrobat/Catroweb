@@ -31,6 +31,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\InvalidSignatureException;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
@@ -299,6 +300,7 @@ final class ParentPortalControllerTest extends TestCase
       $ip_limiter_factory,
       $this->createStub(UserDataExporter::class),
       new JmsSerializer(),
+      $this->createTranslator(),
     );
 
     $post = static function (string $email, string $token): Request {
@@ -352,6 +354,7 @@ final class ParentPortalControllerTest extends TestCase
       $ip_limiter_factory,
       $this->createStub(UserDataExporter::class),
       new JmsSerializer(),
+      $this->createTranslator(),
     );
 
     $post = static function (string $email, string $token, string $ip = '198.51.100.10'): Request {
@@ -378,6 +381,43 @@ final class ParentPortalControllerTest extends TestCase
     $this->assertSame(Response::HTTP_NO_CONTENT, $controller->sendLink($post('parent11@example.org', 'valid-token', '198.51.100.20'))->getStatusCode());
   }
 
+  #[Group('unit')]
+  public function testAFlashMessageIsTranslatedWithTheUsername(): void
+  {
+    $request = $this->createRequest('/parent/delete', 'POST');
+    $this->verifyParent($request, 'parent@example.org', time() + 3600);
+    $flash_request = $this->createRequest('/');
+
+    $this->createController(null, null, $this->createChild('parent@example.org'), true, null, $flash_request)
+      ->deleteAccount($request, 'child-1')
+    ;
+
+    /** @var Session $session */
+    $session = $flash_request->getSession();
+    $this->assertSame(['catroweb:parent.flash.accountDeleted Child'], $session->getFlashBag()->get('success'));
+  }
+
+  #[Group('unit')]
+  public function testAnInvalidEmailIsAnsweredWithATranslatedMessage(): void
+  {
+    $request = Request::create('/parent/send-link', 'POST', content: '{"email":"nope"}');
+
+    $response = $this->createController()->sendLink($request);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+    $this->assertSame(['email' => 'catroweb:parent.flash.invalidEmail'], json_decode((string) $response->getContent(), true));
+  }
+
+  private function createTranslator(): TranslatorInterface
+  {
+    $translator = $this->createStub(TranslatorInterface::class);
+    $translator->method('trans')->willReturnCallback(
+      static fn (string $id, array $parameters, string $domain): string => trim($domain.':'.$id.' '.implode(' ', $parameters))
+    );
+
+    return $translator;
+  }
+
   private function createRequest(string $uri, string $method = 'GET'): Request
   {
     $request = Request::create($uri, $method);
@@ -402,6 +442,7 @@ final class ParentPortalControllerTest extends TestCase
     ?User $child = null,
     bool $csrf_valid = true,
     ?UserDataExporter $data_exporter = null,
+    ?Request $flash_request = null,
   ): ParentPortalController {
     $consent_service ??= $this->createStub(ParentalConsentService::class);
     if (!$data_exporter instanceof UserDataExporter) {
@@ -421,6 +462,7 @@ final class ParentPortalControllerTest extends TestCase
       $this->createStub(RateLimiterFactoryInterface::class),
       $data_exporter,
       new JmsSerializer(),
+      $this->createTranslator(),
     );
 
     $csrf = $this->createStub(CsrfTokenManagerInterface::class);
@@ -431,7 +473,7 @@ final class ParentPortalControllerTest extends TestCase
     $twig->method('render')->willReturn('page');
 
     $request_stack = new RequestStack();
-    $request_stack->push($this->createRequest('/'));
+    $request_stack->push($flash_request ?? $this->createRequest('/'));
 
     $container = new Container();
     $container->set('security.csrf.token_manager', $csrf);

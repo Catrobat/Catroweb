@@ -274,6 +274,19 @@ consent:
     message: شکریہ! %username% کا اکاؤنٹ اب پوری طرح فعال ہو گیا ہے۔
     continueButton: پروجیکٹس دریافت کرو
 parent:
+  flash:
+    invalidEmail: "براہ کرم ایک درست ای میل پتہ درج کرو۔"
+    invalidLink: "یہ لنک غلط ہے یا اس کی میعاد ختم ہو گئی ہے۔ براہ کرم نیا لنک منگواؤ۔"
+    noAccounts: "اس ای میل پتے کے لیے کوئی اکاؤنٹ نہیں ملا۔"
+    invalidRequest: "غلط درخواست۔ براہ کرم دوبارہ کوشش کرو۔"
+    accountNotFound: "اکاؤنٹ نہیں ملا۔"
+    sessionExpired: "تمہارے سیشن کی میعاد ختم ہو گئی ہے۔ براہ کرم نیا لنک منگواؤ۔"
+    consentRevoked: "%username% کے لیے رضامندی واپس لے لی گئی ہے۔ اکاؤنٹ کی سہولیات اب محدود ہیں۔"
+    consentGranted: "%username% کے لیے رضامندی دے دی گئی ہے۔"
+    accountDeleted: "%username% کا اکاؤنٹ ہمیشہ کے لیے حذف کر دیا گیا ہے۔"
+    invalidConsentLink: "رضامندی کا غلط لنک۔"
+    userNotFound: "صارف نہیں ملا۔"
+    consentLinkExpired: "رضامندی کا یہ لنک غلط ہے یا اس کی میعاد ختم ہو گئی ہے۔ براہ کرم رضامندی کے انتظار والے صفحے سے نیا لنک منگواؤ۔"
   footer:
     link: والدین اور سرپرست
   info:

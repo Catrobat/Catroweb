@@ -275,6 +275,19 @@ consent:
     message: "ขอบคุณ! บัญชีของ %username% เปิดใช้งานเต็มรูปแบบแล้ว"
     continueButton: "ค้นพบโปรเจกต์"
 parent:
+  flash:
+    invalidEmail: "กรุณากรอกที่อยู่อีเมลที่ถูกต้อง"
+    invalidLink: "ลิงก์นี้ไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอลิงก์ใหม่"
+    noAccounts: "ไม่พบบัญชีสำหรับที่อยู่อีเมลนี้"
+    invalidRequest: "คำขอไม่ถูกต้อง กรุณาลองอีกครั้ง"
+    accountNotFound: "ไม่พบบัญชี"
+    sessionExpired: "เซสชันของคุณหมดอายุแล้ว กรุณาขอลิงก์ใหม่"
+    consentRevoked: "เพิกถอนความยินยอมสำหรับ %username% แล้ว ขณะนี้บัญชีใช้งานได้จำกัด"
+    consentGranted: "ให้ความยินยอมสำหรับ %username% แล้ว"
+    accountDeleted: "ลบบัญชีของ %username% อย่างถาวรแล้ว"
+    invalidConsentLink: "ลิงก์ให้ความยินยอมไม่ถูกต้อง"
+    userNotFound: "ไม่พบผู้ใช้"
+    consentLinkExpired: "ลิงก์ให้ความยินยอมนี้ไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอลิงก์ใหม่จากหน้ารอความยินยอม"
   footer:
     link: "ผู้ปกครอง"
   info:

@@ -274,6 +274,19 @@ consent:
     message: 'Köszönjük! %username% fiókja mostantól teljesen aktív.'
     continueButton: 'Projektek felfedezése'
 parent:
+  flash:
+    invalidEmail: "Adj meg egy érvényes e-mail-címet."
+    invalidLink: "Ez a link érvénytelen vagy lejárt. Kérj újat."
+    noAccounts: "Ehhez az e-mail-címhez nem található fiók."
+    invalidRequest: "Érvénytelen kérés. Próbáld újra."
+    accountNotFound: "A fiók nem található."
+    sessionExpired: "A munkameneted lejárt. Kérj új linket."
+    consentRevoked: "A(z) %username% felhasználóra vonatkozó beleegyezés visszavonva. A fiók funkciói mostantól korlátozottak."
+    consentGranted: "A(z) %username% felhasználóra vonatkozó beleegyezés megadva."
+    accountDeleted: "A(z) %username% fiókja véglegesen törölve."
+    invalidConsentLink: "Érvénytelen beleegyezési link."
+    userNotFound: "A felhasználó nem található."
+    consentLinkExpired: "Ez a beleegyezési link érvénytelen vagy lejárt. Kérj újat a beleegyezésre várakozó oldalon."
   footer:
     link: 'Szülőknek és gondviselőknek'
   info:

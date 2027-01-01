@@ -274,6 +274,19 @@ consent:
     message: "Děkujeme! Účet uživatele %username% je teď plně aktivovaný."
     continueButton: "Objevuj projekty"
 parent:
+  flash:
+    invalidEmail: "Zadej platnou e-mailovou adresu."
+    invalidLink: "Tento odkaz je neplatný nebo vypršel. Vyžádej si nový."
+    noAccounts: "Pro tuto e-mailovou adresu nebyly nalezeny žádné účty."
+    invalidRequest: "Neplatný požadavek. Zkus to znovu."
+    accountNotFound: "Účet nebyl nalezen."
+    sessionExpired: "Tvoje relace vypršela. Vyžádej si nový odkaz."
+    consentRevoked: "Souhlas pro %username% byl odvolán. Účet má nyní omezené funkce."
+    consentGranted: "Souhlas pro %username% byl udělen."
+    accountDeleted: "Účet uživatele %username% byl trvale smazán."
+    invalidConsentLink: "Neplatný odkaz pro udělení souhlasu."
+    userNotFound: "Uživatel nebyl nalezen."
+    consentLinkExpired: "Tento odkaz pro udělení souhlasu je neplatný nebo vypršel. Vyžádej si nový na stránce čekání na souhlas."
   footer:
     link: "Rodiče a opatrovníci"
   info:

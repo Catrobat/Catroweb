@@ -274,6 +274,19 @@ consent:
     message: "Merci ! Le compte de %username% est maintenant entièrement activé."
     continueButton: "Découvrir des projets"
 parent:
+  flash:
+    invalidEmail: "Veuillez saisir une adresse e-mail valide."
+    invalidLink: "Ce lien n'est pas valide ou a expiré. Veuillez en demander un nouveau."
+    noAccounts: "Aucun compte trouvé pour cette adresse e-mail."
+    invalidRequest: "Requête non valide. Veuillez réessayer."
+    accountNotFound: "Compte introuvable."
+    sessionExpired: "Votre session a expiré. Veuillez demander un nouveau lien."
+    consentRevoked: "Le consentement a été retiré pour %username%. Les fonctionnalités du compte sont désormais limitées."
+    consentGranted: "Le consentement a été accordé pour %username%."
+    accountDeleted: "Le compte de %username% a été définitivement supprimé."
+    invalidConsentLink: "Lien de consentement non valide."
+    userNotFound: "Utilisateur introuvable."
+    consentLinkExpired: "Ce lien de consentement n'est pas valide ou a expiré. Veuillez en demander un nouveau depuis la page d'attente du consentement."
   footer:
     link: "Parents et tuteurs"
   info:

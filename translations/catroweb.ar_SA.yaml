@@ -274,6 +274,19 @@ consent:
     message: "شكرًا لك! تم تفعيل حساب %username% بالكامل الآن."
     continueButton: "اكتشف المشاريع"
 parent:
+  flash:
+    invalidEmail: "يرجى إدخال عنوان بريد إلكتروني صالح."
+    invalidLink: "هذا الرابط غير صالح أو انتهت صلاحيته. يرجى طلب رابط جديد."
+    noAccounts: "لم يتم العثور على حسابات لعنوان البريد الإلكتروني هذا."
+    invalidRequest: "طلب غير صالح. يرجى المحاولة مرة أخرى."
+    accountNotFound: "لم يتم العثور على الحساب."
+    sessionExpired: "انتهت صلاحية جلستك. يرجى طلب رابط جديد."
+    consentRevoked: "تم سحب الموافقة الخاصة بـ %username%. أصبحت وظائف الحساب الآن محدودة."
+    consentGranted: "تم منح الموافقة لـ %username%."
+    accountDeleted: "تم حذف حساب %username% نهائيًا."
+    invalidConsentLink: "رابط الموافقة غير صالح."
+    userNotFound: "لم يتم العثور على المستخدم."
+    consentLinkExpired: "رابط الموافقة هذا غير صالح أو انتهت صلاحيته. يرجى طلب رابط جديد من صفحة انتظار الموافقة."
   footer:
     link: "أولياء الأمور والأوصياء"
   info:

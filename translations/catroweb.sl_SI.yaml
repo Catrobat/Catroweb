@@ -274,6 +274,19 @@ consent:
     message: 'Hvala! Račun uporabnika %username% je zdaj v celoti aktiviran.'
     continueButton: 'Odkrij projekte'
 parent:
+  flash:
+    invalidEmail: "Vnesi veljaven e-poštni naslov."
+    invalidLink: "Ta povezava ni veljavna ali je potekla. Zahtevaj novo."
+    noAccounts: "Za ta e-poštni naslov ni bilo najdenih računov."
+    invalidRequest: "Neveljavna zahteva. Poskusi znova."
+    accountNotFound: "Računa ni mogoče najti."
+    sessionExpired: "Tvoja seja je potekla. Zahtevaj novo povezavo."
+    consentRevoked: "Soglasje za uporabnika %username% je preklicano. Funkcije računa so zdaj omejene."
+    consentGranted: "Soglasje za uporabnika %username% je dano."
+    accountDeleted: "Račun uporabnika %username% je trajno izbrisan."
+    invalidConsentLink: "Neveljavna povezava za soglasje."
+    userNotFound: "Uporabnika ni mogoče najti."
+    consentLinkExpired: "Ta povezava za soglasje ni veljavna ali je potekla. Zahtevaj novo na strani za čakanje na soglasje."
   footer:
     link: 'Starši in skrbniki'
   info:
