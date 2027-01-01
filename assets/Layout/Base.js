@@ -14,10 +14,14 @@ import './TopBar'
 import './Sidebar'
 import { LogoutTokenHandler } from '../Security/LogoutTokenHandler'
 import { initAnalyticsIfConsented, showCookieSettings } from './CookieConsent'
+import { isInjectedScriptError } from './InjectedScriptError'
+import { ignoreRepeatedPopoverCalls } from './PopoverCompat'
 import { showSnackbar } from './Snackbar'
 
 // Start the stimulus app
 import '../bootstrap'
+
+ignoreRepeatedPopoverCalls()
 
 // A deploy deletes the previous build's chunks, so a page opened before it fails its next lazy import: reload once
 // to pick up the new build. The timestamp guard stops a reload loop when the chunk is missing for another reason.
@@ -43,7 +47,11 @@ if (bugsnagApiKey) {
   import('@bugsnag/js').then(({ default: Bugsnag }) => {
     // Browsers without ElementInternals (Safari < 16.4) can't run the Material web components; their errors are noise.
     const supported = 'attachInternals' in HTMLElement.prototype
-    Bugsnag.start({ apiKey: bugsnagApiKey, appVersion, onError: () => supported && !reloading })
+    Bugsnag.start({
+      apiKey: bugsnagApiKey,
+      appVersion,
+      onError: (event) => supported && !reloading && !isInjectedScriptError(event),
+    })
     import('@bugsnag/browser-performance').then(({ default: BugsnagPerformance }) => {
       BugsnagPerformance.start({ apiKey: bugsnagApiKey, appVersion })
     })

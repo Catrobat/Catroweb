@@ -1,6 +1,7 @@
 /* global globalConfiguration */
 /* global myProfileConfiguration */
 
+import { saveBlob } from '../Components/SaveBlob.js'
 import 'external-svg-loader'
 import '../Components/FullscreenListModal'
 import '../Components/TextField'
@@ -333,14 +334,7 @@ class OwnProfile {
           const blob = new Blob([JSON.stringify(data, null, 2)], {
             type: 'application/json',
           })
-          const url = URL.createObjectURL(blob)
-          const a = document.createElement('a')
-          a.href = url
-          a.download = 'my-data-export.json'
-          document.body.appendChild(a)
-          a.click()
-          document.body.removeChild(a)
-          URL.revokeObjectURL(url)
+          saveBlob(blob, 'my-data-export.json')
         } else if (response.status === 401) {
           window.location.href = `${this.baseUrl}/app/login`
           return
