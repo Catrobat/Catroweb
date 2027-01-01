@@ -228,6 +228,45 @@ final class CommentsApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testProjectIdCommentsPostDoesNotConsumeRateLimitWhenInputIsInvalid(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $user->method('getUsername')->willReturn('alice');
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+
+    $project = $this->createStub(Project::class);
+    $project->method('getId')->willReturn('1');
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($project);
+
+    $burst_limiter = new RateLimiterFactory(
+      ['id' => 'phpunit_comments_burst', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 minute'],
+      new InMemoryStorage(),
+    );
+
+    $api = $this->buildApi(
+      authentication_manager: $authentication_manager,
+      project_manager: $project_manager,
+      comment_burst_limiter: $burst_limiter,
+    );
+
+    $response_headers = [];
+    $response_code = 200;
+    $empty_request = new CommentCreateRequest();
+    $empty_request->setMessage('   ');
+    $api->projectsIdCommentsPost('1', $empty_request, 'en', $response_code, $response_headers);
+    $this->assertSame(Response::HTTP_BAD_REQUEST, $response_code);
+
+    $response_code = 200;
+    $valid_request = new CommentCreateRequest();
+    $valid_request->setMessage('Valid comment');
+    $api->projectsIdCommentsPost('1', $valid_request, 'en', $response_code, $response_headers);
+    $this->assertSame(Response::HTTP_CREATED, $response_code);
+  }
+
+  #[Group('unit')]
   #[DataProvider('tooLongStoredMessages')]
   public function testProjectIdCommentsPostRejectsTooLongMessage(string $sent, string $sanitized): void
   {
