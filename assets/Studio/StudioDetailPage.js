@@ -789,20 +789,26 @@ function inviteError() {
   showSnackbar('#share-snackbar', invitesSection.dataset.transError, SnackbarDuration.error)
 }
 
+let invitesLoadVersion = 0
+
 async function loadInvites() {
+  const version = ++invitesLoadVersion
   let data
   try {
     const response = await fetch(invitesUrl(), {
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     })
+    if (version !== invitesLoadVersion) return
     if (!response.ok) {
       inviteError()
       return
     }
     ;({ data } = await response.json())
+    if (version !== invitesLoadVersion) return
     if (!Array.isArray(data)) throw new TypeError('The answer contains no list of invites')
   } catch (error) {
+    if (version !== invitesLoadVersion) return
     console.error('Loading studio invites failed:', error)
     inviteError()
     return
