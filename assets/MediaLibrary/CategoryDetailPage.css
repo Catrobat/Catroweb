@@ -154,9 +154,6 @@
   color: var(--bs-body-color);
   text-overflow: ellipsis;
 }
-.medialib-content .category .mediafile .name--link {
-  color: var(--primary) !important;
-}
 .medialib-content .category .mediafile .description {
   flex: 0 0 auto;
   max-width: 100%;

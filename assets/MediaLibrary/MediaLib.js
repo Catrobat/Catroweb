@@ -234,18 +234,9 @@ export function MediaLib(
             const listItemElement = document.createElement('div')
             listItemElement.classList.add('text-container')
 
-            let listItemNameElement
-            if ('project_url' in file && file.project_url) {
-              listItemNameElement = document.createElement('a')
-              listItemNameElement.classList.add('name')
-              listItemNameElement.classList.add('name--link')
-              listItemNameElement.href = file.project_url
-              listItemNameElement.textContent = getFileName(file)
-            } else {
-              listItemNameElement = document.createElement('div')
-              listItemNameElement.classList.add('name')
-              listItemNameElement.textContent = getFileName(file)
-            }
+            const listItemNameElement = document.createElement('div')
+            listItemNameElement.classList.add('name')
+            listItemNameElement.textContent = getFileName(file)
 
             const listItemDescriptionElement = document.createElement('div')
             listItemDescriptionElement.classList.add('description')
@@ -358,7 +349,7 @@ export function MediaLib(
     imageContainer.classList.add('img-container')
     let audio, previewBtn
 
-    if (file.file_type === 'image' || file.extension === 'catrobat') {
+    if (file.file_type === 'image') {
       imageContainer.setAttribute('data-filetype', 'image')
       imageContainer.appendChild(buildImageFromFile(file))
     } else if (file.file_type === 'sound') {
@@ -399,12 +390,6 @@ export function MediaLib(
       audio.onerror = () => setPlaying(false)
 
       imageContainer.appendChild(previewBtn)
-    } else if (file.file_type === 'video') {
-      const videoIcon = document.createElement('i')
-      videoIcon.classList.add('media-file-icon', 'material-icons')
-      videoIcon.textContent = 'videocam'
-
-      imageContainer.appendChild(videoIcon)
     } else {
       const fileIcon = document.createElement('i')
       fileIcon.classList.add('media-file-icon', 'material-icons')
