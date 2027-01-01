@@ -73,6 +73,7 @@ test('a pending studio join request blocks both actions even after its row is re
       fetch,
       escapeHtml: String,
       escapeAttr: String,
+      studioPageUrl: String,
       buildPictureHTML: () => '',
       SnackbarDuration: {},
       showSnackbar() {},

@@ -3,6 +3,7 @@ import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
+import { studioPageUrl } from '../../Studio/StudioPageUrl.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -130,7 +131,7 @@ export default class extends Controller {
     li.id = `join-request-${request.id}`
 
     const username = escapeHtml(request.username || 'Unknown')
-    const profileUrl = `/app/user/${escapeAttr(String(request.user_id))}`
+    const profileUrl = escapeAttr(studioPageUrl(`/user/${request.user_id}`))
     const transAccept = escapeHtml(this.element.dataset.transAccept || 'Accept')
     const transDecline = escapeHtml(this.element.dataset.transDecline || 'Decline')
 
