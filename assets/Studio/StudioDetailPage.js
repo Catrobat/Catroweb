@@ -745,19 +745,18 @@ function makeAjaxRequest(url, method) {
           document.getElementById('studio-header')?.dataset.transError,
         )
       }
-      if (!response.ok) {
-        showSnackbar(
-          '#share-snackbar',
-          document.getElementById('studio-header')?.dataset.transError ||
-            'Oops, something did not work. Please try again!',
-          SnackbarDuration.error,
-        )
-        console.error('Studio request failed:', response.status)
-      } else {
+      if (response.ok || (method === 'POST' && response.status === 409)) {
         window.location.reload()
         // Never settles, so the button stays disabled until the new page has loaded
         return new Promise(() => {})
       }
+      showSnackbar(
+        '#share-snackbar',
+        document.getElementById('studio-header')?.dataset.transError ||
+          'Oops, something did not work. Please try again!',
+        SnackbarDuration.error,
+      )
+      console.error('Studio request failed:', response.status)
     })
     .catch((error) => {
       console.error('There was an error with the fetch operation:', error)

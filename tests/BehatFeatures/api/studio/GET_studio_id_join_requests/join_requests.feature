@@ -142,7 +142,7 @@ Feature: Studio join request management
     Then the response status code should be "200"
     Given I use a valid JWT Bearer token for "User1"
     When I POST "/api/studios/1/join"
-    Then the response status code should be "200"
+    Then the response status code should be "409"
     Given I use a valid JWT Bearer token for "Admin"
     When I GET "/api/studios/1/join-requests"
     Then the response status code should be "200"

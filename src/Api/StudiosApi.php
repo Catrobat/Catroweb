@@ -8,6 +8,7 @@ use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\Studio\StudioApiFacade;
+use App\Api\Services\Studio\StudioApiProcessor;
 use App\Api\Services\Studio\StudioRequestValidator;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Studio\Studio;
@@ -294,7 +295,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     try {
-      $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
+      $joinResult = $this->facade->getProcessor()->joinStudio($user, $studio);
     } catch (UniqueConstraintViolationException) {
       // A parallel request added the membership between the check above and the insert.
       $responseCode = Response::HTTP_CONFLICT;
@@ -302,7 +303,11 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $responseCode = $joined ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY;
+    $responseCode = match ($joinResult) {
+      StudioApiProcessor::JOIN_OK => Response::HTTP_OK,
+      StudioApiProcessor::JOIN_CONFLICT => Response::HTTP_CONFLICT,
+      default => Response::HTTP_UNPROCESSABLE_ENTITY,
+    };
   }
 
   #[\Override]
