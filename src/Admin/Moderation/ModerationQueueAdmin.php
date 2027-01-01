@@ -8,6 +8,7 @@ use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\User\Comment\UserCommentRepository;
 use App\DB\Enum\ContentType;
+use App\DB\Enum\ReportState;
 use App\Moderation\AgeSignalDetector;
 use App\Moderation\ContentVisibilityManager;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
@@ -18,8 +19,10 @@ use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
+use Sonata\AdminBundle\Datagrid\ProxyQueryInterface;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\AdminBundle\Show\ShowMapper;
+use Sonata\DoctrineORMAdminBundle\Datagrid\ProxyQuery;
 use Sonata\DoctrineORMAdminBundle\Filter\DateTimeRangeFilter;
 use Sonata\DoctrineORMAdminBundle\Filter\NumberFilter;
 use Sonata\Form\Type\DateTimeRangePickerType;
@@ -222,6 +225,23 @@ class ModerationQueueAdmin extends AbstractAdmin
     $sortValues[DatagridInterface::SORT_ORDER] = 'DESC';
   }
 
+  /** Closed reports need no moderator: only listed when filtered for. */
+  #[\Override]
+  protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface
+  {
+    $query = parent::configureQuery($query);
+    $filter = $this->hasRequest() ? $this->getRequest()->query->all('filter') : [];
+    if ((string) ReportState::Closed->value !== ($filter['state']['value'] ?? null)) {
+      \assert($query instanceof ProxyQuery);
+      $query->getQueryBuilder()
+        ->andWhere($query->getQueryBuilder()->getRootAliases()[0].'.state != :closed')
+        ->setParameter('closed', ReportState::Closed->value)
+      ;
+    }
+
+    return $query;
+  }
+
   #[\Override]
   protected function configureDatagridFilters(DatagridMapper $filter): void
   {
@@ -230,7 +250,7 @@ class ModerationQueueAdmin extends AbstractAdmin
       ->add('content_id', null, ['label' => 'Content ID'])
       ->add('state', NumberFilter::class, [
         'field_type' => SymfonyChoiceType::class,
-        'field_options' => ['choices' => ['New' => 1, 'Accepted' => 2, 'Rejected' => 3]],
+        'field_options' => ['choices' => ['New' => 1, 'Accepted' => 2, 'Rejected' => 3, 'Closed' => 4]],
       ])
       ->add('category')
       ->add('created_at', DateTimeRangeFilter::class, [
@@ -262,7 +282,7 @@ class ModerationQueueAdmin extends AbstractAdmin
       ])
       ->add('reporter_trust_score', null, ['label' => 'Trust Score'])
       ->add('state', 'choice', [
-        'choices' => [1 => 'New', 2 => 'Accepted', 3 => 'Rejected'],
+        'choices' => [1 => 'New', 2 => 'Accepted', 3 => 'Rejected', 4 => 'Closed'],
       ])
       ->add(ListMapper::NAME_ACTIONS, null, ['actions' => [
         'acceptReport' => ['template' => 'Admin/CRUD/list__action_accept_report.html.twig'],
@@ -283,7 +303,7 @@ class ModerationQueueAdmin extends AbstractAdmin
       ->add('category')
       ->add('note')
       ->add('reporter', null, ['label' => 'Reporter'])
-      ->add('state', 'choice', ['choices' => [1 => 'New', 2 => 'Accepted', 3 => 'Rejected']])
+      ->add('state', 'choice', ['choices' => [1 => 'New', 2 => 'Accepted', 3 => 'Rejected', 4 => 'Closed']])
       ->add('actions', null, [
         'label' => 'Actions',
         'accessor' => static fn (): null => null, // just the buttons of the list

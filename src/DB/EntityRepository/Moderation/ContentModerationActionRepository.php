@@ -166,12 +166,11 @@ class ContentModerationActionRepository extends ServiceEntityRepository
 
   /**
    * Projects that are kept as evidence (catro:moderation:hold): held themselves, by a held user, or with a comment that
-   * is held or by a held user, because deleting the project deletes its comments. And projects whose hide, or whose
-   * owner's ban, has a pending appeal: they must still be there when it is approved.
+   * is held or by a held user, because deleting the project deletes its comments.
    *
    * @return list<string>
    */
-  public function findHeldProjectIds(): array
+  public function findEvidenceHeldProjectIds(): array
   {
     $held = "SELECT h.content_id FROM content_moderation_action h WHERE h.content_type = '%s' AND h.action = :hold
       AND NOT EXISTS (SELECT 1 FROM content_moderation_action r WHERE r.content_type = h.content_type AND r.content_id = h.content_id AND r.action = :release AND r.id > h.id)";
@@ -181,16 +180,32 @@ class ContentModerationActionRepository extends ServiceEntityRepository
 
     return array_map(strval(...), $this->getEntityManager()->getConnection()->fetchFirstColumn(
       "SELECT p.id FROM program p WHERE p.id IN ({$held_projects}) OR p.user_id IN ({$held_users})
-        UNION SELECT c.programId FROM user_comment c WHERE c.programId IS NOT NULL AND (c.id IN ({$held_comments}) OR c.user_id IN ({$held_users}))
-        UNION SELECT a.content_id FROM content_appeal a WHERE a.content_type = :project AND a.state = :pending
-        UNION SELECT p.id FROM content_appeal a JOIN program p ON p.user_id = a.content_id WHERE a.content_type = :user AND a.state = :pending",
+        UNION SELECT c.programId FROM user_comment c WHERE c.programId IS NOT NULL AND (c.id IN ({$held_comments}) OR c.user_id IN ({$held_users}))",
       [
         'hold' => ContentModerationAction::ACTION_EVIDENCE_HOLD,
         'release' => ContentModerationAction::ACTION_EVIDENCE_RELEASED,
+      ],
+    ));
+  }
+
+  /**
+   * Projects that must not be removed: kept as evidence, or their hide, or their owner's ban, has a pending appeal,
+   * so they must still be there when it is approved.
+   *
+   * @return list<string>
+   */
+  public function findHeldProjectIds(): array
+  {
+    $appealed = array_map(strval(...), $this->getEntityManager()->getConnection()->fetchFirstColumn(
+      'SELECT a.content_id FROM content_appeal a WHERE a.content_type = :project AND a.state = :pending
+        UNION SELECT p.id FROM content_appeal a JOIN program p ON p.user_id = a.content_id WHERE a.content_type = :user AND a.state = :pending',
+      [
         'pending' => AppealState::Pending->value,
         'project' => ContentType::Project->value,
         'user' => ContentType::User->value,
       ],
     ));
+
+    return array_values(array_unique([...$this->findEvidenceHeldProjectIds(), ...$appealed]));
   }
 }

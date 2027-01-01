@@ -108,6 +108,7 @@ Non-obvious rules for code in `src/Moderation/`.
 
 - `ContentVisibilityManager` does NOT flush; callers own the transaction.
 - Resolving one report resolves all pending reports for the same content; rejected reports don't whitelist content.
+- When the owner deletes a project, its pending reports are set to `closed` (`ProjectManager::deleteProject()`): no decision, no message to anyone, no effect on trust scores. They leave the queue (the admin list shows them only when filtered for `Closed`) and the reporter's own list. Reports of a project under evidence hold stay pending. Appeals are left as they are. Hiding by moderation closes nothing.
 - `auto_hidden` (community) and `visible` (admin) are independent flags.
 - Polymorphic content uses `content_type` + `content_id` (VARCHAR) instead of Doctrine STI: UUIDs for projects/users/studios, int-as-string for comments.
 - Usernames must not contain links (`LinkDetector`, OAuth-derived names too).
