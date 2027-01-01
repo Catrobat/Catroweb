@@ -196,7 +196,8 @@ document.addEventListener('DOMContentLoaded', () => {
         fileName.textContent = currentFileName
       }
 
-      if (result.wasCompressed && exceedsMaxSize(result.file)) {
+      // A GIF is never compressed, so it can still be too large here.
+      if (exceedsMaxSize(result.file)) {
         fileName.textContent =
           createForm.dataset.transFileTooLarge ||
           'Image is too large even after compression. Please choose a smaller file.'
