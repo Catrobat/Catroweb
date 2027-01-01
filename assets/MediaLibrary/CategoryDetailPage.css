@@ -118,6 +118,7 @@
   max-width: 90% !important;
   max-height: 90%;
   font-size: 4rem;
+  color: var(--primary-bg, var(--primary));
 }
 .medialib-content .category .mediafile.flavored {
   order: -1;
@@ -173,6 +174,7 @@
   cursor: pointer;
   user-select: none;
   transition: transform 0.16s;
+  color: var(--primary-bg, var(--primary));
 }
 .medialib-content .category .mediafile .audio-control:hover {
   transform: scale(1.08);

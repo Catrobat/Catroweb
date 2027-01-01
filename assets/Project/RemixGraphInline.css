@@ -5,7 +5,11 @@
 .remix-graph-panel {
   padding: 1.25rem;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(245, 250, 255, 0.92)),
+    linear-gradient(
+      180deg,
+      light-dark(rgba(255, 255, 255, 0.95), rgba(27, 34, 44, 0.95)),
+      light-dark(rgba(245, 250, 255, 0.92), rgba(20, 26, 34, 0.92))
+    ),
     radial-gradient(circle at top right, rgba(0, 172, 193, 0.14), transparent 45%);
   border: 3px dashed var(--primary);
   border-top: none;
@@ -42,10 +46,11 @@
 }
 
 .remix-graph-error {
-  color: #b85c00;
+  color: light-dark(#b85c00, #ffb86c);
 }
+
 .remix-graph-error .material-icons {
-  color: #d97706;
+  color: light-dark(#d97706, #fbbf24);
 }
 
 .remix-graph-toolbar {
@@ -144,8 +149,16 @@
   height: min(70vh, 42rem);
   overflow: hidden;
   background:
-    radial-gradient(circle at top, rgba(255, 255, 255, 0.95), rgb(235, 244, 250)),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(231, 244, 255, 0.92));
+    radial-gradient(
+      circle at top,
+      light-dark(rgba(255, 255, 255, 0.95), rgba(27, 34, 44, 0.95)),
+      light-dark(rgb(235, 244, 250), rgb(20, 26, 34))
+    ),
+    linear-gradient(
+      135deg,
+      light-dark(rgba(255, 255, 255, 0.88), rgba(24, 31, 41, 0.88)),
+      light-dark(rgba(231, 244, 255, 0.92), rgba(18, 24, 32, 0.92))
+    );
   border: 1px solid
     hsla(var(--color-primary-h), var(--color-primary-s), var(--color-primary-l), 0.14);
   border-radius: 20px;
