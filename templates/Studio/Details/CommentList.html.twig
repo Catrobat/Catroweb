@@ -1,6 +1,5 @@
 <div id="comments-pane" class="tab-pane fade-in" role="tabpanel" aria-labelledby="comments-tab"
      {{ stimulus_controller('studio--comment', {
-       studioId: studio.id,
        commentsUrl: app.request.getBaseURL() ~ '/api/studios/' ~ studio.id ~ '/comments',
        postUrl: app.request.getBaseURL() ~ '/api/studios/' ~ studio.id ~ '/comments',
        deleteUrl: app.request.getBaseURL() ~ '/api/studios/' ~ studio.id ~ '/comments/__COMMENT_ID__',

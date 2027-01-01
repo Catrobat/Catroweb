@@ -10,7 +10,6 @@ export default class extends Controller {
 
   static values = {
     joinRequestsUrl: String,
-    studioId: String,
     listElementId: String,
   }
 

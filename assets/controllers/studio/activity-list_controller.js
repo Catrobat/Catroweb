@@ -9,7 +9,6 @@ export default class extends Controller {
 
   static values = {
     activitiesUrl: String,
-    studioId: String,
     listElementId: String,
   }
 

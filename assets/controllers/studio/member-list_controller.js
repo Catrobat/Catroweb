@@ -14,7 +14,6 @@ export default class extends Controller {
 
   static values = {
     membersUrl: String,
-    studioId: String,
     listElementId: String,
   }
 

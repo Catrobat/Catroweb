@@ -9,7 +9,6 @@ import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
   static values = {
-    studioId: String,
     commentsUrl: String,
     postUrl: String,
     deleteUrl: String,

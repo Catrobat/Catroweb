@@ -11,7 +11,6 @@ const BATCH_ADD_LIMIT = 50
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
   static values = {
-    studioId: String,
     projectsUrl: String,
     addProjectUrl: String,
     batchAddProjectsUrl: String,
