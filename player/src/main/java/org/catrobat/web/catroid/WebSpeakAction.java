@@ -43,12 +43,14 @@ public final class WebSpeakAction extends Action {
 	}
 
 	// The time-out counts from the start of the speech; until it starts, from now (the start may never be reported).
+	// clock.paused is how long the speech has been paused, which does not count.
 	// u keeps the utterance: Chrome drops onend for one that is garbage-collected.
 	@JSBody(params = "text", script = "var estimate = 1500 + 120 * text.length;"
-			+ "var u = {done: false, until: performance.now() + estimate};"
+			+ "var clock = window.catrobatSpeech || (window.catrobatSpeech = {paused: 0, since: 0});"
+			+ "var u = {done: false, until: performance.now() - clock.paused + estimate};"
 			+ "if (!window.speechSynthesis || !text) { u.done = true; return u; }"
 			+ "var speech = u.speech = new SpeechSynthesisUtterance(text);"
-			+ "speech.onstart = function () { u.until = performance.now() + estimate; };"
+			+ "speech.onstart = function () { u.until = performance.now() - clock.paused + estimate; };"
 			+ "speech.onend = function () { u.done = true; };"
 			// Without voices the browser fails at once; the script then waits the estimate, as for silent speech.
 			+ "speech.onerror = function (e) { if (e.error === 'canceled' || e.error === 'interrupted') u.done = true; };"
@@ -60,12 +62,15 @@ public final class WebSpeakAction extends Action {
 	@JSBody(script = "if (window.speechSynthesis) window.speechSynthesis.cancel();")
 	public static native void stopAll();
 
-	@JSBody(script = "if (window.speechSynthesis) window.speechSynthesis.pause();")
+	@JSBody(script = "if (window.speechSynthesis) window.speechSynthesis.pause();"
+			+ "var clock = window.catrobatSpeech; if (clock && !clock.since) clock.since = performance.now();")
 	public static native void pauseAll();
 
-	@JSBody(script = "if (window.speechSynthesis) window.speechSynthesis.resume();")
+	@JSBody(script = "if (window.speechSynthesis) window.speechSynthesis.resume();"
+			+ "var clock = window.catrobatSpeech;"
+			+ "if (clock && clock.since) { clock.paused += performance.now() - clock.since; clock.since = 0; }")
 	public static native void resumeAll();
 
-	@JSBody(params = "u", script = "return u.done || performance.now() > u.until;")
+	@JSBody(params = "u", script = "return u.done || performance.now() - window.catrobatSpeech.paused > u.until;")
 	private static native boolean done(JSObject u);
 }

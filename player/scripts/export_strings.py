@@ -59,9 +59,10 @@ START = ["prestage_resource_not_available_title", "prestage_resource_not_availab
          "formula_editor_device_lego_ev3", "formula_editor_device_phiro", "formula_editor_device_arduino",
          "formula_editor_device_raspberry", "formula_editor_device_cast", "preference_title_multiplayer_variables_enabled",
          "app_name", "google_play_store_logo",
-         # its status and buttons, and the player's prompts (catroid/BrowserHandoff)
+         # its status and buttons, and the player's prompts (catroid/BrowserHandoff, catroid/AskDialog)
          "loading", "status_downloading", "main_menu_play", "play", "error_load_project",
-         "stage_dialog_back", "stage_dialog_restart", "save", "brick_open", "cancel", "show_details"]
+         "stage_dialog_back", "stage_dialog_restart", "save", "brick_open", "cancel", "show_details",
+         "brick_ask_dialog_hint", "brick_ask_dialog_submit"]
 
 
 def language_tag(qualifier):

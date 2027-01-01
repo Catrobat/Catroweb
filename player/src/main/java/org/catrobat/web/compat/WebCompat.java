@@ -384,8 +384,8 @@ public final class WebCompat {
 
 	/**
 	 * StageActivity.messageHandler only exists in the Android activity, so toasts (and whatever else the bricks post to
-	 * it) are dropped on the web instead of failing with a NullPointerException. Bricks that wait for a dialog
-	 * (AskAction, WebAction) check for the missing handler themselves.
+	 * it) are dropped on the web instead of failing with a NullPointerException. WebAction, which waits for a dialog,
+	 * checks for the missing handler itself; AskAction would wait forever (askQuestion).
 	 */
 	public static android.os.Message obtainMessage(android.os.Handler handler, int what, Object obj) {
 		return null == handler ? new android.os.Message() : handler.obtainMessage(what, obj);
@@ -675,6 +675,28 @@ public final class WebCompat {
 			com.badlogic.gdx.scenes.scene2d.actions.SequenceAction sequence) {
 		return new org.catrobat.catroid.content.Scope(org.catrobat.catroid.ProjectManager.getInstance().getCurrentProject(),
 				sprite, sequence);
+	}
+
+	/** The ask brick: its dialog needs the Android activity, so the page shows one (AskDialog). */
+	public static void askQuestion(org.catrobat.catroid.content.actions.AskAction action) {
+		org.catrobat.web.catroid.AskDialog.ask(action);
+	}
+
+	/**
+	 * The brick that asks for a spoken answer: the player has no speech recognition, so the answer is typed, as for the
+	 * ask brick. That one never ends without a variable, this one does in the app.
+	 */
+	public static com.badlogic.gdx.scenes.scene2d.Action askSpeechAction(org.catrobat.catroid.content.ActionFactory factory,
+			org.catrobat.catroid.content.Sprite sprite, com.badlogic.gdx.scenes.scene2d.actions.SequenceAction sequence,
+			org.catrobat.catroid.formulaeditor.Formula question, org.catrobat.catroid.formulaeditor.UserVariable answer) {
+		return factory.createAskAction(sprite, sequence, question,
+				null == answer ? new org.catrobat.catroid.formulaeditor.UserVariable() : answer);
+	}
+
+	/** Its answer is typed, so it needs neither the microphone nor speech recognition. */
+	public static boolean askSpeechResources(org.catrobat.catroid.content.bricks.Brick.ResourcesSet resources,
+			java.util.Collection<Integer> needed) {
+		return false;
 	}
 
 	/** The open URL brick: Catroid's action, opened in a new browser tab instead of Android's browser (BrowserHandoff). */

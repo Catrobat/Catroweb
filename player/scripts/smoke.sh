@@ -102,6 +102,14 @@ serve 0 $RESTART
 python3 scripts/restart_check.py "$CHROME" "http://127.0.0.1:$PORT/#restart"
 kill $SERVER
 
+# Ask: the question must show, pause the stage and pass the typed answer on (fixtures/README.md).
+ASK=build/web/ask-test
+rm -rf $ASK && mkdir -p $ASK/project-files/ask/assets
+unzip -q fixtures/ask.catrobat -d $ASK/project-files/ask/assets
+serve 0 $ASK
+python3 scripts/ask_check.py "$CHROME" "http://127.0.0.1:$PORT/?autostart#ask"
+kill $SERVER
+
 # The loader check runs synchronously once the page has loaded; --virtual-time-budget keeps headless Chrome from
 # dumping the page before it has finished. timeout: a hung renderer must not hold the job until its time limit (macOS
 # has no timeout unless coreutils provides gtimeout).
