@@ -2,6 +2,7 @@ import { Controller } from '@hotwired/stimulus'
 import { escapeHtml } from '../../Components/HtmlEscape'
 import { getPageLocales } from '../../Components/PageLocale'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
+import { studioPageUrl } from '../../Studio/StudioPageUrl.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -81,8 +82,8 @@ export default class extends Controller {
             : ''
 
           const userLink =
-            '<a href="/app/user/' +
-            encodeURIComponent(activity.user_id) +
+            '<a href="' +
+            studioPageUrl(`/user/${encodeURIComponent(activity.user_id)}`) +
             '">' +
             escapeHtml(activity.username) +
             '</a>'

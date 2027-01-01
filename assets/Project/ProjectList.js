@@ -652,8 +652,12 @@ export class ProjectList {
     })
   }
 
+  _themedUrl(path) {
+    return `${this.container.dataset.baseUrl || ''}/${this.theme}${path}`
+  }
+
   generateStudioElement(data) {
-    const studioUrl = `/app/studio/${data.id}`
+    const studioUrl = this._themedUrl(`/studio/${data.id}`)
 
     const el = document.createElement('a')
     el.className = 'project-list__project'
@@ -701,7 +705,7 @@ export class ProjectList {
   generateUserElement(data) {
     const el = document.createElement('a')
     el.className = 'project-list__project project-list__project--user'
-    el.href = `/app/user/${encodeURIComponent(data.id)}`
+    el.href = this._themedUrl(`/user/${encodeURIComponent(data.id)}`)
     el.dataset.id = data.id
 
     el.appendChild(

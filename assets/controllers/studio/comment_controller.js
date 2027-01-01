@@ -7,6 +7,7 @@ import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
+import { studioPageUrl } from '../../Studio/StudioPageUrl.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -159,14 +160,14 @@ export default class extends Controller {
     }
     el.innerHTML = `
       <div class="comment-avatar">
-        <a href="/app/user/${escapeAttr(String(comment.user_id || ''))}">
+        <a href="${escapeAttr(studioPageUrl(`/user/${comment.user_id || ''}`))}">
           ${buildPictureHTML(comment.user_avatar, 'thumb', '/images/default/avatar_default-thumb@1x.webp', 'class="comment-avatar-img" alt="Avatar" width="48" height="48"')}
         </a>
       </div>
       <div class="comment-payload-wrapper">
         <div class="comment-header">
           <div class="comment-user-info">
-            <a href="/app/user/${escapeAttr(String(comment.user_id || ''))}" class="usr-name no-overflow">
+            <a href="${escapeAttr(studioPageUrl(`/user/${comment.user_id || ''}`))}" class="usr-name no-overflow">
               <span>${escapeHtml(comment.username || '')}</span>
             </a>
             <div class="comment-meta">

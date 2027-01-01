@@ -4,6 +4,7 @@ import { escapeAttr, escapeHtml } from '../../Components/HtmlEscape'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
+import { studioPageUrl } from '../../Studio/StudioPageUrl.js'
 
 // The API takes at most this many projects in one request (StudioBatchAddProjectsRequest).
 const BATCH_ADD_LIMIT = 50
@@ -129,7 +130,7 @@ export default class extends Controller {
     const isPrivate = project.private || false
     const isNfk = project.not_for_kids || false
 
-    const projectUrl = `/app/project/${id}`
+    const projectUrl = escapeAttr(studioPageUrl(`/project/${project.id}`))
 
     const transOpen = this.element.dataset.transOpenProject || 'Open project'
     const transDownload = this.element.dataset.transDownload || 'Download'
@@ -326,7 +327,7 @@ export default class extends Controller {
   }
 
   _shareProject(projectId) {
-    const projectUrl = `${window.location.origin}/app/project/${projectId}`
+    const projectUrl = window.location.origin + studioPageUrl(`/project/${projectId}`)
     const msg = this.element.dataset.transShareSuccess || 'Link copied!'
     shareOrCopy(projectUrl, () => showSnackbar('#share-snackbar', msg))
   }
