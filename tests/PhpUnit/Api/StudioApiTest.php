@@ -66,11 +66,11 @@ final class StudioApiTest extends TestCase
     $this->api = $this->createApi();
   }
 
-  private function createApi(?RateLimiterFactory $invite_redeem = null, ?RateLimiterFactory $project_add = null, ?RateLimiterFactory $create_daily = null): StudiosApi
+  private function createApi(?RateLimiterFactory $invite_redeem = null, ?RateLimiterFactory $project_add = null, ?RateLimiterFactory $create_daily = null, ?RateLimiterFactory $comment_burst = null): StudiosApi
   {
     $no_limit = new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage());
 
-    return new StudiosApi($this->facade, $create_daily ?? $no_limit, $no_limit, $invite_redeem ?? $no_limit, $no_limit, $no_limit, $project_add ?? $no_limit);
+    return new StudiosApi($this->facade, $create_daily ?? $no_limit, $comment_burst ?? $no_limit, $invite_redeem ?? $no_limit, $no_limit, $no_limit, $project_add ?? $no_limit);
   }
 
   private function createApiWithLoader(StudioApiLoader $loader): StudiosApi
@@ -617,6 +617,32 @@ final class StudioApiTest extends TestCase
     self::assertInstanceOf(ErrorResponse::class, $result);
     $detail = $result->getError()?->getDetails()[0] ?? null;
     self::assertSame('api.comment.messageTooLong', $detail?->getMessage());
+  }
+
+  #[Group('unit')]
+  public function testPostCommentDoesNotConsumeRateLimitWhenInputIsInvalid(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->loader->method('loadVisibleStudio')->willReturn(new Studio()->setId('studio-1')->setAllowComments(true));
+    $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $this->processor->method('sanitizeText')->willReturnCallback(static fn (?string $text): ?string => $text);
+    $this->processor->method('addComment')->willReturn(new UserComment());
+    $this->response_manager->method('createCommentResponse')->willReturn(new StudioCommentResponse());
+
+    $api = $this->createApi(
+      comment_burst: new RateLimiterFactory(['id' => 'comment-burst', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 minute'], new InMemoryStorage()),
+    );
+
+    $headers = [];
+    $code = 200;
+    $api->studiosIdCommentsPost('studio-1', new StudioCommentCreateRequest(['message' => '   ']), 'en', $code, $headers);
+    self::assertSame(Response::HTTP_BAD_REQUEST, $code);
+
+    $code = 200;
+    $api->studiosIdCommentsPost('studio-1', new StudioCommentCreateRequest(['message' => 'Valid comment']), 'en', $code, $headers);
+    self::assertSame(Response::HTTP_CREATED, $code);
   }
 
   #[Group('unit')]
