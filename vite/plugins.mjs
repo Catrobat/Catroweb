@@ -57,6 +57,9 @@ const PURGE_SAFELIST = [
 ]
 
 export function purgeCssPlugin({ rootDir }) {
+  // PurgeCSS passes content patterns and CSS paths to fast-glob, which treats backslashes as escapes.
+  const toGlobPath = (filePath) => filePath.replaceAll(path.sep, '/')
+
   return {
     name: 'purgecss-post',
     apply: ({ mode }) => mode === 'production' && 'build',
@@ -70,12 +73,12 @@ export function purgeCssPlugin({ rootDir }) {
 
       const result = await new PurgeCSS().purge({
         content: [
-          path.resolve(rootDir, 'templates/**/*.html.twig'),
-          path.resolve(rootDir, 'assets/**/*.js'),
+          'templates/**/*.html.twig',
+          'assets/**/*.js',
           // Classes used only inside inlined SVGs (achievement popup, badge stars)
-          path.resolve(rootDir, 'assets/**/*.svg'),
-        ],
-        css: cssFiles,
+          'assets/**/*.svg',
+        ].map((pattern) => toGlobPath(path.resolve(rootDir, pattern))),
+        css: cssFiles.map(toGlobPath),
         safelist: { standard: PURGE_SAFELIST },
         defaultExtractor: (content) => content.match(/[\w-/:]+(?<!:)/g) || [],
       })
