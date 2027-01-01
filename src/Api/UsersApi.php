@@ -359,12 +359,6 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
   public function usersResetPasswordPost(ResetPasswordRequest $reset_password_request, string $accept_language, int &$responseCode, array &$responseHeaders): array|object|null
   {
     $ip = $this->request_stack->getCurrentRequest()?->getClientIp() ?? 'unknown';
-    if (null === $this->checkIpRateLimit($ip, $this->passwordResetBurstLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return null;
-    }
-
     $validation_wrapper = $this->facade->getRequestValidator()->validateResetPasswordRequest($reset_password_request, $accept_language);
 
     if ($validation_wrapper->hasError()) {
@@ -374,6 +368,13 @@ class UsersApi extends AbstractApiController implements UsersApiInterface
       $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
 
       return $error_response;
+    }
+
+    // Consume the token only once the input is valid, but before the captcha, so failed captchas stay limited.
+    if (null === $this->checkIpRateLimit($ip, $this->passwordResetBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return null;
     }
 
     $captchaResult = $this->captchaVerifier->verify($reset_password_request->getCaptchaToken(), $ip);
