@@ -274,6 +274,19 @@ consent:
     message: 'تشکر! حساب %username% اکنون به‌طور کامل فعال است.'
     continueButton: 'کشف پروژه‌ها'
 parent:
+  flash:
+    invalidEmail: "لطفاً یک نشانی ایمیل معتبر وارد کن."
+    invalidLink: "این پیوند نامعتبر است یا منقضی شده است. لطفاً پیوند تازه‌ای درخواست کن."
+    noAccounts: "هیچ حسابی برای این نشانی ایمیل پیدا نشد."
+    invalidRequest: "درخواست نامعتبر است. لطفاً دوباره تلاش کن."
+    accountNotFound: "حساب پیدا نشد."
+    sessionExpired: "نشست تو منقضی شده است. لطفاً پیوند تازه‌ای درخواست کن."
+    consentRevoked: "رضایت برای %username% پس گرفته شد. امکانات این حساب اکنون محدود است."
+    consentGranted: "رضایت برای %username% اعلام شد."
+    accountDeleted: "حساب %username% برای همیشه حذف شد."
+    invalidConsentLink: "پیوند رضایت نامعتبر است."
+    userNotFound: "کاربر پیدا نشد."
+    consentLinkExpired: "این پیوند رضایت نامعتبر است یا منقضی شده است. لطفاً از صفحهٔ در انتظار رضایت، پیوند تازه‌ای درخواست کن."
   footer:
     link: 'والدین و سرپرستان'
   info:

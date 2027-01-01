@@ -275,6 +275,19 @@ consent:
     message: 'Cảm ơn bạn! Tài khoản của %username% giờ đã được kích hoạt đầy đủ.'
     continueButton: 'Khám phá dự án'
 parent:
+  flash:
+    invalidEmail: "Vui lòng nhập địa chỉ email hợp lệ."
+    invalidLink: "Liên kết này không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới."
+    noAccounts: "Không tìm thấy tài khoản nào cho địa chỉ email này."
+    invalidRequest: "Yêu cầu không hợp lệ. Vui lòng thử lại."
+    accountNotFound: "Không tìm thấy tài khoản."
+    sessionExpired: "Phiên của bạn đã hết hạn. Vui lòng yêu cầu liên kết mới."
+    consentRevoked: "Đã rút lại sự đồng ý cho %username%. Tài khoản hiện bị giới hạn chức năng."
+    consentGranted: "Đã đồng ý cho %username%."
+    accountDeleted: "Tài khoản của %username% đã bị xóa vĩnh viễn."
+    invalidConsentLink: "Liên kết đồng ý không hợp lệ."
+    userNotFound: "Không tìm thấy người dùng."
+    consentLinkExpired: "Liên kết đồng ý này không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới từ trang chờ đồng ý."
   footer:
     link: 'Phụ huynh & người giám hộ'
   info:

@@ -257,6 +257,19 @@ consent:
     message: 'Daalụ! Akaụntụ %username% na-arụ ọrụ zuru oke ugbu a.'
     continueButton: 'Chọpụta ọrụ'
 parent:
+  flash:
+    invalidEmail: "Biko tinye adreesị email ziri ezi."
+    invalidLink: "Njikọ a ezighị ezi ma ọ bụ oge ya agwụla. Biko rịọ nke ọhụrụ."
+    noAccounts: "Ahụghị akaụntụ ọ bụla maka adreesị email a."
+    invalidRequest: "Arịrịọ ezighị ezi. Biko nwaa ọzọ."
+    accountNotFound: "Ahụghị akaụntụ ahụ."
+    sessionExpired: "Oge nnọkọ gị agwụla. Biko rịọ njikọ ọhụrụ."
+    consentRevoked: "Akagbuola nkwenye maka %username%. Ọrụ akaụntụ ahụ nwere ókè ugbu a."
+    consentGranted: "Enyela nkwenye maka %username%."
+    accountDeleted: "Ehichapụla akaụntụ %username% kpamkpam."
+    invalidConsentLink: "Njikọ nkwenye ezighị ezi."
+    userNotFound: "Ahụghị onye ọrụ ahụ."
+    consentLinkExpired: "Njikọ nkwenye a ezighị ezi ma ọ bụ oge ya agwụla. Biko rịọ nke ọhụrụ site na ibe na-eche nkwenye."
   footer:
     link: 'Nne na nna & ndị nlekọta'
   info:

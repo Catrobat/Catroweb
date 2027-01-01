@@ -274,6 +274,19 @@ consent:
     message: "Faleminderit! Llogaria e %username% tani është plotësisht e aktivizuar."
     continueButton: "Zbulo projekte"
 parent:
+  flash:
+    invalidEmail: "Shkruaj një adresë emaili të vlefshme."
+    invalidLink: "Kjo lidhje është e pavlefshme ose ka skaduar. Kërko një të re."
+    noAccounts: "Nuk u gjet asnjë llogari për këtë adresë emaili."
+    invalidRequest: "Kërkesë e pavlefshme. Provo përsëri."
+    accountNotFound: "Llogaria nuk u gjet."
+    sessionExpired: "Sesioni yt ka skaduar. Kërko një lidhje të re."
+    consentRevoked: "Pëlqimi për %username% u tërhoq. Llogaria tani ka funksione të kufizuara."
+    consentGranted: "Pëlqimi për %username% u dha."
+    accountDeleted: "Llogaria e %username% u fshi përgjithmonë."
+    invalidConsentLink: "Lidhje pëlqimi e pavlefshme."
+    userNotFound: "Përdoruesi nuk u gjet."
+    consentLinkExpired: "Kjo lidhje pëlqimi është e pavlefshme ose ka skaduar. Kërko një të re nga faqja në pritje të pëlqimit."
   footer:
     link: "Prindër dhe kujdestarë"
   info:

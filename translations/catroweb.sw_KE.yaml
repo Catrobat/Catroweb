@@ -257,6 +257,19 @@ consent:
     message: "Asante! Akaunti ya %username% sasa imewezeshwa kikamilifu."
     continueButton: "Gundua miradi"
 parent:
+  flash:
+    invalidEmail: "Tafadhali weka anwani sahihi ya barua pepe."
+    invalidLink: "Kiungo hiki si sahihi au muda wake umeisha. Tafadhali omba kipya."
+    noAccounts: "Hakuna akaunti zilizopatikana kwa anwani hii ya barua pepe."
+    invalidRequest: "Ombi si sahihi. Tafadhali jaribu tena."
+    accountNotFound: "Akaunti haikupatikana."
+    sessionExpired: "Muda wa kipindi chako umeisha. Tafadhali omba kiungo kipya."
+    consentRevoked: "Idhini ya %username% imebatilishwa. Vipengele vya akaunti sasa vimepunguzwa."
+    consentGranted: "Idhini imetolewa kwa %username%."
+    accountDeleted: "Akaunti ya %username% imefutwa kabisa."
+    invalidConsentLink: "Kiungo cha idhini si sahihi."
+    userNotFound: "Mtumiaji hakupatikana."
+    consentLinkExpired: "Kiungo hiki cha idhini si sahihi au muda wake umeisha. Tafadhali omba kipya kutoka kwenye ukurasa unaosubiri idhini."
   footer:
     link: "Wazazi na Walezi"
   info:

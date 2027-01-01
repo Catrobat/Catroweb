@@ -258,6 +258,19 @@ consent:
     message: 'ਧੰਨਵਾਦ! %username% ਦਾ ਖਾਤਾ ਹੁਣ ਪੂਰੀ ਤਰ੍ਹਾਂ ਚਾਲੂ ਹੈ।'
     continueButton: 'ਪ੍ਰੋਜੈਕਟ ਖੋਜ'
 parent:
+  flash:
+    invalidEmail: "ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਸਹੀ ਈਮੇਲ ਪਤਾ ਦਰਜ ਕਰ।"
+    invalidLink: "ਇਹ ਲਿੰਕ ਗਲਤ ਹੈ ਜਾਂ ਇਸ ਦੀ ਮਿਆਦ ਖਤਮ ਹੋ ਗਈ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਨਵਾਂ ਲਿੰਕ ਮੰਗ।"
+    noAccounts: "ਇਸ ਈਮੇਲ ਪਤੇ ਲਈ ਕੋਈ ਖਾਤਾ ਨਹੀਂ ਮਿਲਿਆ।"
+    invalidRequest: "ਗਲਤ ਬੇਨਤੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰ।"
+    accountNotFound: "ਖਾਤਾ ਨਹੀਂ ਮਿਲਿਆ।"
+    sessionExpired: "ਤੇਰਾ ਸੈਸ਼ਨ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਨਵਾਂ ਲਿੰਕ ਮੰਗ।"
+    consentRevoked: "%username% ਲਈ ਸਹਿਮਤੀ ਵਾਪਸ ਲੈ ਲਈ ਗਈ ਹੈ। ਖਾਤੇ ਦੀਆਂ ਸਹੂਲਤਾਂ ਹੁਣ ਸੀਮਤ ਹਨ।"
+    consentGranted: "%username% ਲਈ ਸਹਿਮਤੀ ਦੇ ਦਿੱਤੀ ਗਈ ਹੈ।"
+    accountDeleted: "%username% ਦਾ ਖਾਤਾ ਪੱਕੇ ਤੌਰ 'ਤੇ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ ਹੈ।"
+    invalidConsentLink: "ਗਲਤ ਸਹਿਮਤੀ ਲਿੰਕ।"
+    userNotFound: "ਵਰਤੋਂਕਾਰ ਨਹੀਂ ਮਿਲਿਆ।"
+    consentLinkExpired: "ਇਹ ਸਹਿਮਤੀ ਲਿੰਕ ਗਲਤ ਹੈ ਜਾਂ ਇਸ ਦੀ ਮਿਆਦ ਖਤਮ ਹੋ ਗਈ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਸਹਿਮਤੀ ਦੀ ਉਡੀਕ ਵਾਲੇ ਪੰਨੇ ਤੋਂ ਨਵਾਂ ਲਿੰਕ ਮੰਗ।"
   footer:
     link: 'ਮਾਪੇ ਅਤੇ ਸਰਪ੍ਰਸਤ'
   info:

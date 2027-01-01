@@ -257,6 +257,19 @@ consent:
     message: "謝謝你！%username% 的帳號現在已完全啟用。"
     continueButton: "探索專案"
 parent:
+  flash:
+    invalidEmail: "請輸入有效的電子郵件地址。"
+    invalidLink: "此連結無效或已過期。請重新申請。"
+    noAccounts: "找不到與此電子郵件地址相關聯的帳號。"
+    invalidRequest: "無效的請求。請再試一次。"
+    accountNotFound: "找不到帳號。"
+    sessionExpired: "你的工作階段已過期。請申請新的連結。"
+    consentRevoked: "已撤回對 %username% 的同意。該帳號的功能現在受到限制。"
+    consentGranted: "已同意 %username% 使用帳號。"
+    accountDeleted: "%username% 的帳號已永久刪除。"
+    invalidConsentLink: "無效的同意連結。"
+    userNotFound: "找不到使用者。"
+    consentLinkExpired: "此同意連結無效或已過期。請在等待同意頁面重新申請。"
   footer:
     link: "家長與監護人"
   info:

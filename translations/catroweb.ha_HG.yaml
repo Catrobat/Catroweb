@@ -257,6 +257,19 @@ consent:
     message: "Na gode! An kunna asusun %username% gaba ɗaya yanzu."
     continueButton: "Gano ayyuka"
 parent:
+  flash:
+    invalidEmail: "Da fatan ka shigar da adireshin imel mai inganci."
+    invalidLink: "Wannan mahaɗin bai inganta ba ko lokacinsa ya ƙare. Da fatan ka nemi sabo."
+    noAccounts: "Ba a sami asusu ba don wannan adireshin imel."
+    invalidRequest: "Buƙata mara inganci. Da fatan ka sake gwadawa."
+    accountNotFound: "Ba a sami asusun ba."
+    sessionExpired: "Zamanka ya ƙare. Da fatan ka nemi sabon mahaɗi."
+    consentRevoked: "An janye izini ga %username%. Yanzu an taƙaita ayyukan asusun."
+    consentGranted: "An ba da izini ga %username%."
+    accountDeleted: "An goge asusun %username% gaba ɗaya."
+    invalidConsentLink: "Mahaɗin izini mara inganci."
+    userNotFound: "Ba a sami mai amfani ba."
+    consentLinkExpired: "Wannan mahaɗin izini bai inganta ba ko lokacinsa ya ƙare. Da fatan ka nemi sabo daga shafin jiran izini."
   footer:
     link: "Iyaye & Masu Kula"
   info:

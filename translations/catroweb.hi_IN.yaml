@@ -257,6 +257,19 @@ consent:
     message: "धन्यवाद! %username% का खाता अब पूरी तरह सक्रिय है।"
     continueButton: "प्रोजेक्ट खोजो"
 parent:
+  flash:
+    invalidEmail: "कृपया एक मान्य ईमेल पता दर्ज करो।"
+    invalidLink: "यह लिंक अमान्य है या इसकी समय-सीमा खत्म हो गई है। कृपया नया लिंक माँगो।"
+    noAccounts: "इस ईमेल पते के लिए कोई खाता नहीं मिला।"
+    invalidRequest: "अमान्य अनुरोध। कृपया फिर से कोशिश करो।"
+    accountNotFound: "खाता नहीं मिला।"
+    sessionExpired: "तुम्हारा सत्र समाप्त हो गया है। कृपया नया लिंक माँगो।"
+    consentRevoked: "%username% के लिए सहमति वापस ले ली गई है। अब खाते की सुविधाएँ सीमित हैं।"
+    consentGranted: "%username% के लिए सहमति दे दी गई है।"
+    accountDeleted: "%username% का खाता हमेशा के लिए हटा दिया गया है।"
+    invalidConsentLink: "अमान्य सहमति लिंक।"
+    userNotFound: "उपयोगकर्ता नहीं मिला।"
+    consentLinkExpired: "यह सहमति लिंक अमान्य है या इसकी समय-सीमा खत्म हो गई है। कृपया सहमति की प्रतीक्षा वाले पेज से नया लिंक माँगो।"
   footer:
     link: "माता-पिता और अभिभावक"
   info:

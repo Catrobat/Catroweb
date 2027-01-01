@@ -274,6 +274,19 @@ consent:
     message: "Tak! %username%s konto er nu fuldt aktiveret."
     continueButton: "Opdag projekter"
 parent:
+  flash:
+    invalidEmail: "Indtast en gyldig e-mailadresse."
+    invalidLink: "Dette link er ugyldigt eller udløbet. Anmod om et nyt."
+    noAccounts: "Der blev ikke fundet nogen konti for denne e-mailadresse."
+    invalidRequest: "Ugyldig anmodning. Prøv igen."
+    accountNotFound: "Kontoen blev ikke fundet."
+    sessionExpired: "Din session er udløbet. Anmod om et nyt link."
+    consentRevoked: "Samtykket for %username% er trukket tilbage. Kontoen har nu begrænsede funktioner."
+    consentGranted: "Der er givet samtykke for %username%."
+    accountDeleted: "Kontoen for %username% er slettet permanent."
+    invalidConsentLink: "Ugyldigt samtykkelink."
+    userNotFound: "Brugeren blev ikke fundet."
+    consentLinkExpired: "Dette samtykkelink er ugyldigt eller udløbet. Anmod om et nyt fra siden, der afventer samtykke."
   footer:
     link: "Forældre og værger"
   info:

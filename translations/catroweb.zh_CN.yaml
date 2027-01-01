@@ -257,6 +257,19 @@ consent:
     message: "谢谢！%username% 的帐户现已完全激活。"
     continueButton: "发现项目"
 parent:
+  flash:
+    invalidEmail: "请输入有效的电子邮件地址。"
+    invalidLink: "此链接无效或已过期。请重新申请。"
+    noAccounts: "未找到与此电子邮件地址关联的帐户。"
+    invalidRequest: "无效的请求。请重试。"
+    accountNotFound: "未找到帐户。"
+    sessionExpired: "您的会话已过期。请申请新链接。"
+    consentRevoked: "已撤回对 %username% 的同意。该帐户的功能现在受到限制。"
+    consentGranted: "已同意 %username% 使用帐户。"
+    accountDeleted: "%username% 的帐户已永久删除。"
+    invalidConsentLink: "无效的同意链接。"
+    userNotFound: "未找到用户。"
+    consentLinkExpired: "此同意链接无效或已过期。请在等待同意页面重新申请。"
   footer:
     link: "家长与监护人"
   info:

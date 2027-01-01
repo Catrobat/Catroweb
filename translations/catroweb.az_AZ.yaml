@@ -274,6 +274,19 @@ consent:
     message: 'Təşəkkürlər! %username% istifadəçisinin hesabı indi tam aktivdir.'
     continueButton: 'Layihələri kəşf et'
 parent:
+  flash:
+    invalidEmail: "Zəhmət olmasa, düzgün e-poçt ünvanı daxil et."
+    invalidLink: "Bu keçid etibarsızdır və ya vaxtı bitib. Zəhmət olmasa, yenisini istə."
+    noAccounts: "Bu e-poçt ünvanı üçün heç bir hesab tapılmadı."
+    invalidRequest: "Yanlış sorğu. Zəhmət olmasa, yenidən cəhd et."
+    accountNotFound: "Hesab tapılmadı."
+    sessionExpired: "Sessiyanın vaxtı bitdi. Zəhmət olmasa, yeni keçid istə."
+    consentRevoked: "%username% üçün razılıq geri götürüldü. Hesabın imkanları indi məhduddur."
+    consentGranted: "%username% üçün razılıq verildi."
+    accountDeleted: "%username% hesabı həmişəlik silindi."
+    invalidConsentLink: "Yanlış razılıq keçidi."
+    userNotFound: "İstifadəçi tapılmadı."
+    consentLinkExpired: "Bu razılıq keçidi etibarsızdır və ya vaxtı bitib. Zəhmət olmasa, razılıq gözləyən səhifədən yenisini istə."
   footer:
     link: 'Valideynlər və qəyyumlar'
   info:

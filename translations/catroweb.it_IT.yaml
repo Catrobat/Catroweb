@@ -274,6 +274,19 @@ consent:
     message: 'Grazie! L''account di %username% è ora completamente attivato.'
     continueButton: 'Scopri i progetti'
 parent:
+  flash:
+    invalidEmail: "Inserisci un indirizzo email valido."
+    invalidLink: "Questo link non è valido o è scaduto. Richiedine uno nuovo."
+    noAccounts: "Nessun account trovato per questo indirizzo email."
+    invalidRequest: "Richiesta non valida. Riprova."
+    accountNotFound: "Account non trovato."
+    sessionExpired: "La tua sessione è scaduta. Richiedi un nuovo link."
+    consentRevoked: "Il consenso per %username% è stato revocato. Ora l'account ha funzionalità limitate."
+    consentGranted: "Il consenso per %username% è stato concesso."
+    accountDeleted: "L'account di %username% è stato eliminato definitivamente."
+    invalidConsentLink: "Link di consenso non valido."
+    userNotFound: "Utente non trovato."
+    consentLinkExpired: "Questo link di consenso non è valido o è scaduto. Richiedine uno nuovo dalla pagina di attesa del consenso."
   footer:
     link: 'Genitori e tutori'
   info:

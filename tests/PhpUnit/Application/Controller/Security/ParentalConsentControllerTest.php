@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\InvalidSignatureException;
 use SymfonyCasts\Bundle\VerifyEmail\Model\VerifyEmailSignatureComponents;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
@@ -37,7 +38,7 @@ final class ParentalConsentControllerTest extends TestCase
     $response = $this->createController($request)->confirmConsent($request);
 
     $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
-    $this->assertSame(['Invalid consent link.'], $this->getSnackbarFlashes($request));
+    $this->assertSame(['catroweb:parent.flash.invalidConsentLink'], $this->getSnackbarFlashes($request));
     $this->assertSame([], $this->getErrorFlashes($request));
   }
 
@@ -52,7 +53,7 @@ final class ParentalConsentControllerTest extends TestCase
     $response = $this->createController($request, user_repository: $user_repository)->confirmConsent($request);
 
     $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
-    $this->assertSame(['User not found.'], $this->getSnackbarFlashes($request));
+    $this->assertSame(['catroweb:parent.flash.userNotFound'], $this->getSnackbarFlashes($request));
     $this->assertSame([], $this->getErrorFlashes($request));
   }
 
@@ -90,9 +91,7 @@ final class ParentalConsentControllerTest extends TestCase
     $response = $this->createController($request, $verify_email_helper, $user_repository)->confirmConsent($request);
 
     $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
-    $this->assertSame([
-      'This consent link is invalid or has expired. Please request a new one from the consent-pending page.',
-    ], $this->getSnackbarFlashes($request));
+    $this->assertSame(['catroweb:parent.flash.consentLinkExpired'], $this->getSnackbarFlashes($request));
     $this->assertSame([], $this->getErrorFlashes($request));
   }
 
@@ -101,11 +100,17 @@ final class ParentalConsentControllerTest extends TestCase
     ?VerifyEmailHelperInterface $verify_email_helper = null,
     ?UserRepository $user_repository = null,
   ): ParentalConsentController {
+    $translator = $this->createStub(TranslatorInterface::class);
+    $translator->method('trans')->willReturnCallback(
+      static fn (string $id, array $parameters, string $domain): string => trim($domain.':'.$id.' '.implode(' ', $parameters))
+    );
+
     $controller = new ParentalConsentController(
       $verify_email_helper ?? $this->createStub(VerifyEmailHelperInterface::class),
       $this->createStub(ParentalConsentService::class),
       $user_repository ?? $this->createStub(UserRepository::class),
       new NullLogger(),
+      $translator,
     );
 
     $router = $this->createStub(UrlGeneratorInterface::class);
