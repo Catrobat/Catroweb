@@ -7242,16 +7242,16 @@
         },
         {
             "name": "symfony/doctrine-messenger",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/doctrine-messenger.git",
-                "reference": "c4079178f6fee82990e4c2ef848b8e15809bd235"
+                "reference": "c0a0d5a33b0727cf76c097cfe42b6b9a83c43883"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/doctrine-messenger/zipball/c4079178f6fee82990e4c2ef848b8e15809bd235",
-                "reference": "c4079178f6fee82990e4c2ef848b8e15809bd235",
+                "url": "https://api.github.com/repos/symfony/doctrine-messenger/zipball/c0a0d5a33b0727cf76c097cfe42b6b9a83c43883",
+                "reference": "c0a0d5a33b0727cf76c097cfe42b6b9a83c43883",
                 "shasum": ""
             },
             "require": {
@@ -7293,7 +7293,7 @@
             "description": "Symfony Doctrine Messenger Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/doctrine-messenger/tree/v8.2.2"
+                "source": "https://github.com/symfony/doctrine-messenger/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -7313,7 +7313,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-14T11:32:11+00:00"
+            "time": "2026-12-28T20:21:39+00:00"
         },
         {
             "name": "symfony/dotenv",
@@ -8583,16 +8583,16 @@
         },
         {
             "name": "symfony/intl",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/intl.git",
-                "reference": "5e80f100e89892c34a0234efd6020ade6b89cad2"
+                "reference": "1d0a62ecfef4e7cbc7ec6b8fb45a0220e70effff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/intl/zipball/5e80f100e89892c34a0234efd6020ade6b89cad2",
-                "reference": "5e80f100e89892c34a0234efd6020ade6b89cad2",
+                "url": "https://api.github.com/repos/symfony/intl/zipball/1d0a62ecfef4e7cbc7ec6b8fb45a0220e70effff",
+                "reference": "1d0a62ecfef4e7cbc7ec6b8fb45a0220e70effff",
                 "shasum": ""
             },
             "require": {
@@ -8648,7 +8648,7 @@
                 "localization"
             ],
             "support": {
-                "source": "https://github.com/symfony/intl/tree/v8.2.2"
+                "source": "https://github.com/symfony/intl/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -8668,7 +8668,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-14T11:32:11+00:00"
+            "time": "2026-12-28T20:21:39+00:00"
         },
         {
             "name": "symfony/lock",
@@ -8849,16 +8849,16 @@
         },
         {
             "name": "symfony/messenger",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/messenger.git",
-                "reference": "992005f5d5151a54027bc852dccf2870d1353229"
+                "reference": "e3dd54289bec597c505ad375932385ca52ee58b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/messenger/zipball/992005f5d5151a54027bc852dccf2870d1353229",
-                "reference": "992005f5d5151a54027bc852dccf2870d1353229",
+                "url": "https://api.github.com/repos/symfony/messenger/zipball/e3dd54289bec597c505ad375932385ca52ee58b0",
+                "reference": "e3dd54289bec597c505ad375932385ca52ee58b0",
                 "shasum": ""
             },
             "require": {
@@ -8874,6 +8874,7 @@
                 "symfony/event-dispatcher": "<8.2",
                 "symfony/event-dispatcher-contracts": "<2.5",
                 "symfony/lock": "<7.4",
+                "symfony/rate-limiter": "<7.4.24|>=8.0,<8.1.12",
                 "symfony/routing": "<8.2",
                 "symfony/serializer": "<7.4.4|>=8.0,<8.0.4",
                 "symfony/service-contracts": "<3.7.1"
@@ -8926,7 +8927,7 @@
             "description": "Helps applications send and receive messages to/from other applications or via message queues",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/messenger/tree/v8.2.2"
+                "source": "https://github.com/symfony/messenger/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -8946,20 +8947,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-14T21:58:48+00:00"
+            "time": "2026-12-30T08:27:25+00:00"
         },
         {
             "name": "symfony/mime",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mime.git",
-                "reference": "22111da90250ee557ebd67161ae7e66cb7b95f90"
+                "reference": "f42731916f2706b42e3f8081f30eabb445508380"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mime/zipball/22111da90250ee557ebd67161ae7e66cb7b95f90",
-                "reference": "22111da90250ee557ebd67161ae7e66cb7b95f90",
+                "url": "https://api.github.com/repos/symfony/mime/zipball/f42731916f2706b42e3f8081f30eabb445508380",
+                "reference": "f42731916f2706b42e3f8081f30eabb445508380",
                 "shasum": ""
             },
             "require": {
@@ -9019,7 +9020,7 @@
                 "mime-type"
             ],
             "support": {
-                "source": "https://github.com/symfony/mime/tree/v8.2.2"
+                "source": "https://github.com/symfony/mime/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -9039,7 +9040,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T07:35:04+00:00"
+            "time": "2026-12-28T20:21:39+00:00"
         },
         {
             "name": "symfony/monolog-bridge",
@@ -10954,16 +10955,16 @@
         },
         {
             "name": "symfony/security-bundle",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-bundle.git",
-                "reference": "24bbcceab5f97782a550d10dd1f3542f03babd4b"
+                "reference": "c860cd015489a4abec2c24239994d9bc389a8b9e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-bundle/zipball/24bbcceab5f97782a550d10dd1f3542f03babd4b",
-                "reference": "24bbcceab5f97782a550d10dd1f3542f03babd4b",
+                "url": "https://api.github.com/repos/symfony/security-bundle/zipball/c860cd015489a4abec2c24239994d9bc389a8b9e",
+                "reference": "c860cd015489a4abec2c24239994d9bc389a8b9e",
                 "shasum": ""
             },
             "require": {
@@ -10980,7 +10981,7 @@
                 "symfony/password-hasher": "^7.4|^8.0",
                 "symfony/security-core": "^8.2.2",
                 "symfony/security-csrf": "^8.2",
-                "symfony/security-http": "^8.2.2",
+                "symfony/security-http": "^8.2.3",
                 "symfony/service-contracts": "^2.5|^3"
             },
             "conflict": {
@@ -11037,7 +11038,7 @@
             "description": "Provides a tight integration of the Security component into the Symfony full-stack framework",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-bundle/tree/v8.2.2"
+                "source": "https://github.com/symfony/security-bundle/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -11057,20 +11058,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T06:51:10+00:00"
+            "time": "2026-12-28T20:21:39+00:00"
         },
         {
             "name": "symfony/security-core",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-core.git",
-                "reference": "f2000fe26901772676bf4f12553b94d87a79ff13"
+                "reference": "38c107481bf15c5c4a66834fae4dd74fdd179fd7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-core/zipball/f2000fe26901772676bf4f12553b94d87a79ff13",
-                "reference": "f2000fe26901772676bf4f12553b94d87a79ff13",
+                "url": "https://api.github.com/repos/symfony/security-core/zipball/38c107481bf15c5c4a66834fae4dd74fdd179fd7",
+                "reference": "38c107481bf15c5c4a66834fae4dd74fdd179fd7",
                 "shasum": ""
             },
             "require": {
@@ -11122,7 +11123,7 @@
             "description": "Symfony Security Component - Core Library",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-core/tree/v8.2.2"
+                "source": "https://github.com/symfony/security-core/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -11142,7 +11143,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T06:51:10+00:00"
+            "time": "2026-12-29T20:32:30+00:00"
         },
         {
             "name": "symfony/security-csrf",
@@ -11219,16 +11220,16 @@
         },
         {
             "name": "symfony/security-http",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/security-http.git",
-                "reference": "4978fc0cdd6b8520b1855436dac0d25b8dc2a9bb"
+                "reference": "0dfb8074a793165c1981f4a430688ed8eb1823bf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/security-http/zipball/4978fc0cdd6b8520b1855436dac0d25b8dc2a9bb",
-                "reference": "4978fc0cdd6b8520b1855436dac0d25b8dc2a9bb",
+                "url": "https://api.github.com/repos/symfony/security-http/zipball/0dfb8074a793165c1981f4a430688ed8eb1823bf",
+                "reference": "0dfb8074a793165c1981f4a430688ed8eb1823bf",
                 "shasum": ""
             },
             "require": {
@@ -11288,7 +11289,7 @@
             "description": "Symfony Security Component - HTTP Integration",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/security-http/tree/v8.2.2"
+                "source": "https://github.com/symfony/security-http/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -11308,7 +11309,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T06:51:10+00:00"
+            "time": "2026-12-29T04:05:50+00:00"
         },
         {
             "name": "symfony/serializer",
@@ -19561,21 +19562,21 @@
         },
         {
             "name": "symfony/browser-kit",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/browser-kit.git",
-                "reference": "e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80"
+                "reference": "564dcffa214b5eeb064fc04d544a83e3fa377aa2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/browser-kit/zipball/e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80",
-                "reference": "e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80",
+                "url": "https://api.github.com/repos/symfony/browser-kit/zipball/564dcffa214b5eeb064fc04d544a83e3fa377aa2",
+                "reference": "564dcffa214b5eeb064fc04d544a83e3fa377aa2",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4.1",
-                "symfony/dom-crawler": "^7.4|^8.0"
+                "symfony/dom-crawler": "^7.4.22|^8.1.10"
             },
             "conflict": {
                 "symfony/http-client": "<7.4.24|>=8.0,<8.1.12"
@@ -19613,7 +19614,7 @@
             "description": "Simulates the behavior of a web browser, allowing you to make requests, click on links and submit forms programmatically",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/browser-kit/tree/v8.2.2"
+                "source": "https://github.com/symfony/browser-kit/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -19633,7 +19634,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T18:50:07+00:00"
+            "time": "2026-12-28T20:21:39+00:00"
         },
         {
             "name": "symfony/css-selector",
@@ -19706,16 +19707,16 @@
         },
         {
             "name": "symfony/dom-crawler",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/dom-crawler.git",
-                "reference": "e4fab5f834ac14322d5eb16ddbd010101a61cf9d"
+                "reference": "290646cd436bc41087ed07c3fab23e1fad63b195"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/dom-crawler/zipball/e4fab5f834ac14322d5eb16ddbd010101a61cf9d",
-                "reference": "e4fab5f834ac14322d5eb16ddbd010101a61cf9d",
+                "url": "https://api.github.com/repos/symfony/dom-crawler/zipball/290646cd436bc41087ed07c3fab23e1fad63b195",
+                "reference": "290646cd436bc41087ed07c3fab23e1fad63b195",
                 "shasum": ""
             },
             "require": {
@@ -19752,7 +19753,7 @@
             "description": "Eases DOM navigation for HTML and XML documents",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/dom-crawler/tree/v8.2.2"
+                "source": "https://github.com/symfony/dom-crawler/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -19772,7 +19773,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T18:50:07+00:00"
+            "time": "2026-12-28T20:21:39+00:00"
         },
         {
             "name": "symfony/maker-bundle",
