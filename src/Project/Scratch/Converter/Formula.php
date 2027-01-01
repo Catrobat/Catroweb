@@ -9,6 +9,12 @@ namespace App\Project\Scratch\Converter;
  */
 final class Formula
 {
+  /** How many formula nodes this is, with everything in it. */
+  public readonly int $size;
+
+  /** The length of all names, texts and numbers in it. */
+  public readonly int $text_bytes;
+
   /** Binary operator priorities from Catroid's Operators.java; used to place BRACKET nodes. */
   private const array PRIORITY = [
     'LOGICAL_OR' => 1, 'LOGICAL_AND' => 2,
@@ -26,6 +32,8 @@ final class Formula
     private readonly ?Formula $right = null,
     private readonly array $extra = [],
   ) {
+    $this->size = 1 + ($left->size ?? 0) + ($right->size ?? 0) + array_sum(array_map(static fn (self $formula): int => $formula->size, $extra));
+    $this->text_bytes = \strlen($value ?? '') + ($left->text_bytes ?? 0) + ($right->text_bytes ?? 0) + array_sum(array_map(static fn (self $formula): int => $formula->text_bytes, $extra));
   }
 
   /** A literal from Scratch: numbers become NUMBER (negatives as unary MINUS), everything else STRING. */
@@ -135,6 +143,49 @@ final class Formula
     }
 
     return $element;
+  }
+
+  public function isVariable(): bool
+  {
+    return 'USER_VARIABLE' === $this->type;
+  }
+
+  /**
+   * The value as Scratch writes it, for reading its letters. Every number Catroid calculates is a double, and LETTER and
+   * LENGTH take it with its decimal point: 42 has the four letters "42.0". JOIN leaves the ".0" out, but it also makes
+   * "2.5" of the text "2.50", so text stays as it is. A variable can hold either; Catroid's LENGTH knows which.
+   * A custom block's input is text already, see BlockConverter::textInputs().
+   * ponytail: a list item can hold either, too, and loses that last zero. Numbers from 10 million on stay Java's.
+   */
+  public function asText(bool $to_calculate = false): self
+  {
+    return match (true) {
+      $this->isVariable() => $this->variableAsText($to_calculate),
+      \in_array($this->type, ['STRING', 'NUMBER', 'USER_DEFINED_BRICK_INPUT'], true),
+      'SENSOR' === $this->type && \in_array($this->value, ['OBJECT_LOOK_NAME', 'OBJECT_BACKGROUND_NAME'], true),
+      'FUNCTION' === $this->type && \in_array($this->value, ['JOIN', 'LETTER'], true) => $this,
+      default => self::fn('JOIN', $this, self::string('')),
+    };
+  }
+
+  /**
+   * The text in a variable, up to its LENGTH: that doesn't count the ".0" of a number. But it is 8 for 12345678, which Java
+   * writes as "1.2345678E7". Cut there, it is another number, so for calculations the ".0" is only left out if JOIN leaves it
+   * out, too. JOIN gets the first 30 letters, more than a number has, as a text can be long.
+   * This compares lengths and not the values: the browser player needs a millisecond to see that a text is no number.
+   */
+  private function variableAsText(bool $to_calculate): self
+  {
+    $start = fn (self $end): self => self::fn('SUBTEXT', self::number(1), $end, $this);
+    // In brackets, LENGTH counts all letters, but says 0 for NaN. SUBTEXT is empty if the text is shorter than its end.
+    $all = self::fn('MAX', self::number(3), self::fn('LENGTH', new self('BRACKET', null, null, $this)));
+    $length = self::fn('LENGTH', $this);
+    if ($to_calculate) {
+      $joined = self::fn('JOIN', $start(self::fn('MIN', $all, self::number(30))), self::string(''));
+      $length = self::fn('MAX', $length, self::fn('LENGTH', $joined));
+    }
+
+    return $start(self::fn('MIN', $all, $length));
   }
 
   /**
