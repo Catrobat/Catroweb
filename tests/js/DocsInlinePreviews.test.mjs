@@ -84,4 +84,5 @@ test('ordinary tutorial video activation still replaces the link with the embed'
   assert.equal(event.preventDefault.mock.callCount(), 1)
   assert.equal(iframe.src, 'https://www.youtube-nocookie.com/embed/video_id?autoplay=1')
   assert.equal(link.replaceWith.mock.callCount(), 1)
+  assert.equal(iframe.focus.mock.callCount(), 1)
 })
