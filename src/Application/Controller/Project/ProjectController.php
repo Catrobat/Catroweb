@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Controller\Project;
 
 use App\Api\Services\Projects\ProjectsRequestValidator;
+use App\Application\Controller\Security\LoginRedirectTrait;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ExtensionRepository;
@@ -26,6 +27,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ProjectController extends AbstractController
 {
+  use LoginRedirectTrait;
+
   public function __construct(
     private readonly ProjectManager $project_manager,
     private readonly ScreenshotRepository $screenshot_repository,
@@ -71,10 +74,10 @@ class ProjectController extends AbstractController
   }
 
   #[Route(path: '/project/upload', name: 'project_upload', methods: ['GET'], priority: 10)]
-  public function projectUpload(ResumableUploadStore $resumable_uploads): Response
+  public function projectUpload(Request $request, ResumableUploadStore $resumable_uploads): Response
   {
     if (!$this->getUser()) {
-      return $this->redirectToRoute('login');
+      return $this->redirectToLogin($request);
     }
 
     return $this->render('Project/ProjectUpload.html.twig', [
@@ -142,9 +145,7 @@ class ProjectController extends AbstractController
   {
     // Comments are only for logged-in users; the login leads back here.
     if (!$this->getUser()) {
-      $request->getSession()->set('catroweb_login_redirect', $request->getUri());
-
-      return $this->redirectToRoute('login');
+      return $this->redirectToLogin($request);
     }
 
     // A comment on a docs page or in a studio (linked from the moderation queue) is shown there.

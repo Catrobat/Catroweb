@@ -78,6 +78,30 @@ Feature:
     And I wait for the page to be loaded
     Then I should be on "/app/"
 
+  Scenario Outline: After logging in I should be on the page that asked me to log in
+    Given there are studios:
+      | id | name           | is_public |
+      | 1  | Private studio | false     |
+    And I am on "<page>"
+    And I wait for the page to be loaded
+    Then I should be on "/app/login"
+    And I fill in "_username" with "Catrobat"
+    And I fill in "_password" with "123456"
+    When I press "Login"
+    And I wait for the element "<element>" to be visible
+    Then I should be on "<page>"
+
+    Examples:
+      | page                  | element                  |
+      | /app/project/upload   | #upload-drop-zone        |
+      | /app/studio/create    | #studio-create-form      |
+      | /app/studio/1         | #studio-header           |
+      | /app/notifications    | .tab-pane.active         |
+      | /app/reports          | .tab-pane.active         |
+      | /app/achievements     | #unlocked-achievements   |
+      | /app/follower         | #follower-section        |
+      | /app/user             | #projects-tab            |
+
   Scenario: The password should be hidden as default behaviour
     Given I am on "/app/login"
     And I wait for the page to be loaded
