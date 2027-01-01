@@ -122,37 +122,62 @@ test('joining with a code tells a banned user from an unverified one', async () 
   assert.equal(elements['studio-join-with-code-submit'].disabled, false)
 })
 
-test('a refused cancellation of a join request is reported on the profile', async () => {
-  let click
-  elements['.js-profile-studios'] = {
-    dataset: {
-      transCancel: 'Cancel',
-      transCancelRequest: 'Cancel request',
-      transAccountSuspended: 'Suspended',
-    },
-  }
-  elements['studio-cards'] = {
-    after() {},
-    addEventListener: (_type, listener) => {
-      click = listener
-    },
-  }
-  await import('../../assets/User/ProfileStudios.js')
-  answer = (_url, options) =>
-    options.method === 'DELETE'
-      ? refusal('Your account has been suspended.')
-      : new Response(null, { status: 500 })
-  page.DOMContentLoaded()
-  await setImmediate()
+for (const [action, confirmText] of [
+  ['leave', 'Leave'],
+  ['cancel-request', 'Cancel request'],
+]) {
+  test(`a pending profile studio ${action} blocks a second request`, async () => {
+    let click
+    elements['.js-profile-studios'] = {
+      dataset: {
+        transLeaveConfirm: 'Leave',
+        transCancel: 'Cancel',
+        transCancelRequest: 'Cancel request',
+        transAccountSuspended: 'Suspended',
+      },
+    }
+    elements['studio-cards'] = {
+      after() {},
+      addEventListener: (_type, listener) => {
+        click = listener
+      },
+    }
+    elements['no-studios'] = { classList: { add() {}, remove() {} } }
+    const pending = Promise.withResolvers()
+    const started = Promise.withResolvers()
+    let deleteCalls = 0
+    answer = async (_url, options) => {
+      if (options.method !== 'DELETE') return Response.json({ data: [] })
+      deleteCalls++
+      started.resolve()
+      await pending.promise
+      return refusal('Your account has been suspended.')
+    }
 
-  const button = { dataset: { action: 'cancel-request', studioId: '1' }, closest: () => null }
-  await click({
-    target: { closest: (selector) => (selector === '[data-action]' ? button : null) },
-    preventDefault() {},
-    stopPropagation() {},
+    await import(`../../assets/User/ProfileStudios.js?action=${action}`)
+    page.DOMContentLoaded()
+    await setImmediate()
+
+    const button = { dataset: { action, studioId: '1' }, closest: () => null }
+    const clickAction = () =>
+      click({
+        target: { closest: (selector) => (selector === '[data-action]' ? button : null) },
+        preventDefault() {},
+        stopPropagation() {},
+      })
+
+    const firstClick = clickAction()
+    await started.promise
+    const secondClick = clickAction()
+    await setImmediate()
+    pending.resolve()
+    await Promise.all([firstClick, secondClick])
+
+    assert.equal(deleteCalls, 1)
+    assert.equal(dialogs.length, 2)
+    assert.equal(dialogs[0].confirmButtonText, confirmText)
+    assert.equal(dialogs[0].cancelButtonText, 'Cancel')
+    assert.equal(dialogs[1].text, 'Suspended')
+    assert.equal(button.disabled, false)
   })
-
-  assert.equal(dialogs[0].confirmButtonText, 'Cancel request')
-  assert.equal(dialogs[0].cancelButtonText, 'Cancel')
-  assert.equal(dialogs[1].text, 'Suspended')
-})
+}
