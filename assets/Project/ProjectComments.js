@@ -308,10 +308,10 @@ export function ProjectComments(config) {
 
         const commentsWrapper = document.querySelector('#comments-wrapper')
         if (commentsWrapper) {
-          const newComment = buildCommentElement(data, Boolean(parentCommentId))
-
-          // Comments and replies are both listed newest first.
-          commentsWrapper.prepend(newComment)
+          // The list may already contain the comment if it arrived before this response.
+          if (!document.getElementById(`comment-${data.id}`)) {
+            commentsWrapper.prepend(buildCommentElement(data, Boolean(parentCommentId)))
+          }
           if (parentCommentId) {
             try {
               updateReplyCount(parentCommentId, 1)
