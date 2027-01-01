@@ -90,13 +90,11 @@ final class ModerationApiTest extends TestCase
    */
   private function buildApi(
     ?ModerationApiFacade $facade = null,
-    ?RateLimiterFactory $appeal_daily_limiter = null,
     ?RateLimiterFactory $moderation_admin_burst_limiter = null,
     bool $is_admin = false,
   ): ModerationApi {
     $api = new ModerationApi(
       $facade ?? $this->buildFacade(),
-      $appeal_daily_limiter ?? $this->createNoLimitFactory(),
       $moderation_admin_burst_limiter ?? $this->createNoLimitFactory(),
     );
 
@@ -322,9 +320,11 @@ final class ModerationApiTest extends TestCase
   public function testProjectAppealRateLimited(): void
   {
     $user = $this->createUserStub();
-    $facade = $this->buildFacade(user: $user);
+    $processor = $this->createStub(ModerationApiProcessor::class);
+    $processor->method('processAppeal')->willThrowException(AppealException::rateLimited());
+    $facade = $this->buildFacade(user: $user, processor: $processor);
 
-    $api = $this->buildApi(facade: $facade, appeal_daily_limiter: $this->createExhaustedLimiterFactory());
+    $api = $this->buildApi(facade: $facade);
 
     $code = 200;
     $headers = [];

@@ -22,6 +22,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 
 /**
  * @internal
@@ -35,6 +37,7 @@ final class AppealProcessorTest extends TestCase
     ?ContentVisibilityManager $visibility_manager = null,
     ?EntityManagerInterface $entity_manager = null,
     ?TrustScoreCalculator $trust_calculator = null,
+    ?RateLimiterFactory $appeal_daily_limiter = null,
   ): AppealProcessor {
     return new AppealProcessor(
       $appeal_repository ?? $this->createStub(ContentAppealRepository::class),
@@ -42,6 +45,15 @@ final class AppealProcessorTest extends TestCase
       $visibility_manager ?? $this->createStub(ContentVisibilityManager::class),
       $entity_manager ?? $this->createStub(EntityManagerInterface::class),
       $trust_calculator ?? $this->createStub(TrustScoreCalculator::class),
+      $appeal_daily_limiter ?? new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
+    );
+  }
+
+  private function createSingleAppealLimiter(): RateLimiterFactory
+  {
+    return new RateLimiterFactory(
+      ['id' => 'appeal', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '24 hours'],
+      new InMemoryStorage(),
     );
   }
 
@@ -227,6 +239,53 @@ final class AppealProcessorTest extends TestCase
     $this->assertSame('project-id', $result->getContentId());
     $this->assertSame('This content was incorrectly flagged', $result->getReason());
     $this->assertSame(AppealState::Pending->value, $result->getState());
+  }
+
+  #[Group('unit')]
+  public function testRejectedAppealDoesNotUseUpTheDailyLimit(): void
+  {
+    $appeal_repo = $this->createStub(ContentAppealRepository::class);
+    $appeal_repo->method('hasExistingAppeal')->willReturnOnConsecutiveCalls(true, false);
+
+    $limiter = $this->createSingleAppealLimiter();
+    $processor = $this->buildProcessor(
+      appeal_repository: $appeal_repo,
+      visibility_manager: $this->createValidVisibility(),
+      appeal_daily_limiter: $limiter,
+    );
+
+    try {
+      $processor->processAppeal($this->createUserStub(), ContentType::Project, 'pending-id', 'My reason');
+      $this->fail('A second pending appeal must be rejected');
+    } catch (AppealException $e) {
+      $this->assertSame(AppealException::CODE_ALREADY_PENDING, $e->getCode());
+    }
+
+    $appeal = $processor->processAppeal($this->createUserStub(), ContentType::Project, 'other-id', 'My reason');
+
+    $this->assertSame('other-id', $appeal->getContentId());
+    $this->assertSame(0, $limiter->create('appellant-id')->consume(0)->getRemainingTokens());
+  }
+
+  #[Group('unit')]
+  public function testExhaustedDailyLimitRejectsAValidAppeal(): void
+  {
+    $limiter = $this->createSingleAppealLimiter();
+    $limiter->create('appellant-id')->consume();
+
+    $em = $this->createMock(EntityManagerInterface::class);
+    $em->expects($this->never())->method('persist');
+
+    $processor = $this->buildProcessor(
+      visibility_manager: $this->createValidVisibility(),
+      entity_manager: $em,
+      appeal_daily_limiter: $limiter,
+    );
+
+    $this->expectException(AppealException::class);
+    $this->expectExceptionCode(AppealException::CODE_RATE_LIMITED);
+
+    $processor->processAppeal($this->createUserStub(), ContentType::Project, 'project-id', 'My reason');
   }
 
   #[Group('unit')]
