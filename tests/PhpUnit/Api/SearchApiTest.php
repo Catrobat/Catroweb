@@ -5,18 +5,30 @@ declare(strict_types=1);
 namespace Tests\PhpUnit\Api;
 
 use App\Api\SearchApi;
+use App\Api\Services\Followers\FollowersApiLoader;
+use App\Api\Services\Projects\ProjectsResponseManager;
 use App\Api\Services\Search\SearchApiFacade;
+use App\Api\Services\Search\SearchResponseManager;
+use App\DB\Entity\Studio\Studio;
+use App\Project\ProjectManager;
 use App\Project\Scratch\ScratchSearch;
+use App\Studio\StudioManager;
+use App\Studio\StudioSearchService;
+use App\User\UserAvatarService;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\SearchResponse;
+use OpenAPI\Server\Service\JmsSerializer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @internal
@@ -125,6 +137,48 @@ final class SearchApiTest extends TestCase
     }
 
     $this->assertSame([Response::HTTP_OK, Response::HTTP_OK, Response::HTTP_TOO_MANY_REQUESTS, Response::HTTP_TOO_MANY_REQUESTS], $codes);
+  }
+
+  /**
+   * Clients compare X-Response-Hash to decide whether the body changed, so it has to cover the content of the results.
+   *
+   * @throws \JsonException
+   * @throws Exception
+   */
+  #[Group('unit')]
+  public function testResponseHashChangesWithTheResults(): void
+  {
+    $studio = $this->createStub(Studio::class);
+    $studio->method('getName')->willReturn('Cats', 'Dogs', 'Cats', 'Dogs');
+    $studio_search = $this->createStub(StudioSearchService::class);
+    $studio_search->method('search')->willReturn([$studio]);
+    $studio_search->method('searchCount')->willReturn(1);
+    $facade = $this->createStub(SearchApiFacade::class);
+    $facade->method('getStudioSearchService')->willReturn($studio_search);
+    $facade->method('getResponseManager')->willReturn(new SearchResponseManager(
+      $this->createStub(TranslatorInterface::class),
+      new JmsSerializer(),
+      $this->createStub(CacheItemPoolInterface::class),
+      $this->createStub(ProjectsResponseManager::class),
+      $this->createStub(StudioManager::class),
+      $this->createStub(UserAvatarService::class),
+      $this->createStub(ProjectManager::class),
+      $this->createStub(FollowersApiLoader::class),
+      $this->createStub(Security::class),
+    ));
+    $search_api = $this->createSearchApi($facade);
+
+    foreach (['studios', 'all'] as $type) {
+      $hashes = [];
+      foreach (['Cats', 'Dogs'] as $query) {
+        $response_code = 200;
+        $response_headers = [];
+        $search_api->searchGet($query, $type, 20, null, $response_code, $response_headers);
+        $hashes[] = $response_headers['X-Response-Hash'];
+      }
+
+      $this->assertNotSame($hashes[0], $hashes[1], $type);
+    }
   }
 
   /**
