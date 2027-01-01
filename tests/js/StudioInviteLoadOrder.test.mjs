@@ -58,8 +58,10 @@ test('an older response body cannot overwrite a newer empty list', async (t) => 
   const { load, pending, list } = setup(t)
   const body = Promise.withResolvers()
   const old = load()
-  pending[0].resolve({ ok: true, json: () => body.promise })
-  await Promise.resolve()
+  const readBody = t.mock.fn(() => body.promise)
+  pending[0].resolve({ ok: true, json: readBody })
+  await new Promise(setImmediate)
+  assert.equal(readBody.mock.callCount(), 1)
   const fresh = load()
   pending[1].resolve({ ok: true, json: async () => ({ data: [] }) })
   await fresh
