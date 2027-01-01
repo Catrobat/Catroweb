@@ -6220,16 +6220,16 @@
         },
         {
             "name": "spomky-labs/cbor-php",
-            "version": "3.5.1",
+            "version": "3.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/cbor-php.git",
-                "reference": "0fe47ba58ebba10c7748cdcca0ec69650dc669db"
+                "reference": "803cc0592deae69340e0f1834fc60a5b1252ddc0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/cbor-php/zipball/0fe47ba58ebba10c7748cdcca0ec69650dc669db",
-                "reference": "0fe47ba58ebba10c7748cdcca0ec69650dc669db",
+                "url": "https://api.github.com/repos/Spomky-Labs/cbor-php/zipball/803cc0592deae69340e0f1834fc60a5b1252ddc0",
+                "reference": "803cc0592deae69340e0f1834fc60a5b1252ddc0",
                 "shasum": ""
             },
             "require": {
@@ -6275,7 +6275,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/cbor-php/issues",
-                "source": "https://github.com/Spomky-Labs/cbor-php/tree/3.5.1"
+                "source": "https://github.com/Spomky-Labs/cbor-php/tree/3.5.2"
             },
             "funding": [
                 {
@@ -6287,7 +6287,7 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-23T15:14:15+00:00"
+            "time": "2026-12-31T16:23:27+00:00"
         },
         {
             "name": "spomky-labs/pki-framework",
@@ -11312,16 +11312,16 @@
         },
         {
             "name": "symfony/serializer",
-            "version": "v8.2.2",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/serializer.git",
-                "reference": "286dc817cb5224f8788d64649bebd22e63d4d650"
+                "reference": "5e0d623dda57b23991523a3bb72925022ea4f3f7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/serializer/zipball/286dc817cb5224f8788d64649bebd22e63d4d650",
-                "reference": "286dc817cb5224f8788d64649bebd22e63d4d650",
+                "url": "https://api.github.com/repos/symfony/serializer/zipball/5e0d623dda57b23991523a3bb72925022ea4f3f7",
+                "reference": "5e0d623dda57b23991523a3bb72925022ea4f3f7",
                 "shasum": ""
             },
             "require": {
@@ -11393,7 +11393,7 @@
             "description": "Handles serializing and deserializing data structures, including object graphs, into array structures or other formats like XML and JSON.",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/serializer/tree/v8.2.2"
+                "source": "https://github.com/symfony/serializer/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -11413,7 +11413,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T18:50:07+00:00"
+            "time": "2026-12-30T09:01:24+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -12202,16 +12202,16 @@
         },
         {
             "name": "symfony/uid",
-            "version": "v8.2.1",
+            "version": "v8.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/uid.git",
-                "reference": "980a866e9a9c5259235525251f1a427d102e4359"
+                "reference": "038d04a73270d2c6bffcb2e0c976ca47c3c68358"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/uid/zipball/980a866e9a9c5259235525251f1a427d102e4359",
-                "reference": "980a866e9a9c5259235525251f1a427d102e4359",
+                "url": "https://api.github.com/repos/symfony/uid/zipball/038d04a73270d2c6bffcb2e0c976ca47c3c68358",
+                "reference": "038d04a73270d2c6bffcb2e0c976ca47c3c68358",
                 "shasum": ""
             },
             "require": {
@@ -12262,7 +12262,7 @@
                 "uuid"
             ],
             "support": {
-                "source": "https://github.com/symfony/uid/tree/v8.2.1"
+                "source": "https://github.com/symfony/uid/tree/v8.2.3"
             },
             "funding": [
                 {
@@ -12282,7 +12282,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T09:25:43+00:00"
+            "time": "2026-12-26T18:02:27+00:00"
         },
         {
             "name": "symfony/validator",
@@ -13057,20 +13057,19 @@
         },
         {
             "name": "web-auth/webauthn-lib",
-            "version": "5.3.20",
+            "version": "5.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/web-auth/webauthn-lib.git",
-                "reference": "98ee9143412e2897cc7da4afa23e7c000333e408"
+                "reference": "029b3b0121b8ae8dc65ebfb1d6b49444199d2312"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/web-auth/webauthn-lib/zipball/98ee9143412e2897cc7da4afa23e7c000333e408",
-                "reference": "98ee9143412e2897cc7da4afa23e7c000333e408",
+                "url": "https://api.github.com/repos/web-auth/webauthn-lib/zipball/029b3b0121b8ae8dc65ebfb1d6b49444199d2312",
+                "reference": "029b3b0121b8ae8dc65ebfb1d6b49444199d2312",
                 "shasum": ""
             },
             "require": {
-                "ext-json": "*",
                 "ext-openssl": "*",
                 "paragonie/constant_time_encoding": "^2.6|^3.0",
                 "php": ">=8.2",
@@ -13086,7 +13085,7 @@
                 "symfony/property-info": "^6.4|^7.0|^8.0",
                 "symfony/serializer": "^6.4|^7.0|^8.0",
                 "symfony/uid": "^6.4|^7.0|^8.0",
-                "web-auth/cose-lib": "^4.8"
+                "web-auth/cose-lib": "^4.9"
             },
             "suggest": {
                 "psr/log-implementation": "Recommended to receive logs from the library",
@@ -13127,7 +13126,7 @@
                 "webauthn"
             ],
             "support": {
-                "source": "https://github.com/web-auth/webauthn-lib/tree/5.3.20"
+                "source": "https://github.com/web-auth/webauthn-lib/tree/5.4.0"
             },
             "funding": [
                 {
@@ -13139,7 +13138,7 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-24T12:58:40+00:00"
+            "time": "2026-12-24T13:51:33+00:00"
         },
         {
             "name": "webmozart/assert",
