@@ -27,6 +27,7 @@ use OpenAPI\Server\Model\MediaCategoryRequest;
 use OpenAPI\Server\Model\MediaCategoryResponse;
 use OpenAPI\Server\Model\MediaLibraryResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\Stub;
@@ -37,6 +38,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @internal
@@ -232,6 +235,104 @@ final class MediaLibraryApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_CREATED, $response_code);
     $this->assertInstanceOf(MediaCategoryResponse::class, $response);
+  }
+
+  // ==================== Name and author validation ====================
+
+  #[Group('unit')]
+  #[DataProvider('provideCategoryNames')]
+  public function testMediaCategoriesIdPatchValidatesTheName(string $name, ?string $stored_name): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+    $category = $this->createStub(MediaCategory::class);
+    $loader = $this->createStub(MediaLibraryApiLoader::class);
+    $loader->method('getCategoryById')->willReturn($category);
+    $processor = $this->createMock(MediaLibraryApiProcessor::class);
+    $processor->expects(null === $stored_name ? $this->never() : $this->once())
+      ->method('updateCategory')
+      ->with($category, $stored_name, null, null)
+    ;
+    $this->useMediaAdminWithRealValidator($loader, $processor);
+
+    $this->api->mediaCategoriesIdPatch('category-1', new MediaCategoryRequest(['name' => $name]), 'en', $response_code, $response_headers);
+
+    $this->assertSame(null === $stored_name ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK, $response_code);
+  }
+
+  /**
+   * @return iterable<string, array{string, string|null}>
+   */
+  public static function provideCategoryNames(): iterable
+  {
+    yield 'empty' => ['', null];
+    yield 'only spaces' => ['   ', null];
+    yield 'surrounding spaces are trimmed' => [' Figures ', 'Figures'];
+    yield 'as long as the column' => [str_repeat('ä', 255), str_repeat('ä', 255)];
+    yield 'longer than the column' => [str_repeat('a', 256), null];
+  }
+
+  #[Group('unit')]
+  public function testMediaCategoriesPostRejectsATooLongName(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+    $processor = $this->createMock(MediaLibraryApiProcessor::class);
+    $processor->expects($this->never())->method('createCategory');
+    $this->useMediaAdminWithRealValidator($this->createStub(MediaLibraryApiLoader::class), $processor);
+
+    $this->api->mediaCategoriesPost(new MediaCategoryRequest(['name' => str_repeat('a', 256)]), 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+  }
+
+  /**
+   * @param array<string, string> $fields
+   */
+  #[Group('unit')]
+  #[DataProvider('provideAssetTexts')]
+  public function testMediaAssetsIdPatchValidatesNameAndAuthor(array $fields, int $expected_code): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+    $loader = $this->createStub(MediaLibraryApiLoader::class);
+    $loader->method('getAssetById')->willReturn($this->createStub(MediaAsset::class));
+    $processor = $this->createMock(MediaLibraryApiProcessor::class);
+    $processor->expects(Response::HTTP_OK === $expected_code ? $this->once() : $this->never())->method('updateAsset');
+    $this->useMediaAdminWithRealValidator($loader, $processor);
+
+    $this->api->mediaAssetsIdPatch('asset-1', new MediaAssetUpdateRequest($fields), 'en', $response_code, $response_headers);
+
+    $this->assertSame($expected_code, $response_code);
+  }
+
+  /**
+   * @return iterable<string, array{array<string, string>, int}>
+   */
+  public static function provideAssetTexts(): iterable
+  {
+    yield 'blank name' => [['name' => ' '], Response::HTTP_UNPROCESSABLE_ENTITY];
+    yield 'name as long as the column' => [['name' => str_repeat('a', 300)], Response::HTTP_OK];
+    yield 'name longer than the column' => [['name' => str_repeat('a', 301)], Response::HTTP_UNPROCESSABLE_ENTITY];
+    yield 'empty author clears it' => [['author' => ''], Response::HTTP_OK];
+    yield 'author longer than the column' => [['author' => str_repeat('a', 256)], Response::HTTP_UNPROCESSABLE_ENTITY];
+  }
+
+  private function useMediaAdminWithRealValidator(MediaLibraryApiLoader $loader, MediaLibraryApiProcessor $processor): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('hasRole')->willReturn(true);
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+
+    $this->facade->method('getAuthenticationManager')->willReturn($authentication_manager);
+    $this->facade->method('getLoader')->willReturn($loader);
+    $this->facade->method('getProcessor')->willReturn($processor);
+    $this->facade->method('getResponseManager')->willReturn($this->createStub(MediaLibraryResponseManager::class));
+    $this->facade->method('getRequestValidator')->willReturn(new MediaLibraryRequestValidator(
+      $this->createStub(ValidatorInterface::class),
+      $this->createStub(TranslatorInterface::class),
+    ));
   }
 
   // ==================== mediaCategoriesIdGet Tests ====================

@@ -27,6 +27,33 @@ class MediaLibraryRequestValidator extends AbstractRequestValidator
     'audio/x-m4a' => 'm4a',
   ];
 
+  /** The lengths of the database columns. */
+  private const int CATEGORY_NAME_MAX_LENGTH = 255;
+  private const int ASSET_NAME_MAX_LENGTH = 300;
+  private const int AUTHOR_MAX_LENGTH = 255;
+
+  /**
+   * @param string|null $name trimmed, null when the request leaves it unchanged
+   */
+  public function validateCategoryName(?string $name): array
+  {
+    return $this->validateName($name, self::CATEGORY_NAME_MAX_LENGTH);
+  }
+
+  /**
+   * @param string|null $name trimmed, null when the request leaves it unchanged
+   */
+  public function validateAssetTexts(?string $name, ?string $author): array
+  {
+    $errors = $this->validateName($name, self::ASSET_NAME_MAX_LENGTH);
+
+    if (null !== $author && mb_strlen($author) > self::AUTHOR_MAX_LENGTH) {
+      $errors[] = 'Author is too long';
+    }
+
+    return $errors;
+  }
+
   public function validateFile(UploadedFile $file, string $mime_type): array
   {
     $errors = [];
@@ -41,5 +68,18 @@ class MediaLibraryRequestValidator extends AbstractRequestValidator
     }
 
     return $errors;
+  }
+
+  private function validateName(?string $name, int $max_length): array
+  {
+    if ('' === $name) {
+      return ['Name must not be blank'];
+    }
+
+    if (null !== $name && mb_strlen($name) > $max_length) {
+      return ['Name is too long'];
+    }
+
+    return [];
   }
 }
