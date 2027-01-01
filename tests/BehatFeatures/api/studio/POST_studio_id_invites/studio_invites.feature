@@ -70,6 +70,20 @@ Feature: Studio admins manage invite codes
     And the client response should contain ":30"
     And the client response should contain "2099-01-01"
 
+  Scenario: An expiry sent with a time zone offset stays the same point in time
+    Given I use a valid JWT Bearer token for "Admin"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"expires_at": "2099-01-01T00:00:00-08:00"}
+      """
+    When I POST "/api/studios/1/invites"
+    Then the response status code should be "201"
+    Given I use a valid JWT Bearer token for "Admin"
+    When I GET "/api/studios/1/invites"
+    Then the response status code should be "200"
+    And the client response should contain "2099-01-01T08:00:00"
+
   Scenario: An expiry in the past is rejected
     Given I use a valid JWT Bearer token for "Admin"
     And I have a request header "CONTENT_TYPE" with value "application/json"

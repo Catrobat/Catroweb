@@ -41,7 +41,8 @@ class StudioInvite
   #[ORM\Column(type: Types::INTEGER, nullable: true)]
   protected ?int $max_uses = null;
 
-  #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+  // API clients send any time zone offset: utc_datetime stores the instant, not the wall clock time.
+  #[ORM\Column(type: 'utc_datetime', nullable: true)]
   protected ?\DateTime $expires_at = null;
 
   #[ORM\Column(type: Types::DATETIME_MUTABLE)]
