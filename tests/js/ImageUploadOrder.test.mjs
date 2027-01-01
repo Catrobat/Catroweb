@@ -37,12 +37,14 @@ function makePage(elements) {
       body: { appendChild() {} },
       createElement: () => ({
         style: {},
-        remove() {},
+        remove() {
+          this.removed = true
+        },
         click() {
           picked.push(this)
         },
-        addEventListener(_type, listener) {
-          this.onchange = listener
+        addEventListener(type, listener) {
+          this[`on${type}`] = listener
         },
       }),
       getElementById: (id) => elements[id] ?? null,
@@ -247,5 +249,52 @@ for (const body of ['<html>Bad gateway</html>', 'null', '{}']) {
     await setImmediate()
     await setImmediate()
     assert.deepEqual(messages, ['Error'])
+  })
+}
+
+for (const name of ['profile picture', 'project screenshot']) {
+  test(`cancelling a ${name} picker removes its input without uploading`, async () => {
+    const button = clickable({
+      appendChild() {},
+      getElementsByClassName: () => [],
+      querySelector: () => null,
+    })
+    const page = makePage({
+      avatar: button,
+      'change-project-thumbnail-button': button,
+      'upload-image-spinner': { classList },
+      'profile-loading-spinner-template': { content: { cloneNode() {}, children: [{}] } },
+    })
+    if (name === 'profile picture') {
+      runInNewContext(
+        `${read('User/MyProfilePage.js')}\nnew OwnProfile('').initProfilePictureChange()`,
+        {
+          ...page.context,
+          myProfileConfiguration: { messages: {} },
+        },
+      )
+    } else {
+      const [upload] = read('Project/ProjectPage.js').match(
+        /^function initProjectScreenshotUpload\(\) \{.*?^\}/ms,
+      )
+      runInNewContext(`${upload}\ninitProjectScreenshotUpload()`, {
+        ...page.context,
+        baseUrl: '',
+        projectConfiguration: { messages: {} },
+        projectElement: { dataset: { projectId: '1' } },
+      })
+    }
+    button.click()
+    const cancelled = page.picked[0]
+    cancelled.oncancel?.()
+    assert.equal(cancelled.removed, true)
+    assert.equal(page.uploads.length, 0)
+    button.click()
+    assert.equal(page.picked.length, 2)
+    await page.choose('valid')
+    assert.equal(page.picked[1].removed, true)
+    assert.equal(page.uploads.length, 1)
+    page.uploads[0].resolve({ status: 204 })
+    await setImmediate()
   })
 }

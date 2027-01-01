@@ -705,6 +705,7 @@ function initProjectScreenshotUpload() {
       input.type = 'file'
       input.accept = 'image/*'
       input.style.display = 'none'
+      input.addEventListener('cancel', () => input.remove(), { once: true })
       document.body.appendChild(input)
       addChangeListenerToFileInput(input)
       input.click()
