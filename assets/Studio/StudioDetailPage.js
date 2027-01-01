@@ -496,14 +496,15 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
            data-trans-n-studio-projects="${escapeHtml(header.dataset.transNStudioProjects)}"
            data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
-        <a type="button"
+        <button type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--member"
            data-bs-toggle="modal"
            data-bs-target="#${modalId}"
            data-action="click->studio--member-list#loadMembers"
         >
-          <span class="material-icons">person</span><span class="ms-2 member_count">${studio.members_count ?? 0}</span>
-        </a>
+          <span class="material-icons" aria-hidden="true">person</span><span class="ms-2 member_count">${studio.members_count ?? 0}</span>
+          <span class="visually-hidden">${escapeHtml(header.dataset.transMembersTitle)}</span>
+        </button>
         ${createModalHtml(
           modalId,
           header.dataset.transMembersTitle,
@@ -560,15 +561,16 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
            data-trans-add-comment="${escapeHtml(header.dataset.transAddComment)}"
            data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
-        <a type="button"
+        <button type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--activity"
            data-bs-toggle="modal"
            data-bs-target="#${modalId}"
            data-action="click->studio--activity-list#loadActivities"
         >
-          <span class="material-icons">schedule</span>
+          <span class="material-icons" aria-hidden="true">schedule</span>
           <span id="activity_count" class="ms-2 activity_count">${studio.activities_count ?? 0}</span>
-        </a>
+          <span class="visually-hidden">${escapeHtml(header.dataset.transActivityTitle)}</span>
+        </button>
         ${createModalHtml(
           modalId,
           header.dataset.transActivityTitle,
@@ -614,19 +616,20 @@ function renderJoinRequestsSection(header, studio, baseUrl, studioId) {
          data-trans-error="${escapeHtml(header.dataset.transJoinRequestsError)}"
          data-trans-no-requests="${escapeHtml(header.dataset.transNoRequests)}"
     >
-      <a type="button"
+      <button type="button"
          class="studio-detail__header__details__button studio-detail__header__details__button--join-requests"
          data-bs-toggle="modal"
          data-bs-target="#${modalId}"
          data-action="click->studio--join-requests#loadJoinRequests"
       >
-        <span class="material-icons">person_add</span>
+        <span class="material-icons" aria-hidden="true">person_add</span>
         <span id="join-requests-badge"
               class="badge bg-danger ms-1 rounded-pill"
               ${count === 0 ? 'style="display: none"' : ''}>
           ${count}
         </span>
-      </a>
+        <span class="visually-hidden">${escapeHtml(header.dataset.transJoinRequestsTitle)}</span>
+      </button>
       ${createModalHtml(
         modalId,
         header.dataset.transJoinRequestsTitle,
