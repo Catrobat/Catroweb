@@ -97,7 +97,9 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
   {
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
 
+    $name = null !== $name ? trim($name) : null;
     $name = $this->facade->getProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH);
+    $name = null !== $name ? trim($name) : null;
     $description = $this->facade->getProcessor()->sanitizeText($description, StudioRequestValidator::MAX_DESCRIPTION_LENGTH);
     $validation_wrapper = $this->facade->getRequestValidator()->validateCreate(
       $name,
@@ -170,7 +172,9 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
+    $name = null !== $name ? trim($name) : null;
     $name = $this->facade->getProcessor()->sanitizeText($name, StudioRequestValidator::MAX_NAME_LENGTH);
+    $name = null !== $name ? trim($name) : null;
     $description = $this->facade->getProcessor()->sanitizeText($description, StudioRequestValidator::MAX_DESCRIPTION_LENGTH);
     $validation_wrapper = $this->facade->getRequestValidator()->validateUpdate(
       $studio,

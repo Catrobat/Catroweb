@@ -198,6 +198,25 @@ final class StudioRequestValidatorTest extends TestCase
     $this->assertSame('api.createStudio.nameAlreadyInUse', $wrapper->getError('name'));
   }
 
+  #[Group('unit')]
+  public function testShortNamePaddedWithSpacesIsRejectedAsTooShort(): void
+  {
+    $wrapper = $this->buildValidator()->validateCreate('  ab  ', 'Description', null, 'en');
+
+    $this->assertSame('api.createStudio.nameTooShort', $wrapper->getError('name'));
+  }
+
+  #[Group('unit')]
+  public function testDuplicateNameWithSurroundingSpacesIsCheckedTrimmed(): void
+  {
+    $studio_manager = $this->createMock(StudioManager::class);
+    $studio_manager->expects($this->once())->method('findStudioByName')->with('Panda Gang')->willReturn($this->createStudio('studio-1', 'Panda Gang'));
+
+    $wrapper = $this->buildValidator($studio_manager)->validateCreate('  Panda Gang  ', 'Description', null, 'en');
+
+    $this->assertSame('api.createStudio.nameAlreadyInUse', $wrapper->getError('name'));
+  }
+
   private function createStudio(string $id, string $name): Studio
   {
     $studio = new Studio();

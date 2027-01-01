@@ -59,14 +59,15 @@ class StudioRequestValidator extends AbstractRequestValidator
       return;
     }
 
-    $length = self::textLength($name);
-    if ('' === trim($name)) {
+    $trimmed = trim($name);
+    $length = self::textLength($trimmed);
+    if ('' === $trimmed) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameEmpty', [], $locale), $KEY);
     } elseif ($length < self::MIN_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameTooShort', [], $locale), $KEY);
     } elseif ($length > self::MAX_NAME_LENGTH) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameTooLong', [], $locale), $KEY);
-    } elseif ($this->isUsedByAnotherStudio($this->studio_manager->findStudioByName($name), $current_studio)) {
+    } elseif ($this->isUsedByAnotherStudio($this->studio_manager->findStudioByName($trimmed), $current_studio)) {
       $this->getValidationWrapper()->addError($this->__('api.createStudio.nameAlreadyInUse', [], $locale), $KEY);
     }
   }
