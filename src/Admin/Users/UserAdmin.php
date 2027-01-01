@@ -6,13 +6,16 @@ namespace App\Admin\Users;
 
 use App\Admin\AutocompleteAccessTrait;
 use App\DB\Entity\User\User;
+use App\User\ReindexUserProjects;
 use App\User\UserManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridMapper;
 use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Show\ShowMapper;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * @phpstan-extends AbstractAdmin<User>
@@ -24,8 +27,13 @@ class UserAdmin extends AbstractAdmin
   #[\Override]
   protected $classnameLabel = 'user';
 
-  public function __construct(private readonly UserManager $userManager)
-  {
+  private bool $renamed = false;
+
+  public function __construct(
+    private readonly UserManager $userManager,
+    private readonly EntityManagerInterface $entityManager,
+    private readonly MessageBusInterface $bus,
+  ) {
   }
 
   #[\Override]
@@ -43,7 +51,20 @@ class UserAdmin extends AbstractAdmin
   #[\Override]
   protected function preUpdate(object $object): void
   {
+    // Compared before the flush, which forgets the stored name.
+    $stored = $this->entityManager->getUnitOfWork()->getOriginalEntityData($object);
+    $this->renamed = ($stored['username'] ?? null) !== $object->getUsername();
+
     $this->userManager->updateUser($object, false);
+  }
+
+  #[\Override]
+  protected function postUpdate(object $object): void
+  {
+    if ($this->renamed) {
+      // The search index of each project carries the owner's username.
+      $this->bus->dispatch(new ReindexUserProjects((string) $object->getId()));
+    }
   }
 
   #[\Override]
