@@ -129,12 +129,6 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
       return;
     }
 
-    if (null === $this->checkUserRateLimit($user, $this->followBurstLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return;
-    }
-
     if ($user->getId() === $id) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
@@ -162,6 +156,12 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
       return;
     }
 
+    if (null === $this->checkUserRateLimit($user, $this->followBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+
+      return;
+    }
+
     try {
       $this->facade->getProcessor()->followUser($user, $user_to_follow);
     } catch (\Exception) {
@@ -184,12 +184,6 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
       return;
     }
 
-    if (null === $this->checkUserRateLimit($user, $this->followBurstLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return;
-    }
-
     if ($user->getId() === $id) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
@@ -199,6 +193,12 @@ class FollowersApi extends AbstractApiController implements FollowersApiInterfac
     $user_to_unfollow = $this->user_manager->find($id);
     if (!$user_to_unfollow instanceof User) {
       $responseCode = Response::HTTP_NOT_FOUND;
+
+      return;
+    }
+
+    if (null === $this->checkUserRateLimit($user, $this->followBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return;
     }

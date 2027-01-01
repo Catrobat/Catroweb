@@ -446,6 +446,44 @@ final class FollowersApiTest extends TestCase
     $this->assertSame(Response::HTTP_NO_CONTENT, $response_code);
   }
 
+  #[Group('unit')]
+  public function testFollowDoesNotConsumeRateLimitWhenRejectedBeforeMutation(): void
+  {
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $user->method('isMinor')->willReturn(false);
+    $user->method('getFollowing')->willReturn(new ArrayCollection());
+
+    $target = $this->createStub(User::class);
+    $target->method('getId')->willReturn('user-2');
+    $target->method('isMinor')->willReturn(false);
+
+    $auth_manager = $this->createStub(AuthenticationManager::class);
+    $auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->facade->method('getAuthenticationManager')->willReturn($auth_manager);
+    $this->facade->method('getProcessor')->willReturn($this->createStub(FollowersApiProcessor::class));
+    $this->user_manager->method('find')->willReturn($target);
+
+    $user_api_loader = $this->createStub(UserApiLoader::class);
+    $user_api_loader->method('canAccessProfile')->willReturn(true);
+
+    $api = new FollowersApi(
+      $this->facade,
+      $this->user_manager,
+      $user_api_loader,
+      new RateLimiterFactory(['id' => 'follow-burst', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 minute'], new InMemoryStorage()),
+    );
+
+    $headers = [];
+    $code = 200;
+    $api->usersIdFollowPost('user-1', $code, $headers);
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $code);
+
+    $code = 200;
+    $api->usersIdFollowPost('user-2', $code, $headers);
+    $this->assertSame(Response::HTTP_OK, $code);
+  }
+
   private function createApiWithProfileAccess(bool $can_access_profile): FollowersApi
   {
     $user_api_loader = $this->createStub(UserApiLoader::class);
