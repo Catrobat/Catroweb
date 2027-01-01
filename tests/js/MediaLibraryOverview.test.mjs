@@ -87,7 +87,7 @@ const settle = () => new Promise((resolve) => setImmediate(resolve))
 
 let pageNumber = 0
 
-async function openOverview(t, responses) {
+async function openOverview(t, responses, scrollHeight = 2000) {
   const container = new FakeElement()
   container.dataset = {
     pathMediaLibraryApi: '/api/media/library',
@@ -113,7 +113,7 @@ async function openOverview(t, responses) {
 
   globalThis.window = window
   globalThis.document = {
-    documentElement: { scrollHeight: 800 },
+    documentElement: { scrollHeight },
     querySelector: () => container,
     getElementById: (id) => elements[id] ?? null,
     createElement: () => new FakeElement(),
@@ -133,6 +133,7 @@ async function openOverview(t, responses) {
     requests,
     elements,
     scrollPage: async () => {
+      window.scrollY = scrollHeight - window.innerHeight
       window.listeners.scroll()
       await settle()
     },
@@ -170,7 +171,7 @@ test('a failed next page stops automatic loading until "try again"', async (t) =
   const { requests, elements, scrollPage, tryAgain } = await openOverview(t, [
     json(200, categoryPage('one')),
     json(500, { message: 'An unsuspected error occurred.' }),
-    json(200, categoryPage('two')),
+    json(200, categoryPage('two', { has_more: false })),
   ])
 
   await scrollPage()
@@ -185,6 +186,18 @@ test('a failed next page stops automatic loading until "try again"', async (t) =
   assert.equal(requests.length, 3)
   assert.equal(requests[2], requests[1])
   assert.equal(elements['load-error'].style.display, 'none')
+  assert.equal(elements['categories-container'].children.length, 2)
+})
+
+test('loads the next category page when the first page fits in the viewport', async (t) => {
+  const { requests, elements } = await openOverview(
+    t,
+    [json(200, categoryPage('one')), json(200, categoryPage('two', { has_more: false }))],
+    800,
+  )
+
+  assert.equal(requests.length, 2)
+  assert.equal(new URL(requests[1], 'http://localhost').searchParams.get('cursor'), 'after-one')
   assert.equal(elements['categories-container'].children.length, 2)
 })
 
@@ -218,9 +231,18 @@ test('a failed row request keeps the row pagination', async (t) => {
 
 test('a row is measured in the page, so its arrow shows without another request', async (t) => {
   const asset = { id: 'a', name: 'a', created_at: '2026-01-01T00:00:00Z' }
-  const page = (id) =>
-    json(200, categoryPage(id, { data: [{ id, assets_count: 2, preview_assets: [asset] }] }))
-  const { requests, elements, scrollPage } = await openOverview(t, [page('one'), page('two')])
+  const page = (id, hasMore) =>
+    json(
+      200,
+      categoryPage(id, {
+        data: [{ id, assets_count: 2, preview_assets: [asset] }],
+        has_more: hasMore,
+      }),
+    )
+  const { requests, elements, scrollPage } = await openOverview(t, [
+    page('one', true),
+    page('two', false),
+  ])
   const arrows = () =>
     elements['categories-container'].children.map(
       (section) => section.find((element) => element.textContent === 'chevron_right').style.display,

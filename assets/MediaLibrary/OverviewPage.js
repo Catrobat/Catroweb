@@ -37,7 +37,7 @@ if (overviewContainer) {
   }
 
   setupDownloadActions()
-  setupInfiniteScroll()
+  window.addEventListener('scroll', loadMoreCategoriesIfNearEnd)
   setupRetry()
 
   const skeletonCategories = document.getElementById('skeleton-categories')
@@ -120,6 +120,8 @@ if (overviewContainer) {
       })
       .finally(() => {
         isLoadingCategories = false
+        // A short page cannot trigger a scroll event.
+        loadMoreCategoriesIfNearEnd()
       })
   }
 
@@ -293,20 +295,22 @@ if (overviewContainer) {
     })
   }
 
-  function setupInfiniteScroll() {
-    window.addEventListener('scroll', () => {
-      // Showing the error and hiding the spinner move the page, which fires this event again
-      if (isLoadingCategories || !categoriesHasMore || categoriesLoadFailed) {
-        return
-      }
+  function loadMoreCategoriesIfNearEnd() {
+    if (
+      isLoadingCategories ||
+      !categoriesHasMore ||
+      !categoriesNextCursor ||
+      categoriesLoadFailed
+    ) {
+      return
+    }
 
-      const threshold = 240
-      const scrollPosition = window.innerHeight + window.scrollY
-      const pageHeight = document.documentElement.scrollHeight
-      if (scrollPosition >= pageHeight - threshold) {
-        loadCategories(categoriesNextCursor, true)
-      }
-    })
+    const threshold = 240
+    const scrollPosition = window.innerHeight + window.scrollY
+    const pageHeight = document.documentElement.scrollHeight
+    if (scrollPosition >= pageHeight - threshold) {
+      loadCategories(categoriesNextCursor, true)
+    }
   }
 
   function setupRetry() {
