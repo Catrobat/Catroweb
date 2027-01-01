@@ -111,6 +111,11 @@ class IndexController extends AbstractController
   #[Route(path: '/maintenance/close/{viewId}', name: 'close_maintenance_view', methods: ['POST'])]
   public function closeMaintenanceView(Request $request, string $viewId): JsonResponse
   {
+    // The id is used as a session key: anything but a banner id would overwrite other session data.
+    if (!ctype_digit($viewId)) {
+      return new JsonResponse(['success' => false], Response::HTTP_NOT_FOUND);
+    }
+
     try {
       $request->getSession()->set($viewId, true);
 

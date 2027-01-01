@@ -138,6 +138,45 @@ final class IndexControllerTest extends TestCase
     $this->assertNull($this->getAdditionalInfo($this->createStub(TranslatorInterface::class), ''));
   }
 
+  public function testClosingAMaintenanceBannerHidesItForTheSession(): void
+  {
+    $request = Request::create('/maintenance/close/1', 'POST');
+    $request->setSession(new Session(new MockArraySessionStorage()));
+
+    $response = $this->createMaintenanceController($this->createStub(TranslatorInterface::class))
+      ->closeMaintenanceView($request, '1')
+    ;
+
+    $this->assertSame(200, $response->getStatusCode());
+    $this->assertTrue($request->getSession()->has('1'));
+  }
+
+  #[DataProvider('provideForeignSessionKeys')]
+  public function testClosingAMaintenanceBannerKeepsOtherSessionData(string $view_id): void
+  {
+    $request = Request::create('/maintenance/close/'.$view_id, 'POST');
+    $session = new Session(new MockArraySessionStorage());
+    $session->set($view_id, ['kept']);
+    $request->setSession($session);
+
+    $response = $this->createMaintenanceController($this->createStub(TranslatorInterface::class))
+      ->closeMaintenanceView($request, $view_id)
+    ;
+
+    $this->assertSame(404, $response->getStatusCode());
+    $this->assertSame(['kept'], $session->get($view_id));
+  }
+
+  /**
+   * @return iterable<string, array{string}>
+   */
+  public static function provideForeignSessionKeys(): iterable
+  {
+    yield 'viewed projects' => ['viewed'];
+    yield 'web login' => ['_security_main'];
+    yield 'number with a suffix' => ['1a'];
+  }
+
   private function getAdditionalInfo(TranslatorInterface $translator, ?string $text): ?string
   {
     $info = $this->createStub(MaintenanceInformation::class);
@@ -150,19 +189,24 @@ final class IndexControllerTest extends TestCase
     $entity_manager = $this->createStub(EntityManagerInterface::class);
     $entity_manager->method('getRepository')->willReturn($repository);
 
-    $controller = new IndexController(
-      $entity_manager,
-      $translator,
-      $this->createStub(UtilityApiLoader::class),
-      $this->createStub(UtilityResponseManager::class),
-      new RequestStack(),
-      new ParameterBag(),
-    );
+    $controller = $this->createMaintenanceController($translator, $entity_manager);
     $request = Request::create('/maintenance/list');
     $request->setSession(new Session(new MockArraySessionStorage()));
 
     $banners = json_decode((string) $controller->getMaintenanceInformation($request)->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
     return $banners[0]['additional_info'];
+  }
+
+  private function createMaintenanceController(TranslatorInterface $translator, ?EntityManagerInterface $entity_manager = null): IndexController
+  {
+    return new IndexController(
+      $entity_manager ?? $this->createStub(EntityManagerInterface::class),
+      $translator,
+      $this->createStub(UtilityApiLoader::class),
+      $this->createStub(UtilityResponseManager::class),
+      new RequestStack(),
+      new ParameterBag(),
+    );
   }
 }
