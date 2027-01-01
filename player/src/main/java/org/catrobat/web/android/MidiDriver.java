@@ -25,7 +25,8 @@ public final class MidiDriver {
 		return new int[0];
 	}
 
-	public void write(byte[] event) {
+	public boolean write(byte[] event) {
+		return true;
 	}
 
 	public void stop() {
