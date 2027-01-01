@@ -1,3 +1,5 @@
+import AcceptLanguage from '../Api/AcceptLanguage'
+import { extractFieldErrors } from '../Api/ResponseHelper'
 import { getPageLocales } from '../Components/PageLocale'
 import { withDisabledButton } from '../Components/PendingButton'
 import { createPictureElement } from '../Layout/ImageVariants'
@@ -265,6 +267,7 @@ export function ProjectComments(config) {
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
+        'Accept-Language': new AcceptLanguage().get(),
       },
       body: JSON.stringify(payload),
     })
@@ -294,6 +297,18 @@ export function ProjectComments(config) {
                   projectComments?.dataset.transAccountSuspended ||
                   'Your account has been suspended due to community reports.'
                 showPopUp('warning', msg)
+              } else {
+                showErrorPopUp(defaultErrorMessage)
+              }
+            })
+            .catch(() => showErrorPopUp(defaultErrorMessage))
+        } else if (response.status === 422) {
+          return response
+            .json()
+            .then((body) => {
+              const serverMessage = extractFieldErrors(body)?.message
+              if (serverMessage) {
+                showErrorPopUp(undefined, serverMessage)
               } else {
                 showErrorPopUp(defaultErrorMessage)
               }

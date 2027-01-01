@@ -5,6 +5,12 @@ import { setImmediate } from 'node:timers/promises'
 import { runInNewContext } from 'node:vm'
 import { withDisabledButton } from '../../assets/Components/PendingButton.js'
 
+class EnglishAcceptLanguage {
+  get() {
+    return 'en'
+  }
+}
+
 const read = (path) =>
   readFileSync(new URL(`../../assets/${path}`, import.meta.url), 'utf8')
     .replace(/^import .*$/gm, '')
@@ -200,6 +206,7 @@ test('a double click posts a project comment once', async () => {
   const comments = { dataset: { pathCommentsListUrl: '/comments' } }
   const { fetch, requests } = makeFetch()
   const context = {
+    AcceptLanguage: EnglishAcceptLanguage,
     withDisabledButton,
     fetch,
     console,
@@ -517,6 +524,7 @@ test('a comment posted while the first page is loading is not rendered twice', a
   }
   const { fetch, requests } = makeFetch()
   const context = {
+    AcceptLanguage: EnglishAcceptLanguage,
     withDisabledButton,
     fetch,
     console,
