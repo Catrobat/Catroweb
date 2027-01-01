@@ -8,12 +8,6 @@ import '../Components/RetentionTooltip'
 
 import './ProjectList.css'
 
-const projectListRegistry = new Map()
-
-function getProjectListInstance(containerId) {
-  return projectListRegistry.get(containerId) || null
-}
-
 export class ProjectList {
   constructor(
     container,
@@ -58,10 +52,6 @@ export class ProjectList {
     this.isLoggedIn = container.dataset.isLoggedIn === 'true'
     this.projectDetailPath = container.dataset.projectDetailPath || ''
     this.projectsData = {}
-
-    if (container.id) {
-      projectListRegistry.set(container.id, this)
-    }
 
     this.fetchMore(true)
     this.initListeners()
@@ -819,11 +809,13 @@ export class ProjectList {
   }
 
   handlePopState(event) {
-    if (event.state && event.state.type === 'ProjectList' && event.state.full === true) {
-      const list = getProjectListInstance(event.state.id)
-      if (list) {
-        list.openFullView()
-      }
+    if (
+      this.container.id &&
+      event.state?.type === 'ProjectList' &&
+      event.state.full === true &&
+      event.state.id === this.container.id
+    ) {
+      this.openFullView()
     }
   }
 
