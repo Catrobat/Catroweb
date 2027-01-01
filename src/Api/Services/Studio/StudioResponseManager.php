@@ -154,11 +154,11 @@ class StudioResponseManager extends AbstractResponseManager
    * @param StudioUser[] $members
    * @param bool         $keyset_cursor false for the banned list, which is ordered by id alone
    */
-  public function createMemberListResponse(array $members, bool $has_more, bool $keyset_cursor = true): StudioMemberListResponse
+  public function createMemberListResponse(array $members, bool $has_more, ?User $viewer, bool $keyset_cursor = true): StudioMemberListResponse
   {
     $data = [];
     foreach ($members as $member) {
-      $data[] = $this->createMemberResponse($member);
+      $data[] = $this->createMemberResponse($member, $viewer);
     }
 
     $next_cursor = null;
@@ -176,7 +176,7 @@ class StudioResponseManager extends AbstractResponseManager
     ;
   }
 
-  public function createMemberResponse(StudioUser $member): StudioMemberResponse
+  public function createMemberResponse(StudioUser $member, ?User $viewer): StudioMemberResponse
   {
     $user = $member->getUser();
 
@@ -188,7 +188,7 @@ class StudioResponseManager extends AbstractResponseManager
       ->setRole($member->getRole())
       ->setStatus($member->getStatus())
       ->setJoinedAt($member->getCreatedOn())
-      ->setStudioProjectCount($this->studio_manager->countStudioUserProjects($member->getStudio(), $user))
+      ->setStudioProjectCount($this->studio_manager->countStudioUserProjects($member->getStudio(), $user, $viewer))
     ;
   }
 
