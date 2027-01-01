@@ -1278,6 +1278,10 @@ class DataFixturesContext implements Context
       /** @var User|null $user */
       $user = $this->getUserManager()->findUserByUsername($config['user']);
 
+      if (array_key_exists('activity_id', $config)) {
+        MyUuidGenerator::setNextValue($config['activity_id']);
+      }
+
       $activity = new StudioActivity()
         ->setUser($user)
         ->setStudio($studio)
