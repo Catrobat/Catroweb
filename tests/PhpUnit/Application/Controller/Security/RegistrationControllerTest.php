@@ -90,22 +90,7 @@ final class RegistrationControllerTest extends TestCase
       new RateLimiterFactory(['id' => 'test', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '24 hours'], new InMemoryStorage()),
     );
 
-    $token = $this->createStub(TokenInterface::class);
-    $token->method('getUser')->willReturn($child);
-    $token_storage = $this->createStub(TokenStorageInterface::class);
-    $token_storage->method('getToken')->willReturn($token);
-    $csrf = $this->createStub(CsrfTokenManagerInterface::class);
-    $csrf->method('isTokenValid')->willReturn(true);
-    $router = $this->createStub(UrlGeneratorInterface::class);
-    $router->method('generate')->willReturn('/app/consent-pending');
-
-    $request_stack = new RequestStack();
-    $container = new Container();
-    $container->set('security.token_storage', $token_storage);
-    $container->set('security.csrf.token_manager', $csrf);
-    $container->set('router', $router);
-    $container->set('request_stack', $request_stack);
-    $controller->setContainer($container);
+    $request_stack = $this->signIn($controller, $child);
 
     $submit = static function (string $parent_email) use ($request_stack): Request {
       $request = Request::create('/app/consent-pending/change-email', 'POST', [
@@ -144,6 +129,65 @@ final class RegistrationControllerTest extends TestCase
     $this->assertInstanceOf(Session::class, $session);
     $this->assertSame(['Consent email could not be sent. Please try again later.'], $session->getFlashBag()->get('error'));
     $this->assertSame([], $session->getFlashBag()->get('success'));
+  }
+
+  #[Group('unit')]
+  public function testResendConsentEmailKeepsQuotaWhenTheMailCouldNotBeSent(): void
+  {
+    $child = $this->createChild('child-1');
+    $consent_service = $this->createMock(ParentalConsentService::class);
+    $consent_service->expects($this->exactly(2))->method('sendConsentRequest')->with($child)
+      ->willReturnOnConsecutiveCalls(false, true)
+    ;
+
+    $controller = new RegistrationController(
+      $this->createVerifyEmailHelper(),
+      $this->createStub(EntityManagerInterface::class),
+      new NullLogger(),
+      $this->createStub(AchievementManager::class),
+      $this->createStub(VerifyEmail::class),
+      $consent_service,
+      new RateLimiterFactory(['id' => 'test', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '24 hours'], new InMemoryStorage()),
+    );
+    $request_stack = $this->signIn($controller, $child);
+
+    // Failed send, successful retry, then the daily limit applies.
+    $expected_flashes = [
+      ['error' => ['Consent email could not be sent. Please try again later.']],
+      ['success' => ['Consent email resent to parent@example.org']],
+      ['error' => ['You can only resend once per day. Please try again tomorrow.']],
+    ];
+    foreach ($expected_flashes as $expected) {
+      $request = Request::create('/app/consent-pending/resend', 'POST', ['_csrf_token' => 'token']);
+      $session = new Session(new MockArraySessionStorage());
+      $request->setSession($session);
+      $request_stack->push($request);
+
+      $this->assertSame(Response::HTTP_FOUND, $controller->resendConsentEmail($request)->getStatusCode());
+      $this->assertSame($expected, $session->getFlashBag()->all());
+    }
+  }
+
+  private function signIn(RegistrationController $controller, User $user): RequestStack
+  {
+    $token = $this->createStub(TokenInterface::class);
+    $token->method('getUser')->willReturn($user);
+    $token_storage = $this->createStub(TokenStorageInterface::class);
+    $token_storage->method('getToken')->willReturn($token);
+    $csrf = $this->createStub(CsrfTokenManagerInterface::class);
+    $csrf->method('isTokenValid')->willReturn(true);
+    $router = $this->createStub(UrlGeneratorInterface::class);
+    $router->method('generate')->willReturn('/app/consent-pending');
+
+    $request_stack = new RequestStack();
+    $container = new Container();
+    $container->set('security.token_storage', $token_storage);
+    $container->set('security.csrf.token_manager', $csrf);
+    $container->set('router', $router);
+    $container->set('request_stack', $request_stack);
+    $controller->setContainer($container);
+
+    return $request_stack;
   }
 
   /** The interface declares validateEmailConfirmationFromRequest() only as an annotation, so a stub does not have it. */
