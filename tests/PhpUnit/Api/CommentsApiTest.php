@@ -32,6 +32,7 @@ use OpenAPI\Server\Model\StudioCommentCreateRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -908,7 +909,10 @@ final class CommentsApiTest extends TestCase
   }
 
   #[Group('unit')]
-  public function testCommentsIdTranslationGetReturnsNotModifiedOnMatchingEtag(): void
+  #[TestWith(['"%s"'], 'as sent by the API')]
+  #[TestWith(['W/"%s"'], 'made weak by nginx on compression')]
+  #[TestWith(['"other", W/"%s"'], 'one of several')]
+  public function testCommentsIdTranslationGetReturnsNotModifiedOnMatchingEtag(string $if_none_match): void
   {
     $project = $this->createStub(Project::class);
     $project->method('getId')->willReturn('project-1');
@@ -924,9 +928,9 @@ final class CommentsApiTest extends TestCase
     $comment_repository = $this->createStub(UserCommentRepository::class);
     $comment_repository->method('findOneBy')->willReturn($comment);
 
-    $etag = '"'.md5('test').'autofr"';
+    $etag_value = md5('test').'autofr';
     $request = Request::create('/api/comments/1/translation', 'GET', [], [], [], [
-      'HTTP_IF_NONE_MATCH' => $etag,
+      'HTTP_IF_NONE_MATCH' => sprintf($if_none_match, $etag_value),
     ]);
     $request_stack = new RequestStack();
     $request_stack->push($request);
@@ -944,11 +948,13 @@ final class CommentsApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_NOT_MODIFIED, $response_code);
     $this->assertNull($result);
-    $this->assertSame($etag, $response_headers['ETag']);
+    $this->assertSame('"'.$etag_value.'"', $response_headers['ETag']);
   }
 
   #[Group('unit')]
-  public function testCommentsIdTranslationGetIncludesSourceLanguageInEtag(): void
+  #[TestWith(['"098f6bcd4621d373cade4e832627b4f6defr"'], 'ETag of another source language')]
+  #[TestWith(['*'], 'any ETag')]
+  public function testCommentsIdTranslationGetIncludesSourceLanguageInEtag(string $if_none_match): void
   {
     $comment = $this->createStub(UserComment::class);
     $comment->method('getIsDeleted')->willReturn(false);
@@ -965,9 +971,8 @@ final class CommentsApiTest extends TestCase
     $translation_delegate = $this->createMock(TranslationDelegate::class);
     $translation_delegate->expects($this->once())->method('translate')->willReturn($translation_result);
 
-    $stale_etag = '"'.md5('test').'defr"';
     $request = Request::create('/api/comments/1/translation', 'GET', [], [], [], [
-      'HTTP_IF_NONE_MATCH' => $stale_etag,
+      'HTTP_IF_NONE_MATCH' => $if_none_match,
     ]);
     $request_stack = new RequestStack();
     $request_stack->push($request);

@@ -23,6 +23,11 @@ Feature: Comment translation should be cached
     And I request "GET" "/api/comments/00000000-0000-0000-0000-000000000001/translation?target_language=fr"
     Then the response status code should be "304"
 
+  Scenario: Comment translation should be cached when the web server made the etag weak
+    Given I have a request header "HTTP_IF_NONE_MATCH" with value 'W/"a9f7e97965d6cf799a529102a973b8b9autofr"'
+    And I request "GET" "/api/comments/00000000-0000-0000-0000-000000000001/translation?target_language=fr"
+    Then the response status code should be "304"
+
   Scenario: Comment translation should not be cached when comment is changed
     Given I have a request header "HTTP_IF_NONE_MATCH" with value '"different value"'
     And I request "GET" "/api/comments/00000000-0000-0000-0000-000000000001/translation?target_language=fr"
