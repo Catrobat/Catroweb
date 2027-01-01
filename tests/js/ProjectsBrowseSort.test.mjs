@@ -319,3 +319,49 @@ test('toggleSortMenu focuses selected item and onSortMenuKeydown navigates items
   controller.onSortMenuKeydown({ key: 'End', preventDefault() {} })
   assert.equal(focused.at(-1), 'most_viewed')
 })
+
+test('outside-click dropdown handling stops when the browse controller disconnects', (t) => {
+  const prevDocument = globalThis.document
+  const prevWindow = globalThis.window
+  globalThis.document = new EventTarget()
+  globalThis.window = { location: { search: '' } }
+  t.after(() => {
+    globalThis.document = prevDocument
+    globalThis.window = prevWindow
+  })
+  const dropdown = { style: { display: 'block' } }
+  const attributes = {}
+  const menuButton = {
+    setAttribute: (name, value) => {
+      attributes[name] = value
+    },
+  }
+  const container = makeContainer()
+  container.querySelectorAll = (selector) =>
+    selector === '.projects-list-item--dropdown' ? [dropdown] : []
+  const controller = new BrowseController()
+  controller.element = {
+    dataset: {},
+    querySelectorAll: (selector) => {
+      if (selector === '.projects-list-item--dropdown') return [dropdown]
+      if (selector === '.projects-list-item--menu-btn') return [menuButton]
+      return []
+    },
+  }
+  controller._fetchExploreProjects = () => {}
+  controller.connect()
+  controller._bindCardEvents(container)
+  document.dispatchEvent(new Event('click'))
+  assert.equal(dropdown.style.display, 'none')
+  assert.equal(attributes['aria-expanded'], 'false')
+
+  controller.disconnect()
+  dropdown.style.display = 'block'
+  document.dispatchEvent(new Event('click'))
+  assert.equal(dropdown.style.display, 'block')
+
+  controller.connect()
+  document.dispatchEvent(new Event('click'))
+  assert.equal(dropdown.style.display, 'none')
+  controller.disconnect()
+})

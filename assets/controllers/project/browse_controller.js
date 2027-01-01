@@ -902,16 +902,6 @@ export default class extends Controller {
         }
       })
     })
-
-    // Close dropdown on outside click (bind once per container)
-    if (!container.dataset.outsideClickBound) {
-      container.dataset.outsideClickBound = 'true'
-      document.addEventListener('click', () => {
-        container.querySelectorAll('.projects-list-item--dropdown').forEach((d) => {
-          d.style.display = 'none'
-        })
-      })
-    }
   }
 
   _removeMyProjectsSkeletons() {
