@@ -11,6 +11,7 @@ class AppealException extends \RuntimeException
   public const int CODE_NOT_OWNER = 403;
   public const int CODE_ALREADY_PENDING = 409;
   public const int CODE_REASON_REQUIRED = 400;
+  public const int CODE_RATE_LIMITED = 429;
 
   private function __construct(string $message, int $code)
   {
@@ -40,5 +41,10 @@ class AppealException extends \RuntimeException
   public static function reasonRequired(): self
   {
     return new self('An appeal reason is required.', self::CODE_REASON_REQUIRED);
+  }
+
+  public static function rateLimited(): self
+  {
+    return new self("You're submitting appeals too quickly. Please wait and try again.", self::CODE_RATE_LIMITED);
   }
 }

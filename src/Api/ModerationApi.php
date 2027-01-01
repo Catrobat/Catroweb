@@ -25,7 +25,6 @@ class ModerationApi extends AbstractApiController implements ModerationApiInterf
 
   public function __construct(
     private readonly ModerationApiFacade $facade,
-    private readonly RateLimiterFactory $appealDailyLimiter,
     private readonly RateLimiterFactory $moderationAdminBurstLimiter,
   ) {
   }
@@ -353,12 +352,6 @@ class ModerationApi extends AbstractApiController implements ModerationApiInterf
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
     if (!$user instanceof User) {
       $responseCode = Response::HTTP_UNAUTHORIZED;
-
-      return;
-    }
-
-    if (null === $this->checkUserRateLimit($user, $this->appealDailyLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return;
     }

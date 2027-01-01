@@ -18,6 +18,7 @@ use App\DB\Enum\ReportState;
 use App\Utils\TimeUtils;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 class AppealProcessor
 {
@@ -27,6 +28,7 @@ class AppealProcessor
     private readonly ContentVisibilityManager $visibility_manager,
     private readonly EntityManagerInterface $entity_manager,
     private readonly TrustScoreCalculator $trust_calculator,
+    private readonly RateLimiterFactoryInterface $appealDailyLimiter,
   ) {
   }
 
@@ -54,6 +56,11 @@ class AppealProcessor
     }
 
     $this->validateAppeal($appellant, $appellant_id, $content_type, $content_id);
+
+    // Consume only for a valid appeal, so rejected attempts do not use up the daily appeal limit.
+    if (!$this->appealDailyLimiter->create($appellant_id)->consume()->isAccepted()) {
+      throw AppealException::rateLimited();
+    }
 
     // Remove any resolved (approved/rejected) appeals for the same content+user
     // to make room in the unique constraint for the new appeal.
