@@ -44,7 +44,6 @@ export class ProjectList {
     } else {
       this.apiUrl = this.formatApiUrl(apiUrl)
     }
-    this.popStateHandler = this.closeFullView.bind(this)
 
     // Action menu config
     this.showActions = container.dataset.showActions === 'true'
@@ -809,13 +808,16 @@ export class ProjectList {
   }
 
   handlePopState(event) {
-    if (
+    const isOwnState =
       this.container.id &&
       event.state?.type === 'ProjectList' &&
       event.state.full === true &&
       event.state.id === this.container.id
-    ) {
+
+    if (isOwnState && !this.isFullView) {
       this.openFullView()
+    } else if (!isOwnState && this.isFullView) {
+      this.closeFullView()
     }
   }
 
@@ -858,7 +860,6 @@ export class ProjectList {
   }
 
   openFullView() {
-    window.addEventListener('popstate', this.popStateHandler)
     showCustomTopBarTitle(this.$title.querySelector('h2').textContent, () => {
       window.history.back()
     })
@@ -876,7 +877,6 @@ export class ProjectList {
   }
 
   closeFullView() {
-    window.removeEventListener('popstate', this.popStateHandler)
     showDefaultTopBarTitle()
     this.$title.style.removeProperty('display')
     this.isFullView = false
