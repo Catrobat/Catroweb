@@ -725,4 +725,72 @@ final class UserApiTest extends TestCase
     $this->assertSame(Response::HTTP_NO_CONTENT, $response_code);
     $this->assertNull($response);
   }
+
+  /**
+   * @throws \Exception|Exception
+   */
+  #[Group('unit')]
+  public function testUsersResetPasswordPostCountsOnlyValidRequestsTowardsTheLimit(): void
+  {
+    // Invalid, accepted, over the limit.
+    $this->assertSame([
+      Response::HTTP_UNPROCESSABLE_ENTITY,
+      Response::HTTP_NO_CONTENT,
+      Response::HTTP_TOO_MANY_REQUESTS,
+    ], $this->resetPasswordWithLimitOfOne([true, false, false]));
+  }
+
+  /**
+   * @throws \Exception|Exception
+   */
+  #[Group('unit')]
+  public function testUsersResetPasswordPostCountsFailedCaptchasTowardsTheLimit(): void
+  {
+    $this->assertSame([
+      Response::HTTP_FORBIDDEN,
+      Response::HTTP_TOO_MANY_REQUESTS,
+    ], $this->resetPasswordWithLimitOfOne([false, false], captcha_success: false));
+  }
+
+  /**
+   * @param list<bool> $errors whether validation fails, one request per entry
+   *
+   * @return list<int> the status codes
+   */
+  private function resetPasswordWithLimitOfOne(array $errors, bool $captcha_success = true): array
+  {
+    $wrappers = array_map(static fn (bool $error): ValidationWrapper => $error ? (new ValidationWrapper())->addError('invalid', 'email') : new ValidationWrapper(), $errors);
+    $request_validator = $this->createStub(UserRequestValidator::class);
+    $request_validator->method('validateResetPasswordRequest')->willReturnOnConsecutiveCalls(...$wrappers);
+    $this->facade->method('getRequestValidator')->willReturn($request_validator);
+
+    $captcha_verifier = $this->createStub(CaptchaVerifier::class);
+    $captcha_verifier->method('verify')->willReturn(['success' => $captcha_success, 'result' => 'test']);
+
+    $object = new UsersApi(
+      $this->facade,
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration_attempt'),
+      $this->createNoLimitRateLimiterFactory('phpunit_user_registration'),
+      new RateLimiterFactory(['id' => 'phpunit_user_password_reset', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 day'], new InMemoryStorage()),
+      $this->createNoLimitRateLimiterFactory('phpunit_data_export_daily'),
+      $this->createNoLimitRateLimiterFactory('phpunit_account_change_burst'),
+      $this->createNoLimitRateLimiterFactory('phpunit_email_change_daily'),
+      new RequestStack(),
+      $captcha_verifier,
+      $this->createStub(UserDataExporter::class),
+      $this->createStub(StudioApiLoader::class),
+      $this->createStub(StudioResponseManager::class),
+      $this->createStub(\App\Security\Authentication\PasswordSessionService::class),
+    );
+
+    $statuses = [];
+    foreach ($errors as $_) {
+      $response_code = 200;
+      $response_headers = [];
+      $object->usersResetPasswordPost(new ResetPasswordRequest([]), 'en', $response_code, $response_headers);
+      $statuses[] = $response_code;
+    }
+
+    return $statuses;
+  }
 }
