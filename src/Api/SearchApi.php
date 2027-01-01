@@ -28,9 +28,6 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
   ) {
   }
 
-  /**
-   * @throws \JsonException
-   */
   #[\Override]
   public function searchGet(string $query, string $type, int $limit, ?string $cursor, int &$responseCode, array &$responseHeaders): array|ErrorResponse|SearchResponse
   {
@@ -90,7 +87,7 @@ class SearchApi extends AbstractApiController implements SearchApiInterface
         break;
     }
 
-    $responseHeaders['X-Response-Hash'] = md5(json_encode($result, JSON_THROW_ON_ERROR));
+    $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $result);
     $responseCode = Response::HTTP_OK;
 
     return $result;
