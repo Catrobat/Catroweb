@@ -57,21 +57,14 @@ class TranslationApi extends AbstractApiController implements TranslationApiInte
       return null;
     }
 
-    $etag_value = ProjectMachineTranslation::sourceHash($project).($source_language ?? 'auto').$target_language;
-    $etag_header = '"'.$etag_value.'"';
+    $etag_header = '"'.ProjectMachineTranslation::sourceHash($project).($source_language ?? 'auto').$target_language.'"';
 
     $request = $this->request_stack->getCurrentRequest();
-    $if_none_match = $request?->headers->get('If-None-Match');
-    if (null !== $if_none_match) {
-      $candidates = array_map(trim(...), explode(',', $if_none_match));
-      foreach ($candidates as $candidate) {
-        if (hash_equals($etag_value, trim($candidate, '"'))) {
-          $responseHeaders['ETag'] = $etag_header;
-          $responseCode = Response::HTTP_NOT_MODIFIED;
+    if ($this->isNotModified($request, $etag_header)) {
+      $responseHeaders['ETag'] = $etag_header;
+      $responseCode = Response::HTTP_NOT_MODIFIED;
 
-          return null;
-        }
-      }
+      return null;
     }
 
     $loader = $this->facade->getLoader();
