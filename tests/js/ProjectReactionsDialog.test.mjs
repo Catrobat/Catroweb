@@ -24,7 +24,6 @@ const mocks = new Map([
     }`,
   ],
   ['../Api/ProjectApi', 'export default class ProjectApi {}'],
-  ['../Components/RedirectButton', 'export function redirect() {}'],
   ['../Layout/Snackbar', 'export const SnackbarDuration = {}; export function showSnackbar() {}'],
   ['sweetalert2', 'export default { fire() {} }'],
 ])

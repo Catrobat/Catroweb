@@ -13,7 +13,6 @@ const modules = new Map([
     '../Components/HtmlEscape',
     'export const escapeHtml = (s) => String(s); export const escapeAttr = (s) => String(s);',
   ],
-  ['../Components/RedirectButton', 'export function redirect() {}'],
   [
     '../Layout/Snackbar',
     'export const SnackbarDuration = { error: 5000 }; export function showSnackbar() {}',
