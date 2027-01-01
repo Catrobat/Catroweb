@@ -67,6 +67,8 @@ public final class Rewrite {
 			Map.entry("android/location/Location", "org/catrobat/web/android/Location"),
 			Map.entry("android/os/Vibrator", "org/catrobat/web/android/Vibrator"),
 			Map.entry("android/media/MediaRecorder", "org/catrobat/web/android/MediaRecorder"),
+			Map.entry("org/billthefarmer/mididriver/MidiDriver", "org/catrobat/web/android/MidiDriver"),
+			Map.entry("org/billthefarmer/mididriver/MidiDriver$OnMidiStartListener", "org/catrobat/web/android/MidiDriver$OnMidiStartListener"),
 			Map.entry("org/catrobat/catroid/web/WebConnectionHolder", "org/catrobat/web/catroid/WebConnectionHolder"),
 			Map.entry("org/catrobat/catroid/web/WebConnection", "org/catrobat/web/catroid/WebConnection"),
 			Map.entry("org/catrobat/catroid/web/WebConnection$WebRequestListener", "org/catrobat/web/catroid/WebConnection$WebRequestListener"),

@@ -1,0 +1,159 @@
+{
+ "targets": [
+  {
+   "isStage": true,
+   "name": "Stage",
+   "blocks": {},
+   "costumes": [
+    {
+     "name": "circle",
+     "assetId": "4e30963c019d73aae311e8c2ccfe5418",
+     "md5ext": "4e30963c019d73aae311e8c2ccfe5418.svg",
+     "dataFormat": "svg",
+     "rotationCenterX": 100,
+     "rotationCenterY": 100
+    }
+   ],
+   "layerOrder": 0,
+   "tempo": 60,
+   "variables": {},
+   "lists": {},
+   "broadcasts": {},
+   "comments": {},
+   "currentCostume": 0,
+   "sounds": [],
+   "volume": 100
+  },
+  {
+   "isStage": false,
+   "name": "Player",
+   "blocks": {
+    "flag": {
+     "opcode": "event_whenflagclicked",
+     "next": "instrument",
+     "parent": null,
+     "inputs": {},
+     "fields": {},
+     "shadow": false,
+     "topLevel": true,
+     "x": 0,
+     "y": 0
+    },
+    "instrument": {
+     "opcode": "music_setInstrument",
+     "next": "note",
+     "parent": "flag",
+     "inputs": {
+      "INSTRUMENT": [
+       1,
+       [
+        4,
+        "2"
+       ]
+      ]
+     },
+     "fields": {},
+     "shadow": false,
+     "topLevel": false
+    },
+    "note": {
+     "opcode": "music_playNoteForBeats",
+     "next": "drum",
+     "parent": "instrument",
+     "inputs": {
+      "NOTE": [
+       1,
+       [
+        4,
+        "60"
+       ]
+      ],
+      "BEATS": [
+       1,
+       [
+        4,
+        "0.5"
+       ]
+      ]
+     },
+     "fields": {},
+     "shadow": false,
+     "topLevel": false
+    },
+    "drum": {
+     "opcode": "music_playDrumForBeats",
+     "next": "move",
+     "parent": "note",
+     "inputs": {
+      "DRUM": [
+       1,
+       [
+        4,
+        "1"
+       ]
+      ],
+      "BEATS": [
+       1,
+       [
+        4,
+        "0.5"
+       ]
+      ]
+     },
+     "fields": {},
+     "shadow": false,
+     "topLevel": false
+    },
+    "move": {
+     "opcode": "motion_movesteps",
+     "next": null,
+     "parent": "drum",
+     "inputs": {
+      "STEPS": [
+       1,
+       [
+        4,
+        "50"
+       ]
+      ]
+     },
+     "fields": {},
+     "shadow": false,
+     "topLevel": false
+    }
+   },
+   "costumes": [
+    {
+     "name": "circle",
+     "assetId": "4e30963c019d73aae311e8c2ccfe5418",
+     "md5ext": "4e30963c019d73aae311e8c2ccfe5418.svg",
+     "dataFormat": "svg",
+     "rotationCenterX": 100,
+     "rotationCenterY": 100
+    }
+   ],
+   "layerOrder": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "size": 100,
+   "direction": 90,
+   "draggable": false,
+   "rotationStyle": "all around",
+   "variables": {},
+   "lists": {},
+   "broadcasts": {},
+   "comments": {},
+   "currentCostume": 0,
+   "sounds": [],
+   "volume": 100
+  }
+ ],
+ "monitors": [],
+ "extensions": [
+  "music"
+ ],
+ "meta": {
+  "semver": "3.0.0"
+ }
+}
