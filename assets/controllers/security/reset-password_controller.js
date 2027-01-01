@@ -16,16 +16,24 @@ export default class extends AjaxController {
   }
 
   captchaWidget = null
+  captchaInitialization = null
 
   connect() {
     if (this.captchaEndpointValue) {
-      initCaptchaWidget(this.captchaEndpointValue).then((widget) => {
+      const initialization = initCaptchaWidget(this.captchaEndpointValue)
+      this.captchaInitialization = initialization
+      initialization.then((widget) => {
+        if (this.captchaInitialization !== initialization) {
+          widget.destroy()
+          return
+        }
         this.captchaWidget = widget
       })
     }
   }
 
   disconnect() {
+    this.captchaInitialization = null
     this.captchaWidget?.destroy()
     this.captchaWidget = null
   }
