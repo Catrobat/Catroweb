@@ -177,18 +177,23 @@ export const Project = (config) => {
       return
     }
 
+    if (activeDownloads[suffix]) return
+
     // Show progress state
     showDownloadState('progress', suffix)
     updateProgressBar(suffix, 0)
 
     const controller = new AbortController()
     activeDownloads[suffix] = controller
+    // A cancelled request can settle after a new download has started.
+    const isActive = () => activeDownloads[suffix] === controller
 
     fetch(downloadUrl, {
       credentials: 'same-origin',
       signal: controller.signal,
     })
       .then((response) => {
+        if (!isActive()) return
         if (!response.ok) {
           throw new Error(`Download failed with status ${response.status}`)
         }
@@ -199,7 +204,7 @@ export const Project = (config) => {
         if (!response.body || total === 0) {
           // Fallback: no streaming support or unknown size
           return response.blob().then((blob) => {
-            updateProgressBar(suffix, 100)
+            if (isActive()) updateProgressBar(suffix, 100)
             return blob
           })
         }
@@ -210,6 +215,7 @@ export const Project = (config) => {
 
         function read() {
           return reader.read().then(({ done, value }) => {
+            if (!isActive()) return
             if (done) {
               updateProgressBar(suffix, 100)
               const blob = new Blob(chunks)
@@ -228,15 +234,17 @@ export const Project = (config) => {
         return read()
       })
       .then((blob) => {
-        delete activeDownloads[suffix]
+        if (!isActive()) return
 
         // Trigger browser download
         saveBlob(blob, filename)
 
         // Switch to complete state
         showDownloadState('complete', suffix)
+        delete activeDownloads[suffix]
       })
       .catch((error) => {
+        if (!isActive()) return
         delete activeDownloads[suffix]
         if (error.name === 'AbortError') {
           // User cancelled, already reset by cancel handler
