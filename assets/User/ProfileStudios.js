@@ -1,5 +1,6 @@
 import { shareOrCopy } from '../Components/ClipboardHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { withDisabledButton } from '../Components/PendingButton'
 import { buildPictureHTML } from '../Layout/ImageVariants'
 import { handleAccountState403 } from '../Security/AccountStateErrorHandler'
 import './ProfileStudios.css'
@@ -264,54 +265,32 @@ document.addEventListener('DOMContentLoaded', () => {
         })
       }
 
-      if (action === 'leave') {
+      if (action === 'leave' || action === 'cancel-request') {
+        const leaving = action === 'leave'
         const studioId = actionBtn.dataset.studioId
-        const { default: Swal } = await import('sweetalert2')
-        const result = await Swal.fire({
-          title: trans.leaveConfirmTitle,
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: trans.leaveConfirm,
-          cancelButtonText: trans.cancel,
-          customClass: {
-            confirmButton: 'btn btn-danger',
-            cancelButton: 'btn btn-outline-primary',
-          },
-          buttonsStyling: false,
+        await withDisabledButton(actionBtn, async () => {
+          const { default: Swal } = await import('sweetalert2')
+          const result = await Swal.fire({
+            title: leaving ? trans.leaveConfirmTitle : trans.cancelRequestConfirmTitle,
+            icon: leaving ? 'warning' : 'question',
+            showCancelButton: true,
+            confirmButtonText: leaving ? trans.leaveConfirm : trans.cancelRequest,
+            cancelButtonText: trans.cancel,
+            customClass: {
+              confirmButton: leaving ? 'btn btn-danger' : 'btn btn-primary',
+              cancelButton: 'btn btn-outline-primary',
+            },
+            buttonsStyling: false,
+          })
+          if (result.isConfirmed) {
+            await removeStudioMembership(
+              cardsContainer,
+              emptyContainer,
+              studioId,
+              leaving ? 'Failed to leave studio' : 'Failed to cancel request',
+            )
+          }
         })
-        if (result.isConfirmed) {
-          await removeStudioMembership(
-            cardsContainer,
-            emptyContainer,
-            studioId,
-            'Failed to leave studio',
-          )
-        }
-      }
-
-      if (action === 'cancel-request') {
-        const studioId = actionBtn.dataset.studioId
-        const { default: Swal } = await import('sweetalert2')
-        const result = await Swal.fire({
-          title: trans.cancelRequestConfirmTitle,
-          icon: 'question',
-          showCancelButton: true,
-          confirmButtonText: trans.cancelRequest,
-          cancelButtonText: trans.cancel,
-          customClass: {
-            confirmButton: 'btn btn-primary',
-            cancelButton: 'btn btn-outline-primary',
-          },
-          buttonsStyling: false,
-        })
-        if (result.isConfirmed) {
-          await removeStudioMembership(
-            cardsContainer,
-            emptyContainer,
-            studioId,
-            'Failed to cancel request',
-          )
-        }
       }
     })
   }
