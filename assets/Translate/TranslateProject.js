@@ -1,4 +1,5 @@
 import { setMultilineText } from '../Components/MultilineText.js'
+import { setDescriptionText } from '../Project/DescriptionLinks.js'
 import { ByLineElementContainer, Translation } from './Translation'
 
 export class TranslateProject extends Translation {
@@ -80,7 +81,7 @@ export class TranslateProject extends Translation {
     nameTranslation.textContent = data.translated_title
 
     if (this.hasDescription) {
-      setMultilineText(
+      setDescriptionText(
         document.getElementById('description-translation'),
         data.translated_description,
       )
