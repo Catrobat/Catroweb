@@ -208,6 +208,13 @@ class ContentVisibilityManager
     return null !== $this->findEntity($content_type, $content_id);
   }
 
+  /** Deleted by its owner or removed by an admin: the row stays, but there is nothing left to moderate. */
+  public function isRemovedProject(ContentType $content_type, string $content_id): bool
+  {
+    return ContentType::Project === $content_type
+      && false === $this->entity_manager->find(Project::class, $content_id)?->getVisible();
+  }
+
   /**
    * Hides all projects, comments and owned studios of a user (used during ban cascade).
    *

@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Project;
 
+use App\DB\Entity\Moderation\ContentModerationAction;
+use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectDownloads;
 use App\DB\Entity\Project\Special\SpecialProject;
 use App\DB\Entity\Project\Tag;
 use App\DB\Entity\User\User;
+use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
+use App\DB\EntityRepository\Moderation\ContentReportRepository;
 use App\DB\EntityRepository\Project\ProjectRepository;
 use App\DB\EntityRepository\Project\Special\ExampleRepository;
 use App\DB\EntityRepository\Project\Special\FeaturedRepository;
 use App\DB\EntityRepository\Project\TagRepository;
+use App\DB\Enum\ContentType;
 use App\Project\CatrobatFile\CatrobatFileExtractor;
 use App\Project\CatrobatFile\CatrobatFileSanitizer;
 use App\Project\CatrobatFile\ExtractedCatrobatFile;
@@ -792,6 +797,15 @@ class ProjectManager
     $project->setVisible(false);
     $this->entity_manager->persist($project);
     $this->entity_manager->flush();
+
+    // A deleted project needs no moderation anymore. Evidence stays queued.
+    /** @var ContentModerationActionRepository $actions */
+    $actions = $this->entity_manager->getRepository(ContentModerationAction::class);
+    if (!in_array($project->getId(), $actions->findEvidenceHeldProjectIds(), true)) {
+      /** @var ContentReportRepository $reports */
+      $reports = $this->entity_manager->getRepository(ContentReport::class);
+      $reports->closePendingReports(ContentType::Project->value, (string) $project->getId());
+    }
   }
 
   private function getPopularProjects(?string $flavor, int $limit, int $offset, string $max_version): array

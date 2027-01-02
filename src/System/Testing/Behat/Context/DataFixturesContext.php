@@ -8,6 +8,7 @@ use App\DB\Entity\MediaLibrary\MediaAsset;
 use App\DB\Entity\MediaLibrary\MediaCategory;
 use App\DB\Entity\MediaLibrary\MediaFileType;
 use App\DB\Entity\Moderation\ContentAppeal;
+use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Entity\Project\Extension;
 use App\DB\Entity\Project\Project;
@@ -39,7 +40,9 @@ use App\DB\Entity\User\Notifications\NewProjectNotification;
 use App\DB\Entity\User\Notifications\RemixNotification;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\MediaLibrary\MediaAssetRepository;
+use App\DB\EntityRepository\Moderation\ContentReportRepository;
 use App\DB\Enum\AppealState;
+use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportState;
 use App\DB\Generator\MyUuidGenerator;
 use App\Docs\DocsSync;
@@ -2108,6 +2111,30 @@ class DataFixturesContext implements Context
     Assert::assertSame($this->parseReportState($expected_state), $report->getState());
   }
 
+  #[\Behat\Step\Given('/^the project "([^"]*)" is under evidence hold$/')]
+  public function theProjectIsUnderEvidenceHold(string $project_id): void
+  {
+    $action = new ContentModerationAction()
+      ->setContentType(ContentType::Project->value)
+      ->setContentId($project_id)
+      ->setAction(ContentModerationAction::ACTION_EVIDENCE_HOLD)
+    ;
+    $this->getManager()->persist($action);
+    $this->getManager()->flush();
+  }
+
+  /** Neither for nor against them in the trust score, and no message about it. */
+  #[\Behat\Step\Then('/^the reporter "([^"]*)" should have no decided report and no notification$/')]
+  public function theReporterShouldHaveNoDecidedReportAndNoNotification(string $username): void
+  {
+    $user = $this->findUserByUsernameOrId($username);
+    Assert::assertNotNull($user);
+    /** @var ContentReportRepository $reports */
+    $reports = $this->getManager()->getRepository(ContentReport::class);
+    Assert::assertSame(['accepted' => 0.0, 'rejected' => 0.0], $reports->getWeightedReportAccuracy((string) $user->getId()));
+    Assert::assertCount(0, $this->getManager()->getRepository(CatroNotification::class)->findBy(['user' => $user]));
+  }
+
   #[\Behat\Step\Then('/^moderation appeal "([^"]*)" should have state "([^"]*)"$/')]
   public function moderationAppealShouldHaveState(string $appeal_id, string $expected_state): void
   {
@@ -2239,6 +2266,7 @@ class DataFixturesContext implements Context
       '', '1', 'new' => ReportState::New->value,
       '2', 'accepted' => ReportState::Accepted->value,
       '3', 'rejected' => ReportState::Rejected->value,
+      '4', 'closed' => ReportState::Closed->value,
       default => throw new \InvalidArgumentException(sprintf('Unknown report state "%s"', $state)),
     };
   }
