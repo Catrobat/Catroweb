@@ -572,6 +572,14 @@ public final class WebCompat {
 		return false;
 	}
 
+	/**
+	 * XStream's JVM class parses "UTC" and "Z" once to see whether that throws, and ignores the date. It never throws
+	 * here, but makes TeaVM load all time zones, which takes about 4 seconds on a phone.
+	 */
+	public static java.util.Date skipTimeZoneCheck(java.text.SimpleDateFormat format, String text) {
+		return null;
+	}
+
 	/** No Java serialization in the browser, so no readObject/writeObject hooks: XStream reads the fields instead. */
 	public static boolean noSerializationHook(SerializationMembers members, Class<?> type, boolean includeBaseClasses) {
 		return false;
