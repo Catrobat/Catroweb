@@ -26,6 +26,19 @@ Feature: Resumable project upload
     Then the response status code should be "201"
     And the JSON response field "name" should be '"test"'
 
+  Scenario: Completing an upload again answers with the project also when moderation has hidden it
+    When I upload a valid Catrobat project in chunks
+    And the project "test" is auto-hidden
+    And I complete the saved upload
+    Then the response status code should be "201"
+    And the JSON response field "name" should be '"test"'
+
+  Scenario: Completing an upload again finds nothing when its project is deleted
+    When I upload a valid Catrobat project in chunks
+    And project "test" is not visible
+    And I complete the saved upload
+    Then the response status code should be "404"
+
   Scenario: A completion that asks to be asynchronous queues the check, and its job leads to the project
     Given I have a request header "HTTP_PREFER" with value "respond-async"
     When I upload a valid Catrobat project in chunks with flavor "luna"
