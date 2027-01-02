@@ -1237,6 +1237,7 @@ studio.details.members_list.demote_confirm_title: 'Бұл әкімшіні мү�
 studio.details.members_list.demote_confirm: 'Түсіру'
 studio.overview.admins_cannot_leave: 'Әкімшілер студияны тастап кете алмайды'
 captcha.failed: 'CAPTCHA тексеруі өтпеді. Қайта көр!'
+captcha.loadFailed: 'Қауіпсіздік тексеруі жүктелмеді.'
 a11y.back: 'Алдыңғы бетке оралу'
 a11y.open_sidebar: 'Бүйірлік навигация мәзірін ашу'
 a11y.search: 'Іздеу'

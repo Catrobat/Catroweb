@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Retrocedere questo amministra
 studio.details.members_list.demote_confirm: 'Retrocedi'
 studio.overview.admins_cannot_leave: 'Gli amministratori non possono lasciare lo studio'
 captcha.failed: 'Il controllo CAPTCHA non è stato superato. Riprova!'
+captcha.loadFailed: 'Impossibile caricare il controllo di sicurezza.'
 a11y.back: 'Torna alla pagina precedente'
 a11y.open_sidebar: 'Apri il menu di navigazione laterale'
 a11y.search: 'Cerca'

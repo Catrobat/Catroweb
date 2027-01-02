@@ -1214,6 +1214,7 @@ studio.details.members_list.demote_confirm_title: 'გავამცირო �
 studio.details.members_list.demote_confirm: 'დაქვეითება'
 studio.overview.admins_cannot_leave: 'ადმინისტრატორებს სტუდიის დატოვება არ შეუძლიათ'
 captcha.failed: 'CAPTCHA შემოწმება ვერ გაიარა. გთხოვ, სცადე ხელახლა!'
+captcha.loadFailed: 'უსაფრთხოების შემოწმება ვერ ჩაიტვირთა.'
 a11y.back: 'წინა გვერდზე დაბრუნება'
 a11y.open_sidebar: 'გვერდითი ნავიგაციის მენიუს გახსნა'
 a11y.search: 'ძებნა'

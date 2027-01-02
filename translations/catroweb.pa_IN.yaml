@@ -1215,6 +1215,7 @@ studio.details.members_list.demote_confirm_title: 'ਕੀ ਇਸ ਐਡਮਿਨ
 studio.details.members_list.demote_confirm: 'ਘਟਾਓ'
 studio.overview.admins_cannot_leave: 'ਐਡਮਿਨ ਸਟੂਡੀਓ ਨਹੀਂ ਛੱਡ ਸਕਦੇ'
 captcha.failed: 'CAPTCHA ਜਾਂਚ ਪਾਸ ਨਹੀਂ ਹੋਈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ!'
+captcha.loadFailed: 'ਸੁਰੱਖਿਆ ਜਾਂਚ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।'
 a11y.back: 'ਪਿਛਲੇ ਪੰਨੇ ਤੇ ਵਾਪਸ ਜਾਓ'
 a11y.open_sidebar: 'ਸਾਈਡਬਾਰ ਨੈਵੀਗੇਸ਼ਨ ਮੀਨੂ ਖੋਲ੍ਹੋ'
 a11y.search: 'ਖੋਜੋ'

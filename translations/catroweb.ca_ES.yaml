@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Vols baixar aquest administra
 studio.details.members_list.demote_confirm: 'Baixa'
 studio.overview.admins_cannot_leave: 'Els administradors no poden abandonar l''estudi'
 captcha.failed: 'La comprovació CAPTCHA no s''ha superat. Torna-ho a provar!'
+captcha.loadFailed: 'No s''ha pogut carregar la comprovació de seguretat.'
 a11y.back: 'Torna a la pàgina anterior'
 a11y.open_sidebar: 'Obre el menú de navegació lateral'
 a11y.search: 'Cerca'

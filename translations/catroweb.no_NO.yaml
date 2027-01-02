@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Nedgradere denne administrato
 studio.details.members_list.demote_confirm: 'Nedgrader'
 studio.overview.admins_cannot_leave: 'Administratorer kan ikke forlate studioet'
 captcha.failed: 'CAPTCHA-kontrollen ble ikke bestått. Prøv igjen!'
+captcha.loadFailed: 'Sikkerhetskontrollen kunne ikke lastes inn.'
 a11y.back: 'Tilbake til forrige side'
 a11y.open_sidebar: 'Åpne sidenavigasjonsmenyen'
 a11y.search: 'Søk'

@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Baixar este administrador a m
 studio.details.members_list.demote_confirm: 'Baixar'
 studio.overview.admins_cannot_leave: 'Os administradores non poden abandonar o estudo'
 captcha.failed: 'A comprobación CAPTCHA non se superou. Téntao de novo!'
+captcha.loadFailed: 'Non se puido cargar a comprobación de seguridade.'
 a11y.back: 'Volver á páxina anterior'
 a11y.open_sidebar: 'Abrir o menú de navegación lateral'
 a11y.search: 'Buscar'

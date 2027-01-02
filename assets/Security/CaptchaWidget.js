@@ -2,6 +2,7 @@
  * Initializes a Cap CAPTCHA widget inside the given container.
  * The widget script loads in the background, but the returned handle works right away:
  * destroying it before the script has loaded keeps the widget from being added at all.
+ * If the script fails to load, the error box of Security/Captcha.html.twig is shown instead.
  *
  * @param {string} apiEndpoint - The Cap API endpoint URL
  * @param {string} containerId - DOM element ID for the widget container
@@ -14,7 +15,7 @@ export function initCaptchaWidget(apiEndpoint, containerId = 'captcha-container'
 
   const container = document.getElementById(containerId)
   if (container) {
-    import('@cap.js/widget').then(() => {
+    const addWidget = () => {
       if (destroyed) return
 
       widget = document.createElement('cap-widget')
@@ -34,7 +35,15 @@ export function initCaptchaWidget(apiEndpoint, containerId = 'captcha-container'
         console.warn('[captcha] widget error', e.detail)
       })
       container.appendChild(widget)
-    })
+    }
+    const showLoadError = (error) => {
+      if (destroyed) return
+
+      document.getElementById('captcha-load-error').hidden = false
+      // Handled here, so without this Bugsnag would not hear about it
+      reportError(error)
+    }
+    import('@cap.js/widget').then(addWidget, showLoadError)
   }
 
   return {

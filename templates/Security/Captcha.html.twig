@@ -1,0 +1,8 @@
+{% if captcha_enabled %}
+  <div id="captcha-container" class="mb-3"></div>
+  <div id="captcha-load-error" class="alert alert-danger" role="alert" hidden>
+    {{ 'captcha.loadFailed'|trans({}, 'catroweb') }}
+    {# Reloads the page: some browsers remember a failed script, so loading it again in place may never work #}
+    <a href="" class="alert-link">{{ 'tryAgainButton'|trans({}, 'catroweb') }}</a>
+  </div>
+{% endif %}

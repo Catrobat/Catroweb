@@ -1239,6 +1239,7 @@ studio.details.members_list.demote_confirm_title: 'این مدیر به عضو �
 studio.details.members_list.demote_confirm: 'تنزل'
 studio.overview.admins_cannot_leave: 'مدیرها نمی‌توانند استودیو را ترک کنند'
 captcha.failed: 'بررسی CAPTCHA موفق نبود. دوباره امتحان کن!'
+captcha.loadFailed: 'بررسی امنیتی بارگذاری نشد.'
 a11y.back: 'بازگشت به صفحه قبلی'
 a11y.open_sidebar: 'باز کردن منوی ناوبری کناری'
 a11y.search: 'جستجو'

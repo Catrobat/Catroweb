@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Sumažinti šio administrator
 studio.details.members_list.demote_confirm: 'Sumažinti'
 studio.overview.admins_cannot_leave: 'Administratoriai negali palikti studijos'
 captcha.failed: 'CAPTCHA patikra nepavyko. Bandyk dar kartą!'
+captcha.loadFailed: 'Nepavyko įkelti saugumo patikros.'
 a11y.back: 'Grįžti į ankstesnį puslapį'
 a11y.open_sidebar: 'Atidaryti šoninį naršymo meniu'
 a11y.search: 'Ieškoti'

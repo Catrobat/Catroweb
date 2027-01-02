@@ -1214,6 +1214,7 @@ studio.details.members_list.demote_confirm_title: 'Bu administratorni oddiy a''z
 studio.details.members_list.demote_confirm: 'Tushirish'
 studio.overview.admins_cannot_leave: 'Administratorlar studiyani tark eta olmaydi'
 captcha.failed: 'CAPTCHA tekshiruvidan o''tilmadi. Qayta urinib ko''r!'
+captcha.loadFailed: 'Xavfsizlik tekshiruvini yuklab bo''lmadi.'
 a11y.back: 'Oldingi sahifaga qaytish'
 a11y.open_sidebar: 'Yon navigatsiya menyusini ochish'
 a11y.search: 'Qidirish'

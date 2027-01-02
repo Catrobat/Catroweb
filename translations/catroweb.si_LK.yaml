@@ -1237,6 +1237,7 @@ studio.details.members_list.demote_confirm_title: 'මෙම පරිපාල�
 studio.details.members_list.demote_confirm: 'පහත දමන්න'
 studio.overview.admins_cannot_leave: 'පරිපාලකයින්ට ස්ටූඩියෝව හැර යා නොහැක'
 captcha.failed: 'CAPTCHA පරීක්ෂාව සමත් නොවීය. කරුණාකර නැවත උත්සාහ කරන්න!'
+captcha.loadFailed: 'ආරක්ෂක පරීක්ෂාව පූරණය කළ නොහැකි විය.'
 a11y.back: 'පෙර පිටුවට ආපසු'
 a11y.open_sidebar: 'පැති තීරු සංචලන මෙනුව විවෘත කරන්න'
 a11y.search: 'සොයන්න'

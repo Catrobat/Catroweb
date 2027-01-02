@@ -1216,6 +1216,7 @@ studio.details.members_list.demote_confirm_title: '이 관리자를 멤버로 �
 studio.details.members_list.demote_confirm: '강등'
 studio.overview.admins_cannot_leave: '관리자는 스튜디오를 나갈 수 없어요'
 captcha.failed: 'CAPTCHA 확인을 통과하지 못했어요. 다시 시도해 주세요!'
+captcha.loadFailed: '보안 확인을 불러오지 못했어요.'
 a11y.back: '이전 페이지로 돌아가기'
 a11y.open_sidebar: '사이드바 탐색 메뉴 열기'
 a11y.search: '검색'

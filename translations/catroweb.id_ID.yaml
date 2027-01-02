@@ -1216,6 +1216,7 @@ studio.details.members_list.demote_confirm_title: 'Turunkan admin ini menjadi an
 studio.details.members_list.demote_confirm: 'Turunkan'
 studio.overview.admins_cannot_leave: 'Admin tidak bisa keluar dari studio'
 captcha.failed: 'Pemeriksaan CAPTCHA tidak lolos. Coba lagi!'
+captcha.loadFailed: 'Pemeriksaan keamanan tidak dapat dimuat.'
 a11y.back: 'Kembali ke halaman sebelumnya'
 a11y.open_sidebar: 'Buka menu navigasi samping'
 a11y.search: 'Cari'

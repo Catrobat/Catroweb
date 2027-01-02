@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Degradera den här administra
 studio.details.members_list.demote_confirm: 'Degradera'
 studio.overview.admins_cannot_leave: 'Administratörer kan inte lämna studion'
 captcha.failed: 'CAPTCHA-kontrollen godkändes inte. Försök igen!'
+captcha.loadFailed: 'Säkerhetskontrollen kunde inte laddas.'
 a11y.back: 'Tillbaka till föregående sida'
 a11y.open_sidebar: 'Öppna sidonavigeringsmenyn'
 a11y.search: 'Sök'

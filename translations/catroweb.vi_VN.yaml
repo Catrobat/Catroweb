@@ -1237,6 +1237,7 @@ studio.details.members_list.demote_confirm_title: 'Hạ quản trị viên này 
 studio.details.members_list.demote_confirm: 'Hạ cấp'
 studio.overview.admins_cannot_leave: 'Quản trị viên không thể rời khỏi studio'
 captcha.failed: 'Kiểm tra CAPTCHA không đạt. Hãy thử lại nhé!'
+captcha.loadFailed: 'Không thể tải phần kiểm tra bảo mật.'
 a11y.back: 'Quay lại trang trước'
 a11y.open_sidebar: 'Mở menu điều hướng bên cạnh'
 a11y.search: 'Tìm kiếm'

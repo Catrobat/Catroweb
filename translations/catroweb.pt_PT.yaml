@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Despromover este administrado
 studio.details.members_list.demote_confirm: 'Despromover'
 studio.overview.admins_cannot_leave: 'Os administradores não podem sair do estúdio'
 captcha.failed: 'A verificação CAPTCHA não foi aprovada. Tenta de novo!'
+captcha.loadFailed: 'Não foi possível carregar a verificação de segurança.'
 a11y.back: 'Voltar à página anterior'
 a11y.open_sidebar: 'Abrir o menu de navegação lateral'
 a11y.search: 'Pesquisar'

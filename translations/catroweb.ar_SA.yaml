@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'هل تريد تحويل هذ
 studio.details.members_list.demote_confirm: 'تحويل'
 studio.overview.admins_cannot_leave: 'لا يمكن للمشرفين مغادرة الاستوديو'
 captcha.failed: 'لم ينجح التحقق من CAPTCHA. حاول مرة أخرى!'
+captcha.loadFailed: 'تعذر تحميل التحقق الأمني.'
 a11y.back: 'العودة إلى الصفحة السابقة'
 a11y.open_sidebar: 'افتح قائمة التنقل الجانبية'
 a11y.search: 'بحث'

@@ -1237,6 +1237,7 @@ studio.details.members_list.demote_confirm_title: 'Verlaag hierdie admin na lid?
 studio.details.members_list.demote_confirm: 'Verlaag'
 studio.overview.admins_cannot_leave: 'Admins kan nie die studio verlaat nie'
 captcha.failed: 'Die CAPTCHA-kontrole het misluk. Probeer asseblief weer!'
+captcha.loadFailed: 'Die sekuriteitskontrole kon nie gelaai word nie.'
 a11y.back: 'Terug na vorige bladsy'
 a11y.open_sidebar: 'Maak die kantkieslys oop'
 a11y.search: 'Soek'

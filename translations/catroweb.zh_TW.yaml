@@ -1216,6 +1216,7 @@ studio.details.members_list.demote_confirm_title: '要將這位管理員降級�
 studio.details.members_list.demote_confirm: '降級'
 studio.overview.admins_cannot_leave: '管理員無法離開工作室'
 captcha.failed: 'CAPTCHA 驗證未通過。請再試一次！'
+captcha.loadFailed: '無法載入安全驗證。'
 a11y.back: '返回上一頁'
 a11y.open_sidebar: '開啟側邊欄導覽選單'
 a11y.search: '搜尋'

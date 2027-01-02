@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Turunkan pentadbir ini kepada
 studio.details.members_list.demote_confirm: 'Turunkan'
 studio.overview.admins_cannot_leave: 'Pentadbir tidak boleh meninggalkan studio'
 captcha.failed: 'Semakan CAPTCHA tidak lulus. Sila cuba lagi!'
+captcha.loadFailed: 'Semakan keselamatan tidak dapat dimuatkan.'
 a11y.back: 'Kembali ke halaman sebelumnya'
 a11y.open_sidebar: 'Buka menu navigasi bar sisi'
 a11y.search: 'Cari'

@@ -1237,6 +1237,7 @@ studio.details.members_list.demote_confirm_title: 'Zmeniť tohto správcu na čl
 studio.details.members_list.demote_confirm: 'Zmeniť'
 studio.overview.admins_cannot_leave: 'Správcovia nemôžu opustiť štúdio'
 captcha.failed: 'Kontrola CAPTCHA zlyhala. Skús to znova!'
+captcha.loadFailed: 'Bezpečnostnú kontrolu sa nepodarilo načítať.'
 a11y.back: 'Späť na predchádzajúcu stránku'
 a11y.open_sidebar: 'Otvoriť bočnú navigačnú ponuku'
 a11y.search: 'Hľadať'

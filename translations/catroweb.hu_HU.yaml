@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Visszaminősíted ezt az admi
 studio.details.members_list.demote_confirm: 'Visszaminősítés'
 studio.overview.admins_cannot_leave: 'Az adminisztrátorok nem hagyhatják el a stúdiót'
 captcha.failed: 'A CAPTCHA-ellenőrzés nem sikerült. Próbáld újra!'
+captcha.loadFailed: 'A biztonsági ellenőrzést nem sikerült betölteni.'
 a11y.back: 'Vissza az előző oldalra'
 a11y.open_sidebar: 'Oldalsó navigációs menü megnyitása'
 a11y.search: 'Keresés'

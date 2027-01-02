@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Zmienić tego administratora 
 studio.details.members_list.demote_confirm: 'Zdegraduj'
 studio.overview.admins_cannot_leave: 'Administratorzy nie mogą opuścić studia'
 captcha.failed: 'Weryfikacja CAPTCHA nie powiodła się. Spróbuj ponownie!'
+captcha.loadFailed: 'Nie udało się wczytać weryfikacji bezpieczeństwa.'
 a11y.back: 'Wróć do poprzedniej strony'
 a11y.open_sidebar: 'Otwórz boczne menu nawigacji'
 a11y.search: 'Szukaj'
