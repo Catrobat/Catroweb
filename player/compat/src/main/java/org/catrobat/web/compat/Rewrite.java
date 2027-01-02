@@ -205,6 +205,8 @@ public final class Rewrite {
 			Map.entry("org/catrobat/catroid/content/ActionFactory.createAskSpeechAction(Lorg/catrobat/catroid/content/Sprite;"
 					+ "Lcom/badlogic/gdx/scenes/scene2d/actions/SequenceAction;Lorg/catrobat/catroid/formulaeditor/Formula;"
 					+ "Lorg/catrobat/catroid/formulaeditor/UserVariable;)Lcom/badlogic/gdx/scenes/scene2d/Action;", "askSpeechAction"),
+			Map.entry("org/catrobat/catroid/content/bricks/Brick.addActionToSequence(Lorg/catrobat/catroid/content/Sprite;"
+					+ "Lorg/catrobat/catroid/content/actions/ScriptSequenceAction;)V", "addBrick"),
 			Map.entry(PLOT + "SavePlotAction.writePlotToFile()V", "savePlot"),
 			Map.entry(PLOT + "SharePlotAction.writeUsingSystemFilePicker()V", "sharePlot"),
 			Map.entry("org/catrobat/catroid/plot/SVGPlotGenerator.writeToSVGFile(Ljava/io/File;Ljava/lang/String;)V", "svg"),
@@ -267,8 +269,8 @@ public final class Rewrite {
 	/**
 	 * Like REDIRECT, but only for calls from one class (and its inner classes), as "caller>owner.name+desc":
 	 * the loudness sensor polls the microphone with a Handler, which elsewhere stays the mockable one, the vibrate
-	 * brick finds Catroid's VibrationManager through a StageActivity, the colour sensors' viewport gets a size, and
-	 * XStream skips a slow check.
+	 * brick finds Catroid's VibrationManager through a StageActivity, the colour sensors' viewport gets a size,
+	 * XStream skips a slow check, and a script or condition that fails does not end the stage.
 	 */
 	static final Map<String, String> CALLER_REDIRECT = Map.ofEntries(
 			Map.entry("org/catrobat/catroid/formulaeditor/SensorLoudness>android/os/Handler.postDelayed(Ljava/lang/Runnable;J)Z",
@@ -283,7 +285,10 @@ public final class Rewrite {
 			Map.entry("com/thoughtworks/xstream/core/JVM>java/text/SimpleDateFormat.parse(Ljava/lang/String;)Ljava/util/Date;",
 					"skipTimeZoneCheck"),
 			Map.entry("org/catrobat/catroid/content/bricks/AskSpeechBrick>org/catrobat/catroid/content/bricks/Brick$ResourcesSet"
-					+ ".addAll(Ljava/util/Collection;)Z", "askSpeechResources"));
+					+ ".addAll(Ljava/util/Collection;)Z", "askSpeechResources"),
+			Map.entry("org/catrobat/catroid/common/ThreadScheduler>com/badlogic/gdx/scenes/scene2d/Action.act(F)Z", "runScript"),
+			Map.entry("org/catrobat/catroid/content/ConditionScriptTrigger>org/catrobat/catroid/formulaeditor/Formula"
+					+ ".interpretBoolean(Lorg/catrobat/catroid/content/Scope;)Z", "interpretCondition"));
 
 	private static final String COLLISION = "org/catrobat/catroid/sensing/CollisionInformation$Companion.";
 

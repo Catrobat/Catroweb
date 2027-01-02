@@ -110,6 +110,15 @@ serve 0 $ASK
 python3 scripts/ask_check.py "$CHROME" "http://127.0.0.1:$PORT/?autostart#ask"
 kill $SERVER
 
+# Bricks: one that the browser cannot run may stop its own script, not the stage.
+BRICKS=build/web/bricks-test
+rm -rf $BRICKS && mkdir -p $BRICKS/project-files/bricks/assets
+CODE=$BRICKS/project-files/bricks/assets/code.xml
+python3 scripts/bricks_check.py project build/catroid/catroid/src/main/java/org/catrobat/catroid/content/bricks $CODE
+serve 0 $BRICKS
+python3 scripts/bricks_check.py play "$CHROME" "http://127.0.0.1:$PORT/?autostart#bricks" $CODE
+kill $SERVER
+
 # The loader check runs synchronously once the page has loaded; --virtual-time-budget keeps headless Chrome from
 # dumping the page before it has finished. timeout: a hung renderer must not hold the job until its time limit (macOS
 # has no timeout unless coreutils provides gtimeout).
