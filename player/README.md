@@ -112,6 +112,8 @@ Other pieces:
   plot is Catroid's own SVG (`SVGPlotGenerator`, caught by a redirect of `writeToSVGFile`) offered as a download.
   Browsers allow both only right after a click, so otherwise a prompt at the bottom of the stage asks first; the player
   page never navigates. The open URL brick skips the app's web request and trust dialog.
+- Ask: the app's dialog needs its activity, so `catroid/AskDialog` shows the question in a `<dialog>` of the page. The
+  stage pauses until it is answered, as in the app. The brick that asks for a spoken answer shows the same dialog.
 - Web and look requests: Catroid's `WebAction` runs as in the app. `catroid/WebConnection` (remapped) sends the request
   with `fetch()` (no credentials, Catroid's 60 s timeout) and answers with the OkHttp `Response` the actions read, so
   `WebRequestAction` stores the text and `LookRequestAction` turns the image into a look (in gdx's local storage, see

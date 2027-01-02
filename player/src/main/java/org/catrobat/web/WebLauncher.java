@@ -211,9 +211,12 @@ public class WebLauncher {
 	@JSBody(script = "return new Date().toString().match(/GMT[+-][0-9]{4}/)[0];")
 	private static native String timeZone();
 
-	/** gdx-teavm's page has no viewport meta, so phones laid it out 980 px wide and zoomed out. */
+	/**
+	 * gdx-teavm's page has no viewport meta, so phones laid it out 980 px wide and zoomed out. The page shrinks when the
+	 * keyboard opens, which would otherwise cover the ask brick's dialog in landscape.
+	 */
 	@JSBody(script = "var meta = document.createElement('meta'); meta.name = 'viewport'; "
-			+ "meta.content = 'width=device-width, initial-scale=1, viewport-fit=cover'; document.head.append(meta);")
+			+ "meta.content = 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content'; document.head.append(meta);")
 	private static native void fitToPhone();
 
 	/** As large as the window allows at the project's aspect ratio; gdx-teavm maps touches through the CSS scaling. */

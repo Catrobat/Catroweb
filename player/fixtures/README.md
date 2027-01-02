@@ -30,6 +30,10 @@ fail on what they add.
   -200 + 10 \* counter along y = 0. Made by `scripts/make_restart_fixture.py`; `smoke.sh` plays it with
   `scripts/restart_check.py`, which clicks through the start screen, reads the counter off the line, clicks the restart
   button once it is at 10 or more, and checks that it starts again from 0 and counts again.
+- `ask.catrobat`: asks "What's your name?" and, for a spoken answer, "And your color?", and asserts that the answers are
+  `Ann B` and `Blue` and that a second script, which sets a variable after "speak Hello and wait", has not done so. Made
+  by `scripts/make_ask_fixture.py`; `smoke.sh` plays it with `scripts/ask_check.py`, which leaves the first question open
+  for three seconds, types the answer, presses Esc, which must not close it, and then answers the second.
 - `touching-color-maximize.catrobat`: Catroid's `catrobatTests/touchesColor/testTouchesColorRotate.catrobat` with
   screen mode `MAXIMIZE` (as converted Scratch projects have it), a white background with a `#7f6927` floor at the
   bottom and a dark square as the sprite, both PNGs without Catroid's collision metadata. The sprite, at 80 %, falls

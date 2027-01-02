@@ -201,6 +201,10 @@ public final class Rewrite {
 			Map.entry("org/catrobat/catroid/content/ActionFactory.createOpenUrlAction(Lorg/catrobat/catroid/content/Sprite;"
 					+ "Lcom/badlogic/gdx/scenes/scene2d/actions/SequenceAction;Lorg/catrobat/catroid/formulaeditor/Formula;)"
 					+ "Lcom/badlogic/gdx/scenes/scene2d/Action;", "openUrlAction"),
+			Map.entry(PLOT + "AskAction.askQuestion()V", "askQuestion"),
+			Map.entry("org/catrobat/catroid/content/ActionFactory.createAskSpeechAction(Lorg/catrobat/catroid/content/Sprite;"
+					+ "Lcom/badlogic/gdx/scenes/scene2d/actions/SequenceAction;Lorg/catrobat/catroid/formulaeditor/Formula;"
+					+ "Lorg/catrobat/catroid/formulaeditor/UserVariable;)Lcom/badlogic/gdx/scenes/scene2d/Action;", "askSpeechAction"),
 			Map.entry(PLOT + "SavePlotAction.writePlotToFile()V", "savePlot"),
 			Map.entry(PLOT + "SharePlotAction.writeUsingSystemFilePicker()V", "sharePlot"),
 			Map.entry("org/catrobat/catroid/plot/SVGPlotGenerator.writeToSVGFile(Ljava/io/File;Ljava/lang/String;)V", "svg"),
@@ -277,7 +281,9 @@ public final class Rewrite {
 			Map.entry("org/catrobat/catroid/sensing/ColorAtXYDetection>com/badlogic/gdx/utils/viewport/Viewport.apply()V",
 					"applyColorViewport"),
 			Map.entry("com/thoughtworks/xstream/core/JVM>java/text/SimpleDateFormat.parse(Ljava/lang/String;)Ljava/util/Date;",
-					"skipTimeZoneCheck"));
+					"skipTimeZoneCheck"),
+			Map.entry("org/catrobat/catroid/content/bricks/AskSpeechBrick>org/catrobat/catroid/content/bricks/Brick$ResourcesSet"
+					+ ".addAll(Ljava/util/Collection;)Z", "askSpeechResources"));
 
 	private static final String COLLISION = "org/catrobat/catroid/sensing/CollisionInformation$Companion.";
 
