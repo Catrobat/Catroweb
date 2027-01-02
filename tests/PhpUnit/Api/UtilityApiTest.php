@@ -12,6 +12,7 @@ use App\DB\Entity\System\Survey;
 use Doctrine\DBAL\Connection;
 use OpenAPI\Server\Model\SurveyResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\Stub;
@@ -248,6 +249,29 @@ class UtilityApiTest extends TestCase
     $this->assertEquals(Response::HTTP_OK, $response_code);
     $this->assertSame('Englisch', $result['en']);
     $this->assertSame('Deutsch', $result['de']);
+  }
+
+  #[Group('unit')]
+  #[DataProvider('languagePreferenceProvider')]
+  public function testLanguagesGetUsesTheBestSupportedPreference(string $header, string $locale, string $display_name): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $result = $this->utility_api->languagesGet($header, $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+    $this->assertSame($display_name, $result['fr-FR']);
+    $this->assertSame('"'.$locale.'"', $response_headers['ETag']);
+  }
+
+  public static function languagePreferenceProvider(): iterable
+  {
+    yield 'unsupported first choice' => ['zz-ZZ,de;q=0.9', 'de', 'Französisch (Frankreich)'];
+    yield 'quality before header order' => ['fr;q=0.2,zz-ZZ,de;q=0.9', 'de', 'Französisch (Frankreich)'];
+    yield 'region is preserved' => ['zz-ZZ,de-AT;q=0.9', 'de_AT', 'Französisch (Frankreich)'];
+    yield 'zero quality is excluded' => ['de;q=0', 'en', 'French (France)'];
+    yield 'no supported choice' => ['zz-ZZ,xx;q=0.8', 'en', 'French (France)'];
   }
 
   #[Group('unit')]
