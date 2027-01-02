@@ -120,7 +120,7 @@ export class ApiPatchFetch {
             if (Object.hasOwn(this.otherErrorMessages ?? {}, response.status)) {
               const errorHandler = this.otherErrorMessages[response.status]
               if (typeof errorHandler === 'function') {
-                errorHandler(response)
+                await errorHandler(response)
               } else if (typeof errorHandler === 'string') {
                 MessageDialogs.showErrorMessage(errorHandler)
               } else {
@@ -165,7 +165,7 @@ export class ApiDeleteFetch {
   run() {
     new ApiFetch(this.url, 'DELETE')
       .generateAuthenticatedFetch()
-      .then((response) => {
+      .then(async (response) => {
         switch (response.status) {
           case 204:
             if (typeof this.successCallback === 'function') {
@@ -182,7 +182,7 @@ export class ApiDeleteFetch {
             if (Object.hasOwn(this.otherErrorMessages ?? {}, response.status)) {
               const errorHandler = this.otherErrorMessages[response.status]
               if (typeof errorHandler === 'function') {
-                errorHandler(response)
+                await errorHandler(response)
               } else if (typeof errorHandler === 'string') {
                 MessageDialogs.showErrorMessage(errorHandler)
               } else {

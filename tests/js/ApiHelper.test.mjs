@@ -82,3 +82,45 @@ for (const [method, createRequest] of [
     })
   }
 }
+
+for (const [method, createRequest] of [
+  ['PATCH', (...args) => new ApiPatchFetch('/test', {}, 'Test request', ...args)],
+  ['DELETE', (...args) => new ApiDeleteFetch('/test', 'Test request', ...args)],
+]) {
+  for (const reject of [false, true]) {
+    test(`${method} waits for an asynchronous error handler and catches rejection (${reject})`, async (t) => {
+      const oldWindow = globalThis.window
+      globalThis.window = { fetch: async () => new Response(null, { status: 403 }) }
+      t.after(() => {
+        globalThis.window = oldWindow
+      })
+      t.mock.method(console, 'error', () => {})
+      const showError = t.mock.method(MessageDialogs, 'showErrorMessage', () => {})
+      const pending = Promise.withResolvers()
+      // Attach a rejection observer so a broken implementation cannot leak rejection into other tests.
+      pending.promise.catch(() => {})
+      const events = []
+      createRequest(
+        'Fallback error',
+        () => events.push('success'),
+        {
+          403: () => {
+            events.push('handler')
+            return pending.promise
+          },
+        },
+        () => events.push('final'),
+      ).run()
+      await setImmediate()
+      assert.deepEqual(events, ['handler'])
+      if (reject) pending.reject(new Error('Handler failed'))
+      else pending.resolve()
+      await setImmediate()
+      assert.deepEqual(events, ['handler', 'final'])
+      assert.deepEqual(
+        showError.mock.calls.map((call) => call.arguments),
+        reject ? [['Fallback error']] : [],
+      )
+    })
+  }
+}
