@@ -43,7 +43,9 @@ export default class extends Controller {
       const data = await this.fetchPage(this.listUrlValue, this.cursor)
       if (!data) return
       for (const comment of data.data) {
-        this.listTarget.append(this.render(comment))
+        if (!this.listTarget.querySelector(`#comment-${CSS.escape(comment.id)}`)) {
+          this.listTarget.append(this.render(comment))
+        }
       }
       this.cursor = data.next_cursor
       this.moreTarget.hidden = !data.has_more
@@ -282,7 +284,9 @@ export default class extends Controller {
         }
         if (replies) this.insertReply(replies, comment)
       } else {
-        this.listTarget.prepend(this.render(comment))
+        if (!this.listTarget.querySelector(`#comment-${CSS.escape(comment.id)}`)) {
+          this.listTarget.prepend(this.render(comment))
+        }
       }
       this.emptyTarget.hidden = true
       if (this.inputTarget.value === draft) {
