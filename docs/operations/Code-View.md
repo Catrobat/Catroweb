@@ -39,6 +39,19 @@ brick list on share to keep in step with Catroid: updating the player (`player/c
   Name aliases apply to selections and formulas in the same view. Colliding names keep their original spelling.
   See [Machine-Translation.md](./Machine-Translation.md) for queue and cache behavior.
 
+## Comparing a remix with its original
+
+The code view of a remix offers to compare it with the projects it was directly made from (at most three, for merged
+projects). It marks what is new, changed or removed: objects, scripts, bricks, looks and sounds.
+
+- The browser compares (`assets/Project/CodeViewDiff.js`): it loads the original's code view from the same endpoint,
+  when the button is used, so there is nothing to store or to keep up to date. Both come in the viewer's language.
+- Objects, looks and sounds are matched by name, so a renamed object shows as removed and new. A look or sound counts as
+  changed when its file name changed.
+- The original may have been changed after the remix was made: the comparison is with its current version.
+- Only originals that everyone can find are offered (`ProjectRemixRepository::findPublicParents()`): a private
+  project's link is never given away. Scratch originals have no code view to compare with.
+
 ## Operations
 
 - Requirements on the server: Node 22 or newer at `/usr/local/bin/node` or `/usr/bin/node` (or in PHP's `PATH`),

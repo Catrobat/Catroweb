@@ -650,6 +650,16 @@ codeView:
     uses: 'Blok yang guna %name%: %count%'
     clear: 'Kosongkan'
   unavailable: 'Kod projek ini tidak dapat dipaparkan.'
+  comparison:
+    action: 'Bandingkan dengan %project%'
+    comparedWith: 'Dibandingkan dengan versi semasa %project%'
+    summary: 'Objek – Baharu: %added% · Diubah: %changed% · Dibuang: %removed%'
+    none: 'Skrip, rupa dan bunyi adalah sama.'
+    error: 'Projek asal tidak dapat dimuatkan untuk dibandingkan.'
+    added: 'Baharu'
+    changed: 'Diubah'
+    removed: 'Dibuang'
+    before: 'Sebelum ini: %text%'
   translation:
     action: 'Terjemah'
     translateTo: 'Terjemah ke %language%'

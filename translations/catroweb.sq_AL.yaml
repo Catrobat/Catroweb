@@ -650,6 +650,16 @@ codeView:
     uses: 'Blloqet që përdorin %name%: %count%'
     clear: 'Pastro'
   unavailable: 'Kodi i këtij projekti nuk mund të shfaqet.'
+  comparison:
+    action: 'Krahaso me %project%'
+    comparedWith: 'Krahasuar me versionin aktual të %project%'
+    summary: 'Objektet – E re: %added% · Ndryshuar: %changed% · Hequr: %removed%'
+    none: 'Skriptet, pamjet dhe tingujt janë të njëjtë.'
+    error: 'Origjinali nuk u ngarkua dot për krahasim.'
+    added: 'E re'
+    changed: 'Ndryshuar'
+    removed: 'Hequr'
+    before: 'Më parë: %text%'
   translation:
     action: 'Përkthe'
     translateTo: 'Përkthe në %language%'

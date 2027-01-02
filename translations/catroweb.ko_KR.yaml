@@ -630,6 +630,16 @@ codeView:
     uses: '%name%을(를) 쓰는 블록: %count%'
     clear: '지우기'
   unavailable: '이 프로젝트의 코드를 보여 줄 수 없어요.'
+  comparison:
+    action: '%project%와(과) 비교'
+    comparedWith: '%project%의 현재 버전과 비교했어요'
+    summary: '오브젝트 – 새로 추가: %added% · 변경됨: %changed% · 삭제됨: %removed%'
+    none: '스크립트, 모양, 소리가 모두 같아요.'
+    error: '비교할 원본을 불러오지 못했어요.'
+    added: '새로 추가'
+    changed: '변경됨'
+    removed: '삭제됨'
+    before: '이전: %text%'
   translation:
     action: '번역'
     translateTo: '%language%(으)로 번역'

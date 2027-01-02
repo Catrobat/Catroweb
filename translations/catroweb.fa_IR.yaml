@@ -653,6 +653,16 @@ codeView:
     uses: 'بلوک‌هایی که از %name% استفاده می‌کنند: %count%'
     clear: 'پاک کن'
   unavailable: 'کد این پروژه قابل نمایش نیست.'
+  comparison:
+    action: 'مقایسه با %project%'
+    comparedWith: 'مقایسه‌شده با نسخهٔ فعلی %project%'
+    summary: 'اشیا – جدید: %added% · تغییر کرده: %changed% · حذف شده: %removed%'
+    none: 'اسکریپت‌ها، شکل‌ها و صداها یکسان هستند.'
+    error: 'نسخهٔ اصلی برای مقایسه بارگیری نشد.'
+    added: 'جدید'
+    changed: 'تغییر کرده'
+    removed: 'حذف شده'
+    before: 'قبلاً: %text%'
   translation:
     action: 'ترجمه'
     translateTo: 'ترجمه به %language%'

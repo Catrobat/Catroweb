@@ -628,6 +628,16 @@ codeView:
     uses: 'Blọk ndị na-eji %name%: %count%'
     clear: 'Hichapụ'
   unavailable: 'Enweghị ike igosi koodu ọrụ a.'
+  comparison:
+    action: 'Jiri %project% tụnyere'
+    comparedWith: 'E jiri ụdị %project% dị ugbu a tụnyere ya'
+    summary: 'Ihe – Ọhụrụ: %added% · Agbanwere: %changed% · Ewepụrụ: %removed%'
+    none: 'Script, ọdịdị na ụda bụ otu ihe ahụ.'
+    error: 'Enweghị ike ibu nke mbụ iji tụnyere.'
+    added: 'Ọhụrụ'
+    changed: 'Agbanwere'
+    removed: 'Ewepụrụ'
+    before: 'Na mbụ: %text%'
   translation:
     action: 'Tụgharịa'
     translateTo: 'Tụgharịa gaa na %language%'

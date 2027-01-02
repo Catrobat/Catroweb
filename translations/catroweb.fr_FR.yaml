@@ -650,6 +650,16 @@ codeView:
     uses: 'Briques qui utilisent %name% : %count%'
     clear: 'Effacer'
   unavailable: 'Le code de ce projet ne peut pas être affiché.'
+  comparison:
+    action: 'Comparer avec %project%'
+    comparedWith: 'Comparé à la version actuelle de %project%'
+    summary: 'Objets – Nouveau: %added% · Modifié: %changed% · Supprimé: %removed%'
+    none: 'Les scripts, les apparences et les sons sont identiques.'
+    error: 'Impossible de charger l''original pour le comparer.'
+    added: 'Nouveau'
+    changed: 'Modifié'
+    removed: 'Supprimé'
+    before: 'Avant : %text%'
   translation:
     action: 'Traduire'
     translateTo: 'Traduire en %language%'

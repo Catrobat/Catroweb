@@ -649,6 +649,16 @@ codeView:
     uses: '%name% kullanan bloklar: %count%'
     clear: 'Temizle'
   unavailable: 'Bu projenin kodu gösterilemiyor.'
+  comparison:
+    action: '%project% ile karşılaştır'
+    comparedWith: '%project% projesinin şu anki sürümüyle karşılaştırıldı'
+    summary: 'Nesneler – Yeni: %added% · Değişti: %changed% · Kaldırıldı: %removed%'
+    none: 'Komut dosyaları, görüntüler ve sesler aynı.'
+    error: 'Karşılaştırmak için orijinal yüklenemedi.'
+    added: 'Yeni'
+    changed: 'Değişti'
+    removed: 'Kaldırıldı'
+    before: 'Önceden: %text%'
   translation:
     action: 'Çevir'
     translateTo: '%language% diline çevir'

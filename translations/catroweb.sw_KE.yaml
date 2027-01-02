@@ -628,6 +628,16 @@ codeView:
     uses: 'Vitalu vinavyotumia %name%: %count%'
     clear: 'Futa'
   unavailable: 'Msimbo wa mradi huu hauwezi kuonyeshwa.'
+  comparison:
+    action: 'Linganisha na %project%'
+    comparedWith: 'Imelinganishwa na toleo la sasa la %project%'
+    summary: 'Vitu – Mpya: %added% · Imebadilishwa: %changed% · Imeondolewa: %removed%'
+    none: 'Hati, muonekano na sauti ni sawa.'
+    error: 'Imeshindwa kupakia mradi asili ili kulinganisha.'
+    added: 'Mpya'
+    changed: 'Imebadilishwa'
+    removed: 'Imeondolewa'
+    before: 'Awali: %text%'
   translation:
     action: 'Tafsiri'
     translateTo: 'Tafsiri kwa %language%'

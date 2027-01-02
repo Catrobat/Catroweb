@@ -628,6 +628,16 @@ codeView:
     uses: 'Tubalan da ke amfani da %name%: %count%'
     clear: 'Share'
   unavailable: 'Ba za a iya nuna lambar wannan aikin ba.'
+  comparison:
+    action: 'Kwatanta da %project%'
+    comparedWith: 'An kwatanta da sigar %project% ta yanzu'
+    summary: 'Abubuwa – Sabo: %added% · An canza: %changed% · An cire: %removed%'
+    none: 'Rubutun umarni, kamanni da sautuka iri ɗaya ne.'
+    error: 'An kasa loda na asali don kwatantawa.'
+    added: 'Sabo'
+    changed: 'An canza'
+    removed: 'An cire'
+    before: 'Da: %text%'
   translation:
     action: 'Fassara'
     translateTo: 'Fassara zuwa %language%'

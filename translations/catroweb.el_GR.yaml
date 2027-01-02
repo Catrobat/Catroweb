@@ -650,6 +650,16 @@ codeView:
     uses: 'Πλακίδια με %name%: %count%'
     clear: 'Καθαρισμός'
   unavailable: 'Ο κώδικας αυτού του έργου δεν μπορεί να εμφανιστεί.'
+  comparison:
+    action: 'Σύγκριση με %project%'
+    comparedWith: 'Σύγκριση με την τρέχουσα έκδοση του %project%'
+    summary: 'Αντικείμενα – Νέο: %added% · Άλλαξε: %changed% · Αφαιρέθηκε: %removed%'
+    none: 'Τα σενάρια, οι όψεις και οι ήχοι είναι ίδια.'
+    error: 'Δεν ήταν δυνατή η φόρτωση του πρωτοτύπου για σύγκριση.'
+    added: 'Νέο'
+    changed: 'Άλλαξε'
+    removed: 'Αφαιρέθηκε'
+    before: 'Πριν: %text%'
   translation:
     action: 'Μετάφραση'
     translateTo: 'Μετάφραση στα %language%'

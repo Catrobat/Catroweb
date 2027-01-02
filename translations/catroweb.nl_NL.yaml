@@ -650,6 +650,16 @@ codeView:
     uses: 'Blokken die %name% gebruiken: %count%'
     clear: 'Wissen'
   unavailable: 'De code van dit project kan niet worden getoond.'
+  comparison:
+    action: 'Vergelijken met %project%'
+    comparedWith: 'Vergeleken met de huidige versie van %project%'
+    summary: 'Objecten – Nieuw: %added% · Gewijzigd: %changed% · Verwijderd: %removed%'
+    none: 'De scripts, uiterlijken en geluiden zijn hetzelfde.'
+    error: 'Het origineel kon niet worden geladen om te vergelijken.'
+    added: 'Nieuw'
+    changed: 'Gewijzigd'
+    removed: 'Verwijderd'
+    before: 'Eerst: %text%'
   translation:
     action: 'Vertalen'
     translateTo: 'Vertalen naar het %language%'

@@ -650,6 +650,16 @@ codeView:
     uses: 'Block som använder %name%: %count%'
     clear: 'Rensa'
   unavailable: 'Det går inte att visa koden för det här projektet.'
+  comparison:
+    action: 'Jämför med %project%'
+    comparedWith: 'Jämfört med den nuvarande versionen av %project%'
+    summary: 'Objekt – Ny: %added% · Ändrad: %changed% · Borttagen: %removed%'
+    none: 'Skripten, utseendena och ljuden är desamma.'
+    error: 'Originalet kunde inte laddas för jämförelse.'
+    added: 'Ny'
+    changed: 'Ändrad'
+    removed: 'Borttagen'
+    before: 'Tidigare: %text%'
   translation:
     action: 'Översätt'
     translateTo: 'Översätt till %language%'

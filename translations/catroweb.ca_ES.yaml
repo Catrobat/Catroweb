@@ -650,6 +650,16 @@ codeView:
     uses: 'Blocs que fan servir %name%: %count%'
     clear: 'Esborra'
   unavailable: 'No es pot mostrar el codi d''aquest projecte.'
+  comparison:
+    action: 'Compara amb %project%'
+    comparedWith: 'Comparat amb la versió actual de %project%'
+    summary: 'Objectes – Nou: %added% · Canviat: %changed% · Eliminat: %removed%'
+    none: 'Els scripts, les aparences i els sons són iguals.'
+    error: 'No s''ha pogut carregar l''original per comparar-lo.'
+    added: 'Nou'
+    changed: 'Canviat'
+    removed: 'Eliminat'
+    before: 'Abans: %text%'
   translation:
     action: 'Tradueix'
     translateTo: 'Tradueix al %language%'

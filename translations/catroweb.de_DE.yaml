@@ -649,6 +649,16 @@ codeView:
     filter: 'Variablen und Listen filtern'
     uses: 'Bausteine mit %name%: %count%'
     clear: 'Zurücksetzen'
+  comparison:
+    action: 'Mit %project% vergleichen'
+    comparedWith: 'Verglichen mit der aktuellen Version von %project%'
+    summary: 'Objekte – Neu: %added% · Geändert: %changed% · Entfernt: %removed%'
+    none: 'Skripte, Aussehen und Klänge sind gleich.'
+    error: 'Das Original konnte nicht zum Vergleichen geladen werden.'
+    added: 'Neu'
+    changed: 'Geändert'
+    removed: 'Entfernt'
+    before: 'Vorher: %text%'
   translation:
     action: 'Übersetzen'
     translateTo: 'Auf %language% übersetzen'

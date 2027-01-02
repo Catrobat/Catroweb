@@ -650,6 +650,16 @@ codeView:
     uses: '%name% erabiltzen duten blokeak: %count%'
     clear: 'Garbitu'
   unavailable: 'Ezin da proiektu honen kodea erakutsi.'
+  comparison:
+    action: 'Alderatu %project% proiektuarekin'
+    comparedWith: '%project% proiektuaren uneko bertsioarekin alderatuta'
+    summary: 'Objektuak – Berria: %added% · Aldatuta: %changed% · Kenduta: %removed%'
+    none: 'Scriptak, itxurak eta soinuak berdinak dira.'
+    error: 'Ezin izan da jatorrizkoa kargatu alderatzeko.'
+    added: 'Berria'
+    changed: 'Aldatuta'
+    removed: 'Kenduta'
+    before: 'Lehen: %text%'
   translation:
     action: 'Itzuli'
     translateTo: 'Itzuli hona: %language%'

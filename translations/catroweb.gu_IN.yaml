@@ -650,6 +650,16 @@ codeView:
     uses: '%name% વાપરતા બ્લોક: %count%'
     clear: 'સાફ કરો'
   unavailable: 'આ પ્રોજેક્ટનો કોડ બતાવી શકાતો નથી.'
+  comparison:
+    action: '%project% સાથે સરખાવ'
+    comparedWith: '%project% ની હાલની આવૃત્તિ સાથે સરખાવ્યું'
+    summary: 'ઑબ્જેક્ટ્સ – નવું: %added% · બદલાયેલું: %changed% · દૂર કરેલું: %removed%'
+    none: 'સ્ક્રિપ્ટ્સ, દેખાવ અને અવાજો સરખા છે.'
+    error: 'સરખાવવા માટે મૂળ લોડ થઈ શક્યું નહીં.'
+    added: 'નવું'
+    changed: 'બદલાયેલું'
+    removed: 'દૂર કરેલું'
+    before: 'પહેલાં: %text%'
   translation:
     action: 'અનુવાદ કર'
     translateTo: '%language% માં અનુવાદ કર'

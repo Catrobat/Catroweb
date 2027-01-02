@@ -628,6 +628,16 @@ codeView:
     uses: 'ბლოკები, რომლებიც იყენებს %name%: %count%'
     clear: 'გასუფთავება'
   unavailable: 'ამ პროექტის კოდის ჩვენება შეუძლებელია.'
+  comparison:
+    action: 'შეადარე: %project%'
+    comparedWith: 'შედარებულია პროექტ %project%-ის მიმდინარე ვერსიასთან'
+    summary: 'ობიექტები – ახალი: %added% · შეცვლილი: %changed% · წაშლილი: %removed%'
+    none: 'სკრიპტები, იერსახეები და ხმები ერთნაირია.'
+    error: 'შესადარებლად ორიგინალის ჩატვირთვა ვერ მოხერხდა.'
+    added: 'ახალი'
+    changed: 'შეცვლილი'
+    removed: 'წაშლილი'
+    before: 'მანამდე: %text%'
   translation:
     action: 'თარგმნა'
     translateTo: 'თარგმნა: %language%'

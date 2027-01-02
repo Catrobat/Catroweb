@@ -724,6 +724,16 @@ codeView:
     filter: 'Filter variables and lists'
     uses: 'Bricks using %name%: %count%'
     clear: 'Clear'
+  comparison:
+    action: 'Compare with %project%'
+    comparedWith: 'Compared with the current version of %project%'
+    summary: 'Objects – New: %added% · Changed: %changed% · Removed: %removed%'
+    none: 'The scripts, looks and sounds are the same.'
+    error: 'Could not load the original to compare.'
+    added: 'New'
+    changed: 'Changed'
+    removed: 'Removed'
+    before: 'Before: %text%'
   translation:
     action: 'Translate'
     translateTo: 'Translate to %language%'

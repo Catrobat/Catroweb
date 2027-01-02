@@ -1,5 +1,11 @@
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
 import CATEGORIES from './CodeViewCategories.json'
+import {
+  bindCodeViewComparison,
+  changeBadge,
+  changeBefore,
+  changeClass,
+} from './CodeViewComparison'
 import './CodeViewInline.css'
 import { bindCodeViewTranslation } from './CodeViewTranslation'
 
@@ -178,7 +184,7 @@ function renderBrick(brick, scopeHeadings) {
     })
   }
 
-  return `<div class="cv-block cv-block--${cat}${commented}">${text}${sections}</div>`
+  return `<div class="cv-block cv-block--${cat}${commented}${changeClass(brick)}">${changeBadge(brick)}${text}${changeBefore(brick)}${sections}</div>`
 }
 
 function renderScript(script, scopeHeadings) {
@@ -188,8 +194,8 @@ function renderScript(script, scopeHeadings) {
   const children = renderBrickList(script.bricks, scopeHeadings)
 
   return (
-    `<div class="cv-block cv-block--${cat}${commented}">` +
-    `<strong>${text}</strong>${children}</div>`
+    `<div class="cv-block cv-block--${cat}${commented}${changeClass(script)}">` +
+    `${changeBadge(script)}<strong>${text}</strong>${changeBefore(script)}${children}</div>`
   )
 }
 
@@ -224,7 +230,7 @@ function renderLookItem(look) {
   const thumb = url
     ? `<img class="cv-asset-thumb" src="${escapeHtml(url)}" alt="${name}" loading="lazy">`
     : '<i class="material-icons">image</i>'
-  return `<li class="cv-asset-item">${thumb}<span>${name}</span></li>`
+  return `<li class="cv-asset-item">${thumb}<span>${name}</span>${changeBadge(look)}</li>`
 }
 
 function renderSoundItem(sound) {
@@ -239,6 +245,7 @@ function renderSoundItem(sound) {
     '<span>' +
     name +
     '</span>' +
+    changeBadge(sound) +
     player +
     '</li>'
   )
@@ -248,11 +255,28 @@ function arrayLen(arr) {
   return Array.isArray(arr) ? arr.length : 0
 }
 
+// Without what a comparison shows as removed
+function presentCount(arr) {
+  return arrayLen(arr?.filter((item) => item.change?.kind !== 'removed'))
+}
+
+// A comparison opens the objects to look at: the new and changed ones
+function isOpenInComparison(obj) {
+  return ['added', 'changed'].includes(obj.change?.kind)
+}
+
 function getSpriteThumbUrl(obj) {
   if (Array.isArray(obj.looks) && obj.looks.length > 0 && obj.looks[0].url) {
     return obj.looks[0].url
   }
   return ''
+}
+
+// An object's own badge says it changed; the tab's says where, as only one tab is open
+function assetTabLabel(label, assets) {
+  return assets.some((asset) => asset.change)
+    ? label + changeBadge({ change: { kind: 'changed' } })
+    : label
 }
 
 function renderSpriteTabs(tabs, spriteId) {
@@ -287,9 +311,9 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings, spriteId) {
   const looksLabel = looksCount > 0 ? escapeHtml(container.dataset.transLooks || 'Looks') : ''
   const soundsLabel = soundsCount > 0 ? escapeHtml(container.dataset.transSounds || 'Sounds') : ''
 
-  const parts = [`${scriptCount} ${scriptsLabel}`]
-  if (looksCount > 0) parts.push(`${looksCount} ${looksLabel}`)
-  if (soundsCount > 0) parts.push(`${soundsCount} ${soundsLabel}`)
+  const parts = [`${presentCount(obj.scripts)} ${scriptsLabel}`]
+  if (looksCount > 0) parts.push(`${presentCount(obj.looks)} ${looksLabel}`)
+  if (soundsCount > 0) parts.push(`${presentCount(obj.sounds)} ${soundsLabel}`)
   const badge = parts.join(', ')
 
   const expandedAttr = expanded ? 'true' : 'false'
@@ -314,6 +338,7 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings, spriteId) {
     `<span class="cv-sprite__name" id="${spriteId}-name">` +
     name +
     '</span>' +
+    changeBadge(obj) +
     '<span class="cv-sprite__badge">' +
     escapeHtml(badge) +
     '</span>' +
@@ -328,14 +353,14 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings, spriteId) {
     if (looksCount > 0) {
       tabs.push({
         name: 'looks',
-        label: looksLabel,
+        label: assetTabLabel(looksLabel, obj.looks),
         content: renderAssetTab(obj.looks, renderLookItem),
       })
     }
     if (soundsCount > 0) {
       tabs.push({
         name: 'sounds',
-        label: soundsLabel,
+        label: assetTabLabel(soundsLabel, obj.sounds),
         content: renderAssetTab(obj.sounds, renderSoundItem),
       })
     }
@@ -350,7 +375,14 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings, spriteId) {
   if (obj.is_group && Array.isArray(obj.children) && obj.children.length > 0) {
     html += '<div class="cv-group">'
     for (let i = 0; i < obj.children.length; i++) {
-      html += renderSpriteCard(obj.children[i], false, container, scopeHeadings, `${spriteId}-${i}`)
+      const child = obj.children[i]
+      html += renderSpriteCard(
+        child,
+        isOpenInComparison(child),
+        container,
+        scopeHeadings,
+        `${spriteId}-${i}`,
+      )
     }
     html += '</div>'
   }
@@ -359,8 +391,9 @@ function renderSpriteCard(obj, expanded, container, scopeHeadings, spriteId) {
   return html
 }
 
-function renderScene(scene, showHeader, container, scopeHeadings, sceneIndex) {
-  const expanded = sceneIndex === 0
+function renderScene(scene, showHeader, container, scopeHeadings, sceneIndex, comparing) {
+  const objects = scene.objects || []
+  const expanded = comparing ? objects.some((object) => object.change) : sceneIndex === 0
   let html = '<div class="cv-scene">'
 
   if (showHeader) {
@@ -379,11 +412,10 @@ function renderScene(scene, showHeader, container, scopeHeadings, sceneIndex) {
   const bodyHidden = showHeader && !expanded ? ' d-none' : ''
   html += `<div class="cv-scene__body${bodyHidden}">`
 
-  const objects = scene.objects || []
   for (let i = 0; i < objects.length; i++) {
     html += renderSpriteCard(
       objects[i],
-      i === 0,
+      comparing ? isOpenInComparison(objects[i]) : i === 0,
       container,
       scopeHeadings,
       `cv-sprite-${sceneIndex}-${i}`,
@@ -428,7 +460,14 @@ function renderCodeView(data, container) {
   html += renderProjectDeclarations(data.declarations, scopeHeadings, container)
 
   for (let i = 0; i < scenes.length; i++) {
-    html += renderScene(scenes[i], showSceneHeaders, container, scopeHeadings, i)
+    html += renderScene(
+      scenes[i],
+      showSceneHeaders,
+      container,
+      scopeHeadings,
+      i,
+      Boolean(data.comparison),
+    )
   }
   return html
 }
@@ -692,8 +731,17 @@ async function loadCodeView(url, container, panel, reload) {
 
   if (response?.ok) {
     try {
-      panel.innerHTML = renderCodeView(await response.json(), container)
-      bindCodeViewTranslation(container, panel, response.headers.get('X-Code-Export-Key'), reload)
+      const code = await response.json()
+      const exportKey = response.headers.get('X-Code-Export-Key')
+      let restoreTranslation
+      // Shows the code, or the code with what differs from an original (compareCode)
+      const show = (view) => {
+        panel.innerHTML = renderCodeView(view, container)
+        if (restoreTranslation) restoreTranslation()
+        else restoreTranslation = bindCodeViewTranslation(container, panel, exportKey, reload)
+        bindCodeViewComparison(container, panel, code, view.comparison, show)
+      }
+      show(code)
       return true
     } catch (e) {
       console.error('Failed to show code view', e)

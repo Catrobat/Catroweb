@@ -651,6 +651,16 @@ codeView:
     uses: '%name% භාවිත කරන කොටස්: %count%'
     clear: 'හිස් කරන්න'
   unavailable: 'මේ ව්‍යාපෘතියේ කේතය පෙන්නන්න බැහැ.'
+  comparison:
+    action: '%project% සමඟ සසඳන්න'
+    comparedWith: '%project% හි වත්මන් අනුවාදය සමඟ සසඳා ඇත'
+    summary: 'වස්තු – අලුත්: %added% · වෙනස් කළ: %changed% · ඉවත් කළ: %removed%'
+    none: 'ස්ක්‍රිප්ට්, පෙනුම් සහ ශබ්ද එක සමානයි.'
+    error: 'සැසඳීමට මුල් ව්‍යාපෘතිය පූරණය කළ නොහැකි විය.'
+    added: 'අලුත්'
+    changed: 'වෙනස් කළ'
+    removed: 'ඉවත් කළ'
+    before: 'පෙර: %text%'
   translation:
     action: 'පරිවර්තනය කරන්න'
     translateTo: '%language% වලට පරිවර්තනය කරන්න'

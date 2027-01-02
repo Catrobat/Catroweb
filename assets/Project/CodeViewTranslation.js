@@ -3,13 +3,21 @@ import { Translation } from '../Translate/Translation'
 
 const EXPORT_KEY_HEADER = 'X-Code-Export-Key'
 
-export function bindCodeViewTranslation(container, panel, exportKey, reload) {
-  const toolbar = panel.querySelector('.cv-toolbar')
-  const segments = Array.from(panel.querySelectorAll('[data-cv-translation-key]'), (element) => ({
+function findSegments(panel) {
+  return Array.from(panel.querySelectorAll('[data-cv-translation-key]'), (element) => ({
     element,
     original: element.textContent,
     originalTitle: element.getAttribute('title'),
   }))
+}
+
+/**
+ * Returns a function to call after the same code was rendered again: it puts the controls back and shows the
+ * translation that was shown before. Nothing is returned when there is nothing to translate.
+ */
+export function bindCodeViewTranslation(container, panel, exportKey, reload) {
+  const toolbar = panel.querySelector('.cv-toolbar')
+  let segments = findSegments(panel)
   if (!exportKey || !toolbar || segments.length === 0) return
 
   const template = container.querySelector('[data-code-translation-template]')
@@ -35,6 +43,7 @@ export function bindCodeViewTranslation(container, panel, exportKey, reload) {
   let displayed
   let continuation
   let activeRequest
+  let shown = { translations: [] }
 
   async function initializeLanguages() {
     if (sourceSelect && targetSelect) return
@@ -94,6 +103,7 @@ export function bindCodeViewTranslation(container, panel, exportKey, reload) {
   }
 
   function applyTranslations(translations, language) {
+    shown = { translations, language }
     const byKey = new Map(translations.map(({ key, text }) => [key, text]))
     for (const segment of segments) {
       const { element } = segment
@@ -250,4 +260,11 @@ export function bindCodeViewTranslation(container, panel, exportKey, reload) {
     }
     translate.focus()
   })
+
+  return () => {
+    for (const segment of segments) segment.tooltip?.dispose()
+    segments = findSegments(panel)
+    panel.querySelector('.cv-toolbar').append(controls)
+    applyTranslations(shown.translations, shown.language)
+  }
 }

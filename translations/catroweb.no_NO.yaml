@@ -650,6 +650,16 @@ codeView:
     uses: 'Klosser som bruker %name%: %count%'
     clear: 'Tøm'
   unavailable: 'Koden til dette prosjektet kan ikke vises.'
+  comparison:
+    action: 'Sammenlign med %project%'
+    comparedWith: 'Sammenlignet med den nåværende versjonen av %project%'
+    summary: 'Objekter – Ny: %added% · Endret: %changed% · Fjernet: %removed%'
+    none: 'Skriptene, utseendene og lydene er de samme.'
+    error: 'Kunne ikke laste inn originalen for å sammenligne.'
+    added: 'Ny'
+    changed: 'Endret'
+    removed: 'Fjernet'
+    before: 'Før: %text%'
   translation:
     action: 'Oversett'
     translateTo: 'Oversett til %language%'

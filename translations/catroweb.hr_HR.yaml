@@ -650,6 +650,16 @@ codeView:
     uses: 'Blokovi koji koriste %name%: %count%'
     clear: 'Očisti'
   unavailable: 'Kod ovog projekta ne može se prikazati.'
+  comparison:
+    action: 'Usporedi s %project%'
+    comparedWith: 'Uspoređeno s trenutačnom verzijom projekta %project%'
+    summary: 'Objekti – Novo: %added% · Promijenjeno: %changed% · Uklonjeno: %removed%'
+    none: 'Skripte, izgledi i zvukovi su isti.'
+    error: 'Izvornik za usporedbu nije moguće učitati.'
+    added: 'Novo'
+    changed: 'Promijenjeno'
+    removed: 'Uklonjeno'
+    before: 'Prije: %text%'
   translation:
     action: 'Prevedi'
     translateTo: 'Prevedi na %language%'

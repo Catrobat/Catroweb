@@ -628,6 +628,16 @@ codeView:
     uses: 'Àwọn búlọ́ọ̀kù tó ń lo %name%: %count%'
     clear: 'Pa rẹ́'
   unavailable: 'A kò lè fi kóòdù iṣẹ́ yìí hàn.'
+  comparison:
+    action: 'Fi wé %project%'
+    comparedWith: 'A fi wé ẹ̀yà %project% ti lọ́wọ́lọ́wọ́'
+    summary: 'Àwọn nǹkan – Tuntun: %added% · Ti yí padà: %changed% · Ti yọ kúrò: %removed%'
+    none: 'Àwọn ìwé àfọwọ́kọ, ìrísí àti ohùn jẹ́ ọ̀kan náà.'
+    error: 'A kò lè gbé àkọ́kọ́ wá láti fi wé e.'
+    added: 'Tuntun'
+    changed: 'Ti yí padà'
+    removed: 'Ti yọ kúrò'
+    before: 'Tẹ́lẹ̀: %text%'
   translation:
     action: 'Túmọ̀'
     translateTo: 'Túmọ̀ sí %language%'

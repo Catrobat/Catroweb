@@ -650,6 +650,16 @@ codeView:
     uses: '%name% ব্যবহার করা ব্লক: %count%'
     clear: 'মুছে ফেলো'
   unavailable: 'এই প্রকল্পের কোড দেখানো যাচ্ছে না।'
+  comparison:
+    action: '%project% এর সাথে তুলনা করো'
+    comparedWith: '%project% এর বর্তমান সংস্করণের সাথে তুলনা করা হয়েছে'
+    summary: 'অবজেক্ট – নতুন: %added% · পরিবর্তিত: %changed% · সরানো হয়েছে: %removed%'
+    none: 'স্ক্রিপ্ট, চেহারা ও শব্দ একই আছে।'
+    error: 'তুলনা করার জন্য মূলটি লোড করা যায়নি।'
+    added: 'নতুন'
+    changed: 'পরিবর্তিত'
+    removed: 'সরানো হয়েছে'
+    before: 'আগে: %text%'
   translation:
     action: 'অনুবাদ করো'
     translateTo: '%language%-এ অনুবাদ করো'

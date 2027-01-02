@@ -651,6 +651,16 @@ codeView:
     uses: 'Bloky s %name%: %count%'
     clear: 'Vymazať'
   unavailable: 'Kód tohto projektu sa nedá zobraziť.'
+  comparison:
+    action: 'Porovnať s %project%'
+    comparedWith: 'Porovnané s aktuálnou verziou projektu %project%'
+    summary: 'Objekty – Nové: %added% · Zmenené: %changed% · Odstránené: %removed%'
+    none: 'Skripty, vzhľady a zvuky sú rovnaké.'
+    error: 'Originál na porovnanie sa nepodarilo načítať.'
+    added: 'Nové'
+    changed: 'Zmenené'
+    removed: 'Odstránené'
+    before: 'Predtým: %text%'
   translation:
     action: 'Preložiť'
     translateTo: 'Preložiť do jazyka %language%'

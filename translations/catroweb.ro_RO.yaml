@@ -628,6 +628,16 @@ codeView:
     uses: 'Blocuri care folosesc %name%: %count%'
     clear: 'Șterge'
   unavailable: 'Codul acestui proiect nu poate fi afișat.'
+  comparison:
+    action: 'Compară cu %project%'
+    comparedWith: 'Comparat cu versiunea actuală a proiectului %project%'
+    summary: 'Obiecte – Nou: %added% · Modificat: %changed% · Eliminat: %removed%'
+    none: 'Scripturile, aspectele și sunetele sunt aceleași.'
+    error: 'Originalul nu a putut fi încărcat pentru comparație.'
+    added: 'Nou'
+    changed: 'Modificat'
+    removed: 'Eliminat'
+    before: 'Înainte: %text%'
   translation:
     action: 'Tradu'
     translateTo: 'Tradu în %language%'

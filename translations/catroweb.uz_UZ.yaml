@@ -628,6 +628,16 @@ codeView:
     uses: '%name% ishlatilgan bloklar: %count%'
     clear: 'Tozalash'
   unavailable: 'Bu loyihaning kodini koʻrsatib boʻlmaydi.'
+  comparison:
+    action: '%project% bilan solishtirish'
+    comparedWith: '%project% loyihasining hozirgi versiyasi bilan solishtirildi'
+    summary: 'Obyektlar – Yangi: %added% · Oʻzgartirilgan: %changed% · Olib tashlangan: %removed%'
+    none: 'Skriptlar, koʻrinishlar va tovushlar bir xil.'
+    error: 'Solishtirish uchun asl nusxani yuklab boʻlmadi.'
+    added: 'Yangi'
+    changed: 'Oʻzgartirilgan'
+    removed: 'Olib tashlangan'
+    before: 'Oldin: %text%'
   translation:
     action: 'Tarjima qilish'
     translateTo: '%language% tiliga tarjima qilish'

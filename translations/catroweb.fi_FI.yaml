@@ -650,6 +650,16 @@ codeView:
     uses: 'Palikat, jotka käyttävät %name%: %count%'
     clear: 'Tyhjennä'
   unavailable: 'Tämän projektin koodia ei voi näyttää.'
+  comparison:
+    action: 'Vertaa projektiin %project%'
+    comparedWith: 'Verrattu projektin %project% nykyiseen versioon'
+    summary: 'Objektit – Uusi: %added% · Muutettu: %changed% · Poistettu: %removed%'
+    none: 'Skriptit, asut ja äänet ovat samat.'
+    error: 'Alkuperäistä ei voitu ladata vertailua varten.'
+    added: 'Uusi'
+    changed: 'Muutettu'
+    removed: 'Poistettu'
+    before: 'Ennen: %text%'
   translation:
     action: 'Käännä'
     translateTo: 'Käännä kielelle %language%'

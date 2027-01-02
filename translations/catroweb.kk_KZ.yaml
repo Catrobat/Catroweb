@@ -651,6 +651,16 @@ codeView:
     uses: '%name% қолданатын блоктар: %count%'
     clear: 'Тазалау'
   unavailable: 'Бұл жобаның кодын көрсету мүмкін емес.'
+  comparison:
+    action: '%project% жобасымен салыстыру'
+    comparedWith: '%project% жобасының қазіргі нұсқасымен салыстырылды'
+    summary: 'Нысандар – Жаңа: %added% · Өзгертілген: %changed% · Жойылған: %removed%'
+    none: 'Скрипттер, көріністер және дыбыстар бірдей.'
+    error: 'Салыстыру үшін түпнұсқаны жүктеу мүмкін болмады.'
+    added: 'Жаңа'
+    changed: 'Өзгертілген'
+    removed: 'Жойылған'
+    before: 'Бұрын: %text%'
   translation:
     action: 'Аудару'
     translateTo: 'Аудару: %language%'

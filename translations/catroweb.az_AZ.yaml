@@ -650,6 +650,16 @@ codeView:
     uses: '%name% istifadə edən bloklar: %count%'
     clear: 'Təmizlə'
   unavailable: 'Bu layihənin kodu göstərilə bilmir.'
+  comparison:
+    action: '%project% ilə müqayisə et'
+    comparedWith: '%project% layihəsinin hazırkı versiyası ilə müqayisə edildi'
+    summary: 'Obyektlər – Yeni: %added% · Dəyişdirilib: %changed% · Silinib: %removed%'
+    none: 'Skriptlər, görünüşlər və səslər eynidir.'
+    error: 'Müqayisə üçün orijinal yüklənmədi.'
+    added: 'Yeni'
+    changed: 'Dəyişdirilib'
+    removed: 'Silinib'
+    before: 'Əvvəl: %text%'
   translation:
     action: 'Tərcümə et'
     translateTo: '%language% dilinə tərcümə et'
