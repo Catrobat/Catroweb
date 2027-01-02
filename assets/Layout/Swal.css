@@ -45,7 +45,7 @@
   border-radius: 16px;
   background: light-dark(#f7f8fb, #2d2d3d);
   color: inherit;
-  text-align: left;
+  text-align: start;
   transition:
     border-color 0.16s ease,
     background-color 0.16s ease,
@@ -129,7 +129,7 @@
   border-radius: 14px;
   background: light-dark(#f7f8fb, #2d2d3d);
   color: inherit;
-  text-align: left;
+  text-align: start;
   transition:
     border-color 0.16s ease,
     background-color 0.16s ease,
