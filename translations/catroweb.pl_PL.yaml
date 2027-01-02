@@ -650,6 +650,16 @@ codeView:
     uses: 'Klocki używające %name%: %count%'
     clear: 'Wyczyść'
   unavailable: 'Nie można wyświetlić kodu tego projektu.'
+  comparison:
+    action: 'Porównaj z %project%'
+    comparedWith: 'Porównano z aktualną wersją projektu %project%'
+    summary: 'Obiekty – Nowe: %added% · Zmienione: %changed% · Usunięte: %removed%'
+    none: 'Skrypty, wyglądy i dźwięki są takie same.'
+    error: 'Nie udało się wczytać oryginału do porównania.'
+    added: 'Nowe'
+    changed: 'Zmienione'
+    removed: 'Usunięte'
+    before: 'Wcześniej: %text%'
   translation:
     action: 'Przetłumacz'
     translateTo: 'Przetłumacz na: %language%'

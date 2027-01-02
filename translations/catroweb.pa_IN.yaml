@@ -629,6 +629,16 @@ codeView:
     uses: '%name% ਵਰਤਣ ਵਾਲੇ ਬਲਾਕ: %count%'
     clear: 'ਸਾਫ਼ ਕਰੋ'
   unavailable: 'ਇਸ ਪ੍ਰੋਜੈਕਟ ਦਾ ਕੋਡ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾ ਸਕਦਾ।'
+  comparison:
+    action: '%project% ਨਾਲ ਤੁਲਨਾ ਕਰੋ'
+    comparedWith: '%project% ਦੇ ਮੌਜੂਦਾ ਸੰਸਕਰਣ ਨਾਲ ਤੁਲਨਾ ਕੀਤੀ ਗਈ'
+    summary: 'ਵਸਤੂਆਂ – ਨਵਾਂ: %added% · ਬਦਲਿਆ: %changed% · ਹਟਾਇਆ: %removed%'
+    none: 'ਸਕ੍ਰਿਪਟ, ਦਿੱਖ ਅਤੇ ਆਵਾਜ਼ਾਂ ਇੱਕੋ ਜਿਹੀਆਂ ਹਨ।'
+    error: 'ਤੁਲਨਾ ਲਈ ਅਸਲ ਪ੍ਰੋਜੈਕਟ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।'
+    added: 'ਨਵਾਂ'
+    changed: 'ਬਦਲਿਆ'
+    removed: 'ਹਟਾਇਆ'
+    before: 'ਪਹਿਲਾਂ: %text%'
   translation:
     action: 'ਅਨੁਵਾਦ ਕਰ'
     translateTo: '%language% ਵਿੱਚ ਅਨੁਵਾਦ ਕਰ'

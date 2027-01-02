@@ -650,6 +650,16 @@ codeView:
     uses: 'לבנים שמשתמשות ב־%name%: %count%'
     clear: 'ניקוי'
   unavailable: 'אי אפשר להציג את הקוד של הפרויקט הזה.'
+  comparison:
+    action: 'השוואה עם %project%'
+    comparedWith: 'בהשוואה לגרסה הנוכחית של %project%'
+    summary: 'אובייקטים – חדש: %added% · השתנה: %changed% · הוסר: %removed%'
+    none: 'התסריטים, המראות והצלילים זהים.'
+    error: 'לא ניתן לטעון את המקור להשוואה.'
+    added: 'חדש'
+    changed: 'השתנה'
+    removed: 'הוסר'
+    before: 'לפני: %text%'
   translation:
     action: 'תרגם'
     translateTo: 'תרגם ל%language%'

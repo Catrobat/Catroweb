@@ -652,6 +652,16 @@ codeView:
     uses: 'هغه بلاکونه چې %name% کاروي: %count%'
     clear: 'پاک کړه'
   unavailable: 'د دې پروژې کوډ نه شي ښودل کېدای.'
+  comparison:
+    action: 'له %project% سره یې پرتله کړه'
+    comparedWith: 'د %project% له اوسنۍ نسخې سره پرتله شو'
+    summary: 'شیان – نوی: %added% · بدل شوی: %changed% · لرې شوی: %removed%'
+    none: 'سکریپټونه، بڼې او غږونه یو شان دي.'
+    error: 'د پرتلې لپاره اصلي پروژه پورته نه شوه.'
+    added: 'نوی'
+    changed: 'بدل شوی'
+    removed: 'لرې شوی'
+    before: 'مخکې: %text%'
   translation:
     action: 'ژباړه'
     translateTo: '%language% ته وژباړه'

@@ -637,6 +637,16 @@ codeView:
     uses: '%name% を使うブロック: %count%'
     clear: 'クリア'
   unavailable: 'このプロジェクトのコードは表示できません。'
+  comparison:
+    action: '%project% と比べる'
+    comparedWith: '%project% の現在のバージョンと比べています'
+    summary: 'オブジェクト – 新規: %added% · 変更: %changed% · 削除: %removed%'
+    none: 'スクリプト、外見、サウンドは同じです。'
+    error: '比べる元のプロジェクトを読み込めませんでした。'
+    added: '新規'
+    changed: '変更'
+    removed: '削除'
+    before: '変更前: %text%'
   translation:
     action: '翻訳'
     translateTo: '%language% に翻訳'

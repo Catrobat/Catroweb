@@ -628,6 +628,16 @@ codeView:
     uses: 'Blɔk a ɛde %name% di dwuma: %count%'
     clear: 'Pepa'
   unavailable: 'Yɛntumi nkyerɛ saa adwuma yi kood.'
+  comparison:
+    action: 'Fa toto %project% ho'
+    comparedWith: 'Wɔde atoto %project% a ɛwɔ hɔ seesei no ho'
+    summary: 'Nneɛma – Foforɔ: %added% · Asesa: %changed% · Wɔayi afiri hɔ: %removed%'
+    none: 'Scripts, nhwɛsoɔ ne nnyegyeɛ no yɛ pɛ.'
+    error: 'Yɛantumi amfa deɛ ɛdi kan no amma sɛ yɛde bɛtoto ho.'
+    added: 'Foforɔ'
+    changed: 'Asesa'
+    removed: 'Wɔayi afiri hɔ'
+    before: 'Kane no: %text%'
   translation:
     action: 'Kyerɛ aseɛ'
     translateTo: 'Kyerɛ aseɛ kɔ %language% mu'

@@ -628,6 +628,16 @@ codeView:
     uses: 'Iḥedren i yesseqdacen %name%: %count%'
     clear: 'Sfeḍ'
   unavailable: 'Tangalt n usenfar-a ur tezmir ara ad tettwaskan.'
+  comparison:
+    action: 'Semgired akked %project%'
+    comparedWith: 'Yettusemgared akked lqem amiran n %project%'
+    summary: 'Tiɣawsiwin – Amaynut: %added% · Yettubeddel: %changed% · Yettwakkes: %removed%'
+    none: 'Iskripten, udmawen d yimeslan d yiwen-nsen.'
+    error: 'Ur izmir ara ad d-yali uɣbalu i usemgired.'
+    added: 'Amaynut'
+    changed: 'Yettubeddel'
+    removed: 'Yettwakkes'
+    before: 'Uqbel: %text%'
   translation:
     action: 'Suqel'
     translateTo: 'Suqel ɣer %language%'

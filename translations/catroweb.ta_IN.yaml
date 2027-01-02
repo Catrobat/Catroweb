@@ -630,6 +630,16 @@ codeView:
     uses: '%name% பயன்படுத்தும் தொகுதிகள்: %count%'
     clear: 'அழி'
   unavailable: 'இந்தத் திட்டத்தின் குறியீட்டைக் காட்ட முடியாது.'
+  comparison:
+    action: '%project% உடன் ஒப்பிடு'
+    comparedWith: '%project% இன் தற்போதைய பதிப்புடன் ஒப்பிடப்பட்டது'
+    summary: 'பொருட்கள் – புதியது: %added% · மாற்றப்பட்டது: %changed% · நீக்கப்பட்டது: %removed%'
+    none: 'ஸ்கிரிப்ட்கள், தோற்றங்கள், ஒலிகள் ஒரே மாதிரி உள்ளன.'
+    error: 'ஒப்பிட அசல் திட்டத்தை ஏற்ற முடியவில்லை.'
+    added: 'புதியது'
+    changed: 'மாற்றப்பட்டது'
+    removed: 'நீக்கப்பட்டது'
+    before: 'முன்பு: %text%'
   translation:
     action: 'மொழிபெயர்'
     translateTo: '%language%-க்கு மொழிபெயர்'

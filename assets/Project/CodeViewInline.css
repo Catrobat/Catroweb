@@ -744,3 +744,89 @@
 .cv-decl-chip.cv-decl-chip--hidden {
   display: none;
 }
+
+/* A remix compared with its original */
+.cv-comparison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.cv-comparison .cv-toolbar__btn {
+  max-inline-size: 100%;
+}
+.cv-comparison .cv-toolbar__btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-comparison .cv-toolbar__btn[aria-pressed='true'] {
+  color: #fff;
+  background: var(--primary-bg, var(--primary));
+  border-color: var(--primary-bg, var(--primary));
+}
+
+.cv-comparison__status {
+  flex-basis: 100%;
+  margin: 0;
+}
+.cv-comparison__status:empty {
+  display: none;
+}
+
+/* The badges name the change, so it is not told by color alone */
+.cv-change--added {
+  --cv-change-text: light-dark(#1b5e20, #a5d6a7);
+  --cv-change-bg: light-dark(#dcf1de, #1d3a20);
+}
+.cv-change--changed {
+  --cv-change-text: light-dark(#7a4100, #ffcc80);
+  --cv-change-bg: light-dark(#ffecc7, #45300d);
+}
+.cv-change--removed {
+  --cv-change-text: light-dark(#9b1c1c, #f5a9a9);
+  --cv-change-bg: light-dark(#fde3e3, #4a1f1f);
+}
+
+.cv-block.cv-change {
+  outline: 2px solid var(--cv-change-text);
+  outline-offset: -2px;
+}
+.cv-block.cv-change--removed {
+  text-decoration: line-through;
+}
+
+/* An inline block does not take over the line through a removed brick */
+.cv-change-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  margin-inline-end: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cv-change-text);
+  background: var(--cv-change-bg);
+}
+.cv-tab .cv-change-badge {
+  margin-inline: 0.4rem 0;
+}
+.cv-asset-item .cv-change-badge {
+  flex: none;
+}
+
+.cv-change-before {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: light-dark(#4a5260, #b8c4d3);
+}
+
+/* Room for an object's name next to what changed */
+@media (width <= 576px) {
+  .cv-change-badge + .cv-sprite__badge {
+    display: none;
+  }
+}

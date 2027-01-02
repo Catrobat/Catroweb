@@ -650,6 +650,16 @@ codeView:
     uses: '%name% változót használó blokkok: %count%'
     clear: 'Törlés'
   unavailable: 'A projekt kódja nem jeleníthető meg.'
+  comparison:
+    action: 'Összehasonlítás ezzel: %project%'
+    comparedWith: 'Összehasonlítva a(z) %project% jelenlegi verziójával'
+    summary: 'Objektumok – Új: %added% · Módosítva: %changed% · Eltávolítva: %removed%'
+    none: 'A szkriptek, kinézetek és hangok megegyeznek.'
+    error: 'Az eredetit nem sikerült betölteni az összehasonlításhoz.'
+    added: 'Új'
+    changed: 'Módosítva'
+    removed: 'Eltávolítva'
+    before: 'Előtte: %text%'
   translation:
     action: 'Fordítás'
     translateTo: 'Fordítás erre: %language%'

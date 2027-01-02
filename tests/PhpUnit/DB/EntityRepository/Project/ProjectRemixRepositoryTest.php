@@ -65,6 +65,78 @@ final class ProjectRemixRepositoryTest extends KernelTestCase
     }
   }
 
+  public function testFindPublicParentsLeavesOutDistantAndNotPublicOnes(): void
+  {
+    self::bootKernel();
+    $container = self::getContainer();
+
+    $em = $container->get(EntityManagerInterface::class);
+    $this->assertInstanceOf(EntityManagerInterface::class, $em);
+
+    $projects = $container->get(ProjectDataFixtures::class);
+    $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
+
+    $repository = $container->get(ProjectRemixRepository::class);
+    $this->assertInstanceOf(ProjectRemixRepository::class, $repository);
+
+    $storage = $container->get(StorageLifecycleService::class);
+    $this->assertInstanceOf(StorageLifecycleService::class, $storage);
+
+    $owner = new User();
+    $owner->setUsername('remix-owner-'.uniqid());
+    $owner->setEmail($owner->getUsername().'@localhost.org');
+    $owner->setPassword('hash');
+    $owner->setEnabled(true);
+    $em->persist($owner);
+    $em->flush();
+    $owner_id = (string) $owner->getId();
+    $owned = ['owned by' => $owner->getUsername()];
+
+    $remix = $projects->insertProject(['name' => 'remix', 'remix_root' => 'false'] + $owned);
+    $ids = [(string) $remix->getId()];
+
+    try {
+      $em->persist(new ProjectRemixRelation($remix, $remix, 0));
+      foreach ([
+        'second' => [1, []],
+        'first' => [1, []],
+        'grandparent' => [2, []],
+        'private' => [1, ['private' => 'true']],
+        'hidden by moderation' => [1, ['auto_hidden' => 'true']],
+        'not visible' => [1, ['visible' => 'false']],
+      ] as $name => [$depth, $config]) {
+        $parent = $projects->insertProject(['name' => $name] + $config + $owned);
+        $ids[] = (string) $parent->getId();
+        $relation = new ProjectRemixRelation($parent, $remix, $depth);
+        $relation->setCreatedAt(new \DateTime('first' === $name ? '2026-01-01' : '2026-01-02'));
+        $em->persist($relation);
+      }
+      $em->flush();
+      $em->clear();
+
+      $names = static fn (int $limit, int $offset = 0): array => array_map(
+        static fn (Project $parent): string => $parent->getName(),
+        $repository->findPublicParents($ids[0], $limit, $offset),
+      );
+      $this->assertSame(['first', 'second'], $names(10));
+      $this->assertSame(['first'], $names(1));
+      $this->assertSame(['second'], $names(1, 1));
+    } finally {
+      $em->clear();
+      foreach ($ids as $projectId) {
+        $project = $em->find(Project::class, $projectId);
+        if ($project instanceof Project) {
+          $storage->hardDeleteProject($project);
+        }
+      }
+      $owner = $em->find(User::class, $owner_id);
+      if ($owner instanceof User) {
+        $em->remove($owner);
+      }
+      $em->flush();
+    }
+  }
+
   public function testHardDeleteProjectPromotesOrphanedDirectRemixToRootAndKeepsMultiParentRemixNonRoot(): void
   {
     self::bootKernel();

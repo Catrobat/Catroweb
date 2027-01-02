@@ -652,6 +652,16 @@ codeView:
     uses: '%name% వాడే బ్లాక్‌లు: %count%'
     clear: 'తుడిచివేయి'
   unavailable: 'ఈ ప్రాజెక్ట్ కోడ్‌ను చూపించలేము.'
+  comparison:
+    action: '%project% తో పోల్చు'
+    comparedWith: '%project% యొక్క ప్రస్తుత వెర్షన్‌తో పోల్చబడింది'
+    summary: 'వస్తువులు – కొత్తది: %added% · మార్చబడింది: %changed% · తొలగించబడింది: %removed%'
+    none: 'స్క్రిప్ట్‌లు, రూపాలు, శబ్దాలు ఒకేలా ఉన్నాయి.'
+    error: 'పోల్చడానికి అసలు ప్రాజెక్ట్‌ను లోడ్ చేయలేకపోయాం.'
+    added: 'కొత్తది'
+    changed: 'మార్చబడింది'
+    removed: 'తొలగించబడింది'
+    before: 'ఇంతకు ముందు: %text%'
   translation:
     action: 'అనువదించు'
     translateTo: '%language%కి అనువదించు'

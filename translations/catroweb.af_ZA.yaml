@@ -651,6 +651,16 @@ codeView:
     uses: 'Blokke wat %name% gebruik: %count%'
     clear: 'Maak skoon'
   unavailable: 'Hierdie projek se kode kan nie gewys word nie.'
+  comparison:
+    action: 'Vergelyk met %project%'
+    comparedWith: 'Vergelyk met die huidige weergawe van %project%'
+    summary: 'Voorwerpe – Nuut: %added% · Verander: %changed% · Verwyder: %removed%'
+    none: 'Die skripte, voorkoms en klanke is dieselfde.'
+    error: 'Kon nie die oorspronklike laai om te vergelyk nie.'
+    added: 'Nuut'
+    changed: 'Verander'
+    removed: 'Verwyder'
+    before: 'Voorheen: %text%'
   translation:
     action: 'Vertaal'
     translateTo: 'Vertaal na %language%'

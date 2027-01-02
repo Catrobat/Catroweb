@@ -628,6 +628,16 @@ codeView:
     uses: 'Блокови што користат %name%: %count%'
     clear: 'Исчисти'
   unavailable: 'Кодот на овој проект не може да се прикаже.'
+  comparison:
+    action: 'Спореди со %project%'
+    comparedWith: 'Споредено со тековната верзија на %project%'
+    summary: 'Објекти – Ново: %added% · Променето: %changed% · Отстрането: %removed%'
+    none: 'Скриптите, изгледите и звуците се исти.'
+    error: 'Оригиналот не можеше да се вчита за споредба.'
+    added: 'Ново'
+    changed: 'Променето'
+    removed: 'Отстрането'
+    before: 'Претходно: %text%'
   translation:
     action: 'Преведи'
     translateTo: 'Преведи на %language%'

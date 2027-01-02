@@ -650,6 +650,16 @@ codeView:
     uses: 'Блоки с %name%: %count%'
     clear: 'Очистить'
   unavailable: 'Код этого проекта нельзя показать.'
+  comparison:
+    action: 'Сравнить с %project%'
+    comparedWith: 'Сравнение с текущей версией проекта %project%'
+    summary: 'Объекты – Новое: %added% · Изменено: %changed% · Удалено: %removed%'
+    none: 'Скрипты, образы и звуки одинаковые.'
+    error: 'Не удалось загрузить оригинал для сравнения.'
+    added: 'Новое'
+    changed: 'Изменено'
+    removed: 'Удалено'
+    before: 'Раньше: %text%'
   translation:
     action: 'Перевести'
     translateTo: 'Перевести на %language%'

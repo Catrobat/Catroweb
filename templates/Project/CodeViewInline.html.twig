@@ -52,6 +52,31 @@
       <span role="status" data-code-translation-status></span>
     </div>
   </template>
+  {% if remix_originals is not empty %}
+    <template data-code-comparison-template>
+      <div class="cv-comparison"
+           data-loading="{{ 'codeView.loading'|trans({}, 'catroweb') }}"
+           data-error="{{ 'codeView.comparison.error'|trans({}, 'catroweb') }}"
+           data-compared-with="{{ 'codeView.comparison.comparedWith'|trans({}, 'catroweb') }}"
+           data-summary="{{ 'codeView.comparison.summary'|trans({}, 'catroweb') }}"
+           data-none="{{ 'codeView.comparison.none'|trans({}, 'catroweb') }}"
+           data-added="{{ 'codeView.comparison.added'|trans({}, 'catroweb') }}"
+           data-changed="{{ 'codeView.comparison.changed'|trans({}, 'catroweb') }}"
+           data-removed="{{ 'codeView.comparison.removed'|trans({}, 'catroweb') }}"
+           data-before="{{ 'codeView.comparison.before'|trans({}, 'catroweb') }}">
+        {% for original in remix_originals %}
+          <button type="button" class="cv-toolbar__btn cv-toolbar__btn--label" aria-pressed="false" data-code-compare
+                  data-code-url="{{ path('open_api_server_projects_projectsidcodeget', {id: original.id}) }}"
+                  data-project-url="{{ path('project', {id: original.id}) }}"
+                  data-project-name="{{ original.name }}">
+            <i class="material-icons" aria-hidden="true">difference</i>
+            <span>{{ 'codeView.comparison.action'|trans({'%project%': original.name}, 'catroweb') }}</span>
+          </button>
+        {% endfor %}
+        <p class="cv-comparison__status" role="status" data-code-comparison-status></p>
+      </div>
+    </template>
+  {% endif %}
   <button id="code-view-toggle" class="project-section-toggle" type="button" aria-expanded="false" aria-controls="code-view-panel">
     <i class="material-icons">code</i>
     <span>{{ 'codeView.title'|trans({}, 'catroweb') }}</span>

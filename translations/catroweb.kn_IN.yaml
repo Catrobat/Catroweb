@@ -651,6 +651,16 @@ codeView:
     uses: '%name% ಬಳಸುವ ಬ್ಲಾಕ್‌ಗಳು: %count%'
     clear: 'ತೆರವುಗೊಳಿಸಿ'
   unavailable: 'ಈ ಪ್ರಾಜೆಕ್ಟ್‌ನ ಕೋಡ್ ತೋರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.'
+  comparison:
+    action: '%project% ಜೊತೆ ಹೋಲಿಸು'
+    comparedWith: '%project% ನ ಈಗಿನ ಆವೃತ್ತಿಯೊಂದಿಗೆ ಹೋಲಿಸಲಾಗಿದೆ'
+    summary: 'ವಸ್ತುಗಳು – ಹೊಸದು: %added% · ಬದಲಾಗಿದೆ: %changed% · ತೆಗೆದುಹಾಕಲಾಗಿದೆ: %removed%'
+    none: 'ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳು, ನೋಟಗಳು ಮತ್ತು ಧ್ವನಿಗಳು ಒಂದೇ ಆಗಿವೆ.'
+    error: 'ಹೋಲಿಸಲು ಮೂಲವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.'
+    added: 'ಹೊಸದು'
+    changed: 'ಬದಲಾಗಿದೆ'
+    removed: 'ತೆಗೆದುಹಾಕಲಾಗಿದೆ'
+    before: 'ಮೊದಲು: %text%'
   translation:
     action: 'ಅನುವಾದಿಸು'
     translateTo: '%language% ಗೆ ಅನುವಾದಿಸು'

@@ -650,6 +650,16 @@ codeView:
     uses: 'บล็อกที่ใช้ %name%: %count%'
     clear: 'ล้าง'
   unavailable: 'ไม่สามารถแสดงโค้ดของโปรเจกต์นี้ได้'
+  comparison:
+    action: 'เปรียบเทียบกับ %project%'
+    comparedWith: 'เปรียบเทียบกับเวอร์ชันปัจจุบันของ %project%'
+    summary: 'วัตถุ – ใหม่: %added% · เปลี่ยนแล้ว: %changed% · ลบออกแล้ว: %removed%'
+    none: 'สคริปต์ รูปลักษณ์ และเสียงเหมือนกัน'
+    error: 'โหลดต้นฉบับมาเปรียบเทียบไม่ได้'
+    added: 'ใหม่'
+    changed: 'เปลี่ยนแล้ว'
+    removed: 'ลบออกแล้ว'
+    before: 'ก่อนหน้า: %text%'
   translation:
     action: 'แปล'
     translateTo: 'แปลเป็น%language%'

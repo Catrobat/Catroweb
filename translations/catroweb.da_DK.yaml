@@ -650,6 +650,16 @@ codeView:
     uses: 'Klodser der bruger %name%: %count%'
     clear: 'Ryd'
   unavailable: 'Dette projekts kode kan ikke vises.'
+  comparison:
+    action: 'Sammenlign med %project%'
+    comparedWith: 'Sammenlignet med den nuværende version af %project%'
+    summary: 'Objekter – Ny: %added% · Ændret: %changed% · Fjernet: %removed%'
+    none: 'Scripts, udseender og lyde er de samme.'
+    error: 'Originalen kunne ikke indlæses til sammenligning.'
+    added: 'Ny'
+    changed: 'Ændret'
+    removed: 'Fjernet'
+    before: 'Før: %text%'
   translation:
     action: 'Oversæt'
     translateTo: 'Oversæt til %language%'

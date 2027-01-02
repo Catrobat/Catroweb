@@ -650,6 +650,16 @@ codeView:
     uses: 'Mga brick na gumagamit ng %name%: %count%'
     clear: 'I-clear'
   unavailable: 'Hindi maipakita ang code ng proyektong ito.'
+  comparison:
+    action: 'Ihambing sa %project%'
+    comparedWith: 'Inihambing sa kasalukuyang bersyon ng %project%'
+    summary: 'Mga bagay – Bago: %added% · Binago: %changed% · Inalis: %removed%'
+    none: 'Pareho ang mga script, larawan at tunog.'
+    error: 'Hindi ma-load ang orihinal para ihambing.'
+    added: 'Bago'
+    changed: 'Binago'
+    removed: 'Inalis'
+    before: 'Dati: %text%'
   translation:
     action: 'Isalin'
     translateTo: 'Isalin sa %language%'

@@ -630,6 +630,16 @@ codeView:
     uses: 'Balok yang memakai %name%: %count%'
     clear: 'Hapus'
   unavailable: 'Kode proyek ini tidak bisa ditampilkan.'
+  comparison:
+    action: 'Bandingkan dengan %project%'
+    comparedWith: 'Dibandingkan dengan versi terbaru %project%'
+    summary: 'Objek – Baru: %added% · Diubah: %changed% · Dihapus: %removed%'
+    none: 'Skrip, tampilan, dan suaranya sama.'
+    error: 'Tidak dapat memuat proyek asli untuk dibandingkan.'
+    added: 'Baru'
+    changed: 'Diubah'
+    removed: 'Dihapus'
+    before: 'Sebelumnya: %text%'
   translation:
     action: 'Terjemahkan'
     translateTo: 'Terjemahkan ke %language%'

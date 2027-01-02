@@ -651,6 +651,16 @@ codeView:
     uses: 'Блокове с %name%: %count%'
     clear: 'Изчисти'
   unavailable: 'Кодът на този проект не може да бъде показан.'
+  comparison:
+    action: 'Сравни с %project%'
+    comparedWith: 'Сравнено с текущата версия на %project%'
+    summary: 'Обекти – Ново: %added% · Променено: %changed% · Премахнато: %removed%'
+    none: 'Скриптовете, изгледите и звуците са същите.'
+    error: 'Оригиналът не можа да се зареди за сравнение.'
+    added: 'Ново'
+    changed: 'Променено'
+    removed: 'Премахнато'
+    before: 'Преди: %text%'
   translation:
     action: 'Преведи'
     translateTo: 'Преведи на %language%'

@@ -650,6 +650,16 @@ codeView:
     uses: 'الكتل التي تستخدم %name%: %count%'
     clear: 'مسح'
   unavailable: 'لا يمكن عرض كود هذا المشروع.'
+  comparison:
+    action: 'قارن مع %project%'
+    comparedWith: 'تمت المقارنة مع النسخة الحالية من %project%'
+    summary: 'الكائنات – جديد: %added% · تم تغييره: %changed% · تمت إزالته: %removed%'
+    none: 'النصوص البرمجية والمناظر والأصوات متطابقة.'
+    error: 'تعذر تحميل المشروع الأصلي للمقارنة.'
+    added: 'جديد'
+    changed: 'تم تغييره'
+    removed: 'تمت إزالته'
+    before: 'سابقًا: %text%'
   translation:
     action: 'ترجم'
     translateTo: 'ترجم إلى %language%'

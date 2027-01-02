@@ -630,6 +630,16 @@ codeView:
     uses: '使用 %name% 的積木：%count%'
     clear: '清除'
   unavailable: '無法顯示這個專案的程式碼。'
+  comparison:
+    action: '與 %project% 比較'
+    comparedWith: '與 %project% 的目前版本比較'
+    summary: '物件 – 新增: %added% · 已變更: %changed% · 已移除: %removed%'
+    none: '腳本、外觀和音效都相同。'
+    error: '無法載入原作品進行比較。'
+    added: '新增'
+    changed: '已變更'
+    removed: '已移除'
+    before: '之前：%text%'
   translation:
     action: '翻譯'
     translateTo: '翻譯成%language%'

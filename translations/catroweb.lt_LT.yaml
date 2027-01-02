@@ -650,6 +650,16 @@ codeView:
     uses: 'Blokai, naudojantys %name%: %count%'
     clear: 'Išvalyti'
   unavailable: 'Šio projekto kodo negalima parodyti.'
+  comparison:
+    action: 'Palyginti su %project%'
+    comparedWith: 'Palyginta su dabartine %project% versija'
+    summary: 'Objektai – Nauja: %added% · Pakeista: %changed% · Pašalinta: %removed%'
+    none: 'Scenarijai, išvaizdos ir garsai yra tokie patys.'
+    error: 'Nepavyko įkelti originalo palyginimui.'
+    added: 'Nauja'
+    changed: 'Pakeista'
+    removed: 'Pašalinta'
+    before: 'Anksčiau: %text%'
   translation:
     action: 'Versti'
     translateTo: 'Versti į: %language%'

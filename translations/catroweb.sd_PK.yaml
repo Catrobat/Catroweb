@@ -650,6 +650,16 @@ codeView:
     uses: '%name% استعمال ڪندڙ بلاڪ: %count%'
     clear: 'صاف ڪريو'
   unavailable: 'هن پروجيڪٽ جو ڪوڊ ڏيکاري نٿو سگهجي.'
+  comparison:
+    action: '%project% سان ڀيٽ ڪر'
+    comparedWith: '%project% جي موجوده نسخي سان ڀيٽ ڪئي وئي'
+    summary: 'شيون – نئون: %added% · تبديل ٿيل: %changed% · هٽايل: %removed%'
+    none: 'اسڪرپٽ، ڏيک ۽ آواز ساڳيا آهن.'
+    error: 'ڀيٽ لاءِ اصل پروجيڪٽ لوڊ نه ٿي سگهيو.'
+    added: 'نئون'
+    changed: 'تبديل ٿيل'
+    removed: 'هٽايل'
+    before: 'اڳ: %text%'
   translation:
     action: 'ترجمو ڪر'
     translateTo: '%language% ۾ ترجمو ڪر'

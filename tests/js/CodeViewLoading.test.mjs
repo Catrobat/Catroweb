@@ -14,6 +14,10 @@ const modules = new Map([
     './CodeViewTranslation',
     'export function bindCodeViewTranslation(container, panel, key, reload) { panel.reload = reload }',
   ],
+  [
+    './CodeViewComparison',
+    "export function bindCodeViewComparison() {}\nexport const changeBadge = () => ''\nexport const changeBefore = () => ''\nexport const changeClass = () => ''",
+  ],
 ])
 const hooks = registerHooks({
   resolve(specifier, context, next) {

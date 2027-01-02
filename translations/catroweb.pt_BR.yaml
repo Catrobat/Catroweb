@@ -650,6 +650,16 @@ codeView:
     uses: 'Blocos que usam %name%: %count%'
     clear: 'Limpar'
   unavailable: 'O código deste projeto não pode ser exibido.'
+  comparison:
+    action: 'Comparar com %project%'
+    comparedWith: 'Comparado com a versão atual de %project%'
+    summary: 'Objetos – Novo: %added% · Alterado: %changed% · Removido: %removed%'
+    none: 'Os scripts, as aparências e os sons são iguais.'
+    error: 'Não foi possível carregar o original para comparar.'
+    added: 'Novo'
+    changed: 'Alterado'
+    removed: 'Removido'
+    before: 'Antes: %text%'
   translation:
     action: 'Traduzir'
     translateTo: 'Traduzir para %language%'

@@ -650,6 +650,16 @@ codeView:
     uses: '%name% استعمال کرنے والے بلاک: %count%'
     clear: 'صاف کریں'
   unavailable: 'اس پروجیکٹ کا کوڈ نہیں دکھایا جا سکتا۔'
+  comparison:
+    action: '%project% سے موازنہ کرو'
+    comparedWith: '%project% کے موجودہ ورژن سے موازنہ کیا گیا'
+    summary: 'آبجیکٹس – نیا: %added% · تبدیل شدہ: %changed% · ہٹایا گیا: %removed%'
+    none: 'اسکرپٹس، شکلیں اور آوازیں ایک جیسی ہیں۔'
+    error: 'موازنے کے لیے اصل پروجیکٹ لوڈ نہیں ہو سکا۔'
+    added: 'نیا'
+    changed: 'تبدیل شدہ'
+    removed: 'ہٹایا گیا'
+    before: 'پہلے: %text%'
   translation:
     action: 'ترجمہ کرو'
     translateTo: '%language% میں ترجمہ کرو'

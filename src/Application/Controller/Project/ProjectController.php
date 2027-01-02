@@ -9,6 +9,7 @@ use App\Application\Controller\Security\LoginRedirectTrait;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Project\ExtensionRepository;
+use App\DB\EntityRepository\Project\ProjectRemixRepository;
 use App\DB\EntityRepository\Project\TagRepository;
 use App\DB\EntityRepository\User\Comment\UserCommentRepository;
 use App\DB\Enum\ContentType;
@@ -29,6 +30,9 @@ class ProjectController extends AbstractController
 {
   use LoginRedirectTrait;
 
+  /** A remix has one original, one merged from several projects has more. */
+  private const int MAX_REMIX_ORIGINALS = 3;
+
   public function __construct(
     private readonly ProjectManager $project_manager,
     private readonly ScreenshotRepository $screenshot_repository,
@@ -36,6 +40,7 @@ class ProjectController extends AbstractController
     private readonly UserCommentRepository $comment_repository,
     private readonly ContentVisibilityManager $content_visibility_manager,
     private readonly ProjectStatisticsService $project_statistics_service,
+    private readonly ProjectRemixRepository $project_remix_repository,
   ) {
   }
 
@@ -134,7 +139,35 @@ class ProjectController extends AbstractController
       'max_name_size' => ProjectsRequestValidator::MAX_NAME_LENGTH,
       'max_description_size' => ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH,
       'max_credits_size' => ProjectsRequestValidator::MAX_CREDITS_LENGTH,
+      'remix_originals' => $this->getRemixOriginals($project, $projectId),
     ]);
+  }
+
+  /**
+   * The originals of a remix that its code view offers to compare with.
+   *
+   * @return list<Project>
+   */
+  private function getRemixOriginals(Project $project, string $project_id): array
+  {
+    if ($project->isRemixRoot()) {
+      return [];
+    }
+
+    // What the viewer may not see (e.g. a minor) does not take the place of an original further down
+    $originals = [];
+    $offset = 0;
+    do {
+      $parents = $this->project_remix_repository->findPublicParents($project_id, self::MAX_REMIX_ORIGINALS, $offset);
+      foreach ($parents as $parent) {
+        if (null !== $this->project_manager->findProjectIfVisibleToCurrentUser($parent->getId())) {
+          $originals[] = $parent;
+        }
+      }
+      $offset += self::MAX_REMIX_ORIGINALS;
+    } while (count($originals) < self::MAX_REMIX_ORIGINALS && self::MAX_REMIX_ORIGINALS === count($parents));
+
+    return array_slice($originals, 0, self::MAX_REMIX_ORIGINALS);
   }
 
   /**

@@ -56,6 +56,33 @@ class ProjectRemixRepository extends ServiceEntityRepository
     ;
   }
 
+  /**
+   * The projects this one was remixed from directly and that everyone can find. Not private ones: only who got their
+   * link may know it.
+   *
+   * @return Project[]
+   */
+  public function findPublicParents(string $project_id, int $limit, int $offset = 0): array
+  {
+    return $this->getEntityManager()->createQueryBuilder()
+      ->select('p')
+      ->from(Project::class, 'p')
+      ->innerJoin(ProjectRemixRelation::class, 'r', Join::ON, 'r.ancestor_id = p.id')
+      ->where('r.descendant_id = :project_id')
+      ->andWhere('r.depth = 1')
+      ->andWhere('p.visible = true')
+      ->andWhere('p.auto_hidden = false')
+      ->andWhere('p.private = false')
+      ->setParameter('project_id', $project_id)
+      ->orderBy('r.created_at', 'ASC')
+      ->addOrderBy('p.id', 'ASC')
+      ->setFirstResult($offset)
+      ->setMaxResults($limit)
+      ->getQuery()
+      ->getResult()
+    ;
+  }
+
   public function getDirectAndIndirectDescendantRelations(
     array $ancestor_program_ids_to_exclude, array $descendant_program_ids,
   ): array {

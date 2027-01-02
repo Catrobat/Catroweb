@@ -633,6 +633,16 @@ codeView:
     uses: '使用 %name% 的积木：%count%'
     clear: '清除'
   unavailable: '无法显示这个项目的代码。'
+  comparison:
+    action: '与 %project% 比较'
+    comparedWith: '与 %project% 的当前版本比较'
+    summary: '对象 – 新增: %added% · 已更改: %changed% · 已删除: %removed%'
+    none: '脚本、外观和声音都相同。'
+    error: '无法加载原作品进行比较。'
+    added: '新增'
+    changed: '已更改'
+    removed: '已删除'
+    before: '之前：%text%'
   translation:
     action: '翻译'
     translateTo: '翻译成%language%'

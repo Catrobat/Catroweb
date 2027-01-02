@@ -651,6 +651,16 @@ codeView:
     uses: 'Khối dùng %name%: %count%'
     clear: 'Xoá'
   unavailable: 'Không thể hiển thị mã của dự án này.'
+  comparison:
+    action: 'So sánh với %project%'
+    comparedWith: 'Đã so sánh với phiên bản hiện tại của %project%'
+    summary: 'Đối tượng – Mới: %added% · Đã thay đổi: %changed% · Đã xóa: %removed%'
+    none: 'Các kịch bản, giao diện và âm thanh đều giống nhau.'
+    error: 'Không thể tải bản gốc để so sánh.'
+    added: 'Mới'
+    changed: 'Đã thay đổi'
+    removed: 'Đã xóa'
+    before: 'Trước đó: %text%'
   translation:
     action: 'Dịch'
     translateTo: 'Dịch sang %language%'
