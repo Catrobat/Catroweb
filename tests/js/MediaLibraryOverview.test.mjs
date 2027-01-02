@@ -6,7 +6,7 @@ const modules = new Map([
   ['./OverviewPage.css', ''],
   [
     '../Components/HorizontalScroll',
-    'export function getHorizontalScrollPosition(element) { const max = element.scrollWidth - element.clientWidth; return { max, left: 0, right: max, end: 0 } } export function scrollTowardsEnd() {}',
+    'export function getHorizontalScrollPosition(element) { const max = element.scrollWidth - element.clientWidth; return { max, left: 0, right: max, end: 0 } } export function scrollTowardsEnd(element, amount) { element.scrollLeft += amount }',
   ],
   ['../Layout/ImageVariants', 'export function createPictureElement() { return {} }'],
   [
@@ -254,4 +254,64 @@ test('a row is measured in the page, so its arrow shows without another request'
   await scrollPage()
   assert.deepEqual(arrows(), ['inline-flex', 'inline-flex'])
   assert.equal(requests.length, 2)
+})
+
+for (const [start, delta, end, prevented] of [
+  [0, 100, 100, true],
+  [500, 100, 500, false],
+  [0, -100, 0, false],
+]) {
+  test(`wheel scrolling at ${start} with delta ${delta} prevents page scrolling only when the row moves`, async (t) => {
+    const { elements } = await openOverview(t, [
+      json(200, {
+        data: [{ id: 'one', assets_count: 1, preview_assets: [{ id: 'a', name: 'A' }] }],
+        has_more: false,
+      }),
+    ])
+    const row = elements['categories-container'].find((element) => element.dataset.categoryId)
+    let position = start
+    Object.defineProperty(row, 'scrollLeft', {
+      get: () => position,
+      set: (value) => {
+        position = Math.max(0, Math.min(500, value))
+      },
+    })
+    let blocked = false
+    row.listeners.wheel({
+      deltaX: 0,
+      deltaY: delta,
+      preventDefault() {
+        blocked = true
+      },
+    })
+    assert.equal(position, end)
+    assert.equal(blocked, prevented)
+    blocked = false
+    row.listeners.wheel({
+      deltaX: 200,
+      deltaY: 100,
+      preventDefault() {
+        blocked = true
+      },
+    })
+    assert.equal(blocked, false)
+  })
+}
+
+test('a row with no overflow leaves vertical wheel scrolling to the page', async (t) => {
+  const { elements } = await openOverview(t, [
+    json(200, {
+      data: [{ id: 'one', assets_count: 1, preview_assets: [{ id: 'a', name: 'A' }] }],
+      has_more: false,
+    }),
+  ])
+  const row = elements['categories-container'].find((element) => element.dataset.categoryId)
+  Object.defineProperty(row, 'scrollLeft', { get: () => 0, set() {} })
+  row.listeners.wheel({
+    deltaX: 0,
+    deltaY: 100,
+    preventDefault() {
+      assert.fail('The page should scroll')
+    },
+  })
 })

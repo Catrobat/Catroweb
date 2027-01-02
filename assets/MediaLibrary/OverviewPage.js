@@ -243,8 +243,9 @@ if (overviewContainer) {
             if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
               return
             }
+            const previousScrollLeft = assetsGrid.scrollLeft
             scrollTowardsEnd(assetsGrid, event.deltaY)
-            event.preventDefault()
+            if (assetsGrid.scrollLeft !== previousScrollLeft) event.preventDefault()
           },
           { passive: false },
         )
