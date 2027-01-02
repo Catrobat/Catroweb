@@ -49,8 +49,9 @@
 
 {% block body %}
   {% set player_min_language_version = constant('App\\DB\\Entity\\Project\\Project::PLAYER_MIN_LANGUAGE_VERSION') %}
-  {# Inside the app the project already is on the phone; a hidden project would not open there without a login #}
-  {% set show_qr_code = not isWebview() and project.visible and not project.autoHidden %}
+  {# Inside the app the project already is on the phone; a project the public can't see would not open there without a login #}
+  {% set show_qr_code = not isWebview() and project.visible and not project.autoHidden
+    and not project.debugBuild and not project.hasMissingFiles %}
   {# Debug-build uploads are hidden from everyone but their owner: say so, or the owner wonders why nobody finds it #}
   {% if project.debugBuild and (my_project|default(false) or is_granted('ROLE_ADMIN')) %}
     <div class="alert alert-info d-flex align-items-center mb-3" role="status" id="debug-build-notice">
