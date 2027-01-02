@@ -719,7 +719,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const toggleBtn = document.getElementById('code-view-toggle')
   const panel = document.getElementById('code-view-panel')
-  const chevron = toggleBtn.querySelector('.project-section-toggle__chevron')
   const codeUrl = container.dataset.codeUrl
   let loaded = false
   let pendingLoad = null
@@ -745,14 +744,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isHidden) {
       panel.classList.remove('d-none')
       toggleBtn.setAttribute('aria-expanded', 'true')
-      chevron.textContent = 'expand_less'
       if (!loaded && codeUrl) {
         await reload()
       }
     } else {
       panel.classList.add('d-none')
       toggleBtn.setAttribute('aria-expanded', 'false')
-      chevron.textContent = 'expand_more'
     }
   })
 })
