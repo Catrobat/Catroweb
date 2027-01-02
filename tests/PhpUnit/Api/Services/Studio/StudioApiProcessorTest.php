@@ -9,6 +9,7 @@ use App\Api\Services\Studio\StudioRequestValidator;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
 use App\DB\Entity\Studio\StudioJoinRequest;
+use App\DB\Entity\Studio\StudioProject;
 use App\DB\Entity\User\User;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
@@ -197,6 +198,48 @@ final class StudioApiProcessorTest extends TestCase
     );
 
     $this->assertSame('forbidden', $processor->addProject($user, $studio, 'proj-1'));
+  }
+
+  #[Group('unit')]
+  public function testCheckProjectsSplitsAddableFromRefusedAndRepeatedProjects(): void
+  {
+    $user = new User();
+    $user->setId('user-1');
+    $other = new User();
+    $other->setId('user-2');
+
+    $projects = [
+      'own-private' => new Project()->setUser($user)->setPrivate(true),
+      'public' => new Project()->setUser($other),
+      'private' => new Project()->setUser($other)->setPrivate(true),
+      'in-studio' => new Project()->setUser($other),
+    ];
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('find')->willReturnCallback(static fn (string $id): ?Project => $projects[$id] ?? null);
+    $studio_manager = $this->createStub(StudioManager::class);
+    $studio_manager->method('findStudioProject')->willReturnCallback(
+      static fn (Studio $studio, Project $project): ?StudioProject => $project === $projects['in-studio'] ? new StudioProject() : null
+    );
+
+    $processor = new StudioApiProcessor(
+      $studio_manager,
+      $project_manager,
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(AutoModerationService::class),
+    );
+
+    $this->assertSame(
+      [
+        'addable' => ['own-private', 'public'],
+        'failed' => [
+          ['project_id' => 'public', 'reason' => 'conflict'],
+          ['project_id' => 'private', 'reason' => 'not_found'],
+          ['project_id' => 'in-studio', 'reason' => 'conflict'],
+          ['project_id' => 'missing', 'reason' => 'not_found'],
+        ],
+      ],
+      $processor->checkProjects($user, new Studio(), ['own-private', 'public', 'public', 'private', 'in-studio', 'missing']),
+    );
   }
 
   #[Group('unit')]

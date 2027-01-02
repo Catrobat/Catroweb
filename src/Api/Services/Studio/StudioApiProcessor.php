@@ -168,6 +168,31 @@ class StudioApiProcessor extends AbstractApiProcessor
   }
 
   /**
+   * Splits the projects into those that can be added and those that are refused, without adding any. A repeated id is
+   * addable once.
+   *
+   * @param string[] $project_ids
+   *
+   * @return array{addable: string[], failed: array<array{project_id: string, reason: string}>}
+   */
+  public function checkProjects(User $user, Studio $studio, array $project_ids): array
+  {
+    $addable = [];
+    $failed = [];
+
+    foreach ($project_ids as $project_id) {
+      $project = in_array($project_id, $addable, true) ? 'conflict' : $this->findAddableProject($user, $studio, $project_id);
+      if ($project instanceof Project) {
+        $addable[] = $project_id;
+      } else {
+        $failed[] = ['project_id' => $project_id, 'reason' => $project];
+      }
+    }
+
+    return ['addable' => $addable, 'failed' => $failed];
+  }
+
+  /**
    * @param string[] $project_ids
    *
    * @return array{added: string[], failed: array<array{project_id: string, reason: string}>}
@@ -208,20 +233,9 @@ class StudioApiProcessor extends AbstractApiProcessor
    */
   private function addProjectResult(User $user, Studio $studio, string $project_id, bool &$em_closed = false): string
   {
-    $project = $this->project_manager->find($project_id);
+    $project = $this->findAddableProject($user, $studio, $project_id);
     if (!$project instanceof Project) {
-      return 'not_found';
-    }
-
-    // Someone else's hidden or private project must not be published through a studio.
-    $is_own = $project->getUser()?->getId() === $user->getId();
-    if (!$is_own && (!$project->isVisible() || $project->getAutoHidden() || $project->getPrivate())) {
-      return 'not_found';
-    }
-
-    $existing = $this->studio_manager->findStudioProject($studio, $project);
-    if (null !== $existing) {
-      return 'conflict';
+      return $project;
     }
 
     try {
@@ -236,6 +250,25 @@ class StudioApiProcessor extends AbstractApiProcessor
     }
 
     return 'ok';
+  }
+
+  /**
+   * @return Project|string the project, or why it can't be added: 'not_found'|'conflict'
+   */
+  private function findAddableProject(User $user, Studio $studio, string $project_id): Project|string
+  {
+    $project = $this->project_manager->find($project_id);
+    if (!$project instanceof Project) {
+      return 'not_found';
+    }
+
+    // Someone else's hidden or private project must not be published through a studio.
+    $is_own = $project->getUser()?->getId() === $user->getId();
+    if (!$is_own && (!$project->isVisible() || $project->getAutoHidden() || $project->getPrivate())) {
+      return 'not_found';
+    }
+
+    return null === $this->studio_manager->findStudioProject($studio, $project) ? $project : 'conflict';
   }
 
   /**
