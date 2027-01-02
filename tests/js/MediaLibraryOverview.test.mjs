@@ -4,10 +4,6 @@ import test from 'node:test'
 
 const modules = new Map([
   ['./OverviewPage.css', ''],
-  [
-    '../Components/HorizontalScroll',
-    'export function getHorizontalScrollPosition(element) { const max = element.scrollWidth - element.clientWidth; return { max, left: 0, right: max, end: 0 } } export function scrollTowardsEnd() {}',
-  ],
   ['../Layout/ImageVariants', 'export function createPictureElement() { return {} }'],
   [
     '../Layout/TopBar',
@@ -25,6 +21,7 @@ registerHooks({
         shortCircuit: true,
       }
     }
+    if (specifier === '../Components/HorizontalScroll') return next(`${specifier}.js`, context)
     return next(specifier, context)
   },
 })
@@ -220,6 +217,7 @@ test('a failed row request keeps the row pagination', async (t) => {
   ])
   const row = elements['categories-container'].find((element) => element.dataset.categoryId)
 
+  row.scrollLeft = row.scrollWidth - row.clientWidth
   row.listeners.scroll()
   await settle()
   row.listeners.scroll()
@@ -254,4 +252,33 @@ test('a row is measured in the page, so its arrow shows without another request'
   await scrollPage()
   assert.deepEqual(arrows(), ['inline-flex', 'inline-flex'])
   assert.equal(requests.length, 2)
+})
+
+test('the wheel scrolls the page when a media row cannot move further', async (t) => {
+  const asset = { id: 'a', name: 'a' }
+  const { elements } = await openOverview(t, [
+    json(200, {
+      data: [{ id: 'one', name: 'one', assets_count: 1, preview_assets: [asset] }],
+      has_more: false,
+    }),
+  ])
+  const row = elements['categories-container'].find((element) => element.dataset.categoryId)
+  const wheel = (deltaY) => {
+    const preventDefault = t.mock.fn()
+    row.listeners.wheel({ deltaX: 0, deltaY, preventDefault })
+    return preventDefault.mock.callCount()
+  }
+
+  row.scrollLeft = 0
+  assert.equal(wheel(-100), 0)
+  assert.equal(wheel(100), 1)
+  assert.equal(row.scrollLeft, 100)
+  row.scrollLeft = row.scrollWidth - row.clientWidth
+  assert.equal(wheel(100), 0)
+  assert.equal(wheel(-100), 1)
+
+  row.scrollLeft = 0
+  Object.defineProperty(row, 'scrollWidth', { value: row.clientWidth })
+  assert.equal(wheel(100), 0)
+  assert.equal(wheel(-100), 0)
 })
