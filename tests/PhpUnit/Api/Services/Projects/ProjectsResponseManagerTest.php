@@ -96,6 +96,21 @@ class ProjectsResponseManagerTest extends TestCase
     $this->assertNull($response->getProjectUrl());
   }
 
+  public function testExampleProjectExposesNotForKidsOfItsProject(): void
+  {
+    $project = $this->createProject('project-1');
+    $example = new ExampleProject();
+    $example->setProject($project);
+
+    foreach ([0, 1, Project::NOT_FOR_KIDS_MODERATOR] as $not_for_kids) {
+      $project->setNotForKids($not_for_kids);
+
+      $response = $this->response_manager->createProjectDataResponse($example, 'not_for_kids');
+
+      $this->assertSame($not_for_kids, $response->getNotForKids());
+    }
+  }
+
   public function testProjectWithoutUserHasEmptyAuthor(): void
   {
     $response = $this->response_manager->createProjectDataResponse($this->createProject('project-1'), 'id,author,author_id');
