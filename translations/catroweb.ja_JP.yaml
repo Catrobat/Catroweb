@@ -1064,6 +1064,8 @@ snackbar:
   project_set_public: "プロジェクトを公開しました。"
 maintenanceinformations:
   maintenance_information:
+    close: '閉じる'
+    expand: '追加情報'
     additional_info: "追加情報：additionalInfo"
     feature_1: "機能 featureName は maintenanceStart から maintenanceEnd まで利用できません"
     feature_2: '機能 featureName は現在利用できません'

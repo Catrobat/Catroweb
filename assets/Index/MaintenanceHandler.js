@@ -11,6 +11,8 @@ export class MaintenanceHandler {
 
     this.container = container
     this.closeUrlTemplate = closeUrlTemplate
+    this.closeLabel = container.dataset.transClose
+    this.expandLabel = container.dataset.transExpand
     this.fetchAndRender(url)
   }
 
@@ -66,10 +68,14 @@ export class MaintenanceHandler {
     let additionalHtml = ''
     if (additionalInfo) {
       expandHtml =
-        '<div class="expand-button" data-id="' +
+        '<button type="button" class="expand-button" data-id="' +
         item.id +
+        '" aria-expanded="false" aria-controls="additional-info-' +
+        item.id +
+        '" aria-label="' +
+        escapeHtml(this.expandLabel || '') +
         '">' +
-        '<i class="material-icons">arrow_drop_down</i></div>'
+        '<i class="material-icons" aria-hidden="true">arrow_drop_down</i></button>'
       additionalHtml =
         '<div class="additional-info-section" id="additional-info-' +
         item.id +
@@ -92,10 +98,12 @@ export class MaintenanceHandler {
       '</div>' +
       additionalHtml +
       '</div>' +
-      '<button class="close-button" data-maintenance-id="' +
+      '<button type="button" class="close-button" data-maintenance-id="' +
       item.id +
+      '" aria-label="' +
+      escapeHtml(this.closeLabel || '') +
       '">' +
-      '<i class="material-icons md-48">close</i></button>'
+      '<i class="material-icons md-48" aria-hidden="true">close</i></button>'
 
     const closeBtn = el.querySelector('.close-button')
     if (closeBtn) {
@@ -113,6 +121,7 @@ export class MaintenanceHandler {
           const visible = section.style.display === 'block'
           section.style.display = visible ? 'none' : 'block'
           expandBtn.classList.toggle('expanded')
+          expandBtn.setAttribute('aria-expanded', String(!visible))
         }
       })
     }

@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: 'પ્રોજેક્ટ જાહેર બનાવવામાં આવ્યો છે.'
 maintenanceinformations:
   maintenance_information:
+    close: 'બંધ કરો'
+    expand: 'વધારાની માહિતી'
     additional_info: 'વધારાની માહિતી: additionalInfo'
     feature_1: 'સુવિધા featureName maintenanceStart થી maintenanceEnd સુધી ઉપલબ્ધ નથી'
     feature_2: 'featureName સુવિધા હાલમાં ઉપલબ્ધ નથી'

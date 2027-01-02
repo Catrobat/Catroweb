@@ -1055,6 +1055,8 @@ snackbar:
   project_set_public: "პროექტი გახდა საჯარო."
 maintenanceinformations:
   maintenance_information:
+    close: 'დახურვა'
+    expand: 'დამატებითი ინფორმაცია'
     additional_info: "დამატებითი ინფორმაცია: additionalInfo"
     feature_1: "ფუნქცია featureName მიუწვდომელია maintenanceStart-დან maintenanceEnd-მდე"
     feature_2: 'ფუნქცია featureName ამჟამად მიუწვდომელია'

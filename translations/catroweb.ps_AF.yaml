@@ -1079,6 +1079,8 @@ snackbar:
   project_set_public: 'پروژه عامه شوه.'
 maintenanceinformations:
   maintenance_information:
+    close: 'بندول'
+    expand: 'اضافي معلومات'
     additional_info: 'اضافي معلومات: additionalInfo'
     feature_1: 'ځانګړتیا featureName له maintenanceStart څخه تر maintenanceEnd پورې شتون نه لري'
     feature_2: 'د featureName ځانګړتیا اوس مهال شتون نلري'

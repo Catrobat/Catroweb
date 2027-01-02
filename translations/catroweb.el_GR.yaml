@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: 'Το έργο έγινε δημόσιο.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Κλείσιμο'
+    expand: 'Πρόσθετες πληροφορίες'
     additional_info: 'Πρόσθετες πληροφορίες: additionalInfo'
     feature_1: 'Η λειτουργία featureName δεν είναι διαθέσιμη από maintenanceStart έως maintenanceEnd'
     feature_2: 'Η λειτουργία featureName δεν είναι διαθέσιμη αυτήν τη στιγμή'

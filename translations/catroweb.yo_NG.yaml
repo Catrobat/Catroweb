@@ -1055,6 +1055,8 @@ snackbar:
   project_set_public: "A ti ṣe iṣẹ́ náà ní gbangba."
 maintenanceinformations:
   maintenance_information:
+    close: 'Pa dé'
+    expand: 'Àlàyé àfikún'
     additional_info: "Àlàyé àfikún: additionalInfo"
     feature_1: "Ẹ̀yà featureName kò sí láti maintenanceStart títí di maintenanceEnd"
     feature_2: 'Ẹya featureName ko si lọwọlọwọ'

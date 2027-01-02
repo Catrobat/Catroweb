@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: 'প্রকল্পটি সর্বজনীন করা হয়েছে।'
 maintenanceinformations:
   maintenance_information:
+    close: 'বন্ধ করুন'
+    expand: 'অতিরিক্ত তথ্য'
     additional_info: 'অতিরিক্ত তথ্য: additionalInfo'
     feature_1: 'featureName ফিচারটি maintenanceStart থেকে maintenanceEnd পর্যন্ত পাওয়া যাবে না'
     feature_2: 'featureName ফিচারটি বর্তমানে পাওয়া যাচ্ছে না'

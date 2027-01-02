@@ -1078,6 +1078,8 @@ snackbar:
   project_set_public: 'Dự án đã được đặt thành công khai.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Đóng'
+    expand: 'Thông tin thêm'
     additional_info: 'Thông tin thêm: additionalInfo'
     feature_1: 'Tính năng featureName sẽ không khả dụng từ maintenanceStart đến maintenanceEnd'
     feature_2: 'Tính năng featureName hiện không khả dụng'

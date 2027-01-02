@@ -1078,6 +1078,8 @@ snackbar:
   project_set_public: 'ಪ್ರಾಜೆಕ್ಟ್ ಅನ್ನು ಸಾರ್ವಜನಿಕ ಮಾಡಲಾಗಿದೆ.'
 maintenanceinformations:
   maintenance_information:
+    close: 'ಮುಚ್ಚಿ'
+    expand: 'ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ'
     additional_info: 'ಹೆಚ್ಚುವರಿ ಮಾಹಿತಿ: additionalInfo'
     feature_1: 'featureName ವೈಶಿಷ್ಟ್ಯವು maintenanceStart ರಿಂದ maintenanceEnd ವರೆಗೆ ಲಭ್ಯವಿಲ್ಲ'
     feature_2: 'featureName ವೈಶಿಷ್ಟ್ಯವು ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ'

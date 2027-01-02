@@ -1076,6 +1076,8 @@ snackbar:
   project_set_public: 'Proje herkese açık olarak ayarlandı.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Kapat'
+    expand: 'Ek bilgi'
     additional_info: 'Ek bilgi: additionalInfo'
     feature_1: 'featureName özelliği maintenanceStart ile maintenanceEnd arasında kullanılamaz'
     feature_2: 'featureName özelliği şu anda kullanılamıyor'

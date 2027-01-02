@@ -1055,6 +1055,8 @@ snackbar:
   project_set_public: 'Проектот е поставен како јавен.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Затвори'
+    expand: 'Дополнителни информации'
     additional_info: 'Дополнителни информации: additionalInfo'
     feature_1: 'Функцијата featureName не е достапна од maintenanceStart до maintenanceEnd'
     feature_2: 'Функцијата featureName моментално не е достапна'

@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: 'Proiektua publiko jarri da.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Itxi'
+    expand: 'Informazio gehigarria'
     additional_info: 'Informazio gehigarria: additionalInfo'
     feature_1: 'featureName eginbidea ez dago eskuragarri maintenanceStart-etik maintenanceEnd arte'
     feature_2: 'featureName eginbidea ez dago erabilgarri une honetan'

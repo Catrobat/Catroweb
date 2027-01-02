@@ -1057,6 +1057,8 @@ snackbar:
   project_set_public: "這個專案已設為公開。"
 maintenanceinformations:
   maintenance_information:
+    close: '關閉'
+    expand: '其他資訊'
     additional_info: "其他資訊：additionalInfo"
     feature_1: "功能 featureName 從 maintenanceStart 到 maintenanceEnd 期間無法使用"
     feature_2: '功能 featureName 目前無法使用'

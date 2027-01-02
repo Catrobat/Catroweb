@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: 'Projektet har gjorts offentligt.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Stäng'
+    expand: 'Ytterligare information'
     additional_info: 'Ytterligare information: additionalInfo'
     feature_1: 'Funktionen featureName är inte tillgänglig från maintenanceStart till maintenanceEnd'
     feature_2: 'Funktionen featureName är för närvarande inte tillgänglig'

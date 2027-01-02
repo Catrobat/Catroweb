@@ -1055,6 +1055,8 @@ snackbar:
   project_set_public: "An saita aikin na jama'a."
 maintenanceinformations:
   maintenance_information:
+    close: 'Rufe'
+    expand: 'Ƙarin bayani'
     additional_info: "Ƙarin bayani: additionalInfo"
     feature_1: "Fasalin featureName baya samuwa daga maintenanceStart har zuwa maintenanceEnd"
     feature_2: 'Siffar featureName ba ta samuwa a halin yanzu'

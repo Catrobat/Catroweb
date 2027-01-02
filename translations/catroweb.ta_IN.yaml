@@ -1057,6 +1057,8 @@ snackbar:
   project_set_public: 'திட்டம் பொதுவாக அமைக்கப்பட்டது.'
 maintenanceinformations:
   maintenance_information:
+    close: 'மூடு'
+    expand: 'கூடுதல் தகவல்'
     additional_info: 'கூடுதல் தகவல்: additionalInfo'
     feature_1: 'featureName அம்சம் maintenanceStart முதல் maintenanceEnd வரை கிடைக்காது'
     feature_2: 'featureName அம்சம் தற்போது கிடைக்கவில்லை'

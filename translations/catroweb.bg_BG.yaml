@@ -1078,6 +1078,8 @@ snackbar:
   project_set_public: 'Проектът е направен публичен.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Затваряне'
+    expand: 'Допълнителна информация'
     additional_info: 'Допълнителна информация: additionalInfo'
     feature_1: 'Функцията featureName не е достъпна от maintenanceStart до maintenanceEnd'
     feature_2: 'Функцията featureName в момента не е достъпна'
