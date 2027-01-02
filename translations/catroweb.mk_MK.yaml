@@ -539,7 +539,7 @@ user:
     points: 'поени'
 api:
   comment:
-    messageTooLong: 'Коментарот е предолг'
+    messageTooLong: 'Твојот коментар е предолг. Најмногу %limit% знаци.'
   registerUser:
     emailMissing: 'Недостасува е-пошта'
     emailEmpty: 'Е-поштата не смее да биде празна'

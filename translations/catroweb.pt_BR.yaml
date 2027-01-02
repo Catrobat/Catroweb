@@ -561,7 +561,7 @@ user:
     points: 'pontos'
 api:
   comment:
-    messageTooLong: 'Comentário muito longo'
+    messageTooLong: 'Seu comentário é muito longo. No máximo %limit% caracteres.'
   registerUser:
     emailMissing: 'Email faltando'
     emailEmpty: 'O e-mail não pode estar em branco'

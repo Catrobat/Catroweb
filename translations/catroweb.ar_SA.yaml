@@ -561,7 +561,7 @@ user:
     points: 'نقاط'
 api:
   comment:
-    messageTooLong: 'التعليق طويل جدًا'
+    messageTooLong: 'تعليقك طويل جدًا. %limit% حرف كحد أقصى.'
   registerUser:
     emailMissing: 'البريد الإلكتروني مفقود'
     emailEmpty: 'البريد الإلكتروني لا يمكن أن يكون فارغاً'

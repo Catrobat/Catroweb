@@ -562,7 +562,7 @@ user:
     points: 'ұпай'
 api:
   comment:
-    messageTooLong: 'Пікір тым ұзақ'
+    messageTooLong: 'Пікірің тым ұзақ. Ең көбі %limit% таңба.'
   registerUser:
     emailMissing: 'Электрондық пошта жоқ'
     emailEmpty: 'Электрондық пошта бос болмауы керек'

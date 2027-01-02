@@ -541,7 +541,7 @@ user:
     points: 'poin'
 api:
   comment:
-    messageTooLong: 'Komentar terlalu panjang'
+    messageTooLong: 'Komentarmu terlalu panjang. Maksimal %limit% karakter.'
   registerUser:
     emailMissing: 'Email hilang'
     emailEmpty: 'Email tidak boleh kosong'

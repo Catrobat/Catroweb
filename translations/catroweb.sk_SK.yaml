@@ -562,7 +562,7 @@ user:
     points: 'body'
 api:
   comment:
-    messageTooLong: 'Komentár je príliš dlhý'
+    messageTooLong: 'Tvoj komentár je príliš dlhý. Najviac %limit% znakov.'
   registerUser:
     emailMissing: 'Chýba e-mail'
     emailEmpty: 'E-mail nesmie byť prázdny'

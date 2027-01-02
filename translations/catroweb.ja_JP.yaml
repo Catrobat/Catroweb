@@ -548,7 +548,7 @@ user:
     points: 'ポイント'
 api:
   comment:
-    messageTooLong: 'コメントが長すぎます'
+    messageTooLong: 'コメントが長すぎます。%limit%文字までです。'
   registerUser:
     emailMissing: 'メールアドレスがありません'
     emailEmpty: 'メールアドレスを空にすることはできません'

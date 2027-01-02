@@ -561,7 +561,7 @@ user:
     points: 'bodů'
 api:
   comment:
-    messageTooLong: 'Komentář je příliš dlouhý'
+    messageTooLong: 'Tvůj komentář je příliš dlouhý. Nejvýše %limit% znaků.'
   registerUser:
     emailMissing: 'Chybí e-mail'
     emailEmpty: 'E-mail nesmí být prázdný'

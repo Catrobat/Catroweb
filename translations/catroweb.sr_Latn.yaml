@@ -561,7 +561,7 @@ user:
     points: 'poeni'
 api:
   comment:
-    messageTooLong: 'Komentar je predugačak'
+    messageTooLong: 'Tvoj komentar je predugačak. Najviše %limit% znakova.'
   registerUser:
     emailMissing: 'Email nedostaje'
     emailEmpty: 'E-mail ne sme biti prazan'

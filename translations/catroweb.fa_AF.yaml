@@ -564,7 +564,7 @@ user:
     points: 'امتیاز'
 api:
   comment:
-    messageTooLong: 'نظر خیلی طولانی است'
+    messageTooLong: 'نظر تو خیلی طولانی است. حداکثر %limit% حرف.'
   registerUser:
     emailMissing: 'ایمیل گم شده'
     emailEmpty: 'ایمیل نمی تواند خالی باشد'

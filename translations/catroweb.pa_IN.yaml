@@ -540,7 +540,7 @@ user:
     points: 'ਅੰਕ'
 api:
   comment:
-    messageTooLong: 'ਟਿੱਪਣੀ ਬਹੁਤ ਲੰਮੀ ਹੈ'
+    messageTooLong: 'ਤੇਰੀ ਟਿੱਪਣੀ ਬਹੁਤ ਲੰਮੀ ਹੈ। ਵੱਧ ਤੋਂ ਵੱਧ %limit% ਅੱਖਰ।'
   registerUser:
     emailMissing: 'ਈਮੇਲ ਗੁੰਮ'
     emailEmpty: 'ਈ-ਮੇਲ ਖਾਲੀ ਨਹੀਂ ਹੋ ਸਕਦੀ'

@@ -539,7 +539,7 @@ user:
     points: 'ᏗᏎᏍᏗ'
 api:
   comment:
-    messageTooLong: 'ᎧᏃᎮᏛ ᎤᏣᏘ ᎦᏅᎯᏛ'
+    messageTooLong: 'ᏣᏁᎢᏍᏔᏅ ᎤᏣᏘ ᎦᏅᎯᏛ. %limit% ᏗᎪᏪᎵ ᎢᎬᏱ ᎤᎬᏫᏳᏒ.'
   registerUser:
     emailMissing: 'Email ᎥᏝ ᏰᎭ'
     emailEmpty: 'Email ᎥᏝ ᎠᏒᎭ ᏱᎨᏎᏍᏗ'

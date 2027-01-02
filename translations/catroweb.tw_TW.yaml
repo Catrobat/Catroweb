@@ -539,7 +539,7 @@ user:
     points: 'nkyerɛnneɛ'
 api:
   comment:
-    messageTooLong: 'Nsɛm a wɔaka no ware dodo'
+    messageTooLong: 'Wo nsɛm no ware dodo. Nkyerɛwde %limit% pɛ.'
   registerUser:
     emailMissing: 'E-mail nni hɔ'
     emailEmpty: 'Ɛnsɛ sɛ e-mail yɛ hunu'

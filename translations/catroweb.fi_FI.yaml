@@ -561,7 +561,7 @@ user:
     points: 'pistettä'
 api:
   comment:
-    messageTooLong: 'Kommentti on liian pitkä'
+    messageTooLong: 'Kommenttisi on liian pitkä. Enintään %limit% merkkiä.'
   registerUser:
     emailMissing: 'Sähköposti puuttuu'
     emailEmpty: 'Sähköposti ei voi olla tyhjä'

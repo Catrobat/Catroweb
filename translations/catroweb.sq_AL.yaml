@@ -561,7 +561,7 @@ user:
     points: 'pikë'
 api:
   comment:
-    messageTooLong: 'Komenti është shumë i gjatë'
+    messageTooLong: 'Komenti yt është shumë i gjatë. Më së shumti %limit% karaktere.'
   registerUser:
     emailMissing: 'Emaili mungon'
     emailEmpty: 'Emaili nuk mund të jetë bosh'

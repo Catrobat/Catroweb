@@ -562,7 +562,7 @@ user:
     points: 'точки'
 api:
   comment:
-    messageTooLong: 'Коментарът е твърде дълъг'
+    messageTooLong: 'Коментарът ти е твърде дълъг. Най-много %limit% знака.'
   registerUser:
     emailMissing: 'Липсва имейл'
     emailEmpty: 'Имейлът не може да е празен'

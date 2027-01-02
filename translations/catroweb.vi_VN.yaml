@@ -562,7 +562,7 @@ user:
     points: 'điểm'
 api:
   comment:
-    messageTooLong: 'Bình luận quá dài'
+    messageTooLong: 'Bình luận của bạn quá dài. Tối đa %limit% ký tự.'
   registerUser:
     emailMissing: 'Thiếu email'
     emailEmpty: 'Email không được để trống'

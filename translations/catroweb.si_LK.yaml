@@ -562,7 +562,7 @@ user:
     points: 'ලකුණු'
 api:
   comment:
-    messageTooLong: 'අදහස දිග වැඩියි'
+    messageTooLong: 'ඔයාගේ අදහස දිග වැඩියි. උපරිම අකුරු %limit%යි.'
   registerUser:
     emailMissing: විද්‍යුත් තැපෑල නැහැ
     emailEmpty: විද්‍යුත් තැපෑල හිස් වෙන්න බැහැ

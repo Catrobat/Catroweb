@@ -561,7 +561,7 @@ user:
     points: 'پوائنٹس'
 api:
   comment:
-    messageTooLong: 'تبصرہ بہت لمبا ہے'
+    messageTooLong: 'تمہارا تبصرہ بہت لمبا ہے۔ زیادہ سے زیادہ %limit% حروف۔'
   registerUser:
     emailMissing: 'ای میل موجود نہیں'
     emailEmpty: ای میل خالی نہیں ہو سکتی

@@ -561,7 +561,7 @@ user:
     points: 'балів'
 api:
   comment:
-    messageTooLong: 'Коментар задовгий'
+    messageTooLong: 'Твій коментар задовгий. Щонайбільше %limit% символів.'
   registerUser:
     emailMissing: 'Електронна пошта відсутня'
     emailEmpty: 'Електронна пошта не може бути порожньою'

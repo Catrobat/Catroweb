@@ -639,7 +639,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
       return ApiErrorResponse::createValidationModel([
-        'message' => $this->facade->getRequestValidator()->__('api.comment.messageTooLong', [], $accept_language),
+        'message' => $this->facade->getRequestValidator()->__('api.comment.messageTooLong', ['%limit%' => UserComment::MAX_TEXT_LENGTH], $accept_language),
       ]);
     }
 

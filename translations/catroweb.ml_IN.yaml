@@ -561,7 +561,7 @@ user:
     points: 'പോയിന്റുകൾ'
 api:
   comment:
-    messageTooLong: 'അഭിപ്രായം വളരെ നീളമുള്ളതാണ്'
+    messageTooLong: 'നിന്റെ അഭിപ്രായം വളരെ നീളമുള്ളതാണ്. പരമാവധി %limit% അക്ഷരങ്ങൾ.'
   registerUser:
     emailMissing: 'ഇമെയിൽ നൽകിയിട്ടില്ല'
     emailEmpty: 'ഇമെയിൽ ശൂന്യമാകരുത്'

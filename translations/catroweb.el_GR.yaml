@@ -561,7 +561,7 @@ user:
     points: 'πόντοι'
 api:
   comment:
-    messageTooLong: 'Το σχόλιο είναι πολύ μεγάλο'
+    messageTooLong: 'Το σχόλιό σου είναι πολύ μεγάλο. Το πολύ %limit% χαρακτήρες.'
   registerUser:
     emailMissing: 'Λείπει το email'
     emailEmpty: 'Το email δεν μπορεί να είναι κενό'

@@ -549,7 +549,7 @@ user:
     points: "अंक"
 api:
   comment:
-    messageTooLong: 'टिप्पणी बहुत लंबी है'
+    messageTooLong: 'तुम्हारी टिप्पणी बहुत लंबी है। ज़्यादा से ज़्यादा %limit% अक्षर।'
   registerUser:
     emailMissing: 'ईमेल गायब है'
     emailEmpty: 'ईमेल खाली नहीं हो सकता'

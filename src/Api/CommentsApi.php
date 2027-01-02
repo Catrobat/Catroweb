@@ -502,7 +502,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     if (AbstractRequestValidator::textLength($message) > UserComment::MAX_TEXT_LENGTH) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
-      return ApiErrorResponse::createValidationModel(['message' => $this->__('api.comment.messageTooLong', [], $locale)]);
+      return ApiErrorResponse::createValidationModel(['message' => $this->__('api.comment.messageTooLong', ['%limit%' => UserComment::MAX_TEXT_LENGTH], $locale)]);
     }
 
     $parent_id = $request->getParentId();

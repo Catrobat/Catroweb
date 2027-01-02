@@ -561,7 +561,7 @@ user:
     points: 'پوائنٽ'
 api:
   comment:
-    messageTooLong: 'تبصرو تمام ڊگهو آهي'
+    messageTooLong: 'تنهنجو تبصرو تمام ڊگهو آهي. وڌ ۾ وڌ %limit% اکر.'
   registerUser:
     emailMissing: 'اي ميل موجود ناهي'
     emailEmpty: 'اي ميل خالي نٿي ٿي سگهي'

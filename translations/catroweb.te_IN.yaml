@@ -563,7 +563,7 @@ user:
     points: 'పాయింట్లు'
 api:
   comment:
-    messageTooLong: 'వ్యాఖ్య చాలా పొడవుగా ఉంది'
+    messageTooLong: 'నీ వ్యాఖ్య చాలా పొడవుగా ఉంది. గరిష్టంగా %limit% అక్షరాలు.'
   registerUser:
     emailMissing: 'ఇమెయిల్ లేదు'
     emailEmpty: 'ఇమెయిల్ ఖాళీగా ఉండకూడదు'
