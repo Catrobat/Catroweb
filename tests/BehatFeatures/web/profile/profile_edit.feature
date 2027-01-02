@@ -20,6 +20,18 @@ Feature:
     And I wait for the page to be loaded
     Then I should see "Profile"
 
+  Scenario: My profile has the settings button when I open it with my id too
+    Given I am on "/app/user/1"
+    And I wait for the page to be loaded
+    When I click "#top-app-bar__btn-settings"
+    And I wait for the element "#user-settings-modal" to be visible
+    Then I should see "User settings"
+
+  Scenario: Other profiles do not have the settings button
+    Given I am on "/app/user/2"
+    And I wait for the page to be loaded
+    Then the element "#top-app-bar__btn-settings" should not exist
+
   Scenario: changing my username must work
     Given I click "#top-app-bar__btn-settings"
     And I wait for the element "#user-settings-modal" to be visible
