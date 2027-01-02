@@ -947,8 +947,10 @@ export default class extends Controller {
             'Projects are automatically removed after a period of inactivity.',
     )
     const infoBtn =
-      '<span class="retention-info-wrap" onclick="event.preventDefault();event.stopPropagation()">' +
-      '<span class="material-icons retention-info-icon">info_outline</span>' +
+      '<span class="retention-info-wrap" tabindex="0" role="note" aria-label="' +
+      tooltip +
+      '" onclick="event.preventDefault();event.stopPropagation()">' +
+      '<span class="material-icons retention-info-icon" aria-hidden="true">info_outline</span>' +
       '<span class="retention-tooltip">' +
       tooltip +
       '</span>' +

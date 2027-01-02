@@ -284,8 +284,8 @@ function renderRetentionBadge(data) {
       ? projectElement.dataset.transRetentionTooltipProtected
       : projectElement.dataset.transRetentionTooltip
 
-  badgeHtml += `<span class="retention-info-wrap">
-    <span class="material-icons retention-info-icon">info_outline</span>
+  badgeHtml += `<span class="retention-info-wrap" tabindex="0" role="note" aria-label="${escapeHtml(tooltipText || '')}">
+    <span class="material-icons retention-info-icon" aria-hidden="true">info_outline</span>
     <span class="retention-tooltip">${escapeHtml(tooltipText || '')}</span>
   </span>`
 
