@@ -109,6 +109,10 @@ function initScrollToHash() {
 
     let attempts = 0
     const poll = window.setInterval(() => {
+      if (window.location.hash.slice(1) !== id) {
+        window.clearInterval(poll)
+        return
+      }
       const target = document.getElementById(id)
 
       if (target) {
