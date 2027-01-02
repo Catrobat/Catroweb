@@ -174,4 +174,102 @@ final class ProjectRemixRepositoryTest extends KernelTestCase
       $em->flush();
     }
   }
+
+  public function testDeletingAUserWithMultipleProjectsPromotesAllOrphanedRemixes(): void
+  {
+    self::bootKernel();
+    $container = self::getContainer();
+
+    $em = $container->get(EntityManagerInterface::class);
+    $this->assertInstanceOf(EntityManagerInterface::class, $em);
+
+    $projects = $container->get(ProjectDataFixtures::class);
+    $this->assertInstanceOf(ProjectDataFixtures::class, $projects);
+
+    $storage = $container->get(StorageLifecycleService::class);
+    $this->assertInstanceOf(StorageLifecycleService::class, $storage);
+
+    $owner = new User();
+    $owner->setUsername('remix-multi-owner-'.uniqid());
+    $owner->setEmail('remix-multi-owner-'.uniqid().'@localhost.org');
+    $owner->setPassword('hash');
+    $owner->setEnabled(true);
+    $em->persist($owner);
+
+    $otherOwner = new User();
+    $otherOwner->setUsername('remix-multi-other-'.uniqid());
+    $otherOwner->setEmail('remix-multi-other-'.uniqid().'@localhost.org');
+    $otherOwner->setPassword('hash');
+    $otherOwner->setEnabled(true);
+    $em->persist($otherOwner);
+    $em->flush();
+
+    $rootA = $projects->insertProject(['name' => 'multi-root-a '.uniqid(), 'owned by' => $owner->getUsername(), 'remix_root' => 'true']);
+    $rootB = $projects->insertProject(['name' => 'multi-root-b '.uniqid(), 'owned by' => $owner->getUsername(), 'remix_root' => 'true']);
+    $otherRoot = $projects->insertProject(['name' => 'multi-other-root '.uniqid(), 'owned by' => $otherOwner->getUsername(), 'remix_root' => 'true']);
+    $remixOfA = $projects->insertProject(['name' => 'multi-remix-a '.uniqid(), 'owned by' => $otherOwner->getUsername(), 'remix_root' => 'false']);
+    $remixOfB = $projects->insertProject(['name' => 'multi-remix-b '.uniqid(), 'owned by' => $otherOwner->getUsername(), 'remix_root' => 'false']);
+    $sharedOfB = $projects->insertProject(['name' => 'multi-shared-b '.uniqid(), 'owned by' => $otherOwner->getUsername(), 'remix_root' => 'false']);
+
+    $ownerId = (string) $owner->getId();
+    $otherOwnerId = (string) $otherOwner->getId();
+    $rootAId = (string) $rootA->getId();
+    $rootBId = (string) $rootB->getId();
+    $otherRootId = (string) $otherRoot->getId();
+    $remixOfAId = (string) $remixOfA->getId();
+    $remixOfBId = (string) $remixOfB->getId();
+    $sharedOfBId = (string) $sharedOfB->getId();
+
+    try {
+      foreach ([
+        [$rootA, $rootA, 0],
+        [$rootB, $rootB, 0],
+        [$otherRoot, $otherRoot, 0],
+        [$remixOfA, $remixOfA, 0],
+        [$remixOfB, $remixOfB, 0],
+        [$sharedOfB, $sharedOfB, 0],
+        [$rootA, $remixOfA, 1],
+        [$rootB, $remixOfB, 1],
+        [$rootB, $sharedOfB, 1],
+        [$otherRoot, $sharedOfB, 1],
+      ] as [$ancestor, $descendant, $depth]) {
+        $em->persist(new ProjectRemixRelation($ancestor, $descendant, $depth));
+      }
+      $em->flush();
+      $em->clear();
+
+      $ownerToDelete = $em->find(User::class, $ownerId);
+      $this->assertInstanceOf(User::class, $ownerToDelete);
+      $em->remove($ownerToDelete);
+      $em->flush();
+      $em->clear();
+
+      $reloadedRemixOfA = $em->find(Project::class, $remixOfAId);
+      $this->assertInstanceOf(Project::class, $reloadedRemixOfA);
+      $this->assertTrue($reloadedRemixOfA->isRemixRoot());
+
+      $reloadedRemixOfB = $em->find(Project::class, $remixOfBId);
+      $this->assertInstanceOf(Project::class, $reloadedRemixOfB);
+      $this->assertTrue($reloadedRemixOfB->isRemixRoot());
+
+      $reloadedSharedOfB = $em->find(Project::class, $sharedOfBId);
+      $this->assertInstanceOf(Project::class, $reloadedSharedOfB);
+      $this->assertFalse($reloadedSharedOfB->isRemixRoot());
+    } finally {
+      $em->clear();
+      foreach ([$sharedOfBId, $remixOfBId, $remixOfAId, $otherRootId, $rootBId, $rootAId] as $projectId) {
+        $project = $em->find(Project::class, $projectId);
+        if ($project instanceof Project) {
+          $storage->hardDeleteProject($project);
+        }
+      }
+      foreach ([$ownerId, $otherOwnerId] as $userId) {
+        $userToCleanup = $em->find(User::class, $userId);
+        if ($userToCleanup instanceof User) {
+          $em->remove($userToCleanup);
+        }
+      }
+      $em->flush();
+    }
+  }
 }

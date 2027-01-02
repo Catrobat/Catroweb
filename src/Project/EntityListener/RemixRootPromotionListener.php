@@ -7,7 +7,7 @@ namespace App\Project\EntityListener;
 use App\DB\Entity\Project\Project;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
-use Doctrine\ORM\Event\PostRemoveEventArgs;
+use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Events;
 use Symfony\Contracts\Service\ResetInterface;
@@ -17,7 +17,6 @@ use Symfony\Contracts\Service\ResetInterface;
  * (whether via StorageLifecycleService::hardDeleteProject() or cascade deletion of a user account).
  */
 #[AsEntityListener(event: Events::preRemove, method: 'preRemove', entity: Project::class)]
-#[AsEntityListener(event: Events::postRemove, method: 'postRemove', entity: Project::class)]
 #[AsDoctrineListener(event: Events::postFlush)]
 #[AsDoctrineListener(event: Events::onClear)]
 class RemixRootPromotionListener implements ResetInterface
@@ -43,23 +42,21 @@ class RemixRootPromotionListener implements ResetInterface
     }
   }
 
-  public function postRemove(Project $project, PostRemoveEventArgs $args): void
+  public function postFlush(PostFlushEventArgs $args): void
   {
-    if ([] === $this->pending_descendants) {
+    $pending = $this->pending_descendants;
+    $this->pending_descendants = [];
+    if ([] === $pending) {
       return;
     }
 
-    $placeholders = implode(', ', array_fill(0, count($this->pending_descendants), '?'));
+    // Promote only after every deletion in this flush has committed so a still-pending ancestor
+    // row in program_remix_relation cannot block promoting its descendants.
+    $placeholders = implode(', ', array_fill(0, count($pending), '?'));
     $args->getObjectManager()->getConnection()->executeStatement(
       'UPDATE program SET remix_root = 1 WHERE id IN ('.$placeholders.') AND NOT EXISTS (SELECT 1 FROM program_remix_relation r WHERE r.descendant_id = program.id AND r.depth > 0)',
-      $this->pending_descendants,
+      $pending,
     );
-    $this->pending_descendants = [];
-  }
-
-  public function postFlush(): void
-  {
-    $this->pending_descendants = [];
   }
 
   public function onClear(): void
