@@ -74,6 +74,19 @@ Feature: Moderation Appeals API
     When I request "POST" "/api/projects/9999/appeal"
     Then the response status code should be "404"
 
+  Scenario: Appeal a hidden project that its owner deleted returns 404
+    Given the project "project1" is auto-hidden
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I request "DELETE" "/api/projects/1"
+    And the response status code should be "204"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"reason": "This project was hidden by mistake"}
+      """
+    When I request "POST" "/api/projects/1/appeal"
+    Then the response status code should be "404"
+
   Scenario: Duplicate pending appeal returns 409
     Given the project "project1" is auto-hidden
     And I use a valid JWT Bearer token for "Catrobat"
@@ -141,6 +154,19 @@ Feature: Moderation Appeals API
       {"reason": "Please review"}
       """
     When I request "POST" "/api/comments/00000000-0000-0000-0000-000000009999/appeal"
+    Then the response status code should be "404"
+
+  Scenario: Appeal a hidden comment that its author deleted returns 404
+    Given the comment "00000000-0000-0000-0000-000000000010" is auto-hidden
+    And I use a valid JWT Bearer token for "Catrobat"
+    And I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000010"
+    And the response status code should be "204"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"reason": "My comment was appropriate"}
+      """
+    When I request "POST" "/api/comments/00000000-0000-0000-0000-000000000010/appeal"
     Then the response status code should be "404"
 
   # ---------------------------------------------------------------------------

@@ -182,7 +182,8 @@ class AppealProcessor
    */
   private function validateAppeal(User $appellant, string $appellant_id, ContentType $content_type, string $content_id): void
   {
-    if (!$this->visibility_manager->contentExists($content_type, $content_id)) {
+    if (!$this->visibility_manager->contentExists($content_type, $content_id)
+      || $this->visibility_manager->isRemoved($content_type, $content_id)) {
       throw AppealException::contentNotFound();
     }
 
