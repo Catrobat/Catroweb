@@ -4661,6 +4661,7 @@ components:
           - 'follow'
           - 'comment'
           - 'remix'
+          - 'moderation'
           - 'studio'
           - 'project'
         default: 'all'
