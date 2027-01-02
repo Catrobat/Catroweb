@@ -1055,6 +1055,8 @@ snackbar:
   project_set_public: 'E mere ọrụ ahụ ka ọ bụrụ ọha.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Mechie'
+    expand: 'Ozi mgbakwunye'
     additional_info: 'Ozi mgbakwunye: additionalInfo'
     feature_1: 'Atụmatụ featureName agaghị adị site na maintenanceStart ruo maintenanceEnd'
     feature_2: 'Njirimara featureName adịghị ugbu a'

@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: 'Projektas padarytas viešas.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Uždaryti'
+    expand: 'Papildoma informacija'
     additional_info: 'Papildoma informacija: additionalInfo'
     feature_1: 'Funkcija featureName nepasiekiama nuo maintenanceStart iki maintenanceEnd'
     feature_2: 'Funkcija featureName šiuo metu nepasiekiama'

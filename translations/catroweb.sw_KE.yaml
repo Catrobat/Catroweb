@@ -1055,6 +1055,8 @@ snackbar:
   project_set_public: "Mradi umewekwa kuwa wa umma."
 maintenanceinformations:
   maintenance_information:
+    close: 'Funga'
+    expand: 'Maelezo zaidi'
     additional_info: "Maelezo zaidi: additionalInfo"
     feature_1: "Kipengele featureName hakipatikani kuanzia maintenanceStart hadi maintenanceEnd"
     feature_2: 'Kipengele cha featureName hakipatikani kwa sasa'

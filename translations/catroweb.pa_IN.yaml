@@ -1056,6 +1056,8 @@ snackbar:
   project_set_public: 'ਪ੍ਰੋਜੈਕਟ ਜਨਤਕ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।'
 maintenanceinformations:
   maintenance_information:
+    close: 'ਬੰਦ ਕਰੋ'
+    expand: 'ਵਾਧੂ ਜਾਣਕਾਰੀ'
     additional_info: 'ਵਾਧੂ ਜਾਣਕਾਰੀ: additionalInfo'
     feature_1: 'ਵਿਸ਼ੇਸ਼ਤਾ featureName maintenanceStart ਤੋਂ maintenanceEnd ਤੱਕ ਉਪਲਬਧ ਨਹੀਂ ਹੈ'
     feature_2: 'featureName ਵਿਸ਼ੇਸ਼ਤਾ ਇਸ ਵੇਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ'

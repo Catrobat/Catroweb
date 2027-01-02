@@ -1057,6 +1057,8 @@ snackbar:
   project_set_public: "프로젝트를 공개로 설정했어요."
 maintenanceinformations:
   maintenance_information:
+    close: '닫기'
+    expand: '추가 정보'
     additional_info: "추가 정보: additionalInfo"
     feature_1: "featureName 기능은 maintenanceStart부터 maintenanceEnd까지 사용할 수 없어요"
     feature_2: 'featureName 기능은 현재 사용할 수 없습니다'

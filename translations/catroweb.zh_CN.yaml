@@ -1060,6 +1060,8 @@ snackbar:
   project_set_public: "该项目已设为公开。"
 maintenanceinformations:
   maintenance_information:
+    close: '关闭'
+    expand: '附加信息'
     additional_info: "附加信息：additionalInfo"
     feature_1: "功能 featureName 在 maintenanceStart 至 maintenanceEnd 期间不可用"
     feature_2: '功能 featureName 当前不可用'

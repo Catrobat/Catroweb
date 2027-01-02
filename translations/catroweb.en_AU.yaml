@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: 'The project has been set to public.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Close'
+    expand: 'Additional information'
     additional_info: 'Additional information: additionalInfo'
     feature_1: 'The Feature featureName is not available from maintenanceStart until maintenanceEnd'
     feature_2: 'The Feature featureName is currently not available'

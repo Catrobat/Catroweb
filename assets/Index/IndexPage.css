@@ -88,7 +88,6 @@
   padding: 0;
   font: inherit;
   cursor: pointer;
-  outline: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -111,6 +110,11 @@
 }
 
 .expand-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
   font-size: 24px;
   cursor: pointer;
   transition:
@@ -119,7 +123,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 8px;
+  margin-inline-start: 8px;
   opacity: 0.5;
 }
 @media (width <= 768px) {
@@ -129,6 +133,13 @@
 }
 .expand-button:hover {
   opacity: 1;
+}
+
+.expand-button:focus-visible,
+.close-button:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--maintenance-color2);
+  outline-offset: 2px;
 }
 
 .expanded {

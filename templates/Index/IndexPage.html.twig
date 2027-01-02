@@ -32,6 +32,8 @@
   <div id="maintenance-container"
        data-maintenance-url="{{ path('maintenance_list') }}"
        data-close-url-template="{{ path('close_maintenance_view', {viewId: '__ID__'}) }}"
+       data-trans-close="{{ 'maintenanceinformations.maintenance_information.close'|trans({}, 'catroweb') }}"
+       data-trans-expand="{{ 'maintenanceinformations.maintenance_information.expand'|trans({}, 'catroweb') }}"
   ></div>
 
   <div id="featured-slider" class="featured-slider"

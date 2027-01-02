@@ -1055,6 +1055,8 @@ snackbar:
   project_set_public: "Asenfar yuɣal d azayez."
 maintenanceinformations:
   maintenance_information:
+    close: 'Mdel'
+    expand: 'Talɣut-nniḍen'
     additional_info: "Talɣut-nniḍen: additionalInfo"
     feature_1: "Tamahilt featureName ulac-itt seg maintenanceStart alamma d maintenanceEnd"
     feature_2: 'Tawuri featureName ur telli ara akka tura'

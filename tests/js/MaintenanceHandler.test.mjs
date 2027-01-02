@@ -27,3 +27,43 @@ test('the banner stays hidden only when closing succeeds', async (t) => {
   assert.equal(await closeBanner(async () => ({ ok: false, status: 500 })), '')
   assert.equal(await closeBanner(() => Promise.reject(new Error('offline'))), '')
 })
+
+test('the banner controls are labelled buttons and expanding updates aria-expanded', () => {
+  const attributes = {}
+  let toggle
+  const section = { style: { display: 'none' } }
+  const expandBtn = {
+    addEventListener: (_, listener) => {
+      toggle = listener
+    },
+    classList: { toggle: () => {} },
+    setAttribute: (name, value) => {
+      attributes[name] = value
+    },
+  }
+  const el = {
+    querySelector: (selector) =>
+      ({ '.expand-button': expandBtn, '.additional-info-section': section })[selector] ?? null,
+  }
+  globalThis.escapeHtml = (value) => value
+  globalThis.document = { getElementById: () => null, createElement: () => el }
+
+  const handler = new MaintenanceHandler()
+  Object.assign(handler, {
+    container: { appendChild: () => {} },
+    closeUrlTemplate: '/close/__ID__',
+    closeLabel: 'Close',
+    expandLabel: 'Additional information',
+  })
+  handler.renderBanner({ id: 1, additional_info: 'test' })
+
+  assert.match(
+    el.innerHTML,
+    /<button type="button" class="expand-button"[^>]*aria-expanded="false"/,
+  )
+  assert.match(el.innerHTML, /class="close-button"[^>]*aria-label="Close"/)
+  toggle()
+  assert.equal(attributes['aria-expanded'], 'true')
+  toggle()
+  assert.equal(attributes['aria-expanded'], 'false')
+})

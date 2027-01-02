@@ -1055,6 +1055,8 @@ snackbar:
   project_set_public: "Proiectul a fost făcut public."
 maintenanceinformations:
   maintenance_information:
+    close: 'Închide'
+    expand: 'Informații suplimentare'
     additional_info: "Informații suplimentare: additionalInfo"
     feature_1: "Funcția featureName nu este disponibilă de la maintenanceStart până la maintenanceEnd"
     feature_2: 'Funcția featureName nu este disponibilă momentan'

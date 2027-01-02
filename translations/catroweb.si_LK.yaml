@@ -1078,6 +1078,8 @@ snackbar:
   project_set_public: ව්‍යාපෘතිය පොදු කළා.
 maintenanceinformations:
   maintenance_information:
+    close: 'වසන්න'
+    expand: 'අමතර තොරතුරු'
     additional_info: 'අමතර තොරතුරු: additionalInfo'
     feature_1: featureName විශේෂාංගය maintenanceStart සිට maintenanceEnd දක්වා ලබාගත නොහැක
     feature_2: 'featureName විශේෂාංගය දැනට නොමැත'

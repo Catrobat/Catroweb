@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: 'Ginawang pampubliko ang proyekto.'
 maintenanceinformations:
   maintenance_information:
+    close: 'Isara'
+    expand: 'Karagdagang impormasyon'
     additional_info: 'Karagdagang impormasyon: additionalInfo'
     feature_1: 'Hindi available ang feature na featureName mula maintenanceStart hanggang maintenanceEnd'
     feature_2: 'Hindi available sa ngayon ang feature na featureName'

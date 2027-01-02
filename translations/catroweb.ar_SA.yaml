@@ -1077,6 +1077,8 @@ snackbar:
   project_set_public: "تم جعل المشروع عامًا."
 maintenanceinformations:
   maintenance_information:
+    close: 'إغلاق'
+    expand: 'معلومات إضافية'
     additional_info: "معلومات إضافية: additionalInfo"
     feature_1: "الميزة featureName غير متاحة من maintenanceStart حتى maintenanceEnd"
     feature_2: 'الميزة featureName غير متاحة حاليًا'
