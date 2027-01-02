@@ -9,8 +9,8 @@ Feature: Projects should show a previously defined custom translation for user's
       | id | name      | owned by  | description    | credit     |
       | 1  | project 1 | Catrobat  | my description | my credits |
     And there are project custom translations:
-      | project_id | language | name            | description            | credit             |
-      | 1          | de       | translated name | translated description | translated credits |
+      | project_id | language | name            | description                                 | credit             |
+      | 1          | de       | translated name | translated description https://catrobat.org/ | translated credits |
 
   Scenario: Viewing a previously entered custom description and credits translation
     Given I am on "/app/project/1"
@@ -25,6 +25,7 @@ Feature: Projects should show a previously defined custom translation for user's
     Then the selected language should be "Deutsch"
     And I should see "translated description"
     And I should see "translated credits"
+    And the element "#description a[href='https://catrobat.org/']" should exist
     But I should not see "my description"
     And I should not see "my credits"
 

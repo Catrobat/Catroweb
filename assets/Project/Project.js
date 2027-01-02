@@ -11,7 +11,7 @@ import {
   accountState403Message,
   handleAccountState403,
 } from '../Security/AccountStateErrorHandler.js'
-import { findLinks } from './DescriptionLinks.js'
+import { createLinks } from './DescriptionLinks.js'
 
 export const Project = (config) => {
   const {
@@ -29,59 +29,9 @@ export const Project = (config) => {
     reactionsText,
     downloadErrorText,
   } = config
-  createLinks()
-
-  // -------------------------- FileHelper
-
-  function createLinks() {
-    document.querySelectorAll('#description').forEach((element) => {
-      const text = element.textContent
-      const fragment = document.createDocumentFragment()
-      let lastIndex = 0
-
-      for (const { start, url } of findLinks(text)) {
-        if (start > lastIndex) {
-          appendLines(fragment, text.slice(lastIndex, start))
-        }
-        const a = document.createElement('a')
-        try {
-          const parsed = new URL(url)
-          if (['http:', 'https:', 'ftp:'].includes(parsed.protocol)) {
-            a.href = parsed.href
-          }
-        } catch {
-          // invalid URL — leave href empty so link is inert
-        }
-        a.target = '_blank'
-        a.rel = 'noopener noreferrer'
-        a.textContent = url
-        fragment.appendChild(a)
-        lastIndex = start + url.length
-      }
-
-      // No link: keep the server-rendered text (and its <br>s) instead of replacing it,
-      // which would also count as a new, later LCP paint.
-      if (lastIndex === 0) {
-        return
-      }
-      if (lastIndex < text.length) {
-        appendLines(fragment, text.slice(lastIndex))
-      }
-
-      element.textContent = ''
-      element.appendChild(fragment)
-    })
-  }
-
-  // The server renders line breaks as <br>\n; textContent keeps only the \n, so put the <br>s back
-  function appendLines(fragment, text) {
-    text.split('\n').forEach((line, i) => {
-      if (i > 0) {
-        fragment.appendChild(document.createElement('br'))
-      }
-      fragment.appendChild(document.createTextNode(line))
-    })
-  }
+  document.querySelectorAll('#description').forEach((element) => {
+    createLinks(element, element.textContent)
+  })
 
   // -------------------------- Download
   const activeDownloads = {}

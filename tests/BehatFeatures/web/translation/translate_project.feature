@@ -7,12 +7,12 @@ Feature: Project title, description and credits should be translatable via a but
       | 1  | Catrobat |
       | 2  | Alex     |
     And there are projects:
-      | id | name     | owned by | description   | credit   |
-      | 1  | project1 | Catrobat |               |          |
-      | 2  | project2 | Catrobat | mydescription |          |
-      | 3  | project3 | Catrobat |               | mycredit |
-      | 4  | project4 | Catrobat | mydescription | mycredit |
-      | 5  | untranslatable | Catrobat |         |          |
+      | id | name     | owned by | description                         | credit   |
+      | 1  | project1 | Catrobat |                                     |          |
+      | 2  | project2 | Catrobat | mydescription https://catrobat.org/ |          |
+      | 3  | project3 | Catrobat |                                     | mycredit |
+      | 4  | project4 | Catrobat | mydescription                       | mycredit |
+      | 5  | untranslatable | Catrobat |                               |          |
 
   Scenario: A failed translation shows an error and keeps the page
     Given I am on "/app/project/5"
@@ -53,6 +53,7 @@ Feature: Project title, description and credits should be translatable via a but
     And the "#name-translation" element should contain "translated project2"
     And the element "#description-translation" should be visible
     And the "#description-translation" element should contain "translated mydescription"
+    And the element "#description-translation a[href='https://catrobat.org/']" should exist
     When I click "#remove-project-translation-button"
     Then the element "#project-translation-button" should be visible
     And the element "#name" should be visible

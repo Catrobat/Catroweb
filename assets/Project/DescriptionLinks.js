@@ -1,3 +1,5 @@
+import { setMultilineText } from '../Components/MultilineText.js'
+
 // A link runs up to the next space, quote or angle bracket. Chinese, Japanese, Korean and Thai text can follow a
 // link without a space, so their letters and punctuation end it too, as do emoji.
 const URL_PATTERN =
@@ -32,4 +34,58 @@ export function findLinks(text) {
     start: match.index,
     url: trimUrl(match[0]),
   }))
+}
+
+// Makes the links in the text of the element clickable
+export function createLinks(element, text) {
+  const links = findLinks(text)
+  // No link: keep the text as it is. Replacing server-rendered text would count as a new, later LCP paint.
+  if (links.length === 0) {
+    return
+  }
+
+  const fragment = document.createDocumentFragment()
+  let lastIndex = 0
+
+  for (const { start, url } of links) {
+    if (start > lastIndex) {
+      appendLines(fragment, text.slice(lastIndex, start))
+    }
+    const a = document.createElement('a')
+    try {
+      const parsed = new URL(url)
+      if (['http:', 'https:', 'ftp:'].includes(parsed.protocol)) {
+        a.href = parsed.href
+      }
+    } catch {
+      // invalid URL — leave href empty so link is inert
+    }
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.textContent = url
+    fragment.appendChild(a)
+    lastIndex = start + url.length
+  }
+
+  if (lastIndex < text.length) {
+    appendLines(fragment, text.slice(lastIndex))
+  }
+
+  element.textContent = ''
+  element.appendChild(fragment)
+}
+
+// The page would render the line breaks of the text as spaces, so put the <br>s back
+function appendLines(fragment, text) {
+  text.split(/\r\n?|\n/).forEach((line, i) => {
+    if (i > 0) {
+      fragment.appendChild(document.createElement('br'))
+    }
+    fragment.appendChild(document.createTextNode(line))
+  })
+}
+
+export function setDescriptionText(element, text) {
+  setMultilineText(element, text)
+  createLinks(element, text ?? '')
 }

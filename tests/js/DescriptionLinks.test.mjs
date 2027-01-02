@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { findLinks } from '../../assets/Project/DescriptionLinks.js'
+import { findLinks, setDescriptionText } from '../../assets/Project/DescriptionLinks.js'
 
 const urls = (text) => findLinks(text).map((link) => link.url)
 
@@ -49,4 +49,30 @@ test('every link is found, on any line, and plain text has none', () => {
     'https://b.example',
   ])
   assert.deepEqual(findLinks('no link here: catrobat.org'), [])
+})
+
+test('a translated description gets clickable links and keeps its line breaks', (t) => {
+  globalThis.document = {
+    createDocumentFragment: () => {
+      const nodes = []
+      return { nodes, appendChild: (node) => nodes.push(node) }
+    },
+    createElement: (tag) => ({ tag }),
+    createTextNode: (text) => text,
+  }
+  t.after(() => delete globalThis.document)
+  const element = {
+    appendChild(fragment) {
+      this.nodes = fragment.nodes
+    },
+  }
+
+  setDescriptionText(element, '<b>Infos</b>:\rhttps://example.com/hilfe.')
+
+  assert.equal(element.textContent, '')
+  const [before, lineBreak, after, link, end] = element.nodes
+  assert.deepEqual([before, lineBreak, after, end], ['<b>Infos</b>:', { tag: 'br' }, '', '.'])
+  assert.equal(link.href, 'https://example.com/hilfe')
+  assert.equal(link.textContent, 'https://example.com/hilfe')
+  assert.equal(link.rel, 'noopener noreferrer')
 })
