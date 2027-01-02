@@ -107,7 +107,7 @@ export class FeaturedBanner {
       }
 
       if (slide.videoUrl) {
-        wrapper.appendChild(this.createVideoSlide(slide, i))
+        wrapper.appendChild(this.createVideoSlide(slide, i, carouselDiv))
       } else {
         const link = slide.url ? document.createElement('a') : document.createElement('div')
         if (slide.url) link.href = slide.url
@@ -226,7 +226,7 @@ export class FeaturedBanner {
     return el
   }
 
-  createVideoSlide(slide, index) {
+  createVideoSlide(slide, index, carousel) {
     const container = document.createElement('button')
     container.type = 'button'
     container.className = 'featured-video-slide'
@@ -267,6 +267,13 @@ export class FeaturedBanner {
 
       container.replaceWith(iframe)
       iframe.focus()
+
+      const stopPlayback = ({ from }) => {
+        if (from !== index) return
+        iframe.replaceWith(container)
+        carousel.removeEventListener('slid.bs.carousel', stopPlayback)
+      }
+      carousel.addEventListener('slid.bs.carousel', stopPlayback)
 
       // Pause carousel auto-rotation while video plays
       this.setPaused(true)
