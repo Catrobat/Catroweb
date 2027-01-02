@@ -243,6 +243,9 @@ if (overviewContainer) {
             if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
               return
             }
+            // Let the page scroll when the row cannot move further in this direction.
+            const { start, end } = getHorizontalScrollPosition(assetsGrid)
+            if ((event.deltaY > 0 ? end : start) <= 1) return
             scrollTowardsEnd(assetsGrid, event.deltaY)
             event.preventDefault()
           },
