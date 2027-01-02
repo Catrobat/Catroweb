@@ -326,3 +326,18 @@ test('page links from the API open in the current flavor', async (t) => {
     assert.ok(row.includes(`href="http://localhost${expected}"`), row)
   }
 })
+
+test('clicking the active filter keeps it selected', async (t) => {
+  const clicks = {}
+  t.mock.method(document, 'getElementById', (id) =>
+    id.startsWith('no-notif')
+      ? null
+      : { ...element, addEventListener: (_event, callback) => (clicks[id] = callback) },
+  )
+  await render(t, { type: 'follow' })
+  const event = { preventDefault: t.mock.fn() }
+
+  clicks['all-notif'](event)
+
+  assert.equal(event.preventDefault.mock.callCount(), 1)
+})

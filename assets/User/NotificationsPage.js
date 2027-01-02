@@ -147,12 +147,15 @@ class UserNotifications {
   _initListeners() {
     this.showMore.addEventListener('click', () => this.fetchActiveTab())
     for (const tab of TAB_CONFIG) {
-      document.getElementById(tab.chipId).addEventListener('click', () => {
+      document.getElementById(tab.chipId).addEventListener('click', (event) => {
         if (this.activeTab !== tab.type) {
           this.resetChips()
           this.selectChip(tab.chipId, tab.paneId)
           this.activeTab = tab.type
           this.fetchActiveTab()
+        } else {
+          // A filter chip toggles on click: cancelling the click keeps the active one selected
+          event.preventDefault()
         }
       })
     }

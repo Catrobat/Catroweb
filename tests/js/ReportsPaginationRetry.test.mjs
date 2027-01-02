@@ -154,3 +154,22 @@ test('an ended session opens the themed login page', async (t) => {
   await settle()
   assert.equal(window.location.href, '/luna/login')
 })
+
+test('clicking the active filter keeps it selected', async (t) => {
+  const page = { data: [], has_more: false }
+  createReportsPage(t, [page, page])
+  const clicks = {}
+  const getElement = document.getElementById
+  t.mock.method(document, 'getElementById', (id) =>
+    id === 'all-reports'
+      ? { addEventListener: (_event, callback) => (clicks[id] = callback) }
+      : getElement(id),
+  )
+  start()
+  await settle()
+  const event = { preventDefault: t.mock.fn() }
+
+  clicks['all-reports'](event)
+
+  assert.equal(event.preventDefault.mock.callCount(), 1)
+})
