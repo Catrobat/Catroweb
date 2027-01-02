@@ -127,6 +127,28 @@ final class AppealProcessorTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testDeletedContentThrowsException(): void
+  {
+    $visibility = $this->createStub(ContentVisibilityManager::class);
+    $visibility->method('contentExists')->willReturn(true);
+    $visibility->method('isRemoved')->willReturn(true);
+    $visibility->method('isContentHidden')->willReturn(true);
+    $visibility->method('getContentOwnerId')->willReturn('appellant-id');
+
+    $processor = $this->buildProcessor(visibility_manager: $visibility);
+
+    $this->expectException(AppealException::class);
+    $this->expectExceptionCode(AppealException::CODE_NOT_FOUND);
+
+    $processor->processAppeal(
+      $this->createUserStub(),
+      ContentType::Project,
+      'project-id',
+      'This is my content',
+    );
+  }
+
+  #[Group('unit')]
   public function testContentNotHiddenThrowsException(): void
   {
     $visibility = $this->createStub(ContentVisibilityManager::class);
