@@ -13,10 +13,8 @@ export default class extends Controller {
   static values = {
     apiBaseUrl: String,
     projectDetailPath: String,
-    uploadPath: String,
     loginPath: String,
     isLoggedIn: Boolean,
-    userId: String,
     tag: String,
     extension: String,
   }

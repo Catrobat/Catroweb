@@ -9,7 +9,6 @@ import { LoginTokenHandler } from '../../Security/LoginTokenHandler'
 /* stimulusFetch: 'lazy' */
 export default class extends AjaxController {
   static values = {
-    baseUrl: String,
     apiPath: String,
     captchaEndpoint: String,
     rateLimitedMessage: String,

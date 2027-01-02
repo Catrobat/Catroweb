@@ -30,7 +30,7 @@
         {{ include('Security/OauthRegistration.html.twig') }}
 
         <form id="registration_form" novalidate
-            {{ stimulus_controller('security--registration', {apiPath: path('open_api_server_users_userspost'), baseUrl: path('index'), captchaEndpoint: captcha_enabled ? (captcha_public_url ~ '/' ~ captcha_site_key ~ '/') : '', rateLimitedMessage: 'registration.rateLimited'|trans({}, 'catroweb'), captchaFailedMessage: 'captcha.failed'|trans({}, 'catroweb'), errorMessage: 'somethingWentWrong'|trans({}, 'catroweb')}) }}
+            {{ stimulus_controller('security--registration', {apiPath: path('open_api_server_users_userspost'), captchaEndpoint: captcha_enabled ? (captcha_public_url ~ '/' ~ captcha_site_key ~ '/') : '', rateLimitedMessage: 'registration.rateLimited'|trans({}, 'catroweb'), captchaFailedMessage: 'captcha.failed'|trans({}, 'catroweb'), errorMessage: 'somethingWentWrong'|trans({}, 'catroweb')}) }}
             data-action="submit->security--registration#register">
 
           {{ include('Components/TextField.html.twig', {

@@ -9,7 +9,6 @@
   <div {{ stimulus_controller('studio--overview', {
     apiBaseUrl: app.request.getBaseURL() ~ '/api',
     studioDetailsPath: path('studio_details', {id: '__ID__'}),
-    createStudioPath: is_logged_in ? path('studio_new') : path('login'),
     loginPath: path('login'),
     isLoggedIn: is_logged_in,
     userId: user_id|default(''),

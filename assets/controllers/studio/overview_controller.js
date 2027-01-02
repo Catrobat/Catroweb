@@ -12,7 +12,6 @@ export default class extends Controller {
   static values = {
     apiBaseUrl: String,
     studioDetailsPath: String,
-    createStudioPath: String,
     loginPath: String,
     isLoggedIn: Boolean,
     userId: String,
