@@ -204,6 +204,8 @@ project:
     title: 'URL na musamman'
     hint: 'Zaɓi gajeren suna don hanyar haɗin wannan aikin: ƙananan haruffa 3-50, lambobi ko layin haɗi. Bar shi babu komai don cire shi.'
   playInBrowser: 'Yi wasa a burauza'
+  openOnPhone: 'Buɗe a wayarka'
+  openOnPhoneHint: 'Duba wannan lambar QR da kyamarar wayarka don buɗe aikin a can.'
   madeWithVersion: 'An yi shi da sigar manhaja %app% (Catrobat %language%)'
   oldVersion:
     title: 'An yi shi da tsohuwar sigar manhaja'

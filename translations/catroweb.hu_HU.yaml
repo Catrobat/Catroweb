@@ -222,6 +222,8 @@ project:
     title: 'Egyéni URL'
     hint: 'Válassz egy rövid nevet a projekt linkjéhez: 3-50 kisbetű, számjegy vagy kötőjel. Hagyd üresen az eltávolításhoz.'
   playInBrowser: 'Játék a böngészőben'
+  openOnPhone: 'Megnyitás a telefonodon'
+  openOnPhoneHint: 'Olvasd be ezt a QR-kódot a telefonod kamerájával, hogy ott nyisd meg a projektet.'
   madeWithVersion: 'Készült a(z) %app% alkalmazásverzióval (Catrobat %language%)'
   oldVersion:
     title: 'Régebbi alkalmazásverzióval készült'

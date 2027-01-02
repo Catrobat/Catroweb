@@ -222,6 +222,8 @@ project:
     title: 'કસ્ટમ URL'
     hint: 'આ પ્રોજેક્ટની લિંક માટે ટૂંકું નામ પસંદ કર: 3-50 નાના અક્ષરો, અંકો કે હાઇફન. તેને દૂર કરવા ખાલી છોડ.'
   playInBrowser: 'બ્રાઉઝરમાં રમ'
+  openOnPhone: 'તારા ફોનમાં ખોલ'
+  openOnPhoneHint: 'પ્રોજેક્ટ તારા ફોનમાં ખોલવા માટે ફોનના કેમેરાથી આ QR કોડ સ્કેન કર.'
   madeWithVersion: 'ઍપ વર્ઝન %app% થી બનાવેલ (Catrobat %language%)'
   oldVersion:
     title: 'ઍપના જૂના વર્ઝનથી બનાવેલ'

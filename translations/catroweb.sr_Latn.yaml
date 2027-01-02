@@ -222,6 +222,8 @@ project:
     title: 'Prilagođeni URL'
     hint: 'Izaberi kratko ime za link ovog projekta: 3–50 malih slova, cifara ili crtica. Ostavi prazno da ga ukloniš.'
   playInBrowser: 'Igraj u pregledaču'
+  openOnPhone: 'Otvori na telefonu'
+  openOnPhoneHint: 'Skeniraj ovaj QR kod kamerom telefona da tamo otvoriš projekat.'
   madeWithVersion: 'Napravljeno verzijom aplikacije %app% (Catrobat %language%)'
   oldVersion:
     title: 'Napravljeno starijom verzijom aplikacije'

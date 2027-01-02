@@ -222,6 +222,8 @@ project:
     title: 'URL e personalizuar'
     hint: 'Zgjidh një emër të shkurtër për lidhjen e këtij projekti: 3–50 shkronja të vogla, shifra ose viza. Lëre bosh për ta hequr.'
   playInBrowser: 'Luaj në shfletues'
+  openOnPhone: 'Hape në telefonin tënd'
+  openOnPhoneHint: 'Skano këtë kod QR me kamerën e telefonit tënd për ta hapur projektin atje.'
   madeWithVersion: 'Krijuar me versionin %app% të aplikacionit (Catrobat %language%)'
   oldVersion:
     title: 'Krijuar me një version më të vjetër të aplikacionit'

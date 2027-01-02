@@ -205,6 +205,8 @@ project:
     title: 'Maxsus URL'
     hint: 'Bu loyiha havolasi uchun qisqa nom tanla: 3-50 ta kichik harf, raqam yoki defis. Olib tashlash uchun boʻsh qoldir.'
   playInBrowser: 'Brauzerda oʻynash'
+  openOnPhone: 'Telefoningda ochish'
+  openOnPhoneHint: 'Loyihani telefoningda ochish uchun bu QR kodni telefoning kamerasi bilan skanerla.'
   madeWithVersion: 'Ilovaning %app% versiyasida yaratilgan (Catrobat %language%)'
   oldVersion:
     title: 'Ilovaning eski versiyasida yaratilgan'

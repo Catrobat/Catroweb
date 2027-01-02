@@ -222,6 +222,8 @@ project:
     title: 'Egen URL'
     hint: 'Vælg et kort navn til dette projekts link: 3-50 små bogstaver, tal eller bindestreger. Lad feltet være tomt for at fjerne det.'
   playInBrowser: 'Spil i browseren'
+  openOnPhone: 'Åbn på din telefon'
+  openOnPhoneHint: 'Scan denne QR-kode med telefonens kamera for at åbne projektet der.'
   madeWithVersion: 'Lavet med app-version %app% (Catrobat %language%)'
   oldVersion:
     title: 'Lavet med en ældre app-version'

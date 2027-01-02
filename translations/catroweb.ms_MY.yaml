@@ -222,6 +222,8 @@ project:
     title: 'URL tersuai'
     hint: 'Pilih nama pendek untuk pautan projek ini: 3-50 huruf kecil, digit atau tanda sempang. Biarkan kosong untuk membuangnya.'
   playInBrowser: 'Main dalam pelayar'
+  openOnPhone: 'Buka pada telefon anda'
+  openOnPhoneHint: 'Imbas kod QR ini dengan kamera telefon anda untuk membuka projek di sana.'
   madeWithVersion: 'Dibuat dengan versi aplikasi %app% (Catrobat %language%)'
   oldVersion:
     title: 'Dibuat dengan versi aplikasi yang lebih lama'

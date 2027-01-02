@@ -204,6 +204,8 @@ project:
     title: 'ᏨᏒ URL'
     hint: 'ᎯᎠ ᏚᎸᏫᏍᏓᏁᎸ ᎤᏯᏅᏗ ᎦᏅᎯᏛ ᏂᎨᏒᎾ ᏚᏙᎥ ᎯᏑᏰᏍᏓ: 3-50 ᏧᎾᏍᏗ ᏗᎪᏪᎵ, ᏗᏎᏍᏗ ᎠᎴᏱᎩ -. ᎠᏒᎭ ᎯᎧᎲᏓ ᎯᏄᎪᏫᏍᏗ ᏣᏚᎵᏍᎨᏍᏗ.'
   playInBrowser: 'browser ᎾᎿᎢ ᎯᏁᏍᎨᎢ'
+  openOnPhone: 'ᏣᏤᎵ smartphone ᎾᎿᎢ ᏍᏚᎢᎦ'
+  openOnPhoneHint: 'ᎯᎠ QR ᏗᏎᏍᏗ ᎯᎦᏔ ᏣᏤᎵ smartphone ᎬᏗ, ᎾᎿᎢ ᏚᎸᏫᏍᏓᏁᎸ ᏍᏚᎢᎦ.'
   madeWithVersion: 'app ᎢᏳᏓᎴᎩ %app% ᎬᏗ ᎤᏙᏢᏅ (Catrobat %language%)'
   oldVersion:
     title: 'ᎤᏪᏘ app ᎢᏳᏓᎴᎩ ᎬᏗ ᎤᏙᏢᏅ'

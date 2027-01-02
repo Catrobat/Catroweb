@@ -222,6 +222,8 @@ project:
     title: 'Vlastná URL'
     hint: 'Vyber krátky názov pre odkaz na tento projekt: 3 – 50 malých písmen, číslic alebo pomlčiek. Ak pole necháš prázdne, odkaz sa odstráni.'
   playInBrowser: 'Hrať v prehliadači'
+  openOnPhone: 'Otvoriť v telefóne'
+  openOnPhoneHint: 'Naskenuj tento QR kód fotoaparátom telefónu a otvor si projekt tam.'
   madeWithVersion: 'Vytvorené vo verzii aplikácie %app% (Catrobat %language%)'
   oldVersion:
     title: 'Vytvorené v staršej verzii aplikácie'

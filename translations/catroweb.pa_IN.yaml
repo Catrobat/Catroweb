@@ -205,6 +205,8 @@ project:
     title: 'ਆਪਣਾ URL'
     hint: 'ਇਸ ਪ੍ਰੋਜੈਕਟ ਦੇ ਲਿੰਕ ਲਈ ਇੱਕ ਛੋਟਾ ਨਾਮ ਚੁਣ: 3-50 ਛੋਟੇ ਅੱਖਰ, ਅੰਕ ਜਾਂ ਹਾਈਫ਼ਨ। ਇਸਨੂੰ ਹਟਾਉਣ ਲਈ ਖਾਲੀ ਛੱਡ ਦੇ।'
   playInBrowser: 'ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੇਡ'
+  openOnPhone: "ਆਪਣੇ ਫ਼ੋਨ 'ਤੇ ਖੋਲ੍ਹ"
+  openOnPhoneHint: "ਪ੍ਰੋਜੈਕਟ ਨੂੰ ਆਪਣੇ ਫ਼ੋਨ 'ਤੇ ਖੋਲ੍ਹਣ ਲਈ ਫ਼ੋਨ ਦੇ ਕੈਮਰੇ ਨਾਲ ਇਹ QR ਕੋਡ ਸਕੈਨ ਕਰ।"
   madeWithVersion: 'ਐਪ ਵਰਜਨ %app% ਨਾਲ ਬਣਾਇਆ (Catrobat %language%)'
   oldVersion:
     title: 'ਪੁਰਾਣੇ ਐਪ ਵਰਜਨ ਨਾਲ ਬਣਾਇਆ'

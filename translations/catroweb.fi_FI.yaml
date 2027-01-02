@@ -222,6 +222,8 @@ project:
     title: 'Oma URL-osoite'
     hint: 'Valitse lyhyt nimi tämän projektin linkille: 3–50 pientä kirjainta, numeroa tai yhdysmerkkiä. Jätä tyhjäksi, jos haluat poistaa sen.'
   playInBrowser: 'Pelaa selaimessa'
+  openOnPhone: 'Avaa puhelimessa'
+  openOnPhoneHint: 'Skannaa tämä QR-koodi puhelimesi kameralla avataksesi projektin siinä.'
   madeWithVersion: 'Tehty sovellusversiolla %app% (Catrobat %language%)'
   oldVersion:
     title: 'Tehty vanhemmalla sovellusversiolla'

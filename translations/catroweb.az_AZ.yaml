@@ -222,6 +222,8 @@ project:
     title: 'Fərdi URL'
     hint: 'Bu layihənin linki üçün qısa ad seç: 3-50 kiçik hərf, rəqəm və ya defis. Silmək üçün boş burax.'
   playInBrowser: 'Brauzerdə oyna'
+  openOnPhone: 'Telefonunda aç'
+  openOnPhoneHint: 'Layihəni telefonunda açmaq üçün bu QR kodu telefonunun kamerası ilə skan et.'
   madeWithVersion: 'Tətbiqin %app% versiyası ilə yaradılıb (Catrobat %language%)'
   oldVersion:
     title: 'Tətbiqin köhnə versiyası ilə yaradılıb'

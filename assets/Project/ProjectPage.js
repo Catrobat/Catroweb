@@ -222,6 +222,7 @@ function renderProjectMetadata(data) {
 
   // Download buttons
   renderDownloadButtons(data)
+  document.getElementById('project-qr-code-button')?.classList.remove('d-none')
 
   // Recommended projects title (needs author name)
   const recommendedTitle = document.getElementById('recommended-projects-title')

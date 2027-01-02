@@ -222,6 +222,8 @@ project:
     title: 'Custom URL'
     hint: 'Choose a short name for this project''s link: 3-50 lowercase letters, digits or hyphens. Leave empty to remove it.'
   playInBrowser: 'Play in browser'
+  openOnPhone: 'Open on your phone'
+  openOnPhoneHint: "Scan this QR code with your phone's camera to open the project there."
   madeWithVersion: 'Made with app version %app% (Catrobat %language%)'
   oldVersion:
     title: 'Made with an older app version'

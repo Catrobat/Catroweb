@@ -222,6 +222,8 @@ project:
     title: 'URL personalitzat'
     hint: 'Tria un nom curt per a l''enllaç d''aquest projecte: de 3 a 50 lletres minúscules, xifres o guions. Deixa-ho buit per eliminar-lo.'
   playInBrowser: 'Juga al navegador'
+  openOnPhone: 'Obre-ho al mòbil'
+  openOnPhoneHint: 'Escaneja aquest codi QR amb la càmera del mòbil per obrir-hi el projecte.'
   madeWithVersion: 'Fet amb la versió %app% de l''aplicació (Catrobat %language%)'
   oldVersion:
     title: 'Fet amb una versió antiga de l''aplicació'

@@ -205,6 +205,8 @@ project:
     title: '自訂網址'
     hint: '為這個專案的連結取一個簡短的名稱：3-50 個小寫字母、數字或連字號。留空即可移除。'
   playInBrowser: '在瀏覽器中執行'
+  openOnPhone: '在手機上開啟'
+  openOnPhoneHint: '用手機相機掃描這個 QR 碼，在手機上開啟專案'
   madeWithVersion: '使用應用程式版本 %app% 製作（Catrobat %language%）'
   oldVersion:
     title: '使用舊版應用程式製作'

@@ -222,6 +222,8 @@ project:
     title: 'Egendefinert URL'
     hint: 'Velg et kort navn for lenken til dette prosjektet: 3–50 små bokstaver, sifre eller bindestreker. La feltet stå tomt for å fjerne det.'
   playInBrowser: 'Spill i nettleseren'
+  openOnPhone: 'Åpne på telefonen'
+  openOnPhoneHint: 'Skann denne QR-koden med kameraet på telefonen for å åpne prosjektet der.'
   madeWithVersion: 'Laget med appversjon %app% (Catrobat %language%)'
   oldVersion:
     title: 'Laget med en eldre appversjon'

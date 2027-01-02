@@ -205,6 +205,8 @@ project:
     title: 'URL personalizat'
     hint: 'Alege un nume scurt pentru linkul acestui proiect: 3-50 de litere mici, cifre sau cratime. Lasă gol ca să-l elimini.'
   playInBrowser: 'Joacă în browser'
+  openOnPhone: 'Deschide pe telefon'
+  openOnPhoneHint: 'Scanează acest cod QR cu camera telefonului ca să deschizi proiectul acolo.'
   madeWithVersion: 'Creat cu versiunea %app% a aplicației (Catrobat %language%)'
   oldVersion:
     title: 'Creat cu o versiune mai veche a aplicației'
