@@ -148,7 +148,9 @@ export function ProjectComments(config) {
   const commentCancelButton = document.querySelector('#comment-cancel-button')
 
   if (commentMessage) {
+    let collapseTimer
     commentMessage.addEventListener('focus', () => {
+      clearTimeout(collapseTimer)
       commentButtonsContainer.style.display = 'flex'
       commentMessage.style.height = '100px'
     })
@@ -159,9 +161,13 @@ export function ProjectComments(config) {
 
     // Hide buttons if focused out and empty
     commentMessage.addEventListener('blur', () => {
+      clearTimeout(collapseTimer)
       if (commentMessage.value === '') {
-        setTimeout(() => {
+        collapseTimer = setTimeout(() => {
+          // The input may have been focused or populated again while waiting.
           if (
+            commentMessage.value === '' &&
+            document.activeElement !== commentMessage &&
             document.activeElement !== commentCancelButton &&
             document.activeElement !== document.querySelector('#comment-post-button')
           ) {
