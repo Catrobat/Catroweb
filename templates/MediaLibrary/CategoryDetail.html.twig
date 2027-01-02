@@ -77,7 +77,6 @@
   {% endif %}
 
   <div class="js-media-library"
-       data-category-id="{{ category.id }}"
        data-category-name="{{ category.name }}"
        data-search-query="{{ searchQuery|default('')|e('html_attr') }}"
        data-path-media-search="{% if searchQuery is defined and searchQuery %}{{ path('open_api_server_mediaLibrary_mediaassetsget') }}?category_id={{ category.id }}&search={{ searchQuery|url_encode }}{% endif %}"

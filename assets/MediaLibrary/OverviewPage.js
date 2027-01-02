@@ -211,7 +211,6 @@ if (overviewContainer) {
 
         const state = {
           nextCursor: initialCursor,
-          total: category.assets_count,
           // The files of a category whose name or description matched are not filtered by the search text
           searchQuery: category.category_matched ? null : searchQuery,
           isLoading: false,
