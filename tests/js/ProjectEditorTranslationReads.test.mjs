@@ -93,7 +93,7 @@ test('the current failed read still enables the empty translation field', (t) =>
 
 test('navigation still loads translations when the languages request fails', async (t) => {
   t.mock.method(console, 'error', () => {})
-  const navList = { innerHTML: '', querySelectorAll: () => [] }
+  const navList = { innerHTML: '', contains: () => false, querySelectorAll: () => [] }
   const elements = {
     'js-api-routing': { dataset: { languages: '/languages', baseUrl: '' } },
     'add-translation-button': { addEventListener() {} },

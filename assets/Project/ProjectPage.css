@@ -780,7 +780,13 @@ input[type='number'] {
 }
 
 .edit-defined-translation {
+  width: 100%;
   padding: 1rem 2rem 1rem 1rem;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
   border-bottom: solid;
   border-color: grey;
   cursor: pointer;
@@ -805,7 +811,9 @@ input[type='number'] {
   right: 40px;
   text-align: center;
   font-size: 40px;
-  padding-top: 8px;
+  /* A button centers its content vertically: 8px + the 40px glyph + 12px fill the 60px height */
+  padding: 8px 0 12px;
+  border: 0;
   box-shadow: 2px 2px 3px #999;
 }
 /* The icon font is always left-to-right, so a logical inset would stay on the right, under the sidebar */
