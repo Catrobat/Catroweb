@@ -1405,7 +1405,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
    */
   private function completedUploadResponse(string $project_id, int &$responseCode, array &$responseHeaders): ?ProjectResponse
   {
-    $project = $this->facade->getLoader()->findProjectByID($project_id, true);
+    // Not findProjectByID(): it leaves out projects hidden by moderation, which an upload can be right away.
+    $project = $this->facade->getLoader()->findProjectIfVisibleToCurrentUser($project_id);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
