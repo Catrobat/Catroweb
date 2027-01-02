@@ -204,6 +204,8 @@ project:
     title: 'URL udmawan'
     hint: 'Fren isem awezlan i useɣwen n usenfar-a: 3-50 n yisekkilen imeẓyanen, n wuṭṭunen neɣ n yijerriden. Eǧǧ-it d ilem akken ad t-tekkseḍ.'
   playInBrowser: 'Urar deg yiminig'
+  openOnPhone: 'Ldi-t deg tiliɣri-k'
+  openOnPhoneHint: 'Smiḍen tangalt-a QR s tkamiṛat n tiliɣri-k akken ad teldiḍ asenfar din.'
   madeWithVersion: 'Yettwaxdem s lqem n usnas %app% (Catrobat %language%)'
   oldVersion:
     title: 'Yettwaxdem s lqem aqbur n usnas'

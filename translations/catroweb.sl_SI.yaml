@@ -222,6 +222,8 @@ project:
     title: 'URL po meri'
     hint: 'Izberi kratko ime za povezavo do tega projekta: 3–50 malih črk, števk ali vezajev. Pusti prazno, če ga želiš odstraniti.'
   playInBrowser: 'Igraj v brskalniku'
+  openOnPhone: 'Odpri na telefonu'
+  openOnPhoneHint: 'Skeniraj to kodo QR s kamero telefona, da tam odpreš projekt.'
   madeWithVersion: 'Narejeno z različico aplikacije %app% (Catrobat %language%)'
   oldVersion:
     title: 'Narejeno s starejšo različico aplikacije'

@@ -205,6 +205,8 @@ project:
     title: '自定义网址'
     hint: '为这个项目的链接取一个简短的名字：3-50 个小写字母、数字或连字符。留空即可删除。'
   playInBrowser: '在浏览器中运行'
+  openOnPhone: '在手机上打开'
+  openOnPhoneHint: '用手机相机扫描这个二维码，在手机上打开项目'
   madeWithVersion: '使用应用版本 %app% 制作（Catrobat %language%）'
   oldVersion:
     title: '使用旧版应用制作'

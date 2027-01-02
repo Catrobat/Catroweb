@@ -214,6 +214,8 @@ project:
   downloading: Downloading...
   openInApp: Open in Pocket Code
   playInBrowser: Play in browser
+  openOnPhone: Open on your phone
+  openOnPhoneHint: Scan this QR code with your phone's camera to open the project there.
   madeWithVersion: Made with app version %app% (Catrobat %language%)
   oldVersion:
     title: Made with an older app version

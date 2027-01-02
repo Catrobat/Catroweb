@@ -204,6 +204,8 @@ project:
     title: 'URL a wo ankasa wopawee'
     hint: 'Paw din tiawa ma saa adwuma yi link: nkyerɛwdeɛ nketewa, nɔma anaa hyphen (-) 3-50. Gyaw no hunu na woayi afi hɔ.'
   playInBrowser: 'Di agorɔ no wɔ browser mu'
+  openOnPhone: 'Bue wɔ wo fon so'
+  openOnPhoneHint: 'Fa wo fon kamera scan saa QR kood yi na bue adwuma no wɔ hɔ.'
   madeWithVersion: 'Wɔde app version %app% na ɛyɛeɛ (Catrobat %language%)'
   oldVersion:
     title: 'Wɔde app version dada na ɛyɛeɛ'

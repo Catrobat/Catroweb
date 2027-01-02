@@ -222,6 +222,8 @@ project:
     title: 'Egen URL'
     hint: 'Välj ett kort namn för projektets länk: 3–50 små bokstäver, siffror eller bindestreck. Lämna tomt för att ta bort det.'
   playInBrowser: 'Spela i webbläsaren'
+  openOnPhone: 'Öppna på din telefon'
+  openOnPhoneHint: 'Skanna QR-koden med telefonens kamera för att öppna projektet där.'
   madeWithVersion: 'Skapat med appversion %app% (Catrobat %language%)'
   oldVersion:
     title: 'Skapat med en äldre appversion'

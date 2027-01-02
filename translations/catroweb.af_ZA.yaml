@@ -222,6 +222,8 @@ project:
     title: 'Eie URL'
     hint: 'Kies ''n kort naam vir hierdie projek se skakel: 3-50 kleinletters, syfers of koppeltekens. Laat dit leeg om dit te verwyder.'
   playInBrowser: 'Speel in blaaier'
+  openOnPhone: 'Maak op jou foon oop'
+  openOnPhoneHint: 'Skandeer hierdie QR-kode met jou foon se kamera om die projek daar oop te maak.'
   madeWithVersion: 'Gemaak met app-weergawe %app% (Catrobat %language%)'
   oldVersion:
     title: 'Gemaak met ''n ouer app-weergawe'

@@ -204,6 +204,8 @@ project:
     title: 'URL àdáni'
     hint: 'Yan orúkọ kúkúrú fún ìjápọ̀ iṣẹ́ yìí: lẹ́tà kékeré, nọ́mbà tàbí àmì-ìdápọ̀ (-) 3-50. Fi sílẹ̀ ní òfo láti yọ ọ́ kúrò.'
   playInBrowser: 'Ṣeré nínú aṣàwákiri'
+  openOnPhone: 'Ṣí i lórí fóònù rẹ'
+  openOnPhoneHint: 'Fi kámẹ́rà fóònù rẹ ṣàyẹ̀wò kóòdù QR yìí láti ṣí iṣẹ́ náà níbẹ̀.'
   madeWithVersion: 'A fi ẹ̀yà áàpù %app% ṣe é (Catrobat %language%)'
   oldVersion:
     title: 'A fi ẹ̀yà áàpù àtijọ́ ṣe é'

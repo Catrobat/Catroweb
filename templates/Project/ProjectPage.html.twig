@@ -49,6 +49,9 @@
 
 {% block body %}
   {% set player_min_language_version = constant('App\\DB\\Entity\\Project\\Project::PLAYER_MIN_LANGUAGE_VERSION') %}
+  {# Inside the app the project already is on the phone; a project the public can't see would not open there without a login #}
+  {% set show_qr_code = not isWebview() and project.visible and not project.autoHidden
+    and not project.debugBuild and not project.hasMissingFiles %}
   {# Debug-build uploads are hidden from everyone but their owner: say so, or the owner wonders why nobody finds it #}
   {% if project.debugBuild and (my_project|default(false) or is_granted('ROLE_ADMIN')) %}
     <div class="alert alert-info d-flex align-items-center mb-3" role="status" id="debug-build-notice">
@@ -189,6 +192,14 @@
       <div id="download-button-wrapper">
         <div class="skeleton skeleton--button js-skeleton"></div>
       </div>
+      {% if show_qr_code %}
+        {# Shown by JS after the buttons above, which would push it down #}
+        <button type="button" id="project-qr-code-button" class="btn btn-download btn-play mt-2 d-none"
+                data-bs-toggle="modal" data-bs-target="#project-qr-code-modal">
+          <i class="material-icons align-bottom" aria-hidden="true">qr_code_2</i>
+          <span>{{ 'project.openOnPhone'|trans({}, 'catroweb') }}</span>
+        </button>
+      {% endif %}
     </div>
   </div>
 
@@ -206,6 +217,10 @@
   </div>
 
   {{ include('Project/ReactionsModal.html.twig') }}
+
+  {% if show_qr_code %}
+    {{ include('Project/QrCodeModal.html.twig') }}
+  {% endif %}
 
   {# Description and credits -- server-rendered: the description is the page's LCP element on phones #}
   <div class="row">

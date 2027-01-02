@@ -222,6 +222,8 @@ project:
     title: 'Custom URL'
     hint: 'Pumili ng maikling pangalan para sa link ng proyektong ito: 3-50 maliliit na titik, numero o gitling. Iwanang blangko para alisin ito.'
   playInBrowser: 'Laruin sa browser'
+  openOnPhone: 'Buksan sa phone mo'
+  openOnPhoneHint: 'I-scan ang QR code na ito gamit ang camera ng phone mo para buksan doon ang proyekto.'
   madeWithVersion: 'Ginawa gamit ang app version %app% (Catrobat %language%)'
   oldVersion:
     title: 'Ginawa gamit ang mas lumang bersyon ng app'

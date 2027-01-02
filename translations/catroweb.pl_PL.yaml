@@ -222,6 +222,8 @@ project:
     title: 'Własny adres URL'
     hint: 'Wybierz krótką nazwę do linku tego projektu: 3–50 małych liter, cyfr lub łączników. Zostaw puste, aby ją usunąć.'
   playInBrowser: 'Graj w przeglądarce'
+  openOnPhone: 'Otwórz na telefonie'
+  openOnPhoneHint: 'Zeskanuj ten kod QR aparatem telefonu, aby otworzyć na nim projekt.'
   madeWithVersion: 'Utworzono w wersji aplikacji %app% (Catrobat %language%)'
   oldVersion:
     title: 'Utworzono w starszej wersji aplikacji'

@@ -221,6 +221,8 @@ project:
     title: 'ذاتي URL'
     hint: 'هن پروجيڪٽ جي لنڪ لاءِ هڪ ننڍو نالو چونڊ: 3-50 ننڍا انگريزي اکر، انگ يا ڊيش. ان کي هٽائڻ لاءِ خالي ڇڏ.'
   playInBrowser: 'برائوزر ۾ کيڏ'
+  openOnPhone: 'پنهنجي فون تي کول'
+  openOnPhoneHint: 'پروجيڪٽ پنهنجي فون تي کولڻ لاءِ فون جي ڪئميرا سان هي QR ڪوڊ اسڪين ڪر.'
   madeWithVersion: 'ايپ ورزن %app% سان ٺهيل (Catrobat %language%)'
   oldVersion:
     title: 'پراڻي ايپ ورزن سان ٺهيل'

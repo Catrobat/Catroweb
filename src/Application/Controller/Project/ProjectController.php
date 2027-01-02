@@ -18,11 +18,14 @@ use App\Project\ProjectStatisticsService;
 use App\Project\Upload\ResumableUploadStore;
 use App\Storage\ScreenshotRepository;
 use Doctrine\ORM\NonUniqueResultException;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\SvgWriter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ProjectController extends AbstractController
@@ -135,6 +138,21 @@ class ProjectController extends AbstractController
       'max_description_size' => ProjectsRequestValidator::MAX_DESCRIPTION_LENGTH,
       'max_credits_size' => ProjectsRequestValidator::MAX_CREDITS_LENGTH,
     ]);
+  }
+
+  #[Route(path: '/project/{id}/qr-code', name: 'project_qr_code', methods: ['GET'])]
+  public function projectQrCode(string $id): Response
+  {
+    $project = $this->project_manager->findProjectIfVisibleToCurrentUser($id);
+    if (!$project instanceof Project) {
+      throw $this->createNotFoundException('Project not found.');
+    }
+
+    // The id, not the custom slug: the owner can change the slug, and a printed code has to keep working
+    $url = $this->generateUrl('project', ['id' => $project->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
+    $qr_code = (new SvgWriter())->write(new QrCode(data: $url, size: 240, margin: 24));
+
+    return new Response($qr_code->getString(), Response::HTTP_OK, ['Content-Type' => $qr_code->getMimeType()]);
   }
 
   /**

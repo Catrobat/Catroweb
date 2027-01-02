@@ -191,6 +191,8 @@ project:
   downloading: "डाउनलोड हो रहा है..."
   openInApp: "Pocket Code में खोलो"
   playInBrowser: "ब्राउज़र में चलाएं"
+  openOnPhone: "अपने फ़ोन पर खोलें"
+  openOnPhoneHint: "प्रोजेक्ट को अपने फ़ोन पर खोलने के लिए फ़ोन के कैमरे से यह QR कोड स्कैन करें।"
   madeWithVersion: "ऐप संस्करण %app% (Catrobat %language%) के साथ बनाया गया"
   oldVersion:
     title: "पुराने ऐप संस्करण के साथ बनाया गया"

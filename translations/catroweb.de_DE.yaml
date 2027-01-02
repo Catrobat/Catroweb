@@ -222,6 +222,8 @@ project:
     title: 'Eigene URL'
     hint: 'Wähle einen kurzen Namen für den Link zu diesem Projekt: 3–50 Kleinbuchstaben, Ziffern oder Bindestriche. Lass das Feld leer, um ihn zu entfernen.'
   playInBrowser: 'Im Browser spielen'
+  openOnPhone: 'Auf dem Handy öffnen'
+  openOnPhoneHint: 'Scanne diesen QR-Code mit der Kamera deines Handys, um das Projekt dort zu öffnen.'
   madeWithVersion: 'Erstellt mit App-Version %app% (Catrobat %language%)'
   oldVersion:
     title: 'Mit einer älteren App-Version erstellt'

@@ -212,6 +212,8 @@ project:
     title: 'カスタムURL'
     hint: 'このプロジェクトのリンク用の短い名前を選んでください: 3〜50文字の小文字の英字、数字、ハイフン。空欄にすると削除されます。'
   playInBrowser: 'ブラウザで遊ぶ'
+  openOnPhone: 'スマホで開く'
+  openOnPhoneHint: 'スマホのカメラでこの QR コードをスキャンすると、スマホでプロジェクトを開けます。'
   madeWithVersion: 'アプリのバージョン %app% で作成 (Catrobat %language%)'
   oldVersion:
     title: '古いバージョンのアプリで作成'

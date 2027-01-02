@@ -1,0 +1,17 @@
+<div class="modal fade" id="project-qr-code-modal" tabindex="-1" role="dialog"
+     aria-labelledby="project-qr-code-modal-label" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="project-qr-code-modal-label">{{ 'project.openOnPhone'|trans({}, 'catroweb') }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'cancel'|trans({}, 'catroweb') }}"></button>
+      </div>
+      <div class="modal-body text-center">
+        {# Lazy: the browser only requests the image once the dialog is open. The text below describes it. #}
+        <img id="project-qr-code" class="img-fluid" src="{{ path('project_qr_code', {id: project_id}) }}"
+             alt="" width="288" height="288" loading="lazy">
+        <p class="mt-3 mb-0">{{ 'project.openOnPhoneHint'|trans({}, 'catroweb') }}</p>
+      </div>
+    </div>
+  </div>
+</div>

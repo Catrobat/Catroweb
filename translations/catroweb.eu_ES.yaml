@@ -222,6 +222,8 @@ project:
     title: 'URL pertsonalizatua'
     hint: 'Aukeratu izen labur bat proiektu honen estekarako: 3-50 letra xehe, zenbaki edo marratxo. Utzi hutsik kentzeko.'
   playInBrowser: 'Jolastu nabigatzailean'
+  openOnPhone: 'Ireki zure telefonoan'
+  openOnPhoneHint: 'Eskaneatu QR kode hau zure telefonoaren kamerarekin proiektua bertan irekitzeko.'
   madeWithVersion: 'Aplikazioaren %app% bertsioarekin egina (Catrobat %language%)'
   oldVersion:
     title: 'Aplikazioaren bertsio zaharrago batekin egina'

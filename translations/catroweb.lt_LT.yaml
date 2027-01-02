@@ -222,6 +222,8 @@ project:
     title: 'Pasirinktinis URL'
     hint: 'Pasirink trumpą šio projekto nuorodos pavadinimą: 3–50 mažųjų raidžių, skaitmenų arba brūkšnelių. Palik tuščią, jei nori jį pašalinti.'
   playInBrowser: 'Žaisti naršyklėje'
+  openOnPhone: 'Atidaryti telefone'
+  openOnPhoneHint: 'Nuskenuok šį QR kodą telefono kamera, kad atidarytum projektą telefone.'
   madeWithVersion: 'Sukurta su programėlės versija %app% (Catrobat %language%)'
   oldVersion:
     title: 'Sukurta su senesne programėlės versija'

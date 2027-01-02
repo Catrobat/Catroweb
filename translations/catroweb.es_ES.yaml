@@ -222,6 +222,8 @@ project:
     title: 'URL personalizada'
     hint: 'Elige un nombre corto para el enlace de este proyecto: de 3 a 50 letras minúsculas, números o guiones. Déjalo vacío para quitarlo.'
   playInBrowser: 'Jugar en el navegador'
+  openOnPhone: 'Abrir en tu móvil'
+  openOnPhoneHint: 'Escanea este código QR con la cámara de tu móvil para abrir el proyecto en él.'
   madeWithVersion: 'Hecho con la versión %app% de la app (Catrobat %language%)'
   oldVersion:
     title: 'Hecho con una versión antigua de la app'

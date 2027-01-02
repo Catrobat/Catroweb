@@ -205,6 +205,8 @@ project:
     title: 'URL khusus'
     hint: 'Pilih nama pendek untuk tautan proyek ini: 3-50 huruf kecil, angka, atau tanda hubung. Kosongkan untuk menghapusnya.'
   playInBrowser: 'Mainkan di browser'
+  openOnPhone: 'Buka di ponselmu'
+  openOnPhoneHint: 'Pindai kode QR ini dengan kamera ponselmu untuk membuka proyek di sana.'
   madeWithVersion: 'Dibuat dengan aplikasi versi %app% (Catrobat %language%)'
   oldVersion:
     title: 'Dibuat dengan versi aplikasi yang lebih lama'

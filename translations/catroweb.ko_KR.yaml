@@ -205,6 +205,8 @@ project:
     title: '사용자 지정 URL'
     hint: '이 프로젝트 링크에 쓸 짧은 이름을 정해 주세요: 영어 소문자, 숫자, 하이픈으로 3~50자. 비워 두면 삭제돼요.'
   playInBrowser: '브라우저에서 플레이'
+  openOnPhone: '휴대폰에서 열기'
+  openOnPhoneHint: '휴대폰 카메라로 이 QR 코드를 스캔하면 휴대폰에서 프로젝트를 열 수 있어요.'
   madeWithVersion: '앱 버전 %app%(으)로 만듦 (Catrobat %language%)'
   oldVersion:
     title: '이전 버전의 앱으로 만든 프로젝트'

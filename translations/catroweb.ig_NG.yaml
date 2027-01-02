@@ -204,6 +204,8 @@ project:
     title: 'URL nke gị'
     hint: 'Họrọ aha dị mkpirikpi maka njikọ ọrụ a: mkpụrụedemede obere 3-50, ọnụọgụgụ ma ọ bụ hyphen. Hapụ ya efu iji wepụ ya.'
   playInBrowser: 'Kpọọ na ihe nchọgharị'
+  openOnPhone: 'Mepee na ekwentị gị'
+  openOnPhoneHint: "Jiri igwefoto ekwentị gị nyochaa koodu QR a iji mepee ọrụ ahụ n'ebe ahụ."
   madeWithVersion: 'E ji ụdị ngwa %app% mee ya (Catrobat %language%)'
   oldVersion:
     title: 'E ji ụdị ngwa ochie mee ya'

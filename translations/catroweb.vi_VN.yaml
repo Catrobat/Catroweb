@@ -222,6 +222,8 @@ project:
     title: 'URL tùy chỉnh'
     hint: 'Chọn một tên ngắn cho liên kết của dự án này: 3-50 chữ cái thường, chữ số hoặc dấu gạch ngang. Để trống để xóa.'
   playInBrowser: 'Chơi trên trình duyệt'
+  openOnPhone: 'Mở trên điện thoại'
+  openOnPhoneHint: 'Quét mã QR này bằng camera điện thoại để mở dự án trên đó.'
   madeWithVersion: 'Được tạo bằng ứng dụng phiên bản %app% (Catrobat %language%)'
   oldVersion:
     title: 'Được tạo bằng phiên bản ứng dụng cũ hơn'

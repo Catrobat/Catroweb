@@ -205,6 +205,8 @@ project:
     title: 'URL maalum'
     hint: 'Chagua jina fupi la kiungo cha mradi huu: herufi ndogo, tarakimu au vistari 3–50. Acha wazi ili kuliondoa.'
   playInBrowser: 'Cheza kwenye kivinjari'
+  openOnPhone: 'Fungua kwenye simu yako'
+  openOnPhoneHint: 'Changanua msimbo huu wa QR kwa kamera ya simu yako ili kufungua mradi hapo.'
   madeWithVersion: 'Imetengenezwa kwa toleo la programu %app% (Catrobat %language%)'
   oldVersion:
     title: 'Imetengenezwa kwa toleo la zamani la programu'
