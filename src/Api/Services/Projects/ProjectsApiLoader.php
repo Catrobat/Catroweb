@@ -134,6 +134,19 @@ class ProjectsApiLoader extends AbstractApiLoader
   }
 
   /**
+   * @return array{projects: list<Project>, liked_at: array<string, \DateTimeInterface>}
+   */
+  public function getLikedProjectsKeyset(?User $user, string $max_version, int $limit, string $flavor, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null, ?string $tag = null, ?string $extension = null): array
+  {
+    $user_id = $user?->getId();
+    if (null === $user_id) {
+      return ['projects' => [], 'liked_at' => []];
+    }
+
+    return $this->project_manager->getLikedProjectsKeyset($user_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id, $tag, $extension);
+  }
+
+  /**
    * @return array<Project>
    */
   public function getProjectsUsingBrickKeyset(string $brick_type, int $limit, ?int $cursor_downloads = null, ?string $cursor_id = null): array

@@ -254,6 +254,27 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       }
     }
 
+    if ('liked' === $category) {
+      // Per user, so never from the shared cache
+      $liked = $this->facade->getLoader()->getLikedProjectsKeyset(
+        $this->facade->getAuthenticationManager()->getAuthenticatedUser(),
+        $max_version,
+        $limit + 1,
+        $flavor,
+        $cursor_date,
+        $cursor_id,
+        $tag,
+        $extension,
+      );
+
+      $responseCode = Response::HTTP_OK;
+      $response = $this->facade->getResponseManager()->createLikedProjectsKeysetResponse($liked['projects'], $liked['liked_at'], $limit, $attributes);
+      $this->facade->getResponseManager()->addResponseHashToHeaders($responseHeaders, $response);
+      $this->facade->getResponseManager()->addContentLanguageToHeaders($responseHeaders);
+
+      return $response;
+    }
+
     // Cache most_viewed/most_downloaded but not recent or per-user following
     $cache_id = null;
     if ('recent' !== $category && 'following' !== $category && !$has_tag_or_extension) {

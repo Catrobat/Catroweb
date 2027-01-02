@@ -368,7 +368,8 @@ return (new Config())
         'tests/BehatFeatures/web/profile/profile_verify_account.feature',
         'tests/BehatFeatures/web/profile/profile_suspended.feature',
         'tests/BehatFeatures/web/profile/many_follower.feature',
-        'tests/BehatFeatures/web/profile/profile_studios.feature'
+        'tests/BehatFeatures/web/profile/profile_studios.feature',
+        'tests/BehatFeatures/web/profile/profile_liked_projects.feature'
       ))
     ->withSuite((new Suite('web-project'))
       ->withContexts(

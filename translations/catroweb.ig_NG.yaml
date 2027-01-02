@@ -138,6 +138,7 @@ project:
   deleteAccountConfirmation: "Ihichapụ akaụntụ?\nỊ ji n'aka na ịchọrọ ihichapụ akaụntụ gị? Nke a ga-ehichapụkwa ọrụ na nkọwa i bulitere!\nỌ dịghị ụzọ isi weghachi ihe i mere!\nEe, hichapụ ya!\nKagbuo\n"
   my_projects: 'Ọrụ m kesara'
   following: 'Ọhụrụ sitere naka ndị ị na-eso'
+  liked: 'Ọrụ ndị masịrị gị'
   trending: 'Ọrụ na-ewu ewu ugbu a'
   popular: 'Ọrụ a ma ama'
   random: 'Ọrụ na-enweghị usoro'

@@ -155,6 +155,7 @@ project:
     Zrušiť
   my_projects: Moje zdieľané projekty
   following: 'Novinky od ľudí, ktorých sledujete'
+  liked: 'Projekty, ktoré sa ti páčia'
   trending: Populárne práve teraz
   popular: Populárne projekty
   random: Náhodné projekty

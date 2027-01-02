@@ -101,6 +101,11 @@
         {{ 'projects'|trans({}, 'catroweb') }}
       </md-primary-tab>
 
+      <md-primary-tab id="liked-projects-tab" aria-controls="liked-projects-section">
+        <span slot="icon" class="material-icons" aria-hidden="true">favorite</span>
+        {{ 'project.liked'|trans({}, 'catroweb') }}
+      </md-primary-tab>
+
       {% if not app.user.isMinor() %}
         <md-primary-tab id="tab-followers" aria-controls="follower-section">
           <span slot="icon" id="followers-count">-</span>
@@ -172,6 +177,28 @@
                   </div>
                 </div>
               {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="liked-projects-section" class="tab-pane fade" role="tabpanel" aria-labelledby="liked-projects-tab">
+      <div id="liked-projects"
+           data-property="author"
+           data-theme="{{ theme() }}"
+           data-base-url="{{ app.request.getBaseURL() }}"
+           data-empty-message="{{ 'project.noProjects'|trans({}, 'catroweb') }}"
+           data-trans-retention-protected="{{ 'project.retention.protected'|trans({}, 'catroweb')|e('html_attr') }}"
+           data-trans-retention-day="{{ 'project.retention.day_left'|trans({}, 'catroweb')|e('html_attr') }}"
+           data-trans-retention-days="{{ 'project.retention.days_left'|trans({'%days%': '%days%'}, 'catroweb')|e('html_attr') }}"
+           data-trans-retention-tooltip="{{ 'project.retention.tooltip'|trans({}, 'catroweb')|e('html_attr') }}"
+           data-trans-retention-tooltip-protected="{{ 'project.retention.tooltip_protected'|trans({}, 'catroweb')|e('html_attr') }}"
+           class="project-list loading project-list--full">
+        <div class="container">
+          <div class="project-list__wrapper">
+            <div class="projects-container">
+              {{ include('Components/LoadingSpinner.html.twig', [], false) }}
             </div>
           </div>
         </div>

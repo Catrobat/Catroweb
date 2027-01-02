@@ -155,6 +155,7 @@ project:
     Otkaži
   my_projects: Moji projekti
   following: 'Novo od ljudi koje pratite'
+  liked: 'Projekti koji ti se sviđaju'
   trending: 'Projekti u trendu'
   popular: 'Popularni projekti'
   random: 'Nasumični projekti'

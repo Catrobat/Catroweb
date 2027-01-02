@@ -155,6 +155,7 @@ project:
     Atšaukti
   my_projects: 'Mano bendrinami projektai'
   following: 'Naujienos iš žmonių, kuriuos sekate'
+  liked: 'Patikę projektai'
   trending: 'Populiarėjantys projektai'
   popular: 'Populiarūs projektai'
   random: 'Atsitiktiniai projektai'

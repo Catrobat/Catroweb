@@ -155,6 +155,7 @@ project:
     Utzi
   my_projects: Nire proiektuak
   following: 'Jarraitzen duzun jendearen berriak'
+  liked: 'Gustuko proiektuak'
   trending: 'Joerako proiektuak'
   popular: 'Proiektu ezagunak'
   random: 'Ausazko proiektuak'

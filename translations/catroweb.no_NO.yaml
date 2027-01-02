@@ -155,6 +155,7 @@ project:
     Avbryt
   my_projects: Mine prosjekter
   following: 'Nytt fra personer du følger'
+  liked: 'Prosjekter du liker'
   trending: 'Populære nå'
   popular: 'Populære prosjekter'
   random: 'Tilfeldige prosjekter'

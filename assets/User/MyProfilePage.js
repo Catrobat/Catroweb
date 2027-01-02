@@ -41,7 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
   new OwnProfile(baseUrl).initializeAll()
   new VerifyAccountHandler().init()
   initProfileAchievements()
-  initOwnProjectList(ownProjects)
+  initProjectList(ownProjects, 'user-projects', '/api/projects/user')
+  initLikedProjects()
 
   // Appeal button for suspended accounts
   const appealBtn = document.getElementById('btn-appeal-user')
@@ -463,16 +464,30 @@ function initProfileAchievements() {
     })
 }
 
-function initOwnProjectList(container) {
-  const baseUrl = container.dataset.baseUrl
-  const theme = container.dataset.theme
-  const emptyMessage = container.dataset.emptyMessage
+// Loaded when the tab is opened for the first time: most visits to the profile don't need this list.
+function initLikedProjects() {
+  const tab = document.getElementById('liked-projects-tab')
+  const tabBar = tab.closest('md-tabs')
+  const load = () => {
+    if (tabBar.activeTab !== tab) return
+    tabBar.removeEventListener('change', load)
+    initProjectList(
+      document.getElementById('liked-projects'),
+      'liked',
+      '/api/projects?category=liked',
+    )
+  }
+  tabBar.addEventListener('change', load)
+}
+
+function initProjectList(container, category, path) {
+  const { baseUrl, theme, property, emptyMessage } = container.dataset
 
   new ProjectList(
     container,
-    'user-projects',
-    `${baseUrl}/api/projects/user`,
-    container.dataset.property,
+    category,
+    `${baseUrl}${path}`,
+    property,
     theme,
     30,
     emptyMessage,

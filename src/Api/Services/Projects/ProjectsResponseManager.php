@@ -358,6 +358,20 @@ class ProjectsResponseManager extends AbstractResponseManager
 
   /**
    * @param array<Project>                    $projects
+   * @param array<string, \DateTimeInterface> $liked_at by project id
+   */
+  public function createLikedProjectsKeysetResponse(array $projects, array $liked_at, int $limit, ?string $attributes = null): ProjectsListResponse
+  {
+    return $this->finalizeProjectsKeysetResponse(
+      $projects,
+      $limit,
+      $attributes,
+      fn (Project $last, string $last_id): string => $this->encodeDateKeysetCursor($liked_at[$last_id], $last_id),
+    );
+  }
+
+  /**
+   * @param array<Project>                    $projects
    * @param callable(Project, string): string $build_cursor
    */
   private function finalizeProjectsKeysetResponse(array $projects, int $limit, ?string $attributes, callable $build_cursor): ProjectsListResponse

@@ -155,6 +155,7 @@ project:
     Mégse
   my_projects: 'Megosztott projektjeim'
   following: 'Újdonságok azoktól, akiket követsz'
+  liked: 'Kedvelt projektek'
   trending: 'Felkapott projektek'
   popular: 'Népszerű projektek'
   random: 'Véletlenszerű projektek'

@@ -609,6 +609,14 @@ class ProjectManager
   }
 
   /**
+   * @return array{projects: list<Project>, liked_at: array<string, \DateTimeInterface>}
+   */
+  public function getLikedProjectsKeyset(string $user_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null, ?string $tag = null, ?string $extension = null): array
+  {
+    return $this->project_repository->getLikedProjectsKeyset($user_id, $flavor, $max_version, $limit, $cursor_date, $cursor_id, $this->getCurrentMinorId(), $tag, $extension);
+  }
+
+  /**
    * @return Project[]
    */
   public function getProjectsUsingBrickKeyset(string $brick_type, int $limit, ?int $cursor_downloads = null, ?string $cursor_id = null): array

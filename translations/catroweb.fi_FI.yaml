@@ -155,6 +155,7 @@ project:
     Peruuta
   my_projects: Jakamani projektit
   following: 'Uutta seuraamiltasi henkilöiltä'
+  liked: 'Tykätyt projektit'
   trending: Nousussa olevat projektit
   popular: Suositut projektit
   random: Satunnaiset projektit
