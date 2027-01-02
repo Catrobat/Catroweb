@@ -265,7 +265,13 @@ export default class extends Controller {
     }
 
     if (response.status === 201) {
-      const comment = await response.json()
+      let comment
+      try {
+        comment = await response.json()
+      } catch {
+        this.snack(this.element.dataset.transError)
+        return
+      }
       if (comment.parent_id) {
         const replies = document.querySelector(
           `#comment-${CSS.escape(comment.parent_id)} .docs-comments__replies`,
