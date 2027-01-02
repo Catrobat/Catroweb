@@ -129,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let request
     let nextCursor = null
+    let failedAppend = null
     const displayedIds = new Set()
 
     async function load(append = false) {
@@ -171,11 +172,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         updateTabCounts(page.total_followers, page.total_following)
         nextCursor = cursor
+        failedAppend = null
+        loadMore.textContent = container.dataset.loadMore
         loadMore.hidden = !nextCursor
       } catch (error) {
         if (current.signal.aborted) return
         console.error('Failed to load follower data:', error)
         removeSkeletons(cards)
+        // Retry the failed operation, including the initial load or a full list refresh.
+        failedAppend = append
+        loadMore.textContent = container.dataset.tryAgain
+        loadMore.hidden = false
         showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
       } finally {
         if (request === current) {
@@ -185,7 +192,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    loadMore.addEventListener('click', () => load(true))
+    loadMore.addEventListener('click', () => {
+      if (!request) load(failedAppend ?? true)
+    })
     return load
   }
 
