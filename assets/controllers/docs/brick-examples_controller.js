@@ -31,8 +31,9 @@ export default class extends Controller {
     if (!card?.dataset.id) return
     event.preventDefault()
     this.playerTarget.hidden = false
-    this.playerTarget.querySelector('iframe').src =
-      `${this.playerOriginValue}/#${encodeURIComponent(card.dataset.id)}`
+    const iframe = this.playerTarget.querySelector('iframe')
+    iframe.src = `${this.playerOriginValue}/#${encodeURIComponent(card.dataset.id)}`
     this.playerTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    iframe.focus()
   }
 }
