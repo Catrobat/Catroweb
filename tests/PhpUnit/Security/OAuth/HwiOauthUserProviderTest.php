@@ -7,6 +7,7 @@ namespace Tests\PhpUnit\Security\OAuth;
 use App\DB\Entity\RefreshToken;
 use App\DB\Entity\User\User;
 use App\Security\OAuth\HwiOauthUserProvider;
+use App\Security\SuspendedUserChecker;
 use App\User\Achievements\AchievementManager;
 use App\User\UserManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -230,6 +231,118 @@ json;
         $this->assertSame('The sign-in provider did not provide an email address.', $exception->getMessage());
       }
     }
+  }
+
+  public function testSignInRefusesEmptyProviderId(): void
+  {
+    $this->createUserWithRefreshToken('nullproviderid', 'nullproviderid@localhost.org', true);
+
+    foreach (['', '   '] as $empty_id) {
+      try {
+        $this->object->loadUserByOAuthUserResponse($this->googleResponse($empty_id, 'other-empty-id@localhost.org'));
+        $this->fail('an empty provider id must be refused');
+      } catch (CustomUserMessageAccountStatusException $exception) {
+        $this->assertSame('The sign-in provider did not provide a user id.', $exception->getMessage());
+      }
+    }
+
+    $this->entityManager()->clear();
+    $reloaded = $this->user_manager->findUserByUsername('nullproviderid');
+    $this->assertInstanceOf(User::class, $reloaded);
+    $this->assertNull($reloaded->getGoogleId());
+  }
+
+  public function testSignInDoesNotClaimOrLinkADisabledUnverifiedAccount(): void
+  {
+    $disabled = $this->createUserWithRefreshToken('disabledunv', 'disabledunv@localhost.org', false);
+    $disabled->setEnabled(false);
+    $disabled->setMinor(true);
+    $disabled->setConsentStatus('pending');
+    $disabled->setParentEmail('parent-disabled@localhost.org');
+    $this->user_manager->updateUser($disabled);
+
+    $result = $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-disabled-unv', 'disabledunv@localhost.org'));
+
+    $this->assertInstanceOf(User::class, $result);
+    $this->assertSame($disabled->getId(), $result->getId());
+    $this->assertFalse($result->isEnabled());
+
+    $this->entityManager()->clear();
+    $reloaded = $this->user_manager->findUserByUsername('disabledunv');
+    $this->assertInstanceOf(User::class, $reloaded);
+    $this->assertNull($reloaded->getGoogleId());
+    $this->assertNull($reloaded->getGoogleAccessToken());
+    $this->assertFalse($reloaded->isVerified());
+    $this->assertTrue($reloaded->isMinor());
+    $this->assertSame('pending', $reloaded->getConsentStatus());
+    $this->assertSame('parent-disabled@localhost.org', $reloaded->getParentEmail());
+    $this->assertTrue($this->user_manager->isPasswordValid($reloaded, 'squatter-password'));
+  }
+
+  public function testSignInDoesNotLinkADisabledVerifiedAccount(): void
+  {
+    $disabled = $this->createUserWithRefreshToken('disabledver', 'disabledver@localhost.org', true);
+    $disabled->setEnabled(false);
+    $this->user_manager->updateUser($disabled);
+
+    $result = $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-disabled-ver', 'disabledver@localhost.org'));
+
+    $this->assertInstanceOf(User::class, $result);
+    $this->assertSame($disabled->getId(), $result->getId());
+
+    $this->entityManager()->clear();
+    $reloaded = $this->user_manager->findUserByUsername('disabledver');
+    $this->assertInstanceOf(User::class, $reloaded);
+    $this->assertNull($reloaded->getGoogleId());
+    $this->assertNull($reloaded->getGoogleAccessToken());
+  }
+
+  public function testSignInRefusesToClaimOrLinkASuspendedUnverifiedAccount(): void
+  {
+    $suspended = $this->createUserWithRefreshToken('suspendedunv', 'suspendedunv@localhost.org', false);
+    $suspended->setProfileHidden(true);
+    $suspended->setMinor(true);
+    $suspended->setConsentStatus('pending');
+    $suspended->setParentEmail('parent-suspended@localhost.org');
+    $this->user_manager->updateUser($suspended);
+
+    try {
+      $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-suspended-unv', 'suspendedunv@localhost.org'));
+      $this->fail('linking a suspended account must be refused');
+    } catch (CustomUserMessageAccountStatusException $exception) {
+      $this->assertSame(SuspendedUserChecker::MESSAGE_KEY, $exception->getMessageKey());
+    }
+
+    $this->entityManager()->clear();
+    $reloaded = $this->user_manager->findUserByUsername('suspendedunv');
+    $this->assertInstanceOf(User::class, $reloaded);
+    $this->assertNull($reloaded->getGoogleId());
+    $this->assertNull($reloaded->getGoogleAccessToken());
+    $this->assertFalse($reloaded->isVerified());
+    $this->assertTrue($reloaded->isMinor());
+    $this->assertSame('pending', $reloaded->getConsentStatus());
+    $this->assertSame('parent-suspended@localhost.org', $reloaded->getParentEmail());
+    $this->assertTrue($this->user_manager->isPasswordValid($reloaded, 'squatter-password'));
+  }
+
+  public function testSignInRefusesToLinkASuspendedVerifiedAccount(): void
+  {
+    $suspended = $this->createUserWithRefreshToken('suspendedver', 'suspendedver@localhost.org', true);
+    $suspended->setProfileHidden(true);
+    $this->user_manager->updateUser($suspended);
+
+    try {
+      $this->object->loadUserByOAuthUserResponse($this->googleResponse('google-suspended-ver', 'suspendedver@localhost.org'));
+      $this->fail('linking a suspended account must be refused');
+    } catch (CustomUserMessageAccountStatusException $exception) {
+      $this->assertSame(SuspendedUserChecker::MESSAGE_KEY, $exception->getMessageKey());
+    }
+
+    $this->entityManager()->clear();
+    $reloaded = $this->user_manager->findUserByUsername('suspendedver');
+    $this->assertInstanceOf(User::class, $reloaded);
+    $this->assertNull($reloaded->getGoogleId());
+    $this->assertNull($reloaded->getGoogleAccessToken());
   }
 
   public function testSignInKeepsTheCredentialsOfAVerifiedAccount(): void
