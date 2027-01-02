@@ -155,6 +155,7 @@ project:
     Cancelar
   my_projects: Mis proyectos
   following: 'Nuevo de personas a las que sigues'
+  liked: 'Proyectos que te gustan'
   trending: 'Proyectos en tendencia'
   popular: 'Proyectos populares'
   random: 'Proyectos aleatorios'

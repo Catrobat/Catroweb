@@ -155,6 +155,7 @@ project:
     I-cancel
   my_projects: 'Mga ibinahagi kong proyekto'
   following: 'Bago mula sa mga taong sinusundan mo'
+  liked: 'Mga nagustuhang proyekto'
   trending: 'Mga trending na proyekto'
   popular: 'Mga sikat na proyekto'
   random: 'Mga random na proyekto'

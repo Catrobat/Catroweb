@@ -155,6 +155,7 @@ project:
     Hủy
   my_projects: 'Dự án mình đã chia sẻ'
   following: 'Mới từ những người bạn theo dõi'
+  liked: 'Dự án đã thích'
   trending: 'Dự án thịnh hành'
   popular: 'Dự án phổ biến'
   random: 'Dự án ngẫu nhiên'

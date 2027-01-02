@@ -164,6 +164,7 @@ project:
     Cancel
   my_projects: My shared projects
   following: 'New from people you follow'
+  liked: 'Liked projects'
   trending: Trending projects
   popular: Popular projects
   random: Random projects

@@ -155,6 +155,7 @@ project:
     Avbryt
   my_projects: Mina projekt
   following: 'Nytt från personer du följer'
+  liked: 'Gillade projekt'
   trending: 'Trendande projekt'
   popular: 'Populära projekt'
   random: 'Slumpade projekt'

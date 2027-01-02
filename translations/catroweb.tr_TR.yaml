@@ -155,6 +155,7 @@ project:
     İptal
   my_projects: Projelerim
   following: 'Takip ettiğiniz kişilerden yeniler'
+  liked: 'Beğenilen projeler'
   trending: Trend projeler
   popular: Popüler projeler
   random: Rastgele projeler

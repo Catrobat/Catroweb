@@ -155,6 +155,7 @@ project:
     İmtina et
   my_projects: Layihələrim
   following: 'İzlədiyiniz şəxslərdən yenilər'
+  liked: 'Bəyəndiyin layihələr'
   trending: 'Trend layihələr'
   popular: 'Populyar layihələr'
   random: 'Təsadüfi layihələr'

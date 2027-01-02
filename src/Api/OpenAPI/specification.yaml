@@ -4678,6 +4678,7 @@ components:
         enum:
           - 'recent'
           - 'following'
+          - 'liked'
           - 'random'
           - 'most_viewed'
           - 'most_downloaded'

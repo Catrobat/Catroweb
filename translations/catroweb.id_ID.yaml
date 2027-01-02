@@ -138,6 +138,7 @@ project:
   deleteAccountConfirmation: "Hapus akun?\nApakah kamu yakin ingin menghapus akunmu? Ini juga akan menghapus proyek dan komentar yang sudah kamu unggah!\nTindakanmu tidak bisa dipulihkan!\nYa, hapus!\nBatal\n"
   my_projects: Proyek saya
   following: 'Baru dari orang yang Anda ikuti'
+  liked: 'Proyek yang disukai'
   trending: 'Proyek yang sedang tren'
   popular: 'Proyek populer'
   random: 'Proyek acak'

@@ -8,6 +8,7 @@ use App\Admin\System\FeatureFlag\FeatureFlagManager;
 use App\DB\Entity\Project\Extension;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Project\ProjectBrickUsage;
+use App\DB\Entity\Project\ProjectLike;
 use App\DB\Entity\Project\Scratch\ScratchProjectRemixRelation;
 use App\DB\Entity\User\Comment\UserComment;
 use App\Utils\ElasticsearchPagination;
@@ -274,18 +275,7 @@ class ProjectRepository extends ServiceEntityRepository
     $qb = $this->createQueryAllBuilder();
     $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
     $this->excludeNotForKidsOfOthers($qb, $minor_id);
-
-    if (null !== $tag && '' !== $tag) {
-      $qb->innerJoin('e.tags', 'tag_filter', Join::WITH, 'tag_filter.internal_title = :tag')
-        ->setParameter('tag', $tag)
-      ;
-    }
-
-    if (null !== $extension && '' !== $extension) {
-      $qb->innerJoin('e.extensions', 'ext_filter', Join::WITH, 'ext_filter.internal_title = :filter_extension')
-        ->setParameter('filter_extension', $extension)
-      ;
-    }
+    $this->filterByTagAndExtension($qb, $tag, $extension);
 
     $sort_field = match ($order_by) {
       'views' => 'e.views',
@@ -323,6 +313,45 @@ class ProjectRepository extends ServiceEntityRepository
     $qb->setMaxResults($limit);
 
     return $qb->getQuery()->getResult();
+  }
+
+  /**
+   * Public projects the user reacted to, latest reaction first.
+   *
+   * @return array{projects: list<Project>, liked_at: array<string, \DateTimeInterface>} liked_at by project id
+   */
+  public function getLikedProjectsKeyset(string $user_id, ?string $flavor, string $max_version, int $limit, ?\DateTimeInterface $cursor_date = null, ?string $cursor_id = null, ?string $minor_id = null, ?string $tag = null, ?string $extension = null): array
+  {
+    $qb = $this->createQueryAllBuilder();
+    $qb = $this->excludeUnavailableAndPrivateProjects($qb, $flavor, $max_version);
+    $this->excludeNotForKidsOfOthers($qb, $minor_id);
+    $this->filterByTagAndExtension($qb, $tag, $extension);
+
+    // One row per reaction type: only the latest one counts, or a project would fill several rows of a page.
+    $newer_like = 'SELECT 1 FROM '.ProjectLike::class.' newer WHERE newer.project = l.project AND newer.user = l.user'
+      .' AND (newer.created_at > l.created_at OR (newer.created_at = l.created_at AND newer.type > l.type))';
+
+    $qb->addSelect('l.created_at AS liked_at')
+      ->innerJoin(ProjectLike::class, 'l', Join::WITH, 'l.project = e AND l.user = :user_id')
+      ->andWhere($qb->expr()->not($qb->expr()->exists($newer_like)))
+      ->setParameter('user_id', $user_id)
+      ->orderBy('l.created_at', \SortDirection::Descending)
+      ->addOrderBy('e.id', \SortDirection::Descending)
+    ;
+    $this->applyKeysetCursor($qb, 'l.created_at', $cursor_date, $cursor_id);
+    $qb->setMaxResults($limit);
+
+    /** @var list<array{0: Project, liked_at: \DateTimeInterface}> $rows */
+    $rows = $qb->getQuery()->getResult();
+
+    $projects = [];
+    $liked_at = [];
+    foreach ($rows as $row) {
+      $projects[] = $row[0];
+      $liked_at[(string) $row[0]->getId()] = $row['liked_at'];
+    }
+
+    return ['projects' => $projects, 'liked_at' => $liked_at];
   }
 
   /**
@@ -636,6 +665,21 @@ class ProjectRepository extends ServiceEntityRepository
     $qb->andWhere('e.not_for_kids = 0 OR e.user = :minor_id')
       ->setParameter('minor_id', $minor_id)
     ;
+  }
+
+  private function filterByTagAndExtension(QueryBuilder $qb, ?string $tag, ?string $extension): void
+  {
+    if (null !== $tag && '' !== $tag) {
+      $qb->innerJoin('e.tags', 'tag_filter', Join::WITH, 'tag_filter.internal_title = :tag')
+        ->setParameter('tag', $tag)
+      ;
+    }
+
+    if (null !== $extension && '' !== $extension) {
+      $qb->innerJoin('e.extensions', 'ext_filter', Join::WITH, 'ext_filter.internal_title = :filter_extension')
+        ->setParameter('filter_extension', $extension)
+      ;
+    }
   }
 
   /**

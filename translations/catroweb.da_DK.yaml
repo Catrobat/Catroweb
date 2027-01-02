@@ -155,6 +155,7 @@ project:
     Annuller
   my_projects: Mine delte projekter
   following: 'Nyt fra personer, du følger'
+  liked: 'Projekter, du synes godt om'
   trending: Populære projekter lige nu
   popular: Populære projekter
   random: Tilfældige projekter

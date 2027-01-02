@@ -155,6 +155,7 @@ project:
     Cancel·la
   my_projects: Els meus projectes compartits
   following: 'Novetats de les persones que segueixes'
+  liked: 'Projectes que t''agraden'
   trending: Projectes en tendència
   popular: Projectes populars
   random: Projectes aleatoris
