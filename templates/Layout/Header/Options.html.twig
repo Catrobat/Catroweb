@@ -55,26 +55,29 @@
     <md-menu id="top-app-bar__options-menu" anchor="top-app-bar__btn-options" positioning="popover">
 
         {# Page-specific items #}
-        {% if page_context == 'project' %}
-          {{ include('Layout/Header/ProjectOptions.html.twig') }}
-        {% elseif page_context == 'studio' %}
-          <md-menu-item id="top-app-bar__btn-edit-studio"
-              class="js-studio-admin-only"
-              style="display: none"
-              data-bs-toggle="modal"
-              data-bs-target="#studio-admin-settings-modal">
-            <span slot="start" class="material-icons">edit</span>
-            <span slot="headline">{{ 'studio.details.admin_settings.title'|trans({}, 'catroweb') }}</span>
-          </md-menu-item>
-          <div id="top-app-bar__studio-report-wrapper" class="js-studio-non-admin-only">
-            {{ include('Layout/Header/StudioOptions.html.twig') }}
-          </div>
-        {% elseif page_context == 'user' %}
-          {{ include('Layout/Header/UserOptions.html.twig') }}
-        {% endif %}
+        {% set _page_options %}
+          {% if page_context == 'project' %}
+            {{ include('Layout/Header/ProjectOptions.html.twig') }}
+          {% elseif page_context == 'studio' %}
+            <md-menu-item id="top-app-bar__btn-edit-studio"
+                class="js-studio-admin-only"
+                style="display: none"
+                data-bs-toggle="modal"
+                data-bs-target="#studio-admin-settings-modal">
+              <span slot="start" class="material-icons">edit</span>
+              <span slot="headline">{{ 'studio.details.admin_settings.title'|trans({}, 'catroweb') }}</span>
+            </md-menu-item>
+            <div id="top-app-bar__studio-report-wrapper" class="js-studio-non-admin-only">
+              {{ include('Layout/Header/StudioOptions.html.twig') }}
+            </div>
+          {% elseif page_context == 'user' %}
+            {{ include('Layout/Header/UserOptions.html.twig') }}
+          {% endif %}
+        {% endset %}
 
-        {# Divider between page-specific and share items #}
-        {% if page_context in ['project', 'user', 'studio'] %}
+        {% if _page_options|trim is not empty %}
+          {{ _page_options }}
+          {# Divider between page-specific and share items #}
           <md-divider role="separator"></md-divider>
         {% endif %}
 
@@ -93,10 +96,10 @@
           <span slot="start" class="material-icons">share</span>
           <span slot="headline">{{ 'share.text'|trans({}, 'catroweb') }}</span>
         </md-menu-item>
-        {% endif %}
 
         {# Divider between share and color scheme items #}
         <md-divider role="separator"></md-divider>
+        {% endif %}
 
         {# Compact color scheme entry (always shown) #}
         <md-menu-item id="top-app-bar__btn-color-scheme"
