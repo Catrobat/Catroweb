@@ -11,7 +11,6 @@
 {% elseif not app.user.isMinor() %}
   <section id="comments" class="docs-comments"
            {{ stimulus_controller('docs--comments', {
-             docPath: doc_path,
              listUrl: path('open_api_server_comments_docspagespathcommentsget', {path: doc_path}),
              commentsUrl: path('open_api_server_comments_commentsiddelete', {id: 0})|replace({'/0': ''}),
              loginUrl: path('login'),
