@@ -274,6 +274,19 @@ consent:
     message: 'Takk! Kontoen til %username% er nå fullt aktivert.'
     continueButton: 'Oppdag prosjekter'
 parent:
+  flash:
+    invalidEmail: "Skriv inn en gyldig e-postadresse."
+    invalidLink: "Denne lenken er ugyldig eller utløpt. Be om en ny."
+    noAccounts: "Fant ingen kontoer for denne e-postadressen."
+    invalidRequest: "Ugyldig forespørsel. Prøv igjen."
+    accountNotFound: "Fant ikke kontoen."
+    sessionExpired: "Økten din er utløpt. Be om en ny lenke."
+    consentRevoked: "Samtykket for %username% er trukket tilbake. Kontoen har nå begrensede funksjoner."
+    consentGranted: "Det er gitt samtykke for %username%."
+    accountDeleted: "Kontoen til %username% er permanent slettet."
+    invalidConsentLink: "Ugyldig samtykkelenke."
+    userNotFound: "Fant ikke brukeren."
+    consentLinkExpired: "Denne samtykkelenken er ugyldig eller utløpt. Be om en ny fra siden som venter på samtykke."
   footer:
     link: 'Foreldre og foresatte'
   info:
@@ -548,7 +561,7 @@ user:
     points: 'poeng'
 api:
   comment:
-    messageTooLong: 'Kommentaren er for lang'
+    messageTooLong: 'Kommentaren din er for lang. Høyst %limit% tegn.'
   registerUser:
     emailMissing: 'E-post mangler'
     emailEmpty: 'E-post kan ikke være tom'

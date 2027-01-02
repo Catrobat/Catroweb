@@ -11,7 +11,6 @@ use App\DB\Entity\User\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
-use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @extends ServiceEntityRepository<StudioProject>
@@ -80,9 +79,23 @@ class StudioProjectRepository extends ServiceEntityRepository
     return (int) $qb->getQuery()->getSingleScalarResult();
   }
 
-  public function countStudioUserProjects(?Studio $studio, ?UserInterface $user): int
+  /**
+   * Counts the projects $user added to the studio that its project list shows $viewer.
+   */
+  public function countStudioUserProjects(?Studio $studio, ?User $user, ?User $viewer): int
   {
-    return $this->count(['studio' => $studio, 'user' => $user]);
+    $qb = $this->getEntityManager()->createQueryBuilder()
+      ->select('COUNT(sp.id)')
+      ->from(StudioProject::class, 'sp')
+      ->join('sp.project', 'p')
+      ->where('sp.studio = :studio')
+      ->andWhere('sp.user = :user')
+      ->setParameter('studio', $studio)
+      ->setParameter('user', $user)
+    ;
+    self::applyViewerVisibility($qb, $viewer);
+
+    return (int) $qb->getQuery()->getSingleScalarResult();
   }
 
   /**

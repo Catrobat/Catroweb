@@ -67,6 +67,8 @@ public final class Rewrite {
 			Map.entry("android/location/Location", "org/catrobat/web/android/Location"),
 			Map.entry("android/os/Vibrator", "org/catrobat/web/android/Vibrator"),
 			Map.entry("android/media/MediaRecorder", "org/catrobat/web/android/MediaRecorder"),
+			Map.entry("org/billthefarmer/mididriver/MidiDriver", "org/catrobat/web/android/MidiDriver"),
+			Map.entry("org/billthefarmer/mididriver/MidiDriver$OnMidiStartListener", "org/catrobat/web/android/MidiDriver$OnMidiStartListener"),
 			Map.entry("org/catrobat/catroid/web/WebConnectionHolder", "org/catrobat/web/catroid/WebConnectionHolder"),
 			Map.entry("org/catrobat/catroid/web/WebConnection", "org/catrobat/web/catroid/WebConnection"),
 			Map.entry("org/catrobat/catroid/web/WebConnection$WebRequestListener", "org/catrobat/web/catroid/WebConnection$WebRequestListener"),
@@ -263,9 +265,10 @@ public final class Rewrite {
 					"registerConverterDynamically"));
 
 	/**
-	 * Like REDIRECT, but only for calls from one Catroid class (and its inner classes), as "caller>owner.name+desc":
+	 * Like REDIRECT, but only for calls from one class (and its inner classes), as "caller>owner.name+desc":
 	 * the loudness sensor polls the microphone with a Handler, which elsewhere stays the mockable one, the vibrate
-	 * brick finds Catroid's VibrationManager through a StageActivity, and the colour sensors' viewport gets a size.
+	 * brick finds Catroid's VibrationManager through a StageActivity, the colour sensors' viewport gets a size, and
+	 * XStream skips a slow check.
 	 */
 	static final Map<String, String> CALLER_REDIRECT = Map.ofEntries(
 			Map.entry("org/catrobat/catroid/formulaeditor/SensorLoudness>android/os/Handler.postDelayed(Ljava/lang/Runnable;J)Z",
@@ -277,6 +280,8 @@ public final class Rewrite {
 					"applyColorViewport"),
 			Map.entry("org/catrobat/catroid/sensing/ColorAtXYDetection>com/badlogic/gdx/utils/viewport/Viewport.apply()V",
 					"applyColorViewport"),
+			Map.entry("com/thoughtworks/xstream/core/JVM>java/text/SimpleDateFormat.parse(Ljava/lang/String;)Ljava/util/Date;",
+					"skipTimeZoneCheck"),
 			Map.entry("org/catrobat/catroid/content/bricks/AskSpeechBrick>org/catrobat/catroid/content/bricks/Brick$ResourcesSet"
 					+ ".addAll(Ljava/util/Collection;)Z", "askSpeechResources"));
 

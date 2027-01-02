@@ -50,6 +50,7 @@ use App\Admin\Users\UserDataReport\UserDataReportController;
 use App\Api\AchievementsApi;
 use App\Api\AuthenticationApi;
 use App\Api\CommentsApi;
+use App\Api\CommentsController;
 use App\Api\FollowersApi;
 use App\Api\FollowersController;
 use App\Api\JobsApi;
@@ -60,6 +61,7 @@ use App\Api\ProjectsApi;
 use App\Api\SearchApi;
 use App\Api\Services\OverwriteController;
 use App\Api\StudiosApi;
+use App\Api\StudiosController;
 use App\Api\TranslationApi;
 use App\Api\UsersApi;
 use App\Api\UtilityApi;
@@ -170,6 +172,11 @@ return static function (ContainerConfigurator $containerConfigurator): void {
   // Import OpenAPI service definitions from YAML
   $containerConfigurator->import(__DIR__.'/../src/Api/OpenAPI/Server/Resources/config/services.yaml');
   $services->get('open_api_server.controller.followers')->class(FollowersController::class);
+
+  // A plain message for a too long comment instead of the validator's generic one
+  foreach (['comments' => CommentsController::class, 'studios' => StudiosController::class] as $name => $class) {
+    $services->get('open_api_server.controller.'.$name)->class($class)->call('setTranslator', [service('translator')]);
+  }
 
   // Register additional vendor classes as services
   $services->set(UuidGenerator::class);

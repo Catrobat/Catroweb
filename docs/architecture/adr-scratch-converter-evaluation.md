@@ -46,6 +46,10 @@ Scratch is served from Share without converting again.
 - **Pen color:** Pocket Code only sets a pen's red, green and blue. A sprite that changes its pen's color, saturation or
   brightness remembers them in its own variables and calculates red, green and blue from them. Transparency remains
   unsupported.
+- **Letters of numbers:** every number Pocket Code calculates is a double, and its "letter" and "length" read 42 as
+  "42.0". A variable is cut to its length, which Pocket Code counts right below 10 million, and a calculation is joined
+  with an empty text, which leaves the ".0" out. A custom block that reads the letters of an input gets a number as text,
+  so text such as "2.50" passes through it unchanged. The block can still calculate with it.
 - **Variable monitors:** visible saved variable monitors are restored at their saved positions, including
   Scratch 2 watchers. Default monitors show the variable name and live value; large monitors show the value.
   Show/hide-variable blocks refer to the same displayed monitor. List monitors remain unsupported.
@@ -92,4 +96,7 @@ header, bracket placement and costume padding offline.
 - Scratch 1.4 projects are rejected.
 - Some text engines built from custom blocks (Paper Minecraft's settings values) don't render yet.
 - Scratch compares strings case-insensitively; Pocket Code compares them case-sensitively (broadcasts are matched).
+- "Letter of" doesn't read numbers from 10 million on right, because Java writes 12345678 as 1.2345678E7. A list item with
+  the text "2.50" is read as "2.5". So is a backdrop of that name in a sprite, which gets the name through a variable that
+  stores it as a number.
 - The start-up takes a frame per generated brick, so projects with long saved lists start a few seconds late.

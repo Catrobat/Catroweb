@@ -228,8 +228,8 @@ final readonly class ScanContentImagesHandler
     }
 
     $project = $this->entity_manager->find(Project::class, $content_id);
-    if (null === $project) {
-      return []; // deleted meanwhile
+    if (null === $project || !$project->getVisible()) {
+      return []; // deleted or removed meanwhile: nothing to queue for a moderator
     }
 
     // The screenshot shown on the site first (it may have been replaced via the API), then the project's own.

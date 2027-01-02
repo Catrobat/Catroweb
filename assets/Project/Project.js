@@ -6,7 +6,6 @@ import '@material/web/menu/menu-item.js'
 import '@material/web/menu/menu.js'
 import ProjectApi from '../Api/ProjectApi'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
-import { redirect } from '../Components/RedirectButton'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import {
   accountState403Message,
@@ -83,18 +82,6 @@ export const Project = (config) => {
       fragment.appendChild(document.createTextNode(line))
     })
   }
-
-  // -------------------------- Redirect Buttons
-  document.querySelectorAll('.js-redirect-button').forEach((button) => {
-    button.addEventListener('click', (e) => {
-      redirect(
-        e.currentTarget.dataset.url,
-        e.currentTarget.dataset.buttonId,
-        e.currentTarget.dataset.spinnerId,
-        e.currentTarget.dataset.iconId,
-      )
-    })
-  })
 
   // -------------------------- Download
   const activeDownloads = {}
@@ -1007,6 +994,9 @@ document.addEventListener('DOMContentLoaded', () => {
             existing.remove()
           }
         }
+
+        const detailsNfk = document.getElementById('details-not-for-kids')
+        if (detailsNfk) detailsNfk.classList.toggle('d-none', !newValue)
 
         showSnackbar(
           '#share-snackbar',

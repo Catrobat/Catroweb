@@ -24,10 +24,11 @@ class UserPostUpdateEntityListener
    */
   public function postUpdate(User $user, PostUpdateEventArgs $args): void
   {
+    // Run before achievement unlocks: AchievementManager::unlockAchievement() flushes and empties the change set.
+    $this->resetEmailVerificationOnEmailPropertyUpdate($user, $args->getObjectManager());
+
     $this->achievement_manager->unlockAchievementPerfectProfile($user);
     $this->achievement_manager->unlockAchievementBronzeUser($user);
-
-    $this->resetEmailVerificationOnEmailPropertyUpdate($user, $args->getObjectManager());
   }
 
   protected function resetEmailVerificationOnEmailPropertyUpdate(User $user, EntityManagerInterface $entity_manager): void

@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
@@ -51,6 +53,8 @@ final class MediaLibraryApiTest extends TestCase
 
   protected Stub&MediaLibraryApiFacade $facade;
 
+  protected RequestStack $request_stack;
+
   /**
    * @throws Exception
    */
@@ -64,8 +68,8 @@ final class MediaLibraryApiTest extends TestCase
       static fn (array $criteria): ?Flavor => 'pocketcode' === ($criteria['name'] ?? null) ? $pocketcode : null
     );
     $no_limit = new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage());
-    $request_stack = new \Symfony\Component\HttpFoundation\RequestStack();
-    $this->api = new MediaLibraryApi($this->facade, $flavor_repository, $no_limit, $request_stack);
+    $this->request_stack = new RequestStack();
+    $this->api = new MediaLibraryApi($this->facade, $flavor_repository, $no_limit, $this->request_stack);
   }
 
   // ==================== mediaLibraryGet Tests ====================
@@ -166,7 +170,6 @@ final class MediaLibraryApiTest extends TestCase
     $loader->method('getCategories')->willReturn([]);
 
     $response_manager = $this->createStub(MediaLibraryResponseManager::class);
-    $response_manager->method('sanitizeLocale')->willReturn('en');
     $response_manager->method('getCachedResponse')->willReturn(null);
     $categories_response = $this->createStub(MediaCategoriesListResponse::class);
     $response_manager->method('createCategoriesResponse')->willReturn($categories_response);
@@ -178,6 +181,55 @@ final class MediaLibraryApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_OK, $response_code);
     $this->assertInstanceOf(MediaCategoriesListResponse::class, $response);
+  }
+
+  #[Group('unit')]
+  public function testMediaCategoriesGetCachesByRequestLocale(): void
+  {
+    $read_keys = [];
+    $write_keys = [];
+    $loader = $this->createStub(MediaLibraryApiLoader::class);
+    $loader->method('getCategoriesKeyset')->willReturn([]);
+
+    $response_manager = $this->createMock(MediaLibraryResponseManager::class);
+    $response_manager->expects($this->never())->method('sanitizeLocale');
+    $response_manager->expects($this->exactly(3))->method('getCachedResponse')
+      ->willReturnCallback(static function (string $key) use (&$read_keys): null {
+        $read_keys[] = $key;
+
+        return null;
+      })
+    ;
+    $response_manager->expects($this->exactly(3))->method('cacheResponse')
+      ->willReturnCallback(static function (string $key) use (&$write_keys): void {
+        $write_keys[] = $key;
+      })
+    ;
+    $response_manager->method('createCategoriesKeysetResponse')->willReturn(new MediaCategoriesListResponse());
+
+    $this->facade->method('getLoader')->willReturn($loader);
+    $this->facade->method('getResponseManager')->willReturn($response_manager);
+
+    foreach (['en', 'de_DE', 'en'] as $request_locale) {
+      $request = Request::create('/api/media/categories', 'GET');
+      $request->setLocale($request_locale);
+      $this->request_stack->push($request);
+
+      try {
+        $response_code = 0;
+        $response_headers = [];
+        $this->api->mediaCategoriesGet('fr-FR', 20, null, $response_code, $response_headers);
+        $this->assertSame(Response::HTTP_OK, $response_code);
+      } finally {
+        $this->request_stack->pop();
+      }
+    }
+
+    $this->assertSame($read_keys, $write_keys);
+    $this->assertNotSame($read_keys[0], $read_keys[1]);
+    $this->assertSame($read_keys[0], $read_keys[2]);
+    $this->assertSame('mediaCategoriesGet_en_20_', $read_keys[0]);
+    $this->assertSame('mediaCategoriesGet_de_DE_20_', $read_keys[1]);
   }
 
   // ==================== mediaCategoriesPost Tests ====================

@@ -67,7 +67,9 @@ function createView(t, fetch) {
     'code-view-toggle': {
       addEventListener: (event, callback) => buttonEvents.set(event, callback),
       querySelector: () => chevron,
-      setAttribute() {},
+      setAttribute(name, value) {
+        this[name] = value
+      },
     },
   }
   const retryButton = {
@@ -86,6 +88,7 @@ function createView(t, fetch) {
   initialize()
   const click = (target) => panelEvents.get('click')({ currentTarget: panel, target })
   return {
+    chevron,
     panel,
     click,
     toggleButton: elements['code-view-toggle'],
@@ -123,6 +126,17 @@ test('Code View links each object tab to its own named panel', async (t) => {
     assert.equal(tabIndex, selected === 'true' ? '0' : '-1')
     assert.ok(innerHTML.includes(`role="tabpanel" id="${panelId}" aria-labelledby="${tabId}"`))
   }
+})
+
+test('the Code View toggle changes aria-expanded but not the arrow icon', async (t) => {
+  const view = createView(t, async () => success())
+
+  await view.toggle()
+  assert.equal(view.toggleButton['aria-expanded'], 'true')
+  assert.equal(view.chevron.textContent, 'expand_more')
+  await view.toggle()
+  assert.equal(view.toggleButton['aria-expanded'], 'false')
+  assert.equal(view.chevron.textContent, 'expand_more')
 })
 
 test('reopening the code view during loading reuses the pending request', async (t) => {

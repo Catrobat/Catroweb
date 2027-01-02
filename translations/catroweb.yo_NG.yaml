@@ -257,6 +257,19 @@ consent:
     message: "O ṣé! Àkáǹtì %username% ti ṣiṣẹ́ ní kíkún báyìí."
     continueButton: "Ṣàwárí àwọn iṣẹ́"
 parent:
+  flash:
+    invalidEmail: "Jọ̀wọ́ tẹ àdírẹ́sì ímeèlì tó péye sí i."
+    invalidLink: "Ìjápọ̀ yìí kò péye tàbí ó ti parí àkókò. Jọ̀wọ́ béèrè fún tuntun."
+    noAccounts: "A kò rí àkáǹtì kankan fún àdírẹ́sì ímeèlì yìí."
+    invalidRequest: "Ìbéèrè tí kò péye. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i."
+    accountNotFound: "A kò rí àkáǹtì náà."
+    sessionExpired: "Àkókò ìjókòó rẹ ti parí. Jọ̀wọ́ béèrè fún ìjápọ̀ tuntun."
+    consentRevoked: "A ti fagilé ìfọwọ́sí fún %username%. Iṣẹ́ àkáǹtì náà ti ní ìdíwọ̀n báyìí."
+    consentGranted: "A ti fún %username% ní ìfọwọ́sí."
+    accountDeleted: "A ti pa àkáǹtì %username% rẹ́ pátápátá."
+    invalidConsentLink: "Ìjápọ̀ ìfọwọ́sí tí kò péye."
+    userNotFound: "A kò rí oníṣe náà."
+    consentLinkExpired: "Ìjápọ̀ ìfọwọ́sí yìí kò péye tàbí ó ti parí àkókò. Jọ̀wọ́ béèrè fún tuntun láti ojú-ìwé tó ń dúró de ìfọwọ́sí."
   footer:
     link: "Àwọn Òbí & Alágbàtọ́"
   info:
@@ -526,7 +539,7 @@ user:
     points: 'àmì'
 api:
   comment:
-    messageTooLong: 'Ọ̀rọ̀ ìwòye gùn jù'
+    messageTooLong: 'Ọ̀rọ̀ ìwòye rẹ gùn jù. Àmì %limit% ló pọ̀ jù.'
   registerUser:
     emailMissing: "Ímeèlì kò sí"
     emailEmpty: "Ímeèlì kò lè ṣófo"

@@ -122,8 +122,10 @@ class MediaLibraryApi extends AbstractApiController implements MediaLibraryApiIn
       return null;
     }
 
-    $locale = $this->facade->getResponseManager()->sanitizeLocale($accept_language);
-    $cache_id = sprintf('mediaCategoriesGet_%s_%d_%s', $locale, $limit, $cursor ?? '');
+    // Category names and descriptions are translated into the request's locale (`hl` cookie first), not into the
+    // Accept-Language parameter: without it, one visitor's language is served to others.
+    $request_locale = $this->request_stack->getCurrentRequest()?->getLocale() ?? 'en';
+    $cache_id = sprintf('mediaCategoriesGet_%s_%d_%s', $request_locale, $limit, $cursor ?? '');
 
     $cached = $this->facade->getResponseManager()->getCachedResponse($cache_id);
     if (null !== $cached) {

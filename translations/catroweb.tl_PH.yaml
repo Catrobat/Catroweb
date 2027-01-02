@@ -274,6 +274,19 @@ consent:
     message: 'Salamat! Ganap nang aktibo ang account ni %username%.'
     continueButton: 'Tumuklas ng mga proyekto'
 parent:
+  flash:
+    invalidEmail: "Maglagay ng wastong email address."
+    invalidLink: "Hindi wasto o nag-expire na ang link na ito. Humiling ng bago."
+    noAccounts: "Walang nakitang account para sa email address na ito."
+    invalidRequest: "Hindi wastong kahilingan. Pakisubukang muli."
+    accountNotFound: "Hindi nahanap ang account."
+    sessionExpired: "Nag-expire na ang iyong session. Humiling ng bagong link."
+    consentRevoked: "Binawi na ang pahintulot para kay %username%. Limitado na ngayon ang magagawa ng account."
+    consentGranted: "Naibigay na ang pahintulot para kay %username%."
+    accountDeleted: "Permanente nang nabura ang account ni %username%."
+    invalidConsentLink: "Hindi wastong link ng pahintulot."
+    userNotFound: "Hindi nahanap ang user."
+    consentLinkExpired: "Hindi wasto o nag-expire na ang link ng pahintulot na ito. Humiling ng bago mula sa pahinang naghihintay ng pahintulot."
   footer:
     link: 'Mga magulang at tagapag-alaga'
   info:
@@ -548,7 +561,7 @@ user:
     points: 'puntos'
 api:
   comment:
-    messageTooLong: 'Masyadong mahaba ang komento'
+    messageTooLong: 'Masyadong mahaba ang komento mo. Hanggang %limit% karakter lang.'
   registerUser:
     emailMissing: 'Walang email'
     emailEmpty: 'Hindi maaaring walang laman ang email'

@@ -274,6 +274,19 @@ consent:
     message: "Teşekkürler! %username% kullanıcısının hesabı artık tamamen etkin."
     continueButton: "Projeleri keşfet"
 parent:
+  flash:
+    invalidEmail: "Lütfen geçerli bir e-posta adresi girin."
+    invalidLink: "Bu bağlantı geçersiz veya süresi dolmuş. Lütfen yeni bir tane isteyin."
+    noAccounts: "Bu e-posta adresine ait hesap bulunamadı."
+    invalidRequest: "Geçersiz istek. Lütfen tekrar deneyin."
+    accountNotFound: "Hesap bulunamadı."
+    sessionExpired: "Oturumunuzun süresi doldu. Lütfen yeni bir bağlantı isteyin."
+    consentRevoked: "%username% için onay geri çekildi. Hesabın işlevleri artık sınırlı."
+    consentGranted: "%username% için onay verildi."
+    accountDeleted: "%username% adlı kullanıcının hesabı kalıcı olarak silindi."
+    invalidConsentLink: "Geçersiz onay bağlantısı."
+    userNotFound: "Kullanıcı bulunamadı."
+    consentLinkExpired: "Bu onay bağlantısı geçersiz veya süresi dolmuş. Lütfen onay bekleme sayfasından yeni bir tane isteyin."
   footer:
     link: "Ebeveynler ve veliler"
   info:
@@ -547,7 +560,7 @@ user:
     points: 'puan'
 api:
   comment:
-    messageTooLong: 'Yorum çok uzun'
+    messageTooLong: 'Yorumun çok uzun. En fazla %limit% karakter.'
   registerUser:
     emailMissing: 'E-posta eksik'
     emailEmpty: 'E-posta boş olamaz'

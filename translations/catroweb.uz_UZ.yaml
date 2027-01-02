@@ -257,6 +257,19 @@ consent:
     message: "Rahmat! %username% hisobi endi toʻliq faollashtirildi."
     continueButton: "Loyihalarni kashf qilish"
 parent:
+  flash:
+    invalidEmail: "Iltimos, yaroqli elektron pochta manzilini kiriting."
+    invalidLink: "Bu havola yaroqsiz yoki muddati tugagan. Iltimos, yangisini so‘rang."
+    noAccounts: "Bu elektron pochta manzili uchun hisoblar topilmadi."
+    invalidRequest: "Noto‘g‘ri so‘rov. Iltimos, qayta urinib ko‘ring."
+    accountNotFound: "Hisob topilmadi."
+    sessionExpired: "Seansingiz muddati tugadi. Iltimos, yangi havola so‘rang."
+    consentRevoked: "%username% uchun rozilik qaytarib olindi. Hisob imkoniyatlari endi cheklangan."
+    consentGranted: "%username% uchun rozilik berildi."
+    accountDeleted: "%username% hisobi butunlay o‘chirildi."
+    invalidConsentLink: "Rozilik havolasi yaroqsiz."
+    userNotFound: "Foydalanuvchi topilmadi."
+    consentLinkExpired: "Bu rozilik havolasi yaroqsiz yoki muddati tugagan. Iltimos, rozilik kutilayotgan sahifadan yangisini so‘rang."
   footer:
     link: "Ota-onalar va vasiylar"
   info:
@@ -526,7 +539,7 @@ user:
     points: 'ball'
 api:
   comment:
-    messageTooLong: 'Izoh juda uzun'
+    messageTooLong: 'Izohing juda uzun. Ko''pi bilan %limit% ta belgi.'
   registerUser:
     emailMissing: "E-pochta koʻrsatilmagan"
     emailEmpty: "E-pochta boʻsh boʻlishi mumkin emas"

@@ -12,13 +12,14 @@ const source = readFileSync(
 const extract = (name) => source.match(new RegExp(`^function ${name}\\(.*?^\\}`, 'ms'))[0]
 
 // Renders the Join button for a logged-in non-member and returns it with everything it touches
-function setup() {
+function setup(method = 'POST') {
   const requests = []
   const snackbars = []
   let reloads = 0
+  const url = method === 'POST' ? '/api/studios/1/join' : '/api/studios/1/leave'
   const button = {
     disabled: false,
-    getAttribute: (name) => (name === 'data-url' ? '/api/studios/1/join' : 'POST'),
+    getAttribute: (name) => (name === 'data-url' ? url : method),
     addEventListener(_type, listener) {
       this.listener = listener
     },
@@ -35,7 +36,7 @@ function setup() {
   runInNewContext(
     `${extract('renderActionButton')}
 ${extract('makeAjaxRequest')}
-renderActionButton({ dataset: {} }, { is_public: true }, '', '1', true, false, false)`,
+renderActionButton({ dataset: {} }, { is_public: true }, '', '1', true, false, ${method === 'DELETE'})`,
     {
       withDisabledButton,
       escapeHtml: String,
@@ -97,4 +98,28 @@ test('a successful request reloads the page and keeps the button disabled', asyn
 
   assert.equal(reloads(), 1)
   assert.equal(button.disabled, true)
+})
+
+test('a 409 from a join request reloads the page and keeps the button disabled', async () => {
+  const { button, requests, snackbars, reloads } = setup('POST')
+
+  button.click()
+  requests[0].resolve({ ok: false, status: 409 })
+  await setImmediate()
+
+  assert.deepEqual(snackbars, [])
+  assert.equal(reloads(), 1)
+  assert.equal(button.disabled, true)
+})
+
+test('a 409 from a leave request shows a message and enables the button again', async () => {
+  const { button, requests, snackbars, reloads } = setup('DELETE')
+
+  button.click()
+  requests[0].resolve({ ok: false, status: 409 })
+  await setImmediate()
+
+  assert.deepEqual(snackbars, ['Something went wrong'])
+  assert.equal(reloads(), 0)
+  assert.equal(button.disabled, false)
 })

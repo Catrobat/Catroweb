@@ -7,6 +7,7 @@ import { withDisabledButton } from '../../Components/PendingButton'
 import { buildPictureHTML } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleStudio403 } from '../../Studio/AccountStateRefusal.js'
+import { studioPageUrl } from '../../Studio/StudioPageUrl.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -14,7 +15,6 @@ export default class extends Controller {
 
   static values = {
     membersUrl: String,
-    studioId: String,
     listElementId: String,
   }
 
@@ -120,7 +120,7 @@ export default class extends Controller {
         li.className = 'studio-banned-member d-flex align-items-center gap-3 my-2'
         const userId = encodeURIComponent(member.user_id)
         li.innerHTML = `
-          <a href="/app/user/${escapeAttr(userId)}">${escapeHtml(member.username)}</a>
+          <a href="${escapeAttr(studioPageUrl(`/user/${userId}`))}">${escapeHtml(member.username)}</a>
           <button type="button" class="btn btn-outline-primary"
                   data-action="studio--member-list#unbanMember"
                   data-url="${escapeAttr(`${this.membersUrlValue}/${userId}/unban`)}">
@@ -168,7 +168,7 @@ export default class extends Controller {
     const li = document.createElement('li')
     li.className = 'member__list-entry'
 
-    const profileUrl = `/app/user/${escapeAttr(String(member.user_id))}`
+    const profileUrl = escapeAttr(studioPageUrl(`/user/${member.user_id}`))
 
     const adminIndicator =
       member.role === 'admin'

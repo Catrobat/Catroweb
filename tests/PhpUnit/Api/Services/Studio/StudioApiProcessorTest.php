@@ -8,6 +8,7 @@ use App\Api\Services\Studio\StudioApiProcessor;
 use App\Api\Services\Studio\StudioRequestValidator;
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\Studio\StudioJoinRequest;
 use App\DB\Entity\User\User;
 use App\Moderation\AutoModerationService;
 use App\Moderation\TextSanitizer;
@@ -196,6 +197,78 @@ final class StudioApiProcessorTest extends TestCase
     );
 
     $this->assertSame('forbidden', $processor->addProject($user, $studio, 'proj-1'));
+  }
+
+  #[Group('unit')]
+  public function testJoinStudioPrivateReturnsConflictWhenJoinRequestIsRejected(): void
+  {
+    $user = $this->createStub(User::class);
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(false);
+
+    $studio_manager = $this->createMock(StudioManager::class);
+    $studio_manager->expects($this->once())
+      ->method('setJoinRequest')
+      ->with($user, $studio, StudioJoinRequest::STATUS_PENDING)
+      ->willReturn(null)
+    ;
+
+    $processor = new StudioApiProcessor(
+      $studio_manager,
+      $this->createStub(ProjectManager::class),
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(AutoModerationService::class),
+    );
+
+    $this->assertSame(StudioApiProcessor::JOIN_CONFLICT, $processor->joinStudio($user, $studio));
+  }
+
+  #[Group('unit')]
+  public function testJoinStudioPrivateReturnsOkWhenJoinRequestIsCreated(): void
+  {
+    $user = $this->createStub(User::class);
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(false);
+
+    $studio_manager = $this->createMock(StudioManager::class);
+    $studio_manager->expects($this->once())
+      ->method('setJoinRequest')
+      ->with($user, $studio, StudioJoinRequest::STATUS_PENDING)
+      ->willReturn($this->createStub(StudioJoinRequest::class))
+    ;
+
+    $processor = new StudioApiProcessor(
+      $studio_manager,
+      $this->createStub(ProjectManager::class),
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(AutoModerationService::class),
+    );
+
+    $this->assertSame(StudioApiProcessor::JOIN_OK, $processor->joinStudio($user, $studio));
+  }
+
+  #[Group('unit')]
+  public function testJoinStudioPublicReturnsNoAdminWhenStudioHasNoAdmin(): void
+  {
+    $user = $this->createStub(User::class);
+    $studio = $this->createStub(Studio::class);
+    $studio->method('isIsPublic')->willReturn(true);
+
+    $studio_manager = $this->createMock(StudioManager::class);
+    $studio_manager->expects($this->once())
+      ->method('getStudioAdmin')
+      ->with($studio)
+      ->willReturn(null)
+    ;
+
+    $processor = new StudioApiProcessor(
+      $studio_manager,
+      $this->createStub(ProjectManager::class),
+      new TextSanitizer($this->createStub(RequestStack::class), dirname(__DIR__, 5).'/config/moderation/wordlists'),
+      $this->createStub(AutoModerationService::class),
+    );
+
+    $this->assertSame(StudioApiProcessor::JOIN_NO_ADMIN, $processor->joinStudio($user, $studio));
   }
 
   private function createProcessor(): StudioApiProcessor

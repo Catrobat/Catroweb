@@ -19,6 +19,11 @@ Feature: Project translation should be cached
     And I request "GET" "/api/projects/1/translation?target_language=fr"
     Then the response status code should be "304"
 
+  Scenario: Project translation should be cached when the web server made the etag weak
+    Given I have a request header "HTTP_IF_NONE_MATCH" with value 'W/"b4e53da92e1cb7e7d7a5a288bff1449bautofr"'
+    And I request "GET" "/api/projects/1/translation?target_language=fr"
+    Then the response status code should be "304"
+
   Scenario: Project translation should not be cached when project is changed
     Given I have a request header "HTTP_IF_NONE_MATCH" with value '"different value"'
     And I request "GET" "/api/projects/1/translation?target_language=fr"

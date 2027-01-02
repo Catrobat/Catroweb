@@ -274,6 +274,19 @@ consent:
     message: 'مننه! د %username% حساب اوس په بشپړه توګه فعال دی.'
     continueButton: 'پروژې ومومه'
 parent:
+  flash:
+    invalidEmail: "مهرباني وکړه یو سم برېښنالیک پته ولیکه."
+    invalidLink: "دا لینک ناسم دی یا یې وخت تېر شوی دی. مهرباني وکړه نوی لینک وغواړه."
+    noAccounts: "د دې برېښنالیک پتې لپاره هیڅ حساب ونه موندل شو."
+    invalidRequest: "ناسمه غوښتنه. مهرباني وکړه بیا هڅه وکړه."
+    accountNotFound: "حساب ونه موندل شو."
+    sessionExpired: "ستا د ناستې وخت پای ته ورسېد. مهرباني وکړه نوی لینک وغواړه."
+    consentRevoked: "د %username% لپاره رضایت بېرته واخیستل شو. د حساب اسانتیاوې اوس محدودې دي."
+    consentGranted: "د %username% لپاره رضایت ورکړل شو."
+    accountDeleted: "د %username% حساب د تل لپاره ړنګ شو."
+    invalidConsentLink: "د رضایت ناسم لینک."
+    userNotFound: "کاروونکی ونه موندل شو."
+    consentLinkExpired: "دا د رضایت لینک ناسم دی یا یې وخت تېر شوی دی. مهرباني وکړه د رضایت د انتظار له پاڼې نوی لینک وغواړه."
   footer:
     link: 'والدین او سرپرستان'
   info:
@@ -550,7 +563,7 @@ user:
     points: 'نمرې'
 api:
   comment:
-    messageTooLong: 'تبصره ډېره اوږده ده'
+    messageTooLong: 'ستا تبصره ډېره اوږده ده. تر ټولو زیات %limit% توري.'
   registerUser:
     emailMissing: 'بریښنالیک ورک دی'
     emailEmpty: 'بریښنالیک خالي نه وي'

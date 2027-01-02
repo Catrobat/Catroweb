@@ -275,6 +275,19 @@ consent:
     message: "Ďakujeme! Účet používateľa %username% je teraz plne aktivovaný."
     continueButton: "Objavuj projekty"
 parent:
+  flash:
+    invalidEmail: "Zadaj platnú e-mailovú adresu."
+    invalidLink: "Tento odkaz je neplatný alebo vypršal. Vyžiadaj si nový."
+    noAccounts: "Pre túto e-mailovú adresu sa nenašli žiadne účty."
+    invalidRequest: "Neplatná požiadavka. Skús to znova."
+    accountNotFound: "Účet sa nenašiel."
+    sessionExpired: "Tvoja relácia vypršala. Vyžiadaj si nový odkaz."
+    consentRevoked: "Súhlas pre %username% bol odvolaný. Účet má teraz obmedzené funkcie."
+    consentGranted: "Súhlas pre %username% bol udelený."
+    accountDeleted: "Účet používateľa %username% bol natrvalo odstránený."
+    invalidConsentLink: "Neplatný odkaz na udelenie súhlasu."
+    userNotFound: "Používateľ sa nenašiel."
+    consentLinkExpired: "Tento odkaz na udelenie súhlasu je neplatný alebo vypršal. Vyžiadaj si nový na stránke čakania na súhlas."
   footer:
     link: "Rodičia a zákonní zástupcovia"
   info:
@@ -549,7 +562,7 @@ user:
     points: 'body'
 api:
   comment:
-    messageTooLong: 'Komentár je príliš dlhý'
+    messageTooLong: 'Tvoj komentár je príliš dlhý. Najviac %limit% znakov.'
   registerUser:
     emailMissing: 'Chýba e-mail'
     emailEmpty: 'E-mail nesmie byť prázdny'

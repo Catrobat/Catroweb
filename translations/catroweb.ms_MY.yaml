@@ -274,6 +274,19 @@ consent:
     message: "Terima kasih! Akaun %username% kini diaktifkan sepenuhnya."
     continueButton: "Terokai projek"
 parent:
+  flash:
+    invalidEmail: "Sila masukkan alamat e-mel yang sah."
+    invalidLink: "Pautan ini tidak sah atau telah tamat tempoh. Sila minta pautan baharu."
+    noAccounts: "Tiada akaun ditemui untuk alamat e-mel ini."
+    invalidRequest: "Permintaan tidak sah. Sila cuba lagi."
+    accountNotFound: "Akaun tidak ditemui."
+    sessionExpired: "Sesi kamu telah tamat. Sila minta pautan baharu."
+    consentRevoked: "Kebenaran untuk %username% telah ditarik balik. Fungsi akaun kini terhad."
+    consentGranted: "Kebenaran untuk %username% telah diberikan."
+    accountDeleted: "Akaun %username% telah dipadamkan secara kekal."
+    invalidConsentLink: "Pautan kebenaran tidak sah."
+    userNotFound: "Pengguna tidak ditemui."
+    consentLinkExpired: "Pautan kebenaran ini tidak sah atau telah tamat tempoh. Sila minta pautan baharu daripada halaman menunggu kebenaran."
   footer:
     link: "Ibu Bapa & Penjaga"
   info:
@@ -548,7 +561,7 @@ user:
     points: 'mata'
 api:
   comment:
-    messageTooLong: 'Komen terlalu panjang'
+    messageTooLong: 'Komen kamu terlalu panjang. Paling banyak %limit% aksara.'
   registerUser:
     emailMissing: "E-mel tiada"
     emailEmpty: "E-mel tidak boleh kosong"

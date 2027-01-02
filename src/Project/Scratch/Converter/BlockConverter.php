@@ -47,6 +47,9 @@ final class BlockConverter
   /** @var array<string, array{id: string, names: list<string>, ids: list<string>, labels: list<array{0: string, 1: string}>, warp: bool}> */
   private array $procedures = [];
 
+  /** @var array<string, array<string, true>> proccode => names of its inputs that are read letter by letter, see textInputs() */
+  private array $text_inputs = [];
+
   /** @var array<string, string> custom blocks for a sound, drum or instrument picked by a value: Scratch opcode => their proccode */
   private array $picking_blocks = [];
 
@@ -87,6 +90,7 @@ final class BlockConverter
     $this->sprite_key = $sprite_key;
     $this->remembers_pen = !$this->model->isStage($sprite_key) && self::changesPenColor($this->blocks);
     $this->procedures = $this->collectProcedures();
+    $this->text_inputs = $this->textInputs();
     $this->picking_blocks = [];
     $this->added_scripts = [];
 
@@ -913,7 +917,9 @@ final class BlockConverter
     $inputs = [];
     foreach ($procedure['ids'] as $i => $argument_id) {
       if (isset($procedure['names'][$i])) {
-        $inputs[$procedure['names'][$i]] = isset($b['inputs'][$argument_id]) ? $this->formulaOfInput($b, $argument_id, 'text') : Formula::string('');
+        $name = $procedure['names'][$i];
+        $input = isset($b['inputs'][$argument_id]) ? $this->formulaOfInput($b, $argument_id, 'text') : Formula::string('');
+        $inputs[$name] = isset($this->text_inputs[$proccode][$name]) ? $this->asText($input, to_calculate: true) : $input;
       }
     }
 
@@ -997,6 +1003,70 @@ final class BlockConverter
   }
 
   /**
+   * The inputs whose letters or length a custom block reads, itself or in a custom block it passes them on to. A
+   * calculated number goes into them as text: inside, it can't be told from the text "42.0" any more.
+   *
+   * @return array<string, array<string, true>> proccode => names of the inputs
+   */
+  private function textInputs(): array
+  {
+    $input_in = function (array $block, string $name): ?string {
+      $value = $this->blocks[$this->inputBlockId($block, $name) ?? ''] ?? [];
+
+      return 'argument_reporter_string_number' === ($value['opcode'] ?? null) ? $this->field($value, 'VALUE') : null;
+    };
+
+    $read = []; // [proccode, name of the input], or null for a value that is no input
+    $passed_on = []; // proccode => name of an input => what other custom blocks pass on to it, as in $read
+    $positions = []; // proccode => id of an input => its position
+    $seen = [];
+    foreach ($this->blocks as $hat) {
+      if ('procedures_definition' !== ($hat['opcode'] ?? null)) {
+        continue;
+      }
+
+      $proccode = $this->blocks[$this->inputBlockId($hat, 'custom_block') ?? '']['mutation']['proccode'] ?? '';
+      $ids = [$hat['next'] ?? null];
+      while ([] !== $ids) {
+        $id = array_pop($ids);
+        if (!\is_string($id) || isset($seen[$id]) || !isset($this->blocks[$id])) {
+          continue;
+        }
+
+        $seen[$id] = true;
+        $block = $this->blocks[$id];
+        $opcode = $block['opcode'] ?? null;
+        array_push($ids, $block['next'] ?? null, ...array_column((array) ($block['inputs'] ?? []), 1));
+        if ('operator_letter_of' === $opcode || 'operator_length' === $opcode) {
+          $read[] = [$proccode, $input_in($block, 'STRING')];
+        } elseif ('procedures_call' === $opcode) {
+          // Goes through the inputs the call has, not those the block defines: that stays as small as the project.
+          $called = $block['mutation']['proccode'] ?? '';
+          $positions[$called] ??= array_flip($this->procedures[$called]['ids'] ?? []);
+          foreach (array_keys((array) ($block['inputs'] ?? [])) as $argument_id) {
+            $input = $input_in($block, (string) $argument_id);
+            $passed_to = $this->procedures[$called]['names'][$positions[$called][$argument_id] ?? -1] ?? null;
+            if (null !== $input && null !== $passed_to) {
+              $passed_on[$called][$passed_to][] = [$proccode, $input];
+            }
+          }
+        }
+      }
+    }
+
+    $inputs = [];
+    while ([] !== $read) {
+      [$proccode, $name] = array_pop($read);
+      if (null !== $name && !isset($inputs[$proccode][$name])) {
+        $inputs[$proccode][$name] = true;
+        array_push($read, ...$passed_on[$proccode][$name] ?? []);
+      }
+    }
+
+    return $inputs;
+  }
+
+  /**
    * @param array<int, string> $names of the inputs
    *
    * @return list<array{0: string, 1: string}>
@@ -1031,6 +1101,18 @@ final class BlockConverter
   private function condition(array $b, string $name): Formula
   {
     return $this->formulaOfInput($b, $name, 'bool');
+  }
+
+  /** Formula::asText(), where what it adds counts for MAX_NODES and MAX_TEXT_BYTES: it writes a variable's name again. */
+  private function asText(Formula $value, bool $to_calculate = false): Formula
+  {
+    $text = $value->asText($to_calculate);
+    $this->text_bytes += $text->text_bytes - $value->text_bytes;
+    for ($i = $value->size; $i < $text->size; ++$i) {
+      $this->spend();
+    }
+
+    return $text;
   }
 
   /** @param 'number'|'text'|'bool' $kind */
@@ -1107,8 +1189,11 @@ final class BlockConverter
       case 'operator_not': return Formula::unary('LOGICAL_NOT', $c('OPERAND'));
       case 'operator_random': return Formula::fn('RAND', $n('FROM'), $n('TO'));
       case 'operator_join': return Formula::fn('JOIN', $t('STRING1'), $t('STRING2'));
-      case 'operator_letter_of': return Formula::fn('LETTER', $n('LETTER'), $t('STRING'));
-      case 'operator_length': return Formula::fn('LENGTH', $t('STRING'));
+      case 'operator_letter_of': return Formula::fn('LETTER', $n('LETTER'), $this->asText($t('STRING')));
+      case 'operator_length':
+        $text = $t('STRING');
+
+        return Formula::fn('LENGTH', $text->isVariable() ? $text : $this->asText($text)); // Catroid counts a variable's digits right
       case 'operator_contains':
         // Case-insensitive literal substring search, as in Scratch.
         return Formula::op('NOT_EQUAL', Formula::fn('REGEX', Formula::fn('JOIN3', Formula::string('(?iu)\Q'), $t('STRING2'), Formula::string('\E')), $t('STRING1')), Formula::string(''));

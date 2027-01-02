@@ -257,6 +257,19 @@ consent:
     message: 'Благодариме! Сметката на %username% сега е целосно активирана.'
     continueButton: 'Откриј проекти'
 parent:
+  flash:
+    invalidEmail: "Внеси важечка адреса на е-пошта."
+    invalidLink: "Оваа врска е неважечка или е истечена. Побарај нова."
+    noAccounts: "Не се пронајдени сметки за оваа адреса на е-пошта."
+    invalidRequest: "Неважечко барање. Обиди се повторно."
+    accountNotFound: "Сметката не е пронајдена."
+    sessionExpired: "Твојата сесија истече. Побарај нова врска."
+    consentRevoked: "Согласноста за %username% е повлечена. Функциите на сметката сега се ограничени."
+    consentGranted: "Согласноста за %username% е дадена."
+    accountDeleted: "Сметката на %username% е трајно избришана."
+    invalidConsentLink: "Неважечка врска за согласност."
+    userNotFound: "Корисникот не е пронајден."
+    consentLinkExpired: "Оваа врска за согласност е неважечка или е истечена. Побарај нова од страницата за чекање согласност."
   footer:
     link: 'Родители и старатели'
   info:
@@ -526,7 +539,7 @@ user:
     points: 'поени'
 api:
   comment:
-    messageTooLong: 'Коментарот е предолг'
+    messageTooLong: 'Твојот коментар е предолг. Најмногу %limit% знаци.'
   registerUser:
     emailMissing: 'Недостасува е-пошта'
     emailEmpty: 'Е-поштата не смее да биде празна'

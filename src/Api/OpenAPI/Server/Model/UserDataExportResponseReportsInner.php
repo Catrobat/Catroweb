@@ -89,7 +89,7 @@ class UserDataExportResponseReportsInner
   /**
    * @SerializedName("state")
    *
-   * @Assert\Choice({ "new", "accepted", "rejected" })
+   * @Assert\Choice({ "new", "accepted", "rejected", "closed" })
    *
    * @Assert\Type("string")
    *

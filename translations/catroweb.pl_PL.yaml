@@ -274,6 +274,19 @@ consent:
     message: "Dziękujemy! Konto użytkownika %username% jest teraz w pełni aktywne."
     continueButton: "Odkrywaj projekty"
 parent:
+  flash:
+    invalidEmail: "Podaj prawidłowy adres e-mail."
+    invalidLink: "Ten link jest nieprawidłowy lub wygasł. Poproś o nowy."
+    noAccounts: "Nie znaleziono kont dla tego adresu e-mail."
+    invalidRequest: "Nieprawidłowe żądanie. Spróbuj ponownie."
+    accountNotFound: "Nie znaleziono konta."
+    sessionExpired: "Twoja sesja wygasła. Poproś o nowy link."
+    consentRevoked: "Wycofano zgodę dla użytkownika %username%. Funkcje konta są teraz ograniczone."
+    consentGranted: "Udzielono zgody dla użytkownika %username%."
+    accountDeleted: "Konto użytkownika %username% zostało trwale usunięte."
+    invalidConsentLink: "Nieprawidłowy link do wyrażenia zgody."
+    userNotFound: "Nie znaleziono użytkownika."
+    consentLinkExpired: "Ten link do wyrażenia zgody jest nieprawidłowy lub wygasł. Poproś o nowy na stronie oczekiwania na zgodę."
   footer:
     link: "Rodzice i opiekunowie"
   info:
@@ -548,7 +561,7 @@ user:
     points: 'punkty'
 api:
   comment:
-    messageTooLong: 'Zbyt długi komentarz'
+    messageTooLong: 'Twój komentarz jest za długi. Maksymalnie %limit% znaków.'
   registerUser:
     emailMissing: 'Brak adresu e-mail'
     emailEmpty: 'Adres e-mail nie może być pusty'

@@ -106,14 +106,21 @@ class SearchResponseManager extends AbstractResponseManager
     $studios_data_response['studios'] = [];
     $studios_data_response['studios_total'] = $total;
 
+    $studio_ids = array_filter(
+      array_map(static fn (Studio $studio): ?string => $studio->getId(), $studios),
+      static fn (?string $id): bool => null !== $id,
+    );
+    $counts = $this->studioManager->countStudioMembersAndProjectsBatch($studio_ids, $viewer);
+
     foreach ($studios as $studio) {
+      $studio_id = $studio->getId();
       $studios_data_response['studios'][] = new SearchResponseStudiosInner([
-        'id' => $studio->getId(),
+        'id' => $studio_id,
         'name' => $studio->getName(),
         'description' => $studio->getDescription(),
         'cover' => $this->studioManager->getCoverVariants($studio),
-        'members_count' => $this->studioManager->countStudioUsers($studio),
-        'projects_count' => $this->studioManager->countStudioProjects($studio, $viewer),
+        'members_count' => $counts['users'][$studio_id ?? ''] ?? 0,
+        'projects_count' => $counts['projects'][$studio_id ?? ''] ?? 0,
       ]);
     }
 

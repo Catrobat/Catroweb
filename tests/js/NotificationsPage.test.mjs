@@ -262,3 +262,67 @@ test('a failed background mark-as-read request stays silent when the feed loads'
   assert.equal(globalThis.notificationPages.length, 0)
   assert.equal(globalThis.notificationSnackbars.length, 0)
 })
+
+test('links inside notifications do not also navigate the current tab through the row', async (t) => {
+  let clickRow
+  const tabContent = {
+    addEventListener: (_type, handler) => {
+      clickRow = handler
+    },
+  }
+  t.mock.method(document, 'querySelector', (selector) =>
+    selector === '.tab-content' ? tabContent : element,
+  )
+  const assign = t.mock.fn()
+  const previousLocation = window.location
+  window.location = { origin: 'http://localhost', assign }
+  t.after(() => {
+    window.location = previousLocation
+  })
+  await render(t, { type: 'comment', project: '123', message: 'A comment' })
+  const row = {
+    getAttribute: (name) => (name === 'data-notification-instance' ? 'comment' : '123'),
+  }
+  for (const modifiers of [{}, { ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) {
+    const preventDefault = t.mock.fn()
+    clickRow({
+      ...modifiers,
+      preventDefault,
+      target: {
+        closest: (selector) =>
+          selector === 'a[href]'
+            ? { href: '/app/user/sender' }
+            : selector === '.notification-item'
+              ? row
+              : null,
+      },
+    })
+    assert.equal(assign.mock.callCount(), 0)
+    assert.equal(preventDefault.mock.callCount(), 0)
+  }
+  clickRow({ target: { closest: (selector) => (selector === 'a[href]' ? null : row) } })
+  assert.equal(assign.mock.callCount(), 1)
+  assert.equal(assign.mock.calls[0].arguments[0], 'project/123')
+})
+
+test('page links from the API open in the current flavor', async (t) => {
+  const previous = { ...element.dataset }
+  const previousLocation = window.location
+  Object.assign(element.dataset, { baseUrl: '/index.php', theme: 'luna' })
+  window.location = { origin: 'http://localhost' }
+  t.after(() => {
+    element.dataset = previous
+    window.location = previousLocation
+  })
+
+  for (const [url, expected] of [
+    ['/index.php/app/studio/1', '/index.php/luna/studio/1'],
+    ['/index.php/app/docs/start#comments', '/index.php/luna/docs/start#comments'],
+    ['/index.php/admin/moderation/list', '/index.php/admin/moderation/list'],
+  ]) {
+    const row = await render(t, { type: 'moderation', url, message: 'A notice' })
+
+    assert.ok(row.includes(`data-notification-redirect="${expected}"`), row)
+    assert.ok(row.includes(`href="http://localhost${expected}"`), row)
+  }
+})

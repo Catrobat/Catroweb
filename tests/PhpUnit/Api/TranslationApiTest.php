@@ -22,6 +22,7 @@ use OpenAPI\Server\Model\ProjectCustomTranslationSaveRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -185,8 +186,13 @@ final class TranslationApiTest extends TestCase
     $this->assertNull($result);
   }
 
+  /**
+   * @param array<string, string> $server
+   */
   #[Group('unit')]
-  public function testTranslationGetQueuedAnswersAccepted(): void
+  #[TestWith([[]], 'nothing cached by the client')]
+  #[TestWith([['HTTP_IF_NONE_MATCH' => '*']], 'any ETag')]
+  public function testTranslationGetQueuedAnswersAccepted(array $server): void
   {
     $project_manager = $this->createStub(ProjectManager::class);
     $project_manager->method('findProjectIfVisibleToCurrentUser')->willReturn($this->createProjectStub());
@@ -196,7 +202,7 @@ final class TranslationApiTest extends TestCase
     $facade = $this->createStub(TranslationApiFacade::class);
     $facade->method('getLoader')->willReturn($loader);
     $request_stack = new RequestStack();
-    $request_stack->push(new Request());
+    $request_stack->push(new Request(server: $server));
 
     $code = 200;
     $headers = [];
@@ -308,7 +314,10 @@ final class TranslationApiTest extends TestCase
   }
 
   #[Group('unit')]
-  public function testTranslationGetEtagNotModified(): void
+  #[TestWith(['"%s"'], 'as sent by the API')]
+  #[TestWith(['W/"%s"'], 'made weak by nginx on compression')]
+  #[TestWith(['"other", W/"%s"'], 'one of several')]
+  public function testTranslationGetEtagNotModified(string $if_none_match): void
   {
     $project = $this->createProjectStub('1', 'Test', 'Desc', '');
     $project_manager = $this->createStub(ProjectManager::class);
@@ -317,7 +326,7 @@ final class TranslationApiTest extends TestCase
     $etag_value = ProjectMachineTranslation::sourceHash($project).'autofr';
 
     $request = new Request();
-    $request->headers->set('If-None-Match', '"'.$etag_value.'"');
+    $request->headers->set('If-None-Match', sprintf($if_none_match, $etag_value));
     $request_stack = new RequestStack();
     $request_stack->push($request);
 
@@ -329,6 +338,7 @@ final class TranslationApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_NOT_MODIFIED, $code);
     $this->assertNull($result);
+    $this->assertSame('"'.$etag_value.'"', $headers['ETag']);
   }
 
   // --- projectsIdTranslationFieldLanguageGet ---

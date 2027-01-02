@@ -59,6 +59,7 @@ test('the widget forgets its token once it is reset or expires', async (t) => {
   t.after(() => {
     delete globalThis.document
   })
+  const added = Promise.withResolvers()
   const widget = Object.assign(new EventTarget(), {
     setAttribute() {},
     reset() {
@@ -66,10 +67,11 @@ test('the widget forgets its token once it is reset or expires', async (t) => {
     },
   })
   globalThis.document = {
-    getElementById: () => ({ appendChild() {} }),
+    getElementById: () => ({ appendChild: added.resolve }),
     createElement: () => widget,
   }
-  const captcha = await initCaptchaWidget('https://cap.example.org/key/')
+  const captcha = initCaptchaWidget('https://cap.example.org/key/')
+  await added.promise
   const solve = (token) =>
     widget.dispatchEvent(Object.assign(new Event('solve'), { detail: { token } }))
 

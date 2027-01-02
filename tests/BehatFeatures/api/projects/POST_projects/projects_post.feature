@@ -120,6 +120,17 @@ Feature: Uploading a project
     And the uploaded project should exist in the database
     And the response should contain the URL of the uploaded project
 
+  Scenario: Uploading a project with a flavor parameter keeps that flavor
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "multipart/form-data"
+    And I have a request header "HTTP_ACCEPT" with value "application/json"
+    And I have a parameter "checksum" with value "B472E2CB01AEACE0F359D0A1FE9A4036"
+    And I have a parameter "flavor" with value "luna"
+    And I have a valid Catrobat file
+    And I request "POST" "/api/projects"
+    Then the response status code should be "201"
+    And the JSON response field "flavor" should be '"luna"'
+
   Scenario: uploading the same project again should result in an update
     Given I am "Catrobat"
     When I upload a valid Catrobat project

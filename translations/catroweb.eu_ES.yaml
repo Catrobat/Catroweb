@@ -274,6 +274,19 @@ consent:
     message: 'Eskerrik asko! %username%-(r)en kontua guztiz aktibatuta dago orain.'
     continueButton: 'Aurkitu proiektuak'
 parent:
+  flash:
+    invalidEmail: "Idatzi baliozko helbide elektroniko bat."
+    invalidLink: "Esteka hau ez da baliozkoa edo iraungi egin da. Eskatu berri bat."
+    noAccounts: "Ez da konturik aurkitu helbide elektroniko honetarako."
+    invalidRequest: "Eskaera baliogabea. Saiatu berriro."
+    accountNotFound: "Ez da kontua aurkitu."
+    sessionExpired: "Zure saioa iraungi da. Eskatu esteka berri bat."
+    consentRevoked: "%username% erabiltzailearen baimena ezeztatu da. Kontuak funtzio mugatuak ditu orain."
+    consentGranted: "%username% erabiltzailearentzako baimena eman da."
+    accountDeleted: "%username% erabiltzailearen kontua behin betiko ezabatu da."
+    invalidConsentLink: "Baimen-esteka baliogabea."
+    userNotFound: "Ez da erabiltzailea aurkitu."
+    consentLinkExpired: "Baimen-esteka hau ez da baliozkoa edo iraungi egin da. Eskatu berri bat baimenaren zain dagoen orrian."
   footer:
     link: 'Gurasoak eta tutoreak'
   info:
@@ -548,7 +561,7 @@ user:
     points: 'puntu'
 api:
   comment:
-    messageTooLong: 'Iruzkina luzeegia da'
+    messageTooLong: 'Zure iruzkina luzeegia da. Gehienez %limit% karaktere.'
   registerUser:
     emailMissing: 'Helbide elektronikoa falta da'
     emailEmpty: 'Helbide elektronikoa ezin da hutsik egon'

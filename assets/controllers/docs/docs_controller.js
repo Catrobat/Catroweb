@@ -83,5 +83,6 @@ export default class extends Controller {
     iframe.allowFullscreen = true
     iframe.className = 'docs-video__frame'
     link.replaceWith(iframe)
+    iframe.focus()
   }
 }

@@ -274,6 +274,19 @@ consent:
     message: "Kiitos! Käyttäjän %username% tili on nyt täysin aktivoitu."
     continueButton: "Löydä projekteja"
 parent:
+  flash:
+    invalidEmail: "Anna kelvollinen sähköpostiosoite."
+    invalidLink: "Tämä linkki on virheellinen tai vanhentunut. Pyydä uusi."
+    noAccounts: "Tälle sähköpostiosoitteelle ei löytynyt tilejä."
+    invalidRequest: "Virheellinen pyyntö. Yritä uudelleen."
+    accountNotFound: "Tiliä ei löytynyt."
+    sessionExpired: "Istuntosi on vanhentunut. Pyydä uusi linkki."
+    consentRevoked: "Käyttäjän %username% suostumus on peruutettu. Tilin toiminnot ovat nyt rajoitetut."
+    consentGranted: "Suostumus on annettu käyttäjälle %username%."
+    accountDeleted: "Käyttäjän %username% tili on poistettu pysyvästi."
+    invalidConsentLink: "Virheellinen suostumuslinkki."
+    userNotFound: "Käyttäjää ei löytynyt."
+    consentLinkExpired: "Tämä suostumuslinkki on virheellinen tai vanhentunut. Pyydä uusi suostumusta odottavalta sivulta."
   footer:
     link: "Vanhemmat ja huoltajat"
   info:
@@ -548,7 +561,7 @@ user:
     points: 'pistettä'
 api:
   comment:
-    messageTooLong: 'Kommentti on liian pitkä'
+    messageTooLong: 'Kommenttisi on liian pitkä. Enintään %limit% merkkiä.'
   registerUser:
     emailMissing: 'Sähköposti puuttuu'
     emailEmpty: 'Sähköposti ei voi olla tyhjä'

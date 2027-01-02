@@ -328,8 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       headers: { Accept: 'application/json' },
     })
     if (!response.ok) {
-      clearStudioHeaderLoadingState(header)
-      return
+      throw new Error(`HTTP ${response.status}`)
     }
     const studio = await response.json()
     renderHeader(header, studio)
@@ -344,6 +343,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (e) {
     console.error('Failed to load studio header:', e)
     clearStudioHeaderLoadingState(header)
+    showSnackbar(
+      '#share-snackbar',
+      header.dataset.transError || 'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
   }
 })
 
@@ -477,7 +481,6 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
     container.innerHTML = `
       <div data-controller="studio--member-list"
            data-studio--member-list-members-url-value="${escapeHtml(membersUrl)}"
-           data-studio--member-list-studio-id-value="${escapeHtml(studioId)}"
            data-studio--member-list-list-element-id-value="${listId}"
            data-is-studio-admin="${isAdmin ? 'true' : 'false'}"
            data-trans-promote-member="${escapeHtml(header.dataset.transPromoteMember)}"
@@ -496,14 +499,15 @@ function renderMembersSection(header, studio, baseUrl, studioId, isLoggedIn) {
            data-trans-n-studio-projects="${escapeHtml(header.dataset.transNStudioProjects)}"
            data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
-        <a type="button"
+        <button type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--member"
            data-bs-toggle="modal"
            data-bs-target="#${modalId}"
            data-action="click->studio--member-list#loadMembers"
         >
-          <span class="material-icons">person</span><span class="ms-2 member_count">${studio.members_count ?? 0}</span>
-        </a>
+          <span class="material-icons" aria-hidden="true">person</span><span class="ms-2 member_count">${studio.members_count ?? 0}</span>
+          <span class="visually-hidden">${escapeHtml(header.dataset.transMembersTitle)}</span>
+        </button>
         ${createModalHtml(
           modalId,
           header.dataset.transMembersTitle,
@@ -553,22 +557,22 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
     container.innerHTML = `
       <div data-controller="studio--activity-list"
            data-studio--activity-list-activities-url-value="${escapeHtml(activitiesUrl)}"
-           data-studio--activity-list-studio-id-value="${escapeHtml(studioId)}"
            data-studio--activity-list-list-element-id-value="${listId}"
            data-trans-join-studio="${escapeHtml(header.dataset.transJoinStudio)}"
            data-trans-add-project="${escapeHtml(header.dataset.transAddProject)}"
            data-trans-add-comment="${escapeHtml(header.dataset.transAddComment)}"
            data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
-        <a type="button"
+        <button type="button"
            class="studio-detail__header__details__button studio-detail__header__details__button--activity"
            data-bs-toggle="modal"
            data-bs-target="#${modalId}"
            data-action="click->studio--activity-list#loadActivities"
         >
-          <span class="material-icons">schedule</span>
+          <span class="material-icons" aria-hidden="true">schedule</span>
           <span id="activity_count" class="ms-2 activity_count">${studio.activities_count ?? 0}</span>
-        </a>
+          <span class="visually-hidden">${escapeHtml(header.dataset.transActivityTitle)}</span>
+        </button>
         ${createModalHtml(
           modalId,
           header.dataset.transActivityTitle,
@@ -605,7 +609,6 @@ function renderJoinRequestsSection(header, studio, baseUrl, studioId) {
   container.innerHTML = `
     <div data-controller="studio--join-requests"
          data-studio--join-requests-join-requests-url-value="${escapeHtml(joinRequestsUrl)}"
-         data-studio--join-requests-studio-id-value="${escapeHtml(studioId)}"
          data-studio--join-requests-list-element-id-value="${listId}"
          data-trans-accept="${escapeHtml(header.dataset.transAccept)}"
          data-trans-decline="${escapeHtml(header.dataset.transDecline)}"
@@ -614,19 +617,20 @@ function renderJoinRequestsSection(header, studio, baseUrl, studioId) {
          data-trans-error="${escapeHtml(header.dataset.transJoinRequestsError)}"
          data-trans-no-requests="${escapeHtml(header.dataset.transNoRequests)}"
     >
-      <a type="button"
+      <button type="button"
          class="studio-detail__header__details__button studio-detail__header__details__button--join-requests"
          data-bs-toggle="modal"
          data-bs-target="#${modalId}"
          data-action="click->studio--join-requests#loadJoinRequests"
       >
-        <span class="material-icons">person_add</span>
+        <span class="material-icons" aria-hidden="true">person_add</span>
         <span id="join-requests-badge"
               class="badge bg-danger ms-1 rounded-pill"
               ${count === 0 ? 'style="display: none"' : ''}>
           ${count}
         </span>
-      </a>
+        <span class="visually-hidden">${escapeHtml(header.dataset.transJoinRequestsTitle)}</span>
+      </button>
       ${createModalHtml(
         modalId,
         header.dataset.transJoinRequestsTitle,
@@ -745,19 +749,18 @@ function makeAjaxRequest(url, method) {
           document.getElementById('studio-header')?.dataset.transError,
         )
       }
-      if (!response.ok) {
-        showSnackbar(
-          '#share-snackbar',
-          document.getElementById('studio-header')?.dataset.transError ||
-            'Oops, something did not work. Please try again!',
-          SnackbarDuration.error,
-        )
-        console.error('Studio request failed:', response.status)
-      } else {
+      if (response.ok || (method === 'POST' && response.status === 409)) {
         window.location.reload()
         // Never settles, so the button stays disabled until the new page has loaded
         return new Promise(() => {})
       }
+      showSnackbar(
+        '#share-snackbar',
+        document.getElementById('studio-header')?.dataset.transError ||
+          'Oops, something did not work. Please try again!',
+        SnackbarDuration.error,
+      )
+      console.error('Studio request failed:', response.status)
     })
     .catch((error) => {
       console.error('There was an error with the fetch operation:', error)
@@ -789,20 +792,26 @@ function inviteError() {
   showSnackbar('#share-snackbar', invitesSection.dataset.transError, SnackbarDuration.error)
 }
 
+let invitesLoadVersion = 0
+
 async function loadInvites() {
+  const version = ++invitesLoadVersion
   let data
   try {
     const response = await fetch(invitesUrl(), {
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     })
+    if (version !== invitesLoadVersion) return
     if (!response.ok) {
       inviteError()
       return
     }
     ;({ data } = await response.json())
+    if (version !== invitesLoadVersion) return
     if (!Array.isArray(data)) throw new TypeError('The answer contains no list of invites')
   } catch (error) {
+    if (version !== invitesLoadVersion) return
     console.error('Loading studio invites failed:', error)
     inviteError()
     return

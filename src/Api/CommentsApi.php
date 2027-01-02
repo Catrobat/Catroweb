@@ -338,20 +338,13 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
       return null;
     }
 
-    $etag_value = md5($comment_text).($source_language ?? 'auto').$target_language;
-    $etag_header = '"'.$etag_value.'"';
+    $etag_header = '"'.md5($comment_text).($source_language ?? 'auto').$target_language.'"';
     $responseHeaders['ETag'] = $etag_header;
     $request = $this->request_stack->getCurrentRequest();
-    $if_none_match = $request?->headers->get('If-None-Match');
-    if (null !== $if_none_match) {
-      $candidates = array_map(trim(...), explode(',', $if_none_match));
-      foreach ($candidates as $candidate) {
-        if (hash_equals($etag_value, trim($candidate, '"'))) {
-          $responseCode = Response::HTTP_NOT_MODIFIED;
+    if ($this->isNotModified($request, $etag_header)) {
+      $responseCode = Response::HTTP_NOT_MODIFIED;
 
-          return null;
-        }
-      }
+      return null;
     }
 
     if (null === $this->checkIpRateLimit($request?->getClientIp() ?? 'unknown', $this->translationBurstLimiter)) {
@@ -509,7 +502,7 @@ class CommentsApi extends AbstractApiController implements CommentsApiInterface
     if (AbstractRequestValidator::textLength($message) > UserComment::MAX_TEXT_LENGTH) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
-      return ApiErrorResponse::createValidationModel(['message' => $this->__('api.comment.messageTooLong', [], $locale)]);
+      return ApiErrorResponse::createValidationModel(['message' => $this->__('api.comment.messageTooLong', ['%limit%' => UserComment::MAX_TEXT_LENGTH], $locale)]);
     }
 
     $parent_id = $request->getParentId();

@@ -12,6 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -22,6 +23,7 @@ class ParentalConsentController extends AbstractController
     private readonly ParentalConsentService $consent_service,
     private readonly UserRepository $user_repository,
     private readonly LoggerInterface $logger,
+    private readonly TranslatorInterface $translator,
   ) {
   }
 
@@ -34,14 +36,14 @@ class ParentalConsentController extends AbstractController
   {
     $id = $request->query->get('id');
     if (null === $id) {
-      $this->addFlash('snackbar', 'Invalid consent link.');
+      $this->addFlash('snackbar', $this->translator->trans('parent.flash.invalidConsentLink', [], 'catroweb'));
 
       return $this->redirectToRoute('index');
     }
 
     $user = $this->user_repository->find($id);
     if (!$user instanceof User) {
-      $this->addFlash('snackbar', 'User not found.');
+      $this->addFlash('snackbar', $this->translator->trans('parent.flash.userNotFound', [], 'catroweb'));
 
       return $this->redirectToRoute('index');
     }
@@ -53,7 +55,7 @@ class ParentalConsentController extends AbstractController
       );
     } catch (VerifyEmailExceptionInterface $e) {
       $this->logger->warning('Parental consent verification failed: '.$e->getReason().' URI: '.$request->getUri().' User: '.$user->getId().' Email: '.$user->getParentEmail());
-      $this->addFlash('snackbar', 'This consent link is invalid or has expired. Please request a new one from the consent-pending page.');
+      $this->addFlash('snackbar', $this->translator->trans('parent.flash.consentLinkExpired', [], 'catroweb'));
 
       return $this->redirectToRoute('index');
     }
@@ -62,7 +64,7 @@ class ParentalConsentController extends AbstractController
       if ($this->isCsrfTokenValid('parental_consent_'.$user->getId(), $request->request->getString('_csrf_token'))) {
         $this->consent_service->confirmConsent($user, $request->getClientIp());
       } else {
-        $this->addFlash('error', 'Invalid request. Please try again.');
+        $this->addFlash('error', $this->translator->trans('parent.flash.invalidRequest', [], 'catroweb'));
       }
     }
 

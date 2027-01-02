@@ -10,7 +10,9 @@ const hooks = registerHooks({
     return { ...next(specifier, context), format: 'module' }
   },
 })
-const { showSnackbar } = await import('../../assets/Layout/Snackbar.js')
+const { showSnackbar, replaceSnackbar, SnackbarDuration } = await import(
+  '../../assets/Layout/Snackbar.js'
+)
 hooks.deregister()
 
 function setUpSnackbar(t) {
@@ -70,4 +72,28 @@ test('a message sent while the previous one fades out is not hidden with it', (t
 
   pass(1300)
   assert.equal(visibleText(), 'second')
+})
+
+test('repeated dismissal cannot hide a replacement message with an older fade timer', (t) => {
+  const { visibleText, pass } = setUpSnackbar(t)
+  let dismiss
+  document.createElement = () => ({
+    setAttribute() {},
+    addEventListener(_type, callback) {
+      dismiss = callback
+    },
+  })
+  document.querySelector('#share-snackbar').children[0].appendChild = () => {}
+  showSnackbar('#share-snackbar', 'error', SnackbarDuration.error)
+  dismiss()
+  pass(100)
+  dismiss()
+  pass(100)
+  replaceSnackbar('#share-snackbar', 'replacement')
+  pass(400)
+  assert.equal(visibleText(), 'replacement')
+  pass(4000)
+  assert.equal(visibleText(), 'replacement')
+  pass(500)
+  assert.equal(visibleText(), null)
 })

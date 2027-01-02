@@ -4,8 +4,9 @@
       <div id="edit-text-navigation" class="d-none mb-5 full-screen">
         <ul id="navigation-language-list" class="translation-list">
         </ul>
-        <i id="add-translation-button" class="add-translation-button material-icons catro-round-icon-button"
-          data-bs-toggle="tooltip" title="{{ 'project.createTranslation'|trans({}, 'catroweb') }}">add</i>
+        <button type="button" id="add-translation-button" class="add-translation-button material-icons catro-round-icon-button"
+          aria-label="{{ 'project.createTranslation'|trans({}, 'catroweb') }}"
+          data-bs-toggle="tooltip" title="{{ 'project.createTranslation'|trans({}, 'catroweb') }}">add</button>
       </div>
     {% endif %}
   </div>

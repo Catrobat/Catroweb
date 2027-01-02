@@ -28,7 +28,7 @@ class MediaLibraryResponseManager extends AbstractResponseManager
   use KeysetCursorTrait;
 
   public function __construct(
-    TranslatorInterface $translator,
+    private readonly TranslatorInterface $request_translator,
     SerializerInterface $serializer,
     \Psr\Cache\CacheItemPoolInterface $cache,
     private readonly MediaLibraryApiLoader $loader,
@@ -36,7 +36,25 @@ class MediaLibraryResponseManager extends AbstractResponseManager
     private readonly ImageVariantUrlBuilder $image_variant_url_builder,
     private readonly UrlGeneratorInterface $url_generator,
   ) {
-    parent::__construct($translator, $serializer, $cache);
+    parent::__construct($request_translator, $serializer, $cache);
+  }
+
+  /**
+   * Without a locale the texts follow the request (the `hl` cookie or Accept-Language, see LocaleEventListener), not
+   * the trait's `en` fallback. sanitizeLocale() is skipped on purpose so the request translator's resolved locale is
+   * used directly.
+   */
+  #[\Override]
+  public function trans(string $id, array $parameter = [], ?string $locale = null): string
+  {
+    return $this->request_translator->trans($id, $parameter, 'catroweb', $locale);
+  }
+
+  /** For the Content-Language header. */
+  #[\Override]
+  public function getLocale(): string
+  {
+    return $this->request_translator->getLocale();
   }
 
   public function createCategoriesResponse(array $categories, int $limit, ?string $cursor): MediaCategoriesListResponse

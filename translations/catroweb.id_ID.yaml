@@ -257,6 +257,19 @@ consent:
     message: 'Terima kasih! Akun %username% sekarang sudah aktif sepenuhnya.'
     continueButton: 'Temukan proyek'
 parent:
+  flash:
+    invalidEmail: "Masukkan alamat email yang valid."
+    invalidLink: "Tautan ini tidak valid atau sudah kedaluwarsa. Minta tautan baru."
+    noAccounts: "Tidak ada akun yang ditemukan untuk alamat email ini."
+    invalidRequest: "Permintaan tidak valid. Coba lagi."
+    accountNotFound: "Akun tidak ditemukan."
+    sessionExpired: "Sesimu sudah berakhir. Minta tautan baru."
+    consentRevoked: "Izin untuk %username% telah dicabut. Fitur akun sekarang terbatas."
+    consentGranted: "Izin untuk %username% telah diberikan."
+    accountDeleted: "Akun %username% telah dihapus secara permanen."
+    invalidConsentLink: "Tautan izin tidak valid."
+    userNotFound: "Pengguna tidak ditemukan."
+    consentLinkExpired: "Tautan izin ini tidak valid atau sudah kedaluwarsa. Minta tautan baru dari halaman menunggu izin."
   footer:
     link: 'Orang Tua & Wali'
   info:
@@ -528,7 +541,7 @@ user:
     points: 'poin'
 api:
   comment:
-    messageTooLong: 'Komentar terlalu panjang'
+    messageTooLong: 'Komentarmu terlalu panjang. Maksimal %limit% karakter.'
   registerUser:
     emailMissing: 'Email hilang'
     emailEmpty: 'Email tidak boleh kosong'

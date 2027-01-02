@@ -17,9 +17,7 @@ use App\DB\EntityRepository\Studios\StudioProjectRepository;
 use App\Storage\ScreenshotRepository;
 use App\Studio\StudioManager;
 use App\User\UserManager;
-use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\QueryBuilder;
 
 class StudioApiLoader extends AbstractApiLoader
 {
@@ -276,9 +274,13 @@ class StudioApiLoader extends AbstractApiLoader
   }
 
   /**
+   * Newest first; continues after $cursor, the last activity of the previous page.
+   *
+   * @param array{date: \DateTimeImmutable, id: string}|null $cursor
+   *
    * @return array{activities: StudioActivity[], has_more: bool}
    */
-  public function loadActivitiesPage(Studio $studio, int $limit, ?string $cursor_id): array
+  public function loadActivitiesPage(Studio $studio, int $limit, ?array $cursor): array
   {
     $qb = $this->entity_manager->createQueryBuilder();
     $qb->select('a')
@@ -292,8 +294,12 @@ class StudioApiLoader extends AbstractApiLoader
       ->setMaxResults($limit + 1)
     ;
 
-    if (null !== $cursor_id) {
-      $this->continueAfter($qb, 'a', StudioActivity::class, 'created_on', $cursor_id, 'DESC');
+    if (null !== $cursor) {
+      // The cursor carries the date, so it still works when that activity went with its user's account since.
+      $qb->andWhere('a.created_on < :cursor_date OR (a.created_on = :cursor_date AND a.id < :cursor_id)')
+        ->setParameter('cursor_date', $cursor['date'])
+        ->setParameter('cursor_id', $cursor['id'])
+      ;
     }
 
     /** @var StudioActivity[] $activities */
@@ -456,36 +462,5 @@ class StudioApiLoader extends AbstractApiLoader
       'comments' => $comments,
       'has_more' => $has_more,
     ];
-  }
-
-  /**
-   * Continues a list ordered by ($date_field, id) after the row the cursor names. The cursor stays that row's id,
-   * but ids are random UUIDs, so the position comes from the row's date with the id only breaking ties.
-   *
-   * @param class-string $entity
-   */
-  private function continueAfter(QueryBuilder $qb, string $alias, string $entity, string $date_field, string $cursor_id, string $direction): void
-  {
-    $cursor_date = $this->entity_manager->createQueryBuilder()
-      ->select('cursor_row.'.$date_field)
-      ->from($entity, 'cursor_row')
-      ->where('cursor_row.id = :id')
-      ->setParameter('id', $cursor_id)
-      ->getQuery()
-      ->getOneOrNullResult(AbstractQuery::HYDRATE_SINGLE_SCALAR)
-    ;
-    $after = 'ASC' === $direction ? '>' : '<';
-
-    if (null === $cursor_date) {
-      // The cursor row is gone; an id comparison is the best remaining guess.
-      $qb->andWhere(sprintf('%s.id %s :cursor_id', $alias, $after))->setParameter('cursor_id', $cursor_id);
-
-      return;
-    }
-
-    $qb->andWhere(sprintf('%1$s.%2$s %3$s :cursor_date OR (%1$s.%2$s = :cursor_date AND %1$s.id %3$s :cursor_id)', $alias, $date_field, $after))
-      ->setParameter('cursor_date', $cursor_date)
-      ->setParameter('cursor_id', $cursor_id)
-    ;
   }
 }

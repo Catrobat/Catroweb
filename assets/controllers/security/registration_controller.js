@@ -22,9 +22,7 @@ export default class extends AjaxController {
 
   connect() {
     if (this.captchaEndpointValue) {
-      initCaptchaWidget(this.captchaEndpointValue).then((widget) => {
-        this.captchaWidget = widget
-      })
+      this.captchaWidget = initCaptchaWidget(this.captchaEndpointValue)
     }
 
     const dobInput = document.getElementById('date-of-birth')

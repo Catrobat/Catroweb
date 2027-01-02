@@ -4661,6 +4661,7 @@ components:
           - 'follow'
           - 'comment'
           - 'remix'
+          - 'moderation'
           - 'studio'
           - 'project'
         default: 'all'
@@ -5612,7 +5613,7 @@ components:
                 nullable: true
               state:
                 type: string
-                enum: ['new', 'accepted', 'rejected']
+                enum: ['new', 'accepted', 'rejected', 'closed']
               created_at:
                 type: string
                 format: date-time

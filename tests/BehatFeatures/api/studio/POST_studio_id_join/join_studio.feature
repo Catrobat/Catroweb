@@ -52,6 +52,34 @@ Feature: Join a studio
     When I POST "/api/studios/2/join"
     Then the response status code should be "200"
 
+  Scenario: Joining a private studio with a pending request returns conflict
+    Given there are studios:
+      | id | name           | description    | is_public |
+      | 2  | Private Studio | Private studio | false     |
+    And there are studio users:
+      | id | user  | studio_name    | role  |
+      | 3  | Admin | Private Studio | admin |
+    And there are studio join requests:
+      | User  | Studio         | Status  |
+      | User1 | Private Studio | pending |
+    Given I use a valid JWT Bearer token for "User1"
+    When I POST "/api/studios/2/join"
+    Then the response status code should be "409"
+
+  Scenario: Joining a private studio after a declined request returns conflict
+    Given there are studios:
+      | id | name           | description    | is_public |
+      | 2  | Private Studio | Private studio | false     |
+    And there are studio users:
+      | id | user  | studio_name    | role  |
+      | 3  | Admin | Private Studio | admin |
+    And there are studio join requests:
+      | User  | Studio         | Status   |
+      | User1 | Private Studio | declined |
+    Given I use a valid JWT Bearer token for "User1"
+    When I POST "/api/studios/2/join"
+    Then the response status code should be "409"
+
   Scenario: Joining a public studio removes a leftover join request
     Given there are studio join requests:
       | User  | Studio  | Status  |

@@ -257,6 +257,19 @@ consent:
     message: "მადლობა! %username%-ის ანგარიში ახლა სრულად გააქტიურებულია."
     continueButton: "პროექტების აღმოჩენა"
 parent:
+  flash:
+    invalidEmail: "გთხოვთ, შეიყვანე სწორი ელფოსტის მისამართი."
+    invalidLink: "ეს ბმული არასწორია ან ვადა გაუვიდა. მოითხოვე ახალი."
+    noAccounts: "ამ ელფოსტის მისამართზე ანგარიშები ვერ მოიძებნა."
+    invalidRequest: "არასწორი მოთხოვნა. სცადე თავიდან."
+    accountNotFound: "ანგარიში ვერ მოიძებნა."
+    sessionExpired: "შენი სესიის ვადა ამოიწურა. მოითხოვე ახალი ბმული."
+    consentRevoked: "%username%-ის თანხმობა გაუქმდა. ანგარიშის შესაძლებლობები ახლა შეზღუდულია."
+    consentGranted: "%username%-ისთვის თანხმობა გაცემულია."
+    accountDeleted: "%username%-ის ანგარიში სამუდამოდ წაიშალა."
+    invalidConsentLink: "არასწორი თანხმობის ბმული."
+    userNotFound: "მომხმარებელი ვერ მოიძებნა."
+    consentLinkExpired: "ეს თანხმობის ბმული არასწორია ან ვადა გაუვიდა. მოითხოვე ახალი თანხმობის მოლოდინის გვერდიდან."
   footer:
     link: "მშობლები და მეურვეები"
   info:
@@ -526,7 +539,7 @@ user:
     points: 'ქულა'
 api:
   comment:
-    messageTooLong: 'კომენტარი ძალიან გრძელია'
+    messageTooLong: 'შენი კომენტარი ძალიან გრძელია. მაქსიმუმ %limit% სიმბოლო.'
   registerUser:
     emailMissing: "ელფოსტა აკლია"
     emailEmpty: "ელფოსტა არ შეიძლება იყოს ცარიელი"

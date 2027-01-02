@@ -8,6 +8,7 @@ use App\Api\Exceptions\ApiErrorResponse;
 use App\Api\Services\Base\AbstractApiController;
 use App\Api\Services\Base\AbstractRequestValidator;
 use App\Api\Services\Studio\StudioApiFacade;
+use App\Api\Services\Studio\StudioApiProcessor;
 use App\Api\Services\Studio\StudioRequestValidator;
 use App\Api\Traits\KeysetCursorTrait;
 use App\DB\Entity\Studio\Studio;
@@ -260,6 +261,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     return $this->facade->getResponseManager()->createMemberListResponse(
       $page['members'],
       $page['has_more'],
+      $this->facade->getAuthenticationManager()->getAuthenticatedUser(),
     );
   }
 
@@ -294,7 +296,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     try {
-      $joined = $this->facade->getProcessor()->joinStudio($user, $studio);
+      $joinResult = $this->facade->getProcessor()->joinStudio($user, $studio);
     } catch (UniqueConstraintViolationException) {
       // A parallel request added the membership between the check above and the insert.
       $responseCode = Response::HTTP_CONFLICT;
@@ -302,7 +304,11 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    $responseCode = $joined ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY;
+    $responseCode = match ($joinResult) {
+      StudioApiProcessor::JOIN_OK => Response::HTTP_OK,
+      StudioApiProcessor::JOIN_CONFLICT => Response::HTTP_CONFLICT,
+      default => Response::HTTP_UNPROCESSABLE_ENTITY,
+    };
   }
 
   #[\Override]
@@ -638,7 +644,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
 
       return ApiErrorResponse::createValidationModel([
-        'message' => $this->facade->getRequestValidator()->__('api.comment.messageTooLong', [], $accept_language),
+        'message' => $this->facade->getRequestValidator()->__('api.comment.messageTooLong', ['%limit%' => UserComment::MAX_TEXT_LENGTH], $accept_language),
       ]);
     }
 
@@ -750,7 +756,7 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     $page = $this->facade->getLoader()->loadMembersPage($context['studio'], $this->normalizeLimit($limit), $cursor_id, StudioUser::STATUS_BANNED);
     $responseCode = Response::HTTP_OK;
 
-    return $this->facade->getResponseManager()->createMemberListResponse($page['members'], $page['has_more'], false);
+    return $this->facade->getResponseManager()->createMemberListResponse($page['members'], $page['has_more'], $context['user'], false);
   }
 
   #[\Override]
@@ -796,14 +802,14 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
     }
 
     $limit = $this->normalizeLimit($limit);
-    $cursor_id = $this->decodeIdCursor($cursor);
-    if (null === $cursor_id && null !== $cursor) {
+    $cursor_data = $this->decodeDateKeysetCursor($cursor);
+    if (null === $cursor_data && null !== $cursor) {
       $responseCode = Response::HTTP_BAD_REQUEST;
 
       return null;
     }
 
-    $page = $this->facade->getLoader()->loadActivitiesPage($studio, $limit, $cursor_id);
+    $page = $this->facade->getLoader()->loadActivitiesPage($studio, $limit, $cursor_data);
 
     $responseCode = Response::HTTP_OK;
 

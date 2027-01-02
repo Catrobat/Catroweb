@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\DB\EntityRepository\Moderation;
 
+use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
 use App\DB\Enum\ReportState;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -35,6 +37,26 @@ class ContentReportRepository extends ServiceEntityRepository
     ;
 
     return (float) ($result ?? 0.0);
+  }
+
+  /** Closes the pending reports of content without a decision: nobody is told and no trust score moves. */
+  public function closePendingReports(string $content_type, string $content_id): void
+  {
+    $this->getEntityManager()->createQueryBuilder()
+      ->update(ContentReport::class, 'r')
+      ->set('r.state', ':closed')
+      ->set('r.resolved_at', ':now')
+      ->where('r.content_type = :content_type')
+      ->andWhere('r.content_id = :content_id')
+      ->andWhere('r.state = :state')
+      ->setParameter('closed', ReportState::Closed->value)
+      ->setParameter('now', new \DateTime(), Types::DATETIME_MUTABLE)
+      ->setParameter('content_type', $content_type)
+      ->setParameter('content_id', $content_id)
+      ->setParameter('state', ReportState::New->value)
+      ->getQuery()
+      ->execute()
+    ;
   }
 
   /**
@@ -101,6 +123,31 @@ class ContentReportRepository extends ServiceEntityRepository
       ->setParameter('since', $since)
       ->getQuery()
       ->getSingleScalarResult()
+    ;
+  }
+
+  /**
+   * Whether admins were told about suspected brigading since the oldest pending report. A later burst, after those
+   * reports are resolved, is a new one.
+   */
+  public function hasBrigadingAlertForPendingReports(string $content_type, string $content_id): bool
+  {
+    $oldest_pending = 'SELECT MIN(r.created_at) FROM '.ContentReport::class.' r
+      WHERE r.content_type = :content_type AND r.content_id = :content_id AND r.state = :state';
+
+    return (int) $this->getEntityManager()->createQueryBuilder()
+      ->select('COUNT(a.id)')
+      ->from(ContentModerationAction::class, 'a')
+      ->where('a.content_type = :content_type')
+      ->andWhere('a.content_id = :content_id')
+      ->andWhere('a.action = :action')
+      ->andWhere('a.created_at >= ('.$oldest_pending.')')
+      ->setParameter('content_type', $content_type)
+      ->setParameter('content_id', $content_id)
+      ->setParameter('action', ContentModerationAction::ACTION_BRIGADING_SUSPECTED)
+      ->setParameter('state', ReportState::New->value)
+      ->getQuery()
+      ->getSingleScalarResult() > 0
     ;
   }
 
@@ -175,7 +222,9 @@ class ContentReportRepository extends ServiceEntityRepository
     $qb = $this->createQueryBuilder('r');
     $qb
       ->where('IDENTITY(r.reporter) = :user_id')
+      ->andWhere('r.state != :closed')
       ->setParameter('user_id', $user_id)
+      ->setParameter('closed', ReportState::Closed->value)
       ->orderBy('r.created_at', \SortDirection::Descending)
       ->addOrderBy('r.id', \SortDirection::Descending)
       ->setMaxResults($limit + 1)

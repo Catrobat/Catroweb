@@ -274,6 +274,19 @@ consent:
     message: "תודה! החשבון של %username% מופעל כעת במלואו."
     continueButton: "גלה פרויקטים"
 parent:
+  flash:
+    invalidEmail: "יש להזין כתובת דוא\"ל תקינה."
+    invalidLink: "הקישור אינו תקין או שפג תוקפו. יש לבקש קישור חדש."
+    noAccounts: "לא נמצאו חשבונות עבור כתובת הדוא\"ל הזו."
+    invalidRequest: "בקשה לא תקינה. יש לנסות שוב."
+    accountNotFound: "החשבון לא נמצא."
+    sessionExpired: "פג תוקף ההפעלה שלך. יש לבקש קישור חדש."
+    consentRevoked: "ההסכמה עבור %username% בוטלה. פעולות החשבון מוגבלות כעת."
+    consentGranted: "ניתנה הסכמה עבור %username%."
+    accountDeleted: "החשבון של %username% נמחק לצמיתות."
+    invalidConsentLink: "קישור הסכמה לא תקין."
+    userNotFound: "המשתמש לא נמצא."
+    consentLinkExpired: "קישור ההסכמה אינו תקין או שפג תוקפו. יש לבקש קישור חדש מדף ההמתנה להסכמה."
   footer:
     link: "הורים ואפוטרופוסים"
   info:
@@ -548,7 +561,7 @@ user:
     points: 'נקודות'
 api:
   comment:
-    messageTooLong: 'התגובה ארוכה מדי'
+    messageTooLong: 'התגובה שלך ארוכה מדי. %limit% תווים לכל היותר.'
   registerUser:
     emailMissing: "חסר דוא\"ל"
     emailEmpty: "הדוא\"ל לא יכול להיות ריק"

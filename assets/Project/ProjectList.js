@@ -8,12 +8,6 @@ import '../Components/RetentionTooltip'
 
 import './ProjectList.css'
 
-const projectListRegistry = new Map()
-
-function getProjectListInstance(containerId) {
-  return projectListRegistry.get(containerId) || null
-}
-
 export class ProjectList {
   constructor(
     container,
@@ -50,7 +44,6 @@ export class ProjectList {
     } else {
       this.apiUrl = this.formatApiUrl(apiUrl)
     }
-    this.popStateHandler = this.closeFullView.bind(this)
 
     // Action menu config
     this.showActions = container.dataset.showActions === 'true'
@@ -58,10 +51,6 @@ export class ProjectList {
     this.isLoggedIn = container.dataset.isLoggedIn === 'true'
     this.projectDetailPath = container.dataset.projectDetailPath || ''
     this.projectsData = {}
-
-    if (container.id) {
-      projectListRegistry.set(container.id, this)
-    }
 
     this.fetchMore(true)
     this.initListeners()
@@ -652,8 +641,12 @@ export class ProjectList {
     })
   }
 
+  _themedUrl(path) {
+    return `${this.container.dataset.baseUrl || ''}/${this.theme}${path}`
+  }
+
   generateStudioElement(data) {
-    const studioUrl = `/app/studio/${data.id}`
+    const studioUrl = this._themedUrl(`/studio/${data.id}`)
 
     const el = document.createElement('a')
     el.className = 'project-list__project'
@@ -701,7 +694,7 @@ export class ProjectList {
   generateUserElement(data) {
     const el = document.createElement('a')
     el.className = 'project-list__project project-list__project--user'
-    el.href = `/app/user/${encodeURIComponent(data.id)}`
+    el.href = this._themedUrl(`/user/${encodeURIComponent(data.id)}`)
     el.dataset.id = data.id
 
     el.appendChild(
@@ -819,11 +812,16 @@ export class ProjectList {
   }
 
   handlePopState(event) {
-    if (event.state && event.state.type === 'ProjectList' && event.state.full === true) {
-      const list = getProjectListInstance(event.state.id)
-      if (list) {
-        list.openFullView()
-      }
+    const isOwnState =
+      this.container.id &&
+      event.state?.type === 'ProjectList' &&
+      event.state.full === true &&
+      event.state.id === this.container.id
+
+    if (isOwnState && !this.isFullView) {
+      this.openFullView()
+    } else if (!isOwnState && this.isFullView) {
+      this.closeFullView()
     }
   }
 
@@ -866,7 +864,6 @@ export class ProjectList {
   }
 
   openFullView() {
-    window.addEventListener('popstate', this.popStateHandler)
     showCustomTopBarTitle(this.$title.querySelector('h2').textContent, () => {
       window.history.back()
     })
@@ -884,7 +881,6 @@ export class ProjectList {
   }
 
   closeFullView() {
-    window.removeEventListener('popstate', this.popStateHandler)
     showDefaultTopBarTitle()
     this.$title.style.removeProperty('display')
     this.isFullView = false

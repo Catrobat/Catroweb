@@ -274,6 +274,19 @@ consent:
     message: 'شڪريو! %username% جو کاتو هاڻي مڪمل طور چالو آهي.'
     continueButton: 'پروجيڪٽ ڳول'
 parent:
+  flash:
+    invalidEmail: "مهرباني ڪري صحيح اي ميل ايڊريس داخل ڪر."
+    invalidLink: "هي لنڪ غلط آهي يا ان جي مدت ختم ٿي وئي آهي. مهرباني ڪري نئين لنڪ گهر."
+    noAccounts: "هن اي ميل ايڊريس لاءِ ڪو به کاتو نه مليو."
+    invalidRequest: "غلط درخواست. مهرباني ڪري ٻيهر ڪوشش ڪر."
+    accountNotFound: "کاتو نه مليو."
+    sessionExpired: "تنهنجي سيشن جي مدت ختم ٿي وئي آهي. مهرباني ڪري نئين لنڪ گهر."
+    consentRevoked: "%username% لاءِ رضامندي واپس ورتي وئي آهي. کاتي جون سهولتون هاڻي محدود آهن."
+    consentGranted: "%username% لاءِ رضامندي ڏني وئي آهي."
+    accountDeleted: "%username% جو کاتو هميشه لاءِ ختم ڪيو ويو آهي."
+    invalidConsentLink: "رضامندي جي غلط لنڪ."
+    userNotFound: "استعمال ڪندڙ نه مليو."
+    consentLinkExpired: "رضامندي جي هي لنڪ غلط آهي يا ان جي مدت ختم ٿي وئي آهي. مهرباني ڪري رضامندي جي انتظار واري صفحي تان نئين لنڪ گهر."
   footer:
     link: 'والدين ۽ سرپرست'
   info:
@@ -548,7 +561,7 @@ user:
     points: 'پوائنٽ'
 api:
   comment:
-    messageTooLong: 'تبصرو تمام ڊگهو آهي'
+    messageTooLong: 'تنهنجو تبصرو تمام ڊگهو آهي. وڌ ۾ وڌ %limit% اکر.'
   registerUser:
     emailMissing: 'اي ميل موجود ناهي'
     emailEmpty: 'اي ميل خالي نٿي ٿي سگهي'

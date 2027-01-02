@@ -274,6 +274,19 @@ consent:
     message: "Gràcies! El compte de %username% ja està totalment activat."
     continueButton: "Descobreix projectes"
 parent:
+  flash:
+    invalidEmail: "Introdueix una adreça electrònica vàlida."
+    invalidLink: "Aquest enllaç no és vàlid o ha caducat. Sol·licita'n un de nou."
+    noAccounts: "No s'ha trobat cap compte per a aquesta adreça electrònica."
+    invalidRequest: "Sol·licitud no vàlida. Torna-ho a provar."
+    accountNotFound: "No s'ha trobat el compte."
+    sessionExpired: "La sessió ha caducat. Sol·licita un enllaç nou."
+    consentRevoked: "S'ha retirat el consentiment per a %username%. Ara el compte té les funcions limitades."
+    consentGranted: "S'ha donat el consentiment per a %username%."
+    accountDeleted: "El compte de %username% s'ha suprimit definitivament."
+    invalidConsentLink: "Enllaç de consentiment no vàlid."
+    userNotFound: "No s'ha trobat l'usuari."
+    consentLinkExpired: "Aquest enllaç de consentiment no és vàlid o ha caducat. Sol·licita'n un de nou a la pàgina de consentiment pendent."
   footer:
     link: "Famílies i tutors"
   info:
@@ -548,7 +561,7 @@ user:
     points: 'punts'
 api:
   comment:
-    messageTooLong: 'El comentari és massa llarg'
+    messageTooLong: 'El teu comentari és massa llarg. Com a màxim %limit% caràcters.'
   registerUser:
     emailMissing: 'Falta el correu electrònic'
     emailEmpty: 'El correu electrònic no pot estar buit'

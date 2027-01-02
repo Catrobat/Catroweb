@@ -274,6 +274,19 @@ consent:
     message: "Hvala! Račun korisnika %username% sada je potpuno aktiviran."
     continueButton: "Otkrij projekte"
 parent:
+  flash:
+    invalidEmail: "Unesi ispravnu e-mail adresu."
+    invalidLink: "Ova poveznica nije ispravna ili je istekla. Zatraži novu."
+    noAccounts: "Nije pronađen nijedan račun za ovu e-mail adresu."
+    invalidRequest: "Neispravan zahtjev. Pokušaj ponovno."
+    accountNotFound: "Račun nije pronađen."
+    sessionExpired: "Tvoja je sesija istekla. Zatraži novu poveznicu."
+    consentRevoked: "Suglasnost za %username% je povučena. Mogućnosti računa sada su ograničene."
+    consentGranted: "Suglasnost za %username% je dana."
+    accountDeleted: "Račun korisnika %username% trajno je izbrisan."
+    invalidConsentLink: "Neispravna poveznica za suglasnost."
+    userNotFound: "Korisnik nije pronađen."
+    consentLinkExpired: "Ova poveznica za suglasnost nije ispravna ili je istekla. Zatraži novu na stranici za čekanje suglasnosti."
   footer:
     link: "Roditelji i skrbnici"
   info:
@@ -548,7 +561,7 @@ user:
     points: 'bodova'
 api:
   comment:
-    messageTooLong: 'Komentar je predug'
+    messageTooLong: 'Tvoj komentar je predug. Najviše %limit% znakova.'
   registerUser:
     emailMissing: 'Nedostaje e-adresa'
     emailEmpty: 'E-adresa ne smije biti prazna'

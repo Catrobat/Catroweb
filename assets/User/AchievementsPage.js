@@ -1,6 +1,7 @@
 import 'external-svg-loader'
 import { ApiFetch } from '../Api/ApiHelper'
 import { escapeAttr, escapeHtml } from '../Components/HtmlEscape'
+import { getPageLocales } from '../Components/PageLocale'
 import { clearSidebarBadge } from '../Layout/BadgeCache'
 import { SnackbarDuration, showSnackbar } from '../Layout/Snackbar'
 import { achievementBadgeHtml } from './AchievementBadge'
@@ -150,7 +151,7 @@ function renderMostRecentSection(data) {
     escapeHtml(achievement.description) +
     '</div>' +
     '<div>' +
-    escapeHtml(data.most_recent_unlocked_at || '') +
+    escapeHtml(formatUnlockDate(data.most_recent_unlocked_at)) +
     '</div>' +
     '<div>' +
     escapeHtml(xOutOfYText) +
@@ -159,6 +160,17 @@ function renderMostRecentSection(data) {
     '</div>'
 
   tabBar.parentNode.insertBefore(section, tabBar)
+}
+
+// The API sends a calendar day (Y-m-d). Formatted in UTC, so no time zone moves it to the day before.
+function formatUnlockDate(day) {
+  if (!day) return ''
+  return new Date(day).toLocaleDateString(getPageLocales(), {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 function updateEmptyStates(data) {

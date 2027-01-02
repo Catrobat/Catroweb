@@ -67,3 +67,32 @@ test('a leftover approved request still allows asking again', () => {
 
   assert.match(card, /data-action="join"/)
 })
+
+test('a 409 from joining refreshes both My Studios and Explore', async () => {
+  const controller = new OverviewController()
+  controller.isLoggedInValue = true
+  controller.apiBaseUrlValue = '/api'
+  controller.element = { dataset: {}, querySelectorAll: () => [] }
+  controller._readTranslations()
+
+  const refreshed = []
+  controller._fetchMyStudios = async (options) => {
+    refreshed.push(['my', options])
+  }
+  controller._resetAndRefetchExplore = async () => {
+    refreshed.push(['explore'])
+  }
+
+  const originalFetch = globalThis.fetch
+  const originalCSS = globalThis.CSS
+  globalThis.fetch = async () => ({ ok: false, status: 409 })
+  globalThis.CSS = { escape: String }
+  try {
+    await controller._joinStudio('1')
+  } finally {
+    globalThis.fetch = originalFetch
+    globalThis.CSS = originalCSS
+  }
+
+  assert.deepEqual(refreshed, [['my', { reset: true }], ['explore']])
+})

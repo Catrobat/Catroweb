@@ -274,6 +274,19 @@ consent:
     message: "Vielen Dank! Das Konto von %username% ist jetzt vollständig aktiviert."
     continueButton: "Projekte entdecken"
 parent:
+  flash:
+    invalidEmail: "Bitte gib eine gültige E-Mail-Adresse ein."
+    invalidLink: "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an."
+    noAccounts: "Für diese E-Mail-Adresse wurden keine Konten gefunden."
+    invalidRequest: "Ungültige Anfrage. Bitte versuche es erneut."
+    accountNotFound: "Konto nicht gefunden."
+    sessionExpired: "Deine Sitzung ist abgelaufen. Bitte fordere einen neuen Link an."
+    consentRevoked: "Die Zustimmung für %username% wurde widerrufen. Das Konto ist jetzt nur eingeschränkt nutzbar."
+    consentGranted: "Die Zustimmung für %username% wurde erteilt."
+    accountDeleted: "Das Konto von %username% wurde endgültig gelöscht."
+    invalidConsentLink: "Ungültiger Zustimmungslink."
+    userNotFound: "Benutzer nicht gefunden."
+    consentLinkExpired: "Dieser Zustimmungslink ist ungültig oder abgelaufen. Bitte fordere auf der Seite „Zustimmung ausstehend“ einen neuen an."
   footer:
     link: "Eltern & Erziehungsberechtigte"
   info:
@@ -548,7 +561,7 @@ user:
     points: 'Punkte'
 api:
   comment:
-    messageTooLong: 'Der Kommentar ist zu lang'
+    messageTooLong: 'Dein Kommentar ist zu lang. Höchstens %limit% Zeichen.'
   registerUser:
     emailMissing: 'E-Mail fehlt'
     emailEmpty: 'Feld für Email darf nicht leer sein'

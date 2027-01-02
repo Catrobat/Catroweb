@@ -274,6 +274,19 @@ consent:
     message: 'Tack! %username%s konto är nu helt aktiverat.'
     continueButton: 'Upptäck projekt'
 parent:
+  flash:
+    invalidEmail: "Ange en giltig e-postadress."
+    invalidLink: "Den här länken är ogiltig eller har gått ut. Begär en ny."
+    noAccounts: "Inga konton hittades för den här e-postadressen."
+    invalidRequest: "Ogiltig begäran. Försök igen."
+    accountNotFound: "Kontot hittades inte."
+    sessionExpired: "Din session har gått ut. Begär en ny länk."
+    consentRevoked: "Samtycket för %username% har återkallats. Kontot har nu begränsade funktioner."
+    consentGranted: "Samtycke har getts för %username%."
+    accountDeleted: "Kontot för %username% har raderats permanent."
+    invalidConsentLink: "Ogiltig samtyckeslänk."
+    userNotFound: "Användaren hittades inte."
+    consentLinkExpired: "Den här samtyckeslänken är ogiltig eller har gått ut. Begär en ny från sidan som väntar på samtycke."
   footer:
     link: 'Föräldrar och vårdnadshavare'
   info:
@@ -548,7 +561,7 @@ user:
     points: 'poäng'
 api:
   comment:
-    messageTooLong: 'Kommentaren är för lång'
+    messageTooLong: 'Din kommentar är för lång. Högst %limit% tecken.'
   registerUser:
     emailMissing: 'E-postadress saknas'
     emailEmpty: 'E-postadress kan inte vara tom'

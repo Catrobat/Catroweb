@@ -255,13 +255,15 @@ class ProjectsApiProcessor extends AbstractApiProcessor
       return false;
     }
 
-    $project = $this->project_manager->getProjectByID($id, true);
+    // Not getProjectByID(): it leaves out projects hidden by moderation, which their owner may still open and delete.
+    $project = $this->project_manager->findProjectIfVisibleToCurrentUser($id);
 
-    if ([] === $project || $project[0]->getUser() != $user) {
+    // An invisible project is already deleted.
+    if (!$project instanceof Project || !$project->isVisible() || $project->getUser()?->getId() !== $user->getId()) {
       return false;
     }
 
-    $this->project_manager->deleteProject($project[0]);
+    $this->project_manager->deleteProject($project);
 
     return true;
   }

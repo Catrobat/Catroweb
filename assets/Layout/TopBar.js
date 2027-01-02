@@ -9,7 +9,8 @@ const mdcObject = topAppBarElement ? new MDCTopAppBar(topAppBarElement) : null
 
 const title = document.querySelector('#top-app-bar__title')
 const toggleSidebarButton = document.querySelector('#top-app-bar__btn-sidebar-toggle')
-let backButton = document.querySelector('#top-app-bar__back__btn-back')
+const backButton = document.querySelector('#top-app-bar__back__btn-back')
+let customBackButton = null
 
 if (backButton?.dataset.backPath) {
   backButton.addEventListener('click', () => {
@@ -115,20 +116,24 @@ export function showCustomTopBarTitle(titleText, onBack) {
 
   document.querySelector('.mdc-top-app-bar').style.top = '0'
   if (mdcObject) mdcObject.setScrollTarget(document.createElement('div'))
+  customBackButton?.remove()
+  customBackButton = null
   if (typeof onBack === 'function') {
-    backButton = document.createElement('button')
-    backButton.id = 'top-app-bar__back__btn-back'
-    backButton.className = 'material-icons mdc-top-app-bar__action-item mdc-icon-button'
-    backButton.setAttribute('aria-label', 'Back to previous page')
-    backButton.textContent = 'arrow_back'
-    toggleSidebarButton.parentNode.insertBefore(backButton, toggleSidebarButton.nextSibling)
+    customBackButton = document.createElement('button')
+    customBackButton.id = 'top-app-bar__back__btn-back'
+    customBackButton.className = 'material-icons mdc-top-app-bar__action-item mdc-icon-button'
+    customBackButton.setAttribute('aria-label', 'Back to previous page')
+    customBackButton.textContent = 'arrow_back'
+    toggleSidebarButton.parentNode.insertBefore(customBackButton, toggleSidebarButton.nextSibling)
     toggleSidebarButton.style.display = 'none'
-    backButton.style.display = 'block'
-    backButton.addEventListener('click', onBack)
+    customBackButton.style.display = 'block'
+    customBackButton.addEventListener('click', onBack)
   }
 }
 
 export function showDefaultTopBarTitle() {
+  customBackButton?.remove()
+  customBackButton = null
   title.innerHTML = defaultTitle
   title.setAttribute('href', defaultAppBarHref)
   toggleSidebarButton.style.display = 'block'

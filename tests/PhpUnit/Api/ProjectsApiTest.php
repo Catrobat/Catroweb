@@ -1324,4 +1324,124 @@ final class ProjectsApiTest extends KernelTestCase
     $this->assertInstanceOf(ProjectUploadSessionResponse::class, $validResponse);
     $this->assertSame(Flavor::LUNA, $store->find((string) $validResponse->getId(), $this->uploader())?->flavor);
   }
+
+  /**
+   * @throws \Exception
+   * @throws Exception
+   */
+  #[Group('unit')]
+  public function testProjectsPostCountsOnlyValidFilesAgainstTheDailyLimit(): void
+  {
+    $invalid = $this->createStub(ValidationWrapper::class);
+    $invalid->method('hasError')->willReturn(true);
+    $invalid->method('getErrors')->willReturn(['error' => 'Invalid checksum']);
+    $validator = $this->createStub(ProjectsRequestValidator::class);
+    $validator->method('validateUploadFile')->willReturnCallback(
+      fn (string $checksum): ValidationWrapper => 'wrong' === $checksum ? $invalid : $this->createStub(ValidationWrapper::class)
+    );
+    $processor = $this->createStub(ProjectsApiProcessor::class);
+    $processor->method('addProject')->willReturn($this->createStub(Project::class));
+    $facade = $this->uploadFacade();
+    $facade->method('getRequestValidator')->willReturn($validator);
+    $facade->method('getProcessor')->willReturn($processor);
+    $api = $this->apiWithOneUploadPerDay($facade, $this->createStub(ResumableUploadStore::class));
+
+    $post = function (string $checksum) use ($api): int {
+      $response_code = 0;
+      $response_headers = [];
+      $api->projectsPost($checksum, $this->createStub(UploadedFile::class), 'en', 'pocketcode', false, null, $response_code, $response_headers);
+
+      return $response_code;
+    };
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $post('wrong'));
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $post('wrong'));
+    $this->assertSame(Response::HTTP_CREATED, $post('right'));
+    $this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $post('right'));
+  }
+
+  /**
+   * @throws Exception
+   */
+  #[Group('unit')]
+  public function testProjectsUploadsPostCountsOnlyStartedUploadsAgainstTheDailyLimit(): void
+  {
+    $this->upload_root = sys_get_temp_dir().'/projects-api-limit-'.bin2hex(random_bytes(4));
+    $store = new ResumableUploadStore($this->upload_root, 1000);
+    $open = [
+      $store->start($this->uploader(), 10, null, 'pocketcode', false, null),
+      $store->start($this->uploader(), 10, null, 'pocketcode', false, null),
+    ];
+    $api = $this->apiWithOneUploadPerDay($this->uploadFacade(), $store);
+
+    $start = static function (int $file_size) use ($api): int {
+      $response_code = 0;
+      $response_headers = [];
+      $api->projectsUploadsPost(new ProjectUploadSessionRequest(['file_size' => $file_size]), $response_code, $response_headers);
+
+      return $response_code;
+    };
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $start(1001), 'too large');
+
+    $locks = array_map($store->lock(...), $open);
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $start(10), 'all open uploads are in use');
+    foreach ($locks as $lock) {
+      $this->assertNotNull($lock);
+      $store->unlock($lock);
+    }
+
+    $this->assertSame(Response::HTTP_CREATED, $start(10), 'the refused starts left the one upload of the day');
+    $ids = $this->openUploadIds();
+    $this->assertCount(2, $ids);
+
+    $this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $start(10));
+    $this->assertSame($ids, $this->openUploadIds(), 'a start over the limit discards no open upload');
+  }
+
+  /**
+   * @return list<string>
+   */
+  private function openUploadIds(): array
+  {
+    return array_map(basename(...), glob($this->upload_root.'/*') ?: []);
+  }
+
+  /**
+   * @throws Exception
+   */
+  private function uploadFacade(): Stub&ProjectsApiFacade
+  {
+    $authentication = $this->createStub(AuthenticationManager::class);
+    $authentication->method('getAuthenticatedUser')->willReturn($this->uploader());
+    $facade = $this->createStub(ProjectsApiFacade::class);
+    $facade->method('getAuthenticationManager')->willReturn($authentication);
+
+    return $facade;
+  }
+
+  /**
+   * @throws Exception
+   */
+  private function apiWithOneUploadPerDay(ProjectsApiFacade $facade, ResumableUploadStore $store): ProjectsApi
+  {
+    return new ProjectsApi(
+      $facade,
+      $this->reactions_facade,
+      $this->createStub(CodeTreeBuilder::class),
+      $this->createStub(RemixManager::class),
+      $this->createStub(ScreenshotRepository::class),
+      // The policy of upload_daily: the look at the remaining uploads depends on how it answers.
+      new RateLimiterFactory(['id' => 'phpunit_projects_upload_daily_one', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '24 hours'], new InMemoryStorage()),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_reaction_burst_one'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_download_burst_one'),
+      new RequestStack(),
+      new \Psr\Log\NullLogger(),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_open_burst_one'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_burst_one'),
+      $this->createNoLimitRateLimiterFactory('phpunit_projects_scratch_convert_daily_one'),
+      $this->createStub(ScratchManager::class),
+      $store,
+    );
+  }
 }

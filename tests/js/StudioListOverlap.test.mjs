@@ -67,6 +67,7 @@ function makeElement() {
 globalThis.window = { location: { origin: 'https://share.catrobat.org' } }
 globalThis.document = {
   createElement: () => makeElement(),
+  getElementById: () => null,
   addEventListener: () => {},
   removeEventListener: () => {},
 }

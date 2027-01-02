@@ -12,6 +12,8 @@ The screenshot and thumbnail of a hidden project are not public either, see [Ima
 
 Community reports never hide an account, nor content of an admin or moderator: when their score passes the threshold the reports stay queued and admins are notified once (`review_requested`, `AutoModerationService::requestReview`).
 
+Content that 5 or more people reported within 30 minutes is not hidden when its score passes the threshold (possible brigading): admins are notified (`brigading_suspected`), once until its pending reports are resolved.
+
 Profanity is a separate concern: `TextSanitizer` censors words from `config/moderation/wordlists/`, also when spelled in leetspeak (`a$$`), but never reads a plain number (`455`, `+17`) as one. Age signals are not censored; the text is saved as written so the reviewer sees it.
 
 ## Automatic flags
@@ -106,6 +108,7 @@ Non-obvious rules for code in `src/Moderation/`.
 
 - `ContentVisibilityManager` does NOT flush; callers own the transaction.
 - Resolving one report resolves all pending reports for the same content; rejected reports don't whitelist content.
+- When the owner deletes a project, its pending reports are set to `closed` (`ProjectManager::deleteProject()`): no decision, no message to anyone, no effect on trust scores. They leave the queue (the admin list shows them only when filtered for `Closed`) and the reporter's own list. Reports of a project under evidence hold stay pending. Appeals are left as they are. Hiding by moderation closes nothing.
 - `auto_hidden` (community) and `visible` (admin) are independent flags.
 - Polymorphic content uses `content_type` + `content_id` (VARCHAR) instead of Doctrine STI: UUIDs for projects/users/studios, int-as-string for comments.
 - Usernames must not contain links (`LinkDetector`, OAuth-derived names too).

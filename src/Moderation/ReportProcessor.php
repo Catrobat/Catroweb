@@ -117,12 +117,15 @@ class ReportProcessor
       );
 
       if ($velocity >= self::VELOCITY_REPORTER_THRESHOLD) {
-        $this->auto_moderation->notifyAdminsOfSuspectedBrigading(
-          $content_type,
-          $content_id,
-          $cumulative_score,
-          $velocity
-        );
+        // Not tied to the report that crossed the threshold: that one may not have alerted.
+        if (!$this->report_repository->hasBrigadingAlertForPendingReports($content_type->value, $content_id)) {
+          $this->auto_moderation->notifyAdminsOfSuspectedBrigading(
+            $content_type,
+            $content_id,
+            $cumulative_score,
+            $velocity
+          );
+        }
       } elseif ($this->isReviewOnly($content_type, $content_id)) {
         // The report stays queued; admins are told once, when this report crossed the threshold.
         if ($cumulative_score - $effective_weight < self::AUTO_HIDE_THRESHOLD) {
@@ -429,7 +432,8 @@ class ReportProcessor
     string $content_id,
     string $category,
   ): float {
-    if (!$this->visibility_manager->contentExists($content_type, $content_id)) {
+    if (!$this->visibility_manager->contentExists($content_type, $content_id)
+      || $this->visibility_manager->isRemovedProject($content_type, $content_id)) {
       throw ReportException::contentNotFound();
     }
 

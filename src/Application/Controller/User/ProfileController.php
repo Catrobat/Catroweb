@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Application\Controller\User;
 
+use App\Application\Controller\Security\LoginRedirectTrait;
 use App\DB\Entity\User\User;
 use App\Project\ProjectManager;
 use App\User\UserManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ProfileController extends AbstractController
 {
+  use LoginRedirectTrait;
+
   final public const int MIN_PASSWORD_LENGTH = 6;
 
   final public const int MAX_PASSWORD_LENGTH = 4096;
@@ -28,13 +32,13 @@ class ProfileController extends AbstractController
    */
   #[Route(path: '/user/{id}', name: 'profile', defaults: ['id' => 0], methods: ['GET'])]
   #[Route(path: '/user/}')]
-  public function profile(string $id): Response
+  public function profile(Request $request, string $id): Response
   {
     /** @var User|null $user */
     $user = $this->getUser();
     if ('0' === $id || ($user && $user->getId() === $id)) {
       if (is_null($user)) {
-        return $this->redirectToRoute('login');
+        return $this->redirectToLogin($request);
       }
 
       $project_count = $this->project_manager->countUserProjects($user->getId());

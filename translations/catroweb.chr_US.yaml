@@ -257,6 +257,19 @@ consent:
     message: 'ᏩᏙ! %username% ᏚᏙᎥ ᎿᏉ ᏂᎦᎥ ᎠᏍᏆᏛ.'
     continueButton: 'ᏚᎸᏫᏍᏓᏁᎸᎯ ᏲᎦ'
 parent:
+  flash:
+    invalidEmail: "Please enter a valid email address."
+    invalidLink: "This link is invalid or has expired. Please request a new one."
+    noAccounts: "No accounts found for this email address."
+    invalidRequest: "Invalid request. Please try again."
+    accountNotFound: "Account not found."
+    sessionExpired: "Your session has expired. Please request a new link."
+    consentRevoked: "Consent has been revoked for %username%. The account now has limited functionality."
+    consentGranted: "Consent has been granted for %username%."
+    accountDeleted: "The account for %username% has been permanently deleted."
+    invalidConsentLink: "Invalid consent link."
+    userNotFound: "User not found."
+    consentLinkExpired: "This consent link is invalid or has expired. Please request a new one from the consent-pending page."
   footer:
     link: 'ᎤᏂᏙᏓ ᎠᎴ ᎠᏂᎦᏘᏯ'
   info:
@@ -526,7 +539,7 @@ user:
     points: 'ᏗᏎᏍᏗ'
 api:
   comment:
-    messageTooLong: 'ᎧᏃᎮᏛ ᎤᏣᏘ ᎦᏅᎯᏛ'
+    messageTooLong: 'ᏣᏁᎢᏍᏔᏅ ᎤᏣᏘ ᎦᏅᎯᏛ. %limit% ᏗᎪᏪᎵ ᎢᎬᏱ ᎤᎬᏫᏳᏒ.'
   registerUser:
     emailMissing: 'Email ᎥᏝ ᏰᎭ'
     emailEmpty: 'Email ᎥᏝ ᎠᏒᎭ ᏱᎨᏎᏍᏗ'

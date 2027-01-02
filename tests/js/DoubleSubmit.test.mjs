@@ -5,6 +5,12 @@ import { setImmediate } from 'node:timers/promises'
 import { runInNewContext } from 'node:vm'
 import { withDisabledButton } from '../../assets/Components/PendingButton.js'
 
+class EnglishAcceptLanguage {
+  get() {
+    return 'en'
+  }
+}
+
 const read = (path) =>
   readFileSync(new URL(`../../assets/${path}`, import.meta.url), 'utf8')
     .replace(/^import .*$/gm, '')
@@ -73,6 +79,7 @@ test('a pending studio join request blocks both actions even after its row is re
       fetch,
       escapeHtml: String,
       escapeAttr: String,
+      studioPageUrl: String,
       buildPictureHTML: () => '',
       SnackbarDuration: {},
       showSnackbar() {},
@@ -200,6 +207,7 @@ test('a double click posts a project comment once', async () => {
   const comments = { dataset: { pathCommentsListUrl: '/comments' } }
   const { fetch, requests } = makeFetch()
   const context = {
+    AcceptLanguage: EnglishAcceptLanguage,
     withDisabledButton,
     fetch,
     console,
@@ -484,7 +492,7 @@ test('a pending studio invite submission ignores repeated form submits and allow
   await retry
 })
 
-test('a comment posted while the first page is loading is not rendered twice', async () => {
+async function assertSingleCommentAfterConcurrentLoad(listFinishesFirst) {
   const button = makeButton()
   const message = { value: 'Hi', addEventListener() {} }
   const comments = { dataset: { pathCommentsListUrl: '/comments', currentUserId: '1' } }
@@ -517,6 +525,7 @@ test('a comment posted while the first page is loading is not rendered twice', a
   }
   const { fetch, requests } = makeFetch()
   const context = {
+    AcceptLanguage: EnglishAcceptLanguage,
     withDisabledButton,
     fetch,
     console,
@@ -554,39 +563,43 @@ test('a comment posted while the first page is loading is not rendered twice', a
   const postRequest = requests.find(({ method }) => method === 'POST')
   const listRequest = requests.find(({ method }) => method === 'GET')
 
-  postRequest.resolve(
-    Response.json({
-      id: 'c-1',
-      message: 'Hi',
-      created_at: '2026-12-30T00:00:00Z',
-      user: { id: '1', username: 'ada' },
-    }),
-  )
-  await setImmediate()
+  const postedComment = {
+    id: 'c-1',
+    message: 'Hi',
+    created_at: '2026-12-30T00:00:00Z',
+    user: { id: '1', username: 'ada' },
+  }
+  const finishPost = () => postRequest.resolve(Response.json(postedComment))
+  const finishList = () =>
+    listRequest.resolve(
+      Response.json({
+        data: [
+          postedComment,
+          {
+            id: 'c-2',
+            message: 'Older',
+            created_at: '2026-12-29T00:00:00Z',
+            user: { id: '2', username: 'grace' },
+          },
+        ],
+        has_more: false,
+      }),
+    )
 
-  listRequest.resolve(
-    Response.json({
-      data: [
-        {
-          id: 'c-1',
-          message: 'Hi',
-          created_at: '2026-12-30T00:00:00Z',
-          user: { id: '1', username: 'ada' },
-        },
-        {
-          id: 'c-2',
-          message: 'Older',
-          created_at: '2026-12-29T00:00:00Z',
-          user: { id: '2', username: 'grace' },
-        },
-      ],
-      has_more: false,
-    }),
-  )
-  await setImmediate()
+  for (const finish of listFinishesFirst ? [finishList, finishPost] : [finishPost, finishList]) {
+    finish()
+    await setImmediate()
+  }
 
   assert.deepEqual(
     wrapperChildren.map((el) => el.id),
     ['comment-c-1', 'comment-c-2'],
   )
-})
+  assert.equal(message.value, '')
+}
+
+test('a posted comment appears once when the first list page arrives last', () =>
+  assertSingleCommentAfterConcurrentLoad(false))
+
+test('a posted comment appears once when the first list page arrives first', () =>
+  assertSingleCommentAfterConcurrentLoad(true))

@@ -275,6 +275,19 @@ consent:
     message: ස්තූතියි! %username% ගේ ගිණුම දැන් සම්පූර්ණයෙන් සක්‍රියයි.
     continueButton: ව්‍යාපෘති හොයාගන්න
 parent:
+  flash:
+    invalidEmail: "කරුණාකර වලංගු විද්‍යුත් තැපැල් ලිපිනයක් ඇතුළත් කරන්න."
+    invalidLink: "මෙම සබැඳිය වලංගු නැත හෝ කල් ඉකුත් වී ඇත. කරුණාකර අලුත් එකක් ඉල්ලන්න."
+    noAccounts: "මෙම විද්‍යුත් තැපැල් ලිපිනය සඳහා ගිණුම් හමු නොවීය."
+    invalidRequest: "වලංගු නොවන ඉල්ලීමකි. කරුණාකර නැවත උත්සාහ කරන්න."
+    accountNotFound: "ගිණුම හමු නොවීය."
+    sessionExpired: "ඔයාගේ සැසිය කල් ඉකුත් වී ඇත. කරුණාකර අලුත් සබැඳියක් ඉල්ලන්න."
+    consentRevoked: "%username% සඳහා කැමැත්ත අවලංගු කර ඇත. ගිණුමේ පහසුකම් දැන් සීමිතයි."
+    consentGranted: "%username% සඳහා කැමැත්ත ලබා දී ඇත."
+    accountDeleted: "%username% ගේ ගිණුම ස්ථිරවම මකා දමා ඇත."
+    invalidConsentLink: "වලංගු නොවන කැමැත්ත සබැඳියකි."
+    userNotFound: "පරිශීලකයා හමු නොවීය."
+    consentLinkExpired: "මෙම කැමැත්ත සබැඳිය වලංගු නැත හෝ කල් ඉකුත් වී ඇත. කරුණාකර කැමැත්ත බලාපොරොත්තුවෙන් සිටින පිටුවෙන් අලුත් එකක් ඉල්ලන්න."
   footer:
     link: දෙමාපියන් සහ භාරකරුවන්
   info:
@@ -549,7 +562,7 @@ user:
     points: 'ලකුණු'
 api:
   comment:
-    messageTooLong: 'අදහස දිග වැඩියි'
+    messageTooLong: 'ඔයාගේ අදහස දිග වැඩියි. උපරිම අකුරු %limit%යි.'
   registerUser:
     emailMissing: විද්‍යුත් තැපෑල නැහැ
     emailEmpty: විද්‍යුත් තැපෑල හිස් වෙන්න බැහැ

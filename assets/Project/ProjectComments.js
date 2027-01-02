@@ -1,3 +1,5 @@
+import AcceptLanguage from '../Api/AcceptLanguage'
+import { extractFieldErrors } from '../Api/ResponseHelper'
 import { getPageLocales } from '../Components/PageLocale'
 import { withDisabledButton } from '../Components/PendingButton'
 import { createPictureElement } from '../Layout/ImageVariants'
@@ -265,6 +267,7 @@ export function ProjectComments(config) {
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
+        'Accept-Language': new AcceptLanguage().get(),
       },
       body: JSON.stringify(payload),
     })
@@ -299,6 +302,18 @@ export function ProjectComments(config) {
               }
             })
             .catch(() => showErrorPopUp(defaultErrorMessage))
+        } else if (response.status === 422) {
+          return response
+            .json()
+            .then((body) => {
+              const serverMessage = extractFieldErrors(body)?.message
+              if (serverMessage) {
+                showErrorPopUp(undefined, serverMessage)
+              } else {
+                showErrorPopUp(defaultErrorMessage)
+              }
+            })
+            .catch(() => showErrorPopUp(defaultErrorMessage))
         } else {
           throw new Error('Network response was not ok')
         }
@@ -308,10 +323,10 @@ export function ProjectComments(config) {
 
         const commentsWrapper = document.querySelector('#comments-wrapper')
         if (commentsWrapper) {
-          const newComment = buildCommentElement(data, Boolean(parentCommentId))
-
-          // Comments and replies are both listed newest first.
-          commentsWrapper.prepend(newComment)
+          // The list may already contain the comment if it arrived before this response.
+          if (!document.getElementById(`comment-${data.id}`)) {
+            commentsWrapper.prepend(buildCommentElement(data, Boolean(parentCommentId)))
+          }
           if (parentCommentId) {
             try {
               updateReplyCount(parentCommentId, 1)

@@ -426,13 +426,6 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     // Getting the user who uploaded
     $user = $this->facade->getAuthenticationManager()->getAuthenticatedUser();
 
-    if ($user instanceof User && null === $this->checkUserRateLimit($user, $this->uploadDailyLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-      $this->logUploadOutcome('rate_limited', null, $file, $flavor, $started);
-
-      return null;
-    }
-
     $validation_wrapper = $this->facade->getRequestValidator()->validateUploadFile($checksum, $file, $accept_language);
     if ($validation_wrapper->hasError()) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
@@ -453,7 +446,19 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    return $this->createProjectFromFile($user, $file, $accept_language, $flavor, $private, $project_id, $started, 'single', $responseCode, $responseHeaders);
+    // Consume the token only once the file is valid, so refused files do not use up the daily limit.
+    if (null === $this->checkUserRateLimit($user, $this->uploadDailyLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+      $this->logUploadOutcome('rate_limited', null, $file, $flavor, $started);
+
+      return null;
+    }
+
+    // A known `flavor` field wins over the theme of the request; $flavor alone can't tell, it defaults to pocketcode.
+    $preserve_flavor = true === $this->request_stack->getCurrentRequest()?->request->has('flavor')
+      && in_array($flavor, Flavor::ALL, true);
+
+    return $this->createProjectFromFile($user, $file, $accept_language, $flavor, $private, $project_id, $started, 'single', $responseCode, $responseHeaders, preserve_flavor: $preserve_flavor);
   }
 
   #[\Override]
@@ -842,12 +847,6 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    if (null === $this->checkUserRateLimit($user, $this->reactionBurstLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return null;
-    }
-
     $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
@@ -865,6 +864,19 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $type = ReactionsApiProcessor::getTypeFromName($type_name);
     if (null === $type) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return null;
+    }
+
+    if (in_array($type_name, $this->reactions_facade->getLoader()->getUserReactions($id, $user), true)) {
+      $responseCode = Response::HTTP_CONFLICT;
+
+      return null;
+    }
+
+    // Consume the token only once the request is valid, so rejected attempts do not use up the reaction limit.
+    if (null === $this->checkUserRateLimit($user, $this->reactionBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
@@ -1143,7 +1155,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    if (null === $this->checkUserRateLimit($user, $this->uploadDailyLimiter)) {
+    // Only looks: starting can discard the oldest open upload, which must not happen to a user over the limit.
+    if ($this->uploadDailyLimiter->create($user->getId())->consume(0)->getRemainingTokens() < 1) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
       $this->logUploadOutcome('rate_limited', null, null, $flavor, $started, 'resumable');
 
@@ -1164,6 +1177,16 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       $this->logUploadOutcome('rejected', $e->getMessage(), null, $flavor, $started, 'resumable');
 
       return ApiErrorResponse::createModel(Response::HTTP_UNPROCESSABLE_ENTITY, $e->getMessage(), $this->resumableUploadErrorText($e));
+    }
+
+    // Consume the token only once the upload has started, so refused starts do not use up the daily limit.
+    if (null === $this->checkUserRateLimit($user, $this->uploadDailyLimiter)) {
+      // A parallel request took the last token since the look above.
+      $this->resumable_uploads->delete($upload);
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
+      $this->logUploadOutcome('rate_limited', null, null, $flavor, $started, 'resumable');
+
+      return null;
     }
 
     $responseCode = Response::HTTP_CREATED;
@@ -1401,7 +1424,8 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
    */
   private function completedUploadResponse(string $project_id, int &$responseCode, array &$responseHeaders): ?ProjectResponse
   {
-    $project = $this->facade->getLoader()->findProjectByID($project_id, true);
+    // Not findProjectByID(): it leaves out projects hidden by moderation, which an upload can be right away.
+    $project = $this->facade->getLoader()->findProjectIfVisibleToCurrentUser($project_id);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
 

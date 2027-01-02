@@ -274,6 +274,19 @@ consent:
     message: 'Ačiū! %username% paskyra dabar visiškai aktyvuota.'
     continueButton: 'Atrasti projektus'
 parent:
+  flash:
+    invalidEmail: "Įvesk galiojantį el. pašto adresą."
+    invalidLink: "Ši nuoroda netinkama arba nebegalioja. Paprašyk naujos."
+    noAccounts: "Šiuo el. pašto adresu paskyrų nerasta."
+    invalidRequest: "Netinkama užklausa. Bandyk dar kartą."
+    accountNotFound: "Paskyra nerasta."
+    sessionExpired: "Tavo seansas baigėsi. Paprašyk naujos nuorodos."
+    consentRevoked: "Sutikimas dėl %username% atšauktas. Paskyros funkcijos dabar apribotos."
+    consentGranted: "Sutikimas dėl %username% duotas."
+    accountDeleted: "%username% paskyra negrįžtamai ištrinta."
+    invalidConsentLink: "Netinkama sutikimo nuoroda."
+    userNotFound: "Naudotojas nerastas."
+    consentLinkExpired: "Ši sutikimo nuoroda netinkama arba nebegalioja. Paprašyk naujos sutikimo laukimo puslapyje."
   footer:
     link: 'Tėvams ir globėjams'
   info:
@@ -548,7 +561,7 @@ user:
     points: 'taškai'
 api:
   comment:
-    messageTooLong: 'Komentaras per ilgas'
+    messageTooLong: 'Tavo komentaras per ilgas. Daugiausia %limit% simbolių.'
   registerUser:
     emailMissing: 'Trūksta el. pašto'
     emailEmpty: 'El. paštas negali būti tuščias'

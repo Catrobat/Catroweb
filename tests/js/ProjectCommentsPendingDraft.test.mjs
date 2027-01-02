@@ -43,6 +43,11 @@ function openCommentForm() {
   }
 
   runInNewContext(`${source}\nProjectComments({})`, {
+    AcceptLanguage: class {
+      get() {
+        return 'en'
+      }
+    },
     window: { addEventListener() {} },
     document: {
       addEventListener() {},

@@ -130,12 +130,59 @@ final class MediaLibraryResponseManagerTest extends TestCase
     yield 'translation key' => ['media_library.category.animals', 'Animals'];
   }
 
+  #[Group('unit')]
+  public function testTransDelegatesToRequestTranslatorWithoutEnFallback(): void
+  {
+    $translator = $this->createMock(TranslatorInterface::class);
+    $translator->expects($this->once())
+      ->method('trans')
+      ->with('media_library.category.animals', [], 'catroweb', null)
+      ->willReturn('Tiere')
+    ;
+
+    $manager = $this->createResponseManagerWithTranslator($translator);
+
+    $this->assertSame('Tiere', $manager->createCategoryResponse($this->createCategory())->getName());
+  }
+
+  #[Group('unit')]
+  public function testTransPassesExplicitLocaleDirectly(): void
+  {
+    $translator = $this->createMock(TranslatorInterface::class);
+    $translator->expects($this->once())
+      ->method('trans')
+      ->with('media_library.file.play_sound', ['%name%' => 'Meow'], 'catroweb', 'eu_ES')
+      ->willReturn('Erreproduzitu Meow')
+    ;
+
+    $manager = $this->createResponseManagerWithTranslator($translator);
+
+    $this->assertSame('Erreproduzitu Meow', $manager->trans('media_library.file.play_sound', ['%name%' => 'Meow'], 'eu_ES'));
+  }
+
+  #[Group('unit')]
+  public function testGetLocaleReturnsRequestTranslatorLocale(): void
+  {
+    $translator = $this->createStub(TranslatorInterface::class);
+    $translator->method('getLocale')->willReturn('eu_ES');
+
+    $manager = $this->createResponseManagerWithTranslator($translator);
+
+    $this->assertSame('eu_ES', $manager->getLocale());
+  }
+
   private function createResponseManager(string $translated_name): MediaLibraryResponseManager
   {
     $translator = $this->createStub(TranslatorInterface::class);
     $translator->method('trans')->willReturnCallback(
       static fn (string $id): string => 'media_library.category.animals' === $id ? $translated_name : $id
     );
+
+    return $this->createResponseManagerWithTranslator($translator);
+  }
+
+  private function createResponseManagerWithTranslator(TranslatorInterface $translator): MediaLibraryResponseManager
+  {
     $loader = $this->createStub(MediaLibraryApiLoader::class);
     $loader->method('getAssets')->willReturn([]);
     $loader->method('countAssets')->willReturn(0);

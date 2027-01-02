@@ -35,7 +35,21 @@ Feature: Comment messages have a maximum length
     When I POST "<url>"
     Then the response status code should be "422"
     And the JSON response field "error.details.0.field" should be '"message"'
-    And the client response should contain "This value is too long"
+    And the client response should contain "Your comment is too long. 5000 characters at most."
+
+    Examples:
+      | url                      |
+      | /api/projects/1/comments |
+      | /api/studios/1/comments  |
+
+  Scenario Outline: The rejection is in the user's language
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have a request header "HTTP_ACCEPT_LANGUAGE" with value "de"
+    And I have a JSON request body with a "message" of 5001 characters
+    When I POST "<url>"
+    Then the response status code should be "422"
+    And the client response should contain "Dein Kommentar ist zu lang."
 
     Examples:
       | url                      |

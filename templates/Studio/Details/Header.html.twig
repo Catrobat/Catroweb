@@ -2,6 +2,7 @@
      class="studio-detail__header studio-detail__header--loading"
      data-studio-id="{{ studio.id }}"
      data-base-url="{{ app.request.getBaseURL() }}"
+     data-theme="{{ theme() }}"
      data-login-url="{{ path('login') }}"
      data-is-logged-in="{{ app.user ? 'true' : 'false' }}"
      data-trans-public="{{ 'studio.public'|trans({}, 'catroweb') }}"

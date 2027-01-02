@@ -501,7 +501,7 @@
 
 .projects-list-item--dropdown {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: 100%;
   z-index: 50;
   min-width: 160px;
@@ -528,7 +528,7 @@
   font-size: 0.85rem;
   text-decoration: none;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 .projects-list-item--dropdown-item .material-icons {
   font-size: 1.1rem;

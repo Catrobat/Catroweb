@@ -274,6 +274,19 @@ consent:
     message: 'Grazas! A conta de %username% xa está totalmente activada.'
     continueButton: 'Descubrir proxectos'
 parent:
+  flash:
+    invalidEmail: "Introduce un enderezo de correo electrónico válido."
+    invalidLink: "Esta ligazón non é válida ou caducou. Solicita unha nova."
+    noAccounts: "Non se atoparon contas para este enderezo de correo electrónico."
+    invalidRequest: "Solicitude non válida. Téntao de novo."
+    accountNotFound: "Non se atopou a conta."
+    sessionExpired: "A túa sesión caducou. Solicita unha nova ligazón."
+    consentRevoked: "Retirouse o consentimento para %username%. Agora a conta ten funcións limitadas."
+    consentGranted: "Outorgouse o consentimento para %username%."
+    accountDeleted: "A conta de %username% eliminouse definitivamente."
+    invalidConsentLink: "Ligazón de consentimento non válida."
+    userNotFound: "Non se atopou o usuario."
+    consentLinkExpired: "Esta ligazón de consentimento non é válida ou caducou. Solicita unha nova na páxina de consentimento pendente."
   footer:
     link: 'Familias e titores'
   info:
@@ -548,7 +561,7 @@ user:
     points: 'puntos'
 api:
   comment:
-    messageTooLong: 'O comentario é demasiado longo'
+    messageTooLong: 'O teu comentario é demasiado longo. Como máximo %limit% caracteres.'
   registerUser:
     emailMissing: 'Falta o correo electrónico'
     emailEmpty: 'O correo electrónico non pode estar baleiro'
