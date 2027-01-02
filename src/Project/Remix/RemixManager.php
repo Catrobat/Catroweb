@@ -265,7 +265,7 @@ class RemixManager
         continue;
       }
 
-      if ($parent_project->getUser()?->getId() !== $project->getUser()?->getId() && $project->isVisible() && !$project->getAutoHidden() && !$project->getPrivate()) {
+      if ($parent_project->getUser()?->getId() !== $project->getUser()?->getId() && $project->isVisible() && !$project->getAutoHidden() && !$project->getPrivate() && !$project->isDebugBuild()) {
         $remix_notification = new RemixNotification(
           $parent_project->getUser(),
           $project->getUser(),
