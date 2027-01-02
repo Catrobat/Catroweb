@@ -102,4 +102,57 @@ final class ScratchManagerTest extends TestCase
     yield 'with a space at the end, which is stored too' => ['Foo ', 'Foo '];
     yield 'with an invisible character, which is not stored' => ["Foo\u{200B}", 'Foo'];
   }
+
+  #[DataProvider('conversionTimeLimits')]
+  public function testConversionRestoresTheCallersTimeLimit(int $time_limit, bool $fails): void
+  {
+    $project = new Project();
+    $project_manager = $this->createStub(ProjectManager::class);
+    $project_manager->method('addProject')->willReturn($project);
+    $user_manager = $this->createStub(UserManager::class);
+    $user_manager->method('createUserFromScratch')->willReturn(new User());
+    $fetcher = $this->createMock(ScratchFetcher::class);
+    $fetcher->method('fetchMetadata')->willReturn(['history' => ['modified' => '2026-09-01T10:00:00.000Z'], 'title' => 'Project', 'author' => []]);
+    $fetcher->expects($this->once())->method('fetchProject')->willReturnCallback(function () use ($fails): array {
+      $this->assertSame(120, (int) ini_get('max_execution_time'));
+      if ($fails) {
+        throw new ScratchConversionException('stop');
+      }
+
+      return [];
+    });
+    $converter = $this->createStub(ScratchToCatrobatConverter::class);
+    $converter->method('convert')->willReturnCallback(static function (int $id, array $project, array $metadata, array $assets, ?string $thumbnail, string $archive): array {
+      file_put_contents($archive, 'test');
+
+      return [];
+    });
+    $manager = new ScratchManager($project_manager, $user_manager, $fetcher,
+      $converter, new NullLogger(), $this->createStub(Connection::class),
+      $this->createStub(EntityManagerInterface::class), $this->createStub(BackgroundJobRepository::class), $this->createStub(MessageBusInterface::class),
+      $this->createStub(TextSanitizer::class));
+
+    $previous_time_limit = (int) ini_get('max_execution_time');
+    set_time_limit($time_limit);
+    try {
+      if ($fails) {
+        $this->expectException(ScratchConversionException::class);
+        $this->expectExceptionMessage('stop');
+      }
+      $this->assertSame($project, $manager->importProject(7, static function (): void {}, null));
+    } finally {
+      $restored_time_limit = (int) ini_get('max_execution_time');
+      set_time_limit($previous_time_limit);
+      $this->assertSame($time_limit, $restored_time_limit);
+    }
+  }
+
+  /** @return iterable<string, array{int, bool}> */
+  public static function conversionTimeLimits(): iterable
+  {
+    yield 'unlimited caller, success' => [0, false];
+    yield 'unlimited caller, failure' => [0, true];
+    yield 'limited caller, success' => [45, false];
+    yield 'limited caller, failure' => [45, true];
+  }
 }
