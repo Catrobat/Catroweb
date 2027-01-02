@@ -13,7 +13,6 @@ const BATCH_ADD_LIMIT = 50
 export default class extends Controller {
   static values = {
     projectsUrl: String,
-    addProjectUrl: String,
     batchAddProjectsUrl: String,
     removeProjectUrl: String,
     userRole: String,
