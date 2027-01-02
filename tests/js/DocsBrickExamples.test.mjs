@@ -30,7 +30,13 @@ function setup(overrides = {}) {
   const controller = new BrickExamplesController()
   controller.canPlay = true
   controller.playerOriginValue = 'https://player.example.com'
-  const iframe = { src: '' }
+  const iframe = {
+    src: '',
+    focused: false,
+    focus() {
+      this.focused = true
+    },
+  }
   controller.playerTarget = { hidden: true, querySelector: () => iframe, scrollIntoView() {} }
   const event = {
     button: 0,
@@ -53,6 +59,7 @@ test('ordinary activation plays the example inline', () => {
   assert.equal(event.defaultPrevented, true)
   assert.equal(controller.playerTarget.hidden, false)
   assert.equal(iframe.src, 'https://player.example.com/#example%2F1')
+  assert.equal(iframe.focused, true)
 })
 
 for (const modifier of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey']) {
@@ -64,6 +71,7 @@ for (const modifier of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey']) {
     assert.equal(event.defaultPrevented, false)
     assert.equal(controller.playerTarget.hidden, true)
     assert.equal(iframe.src, '')
+    assert.equal(iframe.focused, false)
   })
 }
 
@@ -75,5 +83,6 @@ test('non-primary clicks and events already handled elsewhere do not open the pl
 
     assert.equal(controller.playerTarget.hidden, true)
     assert.equal(iframe.src, '')
+    assert.equal(iframe.focused, false)
   }
 })
