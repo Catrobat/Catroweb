@@ -3,3 +3,8 @@
     {{ include('Project/Comment/Comment.html.twig', {comment: comment, hide: loop.index > 5}) }}
   {% endfor %}
 </div>
+<div id="comments-retry-wrapper" class="col-12 text-center my-3" hidden>
+  <button type="button" id="comments-retry-button" class="btn btn-outline-primary">
+    {{ 'tryAgainButton'|trans({}, 'catroweb') }}
+  </button>
+</div>
