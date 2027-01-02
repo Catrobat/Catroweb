@@ -463,6 +463,7 @@ if (overviewContainer) {
     }
 
     state.isLoading = true
+    let loadedSuccessfully = false
 
     const url = new URL(mediaAssetsApi, window.location.origin)
     url.searchParams.set('category_id', categoryId)
@@ -493,13 +494,14 @@ if (overviewContainer) {
         if (leftChevron && rightChevron) {
           updateChevronVisibility(assetsGrid, leftChevron, rightChevron)
         }
-        ensureScrollable(categoryId, assetsGrid)
+        loadedSuccessfully = true
       })
       .catch((error) => {
         console.error('Error loading more assets', error)
       })
       .finally(() => {
         state.isLoading = false
+        if (loadedSuccessfully) ensureScrollable(categoryId, assetsGrid)
       })
   }
 

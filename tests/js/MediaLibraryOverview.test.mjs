@@ -255,3 +255,31 @@ test('a row is measured in the page, so its arrow shows without another request'
   assert.deepEqual(arrows(), ['inline-flex', 'inline-flex'])
   assert.equal(requests.length, 2)
 })
+
+for (const fails of [false, true]) {
+  test(`a short asset row continues loading after releasing the lock, without retrying errors (${fails})`, async (t) => {
+    const width = Object.getOwnPropertyDescriptor(FakeElement.prototype, 'scrollWidth')
+    Object.defineProperty(FakeElement.prototype, 'scrollWidth', {
+      configurable: true,
+      get() {
+        return this.dataset.categoryId ? this.children.length * 100 : width.get.call(this)
+      },
+    })
+    t.after(() => Object.defineProperty(FakeElement.prototype, 'scrollWidth', width))
+    const asset = (id) => ({ id, name: id, created_at: '2026-01-01T00:00:00Z' })
+    const { requests } = await openOverview(t, [
+      json(200, {
+        data: [{ id: 'one', assets_count: 3, preview_assets: [asset('a')] }],
+        has_more: false,
+      }),
+      json(200, { data: [asset('b')], has_more: true, next_cursor: 'after-b' }),
+      fails ? json(500, {}) : json(200, { data: [asset('c')], has_more: false, next_cursor: null }),
+    ])
+    await settle()
+    await settle()
+    assert.equal(requests.length, 3)
+    assert.equal(new URL(requests[2], 'http://localhost').searchParams.get('cursor'), 'after-b')
+    await settle()
+    assert.equal(requests.length, 3)
+  })
+}
