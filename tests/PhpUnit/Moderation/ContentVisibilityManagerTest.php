@@ -6,6 +6,7 @@ namespace Tests\PhpUnit\Moderation;
 
 use App\DB\Entity\Project\Project;
 use App\DB\Entity\Studio\Studio;
+use App\DB\Entity\User\Comment\UserComment;
 use App\DB\Entity\User\User;
 use App\DB\EntityRepository\Moderation\ContentModerationActionRepository;
 use App\DB\Enum\ContentType;
@@ -219,5 +220,35 @@ final class ContentVisibilityManagerTest extends TestCase
     $manager = new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class), $this->createStub(ContentModerationActionRepository::class));
 
     $this->assertSame($expected, $manager->hasStudioPage('studio-id'));
+  }
+
+  #[Group('unit')]
+  #[TestWith([true, false])]
+  #[TestWith([false, true])]
+  public function testProjectIsRemovedWhenItIsNotVisible(bool $visible, bool $expected): void
+  {
+    $project = $this->createStub(Project::class);
+    $project->method('getVisible')->willReturn($visible);
+
+    $this->assertSame($expected, $this->buildManagerFinding($project)->isRemoved(ContentType::Project, 'project-id'));
+  }
+
+  #[Group('unit')]
+  #[TestWith([false, false])]
+  #[TestWith([true, true])]
+  public function testCommentIsRemovedWhenItIsDeleted(bool $deleted, bool $expected): void
+  {
+    $comment = $this->createStub(UserComment::class);
+    $comment->method('getIsDeleted')->willReturn($deleted);
+
+    $this->assertSame($expected, $this->buildManagerFinding($comment)->isRemoved(ContentType::Comment, 'comment-id'));
+  }
+
+  private function buildManagerFinding(Project|UserComment $entity): ContentVisibilityManager
+  {
+    $em = $this->createStub(EntityManagerInterface::class);
+    $em->method('find')->willReturn($entity);
+
+    return new ContentVisibilityManager($em, $this->createStub(PasswordSessionService::class), $this->createStub(ContentModerationActionRepository::class));
   }
 }

@@ -433,7 +433,7 @@ class ReportProcessor
     string $category,
   ): float {
     if (!$this->visibility_manager->contentExists($content_type, $content_id)
-      || $this->visibility_manager->isRemovedProject($content_type, $content_id)) {
+      || $this->visibility_manager->isRemoved($content_type, $content_id)) {
       throw ReportException::contentNotFound();
     }
 

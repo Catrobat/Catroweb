@@ -209,10 +209,12 @@ class ContentVisibilityManager
   }
 
   /** Deleted by its owner or removed by an admin: the row stays, but there is nothing left to moderate. */
-  public function isRemovedProject(ContentType $content_type, string $content_id): bool
+  public function isRemoved(ContentType $content_type, string $content_id): bool
   {
-    return ContentType::Project === $content_type
-      && false === $this->entity_manager->find(Project::class, $content_id)?->getVisible();
+    $entity = $this->findEntity($content_type, $content_id);
+
+    return ($entity instanceof Project && !$entity->getVisible())
+      || ($entity instanceof UserComment && $entity->getIsDeleted());
   }
 
   /**
