@@ -12,12 +12,14 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CompleteRegistrationController extends AbstractController
 {
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
     private readonly ParentalConsentService $consent_service,
+    private readonly TranslatorInterface $translator,
   ) {
   }
 
@@ -45,21 +47,21 @@ class CompleteRegistrationController extends AbstractController
     }
 
     if (!$this->isCsrfTokenValid('complete_registration', $request->request->getString('_csrf_token'))) {
-      $this->addFlash('error', 'Invalid request. Please try again.');
+      $this->addFlash('error', $this->translator->trans('parent.flash.invalidRequest', [], 'catroweb'));
 
       return $this->redirectToRoute('complete_registration');
     }
 
     $dobImmutable = UserRequestValidator::parseDateOfBirth($request->request->getString('date_of_birth'));
     if (!$dobImmutable instanceof \DateTimeImmutable) {
-      $this->addFlash('error', 'Please enter a valid date of birth.');
+      $this->addFlash('error', $this->translator->trans('api.registerUser.dateOfBirthInvalid', [], 'catroweb'));
 
       return $this->redirectToRoute('complete_registration');
     }
 
     $age = $dobImmutable->diff(new \DateTimeImmutable('today'))->y;
     if ($age < UserRequestValidator::MINIMUM_AGE) {
-      $this->addFlash('error', 'Please enter a valid date of birth.');
+      $this->addFlash('error', $this->translator->trans('api.registerUser.tooYoung', [], 'catroweb'));
 
       return $this->redirectToRoute('complete_registration');
     }
@@ -73,13 +75,14 @@ class CompleteRegistrationController extends AbstractController
     if ($needsConsent) {
       $parentEmail = $request->request->getString('parent_email');
       if ('' === $parentEmail || !filter_var($parentEmail, FILTER_VALIDATE_EMAIL)) {
-        $this->addFlash('error', 'A valid parent or guardian email is required for users under 14.');
+        $error = '' === $parentEmail ? 'api.registerUser.parentEmailMissing' : 'api.registerUser.parentEmailInvalid';
+        $this->addFlash('error', $this->translator->trans($error, [], 'catroweb'));
 
         return $this->redirectToRoute('complete_registration');
       }
 
       if (UserRequestValidator::isSameEmail($parentEmail, $user->getEmail())) {
-        $this->addFlash('error', 'Parent email must be different from your own email address.');
+        $this->addFlash('error', $this->translator->trans('api.registerUser.parentEmailSameAsUser', [], 'catroweb'));
 
         return $this->redirectToRoute('complete_registration');
       }
