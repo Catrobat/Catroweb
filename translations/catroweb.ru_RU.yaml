@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Понизить этого �
 studio.details.members_list.demote_confirm: 'Понизить'
 studio.overview.admins_cannot_leave: 'Администраторы не могут покинуть студию'
 captcha.failed: 'Проверка CAPTCHA не пройдена. Попробуй ещё раз!'
+captcha.loadFailed: 'Не удалось загрузить проверку безопасности.'
 a11y.back: 'Назад на предыдущую страницу'
 a11y.open_sidebar: 'Открыть боковое меню навигации'
 a11y.search: 'Поиск'

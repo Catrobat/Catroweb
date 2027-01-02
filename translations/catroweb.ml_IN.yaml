@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'ഈ അഡ്മിനെ അ
 studio.details.members_list.demote_confirm: 'തരംതാഴ്ത്തുക'
 studio.overview.admins_cannot_leave: 'അഡ്മിൻമാർക്ക് സ്റ്റുഡിയോ വിട്ടുപോകാൻ കഴിയില്ല'
 captcha.failed: 'CAPTCHA പരിശോധന വിജയിച്ചില്ല. വീണ്ടും ശ്രമിക്കൂ!'
+captcha.loadFailed: 'സുരക്ഷാ പരിശോധന ലോഡ് ചെയ്യാനായില്ല.'
 a11y.back: 'മുമ്പത്തെ പേജിലേക്ക് മടങ്ങുക'
 a11y.open_sidebar: 'സൈഡ്ബാർ നാവിഗേഷൻ മെനു തുറക്കുക'
 a11y.search: 'തിരയുക'

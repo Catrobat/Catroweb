@@ -1223,6 +1223,7 @@ studio.details.members_list.demote_confirm_title: 'この管理者をメンバ�
 studio.details.members_list.demote_confirm: '降格する'
 studio.overview.admins_cannot_leave: '管理者はスタジオを退出できません'
 captcha.failed: 'CAPTCHAの確認に失敗しました。もう一度お試しください！'
+captcha.loadFailed: 'セキュリティチェックを読み込めませんでした。'
 a11y.back: '前のページに戻る'
 a11y.open_sidebar: 'サイドバーのナビゲーションメニューを開く'
 a11y.search: '検索'

@@ -1214,6 +1214,7 @@ studio.details.members_list.demote_confirm_title: 'Retrogradezi acest administra
 studio.details.members_list.demote_confirm: 'Retrogradează'
 studio.overview.admins_cannot_leave: 'Administratorii nu pot părăsi studioul'
 captcha.failed: 'Verificarea CAPTCHA nu a reușit. Încearcă din nou!'
+captcha.loadFailed: 'Verificarea de securitate nu a putut fi încărcată.'
 a11y.back: 'Înapoi la pagina anterioară'
 a11y.open_sidebar: 'Deschide meniul lateral de navigare'
 a11y.search: 'Caută'

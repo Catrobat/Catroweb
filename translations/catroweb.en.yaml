@@ -1179,6 +1179,7 @@ media_library:
 
 captcha:
   failed: 'CAPTCHA check did not pass. Please try again!'
+  loadFailed: 'The security check could not be loaded.'
 
 a11y:
   back: 'Back to previous page'

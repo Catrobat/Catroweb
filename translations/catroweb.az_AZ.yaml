@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Bu admin üzv səviyyəsinə 
 studio.details.members_list.demote_confirm: 'Endir'
 studio.overview.admins_cannot_leave: 'Adminlər studiyanı tərk edə bilməz'
 captcha.failed: 'CAPTCHA yoxlaması keçmədi. Yenidən cəhd edin!'
+captcha.loadFailed: 'Təhlükəsizlik yoxlaması yüklənə bilmədi.'
 a11y.back: 'Əvvəlki səhifəyə qayıt'
 a11y.open_sidebar: 'Yan naviqasiya menyusunu aç'
 a11y.search: 'Axtar'

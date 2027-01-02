@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Administratzaile hau kide bih
 studio.details.members_list.demote_confirm: 'Jaitsi'
 studio.overview.admins_cannot_leave: 'Administratzaileek ezin dute estudioa utzi'
 captcha.failed: 'CAPTCHA egiaztapenak huts egin du. Saiatu berriro!'
+captcha.loadFailed: 'Ezin izan da segurtasun-egiaztapena kargatu.'
 a11y.back: 'Itzuli aurreko orrira'
 a11y.open_sidebar: 'Ireki alboko nabigazio-menua'
 a11y.search: 'Bilatu'

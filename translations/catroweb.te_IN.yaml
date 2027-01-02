@@ -1238,6 +1238,7 @@ studio.details.members_list.demote_confirm_title: 'ఈ అడ్మిన్‌�
 studio.details.members_list.demote_confirm: 'తగ్గించు'
 studio.overview.admins_cannot_leave: 'అడ్మిన్‌లు స్టూడియోను వదిలి వెళ్లలేరు'
 captcha.failed: 'CAPTCHA తనిఖీ విజయవంతం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి!'
+captcha.loadFailed: 'భద్రతా తనిఖీని లోడ్ చేయడం సాధ్యం కాలేదు.'
 a11y.back: 'మునుపటి పేజీకి తిరిగి వెళ్లండి'
 a11y.open_sidebar: 'సైడ్‌బార్ నావిగేషన్ మెనూను తెరవండి'
 a11y.search: 'శోధించండి'

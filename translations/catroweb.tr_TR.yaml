@@ -1235,6 +1235,7 @@ studio.details.members_list.demote_confirm_title: 'Bu yönetici üyeliğe düş�
 studio.details.members_list.demote_confirm: 'Düşür'
 studio.overview.admins_cannot_leave: 'Yöneticiler stüdyodan ayrılamaz'
 captcha.failed: 'CAPTCHA denetimi geçilemedi. Lütfen tekrar dene!'
+captcha.loadFailed: 'Güvenlik denetimi yüklenemedi.'
 a11y.back: 'Önceki sayfaya dön'
 a11y.open_sidebar: 'Kenar çubuğu gezinme menüsünü aç'
 a11y.search: 'Ara'

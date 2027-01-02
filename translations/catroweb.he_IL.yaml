@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'להוריד מנהל זה ל
 studio.details.members_list.demote_confirm: 'הורד'
 studio.overview.admins_cannot_leave: 'מנהלים לא יכולים לעזוב את הסטודיו'
 captcha.failed: 'בדיקת CAPTCHA נכשלה. נסה שוב!'
+captcha.loadFailed: 'לא ניתן היה לטעון את בדיקת האבטחה.'
 a11y.back: 'חזרה לעמוד הקודם'
 a11y.open_sidebar: 'פתיחת תפריט הניווט הצדדי'
 a11y.search: 'חיפוש'

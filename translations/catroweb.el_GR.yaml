@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Υποβιβασμός αυτ
 studio.details.members_list.demote_confirm: 'Υποβιβασμός'
 studio.overview.admins_cannot_leave: 'Οι διαχειριστές δεν μπορούν να φύγουν από το στούντιο'
 captcha.failed: 'Ο έλεγχος CAPTCHA δεν πέρασε. Δοκίμασε ξανά!'
+captcha.loadFailed: 'Δεν ήταν δυνατή η φόρτωση του ελέγχου ασφαλείας.'
 a11y.back: 'Επιστροφή στην προηγούμενη σελίδα'
 a11y.open_sidebar: 'Άνοιγμα πλαϊνού μενού πλοήγησης'
 a11y.search: 'Αναζήτηση'

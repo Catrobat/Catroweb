@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'اس ایڈمن کو رکن �
 studio.details.members_list.demote_confirm: 'درجہ کم کرو'
 studio.overview.admins_cannot_leave: 'ایڈمن اسٹوڈیو نہیں چھوڑ سکتے'
 captcha.failed: 'CAPTCHA جانچ پاس نہیں ہوئی۔ براہِ کرم دوبارہ کوشش کرو!'
+captcha.loadFailed: 'سیکیورٹی جانچ لوڈ نہیں ہو سکی۔'
 a11y.back: 'پچھلے صفحے پر واپس جاؤ'
 a11y.open_sidebar: 'سائڈبار نیویگیشن مینو کھولو'
 a11y.search: 'تلاش کرو'

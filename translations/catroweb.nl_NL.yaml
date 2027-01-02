@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Deze beheerder terugzetten na
 studio.details.members_list.demote_confirm: 'Terugzetten'
 studio.overview.admins_cannot_leave: 'Beheerders kunnen de studio niet verlaten'
 captcha.failed: 'De CAPTCHA-controle is niet geslaagd. Probeer het opnieuw!'
+captcha.loadFailed: 'De beveiligingscontrole kon niet worden geladen.'
 a11y.back: 'Terug naar de vorige pagina'
 a11y.open_sidebar: 'Open het navigatiemenu in de zijbalk'
 a11y.search: 'Zoeken'

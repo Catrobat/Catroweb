@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Rétrograder cet administrate
 studio.details.members_list.demote_confirm: 'Rétrograder'
 studio.overview.admins_cannot_leave: 'Les administrateurs ne peuvent pas quitter le studio'
 captcha.failed: 'La vérification CAPTCHA a échoué. Réessaie !'
+captcha.loadFailed: 'La vérification de sécurité n''a pas pu être chargée.'
 a11y.back: 'Retour à la page précédente'
 a11y.open_sidebar: 'Ouvrir le menu de navigation latéral'
 a11y.search: 'Rechercher'

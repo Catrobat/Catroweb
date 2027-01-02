@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'এই অ্যাডমি�
 studio.details.members_list.demote_confirm: 'নামিয়ে দাও'
 studio.overview.admins_cannot_leave: 'অ্যাডমিনরা স্টুডিও ছেড়ে যেতে পারে না'
 captcha.failed: 'CAPTCHA যাচাই সফল হয়নি। আবার চেষ্টা করো!'
+captcha.loadFailed: 'নিরাপত্তা যাচাই লোড করা যায়নি।'
 a11y.back: 'আগের পৃষ্ঠায় ফিরে যাও'
 a11y.open_sidebar: 'সাইডবার নেভিগেশন মেনু খোলো'
 a11y.search: 'খোঁজো'

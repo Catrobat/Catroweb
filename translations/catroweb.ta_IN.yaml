@@ -1216,6 +1216,7 @@ studio.details.members_list.demote_confirm_title: 'இந்த நிர்வ�
 studio.details.members_list.demote_confirm: 'குறை'
 studio.overview.admins_cannot_leave: 'நிர்வாகிகள் ஸ்டுடியோவை விட்டு வெளியேற முடியாது'
 captcha.failed: 'CAPTCHA சரிபார்ப்பு தேறவில்லை. மீண்டும் முயற்சி செய்!'
+captcha.loadFailed: 'பாதுகாப்புச் சரிபார்ப்பை ஏற்ற முடியவில்லை.'
 a11y.back: 'முந்தைய பக்கத்திற்குத் திரும்பு'
 a11y.open_sidebar: 'பக்கப்பட்டி வழிசெலுத்தல் மெனுவைத் திற'
 a11y.search: 'தேடு'

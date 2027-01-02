@@ -1219,6 +1219,7 @@ studio.details.members_list.demote_confirm_title: '要将这位管理员降级�
 studio.details.members_list.demote_confirm: '降级'
 studio.overview.admins_cannot_leave: '管理员不能离开工作室'
 captcha.failed: 'CAPTCHA 验证未通过。请重试！'
+captcha.loadFailed: '无法加载安全验证。'
 a11y.back: '返回上一页'
 a11y.open_sidebar: '打开侧边栏导航菜单'
 a11y.search: '搜索'

@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'ลดระดับแอ�
 studio.details.members_list.demote_confirm: 'ลดระดับ'
 studio.overview.admins_cannot_leave: 'แอดมินออกจากสตูดิโอไม่ได้'
 captcha.failed: 'การตรวจสอบ CAPTCHA ไม่ผ่าน ลองอีกครั้งนะ!'
+captcha.loadFailed: 'โหลดการตรวจสอบความปลอดภัยไม่สำเร็จ'
 a11y.back: 'กลับไปหน้าก่อนหน้า'
 a11y.open_sidebar: 'เปิดเมนูนำทางด้านข้าง'
 a11y.search: 'ค้นหา'

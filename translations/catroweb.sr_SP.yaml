@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Спустити овог а�
 studio.details.members_list.demote_confirm: 'Спусти'
 studio.overview.admins_cannot_leave: 'Администратори не могу да напусте студио'
 captcha.failed: 'CAPTCHA провера није прошла. Покушај поново!'
+captcha.loadFailed: 'Безбедносна провера није могла да се учита.'
 a11y.back: 'Назад на претходну страницу'
 a11y.open_sidebar: 'Отвори бочни мени за навигацију'
 a11y.search: 'Претрага'

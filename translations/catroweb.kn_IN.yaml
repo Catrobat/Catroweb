@@ -1237,6 +1237,7 @@ studio.details.members_list.demote_confirm_title: 'ಈ ನಿರ್ವಾಹಕ�
 studio.details.members_list.demote_confirm: 'ಇಳಿಸಿ'
 studio.overview.admins_cannot_leave: 'ನಿರ್ವಾಹಕರು ಸ್ಟುಡಿಯೋ ಬಿಡಲು ಸಾಧ್ಯವಿಲ್ಲ'
 captcha.failed: 'CAPTCHA ಪರಿಶೀಲನೆ ಯಶಸ್ವಿಯಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ!'
+captcha.loadFailed: 'ಭದ್ರತಾ ಪರಿಶೀಲನೆಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'
 a11y.back: 'ಹಿಂದಿನ ಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ'
 a11y.open_sidebar: 'ಸೈಡ್‌ಬಾರ್ ನ್ಯಾವಿಗೇಶನ್ ಮೆನು ತೆರೆಯಿರಿ'
 a11y.search: 'ಹುಡುಕಿ'

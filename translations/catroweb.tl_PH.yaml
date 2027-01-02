@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Ibaba ang admin na ito bilang
 studio.details.members_list.demote_confirm: 'Ibaba'
 studio.overview.admins_cannot_leave: 'Hindi puwedeng umalis ang mga admin sa studio'
 captcha.failed: 'Hindi pumasa ang CAPTCHA check. Subukan ulit!'
+captcha.loadFailed: 'Hindi ma-load ang security check.'
 a11y.back: 'Bumalik sa nakaraang pahina'
 a11y.open_sidebar: 'Buksan ang sidebar navigation menu'
 a11y.search: 'Hanapin'

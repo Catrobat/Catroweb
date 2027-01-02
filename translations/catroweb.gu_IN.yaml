@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'આ એડમિનને સ
 studio.details.members_list.demote_confirm: 'ઘટાડો'
 studio.overview.admins_cannot_leave: 'એડમિન સ્ટુડિયો છોડી શકતા નથી'
 captcha.failed: 'CAPTCHA તપાસ પાસ થઈ નથી. કૃપા કરીને ફરી પ્રયાસ કરો!'
+captcha.loadFailed: 'સુરક્ષા તપાસ લોડ થઈ શકી નથી.'
 a11y.back: 'પાછલા પૃષ્ઠ પર પાછા જાઓ'
 a11y.open_sidebar: 'સાઇડબાર નેવિગેશન મેનૂ ખોલો'
 a11y.search: 'શોધો'

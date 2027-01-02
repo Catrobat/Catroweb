@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Spustiti ovog administratora 
 studio.details.members_list.demote_confirm: 'Spusti'
 studio.overview.admins_cannot_leave: 'Administratori ne mogu da napuste studio'
 captcha.failed: 'CAPTCHA provera nije prošla. Pokušaj ponovo!'
+captcha.loadFailed: 'Bezbednosna provera nije mogla da se učita.'
 a11y.back: 'Nazad na prethodnu stranicu'
 a11y.open_sidebar: 'Otvori bočni meni za navigaciju'
 a11y.search: 'Pretraga'

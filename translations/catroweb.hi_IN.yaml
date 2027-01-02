@@ -1218,6 +1218,7 @@ studio.details.members_list.demote_confirm_title: 'इस एडमिन को
 studio.details.members_list.demote_confirm: 'पद घटाओ'
 studio.overview.admins_cannot_leave: 'एडमिन स्टूडियो नहीं छोड़ सकते'
 captcha.failed: 'CAPTCHA जाँच पास नहीं हुई। कृपया फिर कोशिश करो!'
+captcha.loadFailed: 'सुरक्षा जाँच लोड नहीं हो सकी।'
 a11y.back: 'पिछले पेज पर वापस जाओ'
 a11y.open_sidebar: 'साइडबार नेविगेशन मेनू खोलो'
 a11y.search: 'खोजो'

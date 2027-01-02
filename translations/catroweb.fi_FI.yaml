@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Muutetaanko tämä ylläpitä
 studio.details.members_list.demote_confirm: 'Alenna'
 studio.overview.admins_cannot_leave: 'Ylläpitäjät eivät voi poistua studiosta'
 captcha.failed: 'CAPTCHA-tarkistus ei mennyt läpi. Yritä uudelleen!'
+captcha.loadFailed: 'Turvatarkistusta ei voitu ladata.'
 a11y.back: 'Takaisin edelliselle sivulle'
 a11y.open_sidebar: 'Avaa sivuvalikko'
 a11y.search: 'Haku'

@@ -1214,6 +1214,7 @@ studio.details.members_list.demote_confirm_title: 'Mshushe msimamizi huyu awe mw
 studio.details.members_list.demote_confirm: 'Mshushe'
 studio.overview.admins_cannot_leave: 'Wasimamizi hawawezi kuondoka kwenye studio'
 captcha.failed: 'Ukaguzi wa CAPTCHA haukufaulu. Tafadhali jaribu tena!'
+captcha.loadFailed: 'Ukaguzi wa usalama haukuweza kupakiwa.'
 a11y.back: 'Rudi kwenye ukurasa uliotangulia'
 a11y.open_sidebar: 'Fungua menyu ya urambazaji ya pembeni'
 a11y.search: 'Tafuta'

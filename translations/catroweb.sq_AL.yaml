@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Ta ulim këtë administrator 
 studio.details.members_list.demote_confirm: 'Ule'
 studio.overview.admins_cannot_leave: 'Administratorët nuk mund ta lënë studion'
 captcha.failed: 'Kontrolli CAPTCHA nuk kaloi. Provo përsëri!'
+captcha.loadFailed: 'Kontrolli i sigurisë nuk mund të ngarkohej.'
 a11y.back: 'Kthehu te faqja e mëparshme'
 a11y.open_sidebar: 'Hap menunë anësore të navigimit'
 a11y.search: 'Kërko'

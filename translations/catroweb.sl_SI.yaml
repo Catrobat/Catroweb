@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Ta skrbnik naj postane navade
 studio.details.members_list.demote_confirm: 'Znižaj'
 studio.overview.admins_cannot_leave: 'Skrbniki ne morejo zapustiti studia'
 captcha.failed: 'Preverjanje CAPTCHA ni uspelo. Poskusi znova!'
+captcha.loadFailed: 'Varnostnega preverjanja ni bilo mogoče naložiti.'
 a11y.back: 'Nazaj na prejšnjo stran'
 a11y.open_sidebar: 'Odpri stranski navigacijski meni'
 a11y.search: 'Išči'

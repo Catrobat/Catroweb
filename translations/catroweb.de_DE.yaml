@@ -1236,6 +1236,7 @@ studio.details.members_list.demote_confirm_title: 'Diesen Admin zum Mitglied zur
 studio.details.members_list.demote_confirm: 'Zurückstufen'
 studio.overview.admins_cannot_leave: 'Admins können das Studio nicht verlassen'
 captcha.failed: 'Die CAPTCHA-Prüfung wurde nicht bestanden. Bitte versuche es erneut!'
+captcha.loadFailed: 'Die Sicherheitsprüfung konnte nicht geladen werden.'
 a11y.back: 'Zurück zur vorherigen Seite'
 a11y.open_sidebar: 'Seitenleisten-Navigationsmenü öffnen'
 a11y.search: 'Suchen'
