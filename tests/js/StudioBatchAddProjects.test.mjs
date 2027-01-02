@@ -70,3 +70,30 @@ test('a refused request stops the rest and keeps the count of what was added', a
   assert.equal(count, '(50)')
   assert.deepEqual(snackbars, ['Failed to add projects.'])
 })
+
+for (const hasProjects of [true, false]) {
+  test(`an empty final page shows the empty message only without existing projects (${hasProjects})`, async () => {
+    globalThis.window = { location: { origin: 'https://example.org' } }
+    globalThis.fetch = async () => ({
+      ok: true,
+      json: async () => ({ data: [], has_more: false, next_cursor: null }),
+    })
+    const controller = Object.assign(new ProjectListController(), {
+      projectsUrlValue: '/api/studios/1/projects',
+      cursor: hasProjects ? 'last-page' : null,
+      containerTarget: {
+        querySelector: (selector) => {
+          assert.equal(selector, '.projects-list-item-wrapper:not(.js-skeleton)')
+          return hasProjects ? {} : null
+        },
+        querySelectorAll: () => [],
+      },
+      noProjectsTarget: { style: { display: 'none' } },
+      loadMoreTarget: { querySelector: () => null, style: {} },
+    })
+    await controller.loadProjects()
+    assert.equal(controller.noProjectsTarget.style.display, hasProjects ? 'none' : 'block')
+    assert.equal(controller.loadMoreTarget.style.display, 'none')
+    assert.equal(controller.loading, false)
+  })
+}

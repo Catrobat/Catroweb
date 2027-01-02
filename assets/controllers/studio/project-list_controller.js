@@ -98,7 +98,11 @@ export default class extends Controller {
           this.renderProject(project)
         })
       } else if (!this.cursor) {
-        this.noProjectsTarget.style.display = 'block'
+        this.noProjectsTarget.style.display = this.containerTarget.querySelector(
+          '.projects-list-item-wrapper:not(.js-skeleton)',
+        )
+          ? 'none'
+          : 'block'
       }
 
       this.loadMoreTarget.style.display = this.hasMore ? 'block' : 'none'
