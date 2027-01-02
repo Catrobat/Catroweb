@@ -12,6 +12,7 @@ use App\Api\Services\Reactions\ReactionsApiLoader;
 use App\Api\Services\Reactions\ReactionsApiProcessor;
 use App\Api\Services\Reactions\ReactionsResponseManager;
 use App\DB\Entity\Project\Project;
+use App\DB\Entity\Project\ProjectLike;
 use App\DB\Entity\User\User;
 use App\Project\CodeView\CodeTreeBuilder;
 use App\Project\Remix\RemixManager;
@@ -51,14 +52,19 @@ final class ReactionsApiTest extends TestCase
   {
     $this->facade = $this->createStub(ProjectsApiFacade::class);
     $this->reactions_facade = $this->createStub(ReactionsApiFacade::class);
-    $this->object = new ProjectsApi(
+    $this->object = $this->createApi(new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()));
+  }
+
+  private function createApi(RateLimiterFactory $reaction_burst_limiter): ProjectsApi
+  {
+    return new ProjectsApi(
       $this->facade,
       $this->reactions_facade,
       $this->createStub(CodeTreeBuilder::class),
       $this->createStub(RemixManager::class),
       $this->createStub(ScreenshotRepository::class),
       new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
-      new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
+      $reaction_burst_limiter,
       new RateLimiterFactory(['id' => 'test', 'policy' => 'no_limit'], new InMemoryStorage()),
       new \Symfony\Component\HttpFoundation\RequestStack(),
       new \Psr\Log\NullLogger(),
@@ -227,7 +233,7 @@ final class ReactionsApiTest extends TestCase
     $loader->method('getReactionCounts')->willReturn([
       'total' => 1, 'thumbs_up' => 1, 'smile' => 0, 'love' => 0, 'wow' => 0, 'active_types' => ['thumbs_up'],
     ]);
-    $loader->method('getUserReactions')->willReturn(['thumbs_up']);
+    $loader->method('getUserReactions')->willReturn([], ['thumbs_up']);
     $this->reactions_facade->method('getLoader')->willReturn($loader);
 
     $processor = $this->createStub(ReactionsApiProcessor::class);
@@ -247,6 +253,46 @@ final class ReactionsApiTest extends TestCase
 
     $this->assertSame(Response::HTTP_CREATED, $response_code);
     $this->assertInstanceOf(ReactionSummaryResponse::class, $response);
+  }
+
+  /**
+   * @throws Exception
+   */
+  #[Group('unit')]
+  public function testProjectIdReactionPostCountsOnlyNewReactionsAgainstTheRateLimit(): void
+  {
+    $api = $this->createApi(new RateLimiterFactory(['id' => 'reaction-burst', 'policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 hour'], new InMemoryStorage()));
+
+    $user = $this->createStub(User::class);
+    $user->method('getId')->willReturn('user-1');
+    $authentication_manager = $this->createStub(AuthenticationManager::class);
+    $authentication_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->reactions_facade->method('getAuthenticationManager')->willReturn($authentication_manager);
+
+    $project = $this->createStub(Project::class);
+    $loader = $this->createStub(ReactionsApiLoader::class);
+    $loader->method('findProjectIfVisibleToCurrentUser')->willReturnCallback(static fn (string $id): ?Project => 'hidden' === $id ? null : $project);
+    $loader->method('getUserReactions')->willReturn(['thumbs_up']);
+    $this->reactions_facade->method('getLoader')->willReturn($loader);
+
+    $processor = $this->createStub(ReactionsApiProcessor::class);
+    $processor->method('addReaction')->willReturnCallback(static fn (Project $project, User $user, int $type): bool => ProjectLike::TYPE_THUMBS_UP !== $type);
+    $this->reactions_facade->method('getProcessor')->willReturn($processor);
+    $this->reactions_facade->method('getResponseManager')->willReturn($this->createStub(ReactionsResponseManager::class));
+
+    $react = static function (string $project_id, string $type) use ($api): int {
+      $response_code = 200;
+      $response_headers = [];
+      $api->projectsIdReactionPost($project_id, new ReactionRequest(['type' => $type]), 'en', $response_code, $response_headers);
+
+      return $response_code;
+    };
+
+    $this->assertSame(Response::HTTP_NOT_FOUND, $react('hidden', 'love'));
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $react('visible', 'invalid_type'));
+    $this->assertSame(Response::HTTP_CONFLICT, $react('visible', 'thumbs_up'));
+    $this->assertSame(Response::HTTP_CREATED, $react('visible', 'love'));
+    $this->assertSame(Response::HTTP_TOO_MANY_REQUESTS, $react('visible', 'wow'));
   }
 
   // ==================== projectsIdReactionDelete Tests ====================
