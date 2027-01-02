@@ -104,12 +104,17 @@
   color: #fff;
   visibility: hidden;
 }
+/* The icon font is always left-to-right, so a logical property would not mirror the position */
+[dir='rtl'] .medialib-content .category .mediafile .checkbox {
+  right: auto;
+  left: 0.75rem;
+}
 .medialib-content .category .mediafile.selected {
   text-decoration: none;
   background-color: light-dark(#e5e5e5, #1a1a1a);
 }
 .medialib-content .category .mediafile.selected .checkbox {
-  color: #fff;
+  color: light-dark(var(--primary), #fff);
   font-size: 1.25rem;
   visibility: visible;
 }
@@ -138,8 +143,10 @@
 }
 .medialib-content .category .mediafile .text-container {
   width: 100%;
+  min-width: 0; /* shorten long names instead of widening the row */
   height: 76px;
-  margin-left: 0.75rem;
+  margin-inline-start: 0.75rem;
+  padding-inline-end: 1.5rem; /* room for the check mark */
   display: flex;
   flex-flow: column nowrap;
   justify-content: center;
