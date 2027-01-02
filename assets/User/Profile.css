@@ -115,7 +115,7 @@
 }
 .profile__basic-info__avatar {
   flex: 0 0 8rem;
-  margin-right: 1.5rem;
+  margin-inline-end: 1.5rem;
   position: relative;
   cursor: pointer;
 }
@@ -167,8 +167,9 @@
   background: none;
   border: 0;
   font: inherit;
-  text-align: left;
+  text-align: start;
   display: flex;
+  gap: 0.5rem;
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
@@ -188,8 +189,7 @@
 }
 .profile__user-settings .link-icon {
   flex-shrink: 0;
-  width: 2.5rem;
-  padding-right: 0.5rem;
+  width: 2rem;
   text-align: center;
   font-size: 1.6rem;
 }

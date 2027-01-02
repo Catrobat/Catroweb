@@ -4,8 +4,8 @@
   text-align: center;
 }
 .achievement-top__wrapper .achievement-top__text-wrapper {
-  padding-left: 1rem;
-  text-align: left;
+  padding-inline-start: 1rem;
+  text-align: start;
 }
 
 .tab-content > .achievement__wrapper {
