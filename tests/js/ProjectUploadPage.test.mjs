@@ -71,6 +71,8 @@ function createPage(t) {
     remove: element('upload-file-remove'),
     submit: element('upload-submit'),
     error: element('upload-error'),
+    errorText: element('upload-error-text'),
+    success: element('upload-success'),
     answers,
     choose(name) {
       const input = element('upload-file-input')
@@ -245,8 +247,9 @@ function mockUpload(t, completionStatuses) {
     }
     if (method === 'DELETE') return new Response(null, { status: 204 })
     const status = completionStatuses.shift()
+    if (status instanceof Response) return status
     if (status === 201) return Response.json({ project_id: 'project-1' }, { status })
-    if (status === 404) return new Response(null, { status })
+    if (status === 404 || status === 429) return new Response(null, { status })
     return Response.json({ error: { type: 'upload_failed' } }, { status })
   }
   return requests
@@ -318,3 +321,41 @@ test('an expired upload session allows a fresh upload on the next retry', async 
   ])
   assert.equal(page.error.style.display, 'none')
 })
+
+for (const [phase, firstResponses, pollRequests] of [
+  ['completion', [429], []],
+  [
+    'background job polling',
+    [Response.json({ id: 'job-1', type: 'project_upload', state: 'queued' }, { status: 202 }), 429],
+    [['GET', '/api/jobs/job-1']],
+  ],
+]) {
+  test(`a rate limit during ${phase} preserves the uploaded chunks for retry`, async (t) => {
+    const page = createPage(t)
+    const requests = mockUpload(t, [...firstResponses, 201])
+    const complete = ['POST', '/api/projects/uploads/upload-1/complete']
+    page.choose('project.catrobat')
+    page.submit.fire('click')
+    for (let turn = 0; turn < 3; turn++) {
+      await new Promise((resolve) => setImmediate(resolve))
+    }
+
+    assert.equal(page.error.style.display, 'flex')
+    assert.equal(page.errorText.textContent, 'Too many uploads.')
+    assert.equal(page.submit.disabled, false)
+    assert.deepEqual(requests, [
+      ['POST', '/api/projects/uploads'],
+      ['POST', '/api/projects/uploads/upload-1/chunks/0'],
+      complete,
+      ...pollRequests,
+    ])
+
+    page.submit.fire('click')
+    await new Promise((resolve) => setImmediate(resolve))
+
+    assert.deepEqual(requests.slice(-1), [complete])
+    assert.equal(requests.length, 4 + pollRequests.length)
+    assert.equal(page.success.style.display, 'block')
+    assert.equal(page.error.style.display, 'none')
+  })
+}
