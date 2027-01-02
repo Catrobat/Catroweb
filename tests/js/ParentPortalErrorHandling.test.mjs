@@ -66,6 +66,34 @@ test('requestManagementLink resets button and shows snackbar when 422 body is in
 
   assert.equal(submitBtn.disabled, false)
   assert.equal(submitBtn.textContent, 'Send link')
-  assert.deepEqual(validationMessages, [])
+  assert.deepEqual(validationMessages, [['', 'parent-email']])
   assert.deepEqual(snackbars, [['#share-snackbar', 'Something went wrong', 5000]])
 })
+
+for (const status of [429, 403, 500]) {
+  test(`correcting an invalid email clears its field error before a ${status} response`, async () => {
+    snackbars.length = 0
+    validationMessages.length = 0
+    const email = { value: 'invalid' }
+    const submit = { disabled: false, textContent: 'Send link' }
+    globalThis.document = {
+      getElementById: (id) =>
+        id === 'parent-email' ? email : id === 'parent-portal-submit' ? submit : null,
+    }
+    const controller = new ParentPortalController()
+    controller.fetchPost = async () => ({
+      status: 422,
+      json: async () => ({ email: 'Invalid email' }),
+    })
+    await controller.requestManagementLink()
+    assert.deepEqual(validationMessages.at(-1), ['Invalid email', 'parent-email'])
+    email.value = 'parent@example.org'
+    controller.fetchPost = async () => {
+      assert.deepEqual(validationMessages.at(-1), ['', 'parent-email'])
+      return { status }
+    }
+    await controller.requestManagementLink()
+    assert.deepEqual(validationMessages.at(-1), ['', 'parent-email'])
+    assert.equal(submit.disabled, false)
+  })
+}

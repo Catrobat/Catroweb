@@ -47,6 +47,8 @@ export default class extends AjaxController {
       return
     }
 
+    showValidationMessage('', 'parent-email')
+
     const submitBtn = document.getElementById('parent-portal-submit')
     const submitLabel = submitBtn?.textContent
     if (submitBtn) {
