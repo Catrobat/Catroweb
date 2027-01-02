@@ -846,12 +846,6 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
       return null;
     }
 
-    if (null === $this->checkUserRateLimit($user, $this->reactionBurstLimiter)) {
-      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
-
-      return null;
-    }
-
     $project = $this->reactions_facade->getLoader()->findProjectIfVisibleToCurrentUser($id);
     if (!$project instanceof Project) {
       $responseCode = Response::HTTP_NOT_FOUND;
@@ -869,6 +863,19 @@ class ProjectsApi extends AbstractApiController implements ProjectsApiInterface
     $type = ReactionsApiProcessor::getTypeFromName($type_name);
     if (null === $type) {
       $responseCode = Response::HTTP_UNPROCESSABLE_ENTITY;
+
+      return null;
+    }
+
+    if (in_array($type_name, $this->reactions_facade->getLoader()->getUserReactions($id, $user), true)) {
+      $responseCode = Response::HTTP_CONFLICT;
+
+      return null;
+    }
+
+    // Consume the token only once the request is valid, so rejected attempts do not use up the reaction limit.
+    if (null === $this->checkUserRateLimit($user, $this->reactionBurstLimiter)) {
+      $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
