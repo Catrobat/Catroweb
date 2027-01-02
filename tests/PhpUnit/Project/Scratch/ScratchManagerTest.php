@@ -28,6 +28,13 @@ use Symfony\Component\Messenger\MessageBusInterface;
 #[CoversClass(ScratchManager::class)]
 final class ScratchManagerTest extends TestCase
 {
+  #[\Override]
+  protected function tearDown(): void
+  {
+    // an import calls set_time_limit(), which would stay for the coverage report
+    set_time_limit(0);
+  }
+
   #[DataProvider('converterVersions')]
   public function testACopyFromAnOlderConverterIsConvertedAgain(?int $version, bool $converts_again): void
   {

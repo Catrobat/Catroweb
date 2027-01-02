@@ -84,6 +84,9 @@ final class ProjectsApiTest extends KernelTestCase
       new Filesystem()->remove($this->upload_root);
     }
 
+    // completing an upload calls set_time_limit(), which would stay for the coverage report
+    set_time_limit(0);
+
     parent::tearDown();
   }
 
