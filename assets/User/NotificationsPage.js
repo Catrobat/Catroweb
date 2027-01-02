@@ -58,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     notificationsElement.dataset.projectPath,
     notificationsElement.dataset.imgAsset,
     notificationsElement.dataset.unknownUser,
+    notificationsElement.dataset.theme,
   )
 
   userNotifications.markAllRead()
@@ -89,6 +90,7 @@ class UserNotifications {
     projectPath,
     imgAsset,
     unknownUser,
+    theme = 'app',
   ) {
     this.activeTab = 'all'
     this.baseUrl = baseUrl
@@ -101,6 +103,7 @@ class UserNotifications {
     this.projectPath = projectPath
     this.imgAsset = imgAsset
     this.unknownUser = unknownUser
+    this.theme = theme
     this.showMore = document.getElementById('notifications-show-more')
     this.failedTabs = new Set()
     this.settledTabs = new Set()
@@ -279,11 +282,21 @@ class UserNotifications {
   }
 
   getRedirectTarget(fetched) {
-    if (fetched.review_url || fetched.url) return fetched.review_url || fetched.url
+    if (fetched.review_url || fetched.url) {
+      return this.themedUrl(fetched.review_url || fetched.url)
+    }
     if (fetched.type === 'studio' && fetched.studio) return fetched.studio
     if (fetched.project) return fetched.project
     if (fetched.type === 'follow' && fetched.from) return fetched.from
     return ''
+  }
+
+  // The API builds page links for the default theme: keep the reader in the current flavor.
+  themedUrl(url) {
+    const prefix = `${this.baseUrl}/app/`
+    return url.startsWith(prefix)
+      ? `${this.baseUrl}/${this.theme}/${url.slice(prefix.length)}`
+      : url
   }
 
   generateNotificationImage(fetched) {
