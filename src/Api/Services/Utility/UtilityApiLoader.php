@@ -9,6 +9,7 @@ use App\DB\Entity\FeaturedBanner;
 use App\DB\Entity\Flavor;
 use App\DB\Entity\System\Survey;
 use App\DB\EntityRepository\FeaturedBannerRepository;
+use App\Project\ProjectManager;
 use Doctrine\ORM\EntityManagerInterface;
 
 class UtilityApiLoader extends AbstractApiLoader
@@ -16,6 +17,7 @@ class UtilityApiLoader extends AbstractApiLoader
   public function __construct(
     private readonly EntityManagerInterface $entity_manager,
     private readonly FeaturedBannerRepository $featured_banner_repository,
+    private readonly ProjectManager $project_manager,
   ) {
   }
 
@@ -24,7 +26,7 @@ class UtilityApiLoader extends AbstractApiLoader
    */
   public function getActiveBannersKeyset(int $limit, ?int $cursor_priority = null, ?string $cursor_id = null, ?string $flavor = null, ?string $locale = null): array
   {
-    return $this->featured_banner_repository->findActiveBannersKeyset($limit, $cursor_priority, $cursor_id, $flavor, $locale);
+    return $this->featured_banner_repository->findActiveBannersKeyset($limit, $cursor_priority, $cursor_id, $flavor, $locale, $this->project_manager->getCurrentMinorId());
   }
 
   public function getSurvey(array $criteria): ?Survey

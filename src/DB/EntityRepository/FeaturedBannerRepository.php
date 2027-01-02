@@ -23,7 +23,7 @@ class FeaturedBannerRepository extends ServiceEntityRepository
    *
    * @return FeaturedBanner[]
    */
-  public function findActiveBannersKeyset(int $limit, ?int $cursor_priority = null, ?string $cursor_id = null, ?string $flavor = null, ?string $locale = null): array
+  public function findActiveBannersKeyset(int $limit, ?int $cursor_priority = null, ?string $cursor_id = null, ?string $flavor = null, ?string $locale = null, ?string $minor_id = null): array
   {
     $qb = $this->createQueryBuilder('fb')
       ->select('fb')
@@ -36,6 +36,13 @@ class FeaturedBannerRepository extends ServiceEntityRepository
       ->addOrderBy('fb.id', \SortDirection::Descending)
       ->setMaxResults($limit)
     ;
+
+    if (null !== $minor_id) {
+      // Minors can't open another user's not-for-kids project. In the query, so limit + 1 still finds more banners.
+      $qb->andWhere('p.id IS NULL OR p.not_for_kids = 0 OR p.user = :minor_id')
+        ->setParameter('minor_id', $minor_id)
+      ;
+    }
 
     if (null !== $cursor_priority && null !== $cursor_id) {
       $qb->andWhere(
