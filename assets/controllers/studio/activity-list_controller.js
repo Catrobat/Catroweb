@@ -14,6 +14,7 @@ export default class extends Controller {
   }
 
   cursor = null
+  loadFailed = false
   generation = 0
 
   /**
@@ -28,15 +29,16 @@ export default class extends Controller {
     const generation = ++this.generation
     listElement.innerHTML = ''
     this.cursor = null
-    this.loadMoreTarget.hidden = true
+    this.loadFailed = false
     this.loadMoreTarget.disabled = false
+    this.updateLoadMore()
 
     await this._fetchActivities(listElement, generation)
   }
 
   async loadMoreActivities() {
     const button = this.loadMoreTarget
-    if (button.disabled || !this.cursor) return
+    if (button.disabled || (!this.cursor && !this.loadFailed)) return
 
     const generation = this.generation
     const listElement = document.getElementById(this.listElementIdValue)
@@ -46,6 +48,14 @@ export default class extends Controller {
     } finally {
       if (generation === this.generation) button.disabled = false
     }
+  }
+
+  updateLoadMore() {
+    const button = this.loadMoreTarget
+    button.hidden = !this.cursor && !this.loadFailed
+    button.textContent = this.loadFailed
+      ? this.element.dataset.transTryAgain || 'Try again'
+      : this.element.dataset.transLoadMore || 'Load more'
   }
 
   async _fetchActivities(listElement, generation) {
@@ -108,9 +118,12 @@ export default class extends Controller {
         })
       }
       this.cursor = data.has_more ? data.next_cursor : null
-      this.loadMoreTarget.hidden = !this.cursor
+      this.loadFailed = false
+      this.updateLoadMore()
     } catch (e) {
       if (generation === this.generation) {
+        this.loadFailed = true
+        this.updateLoadMore()
         console.error('Failed to load activities:', e)
         showSnackbar('#share-snackbar', this.element.dataset.transError, SnackbarDuration.error)
       }

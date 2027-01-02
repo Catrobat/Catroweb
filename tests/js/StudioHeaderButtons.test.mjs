@@ -35,11 +35,13 @@ test('the members control is a named button', () => {
 test('the activity control is a named button', () => {
   const html = render(
     'renderActivitiesSection',
-    `{ dataset: { transActivityTitle: 'Activity' } }, {}, '', '1', true`,
+    `{ dataset: { transActivityTitle: 'Activity', transLoadMore: 'Mehr laden', transTryAgain: 'Erneut versuchen' } }, {}, '', '1', true`,
   )
 
   assert.match(html, /<button type="button"[^>]*--activity"/)
   assert.match(html, /<span class="visually-hidden">Activity<\/span>/)
+  assert.match(html, /data-trans-load-more="Mehr laden"/)
+  assert.match(html, /data-trans-try-again="Erneut versuchen"/)
 })
 
 test('the join requests control is a named button', () => {

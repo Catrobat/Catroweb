@@ -561,6 +561,8 @@ function renderActivitiesSection(header, studio, baseUrl, studioId, isAdmin) {
            data-trans-join-studio="${escapeHtml(header.dataset.transJoinStudio)}"
            data-trans-add-project="${escapeHtml(header.dataset.transAddProject)}"
            data-trans-add-comment="${escapeHtml(header.dataset.transAddComment)}"
+           data-trans-load-more="${escapeHtml(header.dataset.transLoadMore)}"
+           data-trans-try-again="${escapeHtml(header.dataset.transTryAgain)}"
            data-trans-error="${escapeHtml(header.dataset.transError)}"
       >
         <button type="button"

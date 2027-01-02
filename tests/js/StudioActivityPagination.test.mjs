@@ -46,8 +46,14 @@ function setup(t, fetchPage) {
   const controller = new ActivityListController()
   controller.activitiesUrlValue = '/api/studios/1/activities'
   controller.listElementIdValue = 'studioDetailActivityList'
-  controller.element = { dataset: { transError: 'Please try again' } }
-  controller.loadMoreTarget = { hidden: true, disabled: false }
+  controller.element = {
+    dataset: {
+      transError: 'Please try again',
+      transLoadMore: 'Mehr laden',
+      transTryAgain: 'Erneut versuchen',
+    },
+  }
+  controller.loadMoreTarget = { hidden: true, disabled: false, textContent: 'Mehr laden' }
 
   return { controller, button: controller.loadMoreTarget, entries, fetchMock }
 }
@@ -98,10 +104,12 @@ test('a failed older page can be retried with the same cursor', async (t) => {
   assert.equal(entries.length, 1)
   assert.equal(button.hidden, false)
   assert.equal(button.disabled, false)
+  assert.equal(button.textContent, 'Erneut versuchen')
 
   await controller.loadMoreActivities()
   assert.equal(fetchMock.mock.calls[2].arguments[0].searchParams.get('cursor'), 'next')
   assert.equal(entries.length, 2)
+  assert.equal(button.textContent, 'Mehr laden')
 })
 
 test('reopening the activity dialog discards an older response still in flight', async (t) => {
@@ -120,4 +128,65 @@ test('reopening the activity dialog discards an older response still in flight',
   assert.match(entries[0].innerHTML, /Reopened/)
   assert.equal(button.hidden, true)
   assert.equal(button.disabled, false)
+})
+
+test('a failed initial activity load exposes a localized retry with no cursor', async (t) => {
+  const retry = Promise.withResolvers()
+  const responses = [
+    { ok: false, status: 503 },
+    retry.promise,
+    page('Newest', 'next'),
+    page('Older'),
+  ]
+  const { controller, button, entries, fetchMock } = setup(t, () => responses.shift())
+  t.mock.method(console, 'error', () => {})
+
+  await controller.loadActivities()
+  assert.equal(entries.length, 0)
+  assert.equal(button.hidden, false)
+  assert.equal(button.disabled, false)
+  assert.equal(button.textContent, 'Erneut versuchen')
+
+  const loading = controller.loadMoreActivities()
+  assert.equal(button.disabled, true)
+  await controller.loadMoreActivities()
+  assert.equal(fetchMock.mock.callCount(), 2)
+
+  retry.reject(new TypeError('Failed to fetch'))
+  await loading
+  assert.equal(button.hidden, false)
+  assert.equal(button.disabled, false)
+  assert.equal(button.textContent, 'Erneut versuchen')
+
+  await controller.loadMoreActivities()
+  assert.equal(entries.length, 1)
+  assert.match(entries[0].innerHTML, /Newest/)
+  assert.equal(button.textContent, 'Mehr laden')
+  assert.equal(button.hidden, false)
+  assert.ok(
+    fetchMock.mock.calls
+      .slice(0, 3)
+      .every(({ arguments: [url] }) => !url.searchParams.has('cursor')),
+  )
+
+  await controller.loadMoreActivities()
+  assert.equal(fetchMock.mock.calls[3].arguments[0].searchParams.get('cursor'), 'next')
+  assert.equal(entries.length, 2)
+  assert.equal(button.hidden, true)
+})
+
+test('a stale failure does not reveal retry after reopening the activity dialog', async (t) => {
+  const stale = Promise.withResolvers()
+  const pages = [stale.promise, page('Reopened')]
+  const { controller, button, entries } = setup(t, () => pages.shift())
+  t.mock.method(console, 'error', () => {})
+
+  const first = controller.loadActivities()
+  await controller.loadActivities()
+  stale.reject(new TypeError('Failed to fetch'))
+  await first
+
+  assert.equal(entries.length, 1)
+  assert.equal(button.hidden, true)
+  assert.equal(button.textContent, 'Mehr laden')
 })
