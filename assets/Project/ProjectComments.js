@@ -22,9 +22,12 @@ export function ProjectComments(config) {
   let fetchActive = false
   let nextCursor = null
   let hasMore = true
+  let loadFailed = false
 
   const projectComments = document.querySelector('.js-project-comments')
   const commentsWrapper = document.querySelector('#comments-wrapper')
+  const retryWrapper = document.querySelector('#comments-retry-wrapper')
+  const retryButton = document.querySelector('#comments-retry-button')
   const commentsListUrl = projectComments?.dataset.pathCommentsListUrl
   const commentsBaseUrl = projectComments?.dataset.pathCommentsBaseUrl
   const parentCommentContainer = document.querySelector('.js-project-parentComment')
@@ -55,6 +58,7 @@ export function ProjectComments(config) {
   }
 
   loadMoreComments()
+  retryButton?.addEventListener('click', () => withDisabledButton(retryButton, loadMoreComments))
 
   const postButton = document.querySelector('#comment-post-button')
   postButton?.addEventListener('click', () => withDisabledButton(postButton, postComment))
@@ -218,12 +222,12 @@ export function ProjectComments(config) {
 
   let scrollTicking = false
   window.addEventListener('scroll', () => {
-    if (scrollTicking || fetchActive) return
+    if (scrollTicking || fetchActive || loadFailed) return
     scrollTicking = true
     requestAnimationFrame(() => {
       const position = window.scrollY
       const bottom = document.documentElement.scrollHeight - window.innerHeight
-      if (bottom > 0 && position / bottom >= 0.7) {
+      if (bottom > 0 && position / bottom >= 0.7 && !loadFailed) {
         loadMoreComments()
       }
       scrollTicking = false
@@ -377,7 +381,7 @@ export function ProjectComments(config) {
     if (!listUrl) return
 
     fetchActive = true
-    fetch(listUrl, { credentials: 'same-origin' })
+    return fetch(listUrl, { credentials: 'same-origin' })
       .then((response) => {
         if (response.ok) {
           return response.json()
@@ -396,8 +400,12 @@ export function ProjectComments(config) {
 
         nextCursor = data?.next_cursor || null
         hasMore = Boolean(data?.has_more)
+        loadFailed = false
+        if (retryWrapper) retryWrapper.hidden = true
       })
       .catch(() => {
+        loadFailed = true
+        if (retryWrapper) retryWrapper.hidden = false
         showErrorPopUp(defaultErrorMessage)
       })
       .finally(() => {
