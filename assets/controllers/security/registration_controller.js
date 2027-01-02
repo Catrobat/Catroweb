@@ -18,20 +18,11 @@ export default class extends AjaxController {
   }
 
   captchaWidget = null
-  captchaInitialization = null
   cleanupBirthDateListeners = null
 
   connect() {
     if (this.captchaEndpointValue) {
-      const initialization = initCaptchaWidget(this.captchaEndpointValue)
-      this.captchaInitialization = initialization
-      initialization.then((widget) => {
-        if (this.captchaInitialization !== initialization) {
-          widget.destroy()
-          return
-        }
-        this.captchaWidget = widget
-      })
+      this.captchaWidget = initCaptchaWidget(this.captchaEndpointValue)
     }
 
     const dobInput = document.getElementById('date-of-birth')
@@ -62,7 +53,6 @@ export default class extends AjaxController {
   }
 
   disconnect() {
-    this.captchaInitialization = null
     this.cleanupBirthDateListeners?.()
     this.cleanupBirthDateListeners = null
     this.captchaWidget?.destroy()
