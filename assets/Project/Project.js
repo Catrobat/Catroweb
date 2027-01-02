@@ -995,6 +995,9 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
+        const detailsNfk = document.getElementById('details-not-for-kids')
+        if (detailsNfk) detailsNfk.classList.toggle('d-none', !newValue)
+
         showSnackbar(
           '#share-snackbar',
           newValue ? nfkItem.dataset.transSuccessMarked : nfkItem.dataset.transSuccessUnmarked,
