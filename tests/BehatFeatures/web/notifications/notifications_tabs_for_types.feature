@@ -109,4 +109,7 @@ Feature: User gets notifications for new followers, reactions, comments, ..
     And I should see "User created a remix program 1 of your game program 1."
     And I should see "User commented on program 1."
     And I should see "User reacted to program 1."
+    And the element "#all-notif[selected]" should exist
+    When I click "#all-notif"
+    Then the element "#all-notif[selected]" should exist
 

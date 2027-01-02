@@ -33,7 +33,7 @@
     <md-filter-chip id="{{ chip.id }}"
                     class="chip {% if loop.first %}chip-selected{% else %}chip-default{% endif %}"
                     {% if loop.first %}selected{% endif %}
-                    role="tab" aria-controls="{{ chip.controls }}" aria-selected="{{ loop.first }}">
+                    role="tab" aria-controls="{{ chip.controls }}" aria-selected="{{ loop.first ? 'true' : 'false' }}">
       <span slot="icon" class="material-icons">{{ chip.icon }}</span>
       {{ chip.title }}
     </md-filter-chip>

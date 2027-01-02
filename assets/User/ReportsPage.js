@@ -47,11 +47,14 @@ document.addEventListener('DOMContentLoaded', () => {
   userReports.fetchMore()
 
   for (const tab of TAB_CONFIG) {
-    document.getElementById(tab.chipId).addEventListener('click', () => {
+    document.getElementById(tab.chipId).addEventListener('click', (event) => {
       if (userReports.activeTab !== tab.status) {
         userReports.resetChips()
         userReports.selectChip(tab.chipId, tab.paneId)
         userReports.activeTab = tab.status
+      } else {
+        // A filter chip toggles on click: cancelling the click keeps the active one selected
+        event.preventDefault()
       }
     })
   }
