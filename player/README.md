@@ -137,6 +137,9 @@ Other pieces:
   through a camera whose viewport Catroid never sizes in projects that are not stretched (`MAXIMIZE`, like converted
   Scratch projects), so nothing was drawn and they never matched. `Rewrite` redirects that viewport's `apply` in
   those two classes to `WebCompat.applyColorViewport`, which gives it the size Catroid asks for first.
+- Bricks the browser cannot run: one that fails ends its script (`WebCompat.addBrick`, `runScript`), with an error in the
+  console, and the rest of the project runs on. `scripts/bricks_check.py` plays Catroid's bricks (without those for
+  robots and a few that end a script or the stage) and fails if one stops the stage or, unexpectedly, its script.
 - Catroid's test projects report their result through `StageActivity.finishTestWithResult`; the player writes it to
   `data-test-result` on the page (7777 = success), which `smoke.sh` checks for a few test projects with looks.
 

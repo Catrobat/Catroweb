@@ -707,6 +707,41 @@ public final class WebCompat {
 		return false;
 	}
 
+	/** A brick the browser cannot run fails when its script reaches it (runScript), not when the stage starts. */
+	public static void addBrick(org.catrobat.catroid.content.bricks.Brick brick, org.catrobat.catroid.content.Sprite sprite,
+			org.catrobat.catroid.content.actions.ScriptSequenceAction sequence) {
+		try {
+			brick.addActionToSequence(sprite, sequence);
+		} catch (RuntimeException e) {
+			sequence.addAction(new com.badlogic.gdx.scenes.scene2d.Action() {
+				@Override
+				public boolean act(float delta) {
+					throw e;
+				}
+			});
+		}
+	}
+
+	/** A script that fails, such as at a brick the browser cannot run, ends; the other scripts run on. */
+	public static boolean runScript(com.badlogic.gdx.scenes.scene2d.Action script, float delta) {
+		try {
+			return script.act(delta);
+		} catch (RuntimeException e) {
+			org.catrobat.web.android.Log.e("player", "script stopped", e);
+			return true;
+		}
+	}
+
+	/** A condition the browser cannot evaluate, such as on a text the camera sees, is one Catroid cannot interpret. */
+	public static boolean interpretCondition(org.catrobat.catroid.formulaeditor.Formula condition,
+			org.catrobat.catroid.content.Scope scope) throws org.catrobat.catroid.formulaeditor.InterpretationException {
+		try {
+			return condition.interpretBoolean(scope);
+		} catch (RuntimeException e) {
+			throw new org.catrobat.catroid.formulaeditor.InterpretationException(e.toString());
+		}
+	}
+
 	/** The open URL brick: Catroid's action, opened in a new browser tab instead of Android's browser (BrowserHandoff). */
 	public static com.badlogic.gdx.scenes.scene2d.Action openUrlAction(org.catrobat.catroid.content.ActionFactory factory,
 			org.catrobat.catroid.content.Sprite sprite, com.badlogic.gdx.scenes.scene2d.actions.SequenceAction sequence,
