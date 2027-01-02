@@ -99,6 +99,7 @@ async function showThemePicker(menuItem) {
               class="theme-picker__option${option.value === activeTheme ? ' is-active' : ''}"
               data-theme-value="${escapeAttr(option.value)}"
               role="radio"
+              tabindex="${option.value === activeTheme ? '0' : '-1'}"
               aria-checked="${option.value === activeTheme ? 'true' : 'false'}">
               <span class="theme-picker__option__icon" aria-hidden="true"><span class="material-icons">${option.icon}</span></span>
               <span class="theme-picker__option__content">
@@ -142,6 +143,7 @@ async function showThemePicker(menuItem) {
           const isActive = optionElement.dataset.themeValue === activeTheme
           optionElement.classList.toggle('is-active', isActive)
           optionElement.setAttribute('aria-checked', isActive ? 'true' : 'false')
+          optionElement.tabIndex = isActive ? 0 : -1
 
           const checkIcon = optionElement.querySelector('.theme-picker__option__check')
           if (checkIcon) {
@@ -150,10 +152,24 @@ async function showThemePicker(menuItem) {
         })
       }
 
-      themeOptionsElements.forEach((optionElement) => {
+      themeOptionsElements.forEach((optionElement, index) => {
         optionElement.addEventListener('click', () => {
           updateThemeSelection(optionElement.dataset.themeValue)
         })
+        optionElement.addEventListener('keydown', (event) => {
+          const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+          if (!step) return
+          event.preventDefault()
+          const next =
+            themeOptionsElements[
+              (index + step + themeOptionsElements.length) % themeOptionsElements.length
+            ]
+          updateThemeSelection(next.dataset.themeValue)
+          next.focus()
+        })
+      })
+      themeOptionsElements.forEach((option) => {
+        if (option.dataset.themeValue === selectedTheme) option.focus()
       })
     },
   })
