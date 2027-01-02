@@ -171,8 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
       showSuccess(result)
     } catch (error) {
       const status = error?.status
-      // The server keeps completed chunks after a connection or server failure.
-      if (!pendingCompletionId || (status && status !== 409 && status < 500)) {
+      // Keep completed chunks after temporary completion failures, including rate limits.
+      if (!pendingCompletionId || (status && status !== 409 && status !== 429 && status < 500)) {
         discardUpload(uploadId)
       }
       showUploadError(error)
