@@ -151,7 +151,13 @@ function renderPage(container, query, theme, baseUrl, trans, docs) {
   for (const { section } of sections) container.appendChild(section)
 
   if (!query) {
-    arrangeSections(container, sections, [], query, trans)
+    arrangeSections(
+      container,
+      sections,
+      sections.map(() => false),
+      query,
+      trans,
+    )
     return
   }
 
@@ -163,40 +169,32 @@ function renderPage(container, query, theme, baseUrl, trans, docs) {
       return response.json()
     })
 
-  // Scratch is searched live and takes ~200 ms when not cached, so it gets its own request and doesn't hold up ours.
-  let found = null // per section except Scratch (in the order of sections), once our results are in
-  let scratchFound = false
-  let failed = false // our search failed: say so instead of "no results"
+  const hits = new Map()
+  let mainSettled = false
+  let failed = false
   let scratchCount = 0
   const arrange = () => {
-    if (found) arrangeSections(container, sections, [...found, scratchFound], query, trans, failed)
+    if (!mainSettled) return
+    const hasResults = sections.map(({ section }) => hits.get(section))
+    arrangeSections(container, sections, hasResults, query, trans, failed)
   }
-  // Built from all state, so neither message replaces the other; Scratch only once its section can be shown.
+
+  // Built from all state, so neither message replaces the other.
   const announce = () => {
     const parts = []
     if (failed) parts.push(trans.error)
-    if (found && scratchCount > 0) parts.push(`${trans.scratchProjects}: ${scratchCount}`)
+    if (mainSettled && scratchCount > 0) parts.push(`${trans.scratchProjects}: ${scratchCount}`)
     status.textContent = parts.join(' ')
   }
 
-  // The docs search is optional: when it fails, the rest is still shown.
-  const docsSearch = fetchDocs(baseUrl, query, docs.locale).catch(() => null)
-
-  Promise.all([search('all'), docsSearch])
-    .then(([data, docsData]) => {
+  search('all')
+    .then((data) => {
       renderProjects(projectsSection, data.projects || [], data.projects_total || 0, theme)
       renderUsers(usersSection, data.users || [], baseUrl, theme, trans)
       renderStudios(studiosSection, data.studios || [], baseUrl, theme, trans)
-      const docsFound = renderDocs(docsSection, docsData, baseUrl, theme, trans)
-      const hits = new Map([
-        [projectsSection, (data.projects || []).length > 0],
-        [usersSection, (data.users || []).length > 0],
-        [studiosSection, (data.studios || []).length > 0],
-        [docsSection, docsFound],
-      ])
-      found = sections.slice(0, -1).map(({ section }) => hits.get(section))
-      arrange()
-      announce()
+      hits.set(projectsSection, (data.projects || []).length > 0)
+      hits.set(usersSection, (data.users || []).length > 0)
+      hits.set(studiosSection, (data.studios || []).length > 0)
 
       wireShowMore(projectsSection, 'projects', query, baseUrl, theme, trans)
       wireShowMore(usersSection, 'users', query, baseUrl, theme, trans)
@@ -204,11 +202,20 @@ function renderPage(container, query, theme, baseUrl, trans, docs) {
     })
     .catch((error) => {
       console.error('Search API error:', error)
-      found = sections.slice(0, -1).map(() => false)
       failed = true
+    })
+    .finally(() => {
+      mainSettled = true
       arrange()
       announce()
     })
+
+  fetchDocs(baseUrl, query, docs.locale)
+    .then((data) => {
+      hits.set(docsSection, renderDocs(docsSection, data, baseUrl, theme, trans))
+    })
+    .catch(() => hits.set(docsSection, false))
+    .finally(arrange)
 
   search('scratch')
     .then((data) => {
@@ -220,28 +227,32 @@ function renderPage(container, query, theme, baseUrl, trans, docs) {
         theme,
         trans,
       )
-      scratchFound = !scratchSection.classList.contains('d-none')
+      hits.set(scratchSection, !scratchSection.classList.contains('d-none'))
       scratchCount = (data.scratch_projects || []).length
-      // Before our results: stay hidden, or they would push the Scratch cards down when they arrive.
-      // After them: renderScratchProjects already showed the section in its slot; arranging again would re-insert
-      // (and unfocus) every section, so only do it to replace the "no results" line.
-      if (!found) scratchSection.classList.add('d-none')
-      else if (!found.some(Boolean)) arrange()
-      announce()
+      // Keep Scratch hidden until the main result sections above it are ready.
+      if (!mainSettled) scratchSection.classList.add('d-none')
       wireShowMore(scratchSection, 'scratch', query, baseUrl, theme, trans)
     })
-    .catch((error) => console.error('Scratch search error:', error))
+    .catch((error) => {
+      console.error('Scratch search error:', error)
+      hits.set(scratchSection, false)
+    })
+    .finally(() => {
+      arrange()
+      announce()
+    })
 }
 
-// Sections with results first, in their fixed order; the empty ones collapse into one line at the bottom.
+// Keep result sections in place so late responses cannot move a focused link.
 function arrangeSections(container, sections, hasResults, query, trans, failed = false) {
   container.querySelector('#search-empty-summary')?.remove()
   const empties = []
   sections.forEach(({ section, empty }, i) => {
     section.classList.toggle('d-none', !hasResults[i])
-    container.appendChild(section)
-    if (!hasResults[i] && empty) empties.push(empty)
+    if (hasResults[i] === false && empty) empties.push(empty)
   })
+
+  if (!failed && query && hasResults.includes(undefined) && !hasResults.some(Boolean)) return
 
   const summary = document.createElement('p')
   summary.id = 'search-empty-summary'

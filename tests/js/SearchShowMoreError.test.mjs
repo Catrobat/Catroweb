@@ -194,3 +194,57 @@ for (const [type, path] of [
     )
   })
 }
+
+function searchWithPendingDocs(t, results) {
+  const container = new FakeElement()
+  container.dataset = { query: 'cat' }
+  globalThis.document = {
+    getElementById: () => container,
+    querySelector: () => null,
+    createElement: () => new FakeElement(),
+  }
+  t.after(() => delete globalThis.document)
+  const docs = Promise.withResolvers()
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.includes('/api/docs/search')) return docs.promise
+    return json(200, url.includes('type=all') ? results : {})
+  })
+  renderSearchPage()
+  return { container, docs }
+}
+
+test('project results are available while documentation is still loading', async (t) => {
+  const { container, docs } = searchWithPendingDocs(t, {
+    projects: projects(30),
+    projects_total: 31,
+  })
+  await settle()
+
+  const section = container.querySelector('#search-projects')
+  assert.equal(section.classList.contains('d-none'), false)
+  assert.equal(section.querySelector('.search-section__items').children.length, 30)
+  assert.equal(
+    typeof section.querySelector('.search-section__title__show-more').listeners.click,
+    'function',
+  )
+
+  const append = t.mock.method(container, 'appendChild')
+  docs.resolve(json(200, { guides: [{ title: 'Guide', path: 'guide', locale: 'en' }] }))
+  await settle()
+
+  assert.equal(container.querySelector('#search-docs').classList.contains('d-none'), false)
+  assert.equal(
+    append.mock.calls.some(({ arguments: args }) => args[0] === section),
+    false,
+  )
+})
+
+test('the empty summary waits for the documentation search to settle', async (t) => {
+  const { container, docs } = searchWithPendingDocs(t, {})
+  await settle()
+  assert.equal(container.querySelector('#search-empty-summary'), null)
+
+  docs.resolve(json(200, {}))
+  await settle()
+  assert.equal(container.querySelector('#search-empty-summary').textContent, 'No results for “cat”')
+})
