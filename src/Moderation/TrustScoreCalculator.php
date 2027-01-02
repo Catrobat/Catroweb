@@ -97,13 +97,16 @@ class TrustScoreCalculator
     return min($age_days / 365.0, self::MAX_BASE_SCORE);
   }
 
+  /**
+   * Deleted and hidden content earns no trust. Its rows stay in the database, so they have to be left out here.
+   */
   private function computeActivityScore(string $user_id): float
   {
     /** @var array{project_count: int|string, comment_count: int|string, follower_count: int|string} $counts */
     $counts = $this->entity_manager->createQueryBuilder()
       ->select(
-        '(SELECT COUNT(p.id) FROM '.Project::class.' p WHERE p.user = :uid) AS project_count',
-        '(SELECT COUNT(c.id) FROM '.UserComment::class.' c WHERE c.user = :uid) AS comment_count',
+        '(SELECT COUNT(p.id) FROM '.Project::class.' p WHERE p.user = :uid AND p.visible = true AND p.auto_hidden = false) AS project_count',
+        '(SELECT COUNT(c.id) FROM '.UserComment::class.' c WHERE c.user = :uid AND c.is_deleted = false AND c.auto_hidden = false) AS comment_count',
         '(SELECT COUNT(f.id) FROM '.User::class.' f JOIN f.following u WHERE u.id = :uid) AS follower_count',
       )
       ->from(User::class, 'dummy')
