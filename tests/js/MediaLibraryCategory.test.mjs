@@ -59,7 +59,7 @@ test('a failed request shows an error and "try again" reloads', async (t) => {
   t.mock.method(console, 'error', () => {})
 
   const { MediaLib } = await import('../../assets/MediaLibrary/MediaLib.js')
-  MediaLib('id', 'Figures', '', 'pocketcode', {}, '/api/media/assets?category_id=id', '')
+  MediaLib('Figures', '', 'pocketcode', {}, '/api/media/assets?category_id=id', '')
   await settle()
   assert.equal(elements['load-error'].style.display, 'block')
 
@@ -127,7 +127,6 @@ test('an image asset renders its name and supports selection and deselection', a
   }))
   const { MediaLib } = await import('../../assets/MediaLibrary/MediaLib.js')
   MediaLib(
-    'id',
     'Images',
     '',
     'pocketcode',

@@ -23,7 +23,6 @@ export function toggleAudioPreview(audio, setPlaying, onError) {
 }
 
 export function MediaLib(
-  categoryId,
   categoryName,
   mediaSearchPath,
   flavor,
@@ -31,9 +30,9 @@ export function MediaLib(
   mediaAssetsApi,
   searchQuery,
 ) {
-  getCategoryFiles(categoryId, mediaSearchPath, flavor)
+  getCategoryFiles(mediaSearchPath, flavor)
 
-  function getCategoryFiles(_categoryId, mediaSearchPath, flavor) {
+  function getCategoryFiles(mediaSearchPath, flavor) {
     let downloadList = []
     let hasFailed = false
     let displayedAssets = 0

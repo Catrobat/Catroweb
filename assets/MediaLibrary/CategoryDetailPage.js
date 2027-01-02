@@ -6,7 +6,6 @@ const mediaLibrary = document.querySelector('.js-media-library')
 
 if (mediaLibrary) {
   MediaLib(
-    mediaLibrary.dataset.categoryId,
     mediaLibrary.dataset.categoryName,
     mediaLibrary.dataset.pathMediaSearch,
     mediaLibrary.dataset.flavor,
