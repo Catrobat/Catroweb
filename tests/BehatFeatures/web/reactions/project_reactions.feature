@@ -209,6 +209,7 @@ Feature: Reactions to projects "likes"
     And I wait for AJAX to finish
     Then I should be logged in
     And the "#project-like-counter-small" element should contain "1"
+    And the "#project-like-counter" element should contain "1"
     And the element "#project-like-buttons-small .smile" should be visible
 
   Scenario: A reaction a guest left behind is not sent when they come back to the project later

@@ -156,7 +156,7 @@ function json(body, status = 200) {
   return { ok: status >= 200 && status < 300, status, json: async () => body }
 }
 
-async function setup(t, reactions) {
+async function setup(t, reactions, holdSummary = false) {
   const elements = new Map()
   const element = (id) => {
     if (!elements.has(id)) elements.set(id, new FakeElement(id))
@@ -216,7 +216,7 @@ async function setup(t, reactions) {
     hold: false,
     fail: 0,
     heldSummaries: [],
-    holdSummary: false,
+    holdSummary,
     summaries: 0,
     failSummary: 0,
   }
@@ -765,4 +765,38 @@ test('clicking a reaction updates picker buttons and keeps old counts if summary
   assert.equal(pickerBtn.classList.contains('active'), true)
   assert.equal(smallPickerBtn.classList.contains('active'), true)
   assert.equal(dialog.element('project-like-counter').textContent, counterBefore)
+})
+
+test('a reaction updates the counters of both layouts', async (t) => {
+  const reactions = users(0, 1, 'love')
+  const dialog = await setup(t, reactions)
+
+  // The first click adds the reaction, the second one removes it
+  for (const [count, picker] of [
+    [2, 'project-like-detail-small'],
+    [1, 'project-like-detail'],
+  ]) {
+    if (count === 2) reactions.push(...users(1, 1, 'wow'))
+    else reactions.pop()
+    dialog.element(picker).querySelector().click()
+    await settle()
+
+    assert.equal(dialog.element('project-like-counter').textContent, `${count} reactions`)
+    assert.equal(dialog.element('project-like-counter-small').textContent, `${count} reactions`)
+  }
+})
+
+test('a slow first load does not replace the counters of a newer reaction', async (t) => {
+  const reactions = users(0, 1, 'love')
+  const dialog = await setup(t, reactions, true)
+  dialog.server.holdSummary = false
+
+  reactions.push(...users(1, 1, 'wow'))
+  dialog.react()
+  await settle()
+  dialog.server.heldSummaries[0].respond()
+  await settle()
+
+  assert.equal(dialog.element('project-like-counter').textContent, '2 reactions')
+  assert.equal(dialog.element('project-like-counter-small').textContent, '2 reactions')
 })
