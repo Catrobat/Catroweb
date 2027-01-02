@@ -477,7 +477,7 @@ export const Project = (config) => {
   function updateReactionTabs() {
     for (const [tab, state] of Object.entries(reactionTabs)) {
       const tabButton = document.getElementById(`${tab}-tab`)
-      tabButton.querySelector('span').textContent = state.hasMore ? '' : state.users
+      tabButton.querySelector('.reaction-count').textContent = state.hasMore ? '' : state.users
       const type = reactionTypesByTab[tab]
       if (!type) {
         continue

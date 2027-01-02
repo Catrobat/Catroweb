@@ -71,9 +71,10 @@ Feature: Reactions to projects "likes"
     And I wait for AJAX to finish
     Then the element "#project-like-modal" should be visible
     And I should see 3 "#project-like-modal .modal-body .nav-tabs .nav-item"
-    And the "#all-tab > span" element should contain "1"
-    And the "#thumbs-up-tab > span" element should contain "1"
-    And the "#smile-tab > span" element should contain "1"
+    And the "#all-tab > .reaction-count" element should contain "1"
+    And the "#thumbs-up-tab > .reaction-count" element should contain "1"
+    And the "#thumbs-up-tab > .visually-hidden" element should contain "Thumbs up"
+    And the "#smile-tab > .reaction-count" element should contain "1"
     And the element "#love-tab" should not be visible
     And the element "#wow-tab" should not be visible
     And the element "#all-tab-content" should be visible
@@ -109,9 +110,9 @@ Feature: Reactions to projects "likes"
     And I wait for AJAX to finish
     Then the element "#project-like-modal" should be visible
     And I should see 3 "#project-like-modal .modal-body .nav-tabs .nav-item"
-    And the "#all-tab > span" element should contain "3"
-    And the "#love-tab > span" element should contain "2"
-    And the "#wow-tab > span" element should contain "1"
+    And the "#all-tab > .reaction-count" element should contain "3"
+    And the "#love-tab > .reaction-count" element should contain "2"
+    And the "#wow-tab > .reaction-count" element should contain "1"
     And the element "#thumbs-up-tab" should not be visible
     And the element "#smile-tab" should not be visible
     And the element "#all-tab-content" should be visible
@@ -346,9 +347,9 @@ Feature: Reactions to projects "likes"
     When I click "#project-like-counter-small"
     And I wait for AJAX to finish
     Then I should see 2 "#project-like-modal .modal-body .nav-tabs .nav-item"
-    And the "#all-tab > span" element should contain "100"
-    And the "#thumbs-up-tab > span" element should contain "100"
-    And the "#smile-tab > span" element should contain "0"
+    And the "#all-tab > .reaction-count" element should contain "100"
+    And the "#thumbs-up-tab > .reaction-count" element should contain "100"
+    And the "#smile-tab > .reaction-count" element should contain "0"
     And the element "#love-tab" should not be visible
     And the element "#wow-tab" should not be visible
     And the element "#all-tab-content" should be visible
@@ -479,14 +480,14 @@ Feature: Reactions to projects "likes"
     And the element "#project-reactions-show-more" should be visible
     When I click "#project-reactions-show-more"
     And I wait for AJAX to finish
-    And I wait for the element "#all-tab > span" to contain "101"
+    And I wait for the element "#all-tab > .reaction-count" to contain "101"
     Then I should see 101 "#all-tab-content .reaction"
     And the element "#project-reactions-show-more" should not be visible
     When I click "#wow-tab"
     And I wait for AJAX to finish
     And I wait for the element "#wow-tab-content .reaction" to be visible
     Then I should see 1 "#wow-tab-content .reaction"
-    And the "#wow-tab > span" element should contain "1"
+    And the "#wow-tab > .reaction-count" element should contain "1"
     And the element "#project-reactions-show-more" should not be visible
 
   Scenario: I should be able to give multiple reactions to a single project and the owner should be notified once

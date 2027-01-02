@@ -13,30 +13,37 @@
           <li class="nav-item">
             <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-tab-content" href="#all-tab-content" role="tab"
                aria-controls="all-tab-content"
-               aria-selected="true">{{ 'project.likes.all'|trans({}, 'catroweb') }}<span></span>
+               aria-selected="true">{{ 'project.likes.all'|trans({}, 'catroweb') }}<span class="reaction-count"></span>
             </button>
           </li>
           <li class="nav-item">
             <button class="nav-link" id="thumbs-up-tab" data-bs-toggle="tab" data-bs-target="#thumbs-up-tab-content" href="#thumbs-up-tab-content" role="tab"
                aria-controls="thumbs-up-tab-content" aria-selected="false">
-              <i class="material-icons md-18 thumbs-up">thumb_up</i><span></span>
+              <i class="material-icons md-18 thumbs-up" aria-hidden="true">thumb_up</i>
+              <span class="visually-hidden">{{ 'project.thumbsUp'|trans({}, 'catroweb') }}</span>
+              <span class="reaction-count"></span>
             </button>
           </li>
           <li class="nav-item">
             <button class="nav-link" id="smile-tab" data-bs-toggle="tab" data-bs-target="#smile-tab-content" href="#smile-tab-content" role="tab"
                aria-controls="smile-tab-content" aria-selected="false">
-              <i class="material-icons md-18 smile">sentiment_very_satisfied</i><span></span>
+              <i class="material-icons md-18 smile" aria-hidden="true">sentiment_very_satisfied</i>
+              <span class="visually-hidden">{{ 'project.smile'|trans({}, 'catroweb') }}</span>
+              <span class="reaction-count"></span>
             </button>
           </li>
           <li class="nav-item">
             <button class="nav-link" id="love-tab" data-bs-toggle="tab" data-bs-target="#love-tab-content" href="#love-tab-content" role="tab"
-               aria-controls="love-tab-content" aria-selected="false"><i class="material-icons md-18 love">favorite</i><span></span>
+               aria-controls="love-tab-content" aria-selected="false"><i class="material-icons md-18 love" aria-hidden="true">favorite</i>
+              <span class="visually-hidden">{{ 'project.love'|trans({}, 'catroweb') }}</span>
+              <span class="reaction-count"></span>
             </button>
           </li>
           <li class="nav-item">
             <button class="nav-link" id="wow-tab" data-bs-toggle="tab" data-bs-target="#wow-tab-content" href="#wow-tab-content" role="tab"
-               aria-controls="wow-tab-content" aria-selected="false"><img alt="Wow reaction" class="wow wow-reaction-modal" src="{{ asset('images/default/wow_black.svg') }}">
-              <span></span>
+               aria-controls="wow-tab-content" aria-selected="false"><img alt="" class="wow wow-reaction-modal" src="{{ asset('images/default/wow_black.svg') }}">
+              <span class="visually-hidden">{{ 'project.wow'|trans({}, 'catroweb') }}</span>
+              <span class="reaction-count"></span>
             </button>
           </li>
         </ul>
