@@ -10,6 +10,7 @@ that need more than --dump-dom: sensors_check.py and restart_check.py.
 import fcntl
 import json
 import os
+import select
 import subprocess
 import tempfile
 
@@ -57,6 +58,8 @@ class Chrome:
         os.write(self.out, json.dumps(message).encode() + b"\0")
         while True:
             while b"\0" not in self.buffer:
+                if not select.select([self.reader], [], [], 120)[0]:  # such as a script that never ends
+                    raise SystemExit(f"Chrome did not answer {method} within 120 s")
                 chunk = self.reader.read1(65536)
                 if not chunk:
                     raise SystemExit(f"Chrome closed the pipe during {method}")
