@@ -116,7 +116,6 @@ class ScratchManager implements ResetInterface
     $metadata = $this->metadata($scratch_id);
 
     $before_conversion();
-    set_time_limit(120);
 
     // ponytail: one conversion at a time per server; a job queue if people regularly see "busy".
     $lock = fopen(sys_get_temp_dir().'/catroweb-scratch-converter.lock', 'c');
@@ -132,7 +131,9 @@ class ScratchManager implements ResetInterface
 
     $temp = (string) tempnam(sys_get_temp_dir(), 'scratch');
     $archive = $temp.'.catrobat';
+    $previous_time_limit = (int) ini_get('max_execution_time');
     try {
+      set_time_limit(120);
       $user = $existing?->getUser() ?? $this->user_manager->createUserFromScratch($metadata['author'] ?? []);
       if (null === $user) {
         throw new ScratchConversionException('The Scratch author could not be resolved.');
@@ -169,6 +170,8 @@ class ScratchManager implements ResetInterface
       @unlink($temp);
       flock($lock, LOCK_UN);
       fclose($lock);
+      // Workers and tests share a process with other jobs: do not leave the conversion timeout in place.
+      set_time_limit($previous_time_limit);
     }
   }
 
