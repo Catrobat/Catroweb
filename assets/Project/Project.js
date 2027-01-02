@@ -359,7 +359,7 @@ export const Project = (config) => {
       button.addEventListener('click', detailsAction)
     })
     projectLikeDetailSmall.querySelectorAll('.btn').forEach((button) => {
-      button.addEventListener('click', detailsActionSmall)
+      button.addEventListener('click', detailsAction)
     })
 
     fetchInitialReactions()
@@ -377,14 +377,7 @@ export const Project = (config) => {
           // This ensures it happens as part of page initialization
           const typeMap = { thumbs_up: 1, smile: 2, love: 3, wow: 4 }
           const likeType = typeMap[reaction.type] || reaction.type
-          // The test uses the small (mobile) version, so pass those elements
-          sendProjectLike(
-            likeType,
-            reaction.action,
-            projectLikeButtonsSmall,
-            projectLikeCounterSmall,
-            true,
-          )
+          sendProjectLike(likeType, reaction.action)
         }
       } catch (e) {
         console.error('Failed to process pending reaction', e)
@@ -661,22 +654,10 @@ export const Project = (config) => {
   function detailsAction(event) {
     event.preventDefault()
     const action = this.classList.contains('active') ? likeActionRemove : likeActionAdd
-    sendProjectLike(this.dataset.likeType, action, projectLikeButton, projectLikeCounter, false)
+    sendProjectLike(this.dataset.likeType, action)
   }
 
-  function detailsActionSmall(event) {
-    event.preventDefault()
-    const action = this.classList.contains('active') ? likeActionRemove : likeActionAdd
-    sendProjectLike(
-      this.dataset.likeType,
-      action,
-      projectLikeButtonsSmall,
-      projectLikeCounterSmall,
-      true,
-    )
-  }
-
-  function sendProjectLike(likeType, likeAction, likeButtons, likeCounter, smallScreen) {
+  function sendProjectLike(likeType, likeAction) {
     // Map numeric type to string type name
     const typeMap = { 1: 'thumbs_up', 2: 'smile', 3: 'love', 4: 'wow' }
     const typeName = typeMap[likeType] || likeType
@@ -774,8 +755,8 @@ export const Project = (config) => {
       .then((data) => {
         if (!data) return
 
-        const iconSize = smallScreen ? 'md-24' : 'md-28'
-        updateReactionButtons(data, likeButtons, likeCounter, iconSize)
+        hasNewerSummary = true
+        updateReactionSummaries(data)
       })
       .catch((error) => {
         if (error.message !== 'Unauthorized') {
@@ -783,6 +764,12 @@ export const Project = (config) => {
           showErrorAlert()
         }
       })
+  }
+
+  // Both layouts (large and small) stay in the page: update both, or the hidden one shows old numbers after a resize
+  function updateReactionSummaries(data) {
+    updateReactionButtons(data, projectLikeButton, projectLikeCounter, 'md-28')
+    updateReactionButtons(data, projectLikeButtonsSmall, projectLikeCounterSmall, 'md-24')
   }
 
   function updateReactionButtons(data, likeButtons, likeCounter, iconSize) {
@@ -822,6 +809,9 @@ export const Project = (config) => {
     }
   }
 
+  // A reaction can be saved while the first load is still running: its older numbers must not replace the new ones
+  let hasNewerSummary = false
+
   function fetchInitialReactions() {
     fetch(apiReactionsUrl, {
       method: 'GET',
@@ -834,8 +824,7 @@ export const Project = (config) => {
         return r.json()
       })
       .then((data) => {
-        updateReactionButtons(data, projectLikeButton, projectLikeCounter, 'md-28')
-        updateReactionButtons(data, projectLikeButtonsSmall, projectLikeCounterSmall, 'md-24')
+        if (!hasNewerSummary) updateReactionSummaries(data)
 
         // Mark active user reactions on the detail buttons
         const userReactions = data.user_reactions || []
