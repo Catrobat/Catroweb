@@ -5,14 +5,12 @@ import { createPictureElement } from '../../Layout/ImageVariants'
 import { SnackbarDuration, showSnackbar } from '../../Layout/Snackbar'
 import { handleAccountState403 } from '../../Security/AccountStateErrorHandler'
 
-const PENDING_KEY = 'pendingDocComment'
 const PAGE_SIZE = 10
 
 // Comments and tips on a docs page (templates/Docs/Comments.html.twig), through /api/docs/pages/{path}/comments.
 // Replies, reporting and deleting use the generic /api/comments/{id}/… endpoints, as on projects.
 export default class extends Controller {
   static values = {
-    docPath: String,
     listUrl: String,
     commentsUrl: String,
     loginUrl: String,
@@ -30,7 +28,6 @@ export default class extends Controller {
   loading = false
 
   connect() {
-    this.restorePending()
     this.load()
   }
 
@@ -242,15 +239,6 @@ export default class extends Controller {
     if (message === '') return
     const payload = { message, parent_id: this.parentId }
 
-    if (!this.isLoggedInValue) {
-      sessionStorage.setItem(
-        PENDING_KEY,
-        JSON.stringify({ docPath: this.docPathValue, ...payload }),
-      )
-      window.location.href = this.loginUrlValue
-      return
-    }
-
     let response
     try {
       response = await fetch(this.listUrlValue, {
@@ -305,25 +293,6 @@ export default class extends Controller {
       this.snack(this.element.dataset.transRateLimited)
     } else {
       this.snack(this.element.dataset.transError)
-    }
-  }
-
-  // A guest's comment survives the login, for this page only.
-  restorePending() {
-    const raw = sessionStorage.getItem(PENDING_KEY)
-    if (!raw || !this.isLoggedInValue) return
-    sessionStorage.removeItem(PENDING_KEY)
-    try {
-      const pending = JSON.parse(raw)
-      if (pending.docPath !== this.docPathValue || typeof pending.message !== 'string') return
-      this.inputTarget.value = pending.message
-      if (pending.parent_id) {
-        this.parentId = String(pending.parent_id)
-        this.cancelTarget.hidden = false
-      }
-      this.element.scrollIntoView()
-    } catch {
-      // ignore a broken entry
     }
   }
 
