@@ -36,6 +36,15 @@ Feature: Example projects follow the visibility rules of the other public projec
       | not for kids      |
       | minor not for kid |
 
+  Scenario: Example projects expose the not-for-kids value of their project
+    Given I have a request header "HTTP_ACCEPT" with value "application/json"
+    When I request "GET" "/api/projects/?category=example&attributes=name,not_for_kids"
+    Then the response status code should be "200"
+    And the JSON response field "data.0.name" should be '"visible example"'
+    And the JSON response field "data.0.not_for_kids" should be "0"
+    And the JSON response field "data.1.name" should be '"not for kids"'
+    And the JSON response field "data.1.not_for_kids" should be "1"
+
   Scenario: Minors do not see the not-for-kids example projects of others
     Given I use a valid JWT Bearer token for "MinorUser"
     And I have a request header "HTTP_ACCEPT" with value "application/json"

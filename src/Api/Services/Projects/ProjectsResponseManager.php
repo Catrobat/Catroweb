@@ -264,7 +264,7 @@ class ProjectsResponseManager extends AbstractResponseManager
     }
 
     if (in_array('not_for_kids', $attributes_list, true)) {
-      $data['not_for_kids'] = $project->getNotForKids();
+      $data['not_for_kids'] = $extraced_project->getNotForKids();
     }
 
     if (in_array('retention_days', $attributes_list, true) || in_array('retention_expiry', $attributes_list, true)) {
