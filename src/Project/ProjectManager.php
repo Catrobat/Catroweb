@@ -805,6 +805,7 @@ class ProjectManager
       /** @var ContentReportRepository $reports */
       $reports = $this->entity_manager->getRepository(ContentReport::class);
       $reports->closePendingReports(ContentType::Project->value, (string) $project->getId());
+      $reports->closePendingCommentReportsOfProject((string) $project->getId());
     }
   }
 

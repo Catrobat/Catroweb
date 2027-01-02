@@ -6,9 +6,12 @@ namespace App\DB\EntityRepository\Moderation;
 
 use App\DB\Entity\Moderation\ContentModerationAction;
 use App\DB\Entity\Moderation\ContentReport;
+use App\DB\Entity\User\Comment\UserComment;
+use App\DB\Enum\ContentType;
 use App\DB\Enum\ReportState;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -42,20 +45,37 @@ class ContentReportRepository extends ServiceEntityRepository
   /** Closes the pending reports of content without a decision: nobody is told and no trust score moves. */
   public function closePendingReports(string $content_type, string $content_id): void
   {
-    $this->getEntityManager()->createQueryBuilder()
+    $this->createClosePendingQueryBuilder($content_type)
+      ->andWhere('r.content_id = :content_id')
+      ->setParameter('content_id', $content_id)
+      ->getQuery()
+      ->execute()
+    ;
+  }
+
+  /** Same for the reports of all comments and replies on a project. */
+  public function closePendingCommentReportsOfProject(string $project_id): void
+  {
+    $this->createClosePendingQueryBuilder(ContentType::Comment->value)
+      ->andWhere('r.content_id IN (SELECT c.id FROM '.UserComment::class.' c WHERE IDENTITY(c.project) = :project_id)')
+      ->setParameter('project_id', $project_id)
+      ->getQuery()
+      ->execute()
+    ;
+  }
+
+  private function createClosePendingQueryBuilder(string $content_type): QueryBuilder
+  {
+    return $this->getEntityManager()->createQueryBuilder()
       ->update(ContentReport::class, 'r')
       ->set('r.state', ':closed')
       ->set('r.resolved_at', ':now')
       ->where('r.content_type = :content_type')
-      ->andWhere('r.content_id = :content_id')
       ->andWhere('r.state = :state')
       ->setParameter('closed', ReportState::Closed->value)
       ->setParameter('now', new \DateTime(), Types::DATETIME_MUTABLE)
       ->setParameter('content_type', $content_type)
-      ->setParameter('content_id', $content_id)
       ->setParameter('state', ReportState::New->value)
-      ->getQuery()
-      ->execute()
     ;
   }
 
