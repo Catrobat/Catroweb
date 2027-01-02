@@ -328,8 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       headers: { Accept: 'application/json' },
     })
     if (!response.ok) {
-      clearStudioHeaderLoadingState(header)
-      return
+      throw new Error(`HTTP ${response.status}`)
     }
     const studio = await response.json()
     renderHeader(header, studio)
@@ -344,6 +343,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (e) {
     console.error('Failed to load studio header:', e)
     clearStudioHeaderLoadingState(header)
+    showSnackbar(
+      '#share-snackbar',
+      header.dataset.transError || 'Oops, something did not work. Please try again!',
+      SnackbarDuration.error,
+    )
   }
 })
 
