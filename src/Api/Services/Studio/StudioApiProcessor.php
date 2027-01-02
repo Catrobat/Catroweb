@@ -23,6 +23,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class StudioApiProcessor extends AbstractApiProcessor
 {
+  public const string JOIN_OK = 'joined';
+  public const string JOIN_CONFLICT = 'conflict';
+  public const string JOIN_NO_ADMIN = 'no_admin';
+
   public function __construct(
     private readonly StudioManager $studio_manager,
     private readonly ProjectManager $project_manager,
@@ -104,14 +108,14 @@ class StudioApiProcessor extends AbstractApiProcessor
   }
 
   /**
-   * @return bool true if joined successfully, false if admin not found
+   * @return string one of self::JOIN_* constants
    */
-  public function joinStudio(User $user, Studio $studio): bool
+  public function joinStudio(User $user, Studio $studio): string
   {
     if ($studio->isIsPublic()) {
       $admin = $this->studio_manager->getStudioAdmin($studio);
       if (!$admin instanceof StudioUser) {
-        return false;
+        return self::JOIN_NO_ADMIN;
       }
       $member = $this->studio_manager->addUserToStudio($admin->getUser(), $studio, $user);
 
@@ -120,11 +124,11 @@ class StudioApiProcessor extends AbstractApiProcessor
       if (null !== $joinRequest) {
         $this->studio_manager->removeJoinRequest($joinRequest);
       }
-    } else {
-      $this->studio_manager->setJoinRequest($user, $studio, StudioJoinRequest::STATUS_PENDING);
+    } elseif (null === $this->studio_manager->setJoinRequest($user, $studio, StudioJoinRequest::STATUS_PENDING)) {
+      return self::JOIN_CONFLICT;
     }
 
-    return true;
+    return self::JOIN_OK;
   }
 
   public function createInvite(User $admin, Studio $studio, ?int $max_uses, ?\DateTime $expires_at): ?StudioInvite

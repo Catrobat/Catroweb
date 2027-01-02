@@ -670,7 +670,9 @@ export default class extends Controller {
         // A private studio now has a pending request and belongs in Explore, not in My Studios
         await this._resetAndRefetchExplore()
       } else if (response.status === 409) {
-        // Already a member
+        // Already a member, or a join request is already pending or declined; refresh both lists
+        await this._fetchMyStudios({ reset: true })
+        await this._resetAndRefetchExplore()
       } else if (response.status === 403) {
         await handleAccountState403(response, this.translations, this.translations.banned)
       } else {

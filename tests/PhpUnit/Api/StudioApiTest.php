@@ -279,6 +279,54 @@ final class StudioApiTest extends TestCase
   }
 
   #[Group('unit')]
+  public function testJoinStudioExistingPendingOrDeclinedRequestReturnsConflict(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($this->createStub(Studio::class));
+    $this->loader->method('loadStudioUserAnyStatus')->willReturn(null);
+    $this->processor->method('joinStudio')->willReturn(StudioApiProcessor::JOIN_CONFLICT);
+
+    $this->api->studiosIdJoinPost('some-id', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_CONFLICT, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testJoinStudioWithoutAdminReturnsUnprocessable(): void
+  {
+    $response_code = 200;
+    $response_headers = [];
+
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($this->createStub(Studio::class));
+    $this->loader->method('loadStudioUserAnyStatus')->willReturn(null);
+    $this->processor->method('joinStudio')->willReturn(StudioApiProcessor::JOIN_NO_ADMIN);
+
+    $this->api->studiosIdJoinPost('some-id', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response_code);
+  }
+
+  #[Group('unit')]
+  public function testJoinStudioOkReturns200(): void
+  {
+    $response_code = 500;
+    $response_headers = [];
+
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($this->createStub(User::class));
+    $this->loader->method('loadVisibleStudio')->willReturn($this->createStub(Studio::class));
+    $this->loader->method('loadStudioUserAnyStatus')->willReturn(null);
+    $this->processor->method('joinStudio')->willReturn(StudioApiProcessor::JOIN_OK);
+
+    $this->api->studiosIdJoinPost('some-id', 'en', $response_code, $response_headers);
+
+    $this->assertSame(Response::HTTP_OK, $response_code);
+  }
+
+  #[Group('unit')]
   public function testAcceptJoinRequestLosingARaceReturnsOk(): void
   {
     $response_code = 200;
