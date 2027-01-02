@@ -153,12 +153,17 @@ export class Translation {
       byLineElements.after.after(refreshButton)
     }
     refreshButton.style.display = 'none'
+    let refreshVersion = 0
     refreshButton.onclick = () => {
       refreshButton.style.display = 'none'
-      onRefresh(sourceSelect.value, targetSelect.value).then(() => {
+      const version = ++refreshVersion
+      const source = sourceSelect.value
+      const target = targetSelect.value
+      onRefresh(source, target).then(() => {
         // A new translation renders new selectors. Still here: it failed or was superseded, so the
         // by-line goes back to the languages of the translation that is still shown.
-        if (!sourceSelect.isConnected) return
+        if (!sourceSelect.isConnected || version !== refreshVersion) return
+        if (sourceSelect.value !== source || targetSelect.value !== target) return
         sourceSelect.value = data.source_language
         targetSelect.value = data.target_language
         syncDisabled()
