@@ -2111,12 +2111,12 @@ class DataFixturesContext implements Context
     Assert::assertSame($this->parseReportState($expected_state), $report->getState());
   }
 
-  #[\Behat\Step\Given('/^the project "([^"]*)" is under evidence hold$/')]
-  public function theProjectIsUnderEvidenceHold(string $project_id): void
+  #[\Behat\Step\Given('/^the (project|comment) "([^"]*)" is under evidence hold$/')]
+  public function theContentIsUnderEvidenceHold(string $content_type, string $content_id): void
   {
     $action = new ContentModerationAction()
-      ->setContentType(ContentType::Project->value)
-      ->setContentId($project_id)
+      ->setContentType(ContentType::from($content_type)->value)
+      ->setContentId($content_id)
       ->setAction(ContentModerationAction::ACTION_EVIDENCE_HOLD)
     ;
     $this->getManager()->persist($action);
