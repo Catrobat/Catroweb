@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cancelRequestConfirmTitle:
       container.dataset.transCancelRequestConfirmTitle || 'Cancel join request?',
     loadMore: container.dataset.transLoadMore || 'Load More',
+    tryAgain: container.dataset.transTryAgain || 'Try again',
     somethingWentWrong:
       container.dataset.transSomethingWentWrong ||
       'Oops, something did not work. Please try again!',
@@ -339,6 +340,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const displayedIds = new Set()
     let nextCursor = null
+    let firstPageLoaded = false
+    const emptyMessage = noStudios?.textContent
 
     function fetchPage(cursor) {
       const params = cursor ? `?${new URLSearchParams({ cursor })}` : ''
@@ -355,47 +358,50 @@ document.addEventListener('DOMContentLoaded', () => {
 
     bindActions(studioCards, noStudios)
 
-    loadMore.addEventListener('click', () => {
-      if (loadMore.disabled || !nextCursor) return
+    async function loadPage() {
+      if (loadMore.disabled || (firstPageLoaded && !nextCursor)) return
       loadMore.disabled = true
-      fetchPage(nextCursor)
-        .then((data) => {
-          appendCards(studioCards, data.data || [], displayedIds)
-          updateLoadMore(data)
-        })
-        .catch(async (error) => {
+      const initial = !firstPageLoaded
+      try {
+        const data = await fetchPage(nextCursor)
+        const studios = data.data || []
+        if (initial) {
+          const studiosCount = document.getElementById('studios-count')
+          if (studiosCount) studiosCount.textContent = data.total ?? studios.length
+          if (noStudios) noStudios.textContent = emptyMessage
+          displayedIds.clear()
+          renderList(studioCards, noStudios, studios, displayedIds)
+          firstPageLoaded = true
+        } else {
+          appendCards(studioCards, studios, displayedIds)
+        }
+        updateLoadMore(data)
+        loadMore.textContent = trans.loadMore
+      } catch (error) {
+        loadMore.textContent = trans.tryAgain
+        loadMore.hidden = false
+        if (initial) {
+          console.error('Failed to load user studios:', error)
+          const studiosCount = document.getElementById('studios-count')
+          if (studiosCount) studiosCount.textContent = '-'
+          if (noStudios) {
+            noStudios.textContent = trans.somethingWentWrong
+            noStudios.classList.remove('d-none')
+            noStudios.classList.add('d-block')
+          }
+          studioCards.innerHTML = ''
+        } else {
           console.error('Failed to load more studios:', error)
           const { showSnackbar, SnackbarDuration } = await import('../Layout/Snackbar')
           showSnackbar('#share-snackbar', trans.somethingWentWrong, SnackbarDuration.error)
-        })
-        .finally(() => {
-          loadMore.disabled = false
-        })
-    })
-
-    fetchPage(null)
-      .then((data) => {
-        const studios = data.data || []
-        const total = data.total ?? studios.length
-
-        const studiosCount = document.getElementById('studios-count')
-        if (studiosCount) studiosCount.textContent = total
-
-        renderList(studioCards, noStudios, studios, displayedIds)
-        updateLoadMore(data)
-      })
-      .catch((error) => {
-        console.error('Failed to load user studios:', error)
-        const studiosCount = document.getElementById('studios-count')
-        if (studiosCount) studiosCount.textContent = '-'
-
-        if (noStudios) {
-          noStudios.textContent = trans.somethingWentWrong
-          noStudios.classList.remove('d-none')
-          noStudios.classList.add('d-block')
         }
-        if (studioCards) studioCards.innerHTML = ''
-      })
+      } finally {
+        loadMore.disabled = false
+      }
+    }
+
+    loadMore.addEventListener('click', loadPage)
+    loadPage()
   }
 
   loadStudios()
