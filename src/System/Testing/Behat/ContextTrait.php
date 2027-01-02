@@ -606,6 +606,10 @@ trait ContextTrait
         case 'applicationName':
           $properties->header->applicationName = $value;
           break;
+        case 'applicationBuildType':
+          $header = $properties->header ?? throw new \Exception('No header in code.xml');
+          $header->applicationBuildType = $value;
+          break;
         case 'url':
           $properties->header->url = $value;
           break;

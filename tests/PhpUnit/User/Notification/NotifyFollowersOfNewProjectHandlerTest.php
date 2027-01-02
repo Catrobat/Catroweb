@@ -21,13 +21,13 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 final class NotifyFollowersOfNewProjectHandlerTest extends KernelTestCase
 {
   #[DataProvider('projectStates')]
-  public function testNotifiesFollowersOnlyOfVisibleProjects(bool $visible, bool $auto_hidden, int $expected): void
+  public function testNotifiesFollowersOnlyOfVisibleProjects(bool $visible, bool $auto_hidden, bool $debug_build, int $expected): void
   {
     $entity_manager = $this->getEntityManager();
     $entity_manager->getConnection()->beginTransaction();
 
     try {
-      $project_id = $this->createProjectWithFollowers($entity_manager, 2, $visible, $auto_hidden);
+      $project_id = $this->createProjectWithFollowers($entity_manager, 2, $visible, $auto_hidden, $debug_build);
 
       ($this->createHandler($entity_manager))(new NotifyFollowersOfNewProject($project_id));
 
@@ -39,14 +39,15 @@ final class NotifyFollowersOfNewProjectHandlerTest extends KernelTestCase
   }
 
   /**
-   * @return array<string, array{bool, bool, int}>
+   * @return array<string, array{bool, bool, bool, int}>
    */
   public static function projectStates(): array
   {
     return [
-      'visible' => [true, false, 2],
-      'hidden by a moderator' => [false, false, 0],
-      'auto hidden' => [true, true, 0],
+      'visible' => [true, false, false, 2],
+      'hidden by a moderator' => [false, false, false, 0],
+      'auto hidden' => [true, true, false, 0],
+      'uploaded from a debug build' => [true, false, true, 0],
     ];
   }
 
@@ -82,7 +83,7 @@ final class NotifyFollowersOfNewProjectHandlerTest extends KernelTestCase
     return new NotifyFollowersOfNewProjectHandler($entity_manager);
   }
 
-  private function createProjectWithFollowers(EntityManagerInterface $entity_manager, int $followers, bool $visible, bool $auto_hidden): string
+  private function createProjectWithFollowers(EntityManagerInterface $entity_manager, int $followers, bool $visible, bool $auto_hidden, bool $debug_build = false): string
   {
     $prefix = 'notify-'.bin2hex(random_bytes(6));
     $owner = $this->createUser($prefix);
@@ -98,6 +99,7 @@ final class NotifyFollowersOfNewProjectHandlerTest extends KernelTestCase
     $project->setUser($owner);
     $project->setVisible($visible);
     $project->setAutoHidden($auto_hidden);
+    $project->setDebugBuild($debug_build);
     $entity_manager->persist($project);
     $entity_manager->flush();
 
