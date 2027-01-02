@@ -41,6 +41,10 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
   public function loadUserByOAuthUserResponse(UserResponseInterface $response): UserInterface
   {
     $username = $response->getUsername();
+    // A missing id would turn the lookup below into `<owner>_id IS NULL` and match an arbitrary account.
+    if (!is_string($username) || '' === trim($username)) {
+      throw new CustomUserMessageAccountStatusException('The sign-in provider did not provide a user id.');
+    }
 
     $user = $this->user_manager->findOneBy([$this->getProperty($response) => $username]);
     $service = $response->getResourceOwner()->getName();
@@ -81,6 +85,15 @@ class HwiOauthUserProvider implements OAuthAwareUserProviderInterface
         $user->setVerified(true);
         $isNewUser = true;
       } else {
+        if (!$user->isEnabled()) {
+          // Refused by SuspendedUserChecker::checkPreAuth(), so nothing is claimed or linked.
+          return $user;
+        }
+        if ($user->getProfileHidden()) {
+          // Web post-auth lets suspended accounts through to appeal; refuse unlinked OAuth here so nothing is claimed or linked.
+          throw new CustomUserMessageAccountStatusException(SuspendedUserChecker::MESSAGE_KEY);
+        }
+
         $this->user_manager->claimUnverifiedAccountForOAuth($user);
       }
 
