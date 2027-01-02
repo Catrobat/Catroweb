@@ -522,6 +522,19 @@ class StudioManager
   }
 
   /**
+   * @param string[] $studio_ids
+   *
+   * @return array{users: array<string, int>, projects: array<string, int>}
+   */
+  public function countStudioMembersAndProjectsBatch(array $studio_ids, ?User $viewer = null): array
+  {
+    return [
+      'users' => $this->studio_user_repository->countStudioUsersBatch($studio_ids),
+      'projects' => $this->studio_project_repository->countStudioProjectsBatch($studio_ids, $viewer),
+    ];
+  }
+
+  /**
    * Batch-load all four counts (users, projects, activities, comments) for a set
    * of studios in only 4 queries total, regardless of the number of studios.
    *
@@ -532,8 +545,7 @@ class StudioManager
   public function countStudioStatsBatch(array $studioIds, ?User $viewer = null): array
   {
     return [
-      'users' => $this->studio_user_repository->countStudioUsersBatch($studioIds),
-      'projects' => $this->studio_project_repository->countStudioProjectsBatch($studioIds, $viewer),
+      ...$this->countStudioMembersAndProjectsBatch($studioIds, $viewer),
       'activities' => $this->studio_activity_repository->countStudioActivitiesBatch($studioIds),
       'comments' => $this->user_comment_repository->countStudioCommentsBatch($studioIds),
     ];
