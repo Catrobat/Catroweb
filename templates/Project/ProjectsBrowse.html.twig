@@ -9,10 +9,8 @@
   <div {{ stimulus_controller('project--browse', {
     apiBaseUrl: app.request.getBaseURL() ~ '/api',
     projectDetailPath: path('project', {id: '__ID__'}),
-    uploadPath: is_logged_in ? path('project_upload') : path('login'),
     loginPath: path('login'),
     isLoggedIn: is_logged_in,
-    userId: user_id,
     tag: filter_tag|default(''),
     extension: filter_extension|default(''),
   }) }}
