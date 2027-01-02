@@ -147,6 +147,19 @@ Feature: Moderation Reports API
     When I request "POST" "/api/comments/00000000-0000-0000-0000-000000009999/report"
     Then the response status code should be "404"
 
+  Scenario: Report a comment that its author deleted returns 404
+    Given I use a valid JWT Bearer token for "Catrobat"
+    And I request "DELETE" "/api/comments/00000000-0000-0000-0000-000000000010"
+    And the response status code should be "204"
+    And I use a valid JWT Bearer token for "User2"
+    And I have a request header "CONTENT_TYPE" with value "application/json"
+    And I have the following JSON request body:
+      """
+      {"category": "inappropriate"}
+      """
+    When I request "POST" "/api/comments/00000000-0000-0000-0000-000000000010/report"
+    Then the response status code should be "404"
+
   Scenario: Report already hidden comment returns 409
     Given the comments are auto-hidden:
       | id                                   |
