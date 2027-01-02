@@ -407,13 +407,15 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return;
     }
 
-    if (null === $this->checkUserRateLimit($user, $this->studioProjectAddBurstLimiter)) {
+    // A refused project is not added and costs no token, even if it could be added by now.
+    $refusal = $this->facade->getProcessor()->checkProjects($user, $studio, [$project_id])['failed'][0]['reason'] ?? null;
+    if (null === $refusal && null === $this->checkUserRateLimit($user, $this->studioProjectAddBurstLimiter)) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return;
     }
 
-    $result = $this->facade->getProcessor()->addProject($user, $studio, $project_id);
+    $result = $refusal ?? $this->facade->getProcessor()->addProject($user, $studio, $project_id);
     if ('not_found' === $result) {
       $responseCode = Response::HTTP_NOT_FOUND;
 
@@ -464,20 +466,22 @@ class StudiosApi extends AbstractApiController implements StudiosApiInterface
       return null;
     }
 
-    // Every added project notifies every member, so a batch costs one token per project.
-    if (!$this->studioProjectAddBurstLimiter->create($user->getId())->consume(\count($project_ids))->isAccepted()) {
+    // Every added project notifies every member, so a batch costs one token per project. Only the projects paid for
+    // are added: refused ones cost none.
+    $check = $this->facade->getProcessor()->checkProjects($user, $studio, $project_ids);
+    if (!$this->studioProjectAddBurstLimiter->create($user->getId())->consume(\count($check['addable']))->isAccepted()) {
       $responseCode = Response::HTTP_TOO_MANY_REQUESTS;
 
       return null;
     }
 
-    $result = $this->facade->getProcessor()->addProjects($user, $studio, $project_ids);
+    $result = $this->facade->getProcessor()->addProjects($user, $studio, $check['addable']);
 
     $response = new StudioBatchAddProjectsResponse();
     $response->setAdded($result['added']);
 
     $failed_items = [];
-    foreach ($result['failed'] as $failure) {
+    foreach ([...$check['failed'], ...$result['failed']] as $failure) {
       $item = new StudioBatchAddProjectsResponseFailedInner();
       $item->setProjectId($failure['project_id']);
       $item->setReason($failure['reason']);

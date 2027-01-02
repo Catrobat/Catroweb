@@ -21,6 +21,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use OpenAPI\Server\Model\ErrorResponse;
 use OpenAPI\Server\Model\StudioAddProjectRequest;
 use OpenAPI\Server\Model\StudioBatchAddProjectsRequest;
+use OpenAPI\Server\Model\StudioBatchAddProjectsResponse;
 use OpenAPI\Server\Model\StudioCommentCreateRequest;
 use OpenAPI\Server\Model\StudioCommentListResponse;
 use OpenAPI\Server\Model\StudioCommentResponse;
@@ -764,6 +765,7 @@ final class StudioApiTest extends TestCase
     $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
     $this->loader->method('loadVisibleStudio')->willReturn(new Studio());
     $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $this->processor->method('checkProjects')->willReturn(['addable' => ['p1', 'p2'], 'failed' => []]);
     $this->processor->method('addProjects')->willReturn(['added' => [], 'failed' => []]);
     $api = $this->createApi(project_add: new RateLimiterFactory(['id' => 'add', 'policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'], new InMemoryStorage()));
     $request = new StudioBatchAddProjectsRequest(['project_ids' => ['p1', 'p2']]);
@@ -775,6 +777,70 @@ final class StudioApiTest extends TestCase
 
     $api->studiosIdBatchAddProjectsPost('studio', $request, 'en', $code, $headers);
     self::assertSame(Response::HTTP_TOO_MANY_REQUESTS, $code);
+  }
+
+  /**
+   * The projects are checked again while adding, so only those paid for may be passed on.
+   */
+  #[Group('unit')]
+  public function testBatchAddChargesAndAddsOnlyProjectsThatPassedTheCheck(): void
+  {
+    $user = new User();
+    $user->setId('user-1');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->loader->method('loadVisibleStudio')->willReturn(new Studio());
+    $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $refused = ['project_id' => 'p1', 'reason' => 'conflict'];
+    $this->processor->method('checkProjects')->willReturnOnConsecutiveCalls(
+      ['addable' => [], 'failed' => [$refused, $refused]],
+      ['addable' => ['p2'], 'failed' => [$refused]],
+      ['addable' => ['p2'], 'failed' => [$refused]],
+    );
+    $this->processor->method('addProjects')->willReturnCallback(
+      static fn (User $user, Studio $studio, array $project_ids): array => ['added' => $project_ids, 'failed' => []]
+    );
+    $api = $this->createApi(project_add: new RateLimiterFactory(['id' => 'add', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '1 hour'], new InMemoryStorage()));
+    $request = new StudioBatchAddProjectsRequest(['project_ids' => ['p1', 'p2']]);
+    $headers = [];
+
+    foreach ([[], ['p2']] as $expected_added) {
+      $code = 200;
+      $response = $api->studiosIdBatchAddProjectsPost('studio', $request, 'en', $code, $headers);
+      self::assertSame(Response::HTTP_OK, $code);
+      self::assertInstanceOf(StudioBatchAddProjectsResponse::class, $response);
+      self::assertSame($expected_added, $response->getAdded());
+      self::assertCount(2 - \count($expected_added), $response->getFailed() ?? []);
+    }
+
+    $api->studiosIdBatchAddProjectsPost('studio', $request, 'en', $code, $headers);
+    self::assertSame(Response::HTTP_TOO_MANY_REQUESTS, $code);
+  }
+
+  #[Group('unit')]
+  public function testAddProjectChargesAndAddsOnlyAProjectThatPassedTheCheck(): void
+  {
+    $user = new User();
+    $user->setId('user-1');
+    $this->auth_manager->method('getAuthenticatedUser')->willReturn($user);
+    $this->loader->method('loadVisibleStudio')->willReturn(new Studio());
+    $this->loader->method('loadStudioUser')->willReturn(new StudioUser());
+    $this->processor->method('checkProjects')->willReturnOnConsecutiveCalls(
+      ['addable' => [], 'failed' => [['project_id' => 'p1', 'reason' => 'not_found']]],
+      ['addable' => [], 'failed' => [['project_id' => 'p1', 'reason' => 'conflict']]],
+      ['addable' => ['p1'], 'failed' => []],
+      ['addable' => ['p1'], 'failed' => []],
+    );
+    // Would accept every project, like one that became addable right after the check.
+    $this->processor->method('addProject')->willReturn('ok');
+    $api = $this->createApi(project_add: new RateLimiterFactory(['id' => 'add', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '1 hour'], new InMemoryStorage()));
+    $request = new StudioAddProjectRequest(['project_id' => 'p1']);
+    $headers = [];
+
+    foreach ([Response::HTTP_NOT_FOUND, Response::HTTP_CONFLICT, Response::HTTP_CREATED, Response::HTTP_TOO_MANY_REQUESTS] as $expected_code) {
+      $code = 200;
+      $api->studiosIdProjectsPost('studio', $request, 'en', $code, $headers);
+      self::assertSame($expected_code, $code);
+    }
   }
 
   #[Group('unit')]
