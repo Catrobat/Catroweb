@@ -56,7 +56,13 @@ export class Translation {
       document.querySelector('[data-machine-translation-languages-url]')?.dataset
         .machineTranslationLanguagesUrl,
     )
-      .then((languages) => (Array.isArray(languages) ? languages : []))
+      .then((languages) => {
+        if (!Array.isArray(languages) || languages.length === 0) {
+          supportedLanguagesRequest = null
+          return []
+        }
+        return languages
+      })
       .catch(() => {
         supportedLanguagesRequest = null
         return []
